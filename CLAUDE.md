@@ -8,8 +8,9 @@ nomd: a self-hosted nutrition tracker in the spirit of Cronometer, with full mic
 HTTP API and MCP server, and logging by language through OpenAI-compatible LLMs. `DESIGN.md` is the design: what is
 decided, the data model, the Cronometer import, the roadmap and the open decisions. Read it before designing anything.
 
-Status: the skeleton. `nomd-server` boots on the platform (login, then a workspace with a placeholder Diary part and
-the platform's parts: settings, models, resources, trash, admin); nothing of nomd's own domain exists yet.
+Status: the skeleton plus the data model. `nomd-server` boots on the platform (login, then a workspace with a
+placeholder Diary part and the platform's parts); the entities, schema and services of foods, recipes, the diary,
+targets, biometrics, exercise, cookware and batches exist and are tested, with no UI or API yet.
 
 nomd is an application of the platform **llm-vaadin-commons** (git submodule `llm-vaadin-commons/`, package
 `com.github.enerccio.llm.commons`, its own `CLAUDE.md` and manual): users, permissions, settings, AIs and limits,
@@ -80,6 +81,10 @@ First build is slow (Vaadin downloads Node.js and npm packages).
   nomd's. Hibernate only validates, so an entity change without the SQL breaks startup. Until the first release V1 is
   edited instead of adding `V2__*.sql`. Prefer `@ExtendedAttribute` fields (JSON in `extendedContent`) over columns,
   except where SQL must query, sort, sum or join (nutrient values and diary entries are columns: day totals are sums).
+- **Domain:** the nutrient catalog is the enum `domain.collections.Nutrient` (its codes are stored and in the API:
+  never rename one). A food without an owner is shared (admins only change it, `FoodService.saveShared`). Days are ISO
+  strings (`DayKeys`). Values are per 100 g, per unit for supplements; `DiaryEntry.factor` multiplies them.
+  Entity tests use the platform's `ExtendableCrudContract` (`src/test/.../crud`).
 - **Localization:** the platform's keys are `L`; nomd's are `NM_L` (`loc/NM_L.java`) with texts in
   `NomdLocalizationBundleEN`. Reuse an `L` key with the same English text first. Keys are grouped by prefix (`LABEL_`,
   `ENUM_`, `ERROR_`, `MSG_`, ...); a new key goes at the end of its group in the enum and the bundle. A key no code

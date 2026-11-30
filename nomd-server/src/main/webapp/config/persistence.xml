@@ -30,6 +30,16 @@
         <class>com.github.enerccio.llm.commons.domain.model.impl.settings.NotificationSettings</class>
         <!-- nomd -->
         <class>com.github.enerccio.nomd.domain.model.impl.settings.UserSetting</class>
+        <class>com.github.enerccio.nomd.domain.model.impl.Food</class>
+        <class>com.github.enerccio.nomd.domain.model.impl.FoodNutrient</class>
+        <class>com.github.enerccio.nomd.domain.model.impl.RecipeIngredient</class>
+        <class>com.github.enerccio.nomd.domain.model.impl.Cookware</class>
+        <class>com.github.enerccio.nomd.domain.model.impl.Batch</class>
+        <class>com.github.enerccio.nomd.domain.model.impl.DiaryEntry</class>
+        <class>com.github.enerccio.nomd.domain.model.impl.DiaryDay</class>
+        <class>com.github.enerccio.nomd.domain.model.impl.NutrientTarget</class>
+        <class>com.github.enerccio.nomd.domain.model.impl.Biometric</class>
+        <class>com.github.enerccio.nomd.domain.model.impl.Exercise</class>
         <exclude-unlisted-classes>true</exclude-unlisted-classes>
 
         <properties>

@@ -4,7 +4,8 @@ The state of the discussion about nomd as of 2026-11-30: what it is meant to be,
 data looks like, and what is still open.
 
 Status: the Maven skeleton exists (`nomd-protocol`, `nomd-server` on llm-vaadin-commons, ported from LingoLLM): it
-boots to the login and a workspace with a placeholder Diary part; nothing of nomd's domain is built. Personal data
+boots to the login and a workspace with a placeholder Diary part. The data model is built (entities, schema,
+services, tests; see [Data model](#data-model)); there is no UI, import or API for it yet. Personal data
 used during development (Cronometer exports, foods and recipes read from Cronometer) lives in `private/`, never in
 git.
 
@@ -180,39 +181,49 @@ confirmed match of a phrase to a food is remembered.
 types, sugars, fatty acids including omega-3/6 split, amino acids, vitamins, minerals, caffeine, oxalate, phytate,
 water), keyed by a stable code with the USDA nutrient number where one exists.
 
-## Data model (first cut)
+## Data model
 
-Real columns only where SQL must query, sort or sum; everything else is an `@ExtendedAttribute`.
+Built in `nomd-server` (`domain.model.impl`, `domain.collections`, services in `domain.service`). Real columns only
+where SQL must query, sort or sum; everything else is an `@ExtendedAttribute`. Every entity is an `ExtendableEntity`
+(owner, uuid, soft delete).
 
-- **Nutrient**: code, name, unit, parent (Fiber → Soluble/Insoluble), USDA number, display order.
-- **Food** (`OwnedEntity` for custom ones, shared for imported databases): name, brand, source, source id, barcode(s),
-  category, density, aliases.
-- **FoodNutrient**: food, nutrient, amount per 100 g, source. A table, not JSON, because day totals are sums in SQL.
-- **Provenance** of a user's food: where the numbers came from (label, label photo, the manufacturer's answer to an
-  email, a website, an estimate), with the evidence kept as a resource (the photo, the email, the page). Not every
-  custom food comes from a label: a manufacturer may answer an email about a pudding powder with values for the
-  *prepared* dessert only.
+- **Nutrient** is not a table but the enum `Nutrient`: the catalog in display order, each with a stable code (stored
+  and sent by the API, `Nutrient.schema.json`), unit, parent (Fiber → Soluble/Insoluble), USDA number and its
+  localized name. 60 nutrients: the 59 of Cronometer's daily summary plus alcohol; net carbs are computed (carbs −
+  fiber), salt from labels is stored as sodium (salt / 2.5). A new nutrient is a new constant; a code never changes.
+- **Food**: name, kind (food, recipe, supplement), source and source id, barcodes (columns); brand, category, source
+  URL, density, aliases, state (as sold / as prepared), provenance, notes, portions, default portion, last amount
+  (extended). A food with an owner is the user's own; a food without one is **shared** (imported databases), seen by
+  every user and changed by administrators only (`FoodService.saveShared`). The evidence behind the values (label
+  photo, the manufacturer's email, a page) is resources linked to the food.
+- **FoodNutrient**: food, nutrient code, amount per 100 g (per unit for a supplement), the source of the value. A
+  missing row is unknown, not zero. Replacing values deletes the old rows for good; deleting a food keeps them, so
+  old diary entries still count.
+- **Portion** (JSON list on the food): key, name, grams (none for a supplement's unit). The **default portion** is a
+  key or none (grams): grams-first, a portion only when the user picks one ("1 piece" for a gas-station baguette).
+  US portions are kept for conversion but never become the default by themselves. The last amount logged is
+  remembered separately as a suggestion (own foods only, for now).
 - **As sold / as prepared**: a food states which state its values describe. A product known only "as prepared" (a
-  pudding powder cooked with milk and sugar) can be logged as prepared, or modelled as a recipe: powder + milk + sugar
-  = the prepared values, from which the powder's own values follow by subtracting the milk and sugar (the language
-  model proposes the preparation from the package text, the user confirms it). Logging then works either way: "40 g of
-  powder" or "a bowl of pudding".
-- **Portion**: food, name, grams, the amount it applies to ("1 large", "1 cup, chopped").
-- **Default unit per food**: grams (or millilitres) or one of its portions, set by the user per food. It decides what
-  the food is logged in when nothing else is said and what the diary shows. Metric first: the default for every food
-  is grams, unless the user picks a portion: things eaten whole are logged whole (an egg is "1 large", a protein bar is
-  "1 bar", a tablet is "1 tablet", a gas-station baguette is "1 piece"; nobody weighs a baguette at a petrol station). US
-  portions from USDA ("1 cup of rice", "1 medium banana - 7\" to 7 7/8\" long") are kept for conversion, but never become
-  the default by themselves; Cronometer's habit of opening US foods in cups is exactly what this avoids. The last
-  amount logged of a food is remembered as a suggestion, separately from the default.
-- **Recipe**: a Food whose nutrients are derived from **RecipeIngredient**s (food, amount, unit, grams), with the raw
-  and the cooked weight, and servings. Derived values are recomputed when an ingredient's food changes. See
-  [Recipes by weight](#recipes-by-weight).
-- **Supplement**: a Food whose amounts are per unit (tablet, softgel, capsule, scoop) rather than per 100 g.
-- **DiaryEntry**: day, time (optional), group (Breakfast, Lunch, Dinner, Snacks, or the user's own), food, amount, unit
-  as entered, resolved grams, the phrase it was logged from, how it was matched.
-- **DayNote**, **Target** (per nutrient, min/max, defaults from the DRIs by age and sex), **Biometric** (metric, unit,
-  time, value), **Exercise** (name, minutes, energy).
+  pudding powder cooked with milk and sugar) can be logged as prepared, or modelled as a recipe (powder + milk +
+  sugar), from which the powder's own values follow by subtracting the milk and sugar; the language model proposes the
+  preparation from the package text, the user confirms it.
+- **Recipe**: a Food of kind recipe with **RecipeIngredient**s (recipe, food; amount, portion, resolved grams,
+  position), the raw weight (computed), the cooked weight, servings, cooked-on day and the recipe it was copied from.
+  `FoodService.computeRecipe` stores the values per 100 g of the cooked weight (the raw one when not weighed) as the
+  recipe's own FoodNutrient rows, so a recipe is logged like any food. See [Recipes by weight](#recipes-by-weight).
+- **Supplement**: a Food of kind supplement whose values are per unit (tablet, softgel, capsule, scoop).
+- **DiaryEntry**: day, food, grams, factor (columns); time, meal group, amount and portion as entered, the portion's
+  name then, the phrase, how it was matched, the batch it came from. `factor` is what the food's values are
+  multiplied by (grams / 100, or units), so a day's totals are one `SUM(n.amount * e.factor)`.
+- **DiaryDay**: day and completed (columns), note. **NutrientTarget**: nutrient; minimum, maximum, upper limit
+  (defaults from the DRIs come later). **Biometric**: metric, time, value (columns), unit, origin. **Exercise**: day,
+  energy (columns), name, minutes.
+- **Cookware**: name, empty weight, lid weight, photo; `netWeight(gross, withLid)`. **Batch**: recipe, cookware,
+  status (open, finished, discarded), remaining grams, cooked-on day, keep-for days, closed-on day.
+- **Days** are ISO strings (`2026-11-30`) in the database; the user's **day boundary** (default 04:00) and meal groups
+  are in the user's settings.
+
+Not built yet: supplement stacks, lab results, household sharing of batches, aliases learned from use.
 
 ## Recipes by weight
 
@@ -411,9 +422,9 @@ user's own (the platform's ownership).
 
 ### Czech interface
 
-llm-vaadin-commons has eight interface languages (English, Japanese, French, Spanish, German, Korean, Italian,
-Chinese); Czech is not one of them. The language model handles Czech input either way, but a Czech interface needs a
-Czech bundle in the platform (and nomd's own texts), which is a change to the platform repository.
+Since 1.1.0 llm-vaadin-commons has Czech and Slovak texts (ten languages), registered in nomd. nomd's own texts
+(`NM_L`) are English only for now: a Czech interface still needs `NomdLocalizationBundleCZ`. The language model
+handles Czech input either way.
 
 ## Lab results
 
@@ -453,7 +464,8 @@ AM   B_Hemoglobin     150     g/l        135 - 175
 
 1. **Import and matching harness**: load USDA and the Cronometer data, match, and report the validation numbers.
    Proves the hardest part before any UI exists.
-2. **Server and web diary**: platform app skeleton, food database, diary, targets, day view, custom foods, recipes.
+2. **Server and web diary**: platform app skeleton (done), data model (done), food database, diary, targets, day view,
+   custom foods, recipes.
 3. **Language logging**: text logging, label OCR, recipe import.
 4. **API and MCP**: routes, `nomd-protocol`, the MCP endpoint.
 5. **Kitchen**: cookware, the weighing calculator, batches and their expiry.
@@ -461,7 +473,7 @@ AM   B_Hemoglobin     150     g/l        135 - 175
 7. **Supplements and labs**: stacks with upper limits, lab PDFs.
 8. **Analysis**: weight trend and energy estimate, nutrient gaps from the user's own food, labs next to intake,
    correlations with sleep, HRV and weight.
-9. **Later**: receipts, household sharing, Czech interface (platform), export to Cronometer CSV.
+9. **Later**: receipts, household sharing, Czech interface (nomd's texts), export to Cronometer CSV.
 
 ## Open decisions
 

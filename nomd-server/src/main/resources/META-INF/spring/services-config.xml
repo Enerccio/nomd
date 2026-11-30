@@ -167,5 +167,79 @@
     </bean>
 
     <!-- ===== nomd ===== -->
-    <!-- nomd's own repositories and services go here (a service impl needs its bean: no component scan) -->
+    <!-- a service impl needs its bean: no component scan. FoodNutrient and RecipeIngredient are written through FoodService. -->
+
+    <bean id="foodRepository" class="com.github.enerccio.nomd.domain.repository.impl.JpaFoodRepository">
+        <property name="entityManager" ref="em"/>
+    </bean>
+
+    <bean id="foodNutrientRepository" class="com.github.enerccio.nomd.domain.repository.impl.JpaFoodNutrientRepository">
+        <property name="entityManager" ref="em"/>
+    </bean>
+
+    <bean id="recipeIngredientRepository" class="com.github.enerccio.nomd.domain.repository.impl.JpaRecipeIngredientRepository">
+        <property name="entityManager" ref="em"/>
+    </bean>
+
+    <bean id="cookwareRepository" class="com.github.enerccio.nomd.domain.repository.impl.JpaCookwareRepository">
+        <property name="entityManager" ref="em"/>
+    </bean>
+
+    <bean id="batchRepository" class="com.github.enerccio.nomd.domain.repository.impl.JpaBatchRepository">
+        <property name="entityManager" ref="em"/>
+    </bean>
+
+    <bean id="diaryEntryRepository" class="com.github.enerccio.nomd.domain.repository.impl.JpaDiaryEntryRepository">
+        <property name="entityManager" ref="em"/>
+    </bean>
+
+    <bean id="diaryDayRepository" class="com.github.enerccio.nomd.domain.repository.impl.JpaDiaryDayRepository">
+        <property name="entityManager" ref="em"/>
+    </bean>
+
+    <bean id="nutrientTargetRepository" class="com.github.enerccio.nomd.domain.repository.impl.JpaNutrientTargetRepository">
+        <property name="entityManager" ref="em"/>
+    </bean>
+
+    <bean id="biometricRepository" class="com.github.enerccio.nomd.domain.repository.impl.JpaBiometricRepository">
+        <property name="entityManager" ref="em"/>
+    </bean>
+
+    <bean id="exerciseRepository" class="com.github.enerccio.nomd.domain.repository.impl.JpaExerciseRepository">
+        <property name="entityManager" ref="em"/>
+    </bean>
+
+    <bean class="com.github.enerccio.nomd.domain.service.impl.FoodServiceImpl">
+        <property name="repository" ref="foodRepository" />
+        <property name="nutrientRepository" ref="foodNutrientRepository" />
+        <property name="ingredientRepository" ref="recipeIngredientRepository" />
+    </bean>
+
+    <bean class="com.github.enerccio.nomd.domain.service.impl.CookwareServiceImpl">
+        <property name="repository" ref="cookwareRepository" />
+    </bean>
+
+    <bean class="com.github.enerccio.nomd.domain.service.impl.BatchServiceImpl">
+        <property name="repository" ref="batchRepository" />
+    </bean>
+
+    <bean class="com.github.enerccio.nomd.domain.service.impl.DiaryEntryServiceImpl">
+        <property name="repository" ref="diaryEntryRepository" />
+    </bean>
+
+    <bean class="com.github.enerccio.nomd.domain.service.impl.DiaryDayServiceImpl">
+        <property name="repository" ref="diaryDayRepository" />
+    </bean>
+
+    <bean class="com.github.enerccio.nomd.domain.service.impl.NutrientTargetServiceImpl">
+        <property name="repository" ref="nutrientTargetRepository" />
+    </bean>
+
+    <bean class="com.github.enerccio.nomd.domain.service.impl.BiometricServiceImpl">
+        <property name="repository" ref="biometricRepository" />
+    </bean>
+
+    <bean class="com.github.enerccio.nomd.domain.service.impl.ExerciseServiceImpl">
+        <property name="repository" ref="exerciseRepository" />
+    </bean>
 </beans>

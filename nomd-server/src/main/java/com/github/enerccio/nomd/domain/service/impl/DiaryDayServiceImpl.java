@@ -1,0 +1,50 @@
+package com.github.enerccio.nomd.domain.service.impl;
+
+import com.github.enerccio.llm.commons.domain.service.impl.ExtendableServiceImpl;
+import com.github.enerccio.llm.commons.domain.traits.CommonTx;
+import com.github.enerccio.llm.commons.domain.traits.CommonTxReadOnly;
+import com.github.enerccio.nomd.domain.model.impl.DiaryDay;
+import com.github.enerccio.nomd.domain.repository.DiaryDayRepository;
+import com.github.enerccio.nomd.domain.service.DiaryDayService;
+import java.time.LocalDate;
+import java.util.List;
+
+public class DiaryDayServiceImpl extends ExtendableServiceImpl<DiaryDay, DiaryDayRepository> implements DiaryDayService {
+
+    @Override
+    @CommonTxReadOnly
+    public DiaryDay findDay(LocalDate day) throws Exception {
+        return getRepository().findByDay(currentUser, day);
+    }
+
+    @Override
+    @CommonTx
+    public DiaryDay setCompleted(LocalDate day, boolean completed) throws Exception {
+        DiaryDay row = dayRow(day);
+        row.setCompleted(completed);
+        return save(row);
+    }
+
+    @Override
+    @CommonTx
+    public DiaryDay setNote(LocalDate day, String note) throws Exception {
+        DiaryDay row = dayRow(day);
+        row.setNote(note == null || note.isBlank() ? null : note);
+        return save(row);
+    }
+
+    @Override
+    @CommonTxReadOnly
+    public List<LocalDate> findCompletedDays(LocalDate from, LocalDate to) throws Exception {
+        return getRepository().findCompletedDays(currentUser, from, to);
+    }
+
+    private DiaryDay dayRow(LocalDate day) throws Exception {
+        DiaryDay row = getRepository().findByDay(currentUser, day);
+        if (row == null) {
+            row = new DiaryDay();
+            row.setDay(day);
+        }
+        return row;
+    }
+}

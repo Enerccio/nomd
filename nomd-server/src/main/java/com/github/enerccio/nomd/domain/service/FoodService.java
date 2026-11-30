@@ -1,0 +1,64 @@
+package com.github.enerccio.nomd.domain.service;
+
+import com.github.enerccio.llm.commons.domain.service.ExtendableService;
+import com.github.enerccio.nomd.domain.collections.Nutrient;
+import com.github.enerccio.nomd.domain.model.impl.Food;
+import com.github.enerccio.nomd.domain.model.impl.RecipeIngredient;
+import com.github.enerccio.nomd.domain.repository.FoodRepository;
+
+import java.util.List;
+import java.util.Map;
+
+/**
+ * Foods, their nutrient values and recipes. The current user sees their own foods and the shared ones; only
+ * administrators (or the application's own work) change shared foods.
+ */
+public interface FoodService extends ExtendableService<Food, FoodRepository> {
+
+    /** The user's and the shared foods matching the text (all when blank), the user's own first; {@code limit <= 0} for all. */
+    List<Food> search(String text, int limit) throws Exception;
+
+    List<Food> findByBarcode(String barcode) throws Exception;
+
+    /** The visible food of a source's id (to find a food imported or fetched before), {@code null} when there is none. */
+    Food findBySource(String source, String sourceId) throws Exception;
+
+    /** The food of the uuid when the user may see it (their own or shared, not deleted), else {@code null}. */
+    Food findVisible(String uuid) throws Exception;
+
+    /** Saves a food shared by every user (no owner): administrators and the application's own work only. */
+    Food saveShared(Food food) throws Exception;
+
+    /** The food's values, per 100 g (per unit for a supplement), in catalog order. */
+    Map<Nutrient, Double> getNutrients(Food food) throws Exception;
+
+    /**
+     * Replaces the food's values. A nutrient not in the map becomes unknown.
+     *
+     * @param valueSource where the values came from, {@code null} for the food's own source
+     */
+    void setNutrients(Food food, Map<Nutrient, Double> values, String valueSource) throws Exception;
+
+    /** The recipe's ingredients, in their order. */
+    List<RecipeIngredient> getIngredients(Food recipe) throws Exception;
+
+    /**
+     * Replaces the recipe's ingredients (each with its food, and an amount in one of the food's portions or grams),
+     * resolves their grams and computes the recipe.
+     *
+     * @return the recipe as saved
+     */
+    Food setIngredients(Food recipe, List<RecipeIngredient> ingredients) throws Exception;
+
+    /**
+     * Computes a recipe from its ingredients: the raw weight, and the values per 100 g of the cooked weight (the raw
+     * weight when it was not weighed), stored as the recipe's values.
+     *
+     * @return the recipe as saved
+     */
+    Food computeRecipe(Food recipe) throws Exception;
+
+    /** The recipes (visible to nobody in particular: the ids) that use the food, to compute them again after it changed. */
+    List<Long> findRecipeIdsUsing(Food food) throws Exception;
+
+}

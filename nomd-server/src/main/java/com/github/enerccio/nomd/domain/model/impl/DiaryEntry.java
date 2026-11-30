@@ -1,0 +1,171 @@
+package com.github.enerccio.nomd.domain.model.impl;
+
+import com.github.enerccio.llm.commons.domain.model.ExtendableEntity;
+import com.github.enerccio.llm.commons.domain.traits.CleanupReference;
+import com.github.enerccio.llm.commons.domain.traits.CleanupReference.Policy;
+import com.github.enerccio.llm.commons.domain.traits.ExtendedAttribute;
+import com.github.enerccio.nomd.domain.collections.MatchMethod;
+import com.github.enerccio.nomd.domain.model.DayKeys;
+import jakarta.persistence.*;
+
+import java.time.LocalDate;
+
+/**
+ * Something eaten: a food on a day, with the amount as entered and resolved. {@code factor} is what the food's
+ * {@link FoodNutrient} values are multiplied by (grams / 100 for a food or recipe, units for a supplement), so the
+ * totals of a day are {@code SUM(n.amount * e.factor)}.
+ */
+@Entity
+@Table(name = "diary_entries")
+public class DiaryEntry extends ExtendableEntity {
+
+    /** The user's day, ISO ({@link DayKeys}). */
+    @Column(nullable = false, length = 10)
+    private String day;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "food_id", nullable = false)
+    private Food food;
+
+    /** Grams eaten; {@code null} for a supplement. */
+    @Column
+    private Double grams;
+
+    @Column(nullable = false)
+    private double factor;
+
+    /** The batch the food was taken from, which then weighs less. */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "batch_id")
+    @CleanupReference(Policy.WEAK)
+    private Batch batch;
+
+    /** {@code HH:mm}, optional. */
+    @ExtendedAttribute
+    @Transient
+    private String time;
+
+    /** The group (Breakfast, Lunch, Dinner, Snacks or the user's own). */
+    @ExtendedAttribute
+    @Transient
+    private String mealGroup;
+
+    /** As entered: the amount, in {@link #portion} or grams (units for a supplement). */
+    @ExtendedAttribute
+    @Transient
+    private Double amount;
+
+    @ExtendedAttribute
+    @Transient
+    private String portion;
+
+    /** The portion's name when it was logged, shown even if the food's portion changes later. */
+    @ExtendedAttribute
+    @Transient
+    private String unitLabel;
+
+    /** The words it was logged from ("two eggs"), when logged by language. */
+    @ExtendedAttribute
+    @Transient
+    private String phrase;
+
+    @ExtendedAttribute
+    @Transient
+    private MatchMethod matchMethod;
+
+    public LocalDate getDay() {
+        return DayKeys.parse(day);
+    }
+
+    public void setDay(LocalDate day) {
+        this.day = DayKeys.of(day);
+    }
+
+    public Food getFood() {
+        return food;
+    }
+
+    public void setFood(Food food) {
+        this.food = food;
+    }
+
+    public Double getGrams() {
+        return grams;
+    }
+
+    public void setGrams(Double grams) {
+        this.grams = grams;
+    }
+
+    public double getFactor() {
+        return factor;
+    }
+
+    public void setFactor(double factor) {
+        this.factor = factor;
+    }
+
+    public Batch getBatch() {
+        return batch;
+    }
+
+    public void setBatch(Batch batch) {
+        this.batch = batch;
+    }
+
+    public String getTime() {
+        return time;
+    }
+
+    public void setTime(String time) {
+        this.time = time;
+    }
+
+    public String getMealGroup() {
+        return mealGroup;
+    }
+
+    public void setMealGroup(String mealGroup) {
+        this.mealGroup = mealGroup;
+    }
+
+    public Double getAmount() {
+        return amount;
+    }
+
+    public void setAmount(Double amount) {
+        this.amount = amount;
+    }
+
+    public String getPortion() {
+        return portion;
+    }
+
+    public void setPortion(String portion) {
+        this.portion = portion;
+    }
+
+    public String getUnitLabel() {
+        return unitLabel;
+    }
+
+    public void setUnitLabel(String unitLabel) {
+        this.unitLabel = unitLabel;
+    }
+
+    public String getPhrase() {
+        return phrase;
+    }
+
+    public void setPhrase(String phrase) {
+        this.phrase = phrase;
+    }
+
+    public MatchMethod getMatchMethod() {
+        return matchMethod;
+    }
+
+    public void setMatchMethod(MatchMethod matchMethod) {
+        this.matchMethod = matchMethod;
+    }
+}

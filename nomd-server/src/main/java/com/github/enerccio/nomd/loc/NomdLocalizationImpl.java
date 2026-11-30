@@ -1,13 +1,33 @@
 package com.github.enerccio.nomd.loc;
 
 import com.github.enerccio.llm.commons.loc.LocalizationImpl;
+import com.github.enerccio.nomd.domain.model.impl.Food;
+import com.github.enerccio.nomd.domain.model.impl.FoodNutrient;
+import com.github.enerccio.nomd.domain.model.impl.RecipeIngredient;
+import com.github.enerccio.nomd.domain.model.impl.Cookware;
+import com.github.enerccio.nomd.domain.model.impl.Batch;
+import com.github.enerccio.nomd.domain.model.impl.DiaryEntry;
+import com.github.enerccio.nomd.domain.model.impl.DiaryDay;
+import com.github.enerccio.nomd.domain.model.impl.NutrientTarget;
+import com.github.enerccio.nomd.domain.model.impl.Biometric;
+import com.github.enerccio.nomd.domain.model.impl.Exercise;
 
 /**
  * The localization of nomd: the platform's {@link LocalizationImpl} with the texts of {@link NM_L} (the {@code texts}
- * of the bean). nomd's entities get their names here ({@code putDomainObject}) as they are added.
+ * of the bean). nomd's entities get their names here ({@code putDomainObject}).
  */
 public class NomdLocalizationImpl extends LocalizationImpl {
 
     public NomdLocalizationImpl() {
+        putDomainObject(Food.class, NM_L.ENUM_DOMAIN_FOOD);
+        putDomainObject(FoodNutrient.class, NM_L.ENUM_DOMAIN_FOOD_NUTRIENT);
+        putDomainObject(RecipeIngredient.class, NM_L.ENUM_DOMAIN_RECIPE_INGREDIENT);
+        putDomainObject(Cookware.class, NM_L.ENUM_DOMAIN_COOKWARE);
+        putDomainObject(Batch.class, NM_L.ENUM_DOMAIN_BATCH);
+        putDomainObject(DiaryEntry.class, NM_L.ENUM_DOMAIN_DIARY_ENTRY);
+        putDomainObject(DiaryDay.class, NM_L.ENUM_DOMAIN_DIARY_DAY);
+        putDomainObject(NutrientTarget.class, NM_L.ENUM_DOMAIN_NUTRIENT_TARGET);
+        putDomainObject(Biometric.class, NM_L.ENUM_DOMAIN_BIOMETRIC);
+        putDomainObject(Exercise.class, NM_L.ENUM_DOMAIN_EXERCISE);
     }
 }

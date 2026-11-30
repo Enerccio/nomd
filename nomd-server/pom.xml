@@ -16,7 +16,7 @@
 
   <properties>
     <!-- the version of LLM Vaadin Commons (the submodule llm-vaadin-commons) -->
-    <llm-vaadin-commons.version>1.0.1</llm-vaadin-commons.version>
+    <llm-vaadin-commons.version>1.1.0</llm-vaadin-commons.version>
     <nomd.build.timestamp>${maven.build.timestamp}</nomd.build.timestamp>
     <maven.build.timestamp.format>dd.MM.yyyy HH:mm</maven.build.timestamp.format>
 

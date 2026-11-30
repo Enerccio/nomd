@@ -453,4 +453,255 @@ ALTER TABLE resources ADD COLUMN _fulltext clob;
 
 -- === nomd ===
 
--- nomd's own tables go here.
+-- Foods (own: userId set; shared: userId null) and their values per 100 g (per unit for a supplement), recipes and
+-- their ingredients, cookware and batches, the diary (days are ISO strings), targets, biometrics, exercise. Most data
+-- is in extendedContent; the columns are what SQL queries, sorts or sums.
+
+create table foods
+(
+    id              bigint      not null
+        primary key,
+    creation        timestamp,
+    is_deleted      boolean     not null,
+    modification    timestamp,
+    uuid            varchar(36) not null
+        unique,
+    extendedContent blob,
+    _fulltext       clob,
+    userId          bigint,
+    name            varchar(255) not null,
+    kind            varchar(16)  not null,
+    source          varchar(32)  not null,
+    sourceId        varchar(128),
+    barcodes        varchar(512)
+);
+
+create table foods_SEQ
+(
+    next_val bigint
+);
+INSERT INTO foods_SEQ (next_val) VALUES (1);
+
+create index ix_foods_owner_name on foods (userId, name);
+create index ix_foods_source on foods (source, sourceId);
+
+create table food_nutrients
+(
+    id              bigint      not null
+        primary key,
+    creation        timestamp,
+    is_deleted      boolean     not null,
+    modification    timestamp,
+    uuid            varchar(36) not null
+        unique,
+    extendedContent blob,
+    _fulltext       clob,
+    userId          bigint,
+    food_id         bigint      not null,
+    nutrient        varchar(32) not null,
+    amount          double      not null
+);
+
+create table food_nutrients_SEQ
+(
+    next_val bigint
+);
+INSERT INTO food_nutrients_SEQ (next_val) VALUES (1);
+
+create index ix_food_nutrients_food on food_nutrients (food_id, nutrient);
+
+create table recipe_ingredients
+(
+    id              bigint      not null
+        primary key,
+    creation        timestamp,
+    is_deleted      boolean     not null,
+    modification    timestamp,
+    uuid            varchar(36) not null
+        unique,
+    extendedContent blob,
+    _fulltext       clob,
+    userId          bigint,
+    recipe_id       bigint      not null,
+    food_id         bigint      not null
+);
+
+create table recipe_ingredients_SEQ
+(
+    next_val bigint
+);
+INSERT INTO recipe_ingredients_SEQ (next_val) VALUES (1);
+
+create index ix_recipe_ingredients_recipe on recipe_ingredients (recipe_id);
+create index ix_recipe_ingredients_food on recipe_ingredients (food_id);
+
+create table cookware
+(
+    id              bigint      not null
+        primary key,
+    creation        timestamp,
+    is_deleted      boolean     not null,
+    modification    timestamp,
+    uuid            varchar(36) not null
+        unique,
+    extendedContent blob,
+    _fulltext       clob,
+    userId          bigint,
+    name            varchar(255) not null
+);
+
+create table cookware_SEQ
+(
+    next_val bigint
+);
+INSERT INTO cookware_SEQ (next_val) VALUES (1);
+
+create table batches
+(
+    id              bigint      not null
+        primary key,
+    creation        timestamp,
+    is_deleted      boolean     not null,
+    modification    timestamp,
+    uuid            varchar(36) not null
+        unique,
+    extendedContent blob,
+    _fulltext       clob,
+    userId          bigint,
+    recipe_id       bigint      not null,
+    cookware_id     bigint,
+    status          varchar(16) not null
+);
+
+create table batches_SEQ
+(
+    next_val bigint
+);
+INSERT INTO batches_SEQ (next_val) VALUES (1);
+
+create index ix_batches_owner_status on batches (userId, status);
+create index ix_batches_recipe on batches (recipe_id);
+
+create table diary_entries
+(
+    id              bigint      not null
+        primary key,
+    creation        timestamp,
+    is_deleted      boolean     not null,
+    modification    timestamp,
+    uuid            varchar(36) not null
+        unique,
+    extendedContent blob,
+    _fulltext       clob,
+    userId          bigint,
+    day             varchar(10) not null,
+    food_id         bigint      not null,
+    grams           double,
+    factor          double      not null,
+    batch_id        bigint
+);
+
+create table diary_entries_SEQ
+(
+    next_val bigint
+);
+INSERT INTO diary_entries_SEQ (next_val) VALUES (1);
+
+create index ix_diary_entries_owner_day on diary_entries (userId, day);
+create index ix_diary_entries_food on diary_entries (food_id);
+
+create table diary_days
+(
+    id              bigint      not null
+        primary key,
+    creation        timestamp,
+    is_deleted      boolean     not null,
+    modification    timestamp,
+    uuid            varchar(36) not null
+        unique,
+    extendedContent blob,
+    _fulltext       clob,
+    userId          bigint,
+    day             varchar(10) not null,
+    completed       boolean     not null
+);
+
+create table diary_days_SEQ
+(
+    next_val bigint
+);
+INSERT INTO diary_days_SEQ (next_val) VALUES (1);
+
+create index ix_diary_days_owner_day on diary_days (userId, day);
+
+create table nutrient_targets
+(
+    id              bigint      not null
+        primary key,
+    creation        timestamp,
+    is_deleted      boolean     not null,
+    modification    timestamp,
+    uuid            varchar(36) not null
+        unique,
+    extendedContent blob,
+    _fulltext       clob,
+    userId          bigint,
+    nutrient        varchar(32) not null
+);
+
+create table nutrient_targets_SEQ
+(
+    next_val bigint
+);
+INSERT INTO nutrient_targets_SEQ (next_val) VALUES (1);
+
+create index ix_nutrient_targets_owner on nutrient_targets (userId, nutrient);
+
+create table biometrics
+(
+    id              bigint      not null
+        primary key,
+    creation        timestamp,
+    is_deleted      boolean     not null,
+    modification    timestamp,
+    uuid            varchar(36) not null
+        unique,
+    extendedContent blob,
+    _fulltext       clob,
+    userId          bigint,
+    metric          varchar(32) not null,
+    measuredAt      timestamp   not null,
+    value           double      not null
+);
+
+create table biometrics_SEQ
+(
+    next_val bigint
+);
+INSERT INTO biometrics_SEQ (next_val) VALUES (1);
+
+create index ix_biometrics_owner_metric on biometrics (userId, metric, measuredAt);
+
+create table exercises
+(
+    id              bigint      not null
+        primary key,
+    creation        timestamp,
+    is_deleted      boolean     not null,
+    modification    timestamp,
+    uuid            varchar(36) not null
+        unique,
+    extendedContent blob,
+    _fulltext       clob,
+    userId          bigint,
+    day             varchar(10) not null,
+    energy          double      not null
+);
+
+create table exercises_SEQ
+(
+    next_val bigint
+);
+INSERT INTO exercises_SEQ (next_val) VALUES (1);
+
+create index ix_exercises_owner_day on exercises (userId, day);

@@ -1,0 +1,113 @@
+package com.github.enerccio.nomd.domain;
+
+import com.github.enerccio.nomd.domain.collections.FoodKind;
+import com.github.enerccio.nomd.domain.collections.Nutrient;
+import com.github.enerccio.nomd.domain.model.Portion;
+import com.github.enerccio.nomd.domain.model.impl.DiaryEntry;
+import com.github.enerccio.nomd.domain.model.impl.Food;
+import com.github.enerccio.nomd.domain.model.impl.settings.UserSetting;
+import com.github.enerccio.nomd.domain.service.DiaryDayService;
+import com.github.enerccio.nomd.domain.service.DiaryEntryService;
+import com.github.enerccio.nomd.domain.service.FoodService;
+import com.github.enerccio.nomd.test.NomdTestBase;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.util.List;
+import java.util.Map;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.within;
+
+class DiaryTest extends NomdTestBase {
+
+    private static final LocalDate DAY = LocalDate.of(2026, 6, 15);
+
+    @Autowired
+    private FoodService foodService;
+
+    @Autowired
+    private DiaryEntryService diaryService;
+
+    @Autowired
+    private DiaryDayService dayService;
+
+    private Food food(FoodKind kind, Map<Nutrient, Double> values, Portion... portions) throws Exception {
+        Food food = new Food();
+        food.setName(uniqueName("food"));
+        food.setKind(kind);
+        food.setPortions(List.of(portions));
+        food = foodService.save(food);
+        foodService.setNutrients(food, values, null);
+        return food;
+    }
+
+    @Test
+    void totalsSumTheDay() throws Exception {
+        login();
+        Food apple = food(FoodKind.FOOD, Map.of(Nutrient.ENERGY, 52.0, Nutrient.FIBER, 2.4));
+        Food bread = food(FoodKind.FOOD, Map.of(Nutrient.ENERGY, 250.0, Nutrient.SODIUM, 500.0),
+                new Portion("slice", "1 slice", 40.0));
+        Food vitaminD = food(FoodKind.SUPPLEMENT, Map.of(Nutrient.VITAMIN_D, 1000.0), new Portion("tab", "1 tablet", null));
+
+        diaryService.log(DAY, apple, 150, null, "Snacks");
+        DiaryEntry slices = diaryService.log(DAY, bread, 2, "slice", "Breakfast");
+        diaryService.log(DAY, vitaminD, 2, "tab", null);
+        diaryService.log(DAY.plusDays(1), apple, 1000, null, null);
+
+        assertThat(slices.getGrams()).isEqualTo(80.0);
+        assertThat(slices.getUnitLabel()).isEqualTo("1 slice");
+        assertThat(diaryService.findDay(DAY)).hasSize(3);
+        Map<Nutrient, Double> totals = diaryService.totals(DAY, DAY);
+        assertThat(totals.get(Nutrient.ENERGY)).isCloseTo(52 * 1.5 + 250 * 0.8, within(1e-9));
+        assertThat(totals.get(Nutrient.FIBER)).isCloseTo(2.4 * 1.5, within(1e-9));
+        assertThat(totals.get(Nutrient.SODIUM)).isCloseTo(400, within(1e-9));
+        assertThat(totals.get(Nutrient.VITAMIN_D)).isCloseTo(2000, within(1e-9));
+        assertThat(totals).doesNotContainKey(Nutrient.PROTEIN);
+
+        // the last amount is remembered as the suggestion
+        assertThat(foodService.find(bread).getLastAmount()).isEqualTo(2.0);
+        assertThat(foodService.find(bread).getLastPortion()).isEqualTo("slice");
+    }
+
+    @Test
+    void deletedFoodsStillCount() throws Exception {
+        login();
+        Food food = food(FoodKind.FOOD, Map.of(Nutrient.PROTEIN, 20.0));
+        diaryService.log(DAY, food, 100, null, null);
+        foodService.delete(food, false);
+        assertThat(diaryService.totals(DAY, DAY).get(Nutrient.PROTEIN)).isCloseTo(20, within(1e-9));
+    }
+
+    @Test
+    void otherUsersDiariesAreSeparate() throws Exception {
+        login();
+        Food food = food(FoodKind.FOOD, Map.of(Nutrient.ENERGY, 100.0));
+        diaryService.log(DAY, food, 100, null, null);
+        login();
+        assertThat(diaryService.findDay(DAY)).isEmpty();
+        assertThat(diaryService.totals(DAY, DAY)).isEmpty();
+    }
+
+    @Test
+    void completedDays() throws Exception {
+        login();
+        dayService.setCompleted(DAY, true);
+        dayService.setNote(DAY.plusDays(1), "travel");
+        assertThat(dayService.findCompletedDays(DAY.minusDays(3), DAY.plusDays(3))).containsExactly(DAY);
+        assertThat(dayService.findDay(DAY.plusDays(1)).getNote()).isEqualTo("travel");
+        assertThat(dayService.findDay(DAY.plusDays(1)).isCompleted()).isFalse();
+    }
+
+    @Test
+    void dayBoundary() {
+        UserSetting setting = new UserSetting();
+        assertThat(setting.dayOf(LocalDateTime.of(DAY, LocalTime.of(1, 30)))).isEqualTo(DAY.minusDays(1));
+        assertThat(setting.dayOf(LocalDateTime.of(DAY, LocalTime.of(4, 0)))).isEqualTo(DAY);
+        setting.setDayStart(LocalTime.MIDNIGHT);
+        assertThat(setting.dayOf(LocalDateTime.of(DAY, LocalTime.of(1, 30)))).isEqualTo(DAY);
+    }
+}

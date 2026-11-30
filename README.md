@@ -7,8 +7,9 @@ weight-based batch cooking and local (Czech) food.
 
 The name is *nom* + *daemon*.
 
-**Status:** early. The application skeleton boots; the food database, the diary and everything else in
-[DESIGN.md](DESIGN.md) are still to be built.
+**Status:** early. The application skeleton boots and the data model (foods, recipes, diary, targets, cookware) is
+built and tested; the UI, the food database imports and everything else in [DESIGN.md](DESIGN.md) are still to be
+built.
 
 ## Modules
 

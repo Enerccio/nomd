@@ -1,0 +1,36 @@
+package com.github.enerccio.nomd.domain.repository.impl;
+
+import com.github.enerccio.llm.commons.domain.repository.impl.JpaExtendableRepository;
+import com.github.enerccio.llm.commons.domain.security.model.User;
+import com.github.enerccio.nomd.domain.model.impl.Biometric;
+import com.github.enerccio.nomd.domain.repository.BiometricRepository;
+import java.util.Date;
+import java.util.List;
+
+public class JpaBiometricRepository extends JpaExtendableRepository<Biometric> implements BiometricRepository {
+
+    @Override
+    protected Class<Biometric> getEntityClass() {
+        return Biometric.class;
+    }
+
+    @Override
+    public List<Biometric> findRange(User user, String metric, Date from, Date to) throws Exception {
+        return hydrateAll(entityManager.createQuery("SELECT e FROM Biometric e WHERE e.deleted = false"
+                        + " AND e.owner.id = :owner AND e.metric = :metric AND e.measuredAt >= :from AND e.measuredAt < :to"
+                        + " ORDER BY e.measuredAt, e.id", Biometric.class)
+                .setParameter("owner", user.getId())
+                .setParameter("metric", metric)
+                .setParameter("from", from)
+                .setParameter("to", to)
+                .getResultList());
+    }
+
+    /** Hydrates the loaded rows (their extended attributes). */
+    private List<Biometric> hydrateAll(List<Biometric> rows) throws Exception {
+        for (Biometric row : rows) {
+            hydrate(row);
+        }
+        return rows;
+    }
+}

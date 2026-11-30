@@ -19,6 +19,8 @@ public final class NomdDatabase {
 
     private static List<String> coreTables() {
         List<String> tables = new ArrayList<>(DatabaseCheck.Schema.PLATFORM.coreTables());
+        tables.add("foods");
+        tables.add("diary_entries");
         return List.copyOf(tables);
     }
 }

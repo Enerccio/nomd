@@ -1,0 +1,21 @@
+package com.github.enerccio.nomd.domain.repository;
+
+import com.github.enerccio.llm.commons.domain.repository.ExtendableRepository;
+import com.github.enerccio.llm.commons.domain.security.model.User;
+import com.github.enerccio.nomd.domain.model.impl.DiaryEntry;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Map;
+
+public interface DiaryEntryRepository extends ExtendableRepository<DiaryEntry> {
+
+    /** The user's entries of the days from and to (both included), by day and then as they were logged. */
+    List<DiaryEntry> findByDays(User user, LocalDate from, LocalDate to) throws Exception;
+
+    /**
+     * The sums of the nutrients the user ate on the days from and to (both included): nutrient code to amount.
+     * A nutrient no eaten food has a value of is missing.
+     */
+    Map<String, Double> sumNutrients(User user, LocalDate from, LocalDate to) throws Exception;
+
+}
