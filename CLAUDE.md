@@ -1,0 +1,106 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## What this is
+
+nomd: a self-hosted nutrition tracker in the spirit of Cronometer, with full micronutrients, recipes by weight, an
+HTTP API and MCP server, and logging by language through OpenAI-compatible LLMs. `DESIGN.md` is the design: what is
+decided, the data model, the Cronometer import, the roadmap and the open decisions. Read it before designing anything.
+
+Status: the skeleton. `nomd-server` boots on the platform (login, then a workspace with a placeholder Diary part and
+the platform's parts: settings, models, resources, trash, admin); nothing of nomd's own domain exists yet.
+
+nomd is an application of the platform **llm-vaadin-commons** (git submodule `llm-vaadin-commons/`, package
+`com.github.enerccio.llm.commons`, its own `CLAUDE.md` and manual): users, permissions, settings, AIs and limits,
+inference, prompt templates, resources, trash and cleanup, backups, OSGi extensions, localization, the HTTP API with
+keys (`/api/v1`, `ApiRoute`), the generic UI. The skeleton was ported from the sibling LingoLLM (`../lingollm`), which
+is the reference for how an application of the platform is wired; Joi (`../joi`) is the reference for a protocol module
+and phone apps. Don't copy platform classes into nomd: use them, and change the platform (a separate repository) only
+when asked. The second submodule `llm-vaadin-commons-extensions/` holds the extensions that need only the platform.
+
+## Modules
+
+- `pom.xml`: the parent (`nomd-parent`), the one place with the version; aggregates the platform submodule,
+  `nomd-protocol`, `nomd-server` and the extensions submodule.
+- `nomd-protocol/`: the public API, JSON Schemas and `openapi.yaml` in `src/main/resources/nomd-protocol` (the source of
+  truth), Java records later. The phone apps' Swift and Kotlin clients will be generated from the schemas, as in Joi.
+  `SchemaFilesTest` checks every schema.
+- `nomd-server/`: the application, a WAR (Vaadin Flow UI, Spring XML without Spring Boot, Hibernate + SQLite + Flyway).
+  Runs in Docker (Jetty) or as a desktop app (`src/desktop`, `DesktopLauncher`, JDK-only, never in the WAR).
+- Phone apps (`nomd-ios`, `nomd-android`) do not exist yet; they will join in Maven profiles like Joi's.
+
+## Environment
+
+- JDK 25+ and Maven 3.9. Check which JDK `mvn -v` runs on; if it is older, point `JAVA_HOME` at a JDK 25+.
+- The submodules must be checked out (`git submodule update --init`).
+- `git-commit-id-plugin` needs a commit: until the first commit add `-Dmaven.gitcommitid.skip=true` (the WAR can't be
+  packaged then, it needs `git.properties`).
+- Some platform dependencies come from repositories in `~/.m2/settings.xml`, so don't move `user.home` for a dev run;
+  point the data folder elsewhere with `-Dnomd.data=<folder>` instead.
+
+## Commands
+
+```sh
+mvn install -DskipTests -pl llm-vaadin-commons,nomd-protocol   # platform (and its test-jar) and protocol into ~/.m2
+mvn -N install                                                  # the parent POM (needed to build nomd-server alone)
+cd nomd-server
+mvn test -Dvaadin.skip=true                    # tests without preparing the frontend
+mvn test -Dtest=LocalizationTest               # one class
+MAVEN_OPTS="-Dnomd.data=/tmp/nomd-dev" mvn -DskipTests jetty:run   # dev mode at http://localhost:8080/
+mvn package                                    # WAR in target/nomd-server-<version>.war
+mvn package -Pdesktop                          # desktop distribution (jlink + jpackage)
+docker compose up --build                      # from the root; data in ./data
+./install-extensions.sh                        # from the root: provider extensions into ~/.nomd/extensions
+```
+
+First build is slow (Vaadin downloads Node.js and npm packages).
+
+## Architecture (as inherited from the platform and LingoLLM)
+
+- **No separate frontend.** Vaadin components live server-side and call Spring services directly. UI under `ui.*`,
+  services in `domain.service(.impl)`, repositories in `domain.repository`, entities in `domain.model`, all in
+  `com.github.enerccio.nomd`. The app names itself in `META-INF/build-info/build-info.properties`
+  (`application-id=nomd`: data folder `~/.nomd`, cookies, setting keys).
+- **Spring wiring is explicit XML** (`src/main/resources/META-INF/spring/*.xml`, `webapp/config/`). A new
+  service/repository needs a bean in `services-config.xml` (no component scan of service impls). A new entity must be
+  added to `webapp/config/persistence.xml` and to the migration.
+- **UI classes are created with `new`**, annotated `@Configurable`, and get `@Autowired` fields through compile-time
+  AspectJ weaving. Plain javac compiles but leaves injected fields `null`. Keep `-parameters` and `preserveAllLocals`.
+  `@Extendable` classes are woven at build time (`BuildTimeWeaver`, `process-classes`). Always test with `clean` after
+  weaving-relevant changes.
+- **`@PublicAPI(from = ...)`** on every instrumented method of an `@Extendable` class. `PublicAPISignatureTest` fails
+  when one is missing or differs and prints the annotation to paste; `from` is nomd's version (0.1.0 now). Never edit
+  an annotation only to silence the test.
+- **Transactions** come from Spring proxies (`@CommonTx`, `@CommonTxReadOnly`, `@NoTx`); self-calls are not
+  transactional.
+- **Ownership:** every user entity is an `OwnedEntity`; use `findAllForUser()` / `findForUser(uuid)`, never trust raw
+  ids. Deletes are soft; Cleanup purges following `@CleanupReference`.
+- **Schema:** one Flyway migration `V1__initial.sql`: the platform's tables first (copied from the platform), then
+  nomd's. Hibernate only validates, so an entity change without the SQL breaks startup. Until the first release V1 is
+  edited instead of adding `V2__*.sql`. Prefer `@ExtendedAttribute` fields (JSON in `extendedContent`) over columns,
+  except where SQL must query, sort, sum or join (nutrient values and diary entries are columns: day totals are sums).
+- **Localization:** the platform's keys are `L`; nomd's are `NM_L` (`loc/NM_L.java`) with texts in
+  `NomdLocalizationBundleEN`. Reuse an `L` key with the same English text first. Keys are grouped by prefix (`LABEL_`,
+  `ENUM_`, `ERROR_`, `MSG_`, ...); a new key goes at the end of its group in the enum and the bundle. A key no code
+  uses is removed.
+- **Styling:** CSS classes, not inline styles. `src/main/frontend/styles/shared-styles.css` imports the platform's
+  styles; a new rule gets a constant of the same name in `ui/NomdCssStyles`.
+- **Client-side JavaScript** goes through the platform's `ui.JavascriptLibrary`, never `executeJs` from UI classes.
+
+## Data and privacy
+
+- **Only code goes into git, never personal data.** `private/` holds the user's own data (Cronometer exports, foods
+  and recipes read from Cronometer, letters); it is in `.gitignore` and `.dockerignore`. Never commit it, and never
+  copy anything from it (or from the user's lab results, weight, diary, products) into code, tests, fixtures, docs or
+  `DESIGN.md`; examples are made up or generic. The repository is public.
+- The language model never invents nutrient values (DESIGN.md, Principles).
+
+## Other
+
+- When creating new files, add them to git.
+- Keep `DESIGN.md` current when a decision changes or a feature is built (its Status line, the roadmap).
+- There is no CHANGELOG or user/developer manual yet; when the first release approaches, follow LingoLLM's
+  (`CHANGELOG.MD`, `manual/` with Retype, `tools/check_dev_docs.py`).
+- Logging: logback. `src/main/resources/logback.xml` (DEBUG, dev) is replaced by `resources-release/logback.xml`
+  (INFO) in the WAR, so no diary content is logged in production.

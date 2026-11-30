@@ -1,0 +1,13 @@
+services:
+  nomd:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: nomd-app
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./data:/var/nomd/.nomd
+    environment:
+      - JAVA_TOOL_OPTIONS=-Duser.home=/var/nomd -Xms256m -Xmx512m -XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=/var/nomd/.nomd/heapdump.hprof

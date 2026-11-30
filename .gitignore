@@ -1,0 +1,24 @@
+# personal data: the Cronometer exports, scraped foods and recipes, letters; never committed
+/private/
+
+/.idea/
+*.iml
+.DS_Store
+/target/
+/tmp/
+/data/
+/dev.sql
+
+/nomd-protocol/target/
+/nomd-server/target/
+/nomd-server/node_modules/
+/nomd-server/package.json
+/nomd-server/package-lock.json
+/nomd-server/tsconfig.json
+/nomd-server/types.d.ts
+/nomd-server/vite.config.ts
+/nomd-server/vite.generated.ts
+/nomd-server/src/main/frontend/generated/
+/nomd-server/src/main/frontend/index.html
+/nomd-server/src/main/bundles/
+/nomd-server/src/main/resources/META-INF/VAADIN/config/flow-build-info.json

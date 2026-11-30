@@ -1,0 +1,8 @@
+nomd-server/target/
+.idea/
+/data/
+/nomd-server/node_modules/
+llm-vaadin-commons/target/
+llm-vaadin-commons-extensions/**/target/
+/private/
+nomd-protocol/target/

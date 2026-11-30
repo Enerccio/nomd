@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <!-- Parent of nomd: the one place that holds the version (the children inherit it).
+       To release, run `mvn versions:set -DnewVersion=<version> -DgenerateBackupPoms=false` in this folder. -->
+  <groupId>io.github.enerccio</groupId>
+  <artifactId>nomd-parent</artifactId>
+  <version>0.1.0</version>
+  <packaging>pom</packaging>
+  <name>nomd-parent</name>
+
+  <properties>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <java.version>25</java.version>
+    <junit.version>6.0.3</junit.version>
+  </properties>
+
+  <modules>
+    <!-- the submodule llm-vaadin-commons: the platform (users, models and limits, prompts, extensions, the HTTP API,
+         the generic UI); no parent POM, its own version -->
+    <module>llm-vaadin-commons</module>
+    <!-- the public API: JSON Schemas and OpenAPI, the source of the phone apps' clients and the MCP tools -->
+    <module>nomd-protocol</module>
+    <!-- the application: web UI, food database, diary, API -->
+    <module>nomd-server</module>
+    <!-- the submodule llm-vaadin-commons-extensions: the extensions that need only the platform (model providers, the
+         Gemma 4 tools fix, ...); its own parent POM and version -->
+    <module>llm-vaadin-commons-extensions</module>
+  </modules>
+
+  <!-- the phone apps (nomd-ios, nomd-android) join the reactor in profiles of their own when they exist, as in Joi -->
+</project>

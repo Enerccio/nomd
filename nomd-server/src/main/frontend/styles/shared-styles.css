@@ -1,0 +1,16 @@
+/* the platform's shared look first (Vaadin copies the platform JAR's META-INF/frontend to generated/jar-resources),
+   then nomd's own rules; each class has its constant in NomdCssStyles */
+@import "../generated/jar-resources/styles/platform-styles.css";
+
+/* Images of resources */
+.message-images {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--lumo-space-m);
+    margin-top: var(--lumo-space-s);
+}
+
+.message-image {
+    height: auto;
+    border-radius: var(--lumo-border-radius-s);
+}

@@ -1,0 +1,536 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <parent>
+    <groupId>io.github.enerccio</groupId>
+    <artifactId>nomd-parent</artifactId>
+    <version>0.1.0</version>
+    <relativePath>../pom.xml</relativePath>
+  </parent>
+
+  <artifactId>nomd-server</artifactId>
+  <packaging>war</packaging>
+  <name>nomd-server</name>
+
+  <properties>
+    <!-- the version of LLM Vaadin Commons (the submodule llm-vaadin-commons) -->
+    <llm-vaadin-commons.version>1.0.1</llm-vaadin-commons.version>
+    <nomd.build.timestamp>${maven.build.timestamp}</nomd.build.timestamp>
+    <maven.build.timestamp.format>dd.MM.yyyy HH:mm</maven.build.timestamp.format>
+
+    <java.version>25</java.version>
+    <maven.compiler.source>25</maven.compiler.source>
+    <maven.compiler.target>25</maven.compiler.target>
+    <vaadin.version>25.2.3</vaadin.version>
+    <spring.version>7.0.8</spring.version>
+    <junit.version>6.0.3</junit.version>
+    <!-- test JVMs, each with its own Spring context and SQLite database -->
+    <test.forks>2</test.forks>
+    <test.heap>-Xmx1g</test.heap>
+    <!-- a save of an entity from a copy older than its row fails the test (StaleSaves); -Dtest.staleSaves=log only logs it -->
+    <test.staleSaves>fail</test.staleSaves>
+    <argLine></argLine>
+  </properties>
+
+  <dependencyManagement>
+    <dependencies>
+      <dependency>
+        <groupId>org.junit</groupId>
+        <artifactId>junit-bom</artifactId>
+        <version>${junit.version}</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
+
+      <dependency>
+        <groupId>com.vaadin</groupId>
+        <artifactId>vaadin-bom</artifactId>
+        <version>${vaadin.version}</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
+    </dependencies>
+  </dependencyManagement>
+
+  <dependencies>
+    <!-- the platform (the submodule llm-vaadin-commons): users, models and limits, prompts, extensions, the generic UI;
+         it brings the libraries of the application (Vaadin, Spring, Hibernate, SQLite, Flyway, ...) as its own
+         dependencies -->
+    <dependency>
+      <groupId>io.github.enerccio</groupId>
+      <artifactId>llm-vaadin-commons</artifactId>
+      <version>${llm-vaadin-commons.version}</version>
+    </dependency>
+
+    <!-- the test base of the platform (PlatformTestBase, MockLLMServer, the CRUD contracts), its test-jar -->
+    <dependency>
+      <groupId>io.github.enerccio</groupId>
+      <artifactId>llm-vaadin-commons</artifactId>
+      <version>${llm-vaadin-commons.version}</version>
+      <type>test-jar</type>
+      <scope>test</scope>
+    </dependency>
+
+    <!-- the public API (JSON Schemas, OpenAPI) shared with the phone apps and the MCP server -->
+    <dependency>
+      <groupId>io.github.enerccio</groupId>
+      <artifactId>nomd-protocol</artifactId>
+      <version>${project.version}</version>
+    </dependency>
+
+    <dependency>
+      <groupId>com.vaadin</groupId>
+      <artifactId>vaadin-dev</artifactId>
+    </dependency>
+
+    <dependency>
+      <groupId>commons-io</groupId>
+      <artifactId>commons-io</artifactId>
+      <version>2.18.0</version>
+    </dependency>
+
+    <!-- SERVLET API -->
+    <dependency>
+      <groupId>jakarta.servlet</groupId>
+      <artifactId>jakarta.servlet-api</artifactId>
+      <version>6.1.0</version>
+      <scope>provided</scope>
+    </dependency>
+
+    <!-- TESTS -->
+    <dependency>
+      <groupId>org.junit.jupiter</groupId>
+      <artifactId>junit-jupiter</artifactId>
+      <scope>test</scope>
+    </dependency>
+
+    <dependency>
+      <groupId>org.springframework</groupId>
+      <artifactId>spring-test</artifactId>
+      <version>${spring.version}</version>
+      <scope>test</scope>
+    </dependency>
+
+    <!-- EL for hibernate-validator, provided by the servlet container at runtime -->
+    <dependency>
+      <groupId>org.glassfish.expressly</groupId>
+      <artifactId>expressly</artifactId>
+      <version>5.0.0</version>
+      <scope>test</scope>
+    </dependency>
+
+    <dependency>
+      <groupId>org.assertj</groupId>
+      <artifactId>assertj-core</artifactId>
+      <version>3.27.7</version>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <resources>
+      <resource>
+        <directory>src/main/resources</directory>
+      </resource>
+      <!-- on the classpath for tests and jetty:run too, not only in the WAR (see the maven-war-plugin) -->
+      <resource>
+        <directory>src/main/resources-raw</directory>
+        <filtering>false</filtering>
+      </resource>
+    </resources>
+    <plugins>
+      <plugin>
+        <groupId>pl.project13.maven</groupId>
+        <artifactId>git-commit-id-plugin</artifactId>
+        <version>4.0.0</version>
+        <executions>
+          <execution>
+            <id>get-the-git-infos</id>
+            <goals>
+              <goal>revision</goal>
+            </goals>
+            <phase>initialize</phase>
+          </execution>
+        </executions>
+        <configuration>
+          <generateGitPropertiesFile>true</generateGitPropertiesFile>
+          <generateGitPropertiesFilename>${project.build.outputDirectory}/git.properties</generateGitPropertiesFilename>
+          <includeOnlyProperties>
+            <includeOnlyProperty>^git.commit.id.abbrev$</includeOnlyProperty>
+            <includeOnlyProperty>^git.commit.id.full$</includeOnlyProperty>
+            <includeOnlyProperty>^git.commit.time$</includeOnlyProperty>
+            <includeOnlyProperty>^git.commit.user.email$</includeOnlyProperty>
+            <includeOnlyProperty>^git.closest.tag.name$</includeOnlyProperty>
+          </includeOnlyProperties>
+          <commitIdGenerationMode>full</commitIdGenerationMode>
+        </configuration>
+      </plugin>
+
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-compiler-plugin</artifactId>
+        <version>3.15.0</version>
+        <configuration>
+          <source>${java.version}</source>
+          <target>${java.version}</target>
+          <encoding>UTF-8</encoding>
+          <!-- same as the aspectj compiler, extensions resolve method arguments by name -->
+          <parameters>true</parameters>
+        </configuration>
+      </plugin>
+
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-surefire-plugin</artifactId>
+        <version>3.5.4</version>
+        <configuration>
+          <!-- a Spring context (and its database) per JVM: the @Configurable aspect is one for the JVM -->
+          <forkCount>${test.forks}</forkCount>
+          <reuseForks>true</reuseForks>
+          <argLine>@{argLine} ${test.heap} -XX:+EnableDynamicAgentLoading -Djdk.attach.allowAttachSelf=true -Djava.awt.headless=true -Dapple.awt.UIElement=true</argLine>
+          <systemPropertyVariables>
+            <nomd.test.home>${project.build.directory}/test-home</nomd.test.home>
+            <nomd.test.woven>true</nomd.test.woven>
+            <nomd.staleSaves>${test.staleSaves}</nomd.staleSaves>
+            <!-- the profile "test" leaves out what needs a web context (OSGi, see extensions-config.xml) -->
+            <spring.profiles.active>test</spring.profiles.active>
+          </systemPropertyVariables>
+        </configuration>
+      </plugin>
+
+      <!-- The hooks of the extensions are woven into the @Extendable classes at build time (BuildTimeWeaver, after
+           the AspectJ compiler), so the packaged application needs no instrumentation agent -->
+      <plugin>
+        <groupId>org.codehaus.mojo</groupId>
+        <artifactId>exec-maven-plugin</artifactId>
+        <version>3.5.0</version>
+        <executions>
+          <execution>
+            <id>weave-extendable</id>
+            <phase>process-classes</phase>
+            <goals>
+              <goal>java</goal>
+            </goals>
+            <configuration>
+              <mainClass>com.github.enerccio.llm.commons.instruct.BuildTimeWeaver</mainClass>
+              <classpathScope>compile</classpathScope>
+              <arguments>
+                <argument>${project.build.outputDirectory}</argument>
+              </arguments>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+
+      <plugin>
+        <groupId>org.eclipse.jetty.ee11</groupId>
+        <artifactId>jetty-ee11-maven-plugin</artifactId>
+        <version>12.1.15</version>
+        <configuration>
+          <webApp>
+            <contextPath>/</contextPath>
+          </webApp>
+        </configuration>
+        <dependencies>
+          <dependency>
+            <groupId>org.eclipse.jetty</groupId>
+            <artifactId>jetty-server</artifactId>
+            <version>12.1.15</version>
+          </dependency>
+        </dependencies>
+      </plugin>
+
+      <plugin>
+        <artifactId>maven-war-plugin</artifactId>
+        <version>3.5.1</version>
+        <configuration>
+          <filters>
+            <filter>src/main/resources/META-INF/build-info/build-info.properties</filter>
+            <filter>${project.build.outputDirectory}/git.properties</filter>
+          </filters>
+          <filteringDeploymentDescriptors>true</filteringDeploymentDescriptors>
+          <!-- the Vaadin build info (flow-build-info.json) comes only from vaadin-maven-plugin: build-frontend
+               writes the production one into the WAR, a development one left in src/main/resources for IDE runs
+               must never get there -->
+          <packagingExcludes>**/gwt-unitCache/**,WEB-INF/classes/META-INF/VAADIN/config/flow-build-info.json.*</packagingExcludes>
+          <webResources>
+            <!-- release logging (INFO, no chat content) - the WAR gets it instead of the development
+                 logback.xml, which stays in target/classes for IDE runs and mvn jetty:run -->
+            <resource>
+              <directory>src/main/resources-release</directory>
+              <targetPath>WEB-INF/classes</targetPath>
+              <filtering>false</filtering>
+            </resource>
+
+            <resource>
+              <directory>src/main/resources</directory>
+              <targetPath>WEB-INF/classes</targetPath>
+              <filtering>true</filtering>
+              <excludes>
+                <exclude>META-INF/VAADIN/config/flow-build-info.json*</exclude>
+                <exclude>logback.xml</exclude>
+              </excludes>
+            </resource>
+
+            <resource>
+              <directory>src/main/resources-raw</directory>
+              <targetPath>WEB-INF/classes</targetPath>
+              <filtering>false</filtering>
+            </resource>
+          </webResources>
+          <attachClasses>true</attachClasses>
+          <failOnMissingWebXml>false</failOnMissingWebXml>
+        </configuration>
+      </plugin>
+
+      <plugin>
+        <groupId>com.vaadin</groupId>
+        <artifactId>vaadin-maven-plugin</artifactId>
+        <version>${vaadin.version}</version>
+        <configuration>
+          <!-- the default (true) scans the bytecode of the app and bundles only the components it references;
+               OSGi extensions are loaded at runtime and may use any Vaadin component (e.g. RadioButtonGroup),
+               so bundle every component on the classpath -->
+          <optimizeBundle>false</optimizeBundle>
+        </configuration>
+        <executions>
+          <execution>
+            <goals>
+              <goal>clean-frontend</goal>
+              <goal>prepare-frontend</goal>
+              <goal>build-frontend</goal>
+            </goals>
+          </execution>
+        </executions>
+      </plugin>
+
+      <plugin>
+        <groupId>org.codehaus.mojo</groupId>
+        <artifactId>aspectj-maven-plugin</artifactId>
+        <version>1.16.0</version>
+        <dependencies>
+          <dependency>
+            <groupId>org.aspectj</groupId>
+            <artifactId>aspectjrt</artifactId>
+            <version>1.9.27</version>
+          </dependency>
+          <dependency>
+            <groupId>org.aspectj</groupId>
+            <artifactId>aspectjtools</artifactId>
+            <version>1.9.27</version>
+          </dependency>
+        </dependencies>
+        <configuration>
+          <complianceLevel>${java.version}</complianceLevel>
+          <source>${java.version}</source>
+          <target>${java.version}</target>
+          <encoding>UTF-8</encoding>
+          <aspectLibraries>
+            <aspectLibrary>
+              <groupId>org.springframework</groupId>
+              <artifactId>spring-aspects</artifactId>
+            </aspectLibrary>
+          </aspectLibraries>
+
+          <preserveAllLocals>true</preserveAllLocals>
+          <additionalCompilerArgs>
+            <arg>-g</arg>
+            <arg>-parameters</arg>
+          </additionalCompilerArgs>
+        </configuration>
+        <executions>
+          <execution>
+            <goals>
+              <goal>compile</goal>
+              <goal>test-compile</goal>
+            </goals>
+          </execution>
+        </executions>
+      </plugin>
+    </plugins>
+  </build>
+  <profiles>
+    <!--
+      Desktop distribution: mvn package -Pdesktop
+
+      Builds a self-contained nomd for personal computers - no installed Java or server needed:
+        target/desktop/nomd-<version>/   portable folder: bin/nomd(.bat), app/ (launcher),
+                                               server/ (jetty-home + nomd.war), runtime/ (jlink)
+        target/desktop/package/                native app made by jpackage (nomd.app on macOS,
+                                               nomd/ with an .exe on Windows, bin/nomd on Linux)
+        target/desktop/nomd-<version>-<os>-<arch>.tar.gz|zip       archive of the portable folder
+        target/desktop/nomd-<version>-<os>-<arch>-app.tar.gz|zip   archive of the native app
+
+      The WAR is the same as for the server, packaged in Vaadin production mode, and it runs on jetty-home (the
+      Jetty distribution the Docker image uses) started in-process by DesktopLauncher (src/desktop/java). The
+      launcher listens on 127.0.0.1, opens the browser and offers a tray icon to open/quit.
+
+      jlink/jpackage come from the JDK running Maven and produce a runtime for the current OS and CPU only, build on
+      each target platform. jpackage needs a numeric version (no -SNAPSHOT), override with -Ddesktop.appVersion.
+    -->
+    <profile>
+      <id>desktop</id>
+
+      <properties>
+        <desktop.dir>${project.build.directory}/desktop</desktop.dir>
+        <desktop.dist>${desktop.dir}/nomd-${project.version}</desktop.dist>
+        <desktop.appVersion>${project.version}</desktop.appVersion>
+        <desktop.jetty.version>12.1.10</desktop.jetty.version>
+        <!-- JDK modules of the runtime image: the app, Jetty, the ByteBuddy agent (jdk.attach, java.instrument)
+             and the tray icon / browser opening (java.desktop) -->
+        <desktop.modules>java.base,java.compiler,java.datatransfer,java.desktop,java.instrument,java.logging,java.management,java.naming,java.net.http,java.prefs,java.rmi,java.scripting,java.security.jgss,java.security.sasl,java.sql,java.sql.rowset,java.transaction.xa,java.xml,java.xml.crypto,jdk.attach,jdk.charsets,jdk.crypto.ec,jdk.localedata,jdk.management,jdk.naming.dns,jdk.net,jdk.unsupported,jdk.zipfs</desktop.modules>
+        <desktop.javaOptions>-Djdk.attach.allowAttachSelf=true -XX:+EnableDynamicAgentLoading --enable-native-access=ALL-UNNAMED</desktop.javaOptions>
+      </properties>
+
+      <build>
+        <plugins>
+          <plugin>
+            <artifactId>maven-antrun-plugin</artifactId>
+            <version>3.1.0</version>
+            <executions>
+              <execution>
+                <id>desktop-distribution</id>
+                <phase>package</phase>
+                <goals>
+                  <goal>run</goal>
+                </goals>
+                <configuration>
+                  <target>
+                    <property name="app" value="${desktop.dist}/app"/>
+                    <!-- server files are not on the launcher's classpath (jpackage would put every jar there) -->
+                    <property name="server" value="${desktop.dist}/server"/>
+                    <condition property="desktop.os" value="windows">
+                      <os family="windows"/>
+                    </condition>
+                    <condition property="desktop.os" value="macos">
+                      <os family="mac"/>
+                    </condition>
+                    <property name="desktop.os" value="linux"/>
+
+                    <delete dir="${desktop.dist}"/>
+                    <delete dir="${desktop.dir}/package"/>
+                    <delete dir="${desktop.dir}/classes"/>
+
+                    <!-- launcher: JDK only, compiled apart from the webapp so it never gets into the WAR -->
+                    <mkdir dir="${desktop.dir}/classes"/>
+                    <javac srcdir="src/desktop/java" destdir="${desktop.dir}/classes" release="${java.version}"
+                           includeantruntime="false" encoding="UTF-8" debug="true"/>
+                    <mkdir dir="${app}"/>
+                    <jar destfile="${app}/nomd-launcher.jar" basedir="${desktop.dir}/classes">
+                      <manifest>
+                        <attribute name="Main-Class" value="com.github.enerccio.nomd.desktop.DesktopLauncher"/>
+                        <attribute name="Implementation-Version" value="${project.version}"/>
+                      </manifest>
+                    </jar>
+
+                    <copy file="${project.build.directory}/${project.build.finalName}.war" tofile="${server}/nomd.war"/>
+                    <unzip src="${desktop.dir}/download/jetty-home-${desktop.jetty.version}.zip" dest="${server}/jetty-home">
+                      <cutdirsmapper dirs="1"/>
+                    </unzip>
+
+                    <!-- trimmed Java runtime for this platform -->
+                    <exec executable="${java.home}/bin/jlink" failonerror="true">
+                      <arg value="--add-modules"/>
+                      <arg value="${desktop.modules}"/>
+                      <arg value="--strip-debug"/>
+                      <arg value="--no-header-files"/>
+                      <arg value="--no-man-pages"/>
+                      <arg value="--compress=zip-6"/>
+                      <arg value="--output"/>
+                      <arg value="${desktop.dist}/runtime"/>
+                    </exec>
+
+                    <copy todir="${desktop.dist}/bin">
+                      <fileset dir="src/desktop/bin"/>
+                    </copy>
+                    <chmod file="${desktop.dist}/bin/nomd" perm="755"/>
+
+                    <!-- native application (app image, no installer - needs no signing to try out) -->
+                    <exec executable="${java.home}/bin/jpackage" failonerror="true">
+                      <arg value="--type"/>
+                      <arg value="app-image"/>
+                      <arg value="--name"/>
+                      <arg value="nomd"/>
+                      <arg value="--app-version"/>
+                      <arg value="${desktop.appVersion}"/>
+                      <arg value="--vendor"/>
+                      <arg value="enerccio"/>
+                      <arg value="--input"/>
+                      <arg value="${app}"/>
+                      <arg value="--main-jar"/>
+                      <arg value="nomd-launcher.jar"/>
+                      <arg value="--app-content"/>
+                      <arg value="${server}"/>
+                      <arg value="--runtime-image"/>
+                      <arg value="${desktop.dist}/runtime"/>
+                      <arg value="--java-options"/>
+                      <arg value="${desktop.javaOptions} -Dapple.awt.UIElement=true"/>
+                      <arg value="--dest"/>
+                      <arg value="${desktop.dir}/package"/>
+                    </exec>
+
+                    <!-- archives of the portable folder and of the app image: tar keeps file permissions (an
+                         app bundle or launcher without its executable bit is broken), Windows tar (bsdtar from
+                         System32, not Git's GNU tar that may come first on PATH) writes zip -->
+                    <property environment="env"/>
+                    <condition property="desktop.archiveExt" value="zip" else="tar.gz">
+                      <os family="windows"/>
+                    </condition>
+                    <condition property="desktop.tarFlags" value="-a -c -f" else="-c -z -f">
+                      <os family="windows"/>
+                    </condition>
+                    <condition property="desktop.tar" value="${env.SystemRoot}\System32\tar.exe" else="tar">
+                      <os family="windows"/>
+                    </condition>
+                    <property name="desktop.archiveBase" value="nomd-${project.version}-${desktop.os}-${os.arch}"/>
+                    <delete>
+                      <fileset dir="${desktop.dir}" includes="nomd-*.tar.gz,nomd-*.zip"/>
+                    </delete>
+                    <exec executable="${desktop.tar}" dir="${desktop.dir}" failonerror="true">
+                      <arg line="${desktop.tarFlags}"/>
+                      <arg value="${desktop.archiveBase}.${desktop.archiveExt}"/>
+                      <arg value="nomd-${project.version}"/>
+                    </exec>
+                    <exec executable="${desktop.tar}" dir="${desktop.dir}/package" failonerror="true">
+                      <arg line="${desktop.tarFlags}"/>
+                      <arg value="../${desktop.archiveBase}-app.${desktop.archiveExt}"/>
+                      <arg value="."/>
+                    </exec>
+                  </target>
+                </configuration>
+              </execution>
+            </executions>
+          </plugin>
+
+          <plugin>
+            <artifactId>maven-dependency-plugin</artifactId>
+            <version>3.7.0</version>
+            <executions>
+              <execution>
+                <id>desktop-jetty-home</id>
+                <phase>prepare-package</phase>
+                <goals>
+                  <goal>copy</goal>
+                </goals>
+                <configuration>
+                  <artifactItems>
+                    <artifactItem>
+                      <groupId>org.eclipse.jetty</groupId>
+                      <artifactId>jetty-home</artifactId>
+                      <version>${desktop.jetty.version}</version>
+                      <type>zip</type>
+                    </artifactItem>
+                  </artifactItems>
+                  <outputDirectory>${desktop.dir}/download</outputDirectory>
+                </configuration>
+              </execution>
+            </executions>
+          </plugin>
+
+        </plugins>
+      </build>
+    </profile>
+  </profiles>
+</project>

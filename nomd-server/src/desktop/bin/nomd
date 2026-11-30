@@ -1,0 +1,10 @@
+#!/bin/sh
+# Starts nomd on the bundled Java runtime. Options: nomd --help
+# Extra JVM options can be passed in NOMD_JAVA_OPTS (e.g. -Xmx2g).
+DIR="$(cd "$(dirname "$0")/.." && pwd)"
+# NOMD_JAVA_OPTS is split into separate JVM options on purpose
+# shellcheck disable=SC2086
+exec "$DIR/runtime/bin/java" \
+  -Djdk.attach.allowAttachSelf=true -XX:+EnableDynamicAgentLoading --enable-native-access=ALL-UNNAMED \
+  $NOMD_JAVA_OPTS \
+  -jar "$DIR/app/nomd-launcher.jar" "$@"

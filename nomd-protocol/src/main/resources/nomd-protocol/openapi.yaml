@@ -1,0 +1,24 @@
+openapi: 3.1.0
+info:
+  title: nomd API
+  version: "0.1"
+  description: |
+    The HTTP API of a nomd server for the phone apps, the MCP server and other programs: foods, the diary, day totals,
+    recipes, cookware, biometrics. The message shapes are the JSON Schemas in `schemas/` (the source of truth); the
+    Java records of `nomd-protocol`, the Swift and the Kotlin clients follow them.
+
+    **Auth.** The platform's API keys (llm-vaadin-commons, `/api/v1`): a key created in the user's settings, sent as
+    `Authorization: Bearer <key>`. A call without a valid key gets 401.
+
+    **Versioning.** `major.minor`: a minor version only adds fields and calls, and clients ignore what they do not know.
+    A new major version gets a new path.
+
+    Nothing of nomd's own is described yet; the platform's calls (`GET /api/v1`, the commands) are documented by the
+    server itself.
+servers:
+  - url: http://localhost:8080
+paths: {}
+components:
+  schemas:
+    Nutrient:
+      $ref: "schemas/Nutrient.schema.json"

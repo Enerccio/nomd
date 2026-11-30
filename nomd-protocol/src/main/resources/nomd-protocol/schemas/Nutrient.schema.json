@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/Nutrient.schema.json",
+  "title": "Nutrient",
+  "description": "One nutrient of the catalog (DESIGN.md, Food database): a stable code, its name and unit, the nutrient it is part of (Fiber for Soluble Fiber), and the USDA nutrient number where one exists.",
+  "type": "object",
+  "required": ["code", "name", "unit"],
+  "properties": {
+    "code": {
+      "type": "string",
+      "pattern": "^[a-z0-9_]+$",
+      "description": "Stable code, e.g. energy_kcal, protein, fiber_soluble, vitamin_b12."
+    },
+    "name": {
+      "type": "string",
+      "description": "The English name; the UI shows a localized one."
+    },
+    "unit": {
+      "type": "string",
+      "enum": ["kcal", "kJ", "g", "mg", "µg", "IU"]
+    },
+    "parent": {
+      "type": "string",
+      "description": "The code of the nutrient this one is part of."
+    },
+    "usdaNumber": {
+      "type": "integer",
+      "description": "The USDA FoodData Central nutrient number."
+    }
+  },
+  "additionalProperties": false
+}
