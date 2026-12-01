@@ -51,6 +51,12 @@ public interface FoodService extends ExtendableService<Food, FoodRepository> {
     Food setIngredients(Food recipe, List<RecipeIngredient> ingredients) throws Exception;
 
     /**
+     * Replaces the recipe's ingredients as they are given (food, grams, amount and note), without resolving portions
+     * and without computing the recipe: for an import whose values come with the recipe.
+     */
+    void setIngredientsAsGiven(Food recipe, List<RecipeIngredient> ingredients) throws Exception;
+
+    /**
      * Computes a recipe from its ingredients: the raw weight, and the values per 100 g of the cooked weight (the raw
      * weight when it was not weighed), stored as the recipe's values.
      *

@@ -7,9 +7,9 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * The nutrient catalog: every nutrient nomd knows, in display order (the order of the constants). It covers the 59
- * nutrients of Cronometer's daily summary plus alcohol. Every source (USDA, Open Food Facts, kaloricketabulky, a label)
- * maps its values onto these codes; {@code FoodNutrient} stores the {@link #getCode() code}, so a code never changes
+ * The nutrient catalog: every nutrient nomd knows, in display order (the order of the constants). It covers every
+ * nutrient a Cronometer food shows (the 59 of its daily summary and the rest of its detail view). Every source (USDA,
+ * Open Food Facts, kaloricketabulky, a label) maps its values onto these codes; {@code FoodNutrient} stores the {@link #getCode() code}, so a code never changes
  * once released. The USDA number is FoodData Central's nutrient number where one fits, {@code 0} where USDA has none.
  * <p>
  * Labels give salt, not sodium: salt is stored as {@link #SODIUM} ({@code sodium = salt / 2.5}) and shown back as salt
@@ -24,6 +24,8 @@ public enum Nutrient {
     ALCOHOL("alcohol", NutrientUnit.G, null, 221, NM_L.ENUM_NUTRIENT_ALCOHOL),
     OXALATE("oxalate", NutrientUnit.MG, null, 0, NM_L.ENUM_NUTRIENT_OXALATE),
     PHYTATE("phytate", NutrientUnit.MG, null, 0, NM_L.ENUM_NUTRIENT_PHYTATE),
+    ASH("ash", NutrientUnit.G, null, 207, NM_L.ENUM_NUTRIENT_ASH),
+    BETA_HYDROXYBUTYRATE("beta_hydroxybutyrate", NutrientUnit.G, null, 0, NM_L.ENUM_NUTRIENT_BETA_HYDROXYBUTYRATE),
 
     // --- carbohydrates ---
     CARBS("carbs", NutrientUnit.G, null, 205, NM_L.ENUM_NUTRIENT_CARBS),
@@ -32,6 +34,15 @@ public enum Nutrient {
     FIBER_INSOLUBLE("fiber_insoluble", NutrientUnit.G, FIBER, 297, NM_L.ENUM_NUTRIENT_FIBER_INSOLUBLE),
     STARCH("starch", NutrientUnit.G, CARBS, 209, NM_L.ENUM_NUTRIENT_STARCH),
     SUGARS("sugars", NutrientUnit.G, CARBS, 269, NM_L.ENUM_NUTRIENT_SUGARS),
+    ADDED_SUGARS("added_sugars", NutrientUnit.G, SUGARS, 539, NM_L.ENUM_NUTRIENT_ADDED_SUGARS),
+    SUCROSE("sucrose", NutrientUnit.G, SUGARS, 210, NM_L.ENUM_NUTRIENT_SUCROSE),
+    GLUCOSE("glucose", NutrientUnit.G, SUGARS, 211, NM_L.ENUM_NUTRIENT_GLUCOSE),
+    FRUCTOSE("fructose", NutrientUnit.G, SUGARS, 212, NM_L.ENUM_NUTRIENT_FRUCTOSE),
+    LACTOSE("lactose", NutrientUnit.G, SUGARS, 213, NM_L.ENUM_NUTRIENT_LACTOSE),
+    MALTOSE("maltose", NutrientUnit.G, SUGARS, 214, NM_L.ENUM_NUTRIENT_MALTOSE),
+    GALACTOSE("galactose", NutrientUnit.G, SUGARS, 287, NM_L.ENUM_NUTRIENT_GALACTOSE),
+    SUGAR_ALCOHOL("sugar_alcohol", NutrientUnit.G, CARBS, 0, NM_L.ENUM_NUTRIENT_SUGAR_ALCOHOL),
+    ALLULOSE("allulose", NutrientUnit.G, CARBS, 0, NM_L.ENUM_NUTRIENT_ALLULOSE),
 
     // --- fats ---
     FAT("fat", NutrientUnit.G, null, 204, NM_L.ENUM_NUTRIENT_FAT),
@@ -47,6 +58,7 @@ public enum Nutrient {
     LA("la", NutrientUnit.G, OMEGA_6, 675, NM_L.ENUM_NUTRIENT_LA),
     AA("aa", NutrientUnit.G, OMEGA_6, 620, NM_L.ENUM_NUTRIENT_AA),
     TRANS("trans", NutrientUnit.G, FAT, 605, NM_L.ENUM_NUTRIENT_TRANS),
+    PHYTOSTEROL("phytosterol", NutrientUnit.MG, FAT, 636, NM_L.ENUM_NUTRIENT_PHYTOSTEROL),
 
     // --- protein and amino acids ---
     PROTEIN("protein", NutrientUnit.G, null, 203, NM_L.ENUM_NUTRIENT_PROTEIN),
@@ -61,6 +73,14 @@ public enum Nutrient {
     TRYPTOPHAN("tryptophan", NutrientUnit.G, PROTEIN, 501, NM_L.ENUM_NUTRIENT_TRYPTOPHAN),
     TYROSINE("tyrosine", NutrientUnit.G, PROTEIN, 509, NM_L.ENUM_NUTRIENT_TYROSINE),
     VALINE("valine", NutrientUnit.G, PROTEIN, 510, NM_L.ENUM_NUTRIENT_VALINE),
+    ALANINE("alanine", NutrientUnit.G, PROTEIN, 513, NM_L.ENUM_NUTRIENT_ALANINE),
+    ARGININE("arginine", NutrientUnit.G, PROTEIN, 511, NM_L.ENUM_NUTRIENT_ARGININE),
+    ASPARTIC_ACID("aspartic_acid", NutrientUnit.G, PROTEIN, 514, NM_L.ENUM_NUTRIENT_ASPARTIC_ACID),
+    GLUTAMIC_ACID("glutamic_acid", NutrientUnit.G, PROTEIN, 515, NM_L.ENUM_NUTRIENT_GLUTAMIC_ACID),
+    GLYCINE("glycine", NutrientUnit.G, PROTEIN, 516, NM_L.ENUM_NUTRIENT_GLYCINE),
+    PROLINE("proline", NutrientUnit.G, PROTEIN, 517, NM_L.ENUM_NUTRIENT_PROLINE),
+    SERINE("serine", NutrientUnit.G, PROTEIN, 518, NM_L.ENUM_NUTRIENT_SERINE),
+    HYDROXYPROLINE("hydroxyproline", NutrientUnit.G, PROTEIN, 521, NM_L.ENUM_NUTRIENT_HYDROXYPROLINE),
 
     // --- vitamins ---
     VITAMIN_B1("vitamin_b1", NutrientUnit.MG, null, 404, NM_L.ENUM_NUTRIENT_VITAMIN_B1),
@@ -71,10 +91,21 @@ public enum Nutrient {
     VITAMIN_B12("vitamin_b12", NutrientUnit.UG, null, 418, NM_L.ENUM_NUTRIENT_VITAMIN_B12),
     FOLATE("folate", NutrientUnit.UG, null, 435, NM_L.ENUM_NUTRIENT_FOLATE),
     VITAMIN_A("vitamin_a", NutrientUnit.UG, null, 320, NM_L.ENUM_NUTRIENT_VITAMIN_A),
+    RETINOL("retinol", NutrientUnit.UG, VITAMIN_A, 319, NM_L.ENUM_NUTRIENT_RETINOL),
+    ALPHA_CAROTENE("alpha_carotene", NutrientUnit.UG, null, 322, NM_L.ENUM_NUTRIENT_ALPHA_CAROTENE),
+    BETA_CAROTENE("beta_carotene", NutrientUnit.UG, null, 321, NM_L.ENUM_NUTRIENT_BETA_CAROTENE),
+    BETA_CRYPTOXANTHIN("beta_cryptoxanthin", NutrientUnit.UG, null, 334, NM_L.ENUM_NUTRIENT_BETA_CRYPTOXANTHIN),
+    LUTEIN_ZEAXANTHIN("lutein_zeaxanthin", NutrientUnit.UG, null, 338, NM_L.ENUM_NUTRIENT_LUTEIN_ZEAXANTHIN),
+    LYCOPENE("lycopene", NutrientUnit.UG, null, 337, NM_L.ENUM_NUTRIENT_LYCOPENE),
     VITAMIN_C("vitamin_c", NutrientUnit.MG, null, 401, NM_L.ENUM_NUTRIENT_VITAMIN_C),
     VITAMIN_D("vitamin_d", NutrientUnit.IU, null, 324, NM_L.ENUM_NUTRIENT_VITAMIN_D),
     VITAMIN_E("vitamin_e", NutrientUnit.MG, null, 323, NM_L.ENUM_NUTRIENT_VITAMIN_E),
+    TOCOPHEROL_BETA("tocopherol_beta", NutrientUnit.MG, null, 341, NM_L.ENUM_NUTRIENT_TOCOPHEROL_BETA),
+    TOCOPHEROL_GAMMA("tocopherol_gamma", NutrientUnit.MG, null, 342, NM_L.ENUM_NUTRIENT_TOCOPHEROL_GAMMA),
+    TOCOPHEROL_DELTA("tocopherol_delta", NutrientUnit.MG, null, 343, NM_L.ENUM_NUTRIENT_TOCOPHEROL_DELTA),
     VITAMIN_K("vitamin_k", NutrientUnit.UG, null, 430, NM_L.ENUM_NUTRIENT_VITAMIN_K),
+    CHOLINE("choline", NutrientUnit.MG, null, 421, NM_L.ENUM_NUTRIENT_CHOLINE),
+    BIOTIN("biotin", NutrientUnit.UG, null, 416, NM_L.ENUM_NUTRIENT_BIOTIN),
 
     // --- minerals ---
     CALCIUM("calcium", NutrientUnit.MG, null, 301, NM_L.ENUM_NUTRIENT_CALCIUM),
@@ -87,6 +118,10 @@ public enum Nutrient {
     SELENIUM("selenium", NutrientUnit.UG, null, 317, NM_L.ENUM_NUTRIENT_SELENIUM),
     SODIUM("sodium", NutrientUnit.MG, null, 307, NM_L.ENUM_NUTRIENT_SODIUM),
     ZINC("zinc", NutrientUnit.MG, null, 309, NM_L.ENUM_NUTRIENT_ZINC),
+    IODINE("iodine", NutrientUnit.UG, null, 314, NM_L.ENUM_NUTRIENT_IODINE),
+    CHROMIUM("chromium", NutrientUnit.UG, null, 0, NM_L.ENUM_NUTRIENT_CHROMIUM),
+    MOLYBDENUM("molybdenum", NutrientUnit.UG, null, 0, NM_L.ENUM_NUTRIENT_MOLYBDENUM),
+    FLUORIDE("fluoride", NutrientUnit.UG, null, 313, NM_L.ENUM_NUTRIENT_FLUORIDE),
     ;
 
     private final String code;

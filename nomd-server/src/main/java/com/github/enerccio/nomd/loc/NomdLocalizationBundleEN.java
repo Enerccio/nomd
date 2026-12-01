@@ -51,6 +51,7 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_SHARED, "Shared");
         setValue(NM_L.LABEL_SHA256, "SHA-256");
         setValue(NM_L.LABEL_DIARY, "Diary");
+        setValue(NM_L.LABEL_IMPORT_CRONOMETER, "Import from Cronometer");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Uninstalled");
@@ -130,6 +131,41 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.ENUM_NUTRIENT_SELENIUM, "Selenium");
         setValue(NM_L.ENUM_NUTRIENT_SODIUM, "Sodium");
         setValue(NM_L.ENUM_NUTRIENT_ZINC, "Zinc");
+        setValue(NM_L.ENUM_NUTRIENT_ASH, "Ash");
+        setValue(NM_L.ENUM_NUTRIENT_BETA_HYDROXYBUTYRATE, "Beta-Hydroxybutyrate");
+        setValue(NM_L.ENUM_NUTRIENT_ADDED_SUGARS, "Added Sugars");
+        setValue(NM_L.ENUM_NUTRIENT_SUCROSE, "Sucrose");
+        setValue(NM_L.ENUM_NUTRIENT_GLUCOSE, "Glucose");
+        setValue(NM_L.ENUM_NUTRIENT_FRUCTOSE, "Fructose");
+        setValue(NM_L.ENUM_NUTRIENT_LACTOSE, "Lactose");
+        setValue(NM_L.ENUM_NUTRIENT_MALTOSE, "Maltose");
+        setValue(NM_L.ENUM_NUTRIENT_GALACTOSE, "Galactose");
+        setValue(NM_L.ENUM_NUTRIENT_SUGAR_ALCOHOL, "Sugar Alcohol");
+        setValue(NM_L.ENUM_NUTRIENT_ALLULOSE, "Allulose");
+        setValue(NM_L.ENUM_NUTRIENT_PHYTOSTEROL, "Phytosterol");
+        setValue(NM_L.ENUM_NUTRIENT_ALANINE, "Alanine");
+        setValue(NM_L.ENUM_NUTRIENT_ARGININE, "Arginine");
+        setValue(NM_L.ENUM_NUTRIENT_ASPARTIC_ACID, "Aspartic acid");
+        setValue(NM_L.ENUM_NUTRIENT_GLUTAMIC_ACID, "Glutamic acid");
+        setValue(NM_L.ENUM_NUTRIENT_GLYCINE, "Glycine");
+        setValue(NM_L.ENUM_NUTRIENT_PROLINE, "Proline");
+        setValue(NM_L.ENUM_NUTRIENT_SERINE, "Serine");
+        setValue(NM_L.ENUM_NUTRIENT_HYDROXYPROLINE, "Hydroxyproline");
+        setValue(NM_L.ENUM_NUTRIENT_RETINOL, "Retinol");
+        setValue(NM_L.ENUM_NUTRIENT_ALPHA_CAROTENE, "Alpha-carotene");
+        setValue(NM_L.ENUM_NUTRIENT_BETA_CAROTENE, "Beta-carotene");
+        setValue(NM_L.ENUM_NUTRIENT_BETA_CRYPTOXANTHIN, "Beta-cryptoxanthin");
+        setValue(NM_L.ENUM_NUTRIENT_LUTEIN_ZEAXANTHIN, "Lutein+Zeaxanthin");
+        setValue(NM_L.ENUM_NUTRIENT_LYCOPENE, "Lycopene");
+        setValue(NM_L.ENUM_NUTRIENT_TOCOPHEROL_BETA, "Beta Tocopherol");
+        setValue(NM_L.ENUM_NUTRIENT_TOCOPHEROL_GAMMA, "Gamma Tocopherol");
+        setValue(NM_L.ENUM_NUTRIENT_TOCOPHEROL_DELTA, "Delta Tocopherol");
+        setValue(NM_L.ENUM_NUTRIENT_CHOLINE, "Choline");
+        setValue(NM_L.ENUM_NUTRIENT_BIOTIN, "Biotin");
+        setValue(NM_L.ENUM_NUTRIENT_IODINE, "Iodine");
+        setValue(NM_L.ENUM_NUTRIENT_CHROMIUM, "Chromium");
+        setValue(NM_L.ENUM_NUTRIENT_MOLYBDENUM, "Molybdenum");
+        setValue(NM_L.ENUM_NUTRIENT_FLUORIDE, "Fluoride");
         setValue(NM_L.ENUM_FOOD_KIND_FOOD, "Food");
         setValue(NM_L.ENUM_FOOD_KIND_RECIPE, "Recipe");
         setValue(NM_L.ENUM_FOOD_KIND_SUPPLEMENT, "Supplement");
@@ -153,6 +189,7 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.ERROR_EXTENSION_INCOMPATIBLE, "Extension %s does not fit this version of nomd and was not loaded.");
         setValue(NM_L.ERROR_EXTENSION_START_FAILED, "Failed to start extension: %s");
         setValue(NM_L.ERROR_EXTENSION_STOP_FAILED, "Failed to stop extension: %s");
+        setValue(NM_L.ERROR_CRONOMETER_IMPORT, "Not a Cronometer export of custom foods or recipes: %s");
 
         // --- MSG ---
         setValue(NM_L.MSG_EXTENSION_INSTALLED_SUCCESS, "Extension loaded successfully.");
@@ -169,5 +206,7 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_EXTENSION_STOPPED, "Extension stopped.");
         setValue(NM_L.MSG_COPIED_TO_CLIPBOARD, "Copied to clipboard");
         setValue(NM_L.MSG_DIARY_NOT_YET, "The food diary is not built yet. For now the workspace has the platform's parts: settings, models, resources and the trash.");
+        setValue(NM_L.MSG_CRONOMETER_IMPORT_HINT, "Upload the custom foods file first, then the recipes file. Importing a file again updates what it imported before.");
+        setValue(NM_L.MSG_CRONOMETER_IMPORTED, "Imported %d foods and %d recipes; %d foods from Cronometer's databases wait to be matched. %d warnings.");
     }
 }

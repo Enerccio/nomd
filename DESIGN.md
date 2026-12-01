@@ -189,8 +189,10 @@ where SQL must query, sort or sum; everything else is an `@ExtendedAttribute`. E
 
 - **Nutrient** is not a table but the enum `Nutrient`: the catalog in display order, each with a stable code (stored
   and sent by the API, `Nutrient.schema.json`), unit, parent (Fiber → Soluble/Insoluble), USDA number and its
-  localized name. 60 nutrients: the 59 of Cronometer's daily summary plus alcohol; net carbs are computed (carbs −
-  fiber), salt from labels is stored as sodium (salt / 2.5). A new nutrient is a new constant; a code never changes.
+  localized name. 94 nutrients: everything a Cronometer food shows (the 59 of its daily summary, alcohol, the single
+  sugars, the other amino acids, carotenoids, tocopherols, choline, biotin, iodine, chromium, molybdenum, fluoride...);
+  net carbs and kJ are computed, salt from labels is stored as sodium (salt / 2.5). A new nutrient is a new constant; a
+  code never changes.
 - **Food**: name, kind (food, recipe, supplement), source and source id, barcodes (columns); brand, category, source
   URL, density, aliases, state (as sold / as prepared), provenance, notes, portions, default portion, last amount
   (extended). A food with an owner is the user's own; a food without one is **shared** (imported databases), seen by
@@ -306,7 +308,12 @@ What such data says about the design (from a real account of several years):
 ### Import pipeline
 
 1. Import the custom foods and recipes from the JSON files as nomd foods and recipes (exact names, so diary entries
-   resolve to them directly). The nutrient values are kept as given, source `cronometer`. Most custom foods have a single
+   resolve to them directly). The nutrient values are kept as given, source `cronometer`. **Built**
+   (`CronometerImportService`, the upload in the Diary part): values are scaled to 100 g from what the page showed
+   (a serving's weight, or 1 g); a recipe's share shown is its shown energy over its ingredients' kcal, so its values
+   are the whole recipe over its total weight (cooked, or raw). Custom ingredients link to the imported foods and
+   recipes by name; ingredients from Cronometer's databases become placeholder foods (`cronometer-nccdb`...) with the
+   energy their recipe line implies, until step 2 matches them. Importing again updates. Most custom foods have a single
    serving that is the whole package; it becomes the portion "1 package", and the import proposes
    it as the default unit for foods the diary logs mostly as "1 Serving".
 2. Resolve recipe ingredients and generic diary foods to USDA (or Open Food Facts) foods: aliases, FTS, then the model

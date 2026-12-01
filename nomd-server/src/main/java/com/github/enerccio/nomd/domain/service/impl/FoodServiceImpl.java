@@ -202,6 +202,37 @@ public class FoodServiceImpl extends ExtendableServiceImpl<Food, FoodRepository>
 
     @Override
     @CommonTx
+    public void setIngredientsAsGiven(Food recipe, List<RecipeIngredient> ingredients) throws Exception {
+        Food current = find(recipe);
+        if (current == null || !current.isRecipe()) {
+            throw new IllegalArgumentException("Not a recipe");
+        }
+        checkSharedWrite(current);
+        checkOwner(current);
+        for (RecipeIngredient old : ingredientRepository.findByRecipe(current)) {
+            ingredientRepository.delete(old, true);
+        }
+        int position = 0;
+        for (RecipeIngredient ingredient : ingredients) {
+            Food food = find(ingredient.getFood());
+            if (food == null) {
+                throw new IllegalArgumentException("An ingredient has no food");
+            }
+            RecipeIngredient row = new RecipeIngredient();
+            row.setRecipe(current);
+            row.setFood(food);
+            row.setOwner(current.getOwner());
+            row.setAmount(ingredient.getAmount());
+            row.setPortion(ingredient.getPortion());
+            row.setGrams(ingredient.getGrams());
+            row.setPosition(position++);
+            row.setNote(ingredient.getNote());
+            ingredientRepository.save(row);
+        }
+    }
+
+    @Override
+    @CommonTx
     public Food computeRecipe(Food recipe) throws Exception {
         Food current = find(recipe);
         if (current == null || current.getKind() != FoodKind.RECIPE) {
