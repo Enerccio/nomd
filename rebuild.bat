@@ -36,7 +36,16 @@ rem Bring down existing containers
 docker compose down
 
 rem Pull the new code
-git pull || goto :fail_pull
+rem The pull may change this file, and cmd reads a batch file line by line while it runs: the pull and the restart of
+rem a changed script are one block, which cmd reads whole before running it
+for /f %%i in ('git rev-parse HEAD:rebuild.bat') do set OLD_SCRIPT=%%i
+(
+    git pull || goto :fail_pull
+    for /f %%i in ('git rev-parse HEAD:rebuild.bat') do if not "%%i"=="%OLD_SCRIPT%" (
+        echo rebuild.bat changed, restarting it
+        "%~f0" --force
+    )
+)
 rem the platform and the extensions are submodules, the image is built from them
 git submodule update --init || goto :fail_pull
 

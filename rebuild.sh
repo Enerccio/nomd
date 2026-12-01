@@ -32,7 +32,13 @@ fi
 docker compose down
 
 # Pull the new code
+# The pull may change this script; bash would go on reading the old one, so a changed script starts again
+OLD_SCRIPT=$(git rev-parse HEAD:rebuild.sh)
 git pull || { echo "Git pull failed"; exit 1; }
+if [ "$(git rev-parse HEAD:rebuild.sh)" != "$OLD_SCRIPT" ]; then
+    echo "rebuild.sh changed, restarting it"
+    exec bash "$0" --force
+fi
 # the platform and the extensions are submodules, the image is built from them
 git submodule update --init || { echo "Git submodule update failed"; exit 1; }
 
