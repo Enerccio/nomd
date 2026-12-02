@@ -52,6 +52,7 @@ MAVEN_OPTS="-Dnomd.data=/tmp/nomd-dev" mvn -DskipTests jetty:run   # dev mode at
 mvn package                                    # WAR in target/nomd-server-<version>.war
 mvn package -Pdesktop                          # desktop distribution (jlink + jpackage)
 docker compose up --build                      # from the root; data in ./data
+./rebuild.sh                                   # Docker server: pull, build the extensions and the image, restart
 ./install-extensions.sh                        # from the root: provider extensions into ~/.nomd/extensions
 ```
 

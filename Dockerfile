@@ -1,10 +1,15 @@
+# Stages: builder (the platform from the submodule llm-vaadin-commons and the WAR), extensions-build and extensions (the
+# extensions that come with nomd, as JARs; see docker-compose.extensions.yml) and runtime (the image, the default
+# target, so it must stay the last stage).
 FROM maven:3.9-eclipse-temurin-25 AS builder
 
 WORKDIR /build
 
 # the parent POM aggregates the platform (submodule llm-vaadin-commons), the protocol, the application and the extensions
 # (submodule llm-vaadin-commons-extensions): Maven reads every module's POM, so all three come in; only the application and the
-# platform it needs are built. The submodules must be checked out (git submodule update --init)
+# platform it needs are built. The submodules must be checked out (git submodule update --init).
+# install, not just package: the platform's JAR and the parent POMs go into the local Maven repository, where the
+# extensions stage below finds them; the WAR's copy there is deleted again
 COPY pom.xml .
 COPY llm-vaadin-commons ./llm-vaadin-commons
 COPY llm-vaadin-commons-extensions ./llm-vaadin-commons-extensions
@@ -12,9 +17,30 @@ COPY nomd-protocol ./nomd-protocol
 COPY nomd-server/pom.xml ./nomd-server/pom.xml
 COPY nomd-server/src ./nomd-server/src
 COPY .git ./.git
-RUN mvn -B clean package -DskipTests -pl nomd-server -am
+RUN mvn -B clean install -DskipTests -pl nomd-server -am \
+    && find "$HOME/.m2/repository/io/github/enerccio/nomd-server" -name '*.war' -delete
 
-FROM jetty:12-jdk25-eclipse-temurin
+# The extensions that come with nomd, from llm-vaadin-commons-extensions: the model providers Anthropic Claude, Google
+# Gemini and xAI Grok and the prompt history, built against the platform the builder installed. nomd's own
+# extensions, once there are any, are added to the list. Not part of the image: they are loaded from the extensions
+# folder of the data folder (./data/extensions), where rebuild.sh copies them. BuildKit skips these stages for the
+# runtime image.
+FROM builder AS extensions-build
+
+ARG EXTENSIONS="anthropic google-genai grok prompt-history"
+RUN mkdir /jars \
+    && mvn package -B -DskipTests -pl "$(for e in $EXTENSIONS; do printf 'llm-vaadin-commons-extensions/%s,' "$e"; done | sed 's/,$//')" \
+    && for e in $EXTENSIONS; do cp llm-vaadin-commons-extensions/$e/target/*.jar /jars/ || exit 1; done
+
+# The extension JARs; the command copies them into the mounted folder /output, replacing the ones from an earlier build
+# (a bind mount exists only when a container runs, so they can't be copied out during the build)
+FROM alpine:3 AS extensions
+
+COPY --from=extensions-build /jars /jars
+
+CMD ["sh", "-c", "mkdir -p /output && rm -f /output/*.jar && cp /jars/*.jar /output/ && ls -l /output"]
+
+FROM jetty:12-jdk25-eclipse-temurin AS runtime
 
 USER jetty
 WORKDIR $JETTY_BASE

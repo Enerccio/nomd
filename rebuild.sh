@@ -1,46 +1,109 @@
 #!/bin/bash
 
-# Usage: ./rebuild.sh [--force]
-# --force rebuilds and restarts even when there are no new commits.
+# Updates a Docker server from its Git checkout: pulls the branch the checkout is on, builds the extensions that come
+# with nomd and the image, and restarts the container. The application keeps running while the new version is
+# built, so a failed build leaves the old version up.
+#
+# Usage: ./rebuild.sh [--force] [--stop-first]
+# --force       rebuilds and restarts even when there are no new commits.
+# --stop-first  stops the container before the build (the order of older versions), for a server that does not have
+#               the memory for the application and the build together. The application is down for the whole build.
 FORCE=0
-if [ "$1" = "--force" ]; then
-    FORCE=1
-elif [ -n "$1" ]; then
-    echo "Usage: $0 [--force]"
-    exit 1
+STOP_FIRST=0
+for ARG in "$@"; do
+    case "$ARG" in
+        --force) FORCE=1 ;;
+        --stop-first) STOP_FIRST=1 ;;
+        *)
+            echo "Usage: $0 [--force] [--stop-first]"
+            exit 1
+            ;;
+    esac
+done
+
+cd "$(dirname "$0")" || exit 1
+
+# Run as root (sudo, a system service) in a checkout of another user: git refuses a repository of another owner, and
+# the files it would write into .git would belong to root. So git runs as the owner of the checkout.
+if [ "$(id -u)" = "0" ] && command -v runuser >/dev/null 2>&1; then
+    OWNER=$(stat -c %U . 2>/dev/null)
+    if [ -n "$OWNER" ] && [ "$OWNER" != "root" ] && [ "$OWNER" != "UNKNOWN" ]; then
+        OWNER_HOME=$(getent passwd "$OWNER" | cut -d: -f6)
+        git() { runuser -u "$OWNER" -- env HOME="$OWNER_HOME" git "$@"; }
+    fi
 fi
 
-# Fetch the latest commit info from the remote repository
-git fetch origin
+fail() {
+    echo "$1"
+    exit 1
+}
 
-# Compare current local commit with remote upstream commit
-LOCAL=$(git rev-parse HEAD)
-REMOTE=$(git rev-parse @{u})
+# Fetch the latest commit info of the branch's remote
+git fetch || fail "Git fetch failed"
 
-if [ "$LOCAL" = "$REMOTE" ] && [ "$FORCE" = "0" ]; then
+# Compare current local commit with remote upstream commit (the upstream of the branch that is checked out)
+LOCAL=$(git rev-parse HEAD) || fail "Not a Git checkout"
+REMOTE=$(git rev-parse '@{u}') || fail "The branch has no upstream to update from"
+
+# The commit the running container was built from, written at the end of a successful run. It differs from the
+# checkout after a build that failed: the next run then builds again although there is nothing new to pull.
+DEPLOYED_FILE=".rebuild-deployed"
+DEPLOYED=$(cat "$DEPLOYED_FILE" 2>/dev/null)
+[ -z "$DEPLOYED" ] && DEPLOYED="$LOCAL"
+write_deployed() {
+    echo "$1" > "$DEPLOYED_FILE"
+    # written as root: the owner of the checkout runs the script too
+    [ -n "${OWNER_HOME:-}" ] && chown "$OWNER" "$DEPLOYED_FILE"
+    return 0
+}
+
+if [ "$LOCAL" = "$REMOTE" ] && [ "$DEPLOYED" = "$LOCAL" ] && [ "$FORCE" = "0" ]; then
     echo "No updates found in Git repository. Containers remain running."
     exit 0
 fi
 
 if [ "$FORCE" = "1" ]; then
     echo "Forced rebuild. Updating services..."
+elif [ "$LOCAL" = "$REMOTE" ]; then
+    echo "The last build did not finish. Updating services..."
 else
     echo "New changes detected. Updating services..."
 fi
 
-# Bring down existing containers
-docker compose down
+if [ "$STOP_FIRST" = "1" ]; then
+    docker compose down
+fi
+
+# Remember what runs now, so that a build that fails after the pull is made again by the next run
+write_deployed "$DEPLOYED"
 
 # Pull the new code
 # The pull may change this script; bash would go on reading the old one, so a changed script starts again
 OLD_SCRIPT=$(git rev-parse HEAD:rebuild.sh)
-git pull || { echo "Git pull failed"; exit 1; }
+git pull || fail "Git pull failed"
 if [ "$(git rev-parse HEAD:rebuild.sh)" != "$OLD_SCRIPT" ]; then
     echo "rebuild.sh changed, restarting it"
-    exec bash "$0" --force
+    exec bash ./rebuild.sh "$@"
 fi
-# the platform and the extensions are submodules, the image is built from them
-git submodule update --init || { echo "Git submodule update failed"; exit 1; }
+# the platform and the extensions are submodules, the image is built from them, at the commits the pull brought
+git submodule sync -q && git submodule update --init --recursive || fail "Git submodule update failed"
 
-# Rebuild and start containers in detached mode
-docker compose up -d --build
+# Build the extensions that come with nomd in a container (the JARs end up in ./build/extensions)
+docker compose -f docker-compose.extensions.yml build || fail "Extension build failed"
+docker compose -f docker-compose.extensions.yml run --rm extensions || fail "Extension build failed"
+
+# Build the image of the application; the old container still runs
+docker compose build || fail "Image build failed"
+
+# Stop the old container, replace the installed extensions (they are loaded when the application starts: the older
+# versions of the built ones are removed, the extensions installed by hand stay) and start the new one
+docker compose down
+mkdir -p data/extensions
+for JAR in build/extensions/*.jar; do
+    NAME=$(basename "$JAR")
+    rm -f "data/extensions/${NAME%-*}"-[0-9]*.jar
+    cp -f "$JAR" data/extensions/ || fail "Copying extensions failed"
+done
+docker compose up -d || fail "Starting the container failed"
+
+write_deployed "$(git rev-parse HEAD)"

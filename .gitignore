@@ -8,6 +8,9 @@
 /tmp/
 /data/
 /dev.sql
+/build/
+# the commit the running container was built from (rebuild.sh, rebuild.bat)
+/.rebuild-deployed
 
 /nomd-protocol/target/
 /nomd-server/target/

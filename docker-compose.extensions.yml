@@ -1,0 +1,14 @@
+# Builds the extensions that come with nomd (the stage "extensions" of the Dockerfile, which shares its build of the
+# platform with the server's image) in a container and copies the JARs into ./build/extensions:
+#   docker compose -f docker-compose.extensions.yml build
+#   docker compose -f docker-compose.extensions.yml run --rm extensions
+# then copy them into the extensions folder of the data folder (./data/extensions) and restart the server; rebuild.sh
+# does all of it.
+services:
+  extensions:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: extensions
+    volumes:
+      - ./build/extensions:/output

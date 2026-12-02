@@ -6,3 +6,4 @@ llm-vaadin-commons/target/
 llm-vaadin-commons-extensions/**/target/
 /private/
 nomd-protocol/target/
+/build/
