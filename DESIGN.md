@@ -5,8 +5,8 @@ data looks like, and what is still open.
 
 Status: the Maven skeleton exists (`nomd-protocol`, `nomd-server` on llm-vaadin-commons, ported from LingoLLM): it
 boots to the login and a workspace with a placeholder Diary part. The data model is built (entities, schema,
-services, tests; see [Data model](#data-model)). Imports exist for Cronometer's custom foods and recipes (an upload in
-the Diary part) and, as shared foods, for USDA FoodData Central, the German BLS 4.0, the Czech NutriDatabáze, the Canadian Nutrient File, the Swiss Food Composition Database, the Swedish Food Agency's database, the Japanese standard tables, Ciqual, CoFID and Fineli (Admin
+services, tests; see [Data model](#data-model)). nomd's own foods file (export and import of a user's foods and recipes, an upload in the Diary part, see
+[Foods file](#foods-file)) and, as shared foods, imports for USDA FoodData Central, the German BLS 4.0, the Czech NutriDatabáze, the Canadian Nutrient File, the Swiss Food Composition Database, the Swedish Food Agency's database, the Japanese standard tables, Ciqual, CoFID and Fineli (Admin
 → Food databases, see [USDA import](#usda-import), [BLS import](#bls-import) and
 [NutriDatabáze import](#nutridatabáze-import), [CNF import](#cnf-import), [Swiss import](#swiss-import), [Swedish import](#swedish-import), [Japanese import](#japanese-import), [Ciqual import](#ciqual-import), [CoFID import](#cofid-import), [Fineli import](#fineli-import)). There is no diary UI, matching or API yet. Personal data
 used during development (Cronometer exports, foods and recipes read from Cronometer) lives in `private/`, never in
@@ -575,18 +575,21 @@ What such data says about the design (from a real account of several years):
 
 ### Import pipeline
 
-1. Import the custom foods and recipes from the JSON files as nomd foods and recipes (exact names, so diary entries
-   resolve to them directly). The nutrient values are kept as given, source `cronometer`. **Built**
-   (`CronometerImportService`, the upload in the Diary part): values are scaled to 100 g from what the page showed
-   (a serving's weight, or 1 g); a recipe's share shown is its shown energy over its ingredients' kcal, so its values
-   are the whole recipe over its total weight (cooked, or raw). Custom ingredients link to the imported foods and
-   recipes by name; ingredients from Cronometer's databases become placeholder foods (`cronometer-nccdb`...) with the
-   energy their recipe line implies, until step 2 matches them. Importing again updates. Most custom foods have a single
-   serving that is the whole package; it becomes the portion "1 package", and the import proposes
-   it as the default unit for foods the diary logs mostly as "1 Serving".
-2. Resolve recipe ingredients and generic diary foods to USDA (or Open Food Facts) foods: aliases, FTS, then the model
-   choosing among candidates, as in logging. The recipe ingredient lines give Cronometer's kcal for a known gram
-   amount of each generic food, which is a check on every match.
+1. Import the custom foods and recipes as nomd foods and recipes (exact names, so diary entries resolve to them
+   directly), source `cronometer`. The custom foods and recipes are not in Cronometer's export; reading them from its
+   web app is personal tooling, not part of nomd (Cronometer's terms forbid using its content to build an automated
+   system), so nomd's way in is its own [foods file](#foods-file), which any converter can write. **Done privately**
+   for the reference account: values scaled to 100 g from what the page showed (a serving's weight, or 1 g); a
+   recipe's share shown is its shown energy over its ingredients' kcal, so its values are the whole recipe over its
+   total weight (cooked, or raw). Custom ingredients refer to the custom foods and recipes; matched ingredients (step 2)
+   to the shared database foods; the rest become placeholder foods (`cronometer-nccdb`...) with the energy their
+   recipe line implies. A recipe whose ingredients are all real foods is computed by nomd; one with a placeholder keeps
+   Cronometer's totals (`valuesAsGiven`).
+2. Resolve recipe ingredients and generic diary foods to the shared database foods: full-text candidates
+   (`FoodService.findSharedCandidates`, any word, BM25), then a language model choosing among them or answering none
+   (brands, supplements and composite products usually have no fitting generic entry). The recipe ingredient lines
+   give Cronometer's kcal for a known gram amount of each generic food, which is a check on every match. Done for the
+   reference account with Sonnet over the 11 imported databases, outside nomd.
 3. Resolve the units of each diary entry to grams through the matched food's portions; unresolved ones are listed.
 4. **Validate against `dailysummary.csv`.** Recompute every meal of every day and compare with Cronometer's totals per
    nutrient. Meals that differ point at a few foods; the worst foods by total error are fixed first. The completed days
@@ -594,6 +597,21 @@ What such data says about the design (from a real account of several years):
    feeling.
 5. Biometrics are stored as daily aggregates (resting and average heart rate, HRV, sleep, weight); the raw heart-rate
    series is optional.
+
+## Foods file
+
+nomd's own format for a user's foods and recipes (`FoodsFile.schema.json` in `nomd-protocol`, format `nomd-foods`,
+version 1): what the Diary part exports and imports (`FoodTransferService`), and what a converter from another program
+writes. **Built.**
+
+- Every food has an `id` unique in the file; ingredients refer to a food of the file (`ref`) or to a food by its
+  `source` and `sourceId` (a shared database food, or one the user already has). An export writes own foods by their
+  uuid and shared ingredients by source and id, so a file moves an account's foods to another server that has the same
+  databases.
+- Import finds a food again by `source` + `sourceId`, else by `id` as the uuid of an own food, else creates it, so
+  importing again updates. Recipes are written after the foods they use; a recipe that contains itself is refused.
+- A recipe is computed from its ingredients unless `valuesAsGiven` keeps the file's values (a recipe of another program
+  whose ingredients are only partly known). Unknown nutrient codes and missing ingredients are warnings, not errors.
 
 ## Phone apps
 
@@ -753,8 +771,9 @@ The rules are in `CLAUDE.md`. The model id is not written into commit messages, 
 
 ## Roadmap
 
-1. **Import and matching harness**: load USDA (done: Foundation, SR Legacy, FNDDS) and the Cronometer data (done:
-   custom foods and recipes), match, and report the validation numbers.
+1. **Import and matching harness**: load the food databases (done: USDA and ten national tables), nomd's foods file
+   (done), the Cronometer data converted to it (done privately), match (done privately), and report the validation
+   numbers.
    Proves the hardest part before any UI exists.
 2. **Server and web diary**: platform app skeleton (done), data model (done), food database, diary, targets, day view,
    custom foods, recipes.

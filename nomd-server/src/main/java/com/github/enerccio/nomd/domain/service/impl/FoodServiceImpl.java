@@ -136,6 +136,19 @@ public class FoodServiceImpl extends ExtendableServiceImpl<Food, FoodRepository>
 
     @Override
     @CommonTxReadOnly
+    public String getValueSource(Food food) throws Exception {
+        String source = null;
+        for (FoodNutrient row : nutrientRepository.findByFood(food)) {
+            if (row.getValueSource() == null || (source != null && !source.equals(row.getValueSource()))) {
+                return null;
+            }
+            source = row.getValueSource();
+        }
+        return source;
+    }
+
+    @Override
+    @CommonTxReadOnly
     public Map<Nutrient, Double> getNutrients(Food food) throws Exception {
         Map<Nutrient, Double> values = new EnumMap<>(Nutrient.class);
         for (FoodNutrient row : nutrientRepository.findByFood(food)) {

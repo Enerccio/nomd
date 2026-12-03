@@ -66,7 +66,7 @@ public class FoodDatabaseImportServiceImpl implements FoodDatabaseImportService 
     }
 
     /**
-     * Not one transaction: each food is written in its own (through {@link FoodService}), as the Cronometer import
+     * Not one transaction: each food is written in its own (through {@link FoodService}), as the foods file import
      * does, so the persistence context stays small over thousands of foods. An import that stops half way is simply
      * run again (it updates what it imported). The readers read the files as streams.
      */

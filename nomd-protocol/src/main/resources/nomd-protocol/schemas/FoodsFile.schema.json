@@ -1,0 +1,237 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/FoodsFile.schema.json",
+  "title": "FoodsFile",
+  "description": "nomd's file of foods and recipes, for export and import (DESIGN.md, nomd foods format): a user's own foods, supplements and recipes with their values per 100 g (per unit for a supplement), portions and ingredients. An ingredient is a food of the same file (ref) or a food already on the server (source and sourceId, usually a shared database food). Importing a file again updates the foods it imported before.",
+  "type": "object",
+  "required": ["format", "version", "foods"],
+  "properties": {
+    "format": {
+      "const": "nomd-foods"
+    },
+    "version": {
+      "const": 1
+    },
+    "exportedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "generator": {
+      "type": "string",
+      "description": "What wrote the file: \"nomd 0.1.0\", a converter's name."
+    },
+    "foods": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/food"
+      }
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "food": {
+      "type": "object",
+      "required": ["id", "name"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Unique in the file, what ingredients refer to; nomd writes the food's uuid, and an import updates the user's food of that uuid."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "enum": ["food", "recipe", "supplement"],
+          "default": "food"
+        },
+        "brand": {
+          "type": "string"
+        },
+        "category": {
+          "type": "string"
+        },
+        "notes": {
+          "type": "string"
+        },
+        "aliases": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "barcodes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "source": {
+          "type": "string",
+          "maxLength": 32,
+          "description": "Where the food came from (\"custom\", \"cronometer\", \"openfoodfacts\"); with sourceId, how an import finds the food it imported before."
+        },
+        "sourceId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "sourceUrl": {
+          "type": "string"
+        },
+        "state": {
+          "enum": ["as_sold", "as_prepared"]
+        },
+        "provenance": {
+          "enum": ["label", "label_photo", "manufacturer", "website", "database", "estimate", "import"],
+          "description": "Where the numbers came from."
+        },
+        "density": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Grams per millilitre."
+        },
+        "unitName": {
+          "type": "string",
+          "description": "A supplement's unit: tablet, capsule, scoop."
+        },
+        "portions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/portion"
+          }
+        },
+        "defaultPortion": {
+          "type": "string",
+          "description": "The key of the portion the food is logged in by default; none for grams."
+        },
+        "nutrients": {
+          "type": "object",
+          "description": "Values per 100 g (per unit for a supplement) by nutrient code (Nutrient.schema.json), in the catalog's units; a missing code is unknown, not zero.",
+          "propertyNames": {
+            "pattern": "^[a-z0-9_]+$"
+          },
+          "additionalProperties": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "valueSource": {
+          "type": "string",
+          "description": "Where the values came from, stored with each value (\"cronometer\", \"label\")."
+        },
+        "recipe": {
+          "$ref": "#/$defs/recipe"
+        }
+      },
+      "additionalProperties": false
+    },
+    "portion": {
+      "type": "object",
+      "required": ["key", "name"],
+      "properties": {
+        "key": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "description": "\"1 large egg\", \"1 package\"."
+        },
+        "grams": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "None for a supplement's unit."
+        }
+      },
+      "additionalProperties": false
+    },
+    "recipe": {
+      "type": "object",
+      "required": ["ingredients"],
+      "properties": {
+        "ingredients": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ingredient"
+          }
+        },
+        "cookedWeight": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Grams after cooking; the values are per 100 g of it (of the raw weight when it is missing)."
+        },
+        "servings": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "cookedOn": {
+          "type": "string",
+          "format": "date"
+        },
+        "valuesAsGiven": {
+          "type": "boolean",
+          "default": false,
+          "description": "true: the food's nutrients are kept as they are (another program's totals); false: they are computed from the ingredients on import."
+        }
+      },
+      "additionalProperties": false
+    },
+    "ingredient": {
+      "type": "object",
+      "required": ["food"],
+      "properties": {
+        "food": {
+          "$ref": "#/$defs/foodRef"
+        },
+        "amount": {
+          "type": "number",
+          "minimum": 0,
+          "description": "In the portion, or grams when there is none."
+        },
+        "portion": {
+          "type": "string",
+          "description": "The key of a portion of the ingredient's food."
+        },
+        "grams": {
+          "type": "number",
+          "minimum": 0,
+          "description": "The weight; when the amount and portion are missing, the amount is this."
+        },
+        "note": {
+          "type": "string",
+          "description": "The line as entered elsewhere (\"2 tbsp\")."
+        }
+      },
+      "additionalProperties": false
+    },
+    "foodRef": {
+      "type": "object",
+      "description": "A food of this file, or a food on the server by its source and the id there.",
+      "oneOf": [
+        {
+          "required": ["ref"],
+          "properties": {
+            "ref": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "required": ["source", "sourceId"],
+          "properties": {
+            "source": {
+              "type": "string"
+            },
+            "sourceId": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    }
+  }
+}

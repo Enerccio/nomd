@@ -51,6 +51,9 @@ public interface FoodService extends ExtendableService<Food, FoodRepository> {
     /** The food's values, per 100 g (per unit for a supplement), in catalog order. */
     Map<Nutrient, Double> getNutrients(Food food) throws Exception;
 
+    /** Where the food's values came from: the source all of them share, {@code null} when there are none or they differ. */
+    String getValueSource(Food food) throws Exception;
+
     /**
      * Replaces the food's values. A nutrient not in the map becomes unknown.
      *

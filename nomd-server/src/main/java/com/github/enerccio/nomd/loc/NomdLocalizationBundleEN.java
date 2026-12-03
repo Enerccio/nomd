@@ -51,8 +51,10 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_SHARED, "Shared");
         setValue(NM_L.LABEL_SHA256, "SHA-256");
         setValue(NM_L.LABEL_DIARY, "Diary");
-        setValue(NM_L.LABEL_IMPORT_CRONOMETER, "Import from Cronometer");
         setValue(NM_L.LABEL_FOOD_DATABASES, "Food databases");
+        setValue(NM_L.LABEL_IMPORT_FOODS, "Import foods");
+        setValue(NM_L.LABEL_EXPORT_FOODS, "Export foods");
+        setValue(NM_L.LABEL_YOUR_FOODS, "Your foods and recipes");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Uninstalled");
@@ -212,11 +214,11 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.ERROR_EXTENSION_INCOMPATIBLE, "Extension %s does not fit this version of nomd and was not loaded.");
         setValue(NM_L.ERROR_EXTENSION_START_FAILED, "Failed to start extension: %s");
         setValue(NM_L.ERROR_EXTENSION_STOP_FAILED, "Failed to stop extension: %s");
-        setValue(NM_L.ERROR_CRONOMETER_IMPORT, "Not a Cronometer export of custom foods or recipes: %s");
         setValue(NM_L.ERROR_FOOD_DATABASE_IMPORT, "The file could not be imported: %s");
         setValue(NM_L.ERROR_FOOD_DATABASE_IMPORT_RUNNING, "A food database import is already running.");
         setValue(NM_L.ERROR_FOOD_DATABASE_WRONG_FILE, "This file is not %s: it looks like %s.");
         setValue(NM_L.ERROR_FOOD_DATABASE_UNKNOWN_FILE, "This file is not %s.");
+        setValue(NM_L.ERROR_FOODS_IMPORT, "Not a nomd foods file: %s");
 
         // --- MSG ---
         setValue(NM_L.MSG_EXTENSION_INSTALLED_SUCCESS, "Extension loaded successfully.");
@@ -233,8 +235,6 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_EXTENSION_STOPPED, "Extension stopped.");
         setValue(NM_L.MSG_COPIED_TO_CLIPBOARD, "Copied to clipboard");
         setValue(NM_L.MSG_DIARY_NOT_YET, "The food diary is not built yet. For now the workspace has the platform's parts: settings, models, resources and the trash.");
-        setValue(NM_L.MSG_CRONOMETER_IMPORT_HINT, "Upload the custom foods file first, then the recipes file. Importing a file again updates what it imported before.");
-        setValue(NM_L.MSG_CRONOMETER_IMPORTED, "Imported %d foods and %d recipes; %d foods from Cronometer's databases wait to be matched. %d warnings.");
         setValue(NM_L.MSG_FOOD_DATABASE_IMPORT_HINT, "Download a database's file from its page and upload it as it is on that database's card; a file of another database is refused. The foods are shared by all users; whether a database's licence allows that on this server is the administrator's responsibility. Uploading a newer release updates the foods imported before.");
         setValue(NM_L.MSG_FOOD_DATABASE_IMPORT_STARTED, "The import runs in the background and takes a few minutes; you may leave this page.");
         setValue(NM_L.MSG_FOOD_DATABASE_IMPORT_PROGRESS, "%d foods read");
@@ -252,5 +252,7 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_FOOD_DATABASE_COFID, "McCance and Widdowson's Composition of Foods Integrated Dataset, the UK's national data, foods as eaten in the UK (about 2,850 foods, about 60 nutrients), English names. Alcoholic beverages are left out: the dataset gives them per 100 ml. File: the 2021 workbook (McCance_Widdowsons_Composition_of_Foods_Integrated_Dataset_2021.xlsx), not the old foods' file. Licence: Open Government Licence v3.0; name the source (Composition of foods integrated dataset (CoFID), Public Health England).");
         setValue(NM_L.MSG_FOOD_DATABASE_FINELI, "The Finnish national food composition database of the Finnish Institute for Health and Welfare, foods and dishes as eaten in Finland (about 4,200 foods, about 55 nutrients), English names with Finnish and Swedish as aliases, household measures. File: the open data package with all components, the ZIP (Fineli_Rel20.zip for release 20). Licence: CC BY 4.0; name the source (Fineli, THL, with the release).");
         setValue(NM_L.MSG_FOOD_DATABASE_COUNT, "%d foods on this server");
+        setValue(NM_L.MSG_FOODS_TRANSFER_HINT, "Export writes your own foods, supplements and recipes into a nomd foods file (JSON); importing a file creates them or updates the ones it imported before. Ingredients from the food databases are referred to by their database and id, so they must be on the server that imports the file.");
+        setValue(NM_L.MSG_FOODS_IMPORTED, "Imported %d new and %d updated foods. %d warnings.");
     }
 }

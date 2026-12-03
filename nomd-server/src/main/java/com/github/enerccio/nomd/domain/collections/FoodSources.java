@@ -12,7 +12,7 @@ public final class FoodSources {
     /** A recipe or a batch of the user. */
     public static final String RECIPE = "recipe";
 
-    /** A food read from a Cronometer export or its web app. */
+    /** A food that came from Cronometer (a nomd foods file converted from its data). */
     public static final String CRONOMETER = "cronometer";
 
     /** USDA FoodData Central, Foundation Foods (shared, imported in bulk). */
