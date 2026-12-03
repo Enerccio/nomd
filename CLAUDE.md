@@ -105,6 +105,26 @@ First build is slow (Vaadin downloads Node.js and npm packages).
 ## Other
 
 - When creating new files, add them to git.
+- **Who wrote and who verified:** `verification.md` logs who wrote each commit and who verified it (see `DESIGN.md` →
+  Who wrote and who verified the code; the same scheme as Joi and vtes). The verifier is `claude-opus-5-5` at `medium`
+  reasoning (named in `verification.md`): **a commit it writes is verified as it is written** (auto-verified), its
+  "Written by" row records that. A commit written by any other model (or by the verifier at a lower reasoning level) is
+  unverified until a verification reviews it, and goes on the "Unverified" list in `verification.md` with its row; a
+  commit with no row is unverified too.
+  - **Written by, in the commit itself, keyed by its parent.** A commit cannot contain its own hash, so before each
+    commit add one row to "Written by": **Parent commit** = the current `HEAD` (`git rev-parse --short HEAD`, the new
+    commit's parent), **Written by** = your model id as the environment reports it, **Verified** = `yes (auto)` only if
+    you are the verifier at its reasoning level, else `no` and put "child of `<parent>`" on the Unverified list. Commit
+    that file with the rest. Leave **Commit** blank (anyone may fill in hashes later; it changes nothing). Write a row
+    only for the commit you are making, never for another commit: you can't know who wrote it. Skip the row for a
+    commit that only touches `verification.md`. Do not put the model id or `Co-Authored-By` into commit messages.
+  - **Verify only when the user asks:** review every commit on the Unverified list, reading the code around each diff,
+    not only the diff; fix what you find, add a row to Verifications (date, your model id, your reasoning level as the
+    environment reports it (`CLAUDE_EFFORT`, e.g. `medium`; say so if it is not reported), the commits checked, notes:
+    what you read, whether you ran the tests, what you fixed) and take them off the list. The commits you make during
+    the verification (fixes, docs) are verified with it. A verification also covers every commit with no row (`git log`
+    against the Parent commit column). Never mark a commit as verified without really reviewing it or having written it
+    as the verifier. Never rebase or squash verified history.
 - Keep `DESIGN.md` current when a decision changes or a feature is built (its Status line, the roadmap).
 - There is no CHANGELOG or user/developer manual yet; when the first release approaches, follow LingoLLM's
   (`CHANGELOG.MD`, `manual/` with Retype, `tools/check_dev_docs.py`).

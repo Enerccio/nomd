@@ -14,3 +14,38 @@
     height: auto;
     border-radius: var(--lumo-border-radius-s);
 }
+
+
+/* Admin → Food databases: one card per supported database */
+.food-database {
+    width: 100%;
+    box-sizing: border-box;
+    padding: var(--lumo-space-m);
+    border: 1px solid var(--lumo-contrast-10pct);
+    border-radius: var(--lumo-border-radius-m);
+    background: var(--lumo-base-color);
+}
+
+.food-database-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--lumo-space-s);
+}
+
+.food-database-head h4 {
+    margin: 0;
+}
+
+.food-database-count {
+    font-weight: 600;
+    color: var(--lumo-primary-text-color);
+}
+
+.food-database-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--lumo-space-m);
+}

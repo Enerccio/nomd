@@ -120,7 +120,7 @@ public enum Nutrient {
     ZINC("zinc", NutrientUnit.MG, null, 309, NM_L.ENUM_NUTRIENT_ZINC),
     IODINE("iodine", NutrientUnit.UG, null, 314, NM_L.ENUM_NUTRIENT_IODINE),
     CHROMIUM("chromium", NutrientUnit.UG, null, 0, NM_L.ENUM_NUTRIENT_CHROMIUM),
-    MOLYBDENUM("molybdenum", NutrientUnit.UG, null, 0, NM_L.ENUM_NUTRIENT_MOLYBDENUM),
+    MOLYBDENUM("molybdenum", NutrientUnit.UG, null, 316, NM_L.ENUM_NUTRIENT_MOLYBDENUM),
     FLUORIDE("fluoride", NutrientUnit.UG, null, 313, NM_L.ENUM_NUTRIENT_FLUORIDE),
     ;
 

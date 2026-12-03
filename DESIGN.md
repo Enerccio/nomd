@@ -5,7 +5,10 @@ data looks like, and what is still open.
 
 Status: the Maven skeleton exists (`nomd-protocol`, `nomd-server` on llm-vaadin-commons, ported from LingoLLM): it
 boots to the login and a workspace with a placeholder Diary part. The data model is built (entities, schema,
-services, tests; see [Data model](#data-model)); there is no UI, import or API for it yet. Personal data
+services, tests; see [Data model](#data-model)). Imports exist for Cronometer's custom foods and recipes (an upload in
+the Diary part) and, as shared foods, for USDA FoodData Central, the German BLS 4.0 and the Czech NutriDatabáze (Admin
+→ Food databases, see [USDA import](#usda-import), [BLS import](#bls-import) and
+[NutriDatabáze import](#nutridatabáze-import)). There is no diary UI, matching or API yet. Personal data
 used during development (Cronometer exports, foods and recipes read from Cronometer) lives in `private/`, never in
 git.
 
@@ -90,14 +93,14 @@ Generic foods with full micronutrients (imported in bulk, shared by all users of
 |---|---|---|---|---|
 | USDA FDC Foundation, SR Legacy | US | ~8 000 | public domain | the backbone: the most complete nutrients (amino acids, fatty acids, carotenoids) |
 | USDA FNDDS | US | ~5 000 | public domain | dishes "as eaten"; American recipes |
-| Fineli | Finland | ~4 000 | CC BY 4.0 | probably the best European source, clean download |
-| CIQUAL | France | ~3 000 | open licence (Etalab) | European cheeses, charcuterie, pastries |
-| CoFID (McCance & Widdowson) | UK | ~3 000 | Open Government Licence | |
-| NEVO | Netherlands | ~2 000 | free, registration and licence | |
-| Frida | Denmark | ~1 000 | free | very detailed per food |
-| BLS | Germany | ~7 000 | historically paid; check the current version | |
-| NutriDatabáze.cz | Czech Republic | smaller | check whether an app may use it | Czech foods and dishes |
-| CNF | Canada | ~5 000 | open licence | close to USDA in style |
+| BLS 4.0 | Germany | 7 140 | CC BY 4.0 (free since 2025; name the Max Rubner-Institut) | **imported**; Central European foods, 138 nutrients, no portions |
+| Fineli | Finland | ~4 000 | CC BY 4.0 (from memory: the site refused the check) | probably the best European source, clean download |
+| CIQUAL | France | 3 484 (2020) | Licence Ouverte (Etalab) | European cheeses, charcuterie, pastries; a newer edition at DOI 10.57745/RDMHWY |
+| CoFID (McCance & Widdowson) | UK | ~3 000 | Open Government Licence v3 (the page's general statement) | XLSX, 2021 |
+| NEVO | Netherlands | 2 300+ | use "only unchanged", with source and version; an agreement before download | |
+| Frida | Denmark | ~1 000 | not checked (the site is a script app) | very detailed per food |
+| NutriDatabáze.cz | Czech Republic | 1 136 | free with registration, the data may not be passed on; cite "Na základě dat z NutriDatabaze.cz, verze X.X, ÚZEI, Praha" | **imported**; the free export has only ~15 basic components |
+| CNF | Canada | ~5 000 | free without permission, values not to be changed (serving sizes may) | CSV, close to USDA in style |
 
 Branded products and the user's own:
 
@@ -111,8 +114,20 @@ Branded products and the user's own:
 USDA's Branded dataset is left out: it is huge and American, and Open Food Facts and the providers below cover
 European supermarkets. Not available: NCCDB and CRDB (Cronometer's, licensed), EuroFIR's aggregated access (paid),
 the Polish IŻŻ tables (a book). Foods that came from Cronometer's databases are matched to the open sources; the import
-keeps the Cronometer values it can recover as a reference (see below). The licenses in the table are as remembered
-on 2026-11-30 and must be checked before a source is imported.
+keeps the Cronometer values it can recover as a reference (see below). The licenses in the table were checked on the
+sources' pages on 2026-12-03 where noted.
+
+**Licences are the administrator's matter (decided).** nomd ships no food data: the administrator of a server
+uploads each download, and whether a database's licence allows using it on that server (and showing it to its other
+users) is the administrator's or the host's responsibility, not nomd's. The import page says so.
+
+**The supported databases are a fixed list (decided).** Admin → Food databases lists every database nomd can import
+(`FoodDatabase`: USDA Foundation Foods, SR Legacy, FNDDS, BLS 4.0, NutriDatabáze), each as a card with what it is,
+which file to upload and its licence, a link to its download page, the number of its foods on the server, and its own
+upload. There is no guessing which database a file is: the administrator uploads into a database, and a file of
+another one is refused before anything is written ("This file is not BLS: it looks like a USDA FoodData Central
+download"). The format is checked from the file's start; USDA's three databases share one format, so their file is
+told by its first food's data type. Uploading a newer release into the same card updates its foods.
 
 **US versus European data.** Raw foods (a tomato, an egg, chicken breast) are nearly the same everywhere, so the
 source matters in three places only:
@@ -172,6 +187,96 @@ search and one confirmation.
   works of the application. On-demand lookups for one's own diary are a different thing from copying the database,
   so the plugin only ever does the former, and it stays a separate plugin the user chooses to install. The terms are
   read again before the plugin is built.
+
+### USDA import
+
+**Built** (`FoodDatabaseImportService` with `UsdaReader`, Admin → Food databases, a card per USDA database). An
+administrator uploads a JSON download of FoodData Central
+as it comes from `fdc.nal.usda.gov` (Download Datasets: the ZIP, or the JSON inside it): Foundation Foods, SR Legacy or
+FNDDS. Branded foods are refused. The server does not download anything itself, so it works offline and the
+administrator picks the release.
+
+- **Shared foods.** Every food becomes a shared food (no owner), source `usda-foundation`, `usda-sr-legacy` or
+  `usda-fndds`, source id the FDC id, provenance `DATABASE`, the FDC page as its URL and the food category (WWEIA's for
+  FNDDS). This answers the first open decision for USDA: one read-only copy for all users.
+- **Again is an update.** Importing a file again (a newer release) updates the foods by source and FDC id; a food an
+  administrator deleted stays deleted. Portions are keyed by FDC's portion id (unique; the sequence number repeats
+  within some Foundation foods), so diary entries keep them.
+- **Values** are per 100 g, as FDC gives them, matched by the nutrient number to the catalog's USDA number and
+  converted to the catalog's unit. A row without an amount is unknown, not zero. Where a food lacks the catalog's
+  number, the same quantity under another number stands in, only then: energy from Atwater specific (958), general
+  (957) factors or kJ (268), since Foundation Foods stopped carrying 208 in October 2020; carbohydrates by summation
+  (205.2), total sugars (269.3), NLEA fat (298), vitamin D in µg (328, × 40 IU), Foundation's cis isomers for EPA,
+  DHA, LA and ALA (837, 839, 831, 833; cis 18:3 holds a little GLA too), SR Legacy's undifferentiated 18:3 and 18:2
+  (619, 618) for ALA and LA, and Foundation's cysteine (526) for cystine (the same grams within 1 %). Nothing is
+  computed from other nutrients (no omega-3 total from its parts). Foundation Foods have no folate DFE (435), only
+  total folate (417), which is left out: for enriched flours and pasta (in the file) it understates DFE, so their
+  folate is unknown until a decision says otherwise (see Open decisions).
+- **Portions** are FDC's with a weight: FNDDS's description ("1 cup"), the others' amount, unit and modifier
+  ("1 tablespoon", "1 oz"; the unit "undetermined" left out, "RACC", the US label serving, shown as "serving (RACC)").
+- **Reading.** The file is read as a stream (SR Legacy's JSON is about 200 MB) and every array of foods in it is read,
+  whatever its name; a food's data type decides its source. Each food is saved in its own transaction, as in the
+  Cronometer import, on a thread of its own; the page shows the progress and, at the end, the nutrients nomd's catalog
+  lacks (by number and how many foods have them) and other warnings.
+- **Tests** on made-up foods of each dataset's shape; an opt-in test imports a real download
+  (`-Dnomd.fooddb.file=<zip>`). Checked against the real downloads (2026-12-03):
+  - Foundation Foods 2026-10-29: 424 foods in about 2 s; 50 have no energy (dry beans at 0 % moisture, salt), energy
+    of 279 comes from the Atwater numbers; no folate (see above).
+  - SR Legacy 2018-04 (210 MB of JSON): 7,793 foods in about 45 s; the stand-ins give ALA and LA to about 5,000 foods.
+  - FNDDS 2021-2023 (released 2024-10-31): 5,432 foods in about 20 s; ALA, LA and vitamin D come only from the
+    stand-ins (619, 618, 328); FNDDS has no amino acids, ash, sugars by kind, manganese or pantothenic acid. Portion
+    ids repeat between foods (not within one), which is fine for keys per food.
+
+  What the catalog lacks is mostly single fatty acids, theobromine, folate's parts (total, food, folic acid), the
+  added vitamin B12 and E, vitamin A in IU, nitrogen, betaine, tocotrienols and the other vitamin K forms.
+
+### BLS import
+
+**Built** (`BlsReader`, the same upload). The Bundeslebensmittelschlüssel 4.0 of the Max Rubner-Institut (2025, CC BY
+4.0, DOI 10.25826/Data20251217-134202-0) is one XLSX main file, `BLS_4_0_Daten_2025_DE.xlsx` or the English edition
+`BLS_4_0_Data_2025_EN.xlsx`: 7,140 foods, 138 components. The two editions hold the same numbers and both names (German
+and English); only the headers, the origin labels and two remarks are translated, so either imports the same. Its download is on OpenAgrar (the DOI's page), which checks browsers, so the administrator downloads it by
+hand; the documentation is on `blsdb.de`.
+
+- **Layout.** One row per food: the BLS code (letter and six digits), the German and the English name, then three
+  columns per component: the value, its origin (analysis, recipe, literature, logical zero...) and its reference. A
+  value column is headed `CODE Name (explanation) [unit/100g]`; codes are EuroFIR's ("ENERCC", "PROT625",
+  "F18:3CN3"). The reader takes the value columns by that header (origin and reference are left out) and reads the
+  sheet as a stream (POI's event reader; about 3 million cells).
+- **Foods** are shared foods, source `bls`, source id the BLS code, named in English (German when the English name is
+  missing) with the German name as an alias, provenance `DATABASE`. BLS has no portions and no per-food page.
+- **Values** are per 100 g edible part, converted from the header's unit. "-" is unknown; "TR" (trace) and
+  "<LOQ"/"<LOD" (below the limit) are 0. Text numbers may have a decimal comma.
+- **Carbohydrates.** BLS gives available carbohydrates (CHO, without fiber), the catalog total carbohydrates (as USDA
+  and Cronometer; net carbs are computed), so carbs are CHO + total fiber, and unknown when the fiber is. Energy is the
+  kcal column (kJ / 4.184 only where kcal is missing).
+- **Choices.** Vitamin A is the RAE (VITAA), not the older RE; vitamin K is K1 (the catalog's phylloquinone), not
+  K1 + K2; vitamin E is alpha-tocopherol; niacin is preformed niacin, not the equivalent; cysteine stands in for
+  cystine as for USDA (the documentation calls it CYS, the file CYSTE; both are read). Sums of components (mono- and disaccharides, essential amino acids), salt and the totals of
+  omega-3 and omega-6 are taken where the catalog has them and not reported as missing otherwise.
+- **Tests** on a made-up workbook of the layout, and the real files (2026-12-03): 7,140 foods in about 45 s from
+  either edition. Markers in the file: "-" (about 110,000), "<LOD" (2,733), "TR" (1,806), "<LOQ" (746) and "<LOD or
+  <LOQ" (392). 53 foods have no fiber value (honey, some cheeses, apple must, malt extract), so their total
+  carbohydrates are unknown. What the catalog lacks is single fatty acids, organic acids, sugar alcohols one by one,
+  folate's parts, vitamins D2, D3 and K2, nitrogen, chloride, sulphur and the fiber fractions by molecular weight.
+
+### NutriDatabáze import
+
+**Built** (`NutriDatabazeReader`, the same upload). The data export of NutriDatabáze.cz (ÚZEI; version 11.26, 2026)
+that a registered user downloads: a semicolon separated CSV in Windows-1250 (UTF-8 is accepted too), recognized by its
+first column `OrigFdCd`. 1,136 Czech foods with the free "basic package" of components: energy, fat and its kinds
+(saturated, mono- and polyunsaturated, trans), total and available carbohydrates, sugars, fiber, protein, ash, sodium,
+salt and water. The other components are only on the website or in a paid service.
+
+- **Foods** are shared foods, source `nutridatabaze`, source id the food code ("0562"), named in English with the
+  Czech name as an alias (the Czech name where the English one is missing). Non-breaking spaces in names become spaces.
+- **Values** are per 100 g; "-" is unknown; decimal points, a few commas. Energy is the kcal column (kJ / 4.184 where it
+  is missing). Carbohydrates are CHOT, the total with fiber, as the catalog's (it equals CHO + FIBT in 1,081 of 1,098
+  foods that have all three). Sodium is NA; salt only stands in (salt / 2.5) where sodium is missing (one food).
+- **Licence.** The terms forbid passing the data file to third parties and ask for the citation above where data is
+  made public; using it on a server with several users is the administrator's matter (see above).
+- **Tests** on a made-up export in both encodings; the real export imports 1,136 foods in about 2 s with nothing the
+  catalog lacks.
 
 **Search** uses SQLite FTS5 over names, brands and aliases. If that is not good enough for fuzzy matching, embeddings
 are stored as blobs and compared in memory (tens of thousands of foods, fast enough). Aliases grow from use: every
@@ -467,9 +572,26 @@ AM   B_Hemoglobin     150     g/l        135 - 175
   B12, folate; TSH, T4 → iodine, selenium; lipids → fats, fiber; HbA1c, glucose → carbohydrates), so the analysis view
   can put a result next to the intake of the weeks before it.
 
+## Who wrote and who verified the code
+
+Taken over from the sibling projects Joi and vtes. The point is cost: a cheaper model may write code, and the
+strongest one reads it later, in batches, on the user's request. The longer the wait, the more later commits build on a
+mistake, so the user verifies at the end of a feature. [verification.md](verification.md) at the root has three parts:
+the list of unverified commits, a table of verifications (date, the model id that verified, the reasoning level it ran
+at, the commits it checked, notes on how) and a table of who wrote each commit, each row written in that commit by its
+author (who alone knows it) and keyed by the commit's parent, since a commit cannot contain its own hash. A commit with
+no row (a person's, a forgotten row) is unverified, so a gap never passes for a verified commit; the commits made before
+the log existed are unverified, and the first verification goes over the whole code. The verifier is
+`claude-opus-5-5` at `medium` reasoning: **a commit it writes is verified as it is written**, its "Written by" row
+saying so; only commits by other models wait on the Unverified list. A verification runs only when the user asks; it
+reads the code around each diff, fixes what it finds, and its own fix commits are verified with it. A verification row
+records that a model reviewed the commits, not that they are correct. Verified history is never rebased or squashed.
+The rules are in `CLAUDE.md`. The model id is not written into commit messages, nor `Co-Authored-By`.
+
 ## Roadmap
 
-1. **Import and matching harness**: load USDA and the Cronometer data, match, and report the validation numbers.
+1. **Import and matching harness**: load USDA (done: Foundation, SR Legacy, FNDDS) and the Cronometer data (done:
+   custom foods and recipes), match, and report the validation numbers.
    Proves the hardest part before any UI exists.
 2. **Server and web diary**: platform app skeleton (done), data model (done), food database, diary, targets, day view,
    custom foods, recipes.
@@ -484,11 +606,13 @@ AM   B_Hemoglobin     150     g/l        135 - 175
 
 ## Open decisions
 
-- Whether USDA and Open Food Facts foods are shared by all users of a server (one copy, read-only) or copied into a
-  user's own foods when first used.
+- Whether Open Food Facts foods are shared by all users of a server (one copy, read-only) or copied into a user's own
+  foods when first used. (USDA's, BLS's and NutriDatabáze's are shared, see [USDA import](#usda-import).)
 - How far to go with nutrients Cronometer had and USDA lacks for a matched food: leave unknown, or fill from a similar
   food with the source shown.
 - Whether to keep the raw Garmin heart-rate series.
+- Whether Foundation Foods' total folate (417) may stand in for folate DFE where the food is neither enriched nor
+  fortified (it is equal then), and how an import would know that.
 - Which Open Food Facts countries to import by default.
 - Plate photos at all, given how poor portion estimates from photos are.
 - Which shops' receipts to support first, and in what form (photo, PDF, the shop app's export).

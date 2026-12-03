@@ -21,6 +21,7 @@ import com.github.enerccio.llm.commons.ui.dialogs.UserDialog;
 import com.github.enerccio.llm.commons.ui.dialogs.permissions.PermissionsDialog;
 import com.github.enerccio.nomd.ui.workspace.Workspace;
 import com.github.enerccio.nomd.ui.workspace.WorkspaceComponent;
+import com.github.enerccio.nomd.ui.workspace.parts.admin.FoodDatabasePanel;
 import com.github.enerccio.llm.commons.ui.workspace.parts.admin.CleanupPanel;
 import com.github.enerccio.llm.commons.ui.workspace.parts.admin.DatabaseBackupPanel;
 import com.github.enerccio.llm.commons.utils.UIUtils;
@@ -77,6 +78,7 @@ public class AdminPart implements WorkspaceComponent {
     private Grid<User> usersGrid;
     private final DatabaseBackupPanel databaseBackupPanel = new DatabaseBackupPanel();
     private final CleanupPanel cleanupPanel = new CleanupPanel();
+    private final FoodDatabasePanel foodDatabasePanel = new FoodDatabasePanel();
 
     public AdminPart(Workspace workspace) {
         this.workspace = workspace;
@@ -89,6 +91,7 @@ public class AdminPart implements WorkspaceComponent {
                     @APILocals(name = "usersContent", type = Component.class),
                     @APILocals(name = "databaseTab", type = Tab.class),
                     @APILocals(name = "cleanupTab", type = Tab.class),
+                    @APILocals(name = "foodsTab", type = Tab.class),
                     @APILocals(name = "extensionsTab", type = Tab.class),
                     @APILocals(name = "extensionsContent", type = Component.class),
                     @APILocals(name = "container", type = Div.class)})
@@ -106,6 +109,9 @@ public class AdminPart implements WorkspaceComponent {
 
         Tab cleanupTab = new Tab(loc.getValue(NM_L.LABEL_CLEANUP));
         tabSheet.add(cleanupTab, cleanupPanel.create());
+
+        Tab foodsTab = new Tab(loc.getValue(NM_L.LABEL_FOOD_DATABASES));
+        tabSheet.add(foodsTab, foodDatabasePanel.create());
 
         Tab extensionsTab = new Tab(loc.getValue(NM_L.LABEL_EXTENSIONS));
         Component extensionsContent = createExtensionsTab();
@@ -491,6 +497,7 @@ public class AdminPart implements WorkspaceComponent {
         refreshUsersGrid();
         databaseBackupPanel.refresh();
         cleanupPanel.refresh();
+        foodDatabasePanel.refresh();
     }
 
     @PublicAPI(from = "0.1.0",

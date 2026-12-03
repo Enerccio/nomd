@@ -15,6 +15,21 @@ public final class FoodSources {
     /** A food read from a Cronometer export or its web app. */
     public static final String CRONOMETER = "cronometer";
 
+    /** USDA FoodData Central, Foundation Foods (shared, imported in bulk). */
+    public static final String USDA_FOUNDATION = "usda-foundation";
+
+    /** USDA FoodData Central, SR Legacy (shared, imported in bulk). */
+    public static final String USDA_SR_LEGACY = "usda-sr-legacy";
+
+    /** USDA FoodData Central, FNDDS: dishes as eaten (shared, imported in bulk). */
+    public static final String USDA_FNDDS = "usda-fndds";
+
+    /** Bundeslebensmittelschlüssel, the German national database (shared, imported in bulk). */
+    public static final String BLS = "bls";
+
+    /** NutriDatabáze.cz, the Czech food composition database of ÚZEI (shared, imported in bulk). */
+    public static final String NUTRIDATABAZE = "nutridatabaze";
+
     private FoodSources() {
     }
 }

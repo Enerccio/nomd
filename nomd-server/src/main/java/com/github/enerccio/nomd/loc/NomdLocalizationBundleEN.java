@@ -52,6 +52,7 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_SHA256, "SHA-256");
         setValue(NM_L.LABEL_DIARY, "Diary");
         setValue(NM_L.LABEL_IMPORT_CRONOMETER, "Import from Cronometer");
+        setValue(NM_L.LABEL_FOOD_DATABASES, "Food databases");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Uninstalled");
@@ -181,6 +182,14 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.ENUM_BATCH_STATUS_OPEN, "Open");
         setValue(NM_L.ENUM_BATCH_STATUS_FINISHED, "Finished");
         setValue(NM_L.ENUM_BATCH_STATUS_DISCARDED, "Discarded");
+        setValue(NM_L.ENUM_FOOD_DATABASE_USDA_FOUNDATION, "USDA FoodData Central: Foundation Foods");
+        setValue(NM_L.ENUM_FOOD_DATABASE_USDA_SR_LEGACY, "USDA FoodData Central: SR Legacy");
+        setValue(NM_L.ENUM_FOOD_DATABASE_USDA_FNDDS, "USDA FoodData Central: FNDDS");
+        setValue(NM_L.ENUM_FOOD_DATABASE_BLS, "Bundeslebensmittelschlüssel (BLS) 4.0");
+        setValue(NM_L.ENUM_FOOD_DATABASE_NUTRIDATABAZE, "NutriDatabáze.cz");
+        setValue(NM_L.ENUM_FOOD_DATABASE_FORMAT_USDA_JSON, "a USDA FoodData Central download");
+        setValue(NM_L.ENUM_FOOD_DATABASE_FORMAT_BLS_XLSX, "a BLS workbook");
+        setValue(NM_L.ENUM_FOOD_DATABASE_FORMAT_NUTRIDATABAZE_CSV, "a NutriDatabáze export");
 
         // --- ERROR ---
         setValue(NM_L.ERROR_EXTENSION_INSTALL_FAILED, "Failed to load extension: %s");
@@ -190,6 +199,10 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.ERROR_EXTENSION_START_FAILED, "Failed to start extension: %s");
         setValue(NM_L.ERROR_EXTENSION_STOP_FAILED, "Failed to stop extension: %s");
         setValue(NM_L.ERROR_CRONOMETER_IMPORT, "Not a Cronometer export of custom foods or recipes: %s");
+        setValue(NM_L.ERROR_FOOD_DATABASE_IMPORT, "The file could not be imported: %s");
+        setValue(NM_L.ERROR_FOOD_DATABASE_IMPORT_RUNNING, "A food database import is already running.");
+        setValue(NM_L.ERROR_FOOD_DATABASE_WRONG_FILE, "This file is not %s: it looks like %s.");
+        setValue(NM_L.ERROR_FOOD_DATABASE_UNKNOWN_FILE, "This file is not %s.");
 
         // --- MSG ---
         setValue(NM_L.MSG_EXTENSION_INSTALLED_SUCCESS, "Extension loaded successfully.");
@@ -208,5 +221,15 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_DIARY_NOT_YET, "The food diary is not built yet. For now the workspace has the platform's parts: settings, models, resources and the trash.");
         setValue(NM_L.MSG_CRONOMETER_IMPORT_HINT, "Upload the custom foods file first, then the recipes file. Importing a file again updates what it imported before.");
         setValue(NM_L.MSG_CRONOMETER_IMPORTED, "Imported %d foods and %d recipes; %d foods from Cronometer's databases wait to be matched. %d warnings.");
+        setValue(NM_L.MSG_FOOD_DATABASE_IMPORT_HINT, "Download a database's file from its page and upload it as it is on that database's card; a file of another database is refused. The foods are shared by all users; whether a database's licence allows that on this server is the administrator's responsibility. Uploading a newer release updates the foods imported before.");
+        setValue(NM_L.MSG_FOOD_DATABASE_IMPORT_STARTED, "The import runs in the background and takes a few minutes; you may leave this page.");
+        setValue(NM_L.MSG_FOOD_DATABASE_IMPORT_PROGRESS, "%d foods read");
+        setValue(NM_L.MSG_FOOD_DATABASE_IMPORTED, "Imported %d foods (%d new, %d left out). %d warnings.");
+        setValue(NM_L.MSG_FOOD_DATABASE_USDA_FOUNDATION, "US raw and lightly processed foods with new analyses (about 420 foods, few amino acids and vitamins). File: the Foundation Foods JSON ZIP (FoodData_Central_foundation_food_json_….zip). Licence: public domain (CC0).");
+        setValue(NM_L.MSG_FOOD_DATABASE_USDA_SR_LEGACY, "The classic US database, final release of 2018 (about 7,800 foods, the most complete nutrients). File: the SR Legacy JSON ZIP (FoodData_Central_sr_legacy_food_json_2018-04.zip). Licence: public domain (CC0).");
+        setValue(NM_L.MSG_FOOD_DATABASE_USDA_FNDDS, "American dishes as eaten (about 5,400 foods, no amino acids). File: the FNDDS (survey) JSON ZIP (FoodData_Central_survey_food_json_….zip). Licence: public domain (CC0).");
+        setValue(NM_L.MSG_FOOD_DATABASE_BLS, "The German national database, Central European foods (7,140 foods, 138 nutrients, no portions). File: BLS_4_0_Daten_2025_DE.xlsx or the English BLS_4_0_Data_2025_EN.xlsx. Licence: CC BY 4.0, Max Rubner-Institut.");
+        setValue(NM_L.MSG_FOOD_DATABASE_NUTRIDATABAZE, "The Czech database of ÚZEI (about 1,100 foods, basic nutrients only: energy, fats, carbohydrates, sugars, fiber, protein, salt). File: the data export CSV, after a free registration. Licence: the data may not be passed on; cite NutriDatabaze.cz, its version, ÚZEI, Praha.");
+        setValue(NM_L.MSG_FOOD_DATABASE_COUNT, "%d foods on this server");
     }
 }

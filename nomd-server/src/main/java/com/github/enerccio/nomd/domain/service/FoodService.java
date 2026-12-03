@@ -26,6 +26,15 @@ public interface FoodService extends ExtendableService<Food, FoodRepository> {
     /** The food of the uuid when the user may see it (their own or shared, not deleted), else {@code null}. */
     Food findVisible(String uuid) throws Exception;
 
+    /**
+     * The shared food (no owner) of a source's id, deleted or not, {@code null} when there is none: what a bulk import
+     * of a food database updates.
+     */
+    Food findSharedBySource(String source, String sourceId) throws Exception;
+
+    /** How many shared foods (not deleted) each source has, by source code. */
+    Map<String, Long> countSharedBySource() throws Exception;
+
     /** Saves a food shared by every user (no owner): administrators and the application's own work only. */
     Food saveShared(Food food) throws Exception;
 

@@ -11,4 +11,8 @@ public final class NomdCssStyles {
 
     public static final String MESSAGE_IMAGES = "message-images";
     public static final String MESSAGE_IMAGE = "message-image";
+    public static final String FOOD_DATABASE = "food-database";
+    public static final String FOOD_DATABASE_HEAD = "food-database-head";
+    public static final String FOOD_DATABASE_COUNT = "food-database-count";
+    public static final String FOOD_DATABASE_ACTIONS = "food-database-actions";
 }

@@ -1,0 +1,89 @@
+package com.github.enerccio.nomd.domain.collections;
+
+import com.github.enerccio.nomd.loc.NM_L;
+
+/**
+ * The food databases an administrator can import as shared foods, each from its own download (Admin → Food databases).
+ * The administrator picks the database and uploads its file; a file of another database is refused.
+ */
+public enum FoodDatabase {
+
+    USDA_FOUNDATION(FoodSources.USDA_FOUNDATION, Format.USDA_JSON, "https://fdc.nal.usda.gov/download-datasets",
+            NM_L.ENUM_FOOD_DATABASE_USDA_FOUNDATION, NM_L.MSG_FOOD_DATABASE_USDA_FOUNDATION),
+    USDA_SR_LEGACY(FoodSources.USDA_SR_LEGACY, Format.USDA_JSON, "https://fdc.nal.usda.gov/download-datasets",
+            NM_L.ENUM_FOOD_DATABASE_USDA_SR_LEGACY, NM_L.MSG_FOOD_DATABASE_USDA_SR_LEGACY),
+    USDA_FNDDS(FoodSources.USDA_FNDDS, Format.USDA_JSON, "https://fdc.nal.usda.gov/download-datasets",
+            NM_L.ENUM_FOOD_DATABASE_USDA_FNDDS, NM_L.MSG_FOOD_DATABASE_USDA_FNDDS),
+    BLS(FoodSources.BLS, Format.BLS_XLSX, "https://doi.org/10.25826/Data20251217-134202-0",
+            NM_L.ENUM_FOOD_DATABASE_BLS, NM_L.MSG_FOOD_DATABASE_BLS),
+    NUTRIDATABAZE(FoodSources.NUTRIDATABAZE, Format.NUTRIDATABAZE_CSV, "https://www.nutridatabaze.cz/data-ke-stazeni/",
+            NM_L.ENUM_FOOD_DATABASE_NUTRIDATABAZE, NM_L.MSG_FOOD_DATABASE_NUTRIDATABAZE);
+
+    /** The kinds of file the databases come in. */
+    public enum Format {
+        /** FoodData Central's JSON, or the ZIP with it. */
+        USDA_JSON(NM_L.ENUM_FOOD_DATABASE_FORMAT_USDA_JSON),
+        /** An XLSX workbook in BLS's layout. */
+        BLS_XLSX(NM_L.ENUM_FOOD_DATABASE_FORMAT_BLS_XLSX),
+        /** NutriDatabáze's CSV export. */
+        NUTRIDATABAZE_CSV(NM_L.ENUM_FOOD_DATABASE_FORMAT_NUTRIDATABAZE_CSV);
+
+        private final NM_L label;
+
+        Format(NM_L label) {
+            this.label = label;
+        }
+
+        /** What a file of this kind is, for "it looks like ...". */
+        public NM_L getLabel() {
+            return label;
+        }
+    }
+
+    private final String source;
+    private final Format format;
+    private final String downloadUrl;
+    private final NM_L label;
+    private final NM_L description;
+
+    FoodDatabase(String source, Format format, String downloadUrl, NM_L label, NM_L description) {
+        this.source = source;
+        this.format = format;
+        this.downloadUrl = downloadUrl;
+        this.label = label;
+        this.description = description;
+    }
+
+    /** The source code of its foods ({@link FoodSources}). */
+    public String getSource() {
+        return source;
+    }
+
+    public Format getFormat() {
+        return format;
+    }
+
+    /** Where the administrator downloads the file. */
+    public String getDownloadUrl() {
+        return downloadUrl;
+    }
+
+    public NM_L getLabel() {
+        return label;
+    }
+
+    /** What it is, which file to upload and its licence. */
+    public NM_L getDescription() {
+        return description;
+    }
+
+    /** The database of a source code, {@code null} for a source that is not one. */
+    public static FoodDatabase ofSource(String source) {
+        for (FoodDatabase database : values()) {
+            if (database.source.equals(source)) {
+                return database;
+            }
+        }
+        return null;
+    }
+}

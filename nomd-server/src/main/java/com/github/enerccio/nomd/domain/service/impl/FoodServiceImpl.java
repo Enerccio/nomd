@@ -62,6 +62,18 @@ public class FoodServiceImpl extends ExtendableServiceImpl<Food, FoodRepository>
 
     @Override
     @CommonTxReadOnly
+    public Food findSharedBySource(String source, String sourceId) throws Exception {
+        return getRepository().findShared(source, sourceId);
+    }
+
+    @Override
+    @CommonTxReadOnly
+    public Map<String, Long> countSharedBySource() throws Exception {
+        return getRepository().countSharedBySource();
+    }
+
+    @Override
+    @CommonTxReadOnly
     public Food findVisible(String uuid) throws Exception {
         Long id = uuid == null ? null : find(uuid);
         if (id == null) {

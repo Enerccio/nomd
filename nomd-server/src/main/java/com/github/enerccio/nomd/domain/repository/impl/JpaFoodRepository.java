@@ -6,6 +6,8 @@ import com.github.enerccio.nomd.domain.model.impl.Food;
 import com.github.enerccio.nomd.domain.repository.FoodRepository;
 import jakarta.persistence.TypedQuery;
 import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
 
 public class JpaFoodRepository extends JpaExtendableRepository<Food> implements FoodRepository {
 
@@ -59,6 +61,27 @@ public class JpaFoodRepository extends JpaExtendableRepository<Food> implements 
                 .setMaxResults(1)
                 .getResultList();
         return foods.isEmpty() ? null : hydrate(foods.getFirst());
+    }
+
+    @Override
+    public Food findShared(String source, String sourceId) throws Exception {
+        List<Food> foods = entityManager.createQuery("SELECT e FROM Food e WHERE e.owner IS NULL"
+                        + " AND e.source = :source AND e.sourceId = :sourceId ORDER BY e.deleted, e.id", Food.class)
+                .setParameter("source", source)
+                .setParameter("sourceId", sourceId)
+                .setMaxResults(1)
+                .getResultList();
+        return foods.isEmpty() ? null : hydrate(foods.getFirst());
+    }
+
+    @Override
+    public Map<String, Long> countSharedBySource() throws Exception {
+        Map<String, Long> counts = new TreeMap<>();
+        for (Object[] row : entityManager.createQuery("SELECT e.source, COUNT(e) FROM Food e WHERE e.owner IS NULL"
+                + " AND e.deleted = false GROUP BY e.source", Object[].class).getResultList()) {
+            counts.put((String) row[0], (Long) row[1]);
+        }
+        return counts;
     }
 
     /** Hydrates the loaded rows (their extended attributes). */
