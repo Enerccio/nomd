@@ -4,7 +4,7 @@
     {
       "name": "nomd-dev",
       "runtimeExecutable": "bash",
-      "runtimeArgs": ["-c", "cd nomd-server && JAVA_HOME=$(/usr/libexec/java_home -v 26) MAVEN_OPTS=\"-Dnomd.data=${NOMD_DEV_DATA:-/tmp/nomd-dev}\" mvn -B -DskipTests jetty:run"],
+      "runtimeArgs": ["-c", "export JAVA_HOME=$(/usr/libexec/java_home -v 26); if ! curl -s -o /dev/null -m 2 http://127.0.0.1:8099/v1/models; then \"$JAVA_HOME/bin/java\" llm-vaadin-commons/tools/ClaudeProxy.java --model sonnet --models haiku,sonnet,opus > \"${TMPDIR:-/tmp}/nomd-claude-proxy.log\" 2>&1 & PROXY=$!; trap 'kill $PROXY 2>/dev/null' EXIT; fi; cd nomd-server && MAVEN_OPTS=\"${NOMD_DEV_DATA:+-Dnomd.data=$NOMD_DEV_DATA}\" mvn -B -DskipTests jetty:run"],
       "port": 8080
     }
   ]
