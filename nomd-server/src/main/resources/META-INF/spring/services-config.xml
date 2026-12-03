@@ -210,7 +210,7 @@
     </bean>
 
     <bean class="com.github.enerccio.nomd.domain.service.impl.FoodDatabaseImportServiceImpl" />
-    <bean class="com.github.enerccio.nomd.domain.service.impl.FoodTransferServiceImpl" />
+    <bean class="com.github.enerccio.nomd.domain.service.impl.DataTransferServiceImpl" />
 
     <bean class="com.github.enerccio.nomd.domain.service.impl.FoodServiceImpl">
         <property name="repository" ref="foodRepository" />

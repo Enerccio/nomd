@@ -5,8 +5,8 @@ data looks like, and what is still open.
 
 Status: the Maven skeleton exists (`nomd-protocol`, `nomd-server` on llm-vaadin-commons, ported from LingoLLM): it
 boots to the login and a workspace with a placeholder Diary part. The data model is built (entities, schema,
-services, tests; see [Data model](#data-model)). nomd's own foods file (export and import of a user's foods and recipes, an upload in the Diary part, see
-[Foods file](#foods-file)) and, as shared foods, imports for USDA FoodData Central, the German BLS 4.0, the Czech NutriDatabáze, the Canadian Nutrient File, the Swiss Food Composition Database, the Swedish Food Agency's database, the Japanese standard tables, Ciqual, CoFID and Fineli (Admin
+services, tests; see [Data model](#data-model)). nomd's own data file (export and import of a user's foods, recipes, diary, biometrics, exercise and targets, an
+upload in the Diary part, see [Data file](#data-file)) and, as shared foods, imports for USDA FoodData Central, the German BLS 4.0, the Czech NutriDatabáze, the Canadian Nutrient File, the Swiss Food Composition Database, the Swedish Food Agency's database, the Japanese standard tables, Ciqual, CoFID and Fineli (Admin
 → Food databases, see [USDA import](#usda-import), [BLS import](#bls-import) and
 [NutriDatabáze import](#nutridatabáze-import), [CNF import](#cnf-import), [Swiss import](#swiss-import), [Swedish import](#swedish-import), [Japanese import](#japanese-import), [Ciqual import](#ciqual-import), [CoFID import](#cofid-import), [Fineli import](#fineli-import)). There is no diary UI, matching or API yet. Personal data
 used during development (Cronometer exports, foods and recipes read from Cronometer) lives in `private/`, never in
@@ -578,7 +578,7 @@ What such data says about the design (from a real account of several years):
 1. Import the custom foods and recipes as nomd foods and recipes (exact names, so diary entries resolve to them
    directly), source `cronometer`. The custom foods and recipes are not in Cronometer's export; reading them from its
    web app is personal tooling, not part of nomd (Cronometer's terms forbid using its content to build an automated
-   system), so nomd's way in is its own [foods file](#foods-file), which any converter can write. **Done privately**
+   system), so nomd's way in is its own [data file](#data-file), which any converter can write. **Done privately**
    for the reference account: values scaled to 100 g from what the page showed (a serving's weight, or 1 g); a
    recipe's share shown is its shown energy over its ingredients' kcal, so its values are the whole recipe over its
    total weight (cooked, or raw). Custom ingredients refer to the custom foods and recipes; matched ingredients (step 2)
@@ -598,20 +598,33 @@ What such data says about the design (from a real account of several years):
 5. Biometrics are stored as daily aggregates (resting and average heart rate, HRV, sleep, weight); the raw heart-rate
    series is optional.
 
-## Foods file
+## Data file
 
-nomd's own format for a user's foods and recipes (`FoodsFile.schema.json` in `nomd-protocol`, format `nomd-foods`,
-version 1): what the Diary part exports and imports (`FoodTransferService`), and what a converter from another program
-writes. **Built.**
+nomd's own format for a user's data (`NomdFile.schema.json` in `nomd-protocol`, format `nomd`, version 1): what the
+Diary part exports and imports (`DataTransferService`), and what a converter from another program writes. One file has
+every section, each optional: `foods` (own foods, recipes and supplements), `diary` (days with their entries, the
+completed flag and the note), `biometrics`, `exercise` and `targets`. An import changes only what the file has.
+**Built.**
 
-- Every food has an `id` unique in the file; ingredients refer to a food of the file (`ref`) or to a food by its
-  `source` and `sourceId` (a shared database food, or one the user already has). An export writes own foods by their
-  uuid and shared ingredients by source and id, so a file moves an account's foods to another server that has the same
-  databases.
+- Every food has an `id` unique in the file; ingredients and diary entries refer to a food of the file (`ref`) or to a
+  food by its `source` and `sourceId` (a shared database food, or one the user already has). An export writes own foods
+  by their uuid and shared ones by source and id, so a file moves an account to another server that has the same
+  databases. An own food a recipe or an entry uses is written even when it is deleted.
 - Import finds a food again by `source` + `sourceId`, else by `id` as the uuid of an own food, else creates it, so
-  importing again updates. Recipes are written after the foods they use; a recipe that contains itself is refused.
-- A recipe is computed from its ingredients unless `valuesAsGiven` keeps the file's values (a recipe of another program
-  whose ingredients are only partly known). Unknown nutrient codes and missing ingredients are warnings, not errors.
+  importing again updates. Recipes are written after the foods they use; a recipe that contains itself is refused. A
+  recipe is computed from its ingredients unless `valuesAsGiven` keeps the file's values (a recipe of another program
+  whose ingredients are only partly known).
+- A diary day of the file replaces that day's entries (and its completed flag and note); exercise is replaced by day the
+  same way; a biometric is updated when one of the same metric, time and origin is there; a target replaces the
+  nutrient's target. So the same file imported twice changes nothing.
+- A diary entry has the amount in a portion of its food, or grams, and the unit as it was logged (`unitLabel`), the
+  time, the meal group, and `origin`: its name and id in the program it came from (Cronometer's food id, or only the
+  name for a recipe Cronometer has deleted), so a better export of that program (a GDPR data request) can replace it
+  later.
+- Biometric metrics are codes (`weight`, `body_fat`, `bp_systolic`, `resting_hr`, `hr_avg`, `hrv`, `spo2_avg`, `sleep`,
+  `sleep_score`... listed in the schema), the source in `origin`; dense series (heart-rate samples) are meant to arrive
+  as daily values. A time is an ISO date-time with an offset, a local date-time (the server's zone) or a date.
+- Unknown nutrient codes, foods not on the server and amounts that cannot be resolved are warnings, not errors.
 
 ## Phone apps
 
@@ -771,8 +784,8 @@ The rules are in `CLAUDE.md`. The model id is not written into commit messages, 
 
 ## Roadmap
 
-1. **Import and matching harness**: load the food databases (done: USDA and ten national tables), nomd's foods file
-   (done), the Cronometer data converted to it (done privately), match (done privately), and report the validation
+1. **Import and matching harness**: load the food databases (done: USDA and ten national tables), nomd's data file
+   (done: foods, diary, biometrics, exercise, targets), the Cronometer data converted to it (done privately), match (done privately), and report the validation
    numbers.
    Proves the hardest part before any UI exists.
 2. **Server and web diary**: platform app skeleton (done), data model (done), food database, diary, targets, day view,
@@ -788,6 +801,9 @@ The rules are in `CLAUDE.md`. The model id is not written into commit messages, 
 
 ## Open decisions
 
+- Monounsaturated fat comes out systematically higher from the open databases than from Cronometer's (NCCDB) for the
+  same diary, across every database, while total fat agrees: find out whether it is a difference of definition (cis
+  only, or counted from the fatty acids) before trusting either.
 - How far to go with nutrients Cronometer had and USDA lacks for a matched food: leave unknown, or fill from a similar
   food with the source shown.
 - Whether to keep the raw Garmin heart-rate series.

@@ -20,6 +20,20 @@ public class Biometric extends ExtendableEntity {
     public static final String BLOOD_PRESSURE_DIASTOLIC = "bp_diastolic";
     public static final String RESTING_HEART_RATE = "resting_hr";
     public static final String SLEEP = "sleep";
+    public static final String MUSCLE_MASS = "muscle_mass";
+    public static final String MUSCLE_MASS_PERCENT = "muscle_mass_pct";
+    public static final String HEART_RATE = "heart_rate";
+    public static final String MINIMUM_HEART_RATE = "hr_min";
+    public static final String BODY_WATER = "body_water";
+    public static final String HEIGHT = "height";
+    public static final String AVERAGE_HEART_RATE = "hr_avg";
+    public static final String MAXIMUM_HEART_RATE = "hr_max";
+    public static final String HEART_RATE_VARIABILITY = "hrv";
+    public static final String AVERAGE_SPO2 = "spo2_avg";
+    public static final String MINIMUM_SPO2 = "spo2_min";
+    public static final String AVERAGE_RESPIRATION = "respiration_avg";
+    public static final String SLEEP_SCORE = "sleep_score";
+    public static final String RECOVERY = "recovery";
 
     @Column(nullable = false, length = 32)
     private String metric;

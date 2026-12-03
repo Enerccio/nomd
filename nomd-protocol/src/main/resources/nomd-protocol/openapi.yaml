@@ -22,5 +22,5 @@ components:
   schemas:
     Nutrient:
       $ref: "schemas/Nutrient.schema.json"
-    FoodsFile:
-      $ref: "schemas/FoodsFile.schema.json"
+    NomdFile:
+      $ref: "schemas/NomdFile.schema.json"

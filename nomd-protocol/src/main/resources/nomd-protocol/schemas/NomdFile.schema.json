@@ -1,0 +1,465 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/NomdFile.schema.json",
+  "title": "NomdFile",
+  "description": "nomd's data file, for export and import (DESIGN.md, Data file): a user's foods, recipes and supplements, diary, biometrics, exercise and nutrient targets. Every section is optional: an import changes only what the file has. A diary entry or an ingredient refers to a food of the same file (ref) or a food already on the server (source and sourceId, usually a shared database food). Importing a file again updates what it imported before: foods by source and id, diary days and exercise by day (a day of the file replaces that day), biometrics by metric, time and origin, targets by nutrient.",
+  "type": "object",
+  "required": [
+    "format",
+    "version"
+  ],
+  "properties": {
+    "format": {
+      "const": "nomd"
+    },
+    "version": {
+      "const": 1
+    },
+    "exportedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "generator": {
+      "type": "string",
+      "description": "What wrote the file: \"nomd 0.1.0\", a converter's name."
+    },
+    "foods": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/food"
+      },
+      "description": "Own foods, recipes and supplements."
+    },
+    "diary": {
+      "type": "array",
+      "description": "Days of the diary, each replacing that day on import.",
+      "items": {
+        "$ref": "#/$defs/day"
+      }
+    },
+    "biometrics": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/biometric"
+      }
+    },
+    "exercise": {
+      "type": "array",
+      "description": "Exercise; the days it has replace the exercise of those days on import.",
+      "items": {
+        "$ref": "#/$defs/exercise"
+      }
+    },
+    "targets": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/target"
+      }
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "food": {
+      "type": "object",
+      "required": [
+        "id",
+        "name"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Unique in the file, what ingredients refer to; nomd writes the food's uuid, and an import updates the user's food of that uuid."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "enum": [
+            "food",
+            "recipe",
+            "supplement"
+          ],
+          "default": "food"
+        },
+        "brand": {
+          "type": "string"
+        },
+        "category": {
+          "type": "string"
+        },
+        "notes": {
+          "type": "string"
+        },
+        "aliases": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "barcodes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "source": {
+          "type": "string",
+          "maxLength": 32,
+          "description": "Where the food came from (\"custom\", \"cronometer\", \"openfoodfacts\"); with sourceId, how an import finds the food it imported before."
+        },
+        "sourceId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "sourceUrl": {
+          "type": "string"
+        },
+        "state": {
+          "enum": [
+            "as_sold",
+            "as_prepared"
+          ]
+        },
+        "provenance": {
+          "enum": [
+            "label",
+            "label_photo",
+            "manufacturer",
+            "website",
+            "database",
+            "estimate",
+            "import"
+          ],
+          "description": "Where the numbers came from."
+        },
+        "density": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Grams per millilitre."
+        },
+        "unitName": {
+          "type": "string",
+          "description": "A supplement's unit: tablet, capsule, scoop."
+        },
+        "portions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/portion"
+          }
+        },
+        "defaultPortion": {
+          "type": "string",
+          "description": "The key of the portion the food is logged in by default; none for grams."
+        },
+        "nutrients": {
+          "type": "object",
+          "description": "Values per 100 g (per unit for a supplement) by nutrient code (Nutrient.schema.json), in the catalog's units; a missing code is unknown, not zero.",
+          "propertyNames": {
+            "pattern": "^[a-z0-9_]+$"
+          },
+          "additionalProperties": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "valueSource": {
+          "type": "string",
+          "description": "Where the values came from, stored with each value (\"cronometer\", \"label\")."
+        },
+        "recipe": {
+          "$ref": "#/$defs/recipe"
+        }
+      },
+      "additionalProperties": false
+    },
+    "portion": {
+      "type": "object",
+      "required": [
+        "key",
+        "name"
+      ],
+      "properties": {
+        "key": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "description": "\"1 large egg\", \"1 package\"."
+        },
+        "grams": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "None for a supplement's unit."
+        }
+      },
+      "additionalProperties": false
+    },
+    "recipe": {
+      "type": "object",
+      "required": [
+        "ingredients"
+      ],
+      "properties": {
+        "ingredients": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ingredient"
+          }
+        },
+        "cookedWeight": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Grams after cooking; the values are per 100 g of it (of the raw weight when it is missing)."
+        },
+        "servings": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "cookedOn": {
+          "type": "string",
+          "format": "date"
+        },
+        "valuesAsGiven": {
+          "type": "boolean",
+          "default": false,
+          "description": "true: the food's nutrients are kept as they are (another program's totals); false: they are computed from the ingredients on import."
+        }
+      },
+      "additionalProperties": false
+    },
+    "ingredient": {
+      "type": "object",
+      "required": [
+        "food"
+      ],
+      "properties": {
+        "food": {
+          "$ref": "#/$defs/foodRef"
+        },
+        "amount": {
+          "type": "number",
+          "minimum": 0,
+          "description": "In the portion, or grams when there is none."
+        },
+        "portion": {
+          "type": "string",
+          "description": "The key of a portion of the ingredient's food."
+        },
+        "grams": {
+          "type": "number",
+          "minimum": 0,
+          "description": "The weight; when the amount and portion are missing, the amount is this."
+        },
+        "note": {
+          "type": "string",
+          "description": "The line as entered elsewhere (\"2 tbsp\")."
+        }
+      },
+      "additionalProperties": false
+    },
+    "foodRef": {
+      "type": "object",
+      "description": "A food of this file, or a food on the server by its source and the id there.",
+      "oneOf": [
+        {
+          "required": [
+            "ref"
+          ],
+          "properties": {
+            "ref": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "required": [
+            "source",
+            "sourceId"
+          ],
+          "properties": {
+            "source": {
+              "type": "string"
+            },
+            "sourceId": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "day": {
+      "type": "object",
+      "required": [
+        "day"
+      ],
+      "properties": {
+        "day": {
+          "type": "string",
+          "format": "date"
+        },
+        "completed": {
+          "type": "boolean",
+          "default": false,
+          "description": "The day is fully logged."
+        },
+        "note": {
+          "type": "string"
+        },
+        "entries": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/entry"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "entry": {
+      "type": "object",
+      "required": [
+        "food"
+      ],
+      "properties": {
+        "food": {
+          "$ref": "#/$defs/foodRef"
+        },
+        "amount": {
+          "type": "number",
+          "minimum": 0,
+          "description": "In the portion, or grams when there is none; units for a supplement."
+        },
+        "portion": {
+          "type": "string",
+          "description": "The key of a portion of the food."
+        },
+        "grams": {
+          "type": "number",
+          "minimum": 0,
+          "description": "The weight eaten; when the amount and portion are missing, the amount is this."
+        },
+        "unitLabel": {
+          "type": "string",
+          "description": "The unit as it was logged (\"1 large\", \"Serving\")."
+        },
+        "time": {
+          "type": "string",
+          "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$"
+        },
+        "meal": {
+          "type": "string",
+          "description": "Breakfast, Lunch, Dinner, Snacks or the user's own group."
+        },
+        "phrase": {
+          "type": "string",
+          "description": "The words it was logged from, when logged by language."
+        },
+        "origin": {
+          "type": "object",
+          "description": "What the entry was in the program it came from, so a later, better export of that program can replace it.",
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "id": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "biometric": {
+      "type": "object",
+      "required": [
+        "metric",
+        "at",
+        "value"
+      ],
+      "properties": {
+        "metric": {
+          "type": "string",
+          "pattern": "^[a-z0-9_]+$",
+          "maxLength": 32,
+          "description": "A code: weight (kg), body_fat (%), muscle_mass (kg), muscle_mass_pct (%), body_water (L), height (cm), bp_systolic and bp_diastolic (mmHg), heart_rate (a single reading), resting_hr, hr_avg, hr_min, hr_max (bpm), hrv (ms), spo2_avg, spo2_min (%), respiration_avg (breaths/min), sleep (h), sleep_score, recovery (%), or a source's own code."
+        },
+        "at": {
+          "type": "string",
+          "description": "When: an ISO date-time with an offset, a local date-time (the server's zone) or a date (a daily value)."
+        },
+        "value": {
+          "type": "number"
+        },
+        "unit": {
+          "type": "string"
+        },
+        "origin": {
+          "type": "string",
+          "description": "Where it came from (\"manual\", \"garmin\", \"cronometer\")."
+        }
+      },
+      "additionalProperties": false
+    },
+    "exercise": {
+      "type": "object",
+      "required": [
+        "day",
+        "energy"
+      ],
+      "properties": {
+        "day": {
+          "type": "string",
+          "format": "date"
+        },
+        "name": {
+          "type": "string"
+        },
+        "minutes": {
+          "type": "number",
+          "minimum": 0
+        },
+        "energy": {
+          "type": "number",
+          "minimum": 0,
+          "description": "kcal burned."
+        },
+        "origin": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "target": {
+      "type": "object",
+      "required": [
+        "nutrient"
+      ],
+      "properties": {
+        "nutrient": {
+          "type": "string",
+          "pattern": "^[a-z0-9_]+$"
+        },
+        "minimum": {
+          "type": "number",
+          "minimum": 0
+        },
+        "maximum": {
+          "type": "number",
+          "minimum": 0
+        },
+        "upperLimit": {
+          "type": "number",
+          "minimum": 0,
+          "description": "The tolerable upper intake level."
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

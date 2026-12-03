@@ -5,7 +5,9 @@ import com.github.enerccio.nomd.domain.collections.Nutrient;
 import com.github.enerccio.nomd.domain.model.impl.Food;
 import com.github.enerccio.nomd.domain.service.FoodDatabaseImportService;
 import com.github.enerccio.nomd.domain.service.FoodService;
-import com.github.enerccio.nomd.domain.service.FoodTransferService;
+import com.github.enerccio.nomd.domain.service.DataTransferService;
+import com.github.enerccio.nomd.domain.service.DiaryEntryService;
+import com.github.enerccio.nomd.domain.model.impl.DiaryEntry;
 import com.github.enerccio.nomd.test.NomdTestBase;
 import com.google.gson.GsonBuilder;
 import org.junit.jupiter.api.Test;
@@ -15,6 +17,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.LocalDate;
+import java.util.TreeMap;
+import java.util.TreeSet;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -27,7 +32,9 @@ import java.util.Map;
  * ({@code -Dnomd.match.names=<names.txt> -Dnomd.match.out=<candidates.json>
  * -Dnomd.match.databases=USDA_SR_LEGACY=<file>,FINELI=<file>}, optionally {@code -Dnomd.match.limit=25}); the files
  * and the output are never part of the repository. With {@code -Dnomd.match.import=<foods.json>} it then imports that
- * nomd foods file as a user (a converter's output, checked against the same databases) and prints its warnings.
+ * nomd data file as a user (a converter's output, checked against the same databases) and prints its warnings; with
+ * {@code -Dnomd.match.totals=<totals.json>} it also writes what nomd computes for every day of the diary, per nutrient
+ * code (to compare with what the other program computed).
  */
 @EnabledIfSystemProperty(named = "nomd.match.names", matches = ".+")
 class MatchCandidatesRealDataTest extends NomdTestBase {
@@ -42,7 +49,10 @@ class MatchCandidatesRealDataTest extends NomdTestBase {
     private FoodService foodService;
 
     @Autowired
-    private FoodTransferService transferService;
+    private DataTransferService transferService;
+
+    @Autowired
+    private DiaryEntryService diaryService;
 
     record Candidate(String source, String sourceId, String name, List<String> aliases, String category,
                      Map<String, Double> per100g) {
@@ -93,10 +103,26 @@ class MatchCandidatesRealDataTest extends NomdTestBase {
         if (foodsFile != null && !foodsFile.isBlank()) {
             login();
             start = System.currentTimeMillis();
-            FoodTransferService.Result result = transferService.importFoods(Files.readString(Path.of(foodsFile), StandardCharsets.UTF_8));
-            System.out.printf("foods file: %d created, %d updated, %d warnings in %d s%n", result.created(), result.updated(),
-                    result.warnings().size(), (System.currentTimeMillis() - start) / 1000);
+            DataTransferService.Result result = transferService.importData(Files.readString(Path.of(foodsFile), StandardCharsets.UTF_8));
+            System.out.printf("data file: %d created, %d updated foods, %d days, %d entries, %d biometrics, %d exercises, "
+                            + "%d warnings in %d s%n", result.created(), result.updated(), result.days(), result.entries(),
+                    result.biometrics(), result.exercises(), result.warnings().size(), (System.currentTimeMillis() - start) / 1000);
             result.warnings().forEach(warning -> System.out.println("  " + warning));
+            String totalsFile = System.getProperty("nomd.match.totals");
+            if (totalsFile != null && !totalsFile.isBlank()) {
+                TreeSet<LocalDate> days = new TreeSet<>();
+                for (DiaryEntry entry : diaryService.findDays(LocalDate.of(1900, 1, 1), LocalDate.of(2999, 12, 31))) {
+                    days.add(entry.getDay());
+                }
+                Map<String, Map<String, Double>> totals = new TreeMap<>();
+                for (LocalDate day : days) {
+                    Map<String, Double> values = new TreeMap<>();
+                    diaryService.totals(day, day).forEach((nutrient, value) -> values.put(nutrient.getCode(), value));
+                    totals.put(day.toString(), values);
+                }
+                Files.writeString(Path.of(totalsFile), new GsonBuilder().create().toJson(totals), StandardCharsets.UTF_8);
+                System.out.printf("totals of %d days%n", totals.size());
+            }
         }
     }
 }

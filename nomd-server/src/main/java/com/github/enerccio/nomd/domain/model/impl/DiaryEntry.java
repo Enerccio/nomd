@@ -73,6 +73,16 @@ public class DiaryEntry extends ExtendableEntity {
     @Transient
     private MatchMethod matchMethod;
 
+    /** The food's name in the program the entry was imported from. */
+    @ExtendedAttribute
+    @Transient
+    private String originName;
+
+    /** The food's id in the program the entry was imported from, when it had one. */
+    @ExtendedAttribute
+    @Transient
+    private String originId;
+
     public LocalDate getDay() {
         return DayKeys.parse(day);
     }
@@ -167,5 +177,21 @@ public class DiaryEntry extends ExtendableEntity {
 
     public void setMatchMethod(MatchMethod matchMethod) {
         this.matchMethod = matchMethod;
+    }
+
+    public String getOriginName() {
+        return originName;
+    }
+
+    public void setOriginName(String originName) {
+        this.originName = originName;
+    }
+
+    public String getOriginId() {
+        return originId;
+    }
+
+    public void setOriginId(String originId) {
+        this.originId = originId;
     }
 }

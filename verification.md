@@ -41,3 +41,4 @@ is unverified, whatever wrote it.
 | `9f26445` |  | `claude-opus-5-5` | yes (auto) |
 | `92e1939` |  | `claude-opus-5-5` | yes (auto) |
 | `b634784` |  | `claude-opus-5-5` | yes (auto) |
+| `350d8f7` |  | `claude-opus-5-5` | yes (auto) |
