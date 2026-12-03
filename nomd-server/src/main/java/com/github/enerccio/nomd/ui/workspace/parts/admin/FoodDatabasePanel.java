@@ -124,6 +124,12 @@ public class FoodDatabasePanel {
             case USDA_JSON -> new String[]{".zip", ".json"};
             case BLS_XLSX -> new String[]{".xlsx"};
             case NUTRIDATABAZE_CSV -> new String[]{".csv"};
+            case CNF_CSV -> new String[]{".zip"};
+            case SWISS_XLSX -> new String[]{".xlsx"};
+            case SWEDISH_XLSX -> new String[]{".xlsx"};
+            case JAPAN_XLSX -> new String[]{".xlsx"};
+            case CIQUAL_XML -> new String[]{".zip"};
+            case COFID_XLSX -> new String[]{".xlsx"};
         });
         upload.setMaxFileSize((int) Math.min(Integer.MAX_VALUE, MAX_UPLOAD));
         upload.setUploadButton(new Button(loc.getValue(L.LABEL_UPLOAD_FILE), Solid.UPLOAD.create()));

@@ -5,26 +5,12 @@ import com.github.enerccio.nomd.domain.collections.Nutrient;
 import com.github.enerccio.nomd.domain.importer.FoodDatabaseReader;
 import com.github.enerccio.nomd.domain.importer.ImportedFood;
 import com.github.enerccio.nomd.domain.importer.NutrientUnits;
-import org.apache.poi.openxml4j.opc.OPCPackage;
-import org.apache.poi.openxml4j.opc.PackageAccess;
-import org.apache.poi.ss.usermodel.DataFormatter;
-import org.apache.poi.ss.util.CellReference;
-import org.apache.poi.util.XMLHelper;
-import org.apache.poi.xssf.eventusermodel.ReadOnlySharedStringsTable;
-import org.apache.poi.xssf.eventusermodel.XSSFReader;
-import org.apache.poi.xssf.eventusermodel.XSSFSheetXMLHandler;
-import org.apache.poi.xssf.model.StylesTable;
-import org.apache.poi.xssf.usermodel.XSSFComment;
-import org.xml.sax.InputSource;
-import org.xml.sax.SAXException;
-import org.xml.sax.XMLReader;
+import com.github.enerccio.nomd.domain.importer.XlsxSheets;
 
-import java.io.InputStream;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.HashMap;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -51,61 +37,18 @@ public class BlsReader implements FoodDatabaseReader {
 
     @Override
     public void read(Path file, Sink sink) throws Exception {
-        try (OPCPackage pkg = OPCPackage.open(file.toFile(), PackageAccess.READ)) {
-            XSSFReader reader = new XSSFReader(pkg);
-            ReadOnlySharedStringsTable strings = new ReadOnlySharedStringsTable(pkg);
-            StylesTable styles = reader.getStylesTable();
-            Iterator<InputStream> sheets = reader.getSheetsData();
-            if (!sheets.hasNext()) {
-                throw new IllegalArgumentException("the workbook has no sheet");
-            }
-            Rows rows = new Rows(sink);
-            try (InputStream sheet = sheets.next()) {
-                XMLReader parser = XMLHelper.newXMLReader();
-                parser.setContentHandler(new XSSFSheetXMLHandler(styles, null, strings, rows, new RawNumbers(), false));
-                parser.parse(new InputSource(sheet));
-            } catch (SAXException e) {
-                if (e.getCause() instanceof Exception cause) {
-                    throw cause;
-                }
-                throw e;
-            } catch (IllegalStateException e) {
-                // a checked exception of the sink, carried out of the SAX callbacks
-                if (e.getCause() instanceof Exception cause) {
-                    throw cause;
-                }
-                throw e;
-            }
-            if (rows.columns == null) {
-                throw new IllegalArgumentException("not a BLS 4.0 file: no header row with nutrient columns");
-            }
-        } catch (org.apache.poi.openxml4j.exceptions.InvalidFormatException | org.apache.poi.openxml4j.exceptions.NotOfficeXmlFileException e) {
-            throw new IllegalArgumentException("not an XLSX file: " + e.getMessage(), e);
+        Rows rows = new Rows(sink);
+        XlsxSheets.read(file, rows);
+        if (rows.columns == null) {
+            throw new IllegalArgumentException("not a BLS 4.0 file: no header row with nutrient columns");
         }
     }
 
-    /** Numbers as stored, not as the cell's format shows them (a format may round). */
-    private static final class RawNumbers extends DataFormatter {
-        RawNumbers() {
-            super(Locale.ROOT);
-        }
-
-        @Override
-        public String formatRawCellContents(double value, int formatIndex, String formatString) {
-            return Double.toString(value);
-        }
-
-        @Override
-        public String formatRawCellContents(double value, int formatIndex, String formatString, boolean use1904Windowing) {
-            return Double.toString(value);
-        }
-    }
-
-    /** The rows of the sheet: the first is the header, the others foods. */
-    private static final class Rows implements XSSFSheetXMLHandler.SheetContentsHandler {
+    /** The rows of the first sheet: the first is the header, the others foods. */
+    private static final class Rows implements XlsxSheets.RowHandler {
         final Sink sink;
         Map<Integer, Column> columns;
-        final Map<Integer, String> cells = new HashMap<>();
+        Map<Integer, String> cells;
         int row;
 
         Rows(Sink sink) {
@@ -113,31 +56,16 @@ public class BlsReader implements FoodDatabaseReader {
         }
 
         @Override
-        public void startRow(int rowNum) {
-            row = rowNum;
-            cells.clear();
-        }
-
-        @Override
-        public void cell(String reference, String value, XSSFComment comment) {
-            if (reference != null && value != null) {
-                cells.put((int) new CellReference(reference).getCol(), value);
+        public void row(int sheet, String name, int row, Map<Integer, String> cells) throws Exception {
+            if (sheet > 0) {
+                return;
             }
-        }
-
-        @Override
-        public void endRow(int rowNum) {
-            try {
-                if (columns == null) {
-                    header();
-                } else {
-                    food();
-                }
-            } catch (RuntimeException e) {
-                throw e;
-            } catch (Exception e) {
-                // out through the SAX parser, unwrapped in read()
-                throw new IllegalStateException(e);
+            this.row = row;
+            this.cells = cells;
+            if (columns == null) {
+                header();
+            } else {
+                food();
             }
         }
 
@@ -222,10 +150,6 @@ public class BlsReader implements FoodDatabaseReader {
         private String text(int column) {
             String value = cells.get(column);
             return value == null || value.isBlank() ? null : value.trim();
-        }
-
-        @Override
-        public void headerFooter(String text, boolean isHeader, String tagName) {
         }
     }
 

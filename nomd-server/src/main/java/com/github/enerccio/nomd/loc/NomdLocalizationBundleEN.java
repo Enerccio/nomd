@@ -187,9 +187,21 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.ENUM_FOOD_DATABASE_USDA_FNDDS, "USDA FoodData Central: FNDDS");
         setValue(NM_L.ENUM_FOOD_DATABASE_BLS, "Bundeslebensmittelschlüssel (BLS) 4.0");
         setValue(NM_L.ENUM_FOOD_DATABASE_NUTRIDATABAZE, "NutriDatabáze.cz");
+        setValue(NM_L.ENUM_FOOD_DATABASE_CNF, "Canadian Nutrient File 2015 (Health Canada)");
+        setValue(NM_L.ENUM_FOOD_DATABASE_SWISS, "Swiss Food Composition Database (FSVO)");
+        setValue(NM_L.ENUM_FOOD_DATABASE_SWEDISH, "Swedish Food Agency food database (Livsmedelsverket)");
+        setValue(NM_L.ENUM_FOOD_DATABASE_JAPAN, "Standard Tables of Food Composition in Japan (MEXT)");
+        setValue(NM_L.ENUM_FOOD_DATABASE_CIQUAL, "Ciqual (ANSES, France)");
+        setValue(NM_L.ENUM_FOOD_DATABASE_COFID, "CoFID, McCance and Widdowson (UK)");
         setValue(NM_L.ENUM_FOOD_DATABASE_FORMAT_USDA_JSON, "a USDA FoodData Central download");
         setValue(NM_L.ENUM_FOOD_DATABASE_FORMAT_BLS_XLSX, "a BLS workbook");
         setValue(NM_L.ENUM_FOOD_DATABASE_FORMAT_NUTRIDATABAZE_CSV, "a NutriDatabáze export");
+        setValue(NM_L.ENUM_FOOD_DATABASE_FORMAT_CNF_CSV, "a Canadian Nutrient File download");
+        setValue(NM_L.ENUM_FOOD_DATABASE_FORMAT_SWISS_XLSX, "the Swiss food composition workbook");
+        setValue(NM_L.ENUM_FOOD_DATABASE_FORMAT_SWEDISH_XLSX, "the Swedish food database export");
+        setValue(NM_L.ENUM_FOOD_DATABASE_FORMAT_JAPAN_XLSX, "the Japanese food composition main table");
+        setValue(NM_L.ENUM_FOOD_DATABASE_FORMAT_CIQUAL_XML, "a Ciqual XML package");
+        setValue(NM_L.ENUM_FOOD_DATABASE_FORMAT_COFID_XLSX, "the CoFID workbook");
 
         // --- ERROR ---
         setValue(NM_L.ERROR_EXTENSION_INSTALL_FAILED, "Failed to load extension: %s");
@@ -230,6 +242,12 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_FOOD_DATABASE_USDA_FNDDS, "American dishes as eaten (about 5,400 foods, no amino acids). File: the FNDDS (survey) JSON ZIP (FoodData_Central_survey_food_json_….zip). Licence: public domain (CC0).");
         setValue(NM_L.MSG_FOOD_DATABASE_BLS, "The German national database, Central European foods (7,140 foods, 138 nutrients, no portions). File: BLS_4_0_Daten_2025_DE.xlsx or the English BLS_4_0_Data_2025_EN.xlsx. Licence: CC BY 4.0, Max Rubner-Institut.");
         setValue(NM_L.MSG_FOOD_DATABASE_NUTRIDATABAZE, "The Czech database of ÚZEI (about 1,100 foods, basic nutrients only: energy, fats, carbohydrates, sugars, fiber, protein, salt). File: the data export CSV, after a free registration. Licence: the data may not be passed on; cite NutriDatabaze.cz, its version, ÚZEI, Praha.");
+        setValue(NM_L.MSG_FOOD_DATABASE_CNF, "The Canadian database, foods as sold and eaten in Canada (about 5,700 foods, 150 nutrients, household measures), English and French names. File: the CSV ZIP of the entire database (cnf-fcen-csv.zip). Licence: free to use without permission; the values may not be changed, and Health Canada is to be named as the source (Canadian Nutrient File, Health Canada, 2015).");
+        setValue(NM_L.MSG_FOOD_DATABASE_SWISS, "The Swiss national database of the Federal Food Safety and Veterinary Office, foods as eaten in Switzerland (about 1,250 foods, about 45 nutrients), English names. File: Swiss_food_composition_database.xlsx. Licence: free, also for commercial use, with acknowledgement of the source (Swiss Food Composition Database, FSVO).");
+        setValue(NM_L.MSG_FOOD_DATABASE_SWEDISH, "The Swedish national database, foods and dishes as eaten in Sweden (about 2,600 foods, about 55 nutrients). File: on the search page switch to \"In English\" (for English names), then \"Download the whole database\": LivsmedelsDB.xlsx; the Swedish export is read too, with Swedish names. Licence: CC BY 4.0; the values may not be changed, and the source is to be named (Livsmedelsverkets livsmedelsdatabas, with its version).");
+        setValue(NM_L.MSG_FOOD_DATABASE_JAPAN, "The Japanese national tables, eighth revised edition with the 2023 supplement (about 2,500 foods, about 55 nutrients), names in Japanese only. File: the main table's Excel, \"第2章（データ）\" (…_02.xlsx). Licence: the data may be used freely; applications state the source (日本食品標準成分表（八訂）増補2023年).");
+        setValue(NM_L.MSG_FOOD_DATABASE_CIQUAL, "The French food composition table, European cheeses, charcuterie, pastries and dishes (about 3,200 foods, about 65 nutrients), English and French names. File: the table in XML format, the ZIP (XML_2020_07_07.zip for the 2020 edition), not the Excel file. Licence: Licence Ouverte / Etalab; name the source (Anses, Table de composition nutritionnelle des aliments Ciqual, with its year).");
+        setValue(NM_L.MSG_FOOD_DATABASE_COFID, "McCance and Widdowson's Composition of Foods Integrated Dataset, the UK's national data, foods as eaten in the UK (about 2,850 foods, about 60 nutrients), English names. Alcoholic beverages are left out: the dataset gives them per 100 ml. File: the 2021 workbook (McCance_Widdowsons_Composition_of_Foods_Integrated_Dataset_2021.xlsx), not the old foods' file. Licence: Open Government Licence v3.0; name the source (Composition of foods integrated dataset (CoFID), Public Health England).");
         setValue(NM_L.MSG_FOOD_DATABASE_COUNT, "%d foods on this server");
     }
 }

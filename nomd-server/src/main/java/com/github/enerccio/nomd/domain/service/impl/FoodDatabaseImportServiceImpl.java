@@ -9,6 +9,12 @@ import com.github.enerccio.nomd.domain.collections.Provenance;
 import com.github.enerccio.nomd.domain.importer.FoodDatabaseReader;
 import com.github.enerccio.nomd.domain.importer.ImportedFood;
 import com.github.enerccio.nomd.domain.importer.bls.BlsReader;
+import com.github.enerccio.nomd.domain.importer.ciqual.CiqualReader;
+import com.github.enerccio.nomd.domain.importer.cofid.CofidReader;
+import com.github.enerccio.nomd.domain.importer.cnf.CnfReader;
+import com.github.enerccio.nomd.domain.importer.japan.JapanReader;
+import com.github.enerccio.nomd.domain.importer.swedish.SwedishReader;
+import com.github.enerccio.nomd.domain.importer.swiss.SwissReader;
 import com.github.enerccio.nomd.domain.importer.nutridatabaze.NutriDatabazeReader;
 import com.github.enerccio.nomd.domain.importer.usda.UsdaReader;
 import com.github.enerccio.nomd.domain.model.impl.Food;
@@ -42,6 +48,8 @@ public class FoodDatabaseImportServiceImpl implements FoodDatabaseImportService 
     private static final int MAX_WARNINGS = 200;
     private static final int MAX_UNMAPPED = 60;
     private static final int PROGRESS_EVERY = 100;
+    /** How much of a workbook's shared strings is read to find its title. */
+    private static final int WORKBOOK_STRINGS_READ = 4096;
 
     @Autowired
     private FoodService foodService;
@@ -91,12 +99,21 @@ public class FoodDatabaseImportServiceImpl implements FoodDatabaseImportService 
             case USDA_JSON -> new UsdaReader();
             case BLS_XLSX -> new BlsReader();
             case NUTRIDATABAZE_CSV -> new NutriDatabazeReader();
+            case CNF_CSV -> new CnfReader();
+            case SWISS_XLSX -> new SwissReader();
+            case SWEDISH_XLSX -> new SwedishReader();
+            case JAPAN_XLSX -> new JapanReader();
+            case CIQUAL_XML -> new CiqualReader();
+            case COFID_XLSX -> new CofidReader();
         };
     }
 
     /**
      * What the file is, from its start: a CSV whose header starts with {@code OrigFdCd} is NutriDatabáze's; a ZIP with
-     * {@code xl/workbook.xml} is an XLSX workbook (BLS); a ZIP with a JSON file, or JSON itself, is USDA's;
+     * {@code xl/workbook.xml} is an XLSX workbook: the Swiss database's when it has the sheet "Generic Foods", the Japanese
+     * main table when it has the sheet 表全体, CoFID when it has the sheet "1.3 Proximates", the Swedish
+     * export when its first strings hold its title, else BLS; a ZIP with {@code compo_*.xml} is Ciqual; a ZIP with {@code NUTRIENT AMOUNT.csv} is the Canadian
+     * Nutrient File; a ZIP with a JSON file, or JSON itself, is USDA's;
      * {@code null} for anything else. Which of the USDA databases a JSON is shows only in its foods.
      */
     static FoodDatabase.Format formatOf(Path file) throws IOException {
@@ -110,16 +127,45 @@ public class FoodDatabaseImportServiceImpl implements FoodDatabaseImportService 
         }
         if (magic.length >= 2 && magic[0] == 'P' && magic[1] == 'K') {
             boolean json = false;
+            String workbook = null;
+            String strings = "";
             try (ZipInputStream zip = new ZipInputStream(Files.newInputStream(file))) {
                 ZipEntry entry;
                 while ((entry = zip.getNextEntry()) != null) {
                     if (entry.getName().equals("xl/workbook.xml")) {
-                        return FoodDatabase.Format.BLS_XLSX;
+                        workbook = new String(zip.readAllBytes(), StandardCharsets.UTF_8);
+                    } else if (entry.getName().equals("xl/sharedStrings.xml")) {
+                        // the first strings are the title rows
+                        strings = new String(zip.readNBytes(WORKBOOK_STRINGS_READ), StandardCharsets.UTF_8);
+                    }
+                    if (CnfReader.isCnf(entry)) {
+                        return FoodDatabase.Format.CNF_CSV;
+                    }
+                    if (CiqualReader.isCiqual(entry)) {
+                        return FoodDatabase.Format.CIQUAL_XML;
                     }
                     json |= !entry.isDirectory() && entry.getName().toLowerCase(java.util.Locale.ROOT).endsWith(".json");
                 }
             } catch (IOException e) {
                 return null;
+            }
+            if (workbook != null) {
+                // the Swiss workbook by its sheet, the Swedish export by its title; any other workbook is taken for BLS
+                if (workbook.contains("name=\"" + SwissReader.GENERIC_SHEET + "\"")) {
+                    return FoodDatabase.Format.SWISS_XLSX;
+                }
+                if (workbook.contains("name=\"" + JapanReader.TABLE_SHEET + "\"")) {
+                    return FoodDatabase.Format.JAPAN_XLSX;
+                }
+                if (workbook.contains("name=\"" + CofidReader.PROXIMATES_SHEET + "\"")) {
+                    return FoodDatabase.Format.COFID_XLSX;
+                }
+                for (String title : SwedishReader.TITLES) {
+                    if (strings.contains("<t>" + title) || strings.contains(">" + title)) {
+                        return FoodDatabase.Format.SWEDISH_XLSX;
+                    }
+                }
+                return FoodDatabase.Format.BLS_XLSX;
             }
             return json ? FoodDatabase.Format.USDA_JSON : null;
         }

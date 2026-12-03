@@ -6,9 +6,9 @@ data looks like, and what is still open.
 Status: the Maven skeleton exists (`nomd-protocol`, `nomd-server` on llm-vaadin-commons, ported from LingoLLM): it
 boots to the login and a workspace with a placeholder Diary part. The data model is built (entities, schema,
 services, tests; see [Data model](#data-model)). Imports exist for Cronometer's custom foods and recipes (an upload in
-the Diary part) and, as shared foods, for USDA FoodData Central, the German BLS 4.0 and the Czech NutriDatabáze (Admin
+the Diary part) and, as shared foods, for USDA FoodData Central, the German BLS 4.0, the Czech NutriDatabáze, the Canadian Nutrient File, the Swiss Food Composition Database, the Swedish Food Agency's database, the Japanese standard tables, Ciqual and CoFID (Admin
 → Food databases, see [USDA import](#usda-import), [BLS import](#bls-import) and
-[NutriDatabáze import](#nutridatabáze-import)). There is no diary UI, matching or API yet. Personal data
+[NutriDatabáze import](#nutridatabáze-import), [CNF import](#cnf-import), [Swiss import](#swiss-import), [Swedish import](#swedish-import), [Japanese import](#japanese-import), [Ciqual import](#ciqual-import), [CoFID import](#cofid-import)). There is no diary UI, matching or API yet. Personal data
 used during development (Cronometer exports, foods and recipes read from Cronometer) lives in `private/`, never in
 git.
 
@@ -95,12 +95,15 @@ Generic foods with full micronutrients (imported in bulk, shared by all users of
 | USDA FNDDS | US | ~5 000 | public domain | dishes "as eaten"; American recipes |
 | BLS 4.0 | Germany | 7 140 | CC BY 4.0 (free since 2025; name the Max Rubner-Institut) | **imported**; Central European foods, 138 nutrients, no portions |
 | Fineli | Finland | ~4 000 | CC BY 4.0 (from memory: the site refused the check) | probably the best European source, clean download |
-| CIQUAL | France | 3 484 (2020) | Licence Ouverte (Etalab) | European cheeses, charcuterie, pastries; a newer edition at DOI 10.57745/RDMHWY |
-| CoFID (McCance & Widdowson) | UK | ~3 000 | Open Government Licence v3 (the page's general statement) | XLSX, 2021 |
+| CIQUAL | France | 3 185 (2020) | Licence Ouverte (Etalab) | European cheeses, charcuterie, pastries; a newer edition at DOI 10.57745/RDMHWY; XML package **imported** |
+| CoFID (McCance & Widdowson) | UK | 2 887 (2021) | Open Government Licence v3 (the page's general statement) | XLSX, 2021; **imported** (without the 31 alcoholic beverages, per 100 ml) |
 | NEVO | Netherlands | 2 300+ | use "only unchanged", with source and version; an agreement before download | |
 | Frida | Denmark | ~1 000 | not checked (the site is a script app) | very detailed per food |
 | NutriDatabáze.cz | Czech Republic | 1 136 | free with registration, the data may not be passed on; cite "Na základě dat z NutriDatabaze.cz, verze X.X, ÚZEI, Praha" | **imported**; the free export has only ~15 basic components |
-| CNF | Canada | ~5 000 | free without permission, values not to be changed (serving sizes may) | CSV, close to USDA in style |
+| CNF | Canada | 5 690 | free without permission, values not to be changed (serving sizes may), Health Canada named as the source | CSV tables in a ZIP, USDA nutrient numbers; **imported** |
+| Swiss Food Composition Database (FSVO) | Switzerland | 1 246 | free, also commercially, with acknowledgement of the source (naehrwertdaten.ch, downloads page) | XLSX, English names, ~45 nutrients; **imported** |
+| Livsmedelsverkets livsmedelsdatabas | Sweden | 2 606 | CC BY 4.0; values not to be changed; name "Livsmedelsverkets livsmedelsdatabas version X" | XLSX export (English or Swedish), ~55 nutrients, JSON API too; **imported** |
+| Standard Tables of Food Composition in Japan (MEXT, 8th ed., 2023 supplement) | Japan | 2 538 | "may be used freely"; applications cite 日本食品標準成分表（八訂）増補2023年 | XLSX, Japanese names only, INFOODS identifiers; amino and fatty acid tables separate; **imported** (main table) |
 
 Branded products and the user's own:
 
@@ -113,7 +116,9 @@ Branded products and the user's own:
 
 USDA's Branded dataset is left out: it is huge and American, and Open Food Facts and the providers below cover
 European supermarkets. Not available: NCCDB and CRDB (Cronometer's, licensed), EuroFIR's aggregated access (paid),
-the Polish IŻŻ tables (a book). Foods that came from Cronometer's databases are matched to the open sources; the import
+the Polish tables of NIZP PZH-PIB (4th edition, 2017: an XLSX sold under a licence agreement), the Slovak Food
+Composition Data Bank (pbd-online.sk: only an online browser, non-commercial use, datasets on request); both were
+checked on 2026-12-03 and skipped. Foods that came from Cronometer's databases are matched to the open sources; the import
 keeps the Cronometer values it can recover as a reference (see below). The licenses in the table were checked on the
 sources' pages on 2026-12-03 where noted.
 
@@ -122,7 +127,7 @@ uploads each download, and whether a database's licence allows using it on that 
 users) is the administrator's or the host's responsibility, not nomd's. The import page says so.
 
 **The supported databases are a fixed list (decided).** Admin → Food databases lists every database nomd can import
-(`FoodDatabase`: USDA Foundation Foods, SR Legacy, FNDDS, BLS 4.0, NutriDatabáze), each as a card with what it is,
+(`FoodDatabase`: USDA Foundation Foods, SR Legacy, FNDDS, BLS 4.0, NutriDatabáze, CNF 2015, the Swiss, Swedish and Japanese databases, Ciqual, CoFID), each as a card with what it is,
 which file to upload and its licence, a link to its download page, the number of its foods on the server, and its own
 upload. There is no guessing which database a file is: the administrator uploads into a database, and a file of
 another one is refused before anything is written ("This file is not BLS: it looks like a USDA FoodData Central
@@ -277,6 +282,134 @@ salt and water. The other components are only on the website or in a paid servic
   made public; using it on a server with several users is the administrator's matter (see above).
 - **Tests** on a made-up export in both encodings; the real export imports 1,136 foods in about 2 s with nothing the
   catalog lacks.
+
+### CNF import
+
+**Built** (`CnfReader`, the same upload). The Canadian Nutrient File 2015 of Health Canada, the CSV package of the
+entire database (`cnf-fcen-csv.zip`, about 5 MB) as downloaded: twelve CSV tables in Windows-1252 (UTF-8 is accepted
+too; quoted cells may hold line breaks), recognized by `NUTRIENT AMOUNT.csv` in the ZIP. Read are FOOD NAME, FOOD
+GROUP, NUTRIENT NAME, NUTRIENT AMOUNT, CONVERSION FACTOR and MEASURE NAME; refuse and yield are not used.
+
+- **Foods** are shared foods, source `cnf`, source id the `FoodID`, named in English with the French name as an alias,
+  the food group as the category, linked to the food's page on `food-nutrition.canada.ca`.
+- **Values** are per 100 g edible portion. NUTRIENT AMOUNT points at NUTRIENT NAME by its `NutrientID`, whose
+  `NutrientCode` is the USDA nutrient number, so the values go through the USDA matching (`UsdaNutrients`, with its
+  fallbacks: vitamin D from 328 in µg where 324 in IU is missing, ALA from 619, ...).
+- **Portions** are the household measures: grams = `ConversionFactorValue` × 100.
+- **Licence.** Free to use without permission; the values may not be changed (other serving sizes may be shown), and
+  Health Canada is named as the source. nomd stores the values as given.
+- **Tests** on made-up tables; the real download imports 5,690 foods in about 17 s, all with energy, protein, fat and
+  carbohydrates. Not in the catalog (as with USDA): the single fatty acids, DPA, folic acid and food folate apart (DFE
+  is imported), total folacin, niacin equivalents, theobromine, sugar alcohols, betaine, the sterols but the total.
+
+### Swiss import
+
+**Built** (`SwissReader`, the same upload). The Swiss Food Composition Database of the Federal Food Safety and
+Veterinary Office (V 7.1, 2026), `Swiss_food_composition_database.xlsx` from naehrwertdaten.ch: one English workbook
+with the sheets "Generic Foods" and "Branded foods" (a few alcoholic drinks and mineral waters), each a title row, a
+header row starting with "ID", then a food per row: ID, older ids, name, synonyms, category, density, then value,
+derivation and source for each of about 45 components, headed "Protein (g)". Recognized by its sheet "Generic Foods";
+any other workbook is taken for BLS. The XLSX streaming is shared with BLS (`XlsxSheets`).
+
+- **Foods** are shared foods, source `swiss`, source id the ID, named in English with the synonyms as aliases, the
+  category ("Dairy products/Cheese") as the category. A food with a density gets a "100 ml" portion (density × 100 g).
+  The site has no page per food, so there is no link.
+- **Values** are per 100 g edible portion; "n.d." is unknown; "tr." (trace) and "<x" (below a limit, 453 cells) are 0,
+  as BLS's. Carbohydrates are the available ones plus fiber (only one food has no fiber value), salt stands in for
+  sodium only where sodium is missing, kJ only where kcal is. Vitamin A is the RAE value (RE, beta-carotene equivalents
+  and niacin equivalents are other expressions of mapped values); folate is total folate, as BLS's.
+- **Licence.** Free, also for commercial use, with acknowledgement of the source.
+- **Tests** on a made-up workbook of both sheets; the real file imports 1,246 foods in about 2 s, all with energy; only
+  chloride is not in the catalog.
+
+### Swedish import
+
+**Built** (`SwedishReader`, the same upload). The food database of the Swedish Food Agency (Livsmedelsverket, version
+2026-07-01). There is no fixed file link: on the search tool (soknaringsinnehall.livsmedelsverket.se) "Download the
+whole database" makes `LivsmedelsDB.xlsx` in the tool's language (switch to "In English" first for English names; the
+Swedish export is read too). One sheet, two title rows, a header row (food name, food number, group, then about 58
+components headed "Protein (g)", "Retinol equivalents (RE/µg)"), a food per row; values per 100 g, empty is unknown.
+Recognized by its title in the workbook's first strings. A JSON API exists (dataportal.livsmedelsverket.se) but is not
+used: the export holds everything in one file.
+
+- **Foods** are shared foods, source `swedish`, source id the food number, named as in the export, the group as the
+  category. No portions; the waste share is not used. The search tool has no stable page per food, so no link.
+- **Values.** Columns are matched by their English or Swedish header. Carbohydrates are the available ones plus fiber
+  (every food has fiber), kJ only where kcal is missing, salt for sodium only where sodium is missing. Retinol
+  equivalents are left out (not the catalog's RAE; retinol and beta-carotene are imported), as are niacin equivalents
+  and vitamin D with 25-OH-D3. Folate is total folate.
+- **Licence.** CC BY 4.0; the values may not be changed, and the source is named with its version.
+- **Tests** on made-up workbooks in both languages; both real exports import 2,606 foods in about 5 s, all with energy
+  and carbohydrates. Not in the catalog: the single fatty acids (12:0 to 20:0, 16:1, 18:1, DPA), mono- and
+  disaccharides, free sugar and wholegrain.
+
+### Japanese import
+
+**Built** (`JapanReader`, the same upload). The main table of the Standard Tables of Food Composition in Japan
+(日本食品標準成分表（八訂）増補2023年, MEXT, with the errata of March 2026): the Excel "第2章（データ）" from
+mext.go.jp. The sheet 表全体 is the whole table (the other sheets are the food groups; only their names are read, as
+the categories): spaced-out Japanese header rows, a units row (a unit spans the columns up to the next), a row of
+INFOODS component identifiers (成分識別子), then a food per row. Recognized by its sheet 表全体. The amino acid,
+fatty acid and carbohydrate tables are separate files and not imported (omega-3/6 and amino acids are missing).
+
+- **Foods** are shared foods, source `mext`, source id the five-digit food number, named in Japanese (there is no
+  English edition of the 8th tables; full-width spaces become spaces), the group as the category, linked to the
+  food's page on fooddb.mext.go.jp (`details.pl?ITEM_NO=<group>_<number>_7`).
+- **Values** are per 100 g edible portion, matched by identifier: total protein (`PROT-`, not the amino-acid
+  protein), total fat (`FAT-`), total carbohydrates by difference (`CHOCDF-`, fiber included, as the catalog's),
+  vitamin A as RAE. "-", "*" or empty is unknown, "Tr" and "(Tr)" are 0, an estimate "(x)" is x, a footnote "†" is
+  dropped. Salt equivalent stands in for sodium only where sodium is missing, kJ only where kcal is.
+- **Licence.** "May be used freely"; applications state the source.
+- **Tests** on a made-up workbook of the layout; the real table imports 2,538 foods in about 5 s, all with energy;
+  only organic acids are not in the catalog.
+
+### Ciqual import
+
+**Built** (`CiqualReader`, the same upload). The Ciqual table of ANSES, 2020 edition, in its XML package
+(`XML_2020_07_07.zip` from ciqual.anses.fr, listed on data.gouv.fr; the Excel files are not read): `alim` (code, French
+and English name, group codes), `alim_grp` (group names), `const` (67 constituents with codes) and `compo` (a value per
+food and constituent, with min, max and a confidence code), in Windows-1252. Recognized by `compo_*.xml` in the ZIP.
+The files hold a few unescaped "&", which an XML parser refuses, so they are read line by line (a field per line;
+the 57 MB `compo` streams). Tested on a Wayback Machine copy of the official file: ciqual.anses.fr was down for
+maintenance on 2026-12-03, and the newer edition on recherche.data.gouv.fr (DOI 10.57745/RDMHWY) sits behind a bot
+check; its layout is not verified.
+
+- **Foods** are shared foods, source `ciqual`, source id the alim_code, named in English with the French name as an
+  alias (French where English is "-"), the group/subgroup in English as the category. No portions; no link (the
+  site's food pages could not be checked).
+- **Values** are per 100 g edible portion, matched by constituent code: energy by the EU regulation (kcal, kJ where
+  kcal is missing; the Jones-factor energy and protein are left out), carbohydrates are the available ones plus fiber
+  (only where fiber is known), salt for sodium only where sodium is missing, vitamin K is K1. "-" is unknown,
+  "traces" and "< x" are 0, decimal commas.
+- **Licence.** Licence Ouverte / Etalab; name the source with its year.
+- **Tests** on a made-up package; the real 2020 package imports 3,185 foods in about 6 s. 887 foods have no energy:
+  Ciqual gives none for them (drinks and dishes with unknown macronutrients) and nomd does not compute it. Not in the
+  catalog: organic acids, single fatty acids (4:0 to 18:0, 18:1), chloride, vitamin K2.
+
+### CoFID import
+
+**Built** (`CofidReader`, the same upload). McCance and Widdowson's Composition of Foods Integrated Dataset 2021
+(`McCance_Widdowsons_Composition_of_Foods_Integrated_Dataset_2021.xlsx` from gov.uk; the separate "old foods" file is
+not read): a sheet per table, each with three header rows (titles with the unit in the last parentheses, component
+codes such as `WATER`, `PROT`, `AOACFIB`, long names), then the same foods in the same order. Recognized by its sheet
+"1.3 Proximates". Read: proximates, inorganics, vitamins, vitamin fractions, polyunsaturated fatty acids per 100 g food
+(only the mapped LA, ALA, AA, EPA, DHA) and phytosterols; the per-100-g-fatty-acid sheets, the single saturated and
+monounsaturated fatty acids and the organic acids are skipped.
+
+- **Foods** are shared foods, source `cofid`, source id the food code, named in English, the main food group (the code's
+  first letter, A cereals ... W soups and sauces) as the category. The foods are joined across the sheets by code and
+  name: the 2021 workbook gives one code (13-669) to two foods, and such foods get the code and the name as their id
+  (with a warning). No portions, no link.
+- **Values** are per 100 g. Alcoholic beverages (group Q) are per 100 ml in CoFID and are left out with a warning:
+  nomd keeps values per 100 g and the dataset has no densities. Carbohydrates are the available ones (CoFID's are in
+  monosaccharide equivalents) plus fiber, only where fiber is known; fiber is AOAC fibre, else NSP (Englyst); vitamin
+  E is alpha-tocopherol, else the main table's vitamin E (alpha-tocopherol equivalents); kJ only where kcal is
+  missing. Vitamin A is not imported: CoFID has retinol equivalents, not RAE (retinol and the carotenes are).
+  "Tr" is 0, "N" (present, no reliable figure) and empty are unknown.
+- **Licence.** Open Government Licence v3.0; name the source (Public Health England, CoFID).
+- **Tests** on a made-up workbook; the real 2021 workbook imports 2,856 foods in about 6 s (31 drinks left out). 33
+  foods have no energy value in CoFID. Not in the catalog: chloride, oligosaccharides, branched-chain fatty acids,
+  lutein (alone; the catalog's is lutein with zeaxanthin), single phytosterols, tocotrienols.
 
 **Search** uses SQLite FTS5 over names, brands and aliases. If that is not good enough for fuzzy matching, embeddings
 are stored as blobs and compared in memory (tens of thousands of foods, fast enough). Aliases grow from use: every

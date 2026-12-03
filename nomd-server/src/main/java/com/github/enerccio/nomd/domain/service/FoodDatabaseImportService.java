@@ -18,6 +18,14 @@ import java.util.function.IntConsumer;
  *     <li>Bundeslebensmittelschlüssel 4.0 (the XLSX main file, German or English edition): source {@code bls}, the BLS
  *     code as the source id.</li>
  *     <li>NutriDatabáze.cz (the CSV data export): source {@code nutridatabaze}, the food code as the source id.</li>
+ *     <li>Canadian Nutrient File 2015 (the ZIP of CSV tables): source {@code cnf}, the FoodID as the source id.</li>
+ *     <li>Swiss Food Composition Database (the XLSX): source {@code swiss}, its ID as the source id.</li>
+ *     <li>Swedish Food Agency food database (the whole-database XLSX export): source {@code swedish}, the food number
+ *     as the source id.</li>
+ *     <li>Standard Tables of Food Composition in Japan (the main table's XLSX): source {@code mext}, the food number
+ *     as the source id.</li>
+ *     <li>Ciqual (the ZIP of XML tables): source {@code ciqual}, the alim_code as the source id.</li>
+ *     <li>CoFID (the XLSX workbook): source {@code cofid}, the food code as the source id.</li>
  * </ul>
  * Values are per 100 g. Importing a file again (a newer release) updates the foods it imported before; a food an
  * administrator deleted stays deleted. Whether a database's licence allows the server's use of it is the
