@@ -492,6 +492,33 @@ INSERT INTO foods_SEQ (next_val) VALUES (1);
 create index ix_foods_owner_name on foods (userId, name);
 create index ix_foods_source on foods (source, sourceId);
 
+-- Full-text search over the foods' names and their fulltext (name, brand, aliases): an FTS5 index over the foods
+-- table, kept by triggers. unicode61 without diacritics, so "sunka" finds "šunka".
+create virtual table foods_fts using fts5
+(
+    name,
+    _fulltext,
+    content = 'foods',
+    content_rowid = 'id',
+    tokenize = 'unicode61 remove_diacritics 2'
+);
+
+create trigger foods_fts_insert after insert on foods
+begin
+    insert into foods_fts (rowid, name, _fulltext) values (new.id, new.name, new._fulltext);
+end;
+
+create trigger foods_fts_delete after delete on foods
+begin
+    insert into foods_fts (foods_fts, rowid, name, _fulltext) values ('delete', old.id, old.name, old._fulltext);
+end;
+
+create trigger foods_fts_update after update of name, _fulltext on foods
+begin
+    insert into foods_fts (foods_fts, rowid, name, _fulltext) values ('delete', old.id, old.name, old._fulltext);
+    insert into foods_fts (rowid, name, _fulltext) values (new.id, new.name, new._fulltext);
+end;
+
 create table food_nutrients
 (
     id              bigint      not null

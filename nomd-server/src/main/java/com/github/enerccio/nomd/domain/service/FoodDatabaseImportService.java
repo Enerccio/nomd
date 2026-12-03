@@ -18,6 +18,7 @@ import java.util.function.IntConsumer;
  *     <li>Bundeslebensmittelschlüssel 4.0 (the XLSX main file, German or English edition): source {@code bls}, the BLS
  *     code as the source id.</li>
  *     <li>NutriDatabáze.cz (the CSV data export): source {@code nutridatabaze}, the food code as the source id.</li>
+ *     <li>Fineli (the ZIP of CSV tables): source {@code fineli}, the FOODID as the source id.</li>
  *     <li>Canadian Nutrient File 2015 (the ZIP of CSV tables): source {@code cnf}, the FoodID as the source id.</li>
  *     <li>Swiss Food Composition Database (the XLSX): source {@code swiss}, its ID as the source id.</li>
  *     <li>Swedish Food Agency food database (the whole-database XLSX export): source {@code swedish}, the food number

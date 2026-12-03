@@ -193,6 +193,7 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.ENUM_FOOD_DATABASE_JAPAN, "Standard Tables of Food Composition in Japan (MEXT)");
         setValue(NM_L.ENUM_FOOD_DATABASE_CIQUAL, "Ciqual (ANSES, France)");
         setValue(NM_L.ENUM_FOOD_DATABASE_COFID, "CoFID, McCance and Widdowson (UK)");
+        setValue(NM_L.ENUM_FOOD_DATABASE_FINELI, "Fineli (THL, Finland)");
         setValue(NM_L.ENUM_FOOD_DATABASE_FORMAT_USDA_JSON, "a USDA FoodData Central download");
         setValue(NM_L.ENUM_FOOD_DATABASE_FORMAT_BLS_XLSX, "a BLS workbook");
         setValue(NM_L.ENUM_FOOD_DATABASE_FORMAT_NUTRIDATABAZE_CSV, "a NutriDatabáze export");
@@ -202,6 +203,7 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.ENUM_FOOD_DATABASE_FORMAT_JAPAN_XLSX, "the Japanese food composition main table");
         setValue(NM_L.ENUM_FOOD_DATABASE_FORMAT_CIQUAL_XML, "a Ciqual XML package");
         setValue(NM_L.ENUM_FOOD_DATABASE_FORMAT_COFID_XLSX, "the CoFID workbook");
+        setValue(NM_L.ENUM_FOOD_DATABASE_FORMAT_FINELI_CSV, "a Fineli open data package");
 
         // --- ERROR ---
         setValue(NM_L.ERROR_EXTENSION_INSTALL_FAILED, "Failed to load extension: %s");
@@ -248,6 +250,7 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_FOOD_DATABASE_JAPAN, "The Japanese national tables, eighth revised edition with the 2023 supplement (about 2,500 foods, about 55 nutrients), names in Japanese only. File: the main table's Excel, \"第2章（データ）\" (…_02.xlsx). Licence: the data may be used freely; applications state the source (日本食品標準成分表（八訂）増補2023年).");
         setValue(NM_L.MSG_FOOD_DATABASE_CIQUAL, "The French food composition table, European cheeses, charcuterie, pastries and dishes (about 3,200 foods, about 65 nutrients), English and French names. File: the table in XML format, the ZIP (XML_2020_07_07.zip for the 2020 edition), not the Excel file. Licence: Licence Ouverte / Etalab; name the source (Anses, Table de composition nutritionnelle des aliments Ciqual, with its year).");
         setValue(NM_L.MSG_FOOD_DATABASE_COFID, "McCance and Widdowson's Composition of Foods Integrated Dataset, the UK's national data, foods as eaten in the UK (about 2,850 foods, about 60 nutrients), English names. Alcoholic beverages are left out: the dataset gives them per 100 ml. File: the 2021 workbook (McCance_Widdowsons_Composition_of_Foods_Integrated_Dataset_2021.xlsx), not the old foods' file. Licence: Open Government Licence v3.0; name the source (Composition of foods integrated dataset (CoFID), Public Health England).");
+        setValue(NM_L.MSG_FOOD_DATABASE_FINELI, "The Finnish national food composition database of the Finnish Institute for Health and Welfare, foods and dishes as eaten in Finland (about 4,200 foods, about 55 nutrients), English names with Finnish and Swedish as aliases, household measures. File: the open data package with all components, the ZIP (Fineli_Rel20.zip for release 20). Licence: CC BY 4.0; name the source (Fineli, THL, with the release).");
         setValue(NM_L.MSG_FOOD_DATABASE_COUNT, "%d foods on this server");
     }
 }

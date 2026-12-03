@@ -14,6 +14,12 @@ public interface FoodRepository extends ExtendableRepository<Food> {
      */
     List<Food> findVisible(User user, String text, int limit) throws Exception;
 
+    /**
+     * The foods matching a query of the full-text index ({@link FoodTextQuery}), not deleted: the shared ones only, or
+     * the user's own and the shared ones (the user's own first); best matches first. {@code limit <= 0} for all.
+     */
+    List<Food> findRanked(User user, String textQuery, boolean sharedOnly, int limit) throws Exception;
+
     /** The visible foods with the barcode, the user's own first. */
     List<Food> findByBarcode(User user, String barcode) throws Exception;
 

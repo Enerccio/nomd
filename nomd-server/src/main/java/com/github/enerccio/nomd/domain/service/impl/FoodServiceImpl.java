@@ -13,6 +13,7 @@ import com.github.enerccio.nomd.domain.model.impl.FoodNutrient;
 import com.github.enerccio.nomd.domain.model.impl.RecipeIngredient;
 import com.github.enerccio.nomd.domain.repository.FoodNutrientRepository;
 import com.github.enerccio.nomd.domain.repository.FoodRepository;
+import com.github.enerccio.nomd.domain.repository.FoodTextQuery;
 import com.github.enerccio.nomd.domain.repository.RecipeIngredientRepository;
 import com.github.enerccio.nomd.domain.service.FoodService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -45,7 +46,18 @@ public class FoodServiceImpl extends ExtendableServiceImpl<Food, FoodRepository>
     @Override
     @CommonTxReadOnly
     public List<Food> search(String text, int limit) throws Exception {
-        return getRepository().findVisible(currentUser, text, limit);
+        String query = FoodTextQuery.of(text, FoodTextQuery.Mode.ALL);
+        if (query == null) {
+            // blank, or only punctuation: everything, or what contains it
+            return getRepository().findVisible(currentUser, text, limit);
+        }
+        return getRepository().findRanked(currentUser, query, false, limit);
+    }
+
+    @Override
+    @CommonTxReadOnly
+    public List<Food> findSharedCandidates(String name, int limit) throws Exception {
+        return getRepository().findRanked(currentUser, FoodTextQuery.of(name, FoodTextQuery.Mode.ANY), true, limit);
     }
 
     @Override

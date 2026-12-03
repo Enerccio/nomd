@@ -44,6 +44,8 @@ public final class FoodSources {
      * name where two foods share a code).
      */
     public static final String COFID = "cofid";
+    /** Fineli, the Finnish food composition database of THL; the source id is its FOODID. */
+    public static final String FINELI = "fineli";
 
     private FoodSources() {
     }

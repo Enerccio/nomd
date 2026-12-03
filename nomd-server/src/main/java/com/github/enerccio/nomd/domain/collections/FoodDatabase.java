@@ -31,7 +31,9 @@ public enum FoodDatabase {
             NM_L.ENUM_FOOD_DATABASE_CIQUAL, NM_L.MSG_FOOD_DATABASE_CIQUAL),
     COFID(FoodSources.COFID, Format.COFID_XLSX,
             "https://www.gov.uk/government/publications/composition-of-foods-integrated-dataset-cofid",
-            NM_L.ENUM_FOOD_DATABASE_COFID, NM_L.MSG_FOOD_DATABASE_COFID);
+            NM_L.ENUM_FOOD_DATABASE_COFID, NM_L.MSG_FOOD_DATABASE_COFID),
+    FINELI(FoodSources.FINELI, Format.FINELI_CSV, "https://fineli.fi/fineli/en/avoin-data",
+            NM_L.ENUM_FOOD_DATABASE_FINELI, NM_L.MSG_FOOD_DATABASE_FINELI);
 
     /** The kinds of file the databases come in. */
     public enum Format {
@@ -52,7 +54,9 @@ public enum FoodDatabase {
         /** Ciqual's ZIP of XML tables. */
         CIQUAL_XML(NM_L.ENUM_FOOD_DATABASE_FORMAT_CIQUAL_XML),
         /** CoFID's XLSX workbook. */
-        COFID_XLSX(NM_L.ENUM_FOOD_DATABASE_FORMAT_COFID_XLSX);
+        COFID_XLSX(NM_L.ENUM_FOOD_DATABASE_FORMAT_COFID_XLSX),
+        /** Fineli's ZIP of CSV tables. */
+        FINELI_CSV(NM_L.ENUM_FOOD_DATABASE_FORMAT_FINELI_CSV);
 
         private final NM_L label;
 

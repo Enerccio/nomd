@@ -130,6 +130,7 @@ public class FoodDatabasePanel {
             case JAPAN_XLSX -> new String[]{".xlsx"};
             case CIQUAL_XML -> new String[]{".zip"};
             case COFID_XLSX -> new String[]{".xlsx"};
+            case FINELI_CSV -> new String[]{".zip"};
         });
         upload.setMaxFileSize((int) Math.min(Integer.MAX_VALUE, MAX_UPLOAD));
         upload.setUploadButton(new Button(loc.getValue(L.LABEL_UPLOAD_FILE), Solid.UPLOAD.create()));

@@ -6,9 +6,9 @@ data looks like, and what is still open.
 Status: the Maven skeleton exists (`nomd-protocol`, `nomd-server` on llm-vaadin-commons, ported from LingoLLM): it
 boots to the login and a workspace with a placeholder Diary part. The data model is built (entities, schema,
 services, tests; see [Data model](#data-model)). Imports exist for Cronometer's custom foods and recipes (an upload in
-the Diary part) and, as shared foods, for USDA FoodData Central, the German BLS 4.0, the Czech NutriDatabáze, the Canadian Nutrient File, the Swiss Food Composition Database, the Swedish Food Agency's database, the Japanese standard tables, Ciqual and CoFID (Admin
+the Diary part) and, as shared foods, for USDA FoodData Central, the German BLS 4.0, the Czech NutriDatabáze, the Canadian Nutrient File, the Swiss Food Composition Database, the Swedish Food Agency's database, the Japanese standard tables, Ciqual, CoFID and Fineli (Admin
 → Food databases, see [USDA import](#usda-import), [BLS import](#bls-import) and
-[NutriDatabáze import](#nutridatabáze-import), [CNF import](#cnf-import), [Swiss import](#swiss-import), [Swedish import](#swedish-import), [Japanese import](#japanese-import), [Ciqual import](#ciqual-import), [CoFID import](#cofid-import)). There is no diary UI, matching or API yet. Personal data
+[NutriDatabáze import](#nutridatabáze-import), [CNF import](#cnf-import), [Swiss import](#swiss-import), [Swedish import](#swedish-import), [Japanese import](#japanese-import), [Ciqual import](#ciqual-import), [CoFID import](#cofid-import), [Fineli import](#fineli-import)). There is no diary UI, matching or API yet. Personal data
 used during development (Cronometer exports, foods and recipes read from Cronometer) lives in `private/`, never in
 git.
 
@@ -94,7 +94,7 @@ Generic foods with full micronutrients (imported in bulk, shared by all users of
 | USDA FDC Foundation, SR Legacy | US | ~8 000 | public domain | the backbone: the most complete nutrients (amino acids, fatty acids, carotenoids) |
 | USDA FNDDS | US | ~5 000 | public domain | dishes "as eaten"; American recipes |
 | BLS 4.0 | Germany | 7 140 | CC BY 4.0 (free since 2025; name the Max Rubner-Institut) | **imported**; Central European foods, 138 nutrients, no portions |
-| Fineli | Finland | ~4 000 | CC BY 4.0 (from memory: the site refused the check) | probably the best European source, clean download |
+| Fineli | Finland | 4 238 (release 20) | CC BY 4.0 (stated in the package's descript.txt) | ZIP of CSV tables, household measures; **imported** |
 | CIQUAL | France | 3 185 (2020) | Licence Ouverte (Etalab) | European cheeses, charcuterie, pastries; a newer edition at DOI 10.57745/RDMHWY; XML package **imported** |
 | CoFID (McCance & Widdowson) | UK | 2 887 (2021) | Open Government Licence v3 (the page's general statement) | XLSX, 2021; **imported** (without the 31 alcoholic beverages, per 100 ml) |
 | NEVO | Netherlands | 2 300+ | use "only unchanged", with source and version; an agreement before download | |
@@ -127,7 +127,7 @@ uploads each download, and whether a database's licence allows using it on that 
 users) is the administrator's or the host's responsibility, not nomd's. The import page says so.
 
 **The supported databases are a fixed list (decided).** Admin → Food databases lists every database nomd can import
-(`FoodDatabase`: USDA Foundation Foods, SR Legacy, FNDDS, BLS 4.0, NutriDatabáze, CNF 2015, the Swiss, Swedish and Japanese databases, Ciqual, CoFID), each as a card with what it is,
+(`FoodDatabase`: USDA Foundation Foods, SR Legacy, FNDDS, BLS 4.0, NutriDatabáze, CNF 2015, the Swiss, Swedish and Japanese databases, Ciqual, CoFID, Fineli), each as a card with what it is,
 which file to upload and its licence, a link to its download page, the number of its foods on the server, and its own
 upload. There is no guessing which database a file is: the administrator uploads into a database, and a file of
 another one is refused before anything is written ("This file is not BLS: it looks like a USDA FoodData Central
@@ -155,8 +155,11 @@ extensions (like the AI providers in `llm-vaadin-commons-extensions`), so a sour
 out without touching nomd.
 
 The matcher and language logging ask every installed provider and rank the candidates: the user's aliases and own
-foods first, then local databases, then online providers. A food picked from an online provider is **copied into the
-user's foods** with its source and URL, so each product is fetched once; later uses are local.
+foods first, then local databases, then online providers. **A food fetched from an online provider (Open Food Facts,
+kaloricketabulky) is stored once per server as a shared food (decided)**, with its source, source id, barcode and URL:
+when one user scans or picks a product, every user of the server finds it locally from then on, and it is fetched only
+once. Like the imported databases' foods it is read-only to users (admins change it); a user who wants other values
+makes an own copy. The provider's source and URL stay on the food, which is also the attribution ODbL asks for.
 
 Online providers are asked only when nothing local fits, which means a food the user has never logged: a user action,
 a few times a day at most, so speed does not matter and the load on the site is that of a person using it. Rules: one
@@ -411,13 +414,40 @@ monounsaturated fatty acids and the organic acids are skipped.
   foods have no energy value in CoFID. Not in the catalog: chloride, oligosaccharides, branched-chain fatty acids,
   lutein (alone; the catalog's is lutein with zeaxanthin), single phytosterols, tocotrienols.
 
-**Search** uses SQLite FTS5 over names, brands and aliases. If that is not good enough for fuzzy matching, embeddings
+**Search** uses SQLite FTS5 over names, brands and aliases. **Built:** `foods_fts` in V1, an external-content index
+over `foods` (name, and the fulltext column with name, brand and aliases) kept by triggers, unicode61 without
+diacritics. `FoodService.search` needs every word as a word prefix ("sunk" finds "Šunka"), the user's own foods first,
+then bm25 with the name weighing ten times the rest; `findSharedCandidates` (for matching) takes shared foods with any
+word, a whole word counting above a prefix. `FoodTextQuery` makes the query from words only, so input is never FTS5
+syntax. On the real diary's 60 most frequent generic names against the three USDA databases the right food is mostly
+among the first five; brands and supplements (Haribo, Centrum) have nothing fitting, which the model has to say. If that is not good enough for fuzzy matching, embeddings
 are stored as blobs and compared in memory (tens of thousands of foods, fast enough). Aliases grow from use: every
 confirmed match of a phrase to a food is remembered.
 
 **Nutrients**: the catalog covers at least the 61 columns of Cronometer's daily summary (energy, macros, fiber
 types, sugars, fatty acids including omega-3/6 split, amino acids, vitamins, minerals, caffeine, oxalate, phytate,
 water), keyed by a stable code with the USDA nutrient number where one exists.
+
+### Fineli import
+
+**Built** (`FineliReader`, the same upload). Fineli, the Finnish food composition database of THL, release 20, in its
+open data package with all components (`Fineli_Rel20.zip` from fineli.fi, which sits behind a bot check: the
+administrator downloads it): semicolon-separated CSV tables in ISO-8859-1 without quoting, decimal commas. `food.csv`
+(id, Finnish name, type, process, food use class), `foodname_EN/FI/SV.csv`, `component.csv` (55 components by EuroFIR
+code with their unit), `component_value.csv` (a value per food and component), `foodaddunit.csv` (household measures)
+and the code lists. Recognized by `component_value.csv` in the ZIP.
+
+- **Foods** are shared foods, source `fineli`, source id the FOODID, the English name in sentence case (Fineli's are in
+  capitals) with the Finnish and Swedish names as aliases, the food use class in English as the category, a link to
+  the food's page (`fineli.fi/fineli/en/elintarvikkeet/<id>`, not opened: the bot check). The household measures
+  become portions ("1 decilitre", "1 medium-sized portion"); the kilogram and the table's own portions are left out.
+- **Values** are per 100 g edible portion. Energy is given only in kJ. Carbohydrates are the available ones plus fiber
+  (only where fiber is known), salt for sodium only where sodium is missing, vitamin A is RAE, vitamin B6 is the
+  pyridoxine vitamers, niacin is the preformed one (niacin equivalents left out), monounsaturated fat is the cis one.
+  An empty value is unknown.
+- **Licence.** CC BY 4.0; name the source (Fineli, THL, with the release).
+- **Tests** on a made-up package; the real release 20 imports 4,238 foods in about 10 s; 6 have no energy. Not in the
+  catalog: total carotenoids, water-soluble non-cellulosic polysaccharides, total sterols, organic acids.
 
 ## Data model
 
@@ -739,8 +769,6 @@ The rules are in `CLAUDE.md`. The model id is not written into commit messages, 
 
 ## Open decisions
 
-- Whether Open Food Facts foods are shared by all users of a server (one copy, read-only) or copied into a user's own
-  foods when first used. (USDA's, BLS's and NutriDatabáze's are shared, see [USDA import](#usda-import).)
 - How far to go with nutrients Cronometer had and USDA lacks for a matched food: leave unknown, or fill from a similar
   food with the source shown.
 - Whether to keep the raw Garmin heart-rate series.

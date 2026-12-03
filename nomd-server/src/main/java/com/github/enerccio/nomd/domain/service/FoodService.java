@@ -15,8 +15,18 @@ import java.util.Map;
  */
 public interface FoodService extends ExtendableService<Food, FoodRepository> {
 
-    /** The user's and the shared foods matching the text (all when blank), the user's own first; {@code limit <= 0} for all. */
+    /**
+     * The user's and the shared foods with every word of the text at the start of a word of their name, brand or
+     * aliases (diacritics do not matter; all foods when blank), the user's own first, then the best matches;
+     * {@code limit <= 0} for all.
+     */
     List<Food> search(String text, int limit) throws Exception;
+
+    /**
+     * Shared foods that may be what a name means, for matching: any word of the name counts, the foods sharing the
+     * most (and the rarest) words first, words in the food's name weighing more than in its aliases.
+     */
+    List<Food> findSharedCandidates(String name, int limit) throws Exception;
 
     List<Food> findByBarcode(String barcode) throws Exception;
 

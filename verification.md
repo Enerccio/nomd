@@ -39,3 +39,4 @@ is unverified, whatever wrote it.
 |---------------|--------|------------|----------|
 | `aba3c71` |  | `claude-opus-5-5` | yes (auto) |
 | `9f26445` |  | `claude-opus-5-5` | yes (auto) |
+| `92e1939` |  | `claude-opus-5-5` | yes (auto) |

@@ -84,6 +84,42 @@ public class JpaFoodRepository extends JpaExtendableRepository<Food> implements 
         return counts;
     }
 
+    @Override
+    public List<Food> findRanked(User user, String textQuery, boolean sharedOnly, int limit) throws Exception {
+        if (textQuery == null || textQuery.isBlank()) {
+            return List.of();
+        }
+        // the name weighs more than the rest of the fulltext (brand, aliases); bm25 is lower for better matches
+        String sql = "SELECT f.id FROM foods_fts JOIN foods f ON f.id = foods_fts.rowid WHERE foods_fts MATCH :query"
+                + " AND f.is_deleted = 0 AND " + (sharedOnly ? "f.userId IS NULL" : "(f.userId IS NULL OR f.userId = :owner)")
+                + " ORDER BY " + (sharedOnly ? "" : "CASE WHEN f.userId IS NULL THEN 1 ELSE 0 END, ")
+                + "bm25(foods_fts, 10.0, 1.0), f.id" + (limit > 0 ? " LIMIT " + limit : "");
+        jakarta.persistence.Query query = entityManager.createNativeQuery(sql).setParameter("query", textQuery);
+        if (!sharedOnly) {
+            query.setParameter("owner", user.getId());
+        }
+        List<Long> ids = new java.util.ArrayList<>();
+        for (Object id : query.getResultList()) {
+            ids.add(((Number) id).longValue());
+        }
+        if (ids.isEmpty()) {
+            return List.of();
+        }
+        Map<Long, Food> byId = new java.util.HashMap<>();
+        for (Food food : entityManager.createQuery("SELECT e FROM Food e WHERE e.id IN :ids", Food.class)
+                .setParameter("ids", ids).getResultList()) {
+            byId.put(food.getId(), food);
+        }
+        List<Food> ranked = new java.util.ArrayList<>();
+        for (Long id : ids) {
+            Food food = byId.get(id);
+            if (food != null) {
+                ranked.add(food);
+            }
+        }
+        return hydrateAll(ranked);
+    }
+
     /** Hydrates the loaded rows (their extended attributes). */
     private List<Food> hydrateAll(List<Food> rows) throws Exception {
         for (Food row : rows) {

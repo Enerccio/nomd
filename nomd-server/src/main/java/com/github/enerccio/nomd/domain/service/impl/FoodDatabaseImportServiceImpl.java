@@ -11,6 +11,7 @@ import com.github.enerccio.nomd.domain.importer.ImportedFood;
 import com.github.enerccio.nomd.domain.importer.bls.BlsReader;
 import com.github.enerccio.nomd.domain.importer.ciqual.CiqualReader;
 import com.github.enerccio.nomd.domain.importer.cofid.CofidReader;
+import com.github.enerccio.nomd.domain.importer.fineli.FineliReader;
 import com.github.enerccio.nomd.domain.importer.cnf.CnfReader;
 import com.github.enerccio.nomd.domain.importer.japan.JapanReader;
 import com.github.enerccio.nomd.domain.importer.swedish.SwedishReader;
@@ -105,6 +106,7 @@ public class FoodDatabaseImportServiceImpl implements FoodDatabaseImportService 
             case JAPAN_XLSX -> new JapanReader();
             case CIQUAL_XML -> new CiqualReader();
             case COFID_XLSX -> new CofidReader();
+            case FINELI_CSV -> new FineliReader();
         };
     }
 
@@ -112,7 +114,7 @@ public class FoodDatabaseImportServiceImpl implements FoodDatabaseImportService 
      * What the file is, from its start: a CSV whose header starts with {@code OrigFdCd} is NutriDatabáze's; a ZIP with
      * {@code xl/workbook.xml} is an XLSX workbook: the Swiss database's when it has the sheet "Generic Foods", the Japanese
      * main table when it has the sheet 表全体, CoFID when it has the sheet "1.3 Proximates", the Swedish
-     * export when its first strings hold its title, else BLS; a ZIP with {@code compo_*.xml} is Ciqual; a ZIP with {@code NUTRIENT AMOUNT.csv} is the Canadian
+     * export when its first strings hold its title, else BLS; a ZIP with {@code compo_*.xml} is Ciqual; a ZIP with {@code component_value.csv} is Fineli; a ZIP with {@code NUTRIENT AMOUNT.csv} is the Canadian
      * Nutrient File; a ZIP with a JSON file, or JSON itself, is USDA's;
      * {@code null} for anything else. Which of the USDA databases a JSON is shows only in its foods.
      */
@@ -143,6 +145,9 @@ public class FoodDatabaseImportServiceImpl implements FoodDatabaseImportService 
                     }
                     if (CiqualReader.isCiqual(entry)) {
                         return FoodDatabase.Format.CIQUAL_XML;
+                    }
+                    if (FineliReader.isFineli(entry)) {
+                        return FoodDatabase.Format.FINELI_CSV;
                     }
                     json |= !entry.isDirectory() && entry.getName().toLowerCase(java.util.Locale.ROOT).endsWith(".json");
                 }
