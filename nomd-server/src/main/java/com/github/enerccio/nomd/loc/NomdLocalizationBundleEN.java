@@ -61,6 +61,30 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_OPEN_BESIDE, "Open beside");
         setValue(NM_L.LABEL_CATEGORY, "Category");
         setValue(NM_L.LABEL_ENERGY_PER_100_G, "kcal / 100 g");
+        setValue(NM_L.LABEL_AGE, "Age");
+        setValue(NM_L.LABEL_SEX, "Sex");
+        setValue(NM_L.LABEL_HEIGHT, "Height");
+        setValue(NM_L.LABEL_HEIGHT_FEET, "ft");
+        setValue(NM_L.LABEL_HEIGHT_INCHES, "in");
+        setValue(NM_L.LABEL_WEIGHT, "Weight");
+        setValue(NM_L.LABEL_BODY_FAT, "Body fat");
+        setValue(NM_L.LABEL_ENTER_WEIGHT, "Enter weight");
+        setValue(NM_L.LABEL_TARGET_WEIGHT, "Target weight");
+        setValue(NM_L.LABEL_ENERGY, "Energy");
+        setValue(NM_L.LABEL_BMR_FORMULA, "BMR equation");
+        setValue(NM_L.LABEL_CUSTOM_BMR, "Your BMR");
+        setValue(NM_L.LABEL_COMPUTE_TDEE, "Compute TDEE");
+        setValue(NM_L.LABEL_ACTIVITY_LEVEL, "Activity level");
+        setValue(NM_L.LABEL_DAILY_CALORIE_LIMIT, "Daily calorie limit");
+        setValue(NM_L.LABEL_DESIRED_DEFICIT, "Desired deficit");
+        setValue(NM_L.LABEL_DESIRED_SURPLUS, "Desired surplus");
+        setValue(NM_L.LABEL_BMR, "BMR");
+        setValue(NM_L.LABEL_TDEE, "TDEE");
+        setValue(NM_L.LABEL_TARGET_DAY, "Target weight reached");
+        setValue(NM_L.LABEL_PROJECTION, "Projection");
+        setValue(NM_L.LABEL_WEIGHT_CHART, "Weight");
+        setValue(NM_L.LABEL_BMR_CHART, "BMR by equation (kcal/day)");
+        setValue(NM_L.LABEL_EXERCISE_NOT_BUDGETED, "Exercise does not count for the calorie budget");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Uninstalled");
@@ -212,6 +236,30 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.ENUM_FOOD_DATABASE_FORMAT_CIQUAL_XML, "a Ciqual XML package");
         setValue(NM_L.ENUM_FOOD_DATABASE_FORMAT_COFID_XLSX, "the CoFID workbook");
         setValue(NM_L.ENUM_FOOD_DATABASE_FORMAT_FINELI_CSV, "a Fineli open data package");
+        setValue(NM_L.ENUM_SEX_MALE, "Male");
+        setValue(NM_L.ENUM_SEX_FEMALE, "Female");
+        setValue(NM_L.ENUM_WEIGHT_UNIT_KG, "kg");
+        setValue(NM_L.ENUM_WEIGHT_UNIT_LB, "lb");
+        setValue(NM_L.ENUM_HEIGHT_UNIT_CM, "cm");
+        setValue(NM_L.ENUM_HEIGHT_UNIT_FEET, "ft");
+        setValue(NM_L.ENUM_ACTIVITY_LEVEL_IMMOBILE, "Completely immobile, unable to move without help");
+        setValue(NM_L.ENUM_ACTIVITY_LEVEL_BEDRIDDEN, "Bedridden or partially paralyzed, some arm movement");
+        setValue(NM_L.ENUM_ACTIVITY_LEVEL_CONFINED, "Confined space, almost always sitting or lying");
+        setValue(NM_L.ENUM_ACTIVITY_LEVEL_AT_HOME, "Working from home, no exercise, some walking, mostly sitting");
+        setValue(NM_L.ENUM_ACTIVITY_LEVEL_SEDENTARY, "Sedentary: desk job, little or no exercise");
+        setValue(NM_L.ENUM_ACTIVITY_LEVEL_SLIGHTLY_ACTIVE, "Slightly active: light exercise 1-3 days a week");
+        setValue(NM_L.ENUM_ACTIVITY_LEVEL_LIGHTLY_ACTIVE, "Lightly active: moderate exercise 2-3 days, walking 5-7 days a week");
+        setValue(NM_L.ENUM_ACTIVITY_LEVEL_MODERATELY_ACTIVE, "Moderately active: physical work or exercise 4-5 days a week");
+        setValue(NM_L.ENUM_ACTIVITY_LEVEL_VERY_ACTIVE, "Very active: heavy work or exercise 6-7 days a week");
+        setValue(NM_L.ENUM_ACTIVITY_LEVEL_EXTREMELY_ACTIVE, "Extremely active: very heavy work or training every day");
+        setValue(NM_L.ENUM_BMR_FORMULA_MIFFLIN_ST_JEOR, "Mifflin-St Jeor");
+        setValue(NM_L.ENUM_BMR_FORMULA_HARRIS_BENEDICT_ORIGINAL, "Harris-Benedict (original)");
+        setValue(NM_L.ENUM_BMR_FORMULA_HARRIS_BENEDICT_REVISED, "Harris-Benedict (revised)");
+        setValue(NM_L.ENUM_BMR_FORMULA_KATCH_MCARDLE, "Katch-McArdle");
+        setValue(NM_L.ENUM_BMR_FORMULA_KATCH_MCARDLE_HYBRID, "Katch-McArdle (hybrid)");
+        setValue(NM_L.ENUM_BMR_FORMULA_CUNNINGHAM, "Cunningham");
+        setValue(NM_L.ENUM_BMR_FORMULA_AVERAGE, "Average of the equations");
+        setValue(NM_L.ENUM_BMR_FORMULA_CUSTOM, "Enter your own");
 
         // --- ERROR ---
         setValue(NM_L.ERROR_EXTENSION_INSTALL_FAILED, "Failed to load extension: %s");
@@ -261,5 +309,16 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_DATA_TRANSFER_HINT, "Export writes all your data into a nomd data file (JSON): your own foods, supplements and recipes, the diary, biometrics, exercise and targets. Importing a file changes only what it has: foods it imported before are updated, a diary day or exercise day in the file replaces that day, and biometrics of the same time are updated. Foods from the food databases are referred to by their database and id, so they must be on the server that imports the file.");
         setValue(NM_L.MSG_DATA_IMPORTED, "Imported %d new and %d updated foods, %d diary days (%d entries), %d biometrics, %d exercises and %d targets. %d warnings.");
         setValue(NM_L.MSG_FOOD_DATABASE_SEARCH_HINT, "Type a name to search the shared food databases.");
+        setValue(NM_L.MSG_NO_WEIGHT, "No weight yet");
+        setValue(NM_L.MSG_NO_BODY_FAT, "No body fat yet");
+        setValue(NM_L.MSG_MEASURED_ON, "%s (%s)");
+        setValue(NM_L.MSG_NEEDS_BODY_FAT, "needs body fat");
+        setValue(NM_L.MSG_AUTOMATIC_NEEDS, "An automatic limit needs your age, sex, height and weight (or a BMR of your own).");
+        setValue(NM_L.MSG_EXERCISE_IN_TDEE, "Logged exercise is not added: the activity level already counts it.");
+        setValue(NM_L.MSG_EXERCISE_ADDED, "Logged exercise is added to the day's energy.");
+        setValue(NM_L.MSG_EXERCISE_EXTRA, "Logged exercise is extra burn: it adds to the deficit, not to what you may eat.");
+        setValue(NM_L.MSG_TARGET_DAY, "about %s (in %d days)");
+        setValue(NM_L.MSG_TARGET_REACHED, "reached");
+        setValue(NM_L.MSG_TARGET_UNREACHABLE, "not with this limit");
     }
 }

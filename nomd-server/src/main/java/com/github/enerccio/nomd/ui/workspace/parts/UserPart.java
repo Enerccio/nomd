@@ -5,6 +5,9 @@ import com.github.enerccio.nomd.loc.NM_L;
 import com.github.enerccio.llm.commons.CssStyles;
 import com.github.enerccio.llm.commons.domain.model.impl.AI;
 import com.github.enerccio.nomd.domain.model.impl.settings.UserSetting;
+import com.github.enerccio.nomd.domain.service.EnergyProfileService;
+import com.github.enerccio.nomd.ui.NomdCssStyles;
+import com.github.enerccio.nomd.ui.workspace.parts.settings.UserProfileSection;
 import com.github.enerccio.llm.commons.domain.service.AIService;
 import com.github.enerccio.llm.commons.domain.service.SettingService;
 import com.github.enerccio.llm.commons.domain.traits.*;
@@ -21,6 +24,7 @@ import com.vaadin.flow.component.accordion.Accordion;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.combobox.ComboBox;
 import com.vaadin.flow.component.formlayout.FormLayout;
+import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
@@ -50,6 +54,9 @@ public class UserPart implements WorkspaceComponent {
     @Autowired
     private AIService aiService;
 
+    @Autowired
+    private EnergyProfileService energyProfileService;
+
     private final Workspace workspace;
 
     private VerticalLayout mainLayout;
@@ -58,6 +65,9 @@ public class UserPart implements WorkspaceComponent {
     protected Button discardButton;
 
     private ComboBox<AI> defaultModelCombo;
+
+    // age, sex, height, weight and the daily energy
+    private final UserProfileSection profileSection = new UserProfileSection();
 
     // extensions add their settings here
     private Accordion extensionSettings;
@@ -81,7 +91,8 @@ public class UserPart implements WorkspaceComponent {
     @PublicAPI(from = "0.1.0",
             returns = @APIReturn(type = Component.class),
             locals = {@APILocals(name = "headerLayout", type = Component.class),
-                    @APILocals(name = "defaultsFormLayout", type = FormLayout.class)})
+                    @APILocals(name = "defaultsFormLayout", type = FormLayout.class),
+                    @APILocals(name = "generalLayout", type = Div.class)})
     @Override
     public Component create() throws Exception {
         mainLayout = new VerticalLayout();
@@ -101,7 +112,9 @@ public class UserPart implements WorkspaceComponent {
         defaultsFormLayout.setWidthFull();
         defaultsFormLayout.add(defaultModelCombo);
 
-        tabSheet.add(loc.getValue(L.LABEL_GENERAL_SETTINGS), defaultsFormLayout);
+        Div generalLayout = new Div(defaultsFormLayout, profileSection.create());
+        generalLayout.addClassName(NomdCssStyles.SETTINGS_GENERAL);
+        tabSheet.add(loc.getValue(L.LABEL_GENERAL_SETTINGS), generalLayout);
 
         extensionSettings = new Accordion();
         extensionSettings.setSizeFull();
@@ -213,6 +226,7 @@ public class UserPart implements WorkspaceComponent {
             } else {
                 defaultModelCombo.setValue(null);
             }
+            profileSection.load(userSetting);
         } catch (Exception e) {
             UIUtils.internalServerError(loc, e);
         } finally {
@@ -295,7 +309,8 @@ public class UserPart implements WorkspaceComponent {
             AI selectedModel = defaultModelCombo.getValue();
             userSetting.setDefaultModel(selectedModel != null ? selectedModel.getId() : null);
 
-            settingService.save(userSetting);
+            profileSection.apply();
+            energyProfileService.save(userSetting, profileSection.getManualLimit());
             setChanged(false);
             Notification.success(loc.getValue(L.MSG_SETTINGS_SAVED));
         } catch (Exception e) {

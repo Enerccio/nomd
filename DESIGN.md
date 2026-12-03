@@ -5,7 +5,7 @@ data looks like, and what is still open.
 
 Status: the Maven skeleton exists (`nomd-protocol`, `nomd-server` on llm-vaadin-commons, ported from LingoLLM): it
 boots to the login and a workspace with a placeholder Diary part and the food sections (see [Workspace](#workspace)). The data model is built (entities, schema,
-services, tests; see [Data model](#data-model)). nomd's own data file (export and import of a user's foods, recipes, diary, biometrics, exercise and targets, an
+services, tests; see [Data model](#data-model)). The settings have the user's body and daily energy (BMR, TDEE, the daily calorie limit, see [Body and daily energy](#body-and-daily-energy-settings--general)). nomd's own data file (export and import of a user's foods, recipes, diary, biometrics, exercise and targets, an
 upload in the Diary part, see [Data file](#data-file)) and, as shared foods, imports for USDA FoodData Central, the German BLS 4.0, the Czech NutriDatabáze, the Canadian Nutrient File, the Swiss Food Composition Database, the Swedish Food Agency's database, the Japanese standard tables, Ciqual, CoFID and Fineli (Admin
 → Food databases, see [USDA import](#usda-import), [BLS import](#bls-import) and
 [NutriDatabáze import](#nutridatabáze-import), [CNF import](#cnf-import), [Swiss import](#swiss-import), [Swedish import](#swedish-import), [Japanese import](#japanese-import), [Ciqual import](#ciqual-import), [CoFID import](#cofid-import), [Fineli import](#fineli-import)). There is no diary UI, matching or API yet. Personal data
@@ -698,6 +698,32 @@ When a nutrient is low over a week, nomd suggests the foods and recipes **the us
 gap, ranked by the nutrient per usual portion and how often the user eats them ("magnesium: your usual 40 g of oats
 adds 55 mg"), rather than a generic list. The same ranking answers "what in my diary gives me the most sodium".
 
+### Body and daily energy (Settings → General)
+
+**Built** (`EnergyProfileService`, `EnergyCalculator`, the User section of the settings, `UserProfileSection`). The
+user's age, sex and height, the units (kg or lb, cm or feet and inches; stored in kg and cm), the target weight, the
+basal metabolic rate equation and the daily calorie limit. Weight and body fat are not settings: they are the latest
+`weight` and `body_fat` biometrics, shown read only with an **Enter weight** dialog that records a new one.
+
+- **Equations** (the set of sailrabbit.com/bmr): Mifflin-St Jeor (the default), Harris-Benedict original and revised
+  (Roza-Shizgal), Katch-McArdle, its hybrid and Cunningham (these three need a body fat measurement), the average of
+  all that can be computed, or a BMR the user enters. The age entered grows with the years since.
+- **Compute TDEE**: the daily energy is the BMR times an activity level (the common 1.0 to 1.9 list), which already
+  counts the usual exercise, so logged exercise is not added to the day. Without it the daily energy is the BMR and
+  logged exercise adds to the day, unless **Exercise does not count for the calorie budget** is checked: then it is
+  extra burn that only adds to the deficit (`Profile.exerciseAddsToBudget()`, for the diary to apply).
+- **Units** are picked at the end of the target weight and height fields themselves; switching converts the value.
+- **Daily calorie limit**: manual, the maximum of the energy target; or automatic, the daily energy minus a desired
+  deficit (towards a lower target weight) or plus a surplus (towards a higher one), from 100 kcal to the daily energy.
+  Automatic needs what the equation needs (age, sex, height and weight, or an own BMR).
+- **Nothing computed is stored**: the profile is computed whenever it is read, by the settings page (a live preview
+  while it is edited) and by the diary later, so an automatic limit always follows the latest weight. An automatic
+  limit leaves the energy target as it is.
+- **Target day**: the weight difference times 7,700 kcal/kg over the daily balance (daily energy minus limit), both
+  ways; "not with this limit" when the balance leads away from the target.
+- **Charts**: the weight of the last year with the projected way to the target (weekly points on a time axis, at most
+  three years; flat from the last weigh-in to today, the weight the profile assumes) and the target line; the BMR of every equation, the chosen one marked.
+
 ### Weight trend and energy target
 
 Daily weigh-ins are noisy (water, salt, time of day). nomd shows a **smoothed trend** (an exponentially weighted moving
@@ -805,7 +831,7 @@ The rules are in `CLAUDE.md`. The model id is not written into commit messages, 
    (done: foods, diary, biometrics, exercise, targets), the Cronometer data converted to it (done privately), match (done privately), and report the validation
    numbers.
    Proves the hardest part before any UI exists.
-2. **Server and web diary**: platform app skeleton (done), data model (done), food database, diary, targets, day view,
+2. **Server and web diary**: platform app skeleton (done), data model (done), body and daily energy settings (done), food database, diary, targets, day view,
    custom foods, recipes.
 3. **Language logging**: text logging, label OCR, recipe import.
 4. **API and MCP**: routes, `nomd-protocol`, the MCP endpoint.

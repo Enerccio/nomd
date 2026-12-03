@@ -21,4 +21,16 @@ public final class NomdCssStyles {
     public static final String FOOD_SECTION_CONTENT = "food-section-content";
     public static final String FOOD_LIST = "food-list";
     public static final String FOOD_LIST_HINT = "food-list-hint";
+    public static final String SETTINGS_GENERAL = "settings-general";
+    public static final String PROFILE_SECTION = "profile-section";
+    public static final String PROFILE_VALUE_ROW = "profile-value-row";
+    public static final String PROFILE_VALUE_LABEL = "profile-value-label";
+    public static final String PROFILE_VALUE = "profile-value";
+    public static final String PROFILE_HINT = "profile-hint";
+    public static final String PROFILE_SUMMARY = "profile-summary";
+    public static final String PROFILE_CHARTS = "profile-charts";
+    public static final String PROFILE_FORM = "profile-form";
+    public static final String UNIT_FIELD = "unit-field";
+    public static final String UNIT_FIELD_NUMBER = "unit-field-number";
+    public static final String UNIT_FIELD_UNIT = "unit-field-unit";
 }

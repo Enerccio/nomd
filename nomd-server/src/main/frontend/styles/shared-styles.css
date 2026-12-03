@@ -77,3 +77,79 @@
 .food-list-hint {
     color: var(--lumo-secondary-text-color);
 }
+
+/* the general settings: the defaults and the user's profile, scrolled together */
+.settings-general {
+    height: 100%;
+    overflow: auto;
+    box-sizing: border-box;
+}
+
+.profile-section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--lumo-space-xs);
+    padding-bottom: var(--lumo-space-l);
+}
+
+.profile-section h3,
+.profile-section h4 {
+    margin: var(--lumo-space-s) 0 0;
+}
+
+.profile-form {
+    --vaadin-form-layout-row-spacing: 0;
+    --vaadin-form-layout-column-spacing: var(--lumo-space-m);
+}
+
+/* a number with its unit picked at its end (WeightField, HeightField) */
+.unit-field::part(input-fields) {
+    display: flex;
+    gap: var(--lumo-space-xs);
+    width: 100%;
+}
+
+.unit-field-number {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.unit-field-unit {
+    flex: 0 0 auto;
+    width: 5.5em;
+}
+
+.profile-value-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--lumo-space-s);
+    min-height: var(--lumo-size-m);
+}
+
+.profile-value-label {
+    color: var(--lumo-secondary-text-color);
+    font-size: var(--lumo-font-size-s);
+}
+
+.profile-value {
+    font-weight: 500;
+}
+
+.profile-hint {
+    color: var(--lumo-secondary-text-color);
+    font-size: var(--lumo-font-size-s);
+    align-self: center;
+}
+
+.profile-summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(14em, 1fr));
+    gap: var(--lumo-space-xs) var(--lumo-space-m);
+}
+
+.profile-charts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(22em, 1fr));
+    gap: var(--lumo-space-m);
+}

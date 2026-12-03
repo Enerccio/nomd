@@ -2,6 +2,11 @@ package com.github.enerccio.nomd.domain.model.impl.settings;
 
 import com.github.enerccio.llm.commons.domain.model.impl.settings.BaseUserSetting;
 import com.github.enerccio.llm.commons.domain.traits.ExtendedAttribute;
+import com.github.enerccio.nomd.domain.collections.ActivityLevel;
+import com.github.enerccio.nomd.domain.collections.BmrFormula;
+import com.github.enerccio.nomd.domain.collections.HeightUnit;
+import com.github.enerccio.nomd.domain.collections.Sex;
+import com.github.enerccio.nomd.domain.collections.WeightUnit;
 import com.github.enerccio.nomd.domain.model.JsonLists;
 import jakarta.persistence.DiscriminatorValue;
 import jakarta.persistence.Entity;
@@ -10,6 +15,7 @@ import jakarta.persistence.Transient;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.time.Period;
 import java.util.List;
 
 /**
@@ -37,6 +43,80 @@ public class UserSetting extends BaseUserSetting {
     @Transient
     private String mealGroups;
 
+    // --- the body and the energy (EnergyProfileService) ---
+
+    /** The age the user entered, in years, on {@link #ageSetOn}; it grows with the time since. */
+    @ExtendedAttribute
+    @Transient
+    private Integer age;
+
+    /** ISO day the age was entered. */
+    @ExtendedAttribute
+    @Transient
+    private String ageSetOn;
+
+    @ExtendedAttribute
+    @Transient
+    private String sex;
+
+    /** Centimetres. */
+    @ExtendedAttribute
+    @Transient
+    private Double height;
+
+    @ExtendedAttribute
+    @Transient
+    private String weightUnit;
+
+    @ExtendedAttribute
+    @Transient
+    private String heightUnit;
+
+    @ExtendedAttribute
+    @Transient
+    private String bmrFormula;
+
+    /** kcal a day, the rate of {@link BmrFormula#CUSTOM}. */
+    @ExtendedAttribute
+    @Transient
+    private Double customBmr;
+
+    /**
+     * Whether the daily energy is the total expenditure (the basal rate times the activity level), which already
+     * counts the usual exercise, so logged exercise is not added; otherwise it is the basal rate and logged exercise
+     * adds to the day.
+     */
+    @ExtendedAttribute
+    @Transient
+    private Boolean computeTdee;
+
+    @ExtendedAttribute
+    @Transient
+    private String activityLevel;
+
+    /**
+     * Without the TDEE: whether logged exercise is extra burn that does not raise the day's limit (it only adds to the
+     * deficit), instead of energy the user may eat back.
+     */
+    @ExtendedAttribute
+    @Transient
+    private Boolean exerciseNotBudgeted;
+
+    /** Whether the daily energy limit is computed from the daily energy and {@link #calorieChange}. */
+    @ExtendedAttribute
+    @Transient
+    private Boolean automaticCalories;
+
+    /** kcal a day below (towards a lower target weight) or above (towards a higher one) the daily energy. */
+    @ExtendedAttribute
+    @Transient
+    private Double calorieChange;
+
+    /** Kilograms. */
+    @ExtendedAttribute
+    @Transient
+    private Double targetWeight;
+
     public LocalTime getDayStart() {
         return dayStart == null || dayStart.isBlank() ? DEFAULT_DAY_START : LocalTime.parse(dayStart);
     }
@@ -58,5 +138,116 @@ public class UserSetting extends BaseUserSetting {
 
     public void setMealGroups(List<String> groups) {
         this.mealGroups = JsonLists.write(groups);
+    }
+
+    /** The age today: the age entered plus the full years since, {@code null} when none was entered. */
+    public Integer getAge(LocalDate today) {
+        if (age == null) {
+            return null;
+        }
+        LocalDate setOn = ageSetOn == null ? today : LocalDate.parse(ageSetOn);
+        return age + Math.max(0, Period.between(setOn, today).getYears());
+    }
+
+    /** Sets the age as of today. */
+    public void setAge(Integer age, LocalDate today) {
+        this.age = age;
+        this.ageSetOn = age == null ? null : today.toString();
+    }
+
+    public Sex getSex() {
+        return sex == null ? null : Sex.valueOf(sex);
+    }
+
+    public void setSex(Sex sex) {
+        this.sex = sex == null ? null : sex.name();
+    }
+
+    public Double getHeight() {
+        return height;
+    }
+
+    public void setHeight(Double height) {
+        this.height = height;
+    }
+
+    public WeightUnit getWeightUnit() {
+        return weightUnit == null ? WeightUnit.KG : WeightUnit.valueOf(weightUnit);
+    }
+
+    public void setWeightUnit(WeightUnit unit) {
+        this.weightUnit = unit == null ? null : unit.name();
+    }
+
+    public HeightUnit getHeightUnit() {
+        return heightUnit == null ? HeightUnit.CM : HeightUnit.valueOf(heightUnit);
+    }
+
+    public void setHeightUnit(HeightUnit unit) {
+        this.heightUnit = unit == null ? null : unit.name();
+    }
+
+    public BmrFormula getBmrFormula() {
+        return bmrFormula == null ? BmrFormula.MIFFLIN_ST_JEOR : BmrFormula.valueOf(bmrFormula);
+    }
+
+    public void setBmrFormula(BmrFormula formula) {
+        this.bmrFormula = formula == null ? null : formula.name();
+    }
+
+    public Double getCustomBmr() {
+        return customBmr;
+    }
+
+    public void setCustomBmr(Double customBmr) {
+        this.customBmr = customBmr;
+    }
+
+    public boolean isComputeTdee() {
+        return Boolean.TRUE.equals(computeTdee);
+    }
+
+    public void setComputeTdee(boolean computeTdee) {
+        this.computeTdee = computeTdee;
+    }
+
+    public ActivityLevel getActivityLevel() {
+        return activityLevel == null ? ActivityLevel.SEDENTARY : ActivityLevel.valueOf(activityLevel);
+    }
+
+    public void setActivityLevel(ActivityLevel level) {
+        this.activityLevel = level == null ? null : level.name();
+    }
+
+    public boolean isExerciseNotBudgeted() {
+        return Boolean.TRUE.equals(exerciseNotBudgeted);
+    }
+
+    public void setExerciseNotBudgeted(boolean exerciseNotBudgeted) {
+        this.exerciseNotBudgeted = exerciseNotBudgeted;
+    }
+
+    public boolean isAutomaticCalories() {
+        return Boolean.TRUE.equals(automaticCalories);
+    }
+
+    public void setAutomaticCalories(boolean automaticCalories) {
+        this.automaticCalories = automaticCalories;
+    }
+
+    public Double getCalorieChange() {
+        return calorieChange;
+    }
+
+    public void setCalorieChange(Double calorieChange) {
+        this.calorieChange = calorieChange;
+    }
+
+    public Double getTargetWeight() {
+        return targetWeight;
+    }
+
+    public void setTargetWeight(Double targetWeight) {
+        this.targetWeight = targetWeight;
     }
 }
