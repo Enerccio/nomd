@@ -49,3 +49,31 @@
     align-items: center;
     gap: var(--lumo-space-m);
 }
+
+/* recipes, custom foods and the food database: one dock under the section picked */
+.food-section-content {
+    display: flex;
+    min-height: 0;
+}
+
+.food-sections {
+    flex: 1;
+    min-height: 0;
+}
+
+.food-section-tab {
+    width: 100%;
+    justify-content: space-between;
+}
+
+.food-section-open {
+    margin-inline-start: auto;
+}
+
+.food-list {
+    min-height: 0;
+}
+
+.food-list-hint {
+    color: var(--lumo-secondary-text-color);
+}

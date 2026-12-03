@@ -45,6 +45,12 @@ public enum NM_L implements LocalizationKey {
     LABEL_IMPORT_DATA,
     LABEL_EXPORT_DATA,
     LABEL_YOUR_DATA,
+    LABEL_RECIPES,
+    LABEL_CUSTOM_FOODS,
+    LABEL_FOOD_DATABASE,
+    LABEL_OPEN_BESIDE,
+    LABEL_CATEGORY,
+    LABEL_ENERGY_PER_100_G,
 
     // --- ENUM ---
     ENUM_BUNDLE_STATE_UNINSTALLED,
@@ -244,6 +250,7 @@ public enum NM_L implements LocalizationKey {
     MSG_FOOD_DATABASE_COUNT,
     MSG_DATA_TRANSFER_HINT,
     MSG_DATA_IMPORTED,
+    MSG_FOOD_DATABASE_SEARCH_HINT,
 
     ;
 }

@@ -55,6 +55,12 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_IMPORT_DATA, "Import data");
         setValue(NM_L.LABEL_EXPORT_DATA, "Export data");
         setValue(NM_L.LABEL_YOUR_DATA, "Your data");
+        setValue(NM_L.LABEL_RECIPES, "Recipes");
+        setValue(NM_L.LABEL_CUSTOM_FOODS, "Custom foods");
+        setValue(NM_L.LABEL_FOOD_DATABASE, "Food database");
+        setValue(NM_L.LABEL_OPEN_BESIDE, "Open beside");
+        setValue(NM_L.LABEL_CATEGORY, "Category");
+        setValue(NM_L.LABEL_ENERGY_PER_100_G, "kcal / 100 g");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Uninstalled");
@@ -254,5 +260,6 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_FOOD_DATABASE_COUNT, "%d foods on this server");
         setValue(NM_L.MSG_DATA_TRANSFER_HINT, "Export writes all your data into a nomd data file (JSON): your own foods, supplements and recipes, the diary, biometrics, exercise and targets. Importing a file changes only what it has: foods it imported before are updated, a diary day or exercise day in the file replaces that day, and biometrics of the same time are updated. Foods from the food databases are referred to by their database and id, so they must be on the server that imports the file.");
         setValue(NM_L.MSG_DATA_IMPORTED, "Imported %d new and %d updated foods, %d diary days (%d entries), %d biometrics, %d exercises and %d targets. %d warnings.");
+        setValue(NM_L.MSG_FOOD_DATABASE_SEARCH_HINT, "Type a name to search the shared food databases.");
     }
 }

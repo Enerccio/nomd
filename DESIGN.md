@@ -4,7 +4,7 @@ The state of the discussion about nomd as of 2026-11-30: what it is meant to be,
 data looks like, and what is still open.
 
 Status: the Maven skeleton exists (`nomd-protocol`, `nomd-server` on llm-vaadin-commons, ported from LingoLLM): it
-boots to the login and a workspace with a placeholder Diary part. The data model is built (entities, schema,
+boots to the login and a workspace with a placeholder Diary part and the food sections (see [Workspace](#workspace)). The data model is built (entities, schema,
 services, tests; see [Data model](#data-model)). nomd's own data file (export and import of a user's foods, recipes, diary, biometrics, exercise and targets, an
 upload in the Diary part, see [Data file](#data-file)) and, as shared foods, imports for USDA FoodData Central, the German BLS 4.0, the Czech NutriDatabáze, the Canadian Nutrient File, the Swiss Food Composition Database, the Swedish Food Agency's database, the Japanese standard tables, Ciqual, CoFID and Fineli (Admin
 → Food databases, see [USDA import](#usda-import), [BLS import](#bls-import) and
@@ -494,6 +494,23 @@ where SQL must query, sort or sum; everything else is an `@ExtendedAttribute`. E
   are in the user's settings.
 
 Not built yet: supplement stacks, lab results, household sharing of batches, aliases learned from use.
+
+## Workspace
+
+The desktop workspace is the platform's navigation on the left (Diary, Recipes, Custom foods, Food database, then the
+platform's Settings, Models, Resources, Trash) and the content on the right. **Built** (the sections as lists for now).
+
+- **Recipes, custom foods and the food database are one dock** (`FoodsPart`, the platform's `TabDock`), each section a
+  tab in a column of its own. Picking a section in the navigation shows it alone; the others are minimized and keep
+  what they show (a recipe half edited). While a section is on screen, the other two have a **+** in the navigation
+  that opens them beside it, so a recipe and the custom food it is missing are side by side (Cronometer makes you leave
+  the recipe). A section beside others has the dock's minimize button; the last one on screen has none. The dock's
+  own bar of minimized tabs is hidden (`setMinimizedBarVisible(false)`): the navigation stands for it. The user can
+  still drag the tabs together or apart.
+- The food database is read only: a search of the shared foods. The custom foods and recipes are the user's own.
+- The diary stays a part of its own.
+- Still to come: the editors (a recipe, a custom food), creating a custom food from a recipe's ingredient search
+  without leaving the recipe, and keeping the dock's layout per user.
 
 ## Recipes by weight
 

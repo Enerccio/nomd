@@ -28,6 +28,12 @@ public interface FoodService extends ExtendableService<Food, FoodRepository> {
      */
     List<Food> findSharedCandidates(String name, int limit) throws Exception;
 
+    /**
+     * The shared foods (the food databases) with every word of the text at the start of a word of their name, brand or
+     * aliases, the best matches first; none for a text without words.
+     */
+    List<Food> searchShared(String text, int limit) throws Exception;
+
     List<Food> findByBarcode(String barcode) throws Exception;
 
     /** The visible food of a source's id (to find a food imported or fetched before), {@code null} when there is none. */

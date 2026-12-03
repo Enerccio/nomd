@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "nomd-dev",
+      "runtimeExecutable": "bash",
+      "runtimeArgs": ["-c", "cd nomd-server && JAVA_HOME=$(/usr/libexec/java_home -v 26) MAVEN_OPTS=\"-Dnomd.data=${NOMD_DEV_DATA:-/tmp/nomd-dev}\" mvn -B -DskipTests jetty:run"],
+      "port": 8080
+    }
+  ]
+}

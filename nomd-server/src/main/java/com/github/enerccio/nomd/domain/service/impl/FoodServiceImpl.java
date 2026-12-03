@@ -62,6 +62,13 @@ public class FoodServiceImpl extends ExtendableServiceImpl<Food, FoodRepository>
 
     @Override
     @CommonTxReadOnly
+    public List<Food> searchShared(String text, int limit) throws Exception {
+        String query = FoodTextQuery.of(text, FoodTextQuery.Mode.ALL);
+        return query == null ? List.of() : getRepository().findRanked(currentUser, query, true, limit);
+    }
+
+    @Override
+    @CommonTxReadOnly
     public List<Food> findByBarcode(String barcode) throws Exception {
         return getRepository().findByBarcode(currentUser, barcode);
     }

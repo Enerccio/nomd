@@ -42,3 +42,4 @@ is unverified, whatever wrote it.
 | `92e1939` |  | `claude-opus-5-5` | yes (auto) |
 | `b634784` |  | `claude-opus-5-5` | yes (auto) |
 | `350d8f7` |  | `claude-opus-5-5` | yes (auto) |
+| `0eea7b5` |  | `claude-opus-5-5` | yes (auto) |

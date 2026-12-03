@@ -12,6 +12,11 @@ import com.github.enerccio.llm.commons.ui.dialogs.UserDialog;
 import com.github.enerccio.llm.commons.ui.widgets.HTabSheet;
 import com.github.enerccio.llm.commons.ui.widgets.LanguageSelector;
 import com.github.enerccio.nomd.ui.workspace.parts.*;
+import com.github.enerccio.nomd.ui.workspace.foods.FoodSection;
+import com.github.enerccio.nomd.ui.NomdCssStyles;
+import com.github.enerccio.llm.commons.ui.JavascriptLibrary;
+import com.vaadin.flow.component.button.ButtonVariant;
+import com.vaadin.flow.component.html.Div;
 import com.github.enerccio.llm.commons.utils.UIUtils;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.button.Button;
@@ -23,7 +28,9 @@ import com.vaadin.flow.component.tabs.Tab;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Configurable;
 
+import java.util.EnumMap;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 @Configurable
@@ -45,6 +52,13 @@ public class DesktopWorkspace implements Workspace {
 
     private final DiaryPart diaryPart = new DiaryPart(this);
     private Component diaryPartComponent;
+
+    private final FoodsPart foodsPart = new FoodsPart(this);
+    private final Map<FoodSection, Tab> sectionTabs = new EnumMap<>(FoodSection.class);
+    private final Map<FoodSection, Div> sectionContents = new EnumMap<>(FoodSection.class);
+    private final Map<FoodSection, Button> sectionOpenButtons = new EnumMap<>(FoodSection.class);
+    // the workspace selects a section's tab itself (the one the user minimized was selected): not the user picking it
+    private boolean followingSections;
 
     private final UserPart userPart = new UserPart(this);
     private Component userPartComponent;
@@ -116,6 +130,8 @@ public class DesktopWorkspace implements Workspace {
         Tab diaryTab = tabs.add(diaryTabHeader, diaryPartComponent);
         tabToComponent.put(diaryTab, diaryPart);
 
+        addFoodSections();
+
         HorizontalLayout userTabHeader = new HorizontalLayout();
         userTabHeader.setAlignItems(Alignment.CENTER);
         userTabHeader.setSpacing(true);
@@ -154,6 +170,19 @@ public class DesktopWorkspace implements Workspace {
         tabs.setFooterComponent(createFooter(user));
 
         tabs.addSelectedChangeListener(e -> {
+            FoodSection section = sectionOf(e.getSelectedTab());
+            if (section != null) {
+                sectionContents.get(section).add(foodsPart.getComponent());
+                if (!followingSections) {
+                    foodsPart.showOnly(section);
+                }
+            }
+            updateSectionButtons();
+            WorkspaceComponent selected = tabToComponent.get(e.getSelectedTab());
+            if (selected != null && selected == activeComponent) {
+                // another section of the same part
+                return;
+            }
             if (activeComponent != null) {
                 try {
                     activeComponent.onTabClosed();
@@ -176,6 +205,94 @@ public class DesktopWorkspace implements Workspace {
         activeComponent = diaryPart;
 
         return vl;
+    }
+
+    /**
+     * Recipes, custom foods and the food database: three tabs of the navigation over one dock (FoodsPart), which moves
+     * under the tab picked. A tab whose section is not on screen has a button that opens it beside the others.
+     */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            locals = {@APILocals(name = "dock", type = Component.class),
+                    @APILocals(name = "section", type = FoodSection.class),
+                    @APILocals(name = "header", type = HorizontalLayout.class),
+                    @APILocals(name = "name", type = Span.class),
+                    @APILocals(name = "open", type = Button.class),
+                    @APILocals(name = "content", type = Div.class),
+                    @APILocals(name = "tab", type = Tab.class)})
+    private void addFoodSections() throws Exception {
+        Component dock = foodsPart.create();
+        for (FoodSection section : FoodSection.values()) {
+            HorizontalLayout header = new HorizontalLayout();
+            header.setAlignItems(Alignment.CENTER);
+            header.setSpacing(true);
+            header.addClassName(NomdCssStyles.FOOD_SECTION_TAB);
+            Span name = new Span(loc.getValue(section.getLabel()));
+            Button open = new Button(Solid.PLUS.create());
+            open.addThemeVariants(ButtonVariant.LUMO_TERTIARY_INLINE, ButtonVariant.LUMO_SMALL);
+            open.addClassName(NomdCssStyles.FOOD_SECTION_OPEN);
+            open.setTooltipText(loc.getValue(NM_L.LABEL_OPEN_BESIDE));
+            open.setAriaLabel(loc.getValue(NM_L.LABEL_OPEN_BESIDE));
+            open.setVisible(false);
+            // the click opens the section beside the others, it does not pick its tab
+            JavascriptLibrary.keepClickInside(open.getElement());
+            open.addClickListener(event -> foodsPart.openBeside(section));
+            header.add(name, open);
+            Div content = new Div();
+            content.setSizeFull();
+            content.addClassName(NomdCssStyles.FOOD_SECTION_CONTENT);
+            Tab tab = tabs.add(header, content);
+            tabToComponent.put(tab, foodsPart);
+            sectionTabs.put(section, tab);
+            sectionContents.put(section, content);
+            sectionOpenButtons.put(section, open);
+        }
+        sectionContents.get(FoodSection.values()[0]).add(dock);
+        foodsPart.setOnChange(this::followSections);
+    }
+
+    /** The sections on screen changed: the tab of one of them stays picked, the buttons show what can open beside. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            locals = {@APILocals(name = "selected", type = FoodSection.class),
+                    @APILocals(name = "shown", type = List.class)})
+    private void followSections() {
+        FoodSection selected = sectionOf(tabs.getSelectedTab());
+        List<FoodSection> shown = foodsPart.getShown();
+        if (selected != null && !shown.contains(selected) && !shown.isEmpty()) {
+            followingSections = true;
+            try {
+                // the dock moves first: the tab sheet disables what stays under the tab it leaves
+                sectionContents.get(shown.get(0)).add(foodsPart.getComponent());
+                tabs.setSelectedTab(sectionTabs.get(shown.get(0)));
+            } finally {
+                followingSections = false;
+            }
+        }
+        updateSectionButtons();
+    }
+
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            locals = {@APILocals(name = "section", type = FoodSection.class)})
+    private void updateSectionButtons() {
+        boolean inFoods = sectionOf(tabs.getSelectedTab()) != null;
+        for (FoodSection section : sectionOpenButtons.keySet()) {
+            sectionOpenButtons.get(section).setVisible(inFoods && !foodsPart.isShown(section));
+        }
+    }
+
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = FoodSection.class),
+            parameters = {@APIParameter(name = "tab", type = Tab.class)},
+            locals = {@APILocals(name = "section", type = FoodSection.class)})
+    private FoodSection sectionOf(Tab tab) {
+        for (FoodSection section : sectionTabs.keySet()) {
+            if (sectionTabs.get(section).equals(tab)) {
+                return section;
+            }
+        }
+        return null;
     }
 
     @PublicAPI(from = "0.1.0",
