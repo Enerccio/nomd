@@ -213,6 +213,7 @@
     <bean class="com.github.enerccio.nomd.domain.service.impl.DataTransferServiceImpl" />
     <bean class="com.github.enerccio.nomd.domain.service.impl.EnergyProfileServiceImpl" />
     <bean class="com.github.enerccio.nomd.domain.service.impl.FoodEditServiceImpl" />
+    <bean class="com.github.enerccio.nomd.domain.service.impl.DiaryAssistantServiceImpl" />
     <bean id="referenceStore" class="com.github.enerccio.nomd.domain.reference.ReferenceStore" />
     <bean id="activityCatalog" class="com.github.enerccio.nomd.domain.exercise.ActivityCatalog" />
 

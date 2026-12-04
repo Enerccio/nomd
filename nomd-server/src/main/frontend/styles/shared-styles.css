@@ -691,6 +691,10 @@
 
 .diary-part {
     box-sizing: border-box;
+    /* the whole width of the workspace, not the width of its content */
+    flex: 1 1 0;
+    min-width: 0;
+    scrollbar-width: thin;
     height: 100%;
     padding: var(--lumo-space-m);
     display: flex;
@@ -725,8 +729,15 @@
     gap: var(--lumo-space-l);
 }
 
-.diary-table {
+.diary-content {
     flex: 1 1 36em;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--lumo-space-l);
+}
+
+.diary-table {
     min-width: 0;
 }
 
@@ -971,7 +982,7 @@
 
 .diary-note {
     padding: var(--lumo-space-s) var(--lumo-space-m);
-    border: 1px dashed var(--lumo-contrast-20pct);
+    border: 1px solid var(--lumo-contrast-10pct);
     border-radius: var(--lumo-border-radius-m);
 }
 
@@ -983,7 +994,35 @@
 }
 
 .diary-note-text {
+    display: block;
+}
+
+.diary-note-text ul,
+.diary-note-text ol {
+    margin: 0 0 var(--lumo-space-xs);
+    padding-inline-start: var(--lumo-space-l);
+}
+
+.diary-note-text h1,
+.diary-note-text h2,
+.diary-note-text h3,
+.diary-note-text h4 {
+    font-size: var(--lumo-font-size-m);
+    margin: var(--lumo-space-s) 0 var(--lumo-space-xs);
+}
+
+.diary-note-empty {
     color: var(--lumo-secondary-text-color);
+}
+
+.diary-note-status {
+    display: block;
+    color: var(--lumo-secondary-text-color);
+    font-size: var(--lumo-font-size-xs);
+}
+
+.diary-note-status:empty {
+    display: none;
 }
 
 .diary-rings {
@@ -1125,4 +1164,98 @@
 
 .diary-settings-field {
     width: 10em;
+}
+
+.diary-settings-prompt {
+    width: 100%;
+}
+
+/* the chat beside the table */
+
+.diary-side {
+    flex: 0 1 20em;
+    min-width: 17em;
+    position: sticky;
+    top: 0;
+    /* the visible height of the diary (the window less the app's frame and the padding) */
+    height: calc(100vh - 4rem);
+    min-height: 36em;
+    display: flex;
+    flex-direction: column;
+    gap: var(--lumo-space-m);
+}
+
+.diary-chat {
+    display: flex;
+    flex-direction: column;
+    /* the rest of the side under the calendar */
+    flex: 1 1 auto;
+    min-height: 0;
+    border: 1px solid var(--lumo-contrast-10pct);
+    border-radius: var(--lumo-border-radius-m);
+    overflow: hidden;
+}
+
+.diary-chat-header .diary-section-title {
+    white-space: nowrap;
+}
+
+.diary-chat-header {
+    display: flex;
+    align-items: center;
+    gap: var(--lumo-space-xs);
+    padding: var(--lumo-space-xs) var(--lumo-space-s);
+    border-bottom: 1px solid var(--lumo-contrast-10pct);
+}
+
+.diary-chat-model {
+    flex: 1 1 auto;
+    color: var(--lumo-secondary-text-color);
+    font-size: var(--lumo-font-size-xs);
+    text-align: end;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.diary-chat-messages {
+    flex: 1 1 auto;
+    min-height: 0;
+    font-size: var(--lumo-font-size-s);
+}
+
+.diary-chat-input {
+    flex: 0 0 auto;
+    border-top: 1px solid var(--lumo-contrast-10pct);
+}
+
+.diary-chat-messages h1,
+.diary-chat-messages h2,
+.diary-chat-messages h3,
+.diary-chat-messages h4 {
+    font-size: var(--lumo-font-size-m);
+    margin: var(--lumo-space-s) 0 var(--lumo-space-xs);
+}
+
+.diary-chat-messages table {
+    border-collapse: collapse;
+    font-size: var(--lumo-font-size-xs);
+}
+
+.diary-chat-messages th,
+.diary-chat-messages td {
+    padding: 0 var(--lumo-space-xs);
+    text-align: start;
+}
+
+.diary-chat-pending {
+    color: var(--lumo-secondary-text-color);
+}
+
+.diary-chat-error {
+    color: var(--lumo-error-text-color);
+}
+
+.diary-side .diary-calendar {
+    flex: 0 0 auto;
 }

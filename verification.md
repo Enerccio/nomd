@@ -52,3 +52,4 @@ is unverified, whatever wrote it.
 | `8050b59` |  | `claude-opus-5-5` | yes (auto) |
 | `7564c8f` |  | `claude-opus-5-5` | yes (auto) |
 | `676debd` |  | `claude-opus-5-5` | yes (auto) |
+| `f6d6aab` |  | `claude-opus-5-5` | yes (auto) |

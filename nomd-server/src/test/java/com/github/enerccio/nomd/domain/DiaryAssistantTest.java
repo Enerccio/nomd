@@ -1,0 +1,254 @@
+package com.github.enerccio.nomd.domain;
+
+import com.github.enerccio.llm.commons.domain.model.impl.AI;
+import com.github.enerccio.llm.commons.domain.service.SettingService;
+import com.github.enerccio.llm.commons.domain.service.inference.LLMChatMessage;
+import com.github.enerccio.llm.commons.domain.service.inference.LLMRole;
+import com.github.enerccio.llm.commons.test.llm.MockLLMRequest;
+import com.github.enerccio.llm.commons.test.llm.MockLLMResponse;
+import com.github.enerccio.nomd.domain.collections.FoodKind;
+import com.github.enerccio.nomd.domain.collections.Nutrient;
+import com.github.enerccio.nomd.domain.model.impl.Biometric;
+import com.github.enerccio.nomd.domain.model.impl.Food;
+import com.github.enerccio.nomd.domain.model.impl.RecipeIngredient;
+import com.github.enerccio.nomd.domain.model.impl.settings.UserSetting;
+import com.github.enerccio.nomd.domain.service.BiometricService;
+import com.github.enerccio.nomd.domain.service.DiaryAssistantService;
+import com.github.enerccio.nomd.domain.service.DiaryDayService;
+import com.github.enerccio.nomd.domain.service.DiaryEntryService;
+import com.github.enerccio.nomd.domain.service.FoodEditService;
+import com.github.enerccio.nomd.domain.service.FoodService;
+import com.github.enerccio.nomd.test.NomdTestBase;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.CancellationException;
+import java.util.concurrent.atomic.AtomicInteger;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+/** The diary's language model: the day in the system prompt, the tools it looks into foods with, the evaluation. */
+class DiaryAssistantTest extends NomdTestBase {
+
+    private static final LocalDate DAY = LocalDate.of(2026, 7, 14);
+
+    @Autowired
+    private DiaryAssistantService assistantService;
+
+    @Autowired
+    private FoodService foodService;
+
+    @Autowired
+    private FoodEditService foodEditService;
+
+    @Autowired
+    private DiaryEntryService diaryService;
+
+    @Autowired
+    private DiaryDayService diaryDayService;
+
+    @Autowired
+    private SettingService settingService;
+
+    @Autowired
+    private BiometricService biometricService;
+
+    private Food food(String name, double energy, double protein) throws Exception {
+        Food food = new Food();
+        food.setName(uniqueName(name));
+        food = foodService.save(food);
+        foodService.setNutrients(food, Map.of(Nutrient.ENERGY, energy, Nutrient.PROTEIN, protein), null);
+        return food;
+    }
+
+    private Food recipe(String name, Food ingredient, double grams) throws Exception {
+        Food recipe = new Food();
+        recipe.setName(uniqueName(name));
+        recipe.setKind(FoodKind.RECIPE);
+        RecipeIngredient part = new RecipeIngredient();
+        part.setFood(ingredient);
+        part.setAmount(grams);
+        return foodEditService.saveRecipe(recipe, List.of(part)).food();
+    }
+
+    private static String id(Food food) {
+        return "{\"id\": \"" + food.getId() + "\"}";
+    }
+
+    @Test
+    void theEvaluationGoesDownARecipeToItsIngredientAndIsKeptAsTheDaysNote() throws Exception {
+        login();
+        AI ai = createAI();
+        Food cabbage = food("cabbage", 25, 1.3);
+        Food pancakes = recipe("cabbage pancakes", cabbage, 400);
+        diaryService.log(DAY, pancakes, 200, null, "Dinner");
+        llm.enqueue(MockLLMResponse.toolCall("food", id(pancakes)),
+                MockLLMResponse.toolCall("food", id(cabbage)),
+                MockLLMResponse.toolCall("search_foods", "{\"query\": \"" + cabbage.getName() + "\"}")
+                        .andToolCall("selected_items", "{}"),
+                MockLLMResponse.text("A **light** day."));
+
+        List<String> called = new ArrayList<>();
+        String answer = assistantService.evaluate(ai, DAY, List.of(), (name, arguments) -> called.add(name), () -> false);
+
+        assertThat(answer).isEqualTo("A **light** day.");
+        assertThat(called).containsExactly("food", "food", "search_foods", "selected_items");
+        List<MockLLMRequest> requests = llm.getCompletionRequests();
+        assertThat(requests).hasSize(4);
+        String system = requests.getFirst().getMessages("system").getFirst();
+        assertThat(system).contains(pancakes.getName() + " [food " + pancakes.getId() + "]")
+                .contains("Tuesday 2026-07-14").contains("**Dinner** (50 kcal").doesNotContain("{{");
+        assertThat(requests.getFirst().getMessages("user").getFirst()).startsWith("Evaluate my day 2026-07-14.");
+        // the recipe shows its ingredient with its id, the model looks into it in the next round
+        String recipeAnswer = requests.get(1).getLastMessage().content();
+        assertThat(recipeAnswer).contains("Ingredients").contains(cabbage.getName() + " [food " + cabbage.getId() + "]")
+                .contains("400 g").contains("Energy: 25 kcal");
+        assertThat(requests.get(2).getLastMessage().content()).contains("Energy: 25 kcal").doesNotContain("Ingredients");
+        assertThat(requests.get(3).getPromptText()).contains("Nothing is selected");
+        assertThat(diaryDayService.findDay(DAY).getAiNote()).isEqualTo("A **light** day.");
+        assertThat(diaryDayService.findDay(DAY).getAiNoteAt()).isNotNull();
+    }
+
+    @Test
+    void theModelMayCallToolsMoreThanTheTenRoundsOfThePlatform() throws Exception {
+        login();
+        AI ai = createAI();
+        for (int i = 0; i < 30; i++) {
+            llm.enqueue(MockLLMResponse.toolCall("selected_items", "{}"));
+        }
+        llm.enqueue(MockLLMResponse.text("Done."));
+        DiaryAssistantService.Selected bread = new DiaryAssistantService.Selected("entry", "rye bread", "12",
+                "2 × slice (80 g)", "Breakfast", Map.of(Nutrient.ENERGY, 200.0));
+
+        assertThat(assistantService.evaluate(ai, DAY, List.of(bread), (n, a) -> { }, () -> false)).isEqualTo("Done.");
+        assertThat(llm.getCompletionRequests()).hasSize(31);
+        assertThat(llm.lastCompletionRequest().getLastMessage().content())
+                .contains("entry: rye bread [food 12], 2 × slice (80 g) (in Breakfast): 200 kcal");
+    }
+
+    @Test
+    void whenTheRoundsRunOutTheModelHasToAnswer() throws Exception {
+        login();
+        AI ai = createAI();
+        // a model that would never stop calling: the last round offers no tools, so it answers
+        AtomicInteger rounds = new AtomicInteger();
+        llm.respondWith(request -> rounds.incrementAndGet() <= DiaryAssistantService.MAX_TOOL_ROUNDS
+                ? MockLLMResponse.toolCall("selected_items", "{}") : MockLLMResponse.text("Out of rounds."));
+
+        assertThat(assistantService.evaluate(ai, DAY, List.of(), (n, a) -> { }, () -> false))
+                .isEqualTo("Out of rounds.");
+        assertThat(llm.getCompletionRequests()).hasSize(DiaryAssistantService.MAX_TOOL_ROUNDS + 1);
+    }
+
+    @Test
+    void theUsersOwnPromptsReplaceTheBuiltInOnes() throws Exception {
+        login();
+        AI ai = createAI();
+        UserSetting setting = settingService.getOrCreate(UserSetting.class);
+        setting.setDiarySystemPrompt("Diary of {{username}} on {{dayOfWeek}}; eaten {{eaten}}.");
+        setting.setDiaryEvaluationPrompt("Rate {{day}} from 1 to 10.");
+        settingService.save(setting);
+        llm.reply("7");
+
+        assertThat(assistantService.evaluate(ai, DAY, List.of(), (n, a) -> { }, () -> false)).isEqualTo("7");
+        MockLLMRequest request = llm.lastCompletionRequest();
+        assertThat(request.getMessages("system").getFirst()).endsWith("on Tuesday; eaten 0 kcal.");
+        assertThat(request.getMessages("user")).containsExactly("Rate 2026-07-14 from 1 to 10.");
+    }
+
+    @Test
+    void theChatSendsTheLastMessagesStartingWithAQuestionAndKeepsNothing() throws Exception {
+        login();
+        AI ai = createAI();
+        List<LLMChatMessage> conversation = new ArrayList<>();
+        conversation.add(LLMChatMessage.of(LLMRole.ASSISTANT, "Welcome."));
+        for (int i = 0; i < 15; i++) {
+            conversation.add(LLMChatMessage.of(LLMRole.USER, "question " + i));
+            conversation.add(LLMChatMessage.of(LLMRole.ASSISTANT, "answer " + i));
+        }
+        conversation.add(LLMChatMessage.of(LLMRole.USER, "And now?"));
+        llm.reply("Now this.");
+
+        assertThat(assistantService.chat(ai, DAY, List.of(), conversation, (n, a) -> { }, () -> false))
+                .isEqualTo("Now this.");
+        MockLLMRequest request = llm.lastCompletionRequest();
+        assertThat(request.getMessages().getFirst().role()).isEqualTo("system");
+        // the last 20 messages, from a question on
+        assertThat(request.getMessages("user")).hasSize(10).startsWith("question 6").endsWith("And now?");
+        assertThat(request.getMessages("assistant")).hasSize(9).doesNotContain("Welcome.");
+        assertThat(diaryDayService.findDay(DAY)).satisfiesAnyOf(
+                day -> assertThat(day).isNull(), day -> assertThat(day.getAiNote()).isNull());
+        assertThat(DiaryAssistantService.describeCall("days", "{\"from\": \"2026-07-01\", \"to\": \"2026-07-07\"}"))
+                .isEqualTo("days 2026-07-01 2026-07-07");
+    }
+
+    @Test
+    void anUnknownFoodIsSaidSoAndACancelledEvaluationKeepsNothing() throws Exception {
+        login();
+        AI ai = createAI();
+        llm.enqueue(MockLLMResponse.toolCall("food", "{\"id\": \"999999999\"}"), MockLLMResponse.text("No such food."));
+        assertThat(assistantService.evaluate(ai, DAY, List.of(), (n, a) -> { }, () -> false)).isEqualTo("No such food.");
+        assertThat(llm.lastCompletionRequest().getLastMessage().content()).contains("There is no food 999999999");
+
+        LocalDate other = DAY.plusDays(1);
+        assertThatThrownBy(() -> assistantService.evaluate(ai, other, List.of(), (n, a) -> { }, () -> true))
+                .isInstanceOf(CancellationException.class);
+        assertThat(diaryDayService.findDay(other)).satisfiesAnyOf(
+                day -> assertThat(day).isNull(), day -> assertThat(day.getAiNote()).isNull());
+    }
+
+    @Test
+    void theOnlyModelIsUsedWhenNoDefaultIsChosen() throws Exception {
+        login();
+        assertThat(assistantService.model()).isNull();
+        AI ai = createAI();
+        assertThat(assistantService.model().getId()).isEqualTo(ai.getId());
+    }
+
+    @Test
+    void otherDaysWeeksMeasurementsAndTheTopFoodsCanBeLookedUp() throws Exception {
+        login();
+        AI ai = createAI();
+        Food cheese = food("cheese", 400, 25);
+        Food apple = food("apple", 50, 0.3);
+        LocalDate monday = DAY.minusDays(1);
+        diaryService.log(monday, cheese, 100, null, "Lunch");
+        diaryService.log(monday, apple, 200, null, "Snacks");
+        diaryService.log(DAY, cheese, 50, null, "Lunch");
+        biometricService.record(Biometric.WEIGHT, 81.5, "kg",
+                Date.from(monday.atTime(7, 0).atZone(ZoneId.systemDefault()).toInstant()));
+        biometricService.record(Biometric.WEIGHT, 81.0, "kg",
+                Date.from(DAY.atTime(7, 0).atZone(ZoneId.systemDefault()).toInstant()));
+        llm.enqueue(MockLLMResponse.toolCall("day", "{\"date\": \"" + monday + "\"}")
+                        .andToolCall("week", "{\"date\": \"2026-07-16\"}")
+                        .andToolCall("days", "{\"from\": \"" + DAY + "\", \"to\": \"" + monday + "\"}")
+                        .andToolCall("biometrics", "{\"metric\": \"weight\", \"from\": \"2026-07-01\", "
+                                + "\"to\": \"2026-07-31\"}")
+                        .andToolCall("top_foods", "{\"nutrient\": \"protein\", \"from\": \"2026-07-13\", "
+                                + "\"to\": \"2026-07-19\"}"),
+                MockLLMResponse.text("Steady."));
+
+        assertThat(assistantService.evaluate(ai, DAY, List.of(), (n, a) -> { }, () -> false)).isEqualTo("Steady.");
+        List<String> results = llm.lastCompletionRequest().getMessages("tool");
+        assertThat(results).hasSize(5);
+        assertThat(results.get(0)).startsWith("# Monday 2026-07-13").contains("Weight: 81.5 kg")
+                .contains("Eaten: 500 kcal").contains(cheese.getName() + " [food " + cheese.getId() + "]");
+        assertThat(results.get(1)).startsWith("# 2026-07-13 to 2026-07-19")
+                .contains("- Mon 2026-07-13: 500 kcal; protein 25.6 g").contains("weight 81.5 kg")
+                .contains("- Tue 2026-07-14: 200 kcal; protein 12.5 g").contains("- Sun 2026-07-19: nothing logged")
+                .contains("Average of the 2 days logged").contains("350 kcal");
+        assertThat(results.get(2)).startsWith("Error:").contains("before the first");
+        assertThat(results.get(3)).contains("- 2026-07-13 07:00: 81.5 kg").contains("- 2026-07-14 07:00: 81 kg")
+                .contains("change -0.5 kg");
+        assertThat(results.get(4)).contains("38.1 g in all")
+                .contains("- " + cheese.getName() + " [food " + cheese.getId() + "]: 37.5 g (98 %)")
+                .contains(apple.getName() + " [food " + apple.getId() + "]: 0.6 g (2 %)");
+    }
+}

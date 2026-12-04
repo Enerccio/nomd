@@ -27,6 +27,16 @@ public class DiaryDay extends ExtendableEntity {
     @Transient
     private String note;
 
+    /** The language model's evaluation of the day (Markdown), the last one asked for. */
+    @ExtendedAttribute
+    @Transient
+    private String aiNote;
+
+    /** When the evaluation was written, ISO date and time. */
+    @ExtendedAttribute
+    @Transient
+    private String aiNoteAt;
+
     public LocalDate getDay() {
         return DayKeys.parse(day);
     }
@@ -49,5 +59,21 @@ public class DiaryDay extends ExtendableEntity {
 
     public void setNote(String note) {
         this.note = note;
+    }
+
+    public String getAiNote() {
+        return aiNote;
+    }
+
+    public void setAiNote(String aiNote) {
+        this.aiNote = aiNote;
+    }
+
+    public String getAiNoteAt() {
+        return aiNoteAt;
+    }
+
+    public void setAiNoteAt(String aiNoteAt) {
+        this.aiNoteAt = aiNoteAt;
     }
 }

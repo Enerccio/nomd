@@ -64,6 +64,15 @@ public interface FoodService extends ExtendableService<Food, FoodRepository> {
     /** The stored shared foods (the cached copies) of a reference database. */
     List<Food> findCached(String source) throws Exception;
 
+    /** The food of the id when the user may see it (their own or shared, not deleted), else {@code null}. */
+    Food findVisible(long id) throws Exception;
+
+    /**
+     * The visible food of a source's id without caching it: the stored one, else the reference database's food as a
+     * transient food (for a look that is no use of it); {@code null} when there is none.
+     */
+    Food findReference(String source, String sourceId) throws Exception;
+
     /** The food of the uuid when the user may see it (their own or shared, not deleted), else {@code null}. */
     Food findVisible(String uuid) throws Exception;
 

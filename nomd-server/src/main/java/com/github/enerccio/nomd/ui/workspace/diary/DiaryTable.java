@@ -146,6 +146,11 @@ public class DiaryTable extends Div {
             return grams;
         }
 
+        /** The amount as the table shows it ("250 g", "2 × slice", "30 min"), may be null. */
+        public String getAmountText() {
+            return amountText;
+        }
+
         public Biometric getBiometric() {
             return biometric;
         }

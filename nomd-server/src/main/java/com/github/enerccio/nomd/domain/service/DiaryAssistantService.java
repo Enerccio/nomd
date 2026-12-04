@@ -1,0 +1,102 @@
+package com.github.enerccio.nomd.domain.service;
+
+import com.github.enerccio.llm.commons.domain.model.impl.AI;
+import com.github.enerccio.llm.commons.domain.service.inference.LLMChatMessage;
+import com.github.enerccio.nomd.domain.assistant.DiaryTemplateData;
+import com.github.enerccio.nomd.domain.collections.Nutrient;
+
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Map;
+import java.util.function.BooleanSupplier;
+
+/**
+ * The diary's language model: the system prompt with the day as it stands (the user, their body and energy, the food,
+ * biometrics and exercise of the day, the rows selected), the tools it may call to look into foods and recipes, and the
+ * evaluation of a day the Evaluate button asks for. The prompts are the user's own (Settings → Diary) or the built-in
+ * ones ({@link com.github.enerccio.nomd.domain.assistant.DiaryPrompts}).
+ */
+public interface DiaryAssistantService {
+
+    /**
+     * How many rounds of tool calls a request may make (each round may call several tools) before the model has to
+     * answer; the platform's own loop stops at 10.
+     */
+    int MAX_TOOL_ROUNDS = 40;
+
+    /**
+     * A row selected in the diary, as the model is told about it.
+     *
+     * @param kind   what it is: entry, ingredient, group, measurement, exercise
+     * @param name   the food's, the group's, the measurement's or the activity's name
+     * @param foodId the food's id for the tools ({@link #foodId}), {@code null} when it is not a food
+     * @param amount the amount as the diary shows it ("250 g", "2 × slice (60 g)", "30 min", "70.2 kg")
+     * @param within what it is part of ("Dinner", "ingredient of Kapustniky"), may be null
+     * @param values the amounts of the nutrients it stands for (absolute), empty when not a food
+     */
+    record Selected(String kind, String name, String foodId, String amount, String within,
+                    Map<Nutrient, Double> values) {
+    }
+
+    /** Told what the model does while it works. */
+    @FunctionalInterface
+    interface Progress {
+
+        /** The model called a tool (its name and arguments as JSON). */
+        void toolCalled(String name, String arguments);
+    }
+
+    /** The model the diary asks: the user's default model, else their only one; {@code null} when there is none. */
+    AI model() throws Exception;
+
+    /** The values of the prompts for the day and the rows selected. */
+    DiaryTemplateData data(LocalDate day, List<Selected> selection) throws Exception;
+
+    /** The system prompt as the user set it, else the built-in one (not rendered). */
+    String systemPromptSource() throws Exception;
+
+    /** The prompt of the evaluation of a day as the user set it, else the built-in one (not rendered). */
+    String evaluationPromptSource() throws Exception;
+
+    /** Renders a prompt with the values. */
+    String render(String source, DiaryTemplateData data) throws Exception;
+
+    /**
+     * Asks the model to evaluate the day: the system prompt and the evaluation prompt as the user's message, the tools
+     * offered for up to {@link #MAX_TOOL_ROUNDS} rounds. Waits for the answer (call it off the page's thread), keeps it
+     * as the day's AI note and returns it.
+     *
+     * @param cancelled asked between the rounds: when true the evaluation stops (nothing is kept)
+     * @throws java.util.concurrent.CancellationException when it was cancelled
+     */
+    String evaluate(AI ai, LocalDate day, List<Selected> selection, Progress progress, BooleanSupplier cancelled)
+            throws Exception;
+
+    /** How many of the last messages of a chat are sent with a question. */
+    int MAX_CHAT_HISTORY = 20;
+
+    /**
+     * Answers the last question of a chat about the diary: the system prompt of the day and the rows selected, then the
+     * last {@link #MAX_CHAT_HISTORY} messages of the conversation (user and assistant, the last one the question), the
+     * tools offered as for {@link #evaluate}. Waits for the answer (call it off the page's thread); nothing is kept.
+     *
+     * @throws java.util.concurrent.CancellationException when it was cancelled
+     */
+    String chat(AI ai, LocalDate day, List<Selected> selection, List<LLMChatMessage> conversation, Progress progress,
+                BooleanSupplier cancelled) throws Exception;
+
+    /** A tool call as the user is shown it: "food 260411", "week 2026-11-17". */
+    static String describeCall(String name, String arguments) {
+        String values = arguments == null ? "" : arguments.replaceAll("\"[a-z_]+\"\\s*:", "")
+                .replaceAll("[{}\"]", "").replace(",", " ").replaceAll("\\s+", " ").strip();
+        return values.isEmpty() ? name : name + " " + values;
+    }
+
+    /** The id of a food for the tools: its number when it is stored, else {@code source:sourceId}. */
+    static String foodId(com.github.enerccio.nomd.domain.model.impl.Food food) {
+        if (food == null) {
+            return null;
+        }
+        return food.getId() != null ? String.valueOf(food.getId()) : food.getSource() + ":" + food.getSourceId();
+    }
+}

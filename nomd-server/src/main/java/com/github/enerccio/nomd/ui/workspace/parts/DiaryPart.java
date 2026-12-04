@@ -1,5 +1,17 @@
 package com.github.enerccio.nomd.ui.workspace.parts;
 
+import java.util.concurrent.CancellationException;
+import java.util.Locale;
+import org.slf4j.LoggerFactory;
+import org.slf4j.Logger;
+import org.springframework.web.context.request.RequestAttributes;
+import com.vaadin.flow.component.UIDetachedException;
+import com.vaadin.flow.component.UI;
+import com.github.enerccio.nomd.domain.service.DiaryAssistantService;
+import com.github.enerccio.nomd.domain.model.impl.DiaryDay;
+import com.github.enerccio.llm.commons.ui.UIPushGuard;
+import com.github.enerccio.llm.commons.domain.model.impl.AI;
+import com.github.enerccio.llm.commons.bound.ThreadCopyRequestAttributes;
 import com.github.enerccio.llm.commons.CssStyles;
 import com.github.enerccio.llm.commons.domain.service.SettingService;
 import com.github.enerccio.llm.commons.domain.traits.*;
@@ -26,6 +38,7 @@ import com.github.enerccio.nomd.ui.components.food.NutritionLabel;
 import com.github.enerccio.nomd.ui.workspace.Workspace;
 import com.github.enerccio.nomd.ui.workspace.WorkspaceComponent;
 import com.github.enerccio.nomd.ui.workspace.diary.DiaryCalendar;
+import com.github.enerccio.nomd.ui.workspace.diary.DiaryChat;
 import com.github.enerccio.nomd.ui.workspace.diary.DiaryInfoPanel;
 import com.github.enerccio.nomd.ui.workspace.diary.DiaryTable;
 import com.vaadin.flow.component.Component;
@@ -70,6 +83,8 @@ import java.util.Set;
 @Extendable
 public class DiaryPart implements WorkspaceComponent {
 
+    private static final Logger log = LoggerFactory.getLogger(DiaryPart.class);
+
     @Autowired
     private Localization loc;
 
@@ -94,12 +109,16 @@ public class DiaryPart implements WorkspaceComponent {
     @Autowired
     private SettingService settingService;
 
+    @Autowired
+    private DiaryAssistantService assistantService;
+
     private UnorderedList importWarnings;
 
     private final Workspace workspace;
     private final DiaryTable table = new DiaryTable();
     private final DiaryCalendar calendar = new DiaryCalendar();
     private final DiaryInfoPanel info = new DiaryInfoPanel();
+    private final DiaryChat chat = new DiaryChat();
     private final NutritionLabel label = new NutritionLabel();
     private final Map<Nutrient, Double> selectedValues = new EnumMap<>(Nutrient.class);
     private final NutrientDetails details = new NutrientDetails(false, selectedValues);
@@ -113,6 +132,9 @@ public class DiaryPart implements WorkspaceComponent {
     private boolean completed;
     private UserSetting setting;
     private Map<Nutrient, Double> dayTotals = new EnumMap<>(Nutrient.class);
+    private List<DiaryTable.Row> selectedRows = List.of();
+    // the day being evaluated, null when no evaluation runs
+    private volatile LocalDate evaluating;
 
     public DiaryPart(Workspace workspace) {
         this.workspace = workspace;
@@ -121,8 +143,10 @@ public class DiaryPart implements WorkspaceComponent {
     @PublicAPI(from = "0.1.0",
             returns = @APIReturn(type = Component.class),
             locals = {@APILocals(name = "layout", type = Div.class),
-                    @APILocals(name = "main", type = Div.class),
-                    @APILocals(name = "selection", type = Div.class)})
+                    @APILocals(name = "side", type = Div.class),
+                    @APILocals(name = "content", type = Div.class),
+                    @APILocals(name = "selection", type = Div.class),
+                    @APILocals(name = "main", type = Div.class)})
     @Override
     public Component create() throws Exception {
         Div layout = new Div();
@@ -130,19 +154,28 @@ public class DiaryPart implements WorkspaceComponent {
         table.create();
         table.setOnChanged(this::reload);
         table.setOnSelection(this::showSelection);
+        info.setOnEvaluate(this::evaluate);
         calendar.create();
         calendar.setLoader((from, to) -> new DiaryCalendar.Marks(
                 new HashSet<>(diaryService.findLoggedDays(from, to)),
                 new HashSet<>(diaryDayService.findCompletedDays(from, to))));
         calendar.setOnSelect(this::showDay);
         info.create();
-        Div main = new Div(table, calendar);
-        main.addClassName(NomdCssStyles.DIARY_MAIN);
+        chat.create();
+        chat.setContext(() -> day, this::selected);
+        Div side = new Div(calendar, chat);
+        side.addClassName(NomdCssStyles.DIARY_SIDE);
+        Div content = new Div(createHeader(), table, info);
+        content.addClassName(NomdCssStyles.DIARY_CONTENT);
         selectionTitle.addClassName(NomdCssStyles.DIARY_SECTION_TITLE);
         details.create();
         Div selection = new Div(selectionTitle, label, details);
         selection.addClassName(NomdCssStyles.DIARY_SELECTION);
-        layout.add(createHeader(), main, info, selection, createDataSection());
+        content.add(selection, createDataSection());
+        // the day on the left; the calendar and the chat on the right, in view while the day scrolls
+        Div main = new Div(content, side);
+        main.addClassName(NomdCssStyles.DIARY_MAIN);
+        layout.add(main);
         setting = settingService.getOrCreate(UserSetting.class);
         day = setting.dayOf(LocalDateTime.now());
         load();
@@ -230,7 +263,8 @@ public class DiaryPart implements WorkspaceComponent {
                     @APILocals(name = "byGroup", type = List.class),
                     @APILocals(name = "categories", type = Map.class),
                     @APILocals(name = "root", type = DiaryTable.Row.class),
-                    @APILocals(name = "byCategory", type = List.class)})
+                    @APILocals(name = "byCategory", type = List.class),
+                    @APILocals(name = "row", type = DiaryDay.class)})
     private void load() throws Exception {
         setting = settingService.getOrCreate(UserSetting.class);
         today = setting.dayOf(LocalDateTime.now());
@@ -262,6 +296,12 @@ public class DiaryPart implements WorkspaceComponent {
                 byGroup, byCategory, entries.size(), completed, setting));
         showHeader();
         showSelection(List.of());
+        chat.refreshModel();
+        DiaryDay row = diaryDayService.findDay(day);
+        info.showNote(row == null ? null : row.getAiNote(), row == null ? null : row.getAiNoteAt());
+        if (day.equals(evaluating)) {
+            info.showEvaluating(loc.getValue(NM_L.MSG_EVALUATING));
+        }
     }
 
     /** The energy of the row by the category of its food; a recipe opened by its ingredients' categories. */
@@ -321,6 +361,7 @@ public class DiaryPart implements WorkspaceComponent {
                     @APILocals(name = "row", type = DiaryTable.Row.class),
                     @APILocals(name = "template", type = LabelTemplate.class)})
     private void showSelection(List<DiaryTable.Row> rows) {
+        selectedRows = List.copyOf(rows);
         selectedValues.clear();
         String basis;
         if (rows.isEmpty()) {
@@ -340,6 +381,120 @@ public class DiaryPart implements WorkspaceComponent {
         LabelTemplate template = setting.getLabelTemplate();
         label.show(template, selectedValues, 1, basis);
         details.show(LabelItems.nutrientsOf(template), 1, basis);
+    }
+
+    /** Asks the language model to evaluate the day, in the background; the note shows when it answers. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            locals = {@APILocals(name = "ai", type = AI.class),
+                    @APILocals(name = "evaluated", type = LocalDate.class),
+                    @APILocals(name = "selection", type = List.class),
+                    @APILocals(name = "ui", type = UI.class),
+                    @APILocals(name = "request", type = RequestAttributes.class),
+                    @APILocals(name = "e", type = Exception.class)})
+    private void evaluate() {
+        if (evaluating != null) {
+            return;
+        }
+        try {
+            AI ai = assistantService.model();
+            if (ai == null) {
+                Notification.warning(loc.getValue(NM_L.ERROR_NO_MODEL));
+                return;
+            }
+            LocalDate evaluated = day;
+            List<DiaryAssistantService.Selected> selection = selected();
+            UI ui = UI.getCurrent();
+            RequestAttributes request = ThreadCopyRequestAttributes.create();
+            evaluating = evaluated;
+            info.showEvaluating(loc.getValue(NM_L.MSG_EVALUATING));
+            Thread.ofVirtual().name("diary-evaluation")
+                    .start(() -> runEvaluation(ai, evaluated, selection, ui, request));
+        } catch (Exception e) {
+            evaluating = null;
+            UIUtils.internalServerError(loc, e);
+        }
+    }
+
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "ai", type = AI.class),
+                    @APIParameter(name = "evaluated", type = LocalDate.class),
+                    @APIParameter(name = "selection", type = List.class),
+                    @APIParameter(name = "ui", type = UI.class),
+                    @APIParameter(name = "request", type = RequestAttributes.class)},
+            locals = {@APILocals(name = "_", type = ThreadCopyRequestAttributes.InRequestScope.class),
+                    @APILocals(name = "e", type = Exception.class),
+                    @APILocals(name = "message", type = String.class),
+                    @APILocals(name = "saved", type = DiaryDay.class),
+                    @APILocals(name = "note", type = String.class),
+                    @APILocals(name = "at", type = String.class)})
+    private void runEvaluation(AI ai, LocalDate evaluated, List<DiaryAssistantService.Selected> selection, UI ui,
+                               RequestAttributes request) {
+        try (ThreadCopyRequestAttributes.InRequestScope _ = new ThreadCopyRequestAttributes.InRequestScope(request)) {
+            try {
+                assistantService.evaluate(ai, evaluated, selection,
+                        (name, arguments) -> onPage(ui, evaluated, () -> info.showEvaluating(
+                                loc.getValue(NM_L.MSG_EVALUATING_TOOL).formatted(DiaryAssistantService.describeCall(name, arguments)))),
+                        ui::isClosing);
+            } catch (CancellationException e) {
+                // the page was closed
+            } catch (Exception e) {
+                log.warn("The evaluation of {} failed", evaluated, e);
+                String message = e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage();
+                onPage(ui, null, () -> Notification.error(loc.getValue(NM_L.ERROR_EVALUATION_FAILED).formatted(message)));
+            }
+            DiaryDay saved = diaryDayService.findDay(evaluated);
+            String note = saved == null ? null : saved.getAiNote();
+            String at = saved == null ? null : saved.getAiNoteAt();
+            evaluating = null;
+            onPage(ui, evaluated, () -> info.showNote(note, at));
+        } catch (Exception e) {
+            evaluating = null;
+            log.error("The evaluation of {} failed", evaluated, e);
+        }
+    }
+
+    /** Runs the change on the page while it is open and, when a day is given, shows that day. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "ui", type = UI.class),
+                    @APIParameter(name = "shown", type = LocalDate.class),
+                    @APIParameter(name = "change", type = Runnable.class)})
+    private void onPage(UI ui, LocalDate shown, Runnable change) {
+        try {
+            ui.access(() -> {
+                if (shown == null || shown.equals(day)) {
+                    change.run();
+                }
+                UIPushGuard.push(ui);
+            });
+        } catch (UIDetachedException e) {
+            // the page is gone
+        }
+    }
+
+    /** The selected rows as the language model is told about them (a row under another selected one too). */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = List.class),
+            locals = {@APILocals(name = "list", type = List.class),
+                    @APILocals(name = "row", type = DiaryTable.Row.class),
+                    @APILocals(name = "parent", type = DiaryTable.Row.class),
+                    @APILocals(name = "within", type = String.class)})
+    private List<DiaryAssistantService.Selected> selected() {
+        List<DiaryAssistantService.Selected> list = new ArrayList<>();
+        for (DiaryTable.Row row : selectedRows) {
+            DiaryTable.Row parent = row.getParent();
+            String within = parent == null ? null : parent.getKind() == DiaryTable.Kind.GROUP
+                    || parent.getKind() == DiaryTable.Kind.BIOMETRICS || parent.getKind() == DiaryTable.Kind.EXERCISES
+                    ? parent.getName() : "ingredient of " + parent.getName();
+            boolean food = row.getKind() == DiaryTable.Kind.ENTRY || row.getKind() == DiaryTable.Kind.INGREDIENT
+                    || row.getKind() == DiaryTable.Kind.GROUP;
+            list.add(new DiaryAssistantService.Selected(row.getKind().name().toLowerCase(Locale.ROOT), row.getName(),
+                    DiaryAssistantService.foodId(row.getFood()), row.getAmountText(), within,
+                    food ? Map.copyOf(row.getValues()) : Map.of()));
+        }
+        return list;
     }
 
     private static boolean underChosen(DiaryTable.Row row, Set<DiaryTable.Row> chosen) {

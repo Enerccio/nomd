@@ -2,7 +2,6 @@ package com.github.enerccio.nomd.ui.workspace.diary;
 
 import com.github.enerccio.llm.commons.domain.traits.*;
 import com.github.enerccio.llm.commons.loc.Localization;
-import com.github.enerccio.llm.commons.ui.widgets.Notification;
 import com.github.enerccio.nomd.domain.collections.Nutrient;
 import com.github.enerccio.nomd.domain.model.NutrientWarning;
 import com.github.enerccio.nomd.domain.model.impl.settings.UserSetting;
@@ -17,9 +16,14 @@ import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.Icon;
 import com.vaadin.flow.component.icon.VaadinIcon;
+import com.vaadin.flow.component.markdown.Markdown;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Configurable;
 
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
+import java.time.format.FormatStyle;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -74,6 +78,10 @@ public class DiaryInfoPanel extends Div {
     private final Div summary = new Div();
     private final RingChart groupRing = new RingChart();
     private final RingChart categoryRing = new RingChart();
+    private final Button evaluate = new Button();
+    private final Span noteStatus = new Span();
+    private final Markdown noteText = new Markdown();
+    private Runnable onEvaluate = () -> { };
 
     public DiaryInfoPanel() {
         addClassName(NomdCssStyles.DIARY_INFO);
@@ -111,27 +119,74 @@ public class DiaryInfoPanel extends Div {
         return box;
     }
 
-    /** The language model's evaluation of the day: only the place for it so far. */
+    /** The language model's evaluation of the day: the note kept, the button that asks for a new one. */
     @PublicAPI(from = "0.1.0",
             returns = @APIReturn(type = Div.class),
             locals = {@APILocals(name = "heading", type = Span.class),
-                    @APILocals(name = "evaluate", type = Button.class),
                     @APILocals(name = "header", type = Div.class),
-                    @APILocals(name = "text", type = Paragraph.class),
                     @APILocals(name = "box", type = Div.class)})
     private Div aiNote() {
         Span heading = new Span(loc.getValue(NM_L.LABEL_AI_NOTE));
         heading.addClassName(NomdCssStyles.DIARY_SECTION_TITLE);
-        Button evaluate = new Button(loc.getValue(NM_L.LABEL_EVALUATE), VaadinIcon.REFRESH.create(),
-                e -> Notification.warning(loc.getValue(NM_L.MSG_AI_NOTE_NOT_YET)));
+        evaluate.setText(loc.getValue(NM_L.LABEL_EVALUATE));
+        evaluate.setIcon(VaadinIcon.REFRESH.create());
         evaluate.addThemeVariants(ButtonVariant.LUMO_SMALL);
+        evaluate.addClickListener(e -> onEvaluate.run());
+        noteStatus.addClassName(NomdCssStyles.DIARY_NOTE_STATUS);
         Div header = new Div(heading, evaluate);
         header.addClassName(NomdCssStyles.DIARY_NOTE_HEADER);
-        Paragraph text = new Paragraph(loc.getValue(NM_L.MSG_AI_NOTE_EMPTY));
-        text.addClassName(NomdCssStyles.DIARY_NOTE_TEXT);
-        Div box = new Div(header, text);
+        noteText.addClassName(NomdCssStyles.DIARY_NOTE_TEXT);
+        Div box = new Div(header, noteStatus, noteText);
         box.addClassName(NomdCssStyles.DIARY_NOTE);
+        showNote(null, null);
         return box;
+    }
+
+    /** What the Evaluate button does. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "onEvaluate", type = Runnable.class)})
+    public void setOnEvaluate(Runnable onEvaluate) {
+        this.onEvaluate = onEvaluate;
+    }
+
+    /**
+     * Shows the note on the day (Markdown) and when it was made (ISO date-time), or that there is none yet; the button
+     * can be used again.
+     */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "note", type = String.class),
+                    @APIParameter(name = "at", type = String.class)},
+            locals = {@APILocals(name = "when", type = String.class),
+                    @APILocals(name = "e", type = DateTimeParseException.class)})
+    public void showNote(String note, String at) {
+        evaluate.setEnabled(true);
+        noteText.removeClassName(NomdCssStyles.DIARY_NOTE_EMPTY);
+        if (note == null || note.isBlank()) {
+            noteText.setContent(loc.getValue(NM_L.MSG_AI_NOTE_EMPTY));
+            noteText.addClassName(NomdCssStyles.DIARY_NOTE_EMPTY);
+            noteStatus.setText("");
+            return;
+        }
+        noteText.setContent(note);
+        String when = "";
+        try {
+            when = at == null ? "" : LocalDateTime.parse(at).format(DateTimeFormatter.ofLocalizedDateTime(
+                    FormatStyle.MEDIUM, FormatStyle.SHORT).withLocale(loc.getLocale()));
+        } catch (DateTimeParseException e) {
+            when = at;
+        }
+        noteStatus.setText(when.isEmpty() ? "" : loc.getValue(NM_L.MSG_AI_NOTE_AT).formatted(when));
+    }
+
+    /** The evaluation is running: the button waits, the status says what the model is doing. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "status", type = String.class)})
+    public void showEvaluating(String status) {
+        evaluate.setEnabled(false);
+        noteStatus.setText(status);
     }
 
     @PublicAPI(from = "0.1.0",

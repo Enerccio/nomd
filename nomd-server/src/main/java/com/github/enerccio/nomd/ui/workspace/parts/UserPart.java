@@ -343,6 +343,10 @@ public class UserPart implements WorkspaceComponent {
         }
 
         try {
+            if (!diarySection.validatePrompts()) {
+                Notification.error(loc.getValue(NM_L.ERROR_PROMPTS_INVALID));
+                return;
+            }
             AI selectedModel = defaultModelCombo.getValue();
             userSetting.setDefaultModel(selectedModel != null ? selectedModel.getId() : null);
 

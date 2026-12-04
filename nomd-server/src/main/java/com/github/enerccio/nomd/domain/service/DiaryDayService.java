@@ -14,6 +14,12 @@ public interface DiaryDayService extends ExtendableService<DiaryDay, DiaryDayRep
     /** Marks the day completed or not, creating its row when needed. */
     DiaryDay setCompleted(LocalDate day, boolean completed) throws Exception;
 
+    /**
+     * Keeps the language model's evaluation of the day with the time it was written, creating the row when needed. Not a
+     * change of the user's diary: a finished day takes it too.
+     */
+    DiaryDay setAiNote(LocalDate day, String note) throws Exception;
+
     /** Sets the note of the day, creating its row when needed. */
     DiaryDay setNote(LocalDate day, String note) throws Exception;
 

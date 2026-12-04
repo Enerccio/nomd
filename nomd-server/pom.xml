@@ -73,6 +73,14 @@
       <scope>test</scope>
     </dependency>
 
+    <!-- UI tests without a browser (the platform's PlatformUITestBase: MockVaadin), as the platform's own -->
+    <dependency>
+      <groupId>com.github.mvysny.kaributesting</groupId>
+      <artifactId>karibu-testing-v24</artifactId>
+      <version>2.7.3</version>
+      <scope>test</scope>
+    </dependency>
+
     <!-- the public API (JSON Schemas, OpenAPI) shared with the phone apps and the MCP server -->
     <dependency>
       <groupId>io.github.enerccio</groupId>

@@ -236,9 +236,23 @@ public class FoodServiceImpl extends ExtendableServiceImpl<Food, FoodRepository>
     @CommonTxReadOnly
     public Food findVisible(String uuid) throws Exception {
         Long id = uuid == null ? null : find(uuid);
-        if (id == null) {
-            return null;
+        return id == null ? null : findVisible((long) id);
+    }
+
+    @Override
+    @CommonTxReadOnly
+    public Food findReference(String source, String sourceId) throws Exception {
+        Food food = getRepository().findBySource(currentUser, source, sourceId);
+        if (food != null) {
+            return food;
         }
+        ImportedFood item = referenceStore.find(source, sourceId);
+        return item == null ? null : transientFood(item);
+    }
+
+    @Override
+    @CommonTxReadOnly
+    public Food findVisible(long id) throws Exception {
         Food food = find(id);
         if (food == null || food.isDeleted()) {
             return null;

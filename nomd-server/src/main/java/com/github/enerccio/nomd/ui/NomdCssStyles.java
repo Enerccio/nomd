@@ -129,6 +129,7 @@ public final class NomdCssStyles {
     public static final String DIARY_HEADER_SPACER = "diary-header-spacer";
     public static final String DIARY_FINISHED_BADGE = "diary-finished-badge";
     public static final String DIARY_MAIN = "diary-main";
+    public static final String DIARY_CONTENT = "diary-content";
     public static final String DIARY_TABLE = "diary-table";
     public static final String DIARY_TABLE_GRID = "diary-table-grid";
     public static final String DIARY_GROUP_ROW = "diary-group-row";
@@ -180,6 +181,16 @@ public final class NomdCssStyles {
     public static final String DIARY_NOTE = "diary-note";
     public static final String DIARY_NOTE_HEADER = "diary-note-header";
     public static final String DIARY_NOTE_TEXT = "diary-note-text";
+    public static final String DIARY_NOTE_STATUS = "diary-note-status";
+    public static final String DIARY_NOTE_EMPTY = "diary-note-empty";
+    public static final String DIARY_SIDE = "diary-side";
+    public static final String DIARY_CHAT = "diary-chat";
+    public static final String DIARY_CHAT_HEADER = "diary-chat-header";
+    public static final String DIARY_CHAT_MODEL = "diary-chat-model";
+    public static final String DIARY_CHAT_MESSAGES = "diary-chat-messages";
+    public static final String DIARY_CHAT_INPUT = "diary-chat-input";
+    public static final String DIARY_CHAT_PENDING = "diary-chat-pending";
+    public static final String DIARY_CHAT_ERROR = "diary-chat-error";
     public static final String DIARY_RINGS = "diary-rings";
     public static final String DIARY_RING = "diary-ring";
     public static final String DIARY_SETTINGS = "diary-settings";
@@ -188,6 +199,7 @@ public final class NomdCssStyles {
     public static final String DIARY_SETTINGS_ROW = "diary-settings-row";
     public static final String DIARY_SETTINGS_NAME = "diary-settings-name";
     public static final String DIARY_SETTINGS_FIELD = "diary-settings-field";
+    public static final String DIARY_SETTINGS_PROMPT = "diary-settings-prompt";
     public static final String DIARY_PHOTO_UPLOAD = "diary-photo-upload";
     public static final String DIARY_PHOTO_THUMBNAIL = "diary-photo-thumbnail";
     public static final String DIARY_PHOTO_LARGE = "diary-photo-large";

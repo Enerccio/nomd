@@ -136,6 +136,16 @@ public class UserSetting extends BaseUserSetting {
     @Transient
     private Double targetWeight;
 
+    /** The user's own system prompt of the diary's language model, {@code null} for the built-in one. */
+    @ExtendedAttribute
+    @Transient
+    private String diarySystemPrompt;
+
+    /** The user's own prompt that asks for the evaluation of the day, {@code null} for the built-in one. */
+    @ExtendedAttribute
+    @Transient
+    private String diaryEvaluationPrompt;
+
     // --- nutrition labels (LabelTemplates) ---
 
     /** JSON of the user's labels; built-in ones as they ship are not stored. */
@@ -317,6 +327,22 @@ public class UserSetting extends BaseUserSetting {
 
     public void setTargetWeight(Double targetWeight) {
         this.targetWeight = targetWeight;
+    }
+
+    public String getDiarySystemPrompt() {
+        return diarySystemPrompt;
+    }
+
+    public void setDiarySystemPrompt(String diarySystemPrompt) {
+        this.diarySystemPrompt = diarySystemPrompt;
+    }
+
+    public String getDiaryEvaluationPrompt() {
+        return diaryEvaluationPrompt;
+    }
+
+    public void setDiaryEvaluationPrompt(String diaryEvaluationPrompt) {
+        this.diaryEvaluationPrompt = diaryEvaluationPrompt;
     }
 
     /** The user's labels: the built-in ones first, then their own. */

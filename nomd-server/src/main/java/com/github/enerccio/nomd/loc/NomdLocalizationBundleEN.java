@@ -176,6 +176,12 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_EXERCISE_ACTIVITIES, "Exercise activities");
         setValue(NM_L.LABEL_COMPENDIUM, "Compendium of Physical Activities (2024)");
         setValue(NM_L.LABEL_ADD_PHOTOS, "Add photos");
+        setValue(NM_L.LABEL_DIARY_ASSISTANT, "Language model");
+        setValue(NM_L.LABEL_DIARY_SYSTEM_PROMPT, "System prompt");
+        setValue(NM_L.LABEL_DIARY_EVALUATION_PROMPT, "Evaluation prompt");
+        setValue(NM_L.LABEL_DIARY_CHAT, "Diary assistant");
+        setValue(NM_L.LABEL_SEND, "Send");
+        setValue(NM_L.LABEL_ASSISTANT, "Assistant");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Uninstalled");
@@ -397,6 +403,11 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.ERROR_PICK_ACTIVITY, "Pick an activity first.");
         setValue(NM_L.ERROR_NO_WEIGHT, "The calories of exercise are computed from your weight: add a weight in Biometrics first, or enter the calories from a watch.");
         setValue(NM_L.ERROR_NO_PHOTO, "Add a photo first.");
+        setValue(NM_L.ERROR_NO_MODEL, "No model to ask: add one in AI providers, or choose your default model in Settings.");
+        setValue(NM_L.ERROR_EVALUATION_FAILED, "The evaluation failed: %s");
+        setValue(NM_L.ERROR_INVALID_PROMPT, "The prompt is not a valid template: %s");
+        setValue(NM_L.ERROR_PROMPTS_INVALID, "A prompt of the diary's language model is not a valid template: see Diary.");
+        setValue(NM_L.ERROR_CHAT_FAILED, "No answer: %s");
 
         // --- MSG ---
         setValue(NM_L.MSG_EXTENSION_INSTALLED_SUCCESS, "Extension loaded successfully.");
@@ -482,7 +493,6 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_CONFIRM_DELETE_DIARY, "Delete %d selected entries?");
         setValue(NM_L.MSG_SELECTED_ITEMS, "%d selected items");
         setValue(NM_L.MSG_AI_NOTE_EMPTY, "No evaluation of the day yet. The language model will read the day and comment on it here.");
-        setValue(NM_L.MSG_AI_NOTE_NOT_YET, "The AI evaluation of the day is not built yet.");
         setValue(NM_L.MSG_BELOW_LIMIT, "below %s");
         setValue(NM_L.MSG_ABOVE_LIMIT, "above %s");
         setValue(NM_L.MSG_SUMMARY_FOODS, "%d foods logged, the day is %s.");
@@ -499,5 +509,44 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_ACTIVITIES_DESCRIPTION, "The 2024 Adult Compendium of Physical Activities: over 1,100 activities with their energy as MET values (Herrmann et al., J Sport Health Sci 2024), free to use. Upload its PDF as downloaded; exercise is logged with these activities and its calories follow the weight of the day.");
         setValue(NM_L.MSG_ACTIVITIES_IMPORTED, "Imported %d activities.");
         setValue(NM_L.MSG_EXERCISE_VARIANTS, "%d efforts");
+        setValue(NM_L.MSG_DIARY_PROMPTS_HINT, "The prompts of the language model of the diary: the system prompt describes the day to the model, the evaluation prompt is what the Evaluate button asks. Leave a field empty for the built-in prompt; the variables are filled in with your day.");
+        setValue(NM_L.MSG_EVALUATING, "Evaluating the day…");
+        setValue(NM_L.MSG_EVALUATING_TOOL, "Evaluating the day… looked up: %s");
+        setValue(NM_L.MSG_AI_NOTE_AT, "Evaluated %s");
+        setValue(NM_L.MSG_CHAT_WELCOME, "Ask about the day shown, the rows you selected, a food or recipe, or your weeks: the assistant looks them up in your diary. It never makes up nutrient values.");
+        setValue(NM_L.MSG_CHAT_PLACEHOLDER, "Ask about your diary…");
+        setValue(NM_L.MSG_CHAT_THINKING, "Thinking…");
+        setValue(NM_L.MSG_CHAT_LOOKING_UP, "Looking up %s…");
+        setValue(NM_L.MSG_CHAT_ANSWERING_WITH, "Answers with %s");
+        setValue(NM_L.DESC_USERNAME, "Your name: the full name of your account, else the login.");
+        setValue(NM_L.DESC_LANGUAGE, "The language of the interface, the one to answer in.");
+        setValue(NM_L.DESC_TODAY, "Today's date.");
+        setValue(NM_L.DESC_DAY, "The date of the diary day shown.");
+        setValue(NM_L.DESC_DAY_OF_WEEK, "The day of the week of the diary day.");
+        setValue(NM_L.DESC_DAY_FINISHED, "Whether the day is marked finished (\"yes\" or \"no\").");
+        setValue(NM_L.DESC_SEX, "Your sex from the settings.");
+        setValue(NM_L.DESC_AGE, "Your age in years.");
+        setValue(NM_L.DESC_HEIGHT, "Your height in cm.");
+        setValue(NM_L.DESC_WEIGHT, "Your latest weight by the end of the day, in kg.");
+        setValue(NM_L.DESC_BODY_FAT, "Your latest body fat, in %.");
+        setValue(NM_L.DESC_TARGET_WEIGHT, "Your target weight, in kg.");
+        setValue(NM_L.DESC_BMR, "Your basal metabolic rate, kcal a day.");
+        setValue(NM_L.DESC_TDEE, "Your total daily energy expenditure, kcal a day.");
+        setValue(NM_L.DESC_DAILY_LIMIT, "Your daily calorie limit, kcal.");
+        setValue(NM_L.DESC_BUDGET, "The day's budget: the limit, plus the exercise when it is eaten back, kcal.");
+        setValue(NM_L.DESC_EATEN, "Energy eaten on the day, kcal.");
+        setValue(NM_L.DESC_BURNED, "Energy burned by the exercise of the day, kcal.");
+        setValue(NM_L.DESC_LEFT, "Energy left of the budget, kcal (negative when over).");
+        setValue(NM_L.DESC_PROTEIN, "Protein eaten on the day, g.");
+        setValue(NM_L.DESC_CARBS, "Carbohydrates eaten on the day, g.");
+        setValue(NM_L.DESC_FAT, "Fat eaten on the day, g.");
+        setValue(NM_L.DESC_FIBER, "Fiber eaten on the day, g.");
+        setValue(NM_L.DESC_MACRO_SPLIT, "The share of the energy from protein, carbohydrates, fat and alcohol.");
+        setValue(NM_L.DESC_DAY_OVERVIEW, "The day's groups with every entry: time, food and its id, amount, calories and macronutrients.");
+        setValue(NM_L.DESC_BIOMETRICS, "The day's measurements: weight, body fat, sleep, heart rate...");
+        setValue(NM_L.DESC_EXERCISE, "The day's exercise: activity, minutes, calories.");
+        setValue(NM_L.DESC_SELECTION, "The rows selected in the diary with their calories and macronutrients, or that nothing is.");
+        setValue(NM_L.DESC_NUTRIENTS, "The day's totals of every tracked nutrient, with your targets.");
+        setValue(NM_L.DESC_MAX_TOOL_CALLS, "How many rounds of tool calls the model may make before it has to answer.");
     }
 }

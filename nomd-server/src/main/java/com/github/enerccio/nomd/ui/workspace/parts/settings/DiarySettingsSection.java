@@ -1,8 +1,14 @@
 package com.github.enerccio.nomd.ui.workspace.parts.settings;
 
 import com.github.enerccio.llm.commons.domain.traits.*;
+import com.github.enerccio.llm.commons.domain.service.TemplateService;
 import com.github.enerccio.llm.commons.loc.L;
 import com.github.enerccio.llm.commons.loc.Localization;
+import com.github.enerccio.llm.commons.ui.widgets.ResizableTextArea;
+import com.github.enerccio.llm.commons.ui.widgets.TemplateHints;
+import com.github.enerccio.llm.commons.ui.widgets.TextAreaPopoverComponent;
+import com.github.enerccio.nomd.domain.assistant.DiaryPrompts;
+import com.github.enerccio.nomd.domain.assistant.DiaryTemplateData;
 import com.github.enerccio.nomd.domain.collections.Nutrient;
 import com.github.enerccio.nomd.domain.model.MealGroup;
 import com.github.enerccio.nomd.domain.model.NutrientWarning;
@@ -29,7 +35,8 @@ import java.util.Map;
 /**
  * The diary's settings (Settings → Diary): its groups (renamed, moved, added, removed; Biometrics is always first and
  * Other always last, and an entry of a removed group shows in Other) and when its bars warn: the day's energy below or
- * above a percentage of the budget, each macronutrient below or above an amount.
+ * above a percentage of the budget, each macronutrient below or above an amount; and the prompts of its language model
+ * (empty for the built-in ones, whose hints fill the built-in text in to be changed).
  */
 @Configurable
 @Extendable
@@ -38,12 +45,17 @@ public class DiarySettingsSection {
     @Autowired
     private Localization loc;
 
+    @Autowired
+    private TemplateService templateService;
+
     private final List<MealGroup> groups = new ArrayList<>();
     private final Div groupRows = new Div();
     private final NumberField energyBelow = new NumberField();
     private final NumberField energyAbove = new NumberField();
     private final Map<Nutrient, NumberField> belowFields = new EnumMap<>(Nutrient.class);
     private final Map<Nutrient, NumberField> aboveFields = new EnumMap<>(Nutrient.class);
+    private TextAreaPopoverComponent systemPrompt;
+    private TextAreaPopoverComponent evaluationPrompt;
     private Runnable onChange = () -> { };
 
     @PublicAPI(from = "0.1.0",
@@ -58,7 +70,9 @@ public class DiarySettingsSection {
                     @APILocals(name = "nutrient", type = Nutrient.class),
                     @APILocals(name = "below", type = NumberField.class),
                     @APILocals(name = "above", type = NumberField.class),
-                    @APILocals(name = "row", type = Div.class)})
+                    @APILocals(name = "row", type = Div.class),
+                    @APILocals(name = "promptsTitle", type = Span.class),
+                    @APILocals(name = "promptsHint", type = Span.class)})
     public Component create() {
         Span groupsTitle = new Span(loc.getValue(NM_L.LABEL_DIARY_GROUPS));
         groupsTitle.addClassName(NomdCssStyles.DIARY_SECTION_TITLE);
@@ -89,6 +103,13 @@ public class DiarySettingsSection {
             Div row = warningRow(loc.getValue(nutrient.getLabel()), below, above);
             layout.add(row);
         }
+        Span promptsTitle = new Span(loc.getValue(NM_L.LABEL_DIARY_ASSISTANT));
+        promptsTitle.addClassName(NomdCssStyles.DIARY_SECTION_TITLE);
+        Span promptsHint = new Span(loc.getValue(NM_L.MSG_DIARY_PROMPTS_HINT));
+        promptsHint.addClassName(NomdCssStyles.PROFILE_HINT);
+        systemPrompt = promptField(NM_L.LABEL_DIARY_SYSTEM_PROMPT, DiaryPrompts.SYSTEM);
+        evaluationPrompt = promptField(NM_L.LABEL_DIARY_EVALUATION_PROMPT, DiaryPrompts.EVALUATION);
+        layout.add(promptsTitle, promptsHint, systemPrompt, evaluationPrompt);
         layout.addClassName(NomdCssStyles.DIARY_SETTINGS);
         return layout;
     }
@@ -98,6 +119,34 @@ public class DiarySettingsSection {
             parameters = {@APIParameter(name = "onChange", type = Runnable.class)})
     public void setOnChange(Runnable onChange) {
         this.onChange = onChange;
+    }
+
+    /** A prompt's field: empty for the built-in prompt, which it shows as placeholder and its hints fill in. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = TextAreaPopoverComponent.class),
+            parameters = {@APIParameter(name = "label", type = NM_L.class),
+                    @APIParameter(name = "builtIn", type = String.class)},
+            locals = {@APILocals(name = "field", type = TextAreaPopoverComponent.class)})
+    private TextAreaPopoverComponent promptField(NM_L label, String builtIn) {
+        TextAreaPopoverComponent field = new TextAreaPopoverComponent(loc.getValue(label));
+        field.setWidthFull();
+        field.setPlaceholder(builtIn);
+        field.setPopoverContent(TemplateHints.create(loc, field, field.getPopover(), DiaryTemplateData.class, builtIn));
+        ResizableTextArea.install(loc, field, "200px");
+        field.setValueChangeMode(ValueChangeMode.LAZY);
+        field.addValueChangeListener(e -> {
+            if (e.isFromClient()) {
+                onChange.run();
+            }
+        });
+        field.addClassName(NomdCssStyles.DIARY_SETTINGS_PROMPT);
+        return field;
+    }
+
+    /** A prompt as the field says it: {@code null} when it is empty or the built-in one. */
+    private static String prompt(TextAreaPopoverComponent field, String builtIn) {
+        String text = field.getValue() == null ? "" : field.getValue().strip();
+        return text.isEmpty() || text.equals(builtIn.strip()) ? null : text;
     }
 
     @PublicAPI(from = "0.1.0",
@@ -146,6 +195,8 @@ public class DiarySettingsSection {
             belowFields.get(nutrient).setValue(warning.below());
             aboveFields.get(nutrient).setValue(warning.above());
         }
+        systemPrompt.setValue(setting.getDiarySystemPrompt() == null ? "" : setting.getDiarySystemPrompt());
+        evaluationPrompt.setValue(setting.getDiaryEvaluationPrompt() == null ? "" : setting.getDiaryEvaluationPrompt());
     }
 
     @PublicAPI(from = "0.1.0",
@@ -176,6 +227,34 @@ public class DiarySettingsSection {
             }
         }
         setting.setNutrientWarnings(warnings);
+        setting.setDiarySystemPrompt(prompt(systemPrompt, DiaryPrompts.SYSTEM));
+        setting.setDiaryEvaluationPrompt(prompt(evaluationPrompt, DiaryPrompts.EVALUATION));
+    }
+
+    /**
+     * Checks the prompts: a field whose template is not valid is marked with the error, names the template does not
+     * know are shown as a warning below it.
+     *
+     * @return whether both prompts can be saved
+     */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = boolean.class),
+            locals = {@APILocals(name = "field", type = TextAreaPopoverComponent.class),
+                    @APILocals(name = "text", type = String.class),
+                    @APILocals(name = "result", type = TemplateService.ValidationResult.class)})
+    public boolean validatePrompts() throws Exception {
+        boolean valid = true;
+        for (TextAreaPopoverComponent field : List.of(systemPrompt, evaluationPrompt)) {
+            String text = field.getValue() == null ? "" : field.getValue().strip();
+            TemplateService.ValidationResult result = text.isEmpty() ? null
+                    : templateService.isValidTemplate(text, "diary-prompt", DiaryTemplateData.class);
+            boolean ok = result == null || result.isValid();
+            field.setInvalid(!ok);
+            field.setErrorMessage(ok ? null : loc.getValue(NM_L.ERROR_INVALID_PROMPT).formatted(result.errorMessage()));
+            TemplateHints.showWarnings(loc, field, ok ? result : null);
+            valid &= ok;
+        }
+        return valid;
     }
 
     /** The groups as fields, each with its name and the buttons to move and remove it. */

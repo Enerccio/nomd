@@ -1,6 +1,6 @@
 # nomd — design notes
 
-The state of the discussion about nomd as of 2026-11-30: what it is meant to be, what is decided, what the Cronometer
+The state of the discussion about nomd as of 2026-12-04: what it is meant to be, what is decided, what the Cronometer
 data looks like, and what is still open.
 
 Status: the Maven skeleton exists (`nomd-protocol`, `nomd-server` on llm-vaadin-commons, ported from LingoLLM): it
@@ -8,7 +8,7 @@ boots to the login and a workspace with the diary and the food sections (see [Wo
 services, tests; see [Data model](#data-model)). A food opens in its section with its label, portions and values, editable when it is the user's own; a recipe is edited there by its ingredients (a tree that opens recipes in recipes), final weight (the difference counted as water) and portions by count or weight (see [Workspace](#workspace)). The settings have the user's body and daily energy (BMR, TDEE, the daily calorie limit, see [Body and daily energy](#body-and-daily-energy-settings--general)). nomd's own data file (export and import of a user's foods, recipes, diary, biometrics, exercise and targets, an
 upload in the Diary part, see [Data file](#data-file)) and the shared foods: reference databases (one read-only SQLite file each; the foods in use are cached in the main database, see [Reference databases](#reference-databases-and-the-cache-of-used-foods-decided)): imports for USDA FoodData Central (with Branded Foods), the German BLS 4.0, the Czech NutriDatabáze, the Canadian Nutrient File, the Swiss Food Composition Database, the Swedish Food Agency's database, the Japanese standard tables, Ciqual, CoFID, Fineli and Open Food Facts (Admin
 → Food databases, see [USDA import](#usda-import), [BLS import](#bls-import) and
-[NutriDatabáze import](#nutridatabáze-import), [CNF import](#cnf-import), [Swiss import](#swiss-import), [Swedish import](#swedish-import), [Japanese import](#japanese-import), [Ciqual import](#ciqual-import), [CoFID import](#cofid-import), [Fineli import](#fineli-import), [Open Food Facts import](#open-food-facts-import)). The diary is built (see [The diary](#the-diary)); matching, language logging and the API are not yet. Personal data
+[NutriDatabáze import](#nutridatabáze-import), [CNF import](#cnf-import), [Swiss import](#swiss-import), [Swedish import](#swedish-import), [Japanese import](#japanese-import), [Ciqual import](#ciqual-import), [CoFID import](#cofid-import), [Fineli import](#fineli-import), [Open Food Facts import](#open-food-facts-import)). The diary is built, with its AI evaluation of the day (see [The diary](#the-diary) and [The diary's language model](#the-diarys-language-model)); matching, language logging and the API are not yet. Personal data
 used during development (Cronometer exports, foods and recipes read from Cronometer) lives in `private/`, never in
 git.
 
@@ -642,11 +642,12 @@ platform's Settings, Models, Resources, Trash) and the content on the right. **B
 - A **calendar** to the right marks the days logged and the days finished; a click shows the day.
 - The **information panel**: eaten, burned (exercise), budget (the daily limit, plus exercise when the profile adds it)
   and left; bars of energy and the macronutrients that warn below or above the user's thresholds (Settings → Diary);
-  a summary; the **AI evaluation** box (only the UI: Evaluate says it is not there yet, see the roadmap); rings of the
+  a summary; the **AI evaluation** box (see [The diary's language model](#the-diarys-language-model)); rings of the
   energy by group and by food category (recipes counted by their ingredients' categories).
 - Under it the nutrition label and the other tracked nutrients of the selected rows (a row under a selected one is not
   counted twice), or of the whole day when nothing is selected; a selected group counts its entries.
-- Settings → Diary: the groups (rename, move, add, remove) and the warning thresholds.
+- Settings → Diary: the groups (rename, move, add, remove), the warning thresholds and the prompts of the language
+  model.
 
 - **Biometrics** entered by hand (its **+**, double-click edits): weight, body photos, body fat and waist; the other
   metrics (heart rate, sleep, SpO2...) come from devices and imports and are only shown (and edited). Body photos are
@@ -658,7 +659,46 @@ platform's Settings, Models, Resources, Trash) and the content on the right. **B
   can be entered instead. Exercise shows as negative calories, is summed into Burned and is not counted as eaten. A
   finished day refuses it like the food.
 
-Not yet: the day boundary applied to logging, the AI evaluation itself, weight entered in pounds.
+Not yet: the day boundary applied to logging, weight entered in pounds.
+
+### The diary's language model
+
+**Built** (`DiaryAssistantService`, `domain.assistant`):
+
+- **The system prompt** describes the day as it stands: the user (name, sex, age, height, the day's weight, body fat,
+  target weight, BMR, TDEE, the daily limit), the day (eaten, budget, burned, left, the macronutrients and their energy
+  split), the food by group with each entry's time, food id, amount, calories and macronutrients, the biometrics, the
+  exercise, the day's nutrients against the user's targets, and the rows selected in the table. Each is a template
+  variable (`DiaryTemplateData`: `{{username}}`, `{{weight}}`, `{{height}}`, `{{dayOverview}}`, `{{selection}}`...),
+  so a prompt of the user's own places them where it wants. Values not known say "unknown"; the model is told never to
+  invent a number (see Principles).
+- **Tools** (`DiaryTools`): `search_foods` (by name, the user's foods and the databases), `selected_items` and `food`
+  (a food or recipe by its id: portions, every known nutrient per 100 g, and a recipe's final weight and ingredients
+  with their ids, so the model goes down a recipe in a recipe one call at a time). A database food not yet used has
+  the id `source:sourceId`.
+  For other days: `day` (any day as the prompt shows the current one), `week` (Monday to Sunday) and `days` (any
+  range up to 92 days), each day's calories, macronutrients, burned, weight and finished, then the averages of the
+  days logged and their average nutrients against the targets; `biometrics` (a measurement's history with its first,
+  last, lowest and highest, thinned to about 120 values) and `top_foods` (the foods, recipes as eaten, that gave the
+  most of a nutrient in a range, with their share). A call with a wrong date or nutrient answers with the error, so
+  the model can correct it.
+- **The tool loop is nomd's own** (the platform's `round`, one request at a time), so that a request may make up to
+  40 rounds of calls (the platform's own loop stops at 10); the last round offers no tools and the model has to answer.
+  The tools run on the calling thread, in its request scope.
+- **Evaluate** (the information panel) sends the system prompt and the evaluation prompt as the user's message, in the
+  background; the box says what the model looks up while it works. The answer (Markdown) is kept on the day
+  (`DiaryDay.aiNote`, `aiNoteAt`), shown when the day is shown again and replaced by a new evaluation, finished day or
+  not. The model is the user's default model (Settings → General), else their only one.
+- **The chat** (`DiaryChat`, beside the table under the calendar): Vaadin's Message List (Markdown) and Message Input.
+  Each question goes with the system prompt of the day shown then and the rows selected, the last 20 messages of the
+  conversation and the same tools; the answer is written when it is whole, and until then the message says what the
+  model looks up. Stop ends it between rounds, Clear starts over; a failed answer takes the question back and says
+  why. The conversation lasts as long as the page and is not stored. Vaadin's `AIOrchestrator` (a preview in 25.1+)
+  is not used: it runs its own tool calls and memory through Spring AI or LangChain4j, past the platform's inference
+  and nomd's 40-round loop.
+- **Settings → Diary → Language model**: the system prompt and the evaluation prompt, empty for the built-in ones
+  (`DiaryPrompts`, shown as the placeholder); the hints list the variables and fill the built-in text in to be
+  changed. A prompt that is not a valid template is not saved.
 
 ## Recipes by weight
 
@@ -1013,8 +1053,9 @@ The rules are in `CLAUDE.md`. The model id is not written into commit messages, 
 7. **Supplements and labs**: stacks with upper limits, lab PDFs.
 8. **Analysis**: weight trend and energy estimate, nutrient gaps from the user's own food, labs next to intake,
    correlations with sleep, HRV and weight.
-9. **AI evaluation of the day**: the diary's Evaluate sends the day (entries, totals, targets, biometrics) to the
-   language model with a prompt template and shows its comment, regenerable; only the UI exists.
+9. **AI evaluation of the day** (done): the diary's Evaluate sends the day to the language model with the user's
+   prompt templates and tools to look into foods and recipes, and keeps its comment on the day; the diary's chat
+   (done) asks the same model anything about the diary.
 10. **Later**: receipts, household sharing, Czech interface (nomd's texts), export to Cronometer CSV.
 
 ## Open decisions

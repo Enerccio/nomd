@@ -27,6 +27,16 @@ public class DiaryDayServiceImpl extends ExtendableServiceImpl<DiaryDay, DiaryDa
 
     @Override
     @CommonTx
+    public DiaryDay setAiNote(LocalDate day, String note) throws Exception {
+        DiaryDay row = dayRow(day);
+        row.setAiNote(note == null || note.isBlank() ? null : note);
+        row.setAiNoteAt(note == null || note.isBlank() ? null
+                : java.time.LocalDateTime.now().withNano(0).toString());
+        return save(row);
+    }
+
+    @Override
+    @CommonTx
     public DiaryDay setNote(LocalDate day, String note) throws Exception {
         DiaryDay row = dayRow(day);
         row.setNote(note == null || note.isBlank() ? null : note);
