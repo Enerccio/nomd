@@ -42,6 +42,8 @@ targets:
         # a server at home is often plain http on the local network (192.168.x.x): allowed
         NSAppTransportSecurity:
           NSAllowsArbitraryLoads: true
+        # only the system's HTTPS: exempt, so App Store Connect does not ask about export compliance for every build
+        ITSAppUsesNonExemptEncryption: false
         NSLocalNetworkUsageDescription: nomd connects to your nomd server on the local network.
         NSCameraUsageDescription: nomd uses the camera to scan barcodes and the server's QR code, and to take photos of food, labels and the scale.
         NSHealthShareUsageDescription: nomd reads your weight, body measurements, heart rate, sleep and workouts from Health to keep them with your diary.

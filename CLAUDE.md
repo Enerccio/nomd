@@ -69,6 +69,10 @@ mvn -Pswift,ios verify -pl nomd-ios -am        # from the root: Swift protocol, 
 The iOS app by hand: `cd nomd-ios && xcodegen`, then `xcodebuild -project nomd.xcodeproj -scheme nomd -destination
 'platform=iOS Simulator,id=<udid>' -derivedDataPath target/DerivedData CODE_SIGN_IDENTITY=- build`; the app is in
 `target/DerivedData/Build/Products/Debug-iphonesimulator/nomd.app`. It reaches a dev server on the Mac at localhost.
+TestFlight: `nomd-ios/testflight.sh` archives, signs for the App Store (team `UN7458WJ4G`, automatic signing with the
+Apple ID in Xcode → Settings → Accounts; the Apple Distribution certificate is in the login keychain) and uploads;
+`--no-upload` only makes `target/export/nomd.ipa`. The build number is the commit count, so commit before each upload.
+The team's notarization API key cannot sign (no cloud-managed certificates); it may upload only.
 
 First build is slow (Vaadin downloads Node.js and npm packages).
 

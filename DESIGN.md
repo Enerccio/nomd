@@ -1024,6 +1024,10 @@ tests, `mvn -Pswift`), `NomdClient` (the HTTP client, an actor; the session in t
 - **Apple Health** (More → Apple Health): measurements, sleep and workouts read from Health and kept in nomd, the
   day's nutrition written to Health if the user wants (see [Garmin, through the iPhone](#garmin-through-the-iphone)).
 
+**Distribution**: TestFlight, built and uploaded by `nomd-ios/testflight.sh` (archive, App Store signing, upload;
+no Xcode window). Internal testers are App Store Connect users; external ones need Apple's beta review, a privacy
+policy (HealthKit) and a demo server with a login for the reviewers.
+
 Still to do: an offline queue, voice logging, the Android app (Health Connect there).
 
 - Barcode scanner (native camera), label photo, voice logging.
