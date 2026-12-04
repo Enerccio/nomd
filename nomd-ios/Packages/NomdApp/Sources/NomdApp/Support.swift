@@ -82,9 +82,9 @@ enum Days {
     /// "Today", "Yesterday", "Tomorrow" or the day as the phone writes dates.
     static func title(_ day: String, today: String?) -> String {
         if let today {
-            if day == today { return "Today" }
-            if day == adding(-1, to: today) { return "Yesterday" }
-            if day == adding(1, to: today) { return "Tomorrow" }
+            if day == today { return String(localized: "Today") }
+            if day == adding(-1, to: today) { return String(localized: "Yesterday") }
+            if day == adding(1, to: today) { return String(localized: "Tomorrow") }
         }
         guard let date = date(day) else { return day }
         var style = Date.FormatStyle(date: .abbreviated, time: .omitted).weekday(.abbreviated)
@@ -101,8 +101,12 @@ enum Days {
     /// The weekdays as the API names them, Monday first.
     static let weekdays = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
 
+    /// The short name of a weekday of the API in the phone's language ("Mon", "po").
     static func weekdayShort(_ name: String) -> String {
-        String(name.prefix(3)).capitalized
+        guard let index = weekdays.firstIndex(of: name) else { return name }
+        // the calendar's symbols start on Sunday
+        let symbols = Foundation.Calendar.current.shortWeekdaySymbols
+        return symbols[(index + 1) % symbols.count]
     }
 }
 
@@ -117,7 +121,7 @@ extension FoodSummary {
 
     /// What the amount is counted in without a portion: grams, or the unit of a supplement.
     var baseUnit: String {
-        perUnit ? (unitName ?? "unit") : "g"
+        perUnit ? (unitName ?? String(localized: "unit")) : "g"
     }
 
     /// The factor of the food's values (per 100 g, or per unit) for an amount of a portion (nil: grams or units).
@@ -143,7 +147,7 @@ extension FoodSummary {
     var subtitle: String {
         var parts: [String] = []
         if let brand, !brand.isEmpty { parts.append(brand) }
-        if let energy { parts.append(Format.kcal(energy) + (perUnit ? " / " + (unitName ?? "unit") : " / 100 g")) }
+        if let energy { parts.append(Format.kcal(energy) + (perUnit ? " / " + (unitName ?? String(localized: "unit")) : " / 100 g")) }
         if let source, !own { parts.append(source) }
         return parts.joined(separator: " · ")
     }
@@ -246,15 +250,30 @@ struct ServerPhoto: View {
 
 /// A text field of a number (decimal pad), bound to an optional value.
 struct NumberField: View {
-    let title: String
+    let title: Text
     @Binding var value: Double?
     var unit: String?
     @State private var text = ""
     @FocusState private var focused: Bool
 
+    /// A title of the app, translated.
+    init(title: LocalizedStringKey, value: Binding<Double?>, unit: String? = nil) {
+        self.title = Text(title)
+        self._value = value
+        self.unit = unit
+    }
+
+    /// A title from the server (a nutrient's name), as it is.
+    @_disfavoredOverload
+    init<S: StringProtocol>(title: S, value: Binding<Double?>, unit: String? = nil) {
+        self.title = Text(title)
+        self._value = value
+        self.unit = unit
+    }
+
     var body: some View {
         HStack {
-            Text(title)
+            title
             Spacer()
             TextField("–", text: $text)
                 .multilineTextAlignment(.trailing)
@@ -285,12 +304,25 @@ struct NumberField: View {
 
 /// A row of a label and a value.
 struct ValueRow: View {
-    let title: String
+    let title: Text
     let value: String
+
+    /// A title of the app, translated.
+    init(title: LocalizedStringKey, value: String) {
+        self.title = Text(title)
+        self.value = value
+    }
+
+    /// A title from the server (a portion's or a nutrient's name), as it is.
+    @_disfavoredOverload
+    init<S: StringProtocol>(title: S, value: String) {
+        self.title = Text(title)
+        self.value = value
+    }
 
     var body: some View {
         HStack {
-            Text(title)
+            title
             Spacer()
             Text(value).foregroundStyle(.secondary).monospacedDigit()
         }
@@ -307,9 +339,9 @@ struct MacroLine: View {
     var body: some View {
         HStack(spacing: 10) {
             Text(Format.kcal(energy)).bold()
-            Text("P " + Format.number(protein, decimals: 1))
-            Text("C " + Format.number(carbs, decimals: 1))
-            Text("F " + Format.number(fat, decimals: 1))
+            Text("P \(Format.number(protein, decimals: 1))")
+            Text("C \(Format.number(carbs, decimals: 1))")
+            Text("F \(Format.number(fat, decimals: 1))")
         }
         .font(.caption)
         .foregroundStyle(.secondary)
@@ -347,7 +379,7 @@ struct AsyncButton<Label: View>: View {
 }
 
 extension AsyncButton where Label == Text {
-    init(_ title: String, action: @escaping () async -> Void) {
+    init(_ title: LocalizedStringKey, action: @escaping () async -> Void) {
         self.init(action: action) { Text(title) }
     }
 }

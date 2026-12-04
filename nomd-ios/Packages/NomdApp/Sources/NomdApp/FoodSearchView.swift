@@ -7,7 +7,7 @@ struct FoodSearchView: View {
     enum Mode {
         case log(day: String, group: String?, groups: [MealGroup])
         /// Picks a food with an amount.
-        case pick(title: String, picked: (FoodSummary, Double, String?) -> Void)
+        case pick(title: LocalizedStringKey, picked: (FoodSummary, Double, String?) -> Void)
     }
 
     @Environment(AppModel.self) private var model
@@ -105,7 +105,7 @@ struct FoodSearchView: View {
         }
     }
 
-    private var title: String {
+    private var title: LocalizedStringKey {
         switch mode {
         case .log: "Add food"
         case .pick(let title, _): title

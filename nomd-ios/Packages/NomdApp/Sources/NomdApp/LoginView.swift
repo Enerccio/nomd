@@ -110,7 +110,7 @@ struct LoginView: View {
                     if let link = PairingLink(text) {
                         Task { await model.pair(link, server: AppModel.serverURL(server)) }
                     } else {
-                        model.error = "That is not the pairing code of a nomd server."
+                        model.error = String(localized: "That is not the pairing code of a nomd server.")
                     }
                 }
                 #endif

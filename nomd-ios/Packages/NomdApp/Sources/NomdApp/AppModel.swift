@@ -210,7 +210,7 @@ public final class AppModel {
         if let error = error as? ServerError, error.status == 401 || error.code == "invalid_grant" && signedIn {
             // the login ended (removed in the web, or the refresh token was refused): log in again
             signOut()
-            self.error = "The server ended this login. Log in again."
+            self.error = String(localized: "The server ended this login. Log in again.")
             return
         }
         self.error = Self.message(error)
@@ -222,14 +222,14 @@ public final class AppModel {
         }
         if let error = error as? URLError {
             switch error.code {
-            case .timedOut: return "The server did not answer in time."
+            case .timedOut: return String(localized: "The server did not answer in time.")
             case .cannotConnectToHost, .cannotFindHost, .notConnectedToInternet, .networkConnectionLost:
-                return "The server can't be reached: \(error.localizedDescription)"
+                return String(localized: "The server can't be reached: \(error.localizedDescription)")
             default: return error.localizedDescription
             }
         }
         if error is DecodingError {
-            return "The server's answer was not understood (is the app older than the server?)."
+            return String(localized: "The server's answer was not understood (is the app older than the server?).")
         }
         return error.localizedDescription
     }

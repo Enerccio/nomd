@@ -45,7 +45,7 @@ struct DiaryView: View {
             }
             .listStyle(.insetGrouped)
             .refreshable { await load() }
-            .navigationTitle(diary.map { Days.title($0.day, today: $0.today) } ?? "Diary")
+            .navigationTitle(diary.map { Days.title($0.day, today: $0.today) } ?? String(localized: "Diary"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { toolbar }
             .task(id: "\(day ?? "")-\(model.diaryVersion)") { await load() }
@@ -112,7 +112,7 @@ struct DiaryView: View {
                         VStack(alignment: .leading) {
                             Text(stack.name)
                             if let time = stack.time {
-                                Text(time + (stack.autoLog ? " · logs itself" : "")).font(.caption).foregroundStyle(.secondary)
+                                Text(time + (stack.autoLog ? " · " + String(localized: "logs itself") : "")).font(.caption).foregroundStyle(.secondary)
                             }
                         }
                     }
@@ -134,7 +134,7 @@ struct DiaryView: View {
                 Button { sheet = .exercise(exercise) } label: {
                     HStack {
                         VStack(alignment: .leading) {
-                            Text(exercise.name ?? "Exercise")
+                            Text(exercise.name ?? String(localized: "Exercise"))
                             Text([exercise.minutes.map { Format.number($0, decimals: 0) + " min" }, exercise.time]
                                 .compactMap { $0 }.joined(separator: " · "))
                                 .font(.caption).foregroundStyle(.secondary)
@@ -160,7 +160,7 @@ struct DiaryView: View {
                     HStack {
                         Text(model.metric(biometric.metric)?.name ?? biometric.metric)
                         Spacer()
-                        Text(biometric.metric == "body_photo" ? "photo" : Format.number(biometric.value) + " " + (biometric.unit ?? ""))
+                        Text(biometric.metric == "body_photo" ? String(localized: "photo") : Format.number(biometric.value) + " " + (biometric.unit ?? ""))
                             .monospacedDigit().foregroundStyle(.secondary)
                     }
                 }
@@ -356,12 +356,12 @@ struct BudgetView: View {
                 }
                 Spacer()
                 VStack(alignment: .trailing, spacing: 2) {
-                    Text("Eaten " + Format.kcal(budget.eaten)).monospacedDigit()
+                    Text("Eaten \(Format.kcal(budget.eaten))").monospacedDigit()
                     if budget.burned > 0 {
-                        Text("Burned " + Format.kcal(budget.burned)).monospacedDigit()
+                        Text("Burned \(Format.kcal(budget.burned))").monospacedDigit()
                     }
                     if let limit = budget.budget ?? budget.limit {
-                        Text("Budget " + Format.kcal(limit)).monospacedDigit()
+                        Text("Budget \(Format.kcal(limit))").monospacedDigit()
                     }
                 }
                 .font(.callout).foregroundStyle(.secondary)
@@ -384,7 +384,7 @@ struct BudgetView: View {
         .padding(.vertical, 4)
     }
 
-    private func macro(_ name: String, _ code: String) -> some View {
+    private func macro(_ name: LocalizedStringKey, _ code: String) -> some View {
         VStack {
             Text(Format.number(diary.totals.value(code), decimals: 0) + " g").font(.headline).monospacedDigit()
             Text(name).font(.caption2).foregroundStyle(.secondary)
@@ -607,7 +607,7 @@ struct ExerciseEditView: View {
                             Button("Change") { self.activity = nil }
                         }
                     } else if let exercise, query.isEmpty {
-                        Text(exercise.name ?? "Exercise")
+                        Text(exercise.name ?? String(localized: "Exercise"))
                     }
                     if activity == nil {
                         TextField("Search activities (running, cycling…)", text: $query)

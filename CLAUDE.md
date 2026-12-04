@@ -34,6 +34,10 @@ when asked. The second submodule `llm-vaadin-commons-extensions/` holds the exte
   `NomdProtocol` (generated from the schemas by `SwiftGenerator` in nomd-protocol's tests: never edit it, regenerate
   with `mvn -Pswift process-test-classes -pl nomd-protocol`; `SwiftGeneratorTest` fails when it is stale), `NomdClient`
   (the HTTP client, `swift test`) and `NomdApp` (the screens, iOS only). Needs Xcode and `brew install xcodegen`.
+  The app's texts are English literals in SwiftUI (`Text("…")`, `LocalizedStringKey` titles of the helpers, else
+  `String(localized:)`), translated in `App/Localizable.xcstrings` and `App/InfoPlist.xcstrings` (String Catalogs, the
+  languages of the web); a new text needs its translations there (build with `SWIFT_EMIT_LOC_STRINGS=YES`, then
+  `xcrun xcstringstool sync App/Localizable.xcstrings --stringsdata <NomdApp's .stringsdata>` adds its key).
 - `nomd-android` does not exist yet.
 
 ## Environment

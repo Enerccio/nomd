@@ -1,5 +1,7 @@
 package com.github.enerccio.nomd.api;
 
+import com.github.enerccio.llm.commons.domain.service.SettingService;
+import com.github.enerccio.nomd.domain.model.impl.settings.UserSetting;
 import com.github.enerccio.llm.commons.api.ApiDispatcher;
 import com.github.enerccio.llm.commons.api.ApiRequest;
 import com.github.enerccio.llm.commons.api.ApiResponse;
@@ -48,6 +50,9 @@ class NomdApiTest extends NomdTestBase {
 
     @Autowired
     private AIService aiService;
+
+    @Autowired
+    private SettingService settingService;
 
     private String token;
 
@@ -253,6 +258,23 @@ class NomdApiTest extends NomdTestBase {
         assertThat(catalog.getAsJsonArray("mealGroups")).isNotEmpty();
         assertThat(call("GET", "/statistics/nutrients", Map.of("from", "2026-07-01", "to", "2026-07-07",
                 "nutrients", "energy,protein"), null).status()).isEqualTo(200);
+    }
+
+    @Test
+    void theCatalogIsInTheUsersLanguage() throws Exception {
+        UserSetting setting = settingService.getOrCreate(UserSetting.class);
+        setting.setLanguage("sk");
+        settingService.save(setting);
+        try {
+            JsonObject catalog = check("Catalog", ok("GET", "/catalog", null).json()).getAsJsonObject();
+            assertThat(catalog.getAsJsonArray("nutrients")).anySatisfy(item ->
+                    assertThat(item.getAsJsonObject().get("name").getAsString()).isEqualTo("Bielkoviny"));
+            assertThat(catalog.getAsJsonArray("sexes")).anySatisfy(item ->
+                    assertThat(item.getAsJsonObject().get("name").getAsString()).isEqualTo("Muž"));
+        } finally {
+            setting.setLanguage(null);
+            settingService.save(setting);
+        }
     }
 
     @Test

@@ -264,7 +264,7 @@ public class ProfileApi implements NomdApi.Area {
             byDay.forEach((day, map) -> values.put(day, map.get(nutrient)));
             JsonObject item = new JsonObject();
             item.addProperty("code", nutrient.getCode());
-            item.addProperty("name", loc.getValue(nutrient.getLabel()));
+            item.addProperty("name", text(nutrient.getLabel()));
             item.addProperty("unit", nutrient.getUnit().getSymbol());
             item.add("points", points(values));
             series.add(item);
@@ -320,7 +320,7 @@ public class ProfileApi implements NomdApi.Area {
         for (Nutrient nutrient : Nutrient.values()) {
             JsonObject item = new JsonObject();
             item.addProperty("code", nutrient.getCode());
-            item.addProperty("name", loc.getValue(nutrient.getLabel()));
+            item.addProperty("name", text(nutrient.getLabel()));
             item.addProperty("unit", nutrient.getUnit().getSymbol());
             ApiJson.put(item, "parent", nutrient.getParent() == null ? null : nutrient.getParent().getCode());
             nutrients.add(item);
@@ -344,12 +344,17 @@ public class ProfileApi implements NomdApi.Area {
         return ApiJson.ok(json);
     }
 
+    /** A text in the user's language: an API call has no session of the UI whose language {@code loc} would take. */
+    private String text(com.github.enerccio.llm.commons.loc.LocalizationKey key) {
+        return loc.getValue(com.github.enerccio.llm.commons.loc.Language.of(userLanguage.code()), key);
+    }
+
     private <E extends Enum<E>> JsonArray choices(E[] values, java.util.function.Function<E, com.github.enerccio.nomd.loc.NM_L> label) {
         JsonArray array = new JsonArray();
         for (E value : values) {
             JsonObject item = new JsonObject();
             item.addProperty("code", ApiJson.enumName(value));
-            item.addProperty("name", loc.getValue(label.apply(value)));
+            item.addProperty("name", text(label.apply(value)));
             array.add(item);
         }
         return array;

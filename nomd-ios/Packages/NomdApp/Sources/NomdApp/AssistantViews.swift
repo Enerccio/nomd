@@ -20,7 +20,7 @@ struct Conversation {
 /// The messages, then what the user writes and the photos they add.
 struct ChatPanel<Extra: View>: View {
     let conversation: Conversation
-    let placeholder: String
+    let placeholder: LocalizedStringKey
     var photos = true
     let send: (String, [Data]) async -> Void
     @ViewBuilder let extra: () -> Extra

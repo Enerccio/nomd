@@ -1,0 +1,124 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "NSCameraUsageDescription" : {
+      "comment" : "Privacy - Camera Usage Description",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "nomd používá fotoaparát ke skenování čárových kódů a QR kódu serveru a k pořizování fotek jídla, etiket a váhy."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "nomd verwendet die Kamera, um Barcodes und den QR-Code des Servers zu scannen und um Fotos von Lebensmitteln, Etiketten und der Waage aufzunehmen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "nomd uses the camera to scan barcodes and the server's QR code, and to take photos of food, labels and the scale."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "nomd usa la cámara para escanear códigos de barras y el código QR del servidor, y para hacer fotos de alimentos, etiquetas y la báscula."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "nomd utilise l'appareil photo pour scanner les codes-barres et le code QR du serveur, et pour photographier les aliments, les étiquettes et la balance."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "nomd usa la fotocamera per scansionare i codici a barre e il codice QR del server, e per scattare foto di alimenti, etichette e della bilancia."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "nomd は、バーコードやサーバーの QR コードのスキャン、および食品、ラベル、はかりの写真撮影にカメラを使用します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "nomd는 바코드와 서버의 QR 코드를 스캔하고 음식, 라벨, 저울 사진을 촬영하는 데 카메라를 사용합니다."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "nomd používa fotoaparát na skenovanie čiarových kódov a QR kódu servera a na fotenie jedál, etikiet a váhy."
+          }
+        }
+      }
+    },
+    "NSLocalNetworkUsageDescription" : {
+      "comment" : "Privacy - Local Network Usage Description",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "nomd se připojuje k vašemu serveru nomd v místní síti."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "nomd verbindet sich mit deinem nomd-Server im lokalen Netzwerk."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "nomd connects to your nomd server on the local network."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "nomd se conecta a tu servidor nomd en la red local."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "nomd se connecte à votre serveur nomd sur le réseau local."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "nomd si connette al tuo server nomd sulla rete locale."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "nomd は、ローカルネットワーク上のお使いの nomd サーバーに接続します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "nomd는 로컬 네트워크에 있는 nomd 서버에 연결합니다."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "nomd sa pripája k vášmu serveru nomd v lokálnej sieti."
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

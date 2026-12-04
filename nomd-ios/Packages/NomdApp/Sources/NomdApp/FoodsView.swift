@@ -145,7 +145,7 @@ struct FoodDetailView: View {
                         }
                     }
                     MacroLine(energy: food.energy, protein: food.protein, carbs: food.carbs, fat: food.fat)
-                    Text(food.perUnit ? "Values per " + (food.unitName ?? "unit") : "Values per 100 g").font(.caption).foregroundStyle(.secondary)
+                    Text(food.perUnit ? "Values per \(food.unitName ?? String(localized: "unit"))" : "Values per 100 g").font(.caption).foregroundStyle(.secondary)
                 }
                 if let ingredients = food.ingredients, !ingredients.isEmpty {
                     Section("Ingredients") {
@@ -176,7 +176,7 @@ struct FoodDetailView: View {
                         ValueRow(title: model.nutrientName(value.code), value: Format.number(value.value) + " " + model.nutrientUnit(value.code))
                     }
                     if food.nutrients.count > values.count || allNutrients {
-                        Button(allNutrients ? "Fewer nutrients" : "All \(food.nutrients.count) nutrients") { allNutrients.toggle() }
+                        Button(allNutrients ? LocalizedStringKey("Fewer nutrients") : "All \(food.nutrients.count) nutrients") { allNutrients.toggle() }
                     }
                 } header: {
                     Text("Nutrients")
@@ -214,7 +214,7 @@ struct FoodDetailView: View {
                 ProgressView().frame(maxWidth: .infinity)
             }
         }
-        .navigationTitle(food?.name ?? "Food")
+        .navigationTitle(food?.name ?? String(localized: "Food"))
         .navigationBarTitleDisplayMode(.inline)
         .task(id: id) { await load() }
         .sheet(isPresented: $editing, onDismiss: { Task { await load() } }) {
@@ -345,7 +345,7 @@ struct FoodEditorView: View {
                     }
                     Button(allNutrients ? "Fewer nutrients" : "All nutrients") { allNutrients.toggle() }
                 } header: {
-                    Text(kind == .supplement ? "Values per " + (unitName.isEmpty ? "unit" : unitName) : "Values per 100 g")
+                    Text(kind == .supplement ? "Values per \(unitName.isEmpty ? String(localized: "unit") : unitName)" : "Values per 100 g")
                 } footer: {
                     Text("Write the values of the label; an empty field is not known (not 0).")
                 }
@@ -425,7 +425,7 @@ struct PortionsSection: View {
                             .frame(maxWidth: 160)
                         }
                         if perUnit || portion.servings != nil {
-                            NumberField(title: byCount ? "Portions in all" : "Units", value: $portion.servings,
+                            NumberField(title: byCount ? LocalizedStringKey("Portions in all") : "Units", value: $portion.servings,
                                         unit: byCount ? nil : unit)
                         } else {
                             NumberField(title: "Grams", value: $portion.grams, unit: "g")

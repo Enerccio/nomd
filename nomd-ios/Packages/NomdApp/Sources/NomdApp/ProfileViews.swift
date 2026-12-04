@@ -19,7 +19,7 @@ struct ProfileView: View {
             if let profile {
                 Section("Body") {
                     choice("Sex", model.catalog?.sexes ?? [], $input.sex)
-                    NumberField(title: "Age", value: intBinding($input.age), unit: "years")
+                    NumberField(title: "Age", value: intBinding($input.age), unit: String(localized: "years"))
                     NumberField(title: "Height", value: $input.height, unit: input.heightUnit == "in" ? "in" : "cm")
                     ValueRow(title: "Weight", value: profile.weight.map { Format.number($0) + " kg" } ?? "–")
                     if let fat = profile.bodyFat { ValueRow(title: "Body fat", value: Format.number(fat) + " %") }
@@ -102,7 +102,7 @@ struct ProfileView: View {
         model.catalog?.bmrFormulas.first { $0.code == code }?.name ?? code
     }
 
-    private func choice(_ title: String, _ choices: [Choice], _ value: Binding<String?>) -> some View {
+    private func choice(_ title: LocalizedStringKey, _ choices: [Choice], _ value: Binding<String?>) -> some View {
         Picker(title, selection: value) {
             Text("–").tag(String?.none)
             ForEach(choices, id: \.code) { Text($0.name).tag(Optional($0.code)) }
@@ -178,8 +178,8 @@ struct TargetsView: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(model.nutrientName(target.nutrient))
                 let unit = " " + model.nutrientUnit(target.nutrient)
-                Text([target.minimum.map { "min " + Format.number($0) + unit }, target.maximum.map { "max " + Format.number($0) + unit },
-                      target.upperLimit.map { "upper limit " + Format.number($0) + unit }].compactMap { $0 }.joined(separator: " · "))
+                Text([target.minimum.map { String(localized: "min \(Format.number($0) + unit)") }, target.maximum.map { String(localized: "max \(Format.number($0) + unit)") },
+                      target.upperLimit.map { String(localized: "upper limit \(Format.number($0) + unit)") }].compactMap { $0 }.joined(separator: " · "))
                     .font(.caption).foregroundStyle(.secondary)
             }
         }
@@ -246,7 +246,7 @@ struct StatisticsView: View {
                             }
                         }
                         .frame(height: 200)
-                        Text("Average " + Format.number(points.map(\.value).reduce(0, +) / Double(points.count)) + " " + unit + " a day logged")
+                        Text("Average \(Format.number(points.map(\.value).reduce(0, +) / Double(points.count))) \(unit) a day logged")
                             .font(.caption).foregroundStyle(.secondary)
                     } else {
                         Text("Nothing logged in this range.").foregroundStyle(.secondary)
@@ -282,7 +282,7 @@ struct StatisticsView: View {
         }
     }
 
-    private func stat(_ value: String, _ label: String) -> some View {
+    private func stat(_ value: String, _ label: LocalizedStringKey) -> some View {
         VStack {
             Text(value).font(.title2.bold()).monospacedDigit()
             Text(label).font(.caption2).foregroundStyle(.secondary)

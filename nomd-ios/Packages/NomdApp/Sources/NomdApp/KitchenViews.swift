@@ -18,7 +18,7 @@ struct StacksView: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(stack.name).foregroundStyle(.primary)
                         Text(stack.items.map(\.food.name).joined(separator: ", ")).font(.caption).foregroundStyle(.secondary).lineLimit(2)
-                        Text(days(stack) + (stack.time.map { " · " + $0 } ?? "") + (stack.autoLog ? " · logs itself" : ""))
+                        Text(days(stack) + (stack.time.map { " · " + $0 } ?? "") + (stack.autoLog ? " · " + String(localized: "logs itself") : ""))
                             .font(.caption2).foregroundStyle(.secondary)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -49,7 +49,7 @@ struct StacksView: View {
     }
 
     private func days(_ stack: Stack) -> String {
-        stack.days.count == 7 || stack.days.isEmpty ? "Every day" : stack.days.map(Days.weekdayShort).joined(separator: " ")
+        stack.days.count == 7 || stack.days.isEmpty ? String(localized: "Every day") : stack.days.map(Days.weekdayShort).joined(separator: " ")
     }
 
     private func load() async {
@@ -161,7 +161,7 @@ struct StackEditorView: View {
 }
 
 private struct OptionalDateRow: View {
-    let title: String
+    let title: LocalizedStringKey
     @Binding var date: Date?
 
     var body: some View {
@@ -229,7 +229,7 @@ struct CookwareRow: View {
             if piece.hasPhoto { ServerPhoto(source: .cookware(piece.id), size: 44) }
             VStack(alignment: .leading) {
                 Text(piece.name)
-                let weights = [piece.emptyWeight.map { "empty " + Format.grams($0) }, piece.lidWeight.map { "lid " + Format.grams($0) }]
+                let weights = [piece.emptyWeight.map { String(localized: "empty \(Format.grams($0))") }, piece.lidWeight.map { String(localized: "lid \(Format.grams($0))") }]
                     .compactMap { $0 }
                 if !weights.isEmpty {
                     Text(weights.joined(separator: " · ")).font(.caption).foregroundStyle(.secondary)
