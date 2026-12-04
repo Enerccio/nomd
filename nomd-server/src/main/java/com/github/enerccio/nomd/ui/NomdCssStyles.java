@@ -21,6 +21,7 @@ public final class NomdCssStyles {
     public static final String FOOD_SECTION_CONTENT = "food-section-content";
     public static final String FOOD_LIST = "food-list";
     public static final String FOOD_LIST_HINT = "food-list-hint";
+    public static final String FOOD_LIST_KIND = "food-list-kind";
     public static final String SETTINGS_GENERAL = "settings-general";
     public static final String PROFILE_SECTION = "profile-section";
     public static final String PROFILE_VALUE_ROW = "profile-value-row";
@@ -41,6 +42,7 @@ public final class NomdCssStyles {
     public static final String FOOD_ITEM = "food-item";
     public static final String FOOD_ITEM_CATEGORY = "food-item-category";
     public static final String FOOD_ITEM_BRAND = "food-item-brand";
+    public static final String FOOD_ITEM_UNIT = "food-item-unit";
     public static final String FOOD_ITEM_DEFAULT_PORTION = "food-item-default-portion";
     public static final String FOOD_ITEM_HEADER = "food-item-header";
     public static final String FOOD_ITEM_HINT = "food-item-hint";
@@ -233,4 +235,16 @@ public final class NomdCssStyles {
     public static final String PHOTO_TALK = "photo-talk";
     public static final String PHOTO_MESSAGES = "photo-messages";
     public static final String PHOTO_TOTAL = "photo-total";
+
+    public static final String SUPPLEMENTS_PART = "supplements-part";
+    public static final String SUPPLEMENTS_LIST = "supplements-list";
+    public static final String SUPPLEMENTS_EDITOR = "supplements-editor";
+    public static final String SUPPLEMENTS_TITLE = "supplements-title";
+    public static final String SUPPLEMENTS_FIELDS = "supplements-fields";
+    public static final String SUPPLEMENTS_ADD = "supplements-add";
+    public static final String SUPPLEMENTS_BUTTONS = "supplements-buttons";
+    public static final String TARGETS_SECTION = "targets-section";
+    public static final String TARGETS_TOOLS = "targets-tools";
+    public static final String TARGETS_GRID = "targets-grid";
+    public static final String DIARY_UPPER_WARNING = "diary-upper-warning";
 }

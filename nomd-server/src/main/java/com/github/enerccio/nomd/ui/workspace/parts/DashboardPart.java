@@ -14,6 +14,7 @@ import com.github.enerccio.nomd.domain.service.DiaryEntryService;
 import com.github.enerccio.nomd.domain.service.EnergyProfileService;
 import com.github.enerccio.nomd.domain.service.ExerciseService;
 import com.github.enerccio.nomd.domain.service.StatisticsService;
+import com.github.enerccio.nomd.domain.service.SupplementStackService;
 import com.github.enerccio.nomd.loc.NM_L;
 import com.github.enerccio.nomd.ui.NomdCssStyles;
 import com.github.enerccio.nomd.ui.components.food.NutrientFormat;
@@ -71,6 +72,9 @@ public class DashboardPart implements WorkspaceComponent {
 
     @Autowired
     private StatisticsService statisticsService;
+
+    @Autowired
+    private SupplementStackService stackService;
 
     private final Workspace workspace;
     private final Span title = new Span();
@@ -163,6 +167,8 @@ public class DashboardPart implements WorkspaceComponent {
     private void load() throws Exception {
         setting = settingService.getOrCreate(UserSetting.class);
         today = setting.dayOf(LocalDateTime.now());
+        // today's stacks that log themselves count in today's numbers
+        stackService.logAutomatic(today, today);
         firstDay = statisticsService.firstDay();
         String text = today.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).withLocale(loc.getLocale()));
         title.setText(loc.getValue(NM_L.LABEL_TODAY) + " · " + text);

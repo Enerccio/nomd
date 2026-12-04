@@ -45,6 +45,24 @@ public class DiaryDayServiceImpl extends ExtendableServiceImpl<DiaryDay, DiaryDa
 
     @Override
     @CommonTxReadOnly
+    public java.util.Set<Long> findSkippedStacks(LocalDate day) throws Exception {
+        DiaryDay row = getRepository().findByDay(currentUser, day);
+        return row == null ? java.util.Set.of() : row.getSkippedStacks();
+    }
+
+    @Override
+    @CommonTx
+    public void setStackSkipped(LocalDate day, long stack, boolean skipped) throws Exception {
+        DiaryDay row = dayRow(day);
+        java.util.Set<Long> ids = row.getSkippedStacks();
+        if (skipped ? ids.add(stack) : ids.remove(stack)) {
+            row.setSkippedStacks(ids);
+            save(row);
+        }
+    }
+
+    @Override
+    @CommonTxReadOnly
     public List<LocalDate> findCompletedDays(LocalDate from, LocalDate to) throws Exception {
         return getRepository().findCompletedDays(currentUser, from, to);
     }

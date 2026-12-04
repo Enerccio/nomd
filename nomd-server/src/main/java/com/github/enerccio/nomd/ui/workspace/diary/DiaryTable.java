@@ -17,16 +17,20 @@ import com.github.enerccio.nomd.domain.model.impl.DiaryEntry;
 import com.github.enerccio.nomd.domain.model.impl.Exercise;
 import com.github.enerccio.nomd.domain.model.impl.Food;
 import com.github.enerccio.nomd.domain.model.impl.RecipeIngredient;
+import com.github.enerccio.nomd.domain.model.impl.SupplementStack;
 import com.github.enerccio.nomd.domain.service.BiometricService;
+import com.github.enerccio.nomd.domain.service.DiaryDayService;
 import com.github.enerccio.nomd.domain.service.DiaryEntryService;
 import com.github.enerccio.nomd.domain.service.ExerciseService;
 import com.github.enerccio.nomd.domain.service.FoodService;
+import com.github.enerccio.nomd.domain.service.SupplementStackService;
 import com.github.enerccio.nomd.loc.NM_L;
 import com.github.enerccio.nomd.ui.NomdCssStyles;
 import com.github.enerccio.nomd.ui.components.food.NutrientFormat;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
+import com.vaadin.flow.component.checkbox.Checkbox;
 import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.grid.GridVariant;
 import com.vaadin.flow.component.grid.contextmenu.GridContextMenu;
@@ -63,7 +67,8 @@ import java.util.stream.Stream;
 
 /**
  * The day's diary as a table: Biometrics first (photos of the body as small pictures), Exercise, the user's groups in
- * their order, then Other; under each group its
+ * their order, Other, then Supplements (the stacks planned for the day or taken on it, each with a Taken box); under
+ * each group its
  * entries in their order, under a recipe's entry its ingredients in the share eaten (recipes in recipes too). Rows are
  * selected (several with Ctrl or ⌘), moved up and down, dragged to another place or group, copied, pasted, deleted
  * and broken down from the right-click menu. A completed day is read only.
@@ -90,7 +95,11 @@ public class DiaryTable extends Div {
         /** The group of the day's exercise. */
         EXERCISES,
         /** Exercise done. */
-        EXERCISE
+        EXERCISE,
+        /** The group of the day's supplement stacks. */
+        SUPPLEMENTS,
+        /** A supplement stack planned for the day or taken on it; its entries under it. */
+        STACK
     }
 
     /** A row of the table, with the amounts of the nutrients it stands for (a group's are its entries'). */
@@ -104,6 +113,7 @@ public class DiaryTable extends Div {
         private final String amountText;
         private final Biometric biometric;
         private Exercise exercise;
+        private SupplementStack stack;
         private final Map<Nutrient, Double> values = new EnumMap<>(Nutrient.class);
         private final List<Row> children = new ArrayList<>();
         private Row parent;
@@ -159,6 +169,11 @@ public class DiaryTable extends Div {
             return exercise;
         }
 
+        /** The stack of a stack's row. */
+        public SupplementStack getStack() {
+            return stack;
+        }
+
         /** The amounts of the nutrients eaten (absolute, not per 100 g); unknown ones are missing. */
         public Map<Nutrient, Double> getValues() {
             return values;
@@ -194,6 +209,12 @@ public class DiaryTable extends Div {
 
     @Autowired
     private ResourceService resourceService;
+
+    @Autowired
+    private SupplementStackService stackService;
+
+    @Autowired
+    private DiaryDayService diaryDayService;
 
     private final TreeGrid<Row> grid = new TreeGrid<>();
     private final List<Row> roots = new ArrayList<>();
@@ -257,11 +278,11 @@ public class DiaryTable extends Div {
                 expanded.remove(row.entry.getId());
             }
         }));
-        grid.setDragFilter(row -> !completed && row.kind == Kind.ENTRY);
+        grid.setDragFilter(row -> !completed && row.kind == Kind.ENTRY && row.entry.getStack() == null);
         grid.setDropFilter(row -> !completed && (row.kind == Kind.GROUP || row.kind == Kind.ENTRY
-                || row.kind == Kind.INGREDIENT));
+                && row.entry.getStack() == null || row.kind == Kind.INGREDIENT && row.entry.getStack() == null));
         grid.addDragStartListener(e -> dragged = e.getDraggedItems().stream()
-                .filter(row -> row.kind == Kind.ENTRY).toList());
+                .filter(row -> row.kind == Kind.ENTRY && row.entry.getStack() == null).toList());
         grid.addDragEndListener(e -> dragged = List.of());
         grid.addDropListener(e -> e.getDropTargetItem().ifPresent(target -> drop(target, e.getDropLocation())));
         createMenu();
@@ -284,7 +305,7 @@ public class DiaryTable extends Div {
         this.onSelection = onSelection;
     }
 
-    /** The group rows (Biometrics, the user's groups, Other) with everything under them. */
+    /** The group rows (Biometrics, Exercise, the user's groups, Other, Supplements) with everything under them. */
     @PublicAPI(from = "0.1.0",
             returns = @APIReturn(type = List.class))
     public List<Row> getRoots() {
@@ -297,6 +318,7 @@ public class DiaryTable extends Div {
      * @param completed     whether the day is completed: nothing can be changed
      * @param groups        the user's groups in their order
      * @param portionsFirst the user's default unit of a food without one of its own
+     * @param stacks        the supplement stacks planned for the day
      */
     @PublicAPI(from = "0.1.0",
             returns = @APIReturn(type = void.class),
@@ -306,8 +328,10 @@ public class DiaryTable extends Div {
                     @APIParameter(name = "portionsFirst", type = boolean.class),
                     @APIParameter(name = "entries", type = List.class),
                     @APIParameter(name = "biometrics", type = List.class),
-                    @APIParameter(name = "exercises", type = List.class)},
+                    @APIParameter(name = "exercises", type = List.class),
+                    @APIParameter(name = "stacks", type = List.class)},
             locals = {@APILocals(name = "byGroup", type = Map.class),
+                    @APILocals(name = "taken", type = List.class),
                     @APILocals(name = "entry", type = DiaryEntry.class),
                     @APILocals(name = "biometricsRow", type = DiaryTable.Row.class),
                     @APILocals(name = "biometric", type = Biometric.class),
@@ -320,8 +344,8 @@ public class DiaryTable extends Div {
                     @APILocals(name = "data", type = TreeData.class),
                     @APILocals(name = "root", type = DiaryTable.Row.class)})
     public void show(LocalDate day, boolean completed, List<MealGroup> groups, boolean portionsFirst,
-                     List<DiaryEntry> entries, List<Biometric> biometrics, List<Exercise> exercises)
-            throws Exception {
+                     List<DiaryEntry> entries, List<Biometric> biometrics, List<Exercise> exercises,
+                     List<SupplementStack> stacks) throws Exception {
         this.day = day;
         this.completed = completed;
         this.groups = groups;
@@ -330,7 +354,12 @@ public class DiaryTable extends Div {
         ingredients.clear();
         roots.clear();
         Map<String, List<DiaryEntry>> byGroup = new HashMap<>();
+        List<DiaryEntry> taken = new ArrayList<>();
         for (DiaryEntry entry : entries) {
+            if (entry.getStack() != null) {
+                taken.add(entry);
+                continue;
+            }
             byGroup.computeIfAbsent(MealGroup.resolve(groups, entry.getMealGroup()), key -> new ArrayList<>()).add(entry);
         }
         Row biometricsRow = new Row(Kind.BIOMETRICS, null, loc.getValue(NM_L.LABEL_BIOMETRICS), null, null, null, null,
@@ -358,6 +387,9 @@ public class DiaryTable extends Div {
         }
         Row other = groupRow(null, loc.getValue(NM_L.LABEL_OTHER), byGroup.getOrDefault(null, List.of()));
         roots.add(other);
+        if (!stacks.isEmpty() || !taken.isEmpty()) {
+            roots.add(supplementsRow(stacks, taken));
+        }
         TreeData<Row> data = new TreeData<>();
         for (Row root : roots) {
             data.addItem(null, root);
@@ -365,6 +397,9 @@ public class DiaryTable extends Div {
         }
         grid.setDataProvider(new TreeDataProvider<>(data));
         grid.expand(roots);
+        // a stack's items show under it
+        grid.expand(roots.stream().filter(root -> root.kind == Kind.SUPPLEMENTS)
+                .flatMap(root -> root.children.stream()).filter(row -> row.kind == Kind.STACK).toList());
         grid.expandRecursively(rowsToExpand(roots), 0);
         grid.setRowsDraggable(!completed);
         grid.setDropMode(completed ? null : GridDropMode.ON_TOP_OR_BETWEEN);
@@ -392,6 +427,77 @@ public class DiaryTable extends Div {
             child.values.forEach((nutrient, amount) -> row.values.merge(nutrient, amount, Double::sum));
         }
         return row;
+    }
+
+    /**
+     * Supplements: a row of each stack planned for the day, then of each other stack taken on it, with the entries it
+     * logged under it; an entry of a stack that is gone stands under Supplements itself.
+     */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = DiaryTable.Row.class),
+            parameters = {@APIParameter(name = "planned", type = List.class),
+                    @APIParameter(name = "taken", type = List.class)},
+            locals = {@APILocals(name = "row", type = DiaryTable.Row.class),
+                    @APILocals(name = "byStack", type = Map.class),
+                    @APILocals(name = "entry", type = DiaryEntry.class),
+                    @APILocals(name = "shown", type = List.class),
+                    @APILocals(name = "stack", type = SupplementStack.class),
+                    @APILocals(name = "logged", type = List.class),
+                    @APILocals(name = "stackRow", type = DiaryTable.Row.class),
+                    @APILocals(name = "orphans", type = List.class)})
+    private Row supplementsRow(List<SupplementStack> planned, List<DiaryEntry> taken) throws Exception {
+        Row row = new Row(Kind.SUPPLEMENTS, null, loc.getValue(NM_L.LABEL_SUPPLEMENTS), null, null, null, null, null);
+        Map<Long, List<DiaryEntry>> byStack = new HashMap<>();
+        for (DiaryEntry entry : taken) {
+            byStack.computeIfAbsent(entry.getStack(), key -> new ArrayList<>()).add(entry);
+        }
+        List<SupplementStack> shown = new ArrayList<>(planned);
+        if (shown.stream().map(SupplementStack::getId).collect(java.util.stream.Collectors.toSet())
+                .containsAll(byStack.keySet())) {
+            // every stack taken is planned
+        } else {
+            for (SupplementStack stack : stackService.findStacks()) {
+                if (byStack.containsKey(stack.getId()) && !shown.contains(stack)) {
+                    shown.add(stack);
+                }
+            }
+        }
+        for (SupplementStack stack : shown) {
+            List<DiaryEntry> logged = byStack.remove(stack.getId());
+            Row stackRow = new Row(Kind.STACK, null, stack.getName(), null, null, null, logged == null
+                    ? loc.getValue(NM_L.MSG_STACK_NOT_TAKEN) : null, null);
+            stackRow.stack = stack;
+            for (DiaryEntry entry : logged == null ? List.<DiaryEntry>of() : DiaryOrder.sort(logged)) {
+                addChild(stackRow, entryRow(entry));
+            }
+            sumChildren(stackRow);
+            addChild(row, stackRow);
+        }
+        for (List<DiaryEntry> orphans : byStack.values()) {
+            for (DiaryEntry entry : DiaryOrder.sort(orphans)) {
+                addChild(row, entryRow(entry));
+            }
+        }
+        sumChildren(row);
+        return row;
+    }
+
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = DiaryTable.Row.class),
+            parameters = {@APIParameter(name = "entry", type = DiaryEntry.class)},
+            locals = {@APILocals(name = "child", type = DiaryTable.Row.class)})
+    private Row entryRow(DiaryEntry entry) throws Exception {
+        Row child = new Row(Kind.ENTRY, null, entry.getFood().getName(), entry, entry.getFood(), entry.getGrams(),
+                amountText(entry), null);
+        scaled(child, entry.getFood(), entry.getFactor());
+        addIngredients(child, 1);
+        return child;
+    }
+
+    private static void sumChildren(Row row) {
+        for (Row child : row.children) {
+            child.values.forEach((nutrient, amount) -> row.values.merge(nutrient, amount, Double::sum));
+        }
     }
 
     /** Under a recipe's row, its ingredients scaled to the share of it the row stands for. */
@@ -531,6 +637,9 @@ public class DiaryTable extends Div {
         if (row.kind == Kind.EXERCISE) {
             return row.exercise.getTime() == null ? "" : row.exercise.getTime();
         }
+        if (row.kind == Kind.STACK) {
+            return row.stack.getTime() == null ? "" : row.stack.getTime();
+        }
         if (row.kind == Kind.BIOMETRIC) {
             LocalTime time = row.biometric.getMeasuredAt().toInstant().atZone(ZoneId.systemDefault()).toLocalTime();
             // a daily value (the night's sleep) is dated at midnight: it has no time of its own
@@ -550,7 +659,7 @@ public class DiaryTable extends Div {
                     : "−" + NutrientFormat.format((double) Math.round(burned), loc.getLocale());
         }
         if (row.kind == Kind.BIOMETRICS || row.kind == Kind.BIOMETRIC || row.values.get(Nutrient.ENERGY) == null
-                && row.kind != Kind.GROUP) {
+                && row.kind != Kind.GROUP && row.kind != Kind.SUPPLEMENTS) {
             return "";
         }
         return NutrientFormat.format((double) Math.round(row.energy()), loc.getLocale());
@@ -560,8 +669,9 @@ public class DiaryTable extends Div {
             returns = @APIReturn(type = String.class),
             parameters = {@APIParameter(name = "row", type = DiaryTable.Row.class)})
     private String macrosText(Row row) {
-        if (row.kind != Kind.GROUP && row.kind != Kind.ENTRY && row.kind != Kind.INGREDIENT || row.kind != Kind.GROUP
-                && row.values.isEmpty()) {
+        if (row.kind != Kind.GROUP && row.kind != Kind.ENTRY && row.kind != Kind.INGREDIENT
+                && row.kind != Kind.STACK && row.kind != Kind.SUPPLEMENTS
+                || row.kind != Kind.GROUP && row.values.isEmpty()) {
             return "";
         }
         return macro(row, Nutrient.PROTEIN) + " · " + macro(row, Nutrient.CARBS) + " · " + macro(row, Nutrient.FAT)
@@ -639,6 +749,12 @@ public class DiaryTable extends Div {
                     @APILocals(name = "up", type = Button.class),
                     @APILocals(name = "down", type = Button.class)})
     private Component actions(Row row) {
+        if (row.kind == Kind.SUPPLEMENTS) {
+            return new Span();
+        }
+        if (row.kind == Kind.STACK) {
+            return takenBox(row);
+        }
         if (isGroup(row)) {
             Button add = smallButton(VaadinIcon.PLUS, row.kind == Kind.BIOMETRICS ? NM_L.LABEL_ADD_BIOMETRIC
                     : row.kind == Kind.EXERCISES ? NM_L.LABEL_ADD_EXERCISE : NM_L.LABEL_ADD_FOOD, () -> {
@@ -659,7 +775,7 @@ public class DiaryTable extends Div {
             photo.setEnabled(!completed);
             return new Div(add, photo);
         }
-        if (row.kind != Kind.ENTRY) {
+        if (row.kind != Kind.ENTRY || row.entry.getStack() != null) {
             return new Span();
         }
         List<Row> siblings = row.parent.children;
@@ -671,6 +787,31 @@ public class DiaryTable extends Div {
         down.setTooltipText(loc.getValue(L.LABEL_MOVE_DOWN));
         down.setEnabled(!completed && index < siblings.size() - 1);
         return new Div(up, down);
+    }
+
+    /** Whether the stack was taken: ticked logs its items into the day, unticked removes them and keeps them off. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = Component.class),
+            parameters = {@APIParameter(name = "row", type = DiaryTable.Row.class)},
+            locals = {@APILocals(name = "box", type = Checkbox.class)})
+    private Component takenBox(Row row) {
+        Checkbox box = new Checkbox(!row.children.isEmpty());
+        box.setTooltipText(loc.getValue(NM_L.LABEL_TAKEN));
+        box.setAriaLabel(loc.getValue(NM_L.LABEL_TAKEN));
+        box.setEnabled(!completed);
+        box.addValueChangeListener(e -> {
+            if (!e.isFromClient()) {
+                return;
+            }
+            run(() -> {
+                if (e.getValue()) {
+                    stackService.take(row.stack, day);
+                } else {
+                    stackService.untake(row.stack, day);
+                }
+            });
+        });
+        return box;
     }
 
     @PublicAPI(from = "0.1.0",
@@ -732,8 +873,16 @@ public class DiaryTable extends Div {
         for (Row selected : selected()) {
             if (selected.kind == Kind.ENTRY) {
                 entries.add(selected.entry);
-            } else if (selected.kind == Kind.GROUP) {
+            } else if (selected.kind == Kind.GROUP || selected.kind == Kind.STACK) {
                 selected.children.forEach(child -> entries.add(child.entry));
+            } else if (selected.kind == Kind.SUPPLEMENTS) {
+                selected.children.forEach(child -> {
+                    if (child.kind == Kind.ENTRY) {
+                        entries.add(child.entry);
+                    } else {
+                        child.children.forEach(entry -> entries.add(entry.entry));
+                    }
+                });
             }
         }
         if (entries.isEmpty() && row != null && row.kind == Kind.ENTRY) {
@@ -818,7 +967,8 @@ public class DiaryTable extends Div {
     }
 
     private static boolean isGroup(Row row) {
-        return row.kind == Kind.GROUP || row.kind == Kind.BIOMETRICS || row.kind == Kind.EXERCISES;
+        return row.kind == Kind.GROUP || row.kind == Kind.BIOMETRICS || row.kind == Kind.EXERCISES
+                || row.kind == Kind.SUPPLEMENTS;
     }
 
     private static boolean editable(Row row) {
@@ -900,6 +1050,11 @@ public class DiaryTable extends Div {
         ConfirmDialog.show(String.format(loc.getLocale(), loc.getValue(NM_L.MSG_CONFIRM_DELETE_DIARY),
                 entries.size() + biometrics.size() + exercises.size()), () -> run(() -> {
             diaryService.remove(entries);
+            // a stack's items deleted: it is not logged by itself again that day
+            for (Long stack : entries.stream().map(DiaryEntry::getStack).filter(java.util.Objects::nonNull)
+                    .distinct().toList()) {
+                diaryDayService.setStackSkipped(day, stack, true);
+            }
             exerciseService.remove(exercises);
             for (Biometric biometric : biometrics) {
                 Biometric own = biometricService.findForUser(biometric.getUuid());

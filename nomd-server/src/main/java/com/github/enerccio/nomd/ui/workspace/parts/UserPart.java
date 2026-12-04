@@ -9,6 +9,7 @@ import com.github.enerccio.nomd.domain.service.EnergyProfileService;
 import com.github.enerccio.nomd.ui.NomdCssStyles;
 import com.github.enerccio.nomd.ui.workspace.parts.settings.DiarySettingsSection;
 import com.github.enerccio.nomd.ui.workspace.parts.settings.LabelTemplatesSection;
+import com.github.enerccio.nomd.ui.workspace.parts.settings.TargetsSection;
 import com.github.enerccio.nomd.ui.workspace.parts.settings.UserProfileSection;
 import com.github.enerccio.llm.commons.domain.service.AIService;
 import com.github.enerccio.llm.commons.domain.service.SettingService;
@@ -79,6 +80,9 @@ public class UserPart implements WorkspaceComponent {
     // the diary's groups and warnings
     private final DiarySettingsSection diarySection = new DiarySettingsSection();
 
+    // the nutrients' minimums, maximums and upper limits
+    private final TargetsSection targetsSection = new TargetsSection();
+
     // extensions add their settings here
     private Accordion extensionSettings;
 
@@ -104,7 +108,8 @@ public class UserPart implements WorkspaceComponent {
                     @APILocals(name = "defaultsFormLayout", type = FormLayout.class),
                     @APILocals(name = "generalLayout", type = Div.class),
                     @APILocals(name = "labelsLayout", type = Component.class),
-                    @APILocals(name = "diaryLayout", type = Component.class)})
+                    @APILocals(name = "diaryLayout", type = Component.class),
+                    @APILocals(name = "targetsLayout", type = Component.class)})
     @Override
     public Component create() throws Exception {
         mainLayout = new VerticalLayout();
@@ -143,6 +148,14 @@ public class UserPart implements WorkspaceComponent {
             }
         });
         tabSheet.add(loc.getValue(NM_L.LABEL_DIARY), diaryLayout);
+
+        Component targetsLayout = targetsSection.create();
+        targetsSection.setOnChange(() -> {
+            if (!loading) {
+                setChanged(true);
+            }
+        });
+        tabSheet.add(loc.getValue(NM_L.LABEL_TARGETS), targetsLayout);
 
         extensionSettings = new Accordion();
         extensionSettings.setSizeFull();
@@ -264,6 +277,7 @@ public class UserPart implements WorkspaceComponent {
             profileSection.load(userSetting);
             labelsSection.load(userSetting);
             diarySection.load(userSetting);
+            targetsSection.load();
         } catch (Exception e) {
             UIUtils.internalServerError(loc, e);
         } finally {
@@ -353,6 +367,7 @@ public class UserPart implements WorkspaceComponent {
             userSetting.setPortionsFirst(Boolean.TRUE.equals(portionsFirstSelect.getValue()));
             labelsSection.apply(userSetting);
             diarySection.apply(userSetting);
+            targetsSection.apply();
             profileSection.apply();
             energyProfileService.save(userSetting, profileSection.getManualLimit());
             setChanged(false);

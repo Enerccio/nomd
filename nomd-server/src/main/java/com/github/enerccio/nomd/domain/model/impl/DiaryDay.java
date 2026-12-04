@@ -37,6 +37,32 @@ public class DiaryDay extends ExtendableEntity {
     @Transient
     private String aiNoteAt;
 
+    /**
+     * The ids of the supplement stacks the user unticked on the day (comma separated): one that logs itself does not log
+     * itself again.
+     */
+    @ExtendedAttribute
+    @Transient
+    private String skippedStacks;
+
+    /** The stacks the user unticked on the day. */
+    public java.util.Set<Long> getSkippedStacks() {
+        java.util.Set<Long> ids = new java.util.LinkedHashSet<>();
+        if (skippedStacks != null) {
+            for (String id : skippedStacks.split(",")) {
+                if (!id.isBlank()) {
+                    ids.add(Long.parseLong(id.strip()));
+                }
+            }
+        }
+        return ids;
+    }
+
+    public void setSkippedStacks(java.util.Set<Long> ids) {
+        this.skippedStacks = ids == null || ids.isEmpty() ? null
+                : String.join(",", ids.stream().map(String::valueOf).toList());
+    }
+
     public LocalDate getDay() {
         return DayKeys.parse(day);
     }

@@ -23,6 +23,12 @@ public interface DiaryDayService extends ExtendableService<DiaryDay, DiaryDayRep
     /** Sets the note of the day, creating its row when needed. */
     DiaryDay setNote(LocalDate day, String note) throws Exception;
 
+    /** The supplement stacks the user unticked on the day: they do not log themselves on it again. */
+    java.util.Set<Long> findSkippedStacks(LocalDate day) throws Exception;
+
+    /** Marks the stack unticked (skipped) on the day, or not. */
+    void setStackSkipped(LocalDate day, long stack, boolean skipped) throws Exception;
+
     /** The user's completed days from and to (both included). */
     List<LocalDate> findCompletedDays(LocalDate from, LocalDate to) throws Exception;
 

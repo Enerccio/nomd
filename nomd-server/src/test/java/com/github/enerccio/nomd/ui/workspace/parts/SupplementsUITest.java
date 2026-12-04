@@ -1,0 +1,150 @@
+package com.github.enerccio.nomd.ui.workspace.parts;
+
+import com.github.enerccio.llm.commons.domain.service.SettingService;
+import com.github.enerccio.llm.commons.test.PlatformUITestBase;
+import com.github.enerccio.nomd.domain.collections.FoodKind;
+import com.github.enerccio.nomd.domain.collections.Nutrient;
+import com.github.enerccio.nomd.domain.model.impl.Food;
+import com.github.enerccio.nomd.domain.model.impl.SupplementStack;
+import com.github.enerccio.nomd.domain.model.impl.settings.UserSetting;
+import com.github.enerccio.nomd.domain.service.DiaryEntryService;
+import com.github.enerccio.nomd.domain.service.FoodService;
+import com.github.enerccio.nomd.domain.service.NutrientTargetService;
+import com.github.enerccio.nomd.domain.service.SupplementStackService;
+import com.github.enerccio.nomd.ui.NomdCssStyles;
+import com.github.enerccio.nomd.ui.workspace.diary.DiaryInfoPanel;
+import com.github.enerccio.nomd.ui.workspace.diary.DiaryTable;
+import com.github.enerccio.nomd.ui.workspace.parts.settings.TargetsSection;
+import com.vaadin.flow.component.Component;
+import com.vaadin.flow.component.HasStyle;
+import com.vaadin.flow.component.UI;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+
+import java.time.DayOfWeek;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Stream;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.within;
+
+/**
+ * The Supplements tab saving a stack, the diary's Supplements group (a stack planned and not taken, then taken), and
+ * the nutrient targets with the warning of an upper limit passed.
+ */
+class SupplementsUITest extends PlatformUITestBase {
+
+    private static final LocalDate DAY = LocalDate.of(2026, 5, 4);
+
+    @Autowired
+    private FoodService foodService;
+
+    @Autowired
+    private SupplementStackService stackService;
+
+    @Autowired
+    private DiaryEntryService diaryService;
+
+    @Autowired
+    private NutrientTargetService targetService;
+
+    @Autowired
+    private SettingService settingService;
+
+    private Food zinc() throws Exception {
+        Food food = new Food();
+        food.setName(uniqueName("zinc"));
+        food.setKind(FoodKind.SUPPLEMENT);
+        food = foodService.save(food);
+        foodService.setNutrients(food, Map.of(Nutrient.ZINC, 25.0), null);
+        return food;
+    }
+
+    private static Stream<Component> walk(Component root) {
+        return Stream.concat(Stream.of(root), root.getChildren().flatMap(SupplementsUITest::walk));
+    }
+
+    @Test
+    void theTabSavesAStackAndListsIt() throws Exception {
+        login();
+        Food zinc = zinc();
+        SupplementsPart part = new SupplementsPart(null);
+        UI.getCurrent().add(part.create());
+        assertThat(part.stacksForTest()).isEmpty();
+
+        part.editForTest(new SupplementStack());
+        part.saveForTest("Morning", "08:30", Set.of(DayOfWeek.MONDAY), true, List.of(zinc), 2);
+
+        assertThat(part.stacksForTest()).singleElement().satisfies(stack -> {
+            assertThat(stack.getName()).isEqualTo("Morning");
+            assertThat(stack.getTime()).isEqualTo("08:30");
+            assertThat(stack.getDays()).containsExactly(DayOfWeek.MONDAY);
+            assertThat(stack.isAutoLog()).isTrue();
+            assertThat(stackService.items(stack)).singleElement()
+                    .satisfies(item -> assertThat(item.amount()).isEqualTo(2.0));
+        });
+    }
+
+    @Test
+    void theDiaryShowsAPlannedStackNotTakenThenTakenWithItsItems() throws Exception {
+        login();
+        Food zinc = zinc();
+        SupplementStack stack = new SupplementStack();
+        stack.setName("Evening");
+        stack = stackService.saveStack(stack, List.of(new SupplementStackService.Item(zinc, 2, null)));
+        DiaryTable table = new DiaryTable().create();
+        UI.getCurrent().add(table);
+
+        table.show(DAY, false, List.of(), false, diaryService.findDay(DAY), List.of(), List.of(),
+                stackService.plannedOn(DAY));
+        DiaryTable.Row supplements = table.getRoots().getLast();
+        assertThat(supplements.getKind()).isEqualTo(DiaryTable.Kind.SUPPLEMENTS);
+        assertThat(supplements.getChildren()).singleElement().satisfies(row -> {
+            assertThat(row.getKind()).isEqualTo(DiaryTable.Kind.STACK);
+            assertThat(row.getChildren()).isEmpty();
+            assertThat(row.getAmountText()).isNotEmpty();
+        });
+
+        stackService.take(stack, DAY);
+        table.show(DAY, false, List.of(), false, diaryService.findDay(DAY), List.of(), List.of(),
+                stackService.plannedOn(DAY));
+        supplements = table.getRoots().getLast();
+        // the stack's entries stand under it, not under Other
+        assertThat(table.getRoots().get(table.getRoots().size() - 2).getChildren()).isEmpty();
+        assertThat(supplements.getChildren().getFirst().getChildren()).hasSize(1);
+        assertThat(supplements.getValues().get(Nutrient.ZINC)).isCloseTo(50, within(0.001));
+    }
+
+    @Test
+    void targetsAreSavedAndAnUpperLimitPassedIsWarnedAbout() throws Exception {
+        login();
+        TargetsSection section = new TargetsSection();
+        UI.getCurrent().add(section.create());
+        section.load();
+        assertThat(section.shownForTest()).doesNotContain(Nutrient.ENERGY).contains(Nutrient.ZINC);
+
+        section.setForTest(Nutrient.ZINC, 11.0, null, 40.0);
+        section.apply();
+        assertThat(targetService.findTarget(Nutrient.ZINC).getUpperLimit()).isEqualTo(40.0);
+        section.onlySetForTest(true);
+        assertThat(section.shownForTest()).containsExactly(Nutrient.ZINC);
+
+        UserSetting setting = settingService.getOrCreate(UserSetting.class);
+        DiaryInfoPanel panel = new DiaryInfoPanel().create();
+        UI.getCurrent().add(panel);
+        panel.show(new DiaryInfoPanel.DayInfo(0, null, false, Map.of(Nutrient.ZINC, 30.0), List.of(), List.of(), 1,
+                false, setting));
+        assertThat(walk(panel).filter(c -> c instanceof HasStyle styled && styled.hasClassName(NomdCssStyles.DIARY_UPPER_WARNING))).isEmpty();
+        panel.show(new DiaryInfoPanel.DayInfo(0, null, false, Map.of(Nutrient.ZINC, 50.0), List.of(), List.of(), 1,
+                false, setting));
+        assertThat(walk(panel).filter(c -> c instanceof HasStyle styled && styled.hasClassName(NomdCssStyles.DIARY_UPPER_WARNING))).hasSize(1);
+
+        // cleared targets are removed
+        section.setForTest(Nutrient.ZINC, null, null, null);
+        section.apply();
+        assertThat(targetService.findTarget(Nutrient.ZINC)).isNull();
+    }
+}

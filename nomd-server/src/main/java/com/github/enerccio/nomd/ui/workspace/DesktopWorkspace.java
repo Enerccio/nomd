@@ -64,6 +64,8 @@ public class DesktopWorkspace implements Workspace {
     private boolean followingSections;
 
     private final StatisticsPart statisticsPart = new StatisticsPart(this);
+    private final SupplementsPart supplementsPart = new SupplementsPart(this);
+    private Component supplementsPartComponent;
     private Component statisticsPartComponent;
 
     private final UserPart userPart = new UserPart(this);
@@ -99,6 +101,7 @@ public class DesktopWorkspace implements Workspace {
                     @APILocals(name = "diaryTabHeader", type = HorizontalLayout.class),
                     @APILocals(name = "diaryNameSpan", type = Span.class),
                     @APILocals(name = "diaryTab", type = Tab.class),
+                    @APILocals(name = "supplementsTab", type = Tab.class),
                     @APILocals(name = "statisticsTab", type = Tab.class),
                     @APILocals(name = "userTabHeader", type = HorizontalLayout.class),
                     @APILocals(name = "userNameSpan", type = Span.class),
@@ -125,6 +128,7 @@ public class DesktopWorkspace implements Workspace {
         dashboardPartComponent = dashboardPart.create();
         diaryPartComponent = diaryPart.create();
         statisticsPartComponent = statisticsPart.create();
+        supplementsPartComponent = supplementsPart.create();
         userPartComponent = userPart.create();
         aiPartComponent = aiPart.create();
         resourcesPartComponent = resourcesPart.create();
@@ -144,6 +148,9 @@ public class DesktopWorkspace implements Workspace {
         tabToComponent.put(diaryTab, diaryPart);
 
         addFoodSections();
+
+        Tab supplementsTab = tabs.add(tabHeader(NM_L.LABEL_SUPPLEMENTS), supplementsPartComponent);
+        tabToComponent.put(supplementsTab, supplementsPart);
 
         Tab statisticsTab = tabs.add(tabHeader(NM_L.LABEL_STATISTICS), statisticsPartComponent);
         tabToComponent.put(statisticsTab, statisticsPart);
@@ -442,6 +449,7 @@ public class DesktopWorkspace implements Workspace {
         dashboardPart.refresh();
         diaryPart.refresh();
         statisticsPart.refresh();
+        supplementsPart.refresh();
         userPart.refresh();
         aiPart.refresh();
         resourcesPart.refresh();

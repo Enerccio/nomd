@@ -78,6 +78,11 @@
     color: var(--lumo-secondary-text-color);
 }
 
+/* Custom foods: all, foods or supplements */
+.food-list-kind {
+    flex: 0 0 11em;
+}
+
 /* the general settings: the defaults and the user's profile, scrolled together */
 .settings-general {
     height: 100%;
@@ -212,6 +217,11 @@
 .food-item-category,
 .food-item-brand {
     flex: 1 1 12em;
+}
+
+/* a supplement's unit (tablet, capsule) */
+.food-item-unit {
+    flex: 0 1 10em;
 }
 
 .food-item-top {
@@ -1402,4 +1412,89 @@
 .photo-total {
     font-weight: 600;
     align-self: flex-end;
+}
+
+.supplements-part {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: var(--lumo-space-l);
+    padding: var(--lumo-space-m);
+    box-sizing: border-box;
+    height: 100%;
+}
+
+.supplements-list {
+    flex: 1 1 22em;
+    max-width: 34em;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--lumo-space-s);
+}
+
+.supplements-list vaadin-grid {
+    width: 100%;
+}
+
+.supplements-editor {
+    flex: 2 1 28em;
+    max-width: 52em;
+    display: flex;
+    flex-direction: column;
+    gap: var(--lumo-space-s);
+}
+
+.supplements-title {
+    margin: 0;
+}
+
+.supplements-fields {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--lumo-space-m);
+}
+
+.supplements-add {
+    width: 100%;
+}
+
+.supplements-buttons {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--lumo-space-s);
+}
+
+.targets-section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--lumo-space-s);
+    height: 100%;
+    max-width: 60em;
+}
+
+.targets-tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--lumo-space-m);
+}
+
+.targets-grid {
+    flex: 1 1 auto;
+    min-height: 20em;
+}
+
+.diary-upper-warning {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--lumo-space-xs);
+    color: var(--lumo-error-text-color);
+    font-size: var(--lumo-font-size-s);
+}
+
+.diary-upper-warning vaadin-icon {
+    flex: 0 0 auto;
+    width: var(--lumo-icon-size-s);
+    height: var(--lumo-icon-size-s);
 }

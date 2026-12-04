@@ -189,6 +189,10 @@
         <property name="entityManager" ref="em"/>
     </bean>
 
+    <bean id="supplementStackRepository" class="com.github.enerccio.nomd.domain.repository.impl.JpaSupplementStackRepository">
+        <property name="entityManager" ref="em"/>
+    </bean>
+
     <bean id="batchRepository" class="com.github.enerccio.nomd.domain.repository.impl.JpaBatchRepository">
         <property name="entityManager" ref="em"/>
     </bean>
@@ -230,6 +234,10 @@
 
     <bean class="com.github.enerccio.nomd.domain.service.impl.CookwareServiceImpl">
         <property name="repository" ref="cookwareRepository" />
+    </bean>
+
+    <bean class="com.github.enerccio.nomd.domain.service.impl.SupplementStackServiceImpl">
+        <property name="repository" ref="supplementStackRepository" />
     </bean>
 
     <bean class="com.github.enerccio.nomd.domain.service.impl.BatchServiceImpl">

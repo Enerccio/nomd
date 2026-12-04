@@ -88,6 +88,19 @@ public class DiaryEntry extends ExtendableEntity {
     @Transient
     private String originId;
 
+    /** The id of the supplement stack whose taking logged the entry, {@code null} for an entry logged on its own. */
+    @ExtendedAttribute
+    @Transient
+    private Long stack;
+
+    public Long getStack() {
+        return stack;
+    }
+
+    public void setStack(Long stack) {
+        this.stack = stack;
+    }
+
     public LocalDate getDay() {
         return DayKeys.parse(day);
     }

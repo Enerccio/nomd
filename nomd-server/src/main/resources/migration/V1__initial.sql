@@ -691,6 +691,30 @@ INSERT INTO nutrient_targets_SEQ (next_val) VALUES (1);
 
 create index ix_nutrient_targets_owner on nutrient_targets (userId, nutrient);
 
+-- supplement stacks: their items, days, time and dates are extended attributes
+create table supplement_stacks
+(
+    id              bigint      not null
+        primary key,
+    creation        timestamp,
+    is_deleted      boolean     not null,
+    modification    timestamp,
+    uuid            varchar(36) not null
+        unique,
+    extendedContent blob,
+    _fulltext       clob,
+    userId          bigint,
+    name            varchar(255) not null
+);
+
+create table supplement_stacks_SEQ
+(
+    next_val bigint
+);
+INSERT INTO supplement_stacks_SEQ (next_val) VALUES (1);
+
+create index ix_supplement_stacks_owner on supplement_stacks (userId);
+
 create table biometrics
 (
     id              bigint      not null

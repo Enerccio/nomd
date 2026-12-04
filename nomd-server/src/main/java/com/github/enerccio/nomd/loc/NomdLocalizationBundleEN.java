@@ -211,6 +211,22 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_FOODS_FROM_PHOTOS, "Foods from photos");
         setValue(NM_L.LABEL_FIND_FOODS, "Find the foods");
         setValue(NM_L.LABEL_CREATED_FOODS, "Foods created");
+        setValue(NM_L.LABEL_UNIT_NAME, "Unit");
+        setValue(NM_L.LABEL_ALL_KINDS, "All kinds");
+        setValue(NM_L.LABEL_NEW_SUPPLEMENT, "New supplement");
+        setValue(NM_L.LABEL_SUPPLEMENTS, "Supplements");
+        setValue(NM_L.LABEL_NEW_STACK, "New stack");
+        setValue(NM_L.LABEL_ADD_ITEM, "Add");
+        setValue(NM_L.LABEL_DAYS, "Days");
+        setValue(NM_L.LABEL_EVERY_DAY, "Every day");
+        setValue(NM_L.LABEL_LOG_AUTOMATICALLY, "Log by itself");
+        setValue(NM_L.LABEL_TAKEN, "Taken");
+        setValue(NM_L.LABEL_TARGETS, "Nutrient targets");
+        setValue(NM_L.LABEL_MINIMUM, "Minimum");
+        setValue(NM_L.LABEL_MAXIMUM, "Maximum");
+        setValue(NM_L.LABEL_UPPER_LIMIT, "Upper limit");
+        setValue(NM_L.LABEL_ONLY_SET_TARGETS, "Only those set");
+        setValue(NM_L.LABEL_NUTRIENT, "Nutrient");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Uninstalled");
@@ -231,6 +247,7 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.ENUM_DOMAIN_NUTRIENT_TARGET, "Nutrient target");
         setValue(NM_L.ENUM_DOMAIN_BIOMETRIC, "Biometric");
         setValue(NM_L.ENUM_DOMAIN_EXERCISE, "Exercise");
+        setValue(NM_L.ENUM_DOMAIN_SUPPLEMENT_STACK, "Supplement stack");
         setValue(NM_L.ENUM_NUTRIENT_ENERGY, "Energy");
         setValue(NM_L.ENUM_NUTRIENT_WATER, "Water");
         setValue(NM_L.ENUM_NUTRIENT_CAFFEINE, "Caffeine");
@@ -447,6 +464,7 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.ERROR_MODEL_NOT_MULTIMODAL, "The model %s does not take images: mark it Multimodal in Inference Providers.");
         setValue(NM_L.ERROR_PHOTO_FAILED, "No proposal: %s");
         setValue(NM_L.ERROR_NOT_AN_IMAGE, "%s is not an image nomd can read (JPEG, PNG, GIF).");
+        setValue(NM_L.ERROR_STACK_NAME_EMPTY, "The stack needs a name.");
 
         // --- MSG ---
         setValue(NM_L.MSG_EXTENSION_INSTALLED_SUCCESS, "Extension loaded successfully.");
@@ -572,6 +590,15 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_FOOD_PHOTO_REPLY_PLACEHOLDER, "Ask or say what to fix");
         setValue(NM_L.MSG_NO_FOODS_CREATED, "No food created.");
         setValue(NM_L.MSG_FOOD_PHOTO_CREATED_HINT, "Created from labels into Custom foods; they stay even when you discard the entries.");
+        setValue(NM_L.MSG_UNIT_PLACEHOLDER, "tablet, capsule, scoop");
+        setValue(NM_L.MSG_STACKS_HINT, "A stack is supplements taken together: each with its dose, on the days and at the time you take them. The diary shows the stacks planned for a day under Supplements; tick one to log it, or let it log itself.");
+        setValue(NM_L.MSG_NO_STACKS, "No stacks yet.");
+        setValue(NM_L.MSG_STACK_EMPTY, "Add the supplements of the stack (or any food) with their doses.");
+        setValue(NM_L.MSG_STACK_NOT_TAKEN, "not taken");
+        setValue(NM_L.MSG_STACK_DELETE, "Delete the stack %s? The entries it logged stay in the diary.");
+        setValue(NM_L.MSG_STACK_SAVED, "Stack saved.");
+        setValue(NM_L.MSG_UPPER_LIMITS_PASSED, "Above the upper limit: %s");
+        setValue(NM_L.MSG_TARGETS_HINT, "The minimum and maximum you aim for each day, and the tolerable upper intake level: the diary warns when food and supplements together pass it. Energy is set under Body and daily energy.");
         setValue(NM_L.DESC_USERNAME, "Your name: the full name of your account, else the login.");
         setValue(NM_L.DESC_LANGUAGE, "The language of the interface, the one to answer in.");
         setValue(NM_L.DESC_TODAY, "Today's date.");

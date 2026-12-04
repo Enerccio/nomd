@@ -5,6 +5,7 @@ import com.github.enerccio.nomd.domain.model.impl.Food;
 import com.github.enerccio.nomd.domain.model.impl.FoodNutrient;
 import com.github.enerccio.nomd.domain.model.impl.RecipeIngredient;
 import com.github.enerccio.nomd.domain.model.impl.Cookware;
+import com.github.enerccio.nomd.domain.model.impl.SupplementStack;
 import com.github.enerccio.nomd.domain.model.impl.Batch;
 import com.github.enerccio.nomd.domain.model.impl.DiaryEntry;
 import com.github.enerccio.nomd.domain.model.impl.DiaryDay;
@@ -23,6 +24,7 @@ public class NomdLocalizationImpl extends LocalizationImpl {
         putDomainObject(FoodNutrient.class, NM_L.ENUM_DOMAIN_FOOD_NUTRIENT);
         putDomainObject(RecipeIngredient.class, NM_L.ENUM_DOMAIN_RECIPE_INGREDIENT);
         putDomainObject(Cookware.class, NM_L.ENUM_DOMAIN_COOKWARE);
+        putDomainObject(SupplementStack.class, NM_L.ENUM_DOMAIN_SUPPLEMENT_STACK);
         putDomainObject(Batch.class, NM_L.ENUM_DOMAIN_BATCH);
         putDomainObject(DiaryEntry.class, NM_L.ENUM_DOMAIN_DIARY_ENTRY);
         putDomainObject(DiaryDay.class, NM_L.ENUM_DOMAIN_DIARY_DAY);

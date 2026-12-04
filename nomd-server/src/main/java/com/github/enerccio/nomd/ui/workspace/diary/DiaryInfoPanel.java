@@ -4,6 +4,8 @@ import com.github.enerccio.llm.commons.domain.traits.*;
 import com.github.enerccio.llm.commons.loc.Localization;
 import com.github.enerccio.nomd.domain.collections.Nutrient;
 import com.github.enerccio.nomd.domain.model.NutrientWarning;
+import com.github.enerccio.nomd.domain.service.NutrientTargetService;
+import com.github.enerccio.nomd.domain.model.impl.NutrientTarget;
 import com.github.enerccio.nomd.domain.model.impl.settings.UserSetting;
 import com.github.enerccio.nomd.loc.NM_L;
 import com.github.enerccio.nomd.ui.NomdCssStyles;
@@ -72,6 +74,9 @@ public class DiaryInfoPanel extends Div {
 
     @Autowired
     private Localization loc;
+
+    @Autowired
+    private NutrientTargetService targetService;
 
     private final Div tiles = new Div();
     private final Div bars = new Div();
@@ -238,9 +243,43 @@ public class DiaryInfoPanel extends Div {
             bars.add(bar(loc.getValue(nutrient.getLabel()), info.totals().getOrDefault(nutrient, 0.0),
                     nutrient.getUnit().getSymbol(), warning.below(), warning.above(), null, scale));
         }
+        upperLimits(info.totals());
         showSummary(info);
         showRing(groupRing, info.byGroup(), info.eaten(), false);
         showRing(categoryRing, info.byCategory(), info.eaten(), true);
+    }
+
+    /** A warning under the bars when the day's food and supplements pass a nutrient's tolerable upper intake level. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "totals", type = Map.class)},
+            locals = {@APILocals(name = "passed", type = List.class),
+                    @APILocals(name = "target", type = NutrientTarget.class),
+                    @APILocals(name = "amount", type = Double.class),
+                    @APILocals(name = "unit", type = String.class),
+                    @APILocals(name = "e", type = Exception.class),
+                    @APILocals(name = "warning", type = Div.class)})
+    private void upperLimits(Map<Nutrient, Double> totals) {
+        List<String> passed = new ArrayList<>();
+        try {
+            for (NutrientTarget target : targetService.findTargets().values()) {
+                Double amount = totals.get(target.getNutrient());
+                if (target.getUpperLimit() != null && amount != null && amount > target.getUpperLimit()) {
+                    String unit = target.getNutrient().getUnit().getSymbol();
+                    passed.add(loc.getValue(target.getNutrient().getLabel()) + " "
+                            + NutrientFormat.format(amount, unit, loc.getLocale()) + " / "
+                            + NutrientFormat.format(target.getUpperLimit(), unit, loc.getLocale()));
+                }
+            }
+        } catch (Exception e) {
+            return;
+        }
+        if (!passed.isEmpty()) {
+            Div warning = new Div(VaadinIcon.WARNING.create(), new Span(String.format(
+                    loc.getValue(NM_L.MSG_UPPER_LIMITS_PASSED), String.join(", ", passed))));
+            warning.addClassName(NomdCssStyles.DIARY_UPPER_WARNING);
+            bars.add(warning);
+        }
     }
 
     @PublicAPI(from = "0.1.0",

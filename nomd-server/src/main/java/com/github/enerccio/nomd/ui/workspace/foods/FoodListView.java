@@ -21,6 +21,7 @@ import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
+import com.vaadin.flow.component.select.Select;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.data.value.ValueChangeMode;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -59,6 +60,8 @@ public class FoodListView {
     private final FoodSection section;
     private final Map<String, String> energies = new HashMap<>();
     private TextField search;
+    // Custom foods: all, foods only or supplements only
+    private Select<FoodKind> kindFilter;
     private Grid<Food> grid;
     private Span hint;
     private List<Food> own = List.of();
@@ -84,6 +87,7 @@ public class FoodListView {
             locals = {@APILocals(name = "layout", type = VerticalLayout.class),
                     @APILocals(name = "top", type = HorizontalLayout.class),
                     @APILocals(name = "create", type = Button.class),
+                    @APILocals(name = "supplement", type = Button.class),
                     @APILocals(name = "fromPhotos", type = Button.class)})
     public Component create() throws Exception {
         VerticalLayout layout = new VerticalLayout();
@@ -129,6 +133,18 @@ public class FoodListView {
             top.add(create);
         }
         if (section == FoodSection.CUSTOM_FOODS) {
+            kindFilter = new Select<>();
+            kindFilter.setItems(FoodKind.FOOD, FoodKind.SUPPLEMENT);
+            kindFilter.setEmptySelectionAllowed(true);
+            kindFilter.setEmptySelectionCaption(loc.getValue(NM_L.LABEL_ALL_KINDS));
+            kindFilter.setItemLabelGenerator(kind -> kind == null ? loc.getValue(NM_L.LABEL_ALL_KINDS)
+                    : loc.getValue(kind.getLabel()));
+            kindFilter.addValueChangeListener(e -> showSafely());
+            kindFilter.addClassName(NomdCssStyles.FOOD_LIST_KIND);
+            top.addComponentAtIndex(1, kindFilter);
+            Button supplement = new Button(loc.getValue(NM_L.LABEL_NEW_SUPPLEMENT), VaadinIcon.PILL.create(),
+                    e -> open(newSupplement()));
+            top.add(supplement);
             Button fromPhotos = new Button(loc.getValue(NM_L.LABEL_FOODS_FROM_PHOTOS), VaadinIcon.CAMERA.create(),
                     e -> new PhotoLogDialog(this::showSafely, this::open).open());
             top.add(fromPhotos);
@@ -156,6 +172,17 @@ public class FoodListView {
         } catch (Exception e) {
             UIUtils.internalServerError(loc, e);
         }
+    }
+
+    /** A new supplement (values per unit), not saved yet. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = Food.class),
+            locals = {@APILocals(name = "food", type = Food.class)})
+    private Food newSupplement() {
+        Food food = new Food();
+        food.setName("");
+        food.setKind(FoodKind.SUPPLEMENT);
+        return food;
     }
 
     /** A new food of the section, not saved yet. */
@@ -261,6 +288,7 @@ public class FoodListView {
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "text", type = String.class),
                     @APILocals(name = "shown", type = List.class),
+                    @APILocals(name = "kind", type = FoodKind.class),
                     @APILocals(name = "food", type = Food.class)})
     private void show() throws Exception {
         String text = search.getValue() == null ? "" : search.getValue().trim().toLowerCase(Locale.ROOT);
@@ -271,7 +299,11 @@ public class FoodListView {
         }
         hint.setVisible(false);
         List<Food> shown = new ArrayList<>();
+        FoodKind kind = kindFilter == null ? null : kindFilter.getValue();
         for (Food food : own) {
+            if (kind != null && food.getKind() != kind) {
+                continue;
+            }
             if (text.isEmpty() || contains(food.getName(), text) || contains(food.getBrand(), text)) {
                 shown.add(food);
             }
@@ -310,7 +342,12 @@ public class FoodListView {
         return energies.computeIfAbsent(food.getId() != null ? "#" + food.getId() : food.getSource() + ":" + food.getSourceId(), key -> {
             try {
                 Double kcal = foodService.getNutrients(food).get(Nutrient.ENERGY);
-                return kcal == null ? "" : String.format(loc.getLocale(), "%.0f", kcal);
+                if (kcal == null) {
+                    return "";
+                }
+                // a supplement's values are per unit, not per 100 g
+                return String.format(loc.getLocale(), "%.0f", kcal) + (food.isPerUnit() ? " / "
+                        + (food.getUnitName() == null ? loc.getValue(NM_L.LABEL_UNIT) : food.getUnitName()) : "");
             } catch (Exception e) {
                 return "";
             }

@@ -31,6 +31,7 @@ import com.github.enerccio.nomd.domain.service.DiaryDayService;
 import com.github.enerccio.nomd.domain.service.DiaryEntryService;
 import com.github.enerccio.nomd.domain.service.EnergyProfileService;
 import com.github.enerccio.nomd.domain.service.ExerciseService;
+import com.github.enerccio.nomd.domain.service.SupplementStackService;
 import com.github.enerccio.nomd.loc.NM_L;
 import com.github.enerccio.nomd.ui.NomdCssStyles;
 import com.github.enerccio.nomd.ui.components.food.NutrientDetails;
@@ -111,6 +112,9 @@ public class DiaryPart implements WorkspaceComponent {
 
     @Autowired
     private DiaryAssistantService assistantService;
+
+    @Autowired
+    private SupplementStackService stackService;
 
     private UnorderedList importWarnings;
 
@@ -269,10 +273,13 @@ public class DiaryPart implements WorkspaceComponent {
         setting = settingService.getOrCreate(UserSetting.class);
         today = setting.dayOf(LocalDateTime.now());
         completed = diaryService.isCompleted(day);
+        // the stacks that log themselves are logged when their day is opened (not before it comes)
+        stackService.logAutomatic(day, today);
         List<DiaryEntry> entries = diaryService.findDay(day);
         List<Biometric> biometrics = biometricService.findDay(day);
         List<Exercise> exercises = exerciseService.findDays(day, day);
-        table.show(day, completed, setting.getMealGroups(), setting.isPortionsFirst(), entries, biometrics, exercises);
+        table.show(day, completed, setting.getMealGroups(), setting.isPortionsFirst(), entries, biometrics, exercises,
+                stackService.plannedOn(day));
         calendar.show(day, today);
         double burned = 0;
         for (Exercise exercise : exercises) {
@@ -283,7 +290,7 @@ public class DiaryPart implements WorkspaceComponent {
         List<DiaryInfoPanel.Share> byGroup = new ArrayList<>();
         Map<String, Double> categories = new LinkedHashMap<>();
         for (DiaryTable.Row root : table.getRoots()) {
-            if (root.getKind() != DiaryTable.Kind.GROUP) {
+            if (root.getKind() != DiaryTable.Kind.GROUP && root.getKind() != DiaryTable.Kind.SUPPLEMENTS) {
                 continue;
             }
             root.getValues().forEach((nutrient, amount) -> dayTotals.merge(nutrient, amount, Double::sum));
@@ -313,6 +320,10 @@ public class DiaryPart implements WorkspaceComponent {
     private void addCategories(DiaryTable.Row row, Map<String, Double> categories) {
         if (!row.getChildren().isEmpty()) {
             row.getChildren().forEach(child -> addCategories(child, categories));
+            return;
+        }
+        if (row.getFood() == null) {
+            // a stack not taken
             return;
         }
         String category = row.getFood().getCategory();
@@ -487,9 +498,12 @@ public class DiaryPart implements WorkspaceComponent {
             DiaryTable.Row parent = row.getParent();
             String within = parent == null ? null : parent.getKind() == DiaryTable.Kind.GROUP
                     || parent.getKind() == DiaryTable.Kind.BIOMETRICS || parent.getKind() == DiaryTable.Kind.EXERCISES
-                    ? parent.getName() : "ingredient of " + parent.getName();
+                    || parent.getKind() == DiaryTable.Kind.SUPPLEMENTS ? parent.getName()
+                    : parent.getKind() == DiaryTable.Kind.STACK ? "supplement stack " + parent.getName()
+                    : "ingredient of " + parent.getName();
             boolean food = row.getKind() == DiaryTable.Kind.ENTRY || row.getKind() == DiaryTable.Kind.INGREDIENT
-                    || row.getKind() == DiaryTable.Kind.GROUP;
+                    || row.getKind() == DiaryTable.Kind.GROUP || row.getKind() == DiaryTable.Kind.STACK
+                    || row.getKind() == DiaryTable.Kind.SUPPLEMENTS;
             list.add(new DiaryAssistantService.Selected(row.getKind().name().toLowerCase(Locale.ROOT), row.getName(),
                     DiaryAssistantService.foodId(row.getFood()), row.getAmountText(), within,
                     food ? Map.copyOf(row.getValues()) : Map.of()));

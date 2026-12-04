@@ -106,6 +106,7 @@ public class FoodItemView {
     private TextField nameField;
     private ComboBox<String> categoryField;
     private ComboBox<String> brandField;
+    private TextField unitField;
     private Button saveButton;
     private BarcodeView barcodes;
     private PortionTable portions;
@@ -229,6 +230,15 @@ public class FoodItemView {
         brandField.addValueChangeListener(e -> changed());
         brandField.addClassName(NomdCssStyles.FOOD_ITEM_BRAND);
         Div row = new Div(nameField, brandField, categoryField);
+        if (food.isPerUnit()) {
+            // a supplement's values are per unit: what one is called (tablet, capsule, scoop)
+            unitField = new TextField(loc.getValue(NM_L.LABEL_UNIT_NAME));
+            unitField.setPlaceholder(loc.getValue(NM_L.MSG_UNIT_PLACEHOLDER));
+            unitField.setValueChangeMode(ValueChangeMode.EAGER);
+            unitField.addValueChangeListener(e -> changed());
+            unitField.addClassName(NomdCssStyles.FOOD_ITEM_UNIT);
+            row.add(unitField);
+        }
         row.addClassName(NomdCssStyles.FOOD_ITEM_NAME_ROW);
         return row;
     }
@@ -389,6 +399,9 @@ public class FoodItemView {
                 nameField.setValue(food.getName() == null ? "" : food.getName());
                 categoryField.setValue(food.getCategory());
                 brandField.setValue(food.getBrand());
+                if (unitField != null) {
+                    unitField.setValue(food.getUnitName() == null ? "" : food.getUnitName());
+                }
             }
             barcodes.setBarcodes(food.getBarcodes());
             // the portion the food is offered in (none for grams): the label shows it, or 100 g
@@ -653,6 +666,7 @@ public class FoodItemView {
                 || (ingredients != null && ingredients.isChanged())
                 || !Objects.equals(blankToNull(categoryField.getValue()), blankToNull(food.getCategory()))
                 || !Objects.equals(blankToNull(brandField.getValue()), blankToNull(food.getBrand()))
+                || unitField != null && !Objects.equals(blankToNull(unitField.getValue()), blankToNull(food.getUnitName()))
                 || !barcodes.getBarcodes().equals(food.getBarcodes())
                 || !Objects.equals(blankToNull(notes.getValue()), blankToNull(food.getNotes()))
                 || !cleanPortions().equals(food.getPortions())
@@ -745,6 +759,9 @@ public class FoodItemView {
             food.setName(name);
             food.setCategory(blankToNull(categoryField.getValue()));
             food.setBrand(blankToNull(brandField.getValue()));
+            if (unitField != null) {
+                food.setUnitName(blankToNull(unitField.getValue()));
+            }
             food.setBarcodes(barcodes.getBarcodes());
             food.setNotes(blankToNull(notes.getValue()));
             food.setPortions(cleanPortions());
