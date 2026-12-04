@@ -66,3 +66,4 @@ is unverified, whatever wrote it.
 | `11af2eb` |  | `claude-opus-5-5` | yes (auto) |
 | `2a544a0` |  | `claude-opus-5-5` | yes (auto) |
 | `1b4baad` |  | `claude-opus-5-5` | yes (auto) |
+| `495479e` |  | `claude-opus-5-5` | yes (auto) |

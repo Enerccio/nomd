@@ -1240,7 +1240,8 @@ The rules are in `CLAUDE.md`. The model id is not written into commit messages, 
 9. **AI evaluation of the day** (done): the diary's Evaluate sends the day to the language model with the user's
    prompt templates and tools to look into foods and recipes, and keeps its comment on the day; the diary's chat
    (done) asks the same model anything about the diary.
-10. **Later**: receipts, household sharing, Czech interface (nomd's texts), export to Cronometer CSV.
+10. **Later**: receipts, household sharing, export to Cronometer CSV. (The interface in the platform's nine languages,
+    web and iOS, is done: see [Translated names](#translated-names).)
 11. **Translated names** (done): food and exercise names come in the databases' language (mostly English). An
     administrator translates a whole database into a language (Admin → Food databases, see
     [Translated names](#translated-names)) with a model chosen for it, so its foods are shown and found in that
