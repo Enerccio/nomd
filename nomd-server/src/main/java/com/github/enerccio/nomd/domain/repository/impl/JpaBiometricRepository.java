@@ -50,6 +50,22 @@ public class JpaBiometricRepository extends JpaExtendableRepository<Biometric> i
                 .getResultList());
     }
 
+    @Override
+    public List<String> findMetrics(User user) throws Exception {
+        return entityManager.createQuery("SELECT DISTINCT e.metric FROM Biometric e WHERE e.deleted = false"
+                        + " AND e.owner.id = :owner ORDER BY e.metric", String.class)
+                .setParameter("owner", user.getId())
+                .getResultList();
+    }
+
+    @Override
+    public Date findFirstMeasuredAt(User user) throws Exception {
+        return entityManager.createQuery("SELECT MIN(e.measuredAt) FROM Biometric e WHERE e.deleted = false"
+                        + " AND e.owner.id = :owner", Date.class)
+                .setParameter("owner", user.getId())
+                .getSingleResult();
+    }
+
     /** Hydrates the loaded rows (their extended attributes). */
     private List<Biometric> hydrateAll(List<Biometric> rows) throws Exception {
         for (Biometric row : rows) {

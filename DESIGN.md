@@ -8,7 +8,7 @@ boots to the login and a workspace with the diary and the food sections (see [Wo
 services, tests; see [Data model](#data-model)). A food opens in its section with its label, portions and values, editable when it is the user's own; a recipe is edited there by its ingredients (a tree that opens recipes in recipes), final weight (the difference counted as water) and portions by count or weight (see [Workspace](#workspace)). The settings have the user's body and daily energy (BMR, TDEE, the daily calorie limit, see [Body and daily energy](#body-and-daily-energy-settings--general)). nomd's own data file (export and import of a user's foods, recipes, diary, biometrics, exercise and targets, an
 upload in the Diary part, see [Data file](#data-file)) and the shared foods: reference databases (one read-only SQLite file each; the foods in use are cached in the main database, see [Reference databases](#reference-databases-and-the-cache-of-used-foods-decided)): imports for USDA FoodData Central (with Branded Foods), the German BLS 4.0, the Czech NutriDatabáze, the Canadian Nutrient File, the Swiss Food Composition Database, the Swedish Food Agency's database, the Japanese standard tables, Ciqual, CoFID, Fineli and Open Food Facts (Admin
 → Food databases, see [USDA import](#usda-import), [BLS import](#bls-import) and
-[NutriDatabáze import](#nutridatabáze-import), [CNF import](#cnf-import), [Swiss import](#swiss-import), [Swedish import](#swedish-import), [Japanese import](#japanese-import), [Ciqual import](#ciqual-import), [CoFID import](#cofid-import), [Fineli import](#fineli-import), [Open Food Facts import](#open-food-facts-import)). The diary is built, with its AI evaluation of the day (see [The diary](#the-diary) and [The diary's language model](#the-diarys-language-model)); matching, language logging and the API are not yet. Personal data
+[NutriDatabáze import](#nutridatabáze-import), [CNF import](#cnf-import), [Swiss import](#swiss-import), [Swedish import](#swedish-import), [Japanese import](#japanese-import), [Ciqual import](#ciqual-import), [CoFID import](#cofid-import), [Fineli import](#fineli-import), [Open Food Facts import](#open-food-facts-import)). The diary is built, with its AI evaluation of the day (see [The diary](#the-diary) and [The diary's language model](#the-diarys-language-model)), and so are the Dashboard and the Statistics (see [Dashboard and statistics](#dashboard-and-statistics)); matching, language logging and the API are not yet. Personal data
 used during development (Cronometer exports, foods and recipes read from Cronometer) lives in `private/`, never in
 git.
 
@@ -557,8 +557,8 @@ Not built yet: supplement stacks, lab results, household sharing of batches, ali
 
 ## Workspace
 
-The desktop workspace is the platform's navigation on the left (Diary, Recipes, Custom foods, Food database, then the
-platform's Settings, Models, Resources, Trash) and the content on the right. **Built** (the sections' lists and a food's view).
+The desktop workspace is the platform's navigation on the left (Dashboard, Diary, Recipes, Custom foods, Food database,
+Statistics, then the platform's Settings, Models, Resources, Trash) and the content on the right. **Built** (the sections' lists and a food's view).
 
 - **Recipes, custom foods and the food database are one dock** (`FoodsPart`, the platform's `TabDock`), each section a
   tab in a column of its own. Picking a section in the navigation shows it alone; the others are minimized and keep
@@ -699,6 +699,31 @@ Not yet: the day boundary applied to logging, weight entered in pounds.
 - **Settings → Diary → Language model**: the system prompt and the evaluation prompt, empty for the built-in ones
   (`DiaryPrompts`, shown as the placeholder); the hints list the variables and fill the built-in text in to be
   changed. A prompt that is not a valid template is not saved.
+
+### Dashboard and statistics
+
+**Built.** The **Dashboard** is the first tab: buttons that add food, a measurement or exercise to today (the diary's
+own dialogs; food goes under Other), today's numbers, bars and summary as the diary shows them (`DiaryInfoPanel` in its
+compact form, without the note and the rings), the weight over this week, this month or all the time (all the time at
+first), and the streaks: days logged in a row (up to today, or up to yesterday while today is still empty), the longest
+run, days logged, days finished and days finished in a row.
+
+**Statistics** (under Food database) has three graphs, each with its range: all the time (from the first day with food
+or a measurement), the current week, last week (weeks start on Monday), this month, last month, the last two months
+(last month and this one up to today) or custom dates. No range reaches past today.
+
+- **Energy consumed**: the kcal of protein, carbohydrates, fat and alcohol of each day (4, 4, 9, 7 kcal per gram)
+  stacked, protein at the bottom; a day with nothing logged is a gap, not a zero.
+- **Biometrics**: one measurement (weight at first, any the user has), the last of each day, the line going on over
+  the days without one.
+- **General graph**: whatever is picked, energy eaten, net (eaten minus exercise) and burned, any measurement, any
+  nutrient. Each series keeps the color of its place in the list offered; series of one unit share an axis, so two
+  units are two axes (left and right, the unit as the axis title). This breaks the one-axis rule of good charts on
+  purpose: the graph is for spotting what moves with what (energy and weight), not for reading values across.
+
+The graphs are the platform's `ChartJs` (Chart.js) with the configuration built in Java (`LineChart`); the sums of each
+day are one SQL query over the entries and the foods' nutrient rows (`StatisticsService`), so all the time of years of
+diary is quick. Statistics are computed when the tab is opened, not at login.
 
 ## Recipes by weight
 
@@ -1045,7 +1070,8 @@ The rules are in `CLAUDE.md`. The model id is not written into commit messages, 
    numbers.
    Proves the hardest part before any UI exists.
 2. **Server and web diary**: platform app skeleton (done), data model (done), body and daily energy settings (done), food database, diary, targets, day view,
-   custom foods, recipes (diary done: table, groups, finished days, calendar, information panel).
+   custom foods, recipes (diary done: table, groups, finished days, calendar, information panel; dashboard and
+   statistics graphs done).
 3. **Language logging**: text logging, label OCR, recipe import.
 4. **API and MCP**: routes, `nomd-protocol`, the MCP endpoint.
 5. **Kitchen**: cookware, the weighing calculator, batches and their expiry.

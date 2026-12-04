@@ -210,4 +210,18 @@ public final class NomdCssStyles {
     public static final String EXERCISE_ESTIMATE = "exercise-estimate";
     public static final String EXERCISE_ITEM = "exercise-item";
     public static final String EXERCISE_ITEM_DETAIL = "exercise-item-detail";
+    public static final String DIARY_INFO_COMPACT = "diary-info-compact";
+    public static final String DASHBOARD_PART = "dashboard-part";
+    public static final String DASHBOARD_GRID = "dashboard-grid";
+    public static final String DASHBOARD_CARD = "dashboard-card";
+    public static final String DASHBOARD_HEADER = "dashboard-header";
+    public static final String DASHBOARD_ACTIONS = "dashboard-actions";
+    public static final String DASHBOARD_HINT = "dashboard-hint";
+    public static final String STATISTICS_PART = "statistics-part";
+    public static final String STAT_CARD = "stat-card";
+    public static final String STAT_CARD_HEADER = "stat-card-header";
+    public static final String STAT_RANGE = "stat-range";
+    public static final String STAT_CHART = "stat-chart";
+    public static final String STAT_EMPTY = "stat-empty";
+    public static final String STAT_SERIES = "stat-series";
 }

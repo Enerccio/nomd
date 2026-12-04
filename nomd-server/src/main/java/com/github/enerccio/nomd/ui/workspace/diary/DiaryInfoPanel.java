@@ -105,6 +105,21 @@ public class DiaryInfoPanel extends Div {
         return this;
     }
 
+    /** The condensed panel of the dashboard: the numbers, the bars and the summary, without the note and the rings. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = DiaryInfoPanel.class),
+            locals = {@APILocals(name = "numbers", type = Div.class)})
+    public DiaryInfoPanel createCompact() {
+        addClassName(NomdCssStyles.DIARY_INFO_COMPACT);
+        tiles.addClassName(NomdCssStyles.DIARY_TILES);
+        bars.addClassName(NomdCssStyles.DIARY_BARS);
+        Div numbers = new Div(tiles, bars);
+        numbers.addClassName(NomdCssStyles.DIARY_INFO_NUMBERS);
+        summary.addClassName(NomdCssStyles.DIARY_SUMMARY);
+        add(numbers, summary);
+        return this;
+    }
+
     @PublicAPI(from = "0.1.0",
             returns = @APIReturn(type = Div.class),
             parameters = {@APIParameter(name = "chart", type = RingChart.class),

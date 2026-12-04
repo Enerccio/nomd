@@ -1,0 +1,99 @@
+package com.github.enerccio.nomd.ui.workspace.parts;
+
+import com.github.enerccio.llm.commons.test.PlatformUITestBase;
+import com.github.enerccio.nomd.domain.collections.Nutrient;
+import com.github.enerccio.nomd.domain.model.impl.Food;
+import com.github.enerccio.nomd.domain.service.DiaryEntryService;
+import com.github.enerccio.nomd.domain.service.FoodService;
+import com.github.enerccio.nomd.ui.NomdCssStyles;
+import com.github.enerccio.nomd.ui.components.stats.LineChart;
+import com.github.enerccio.nomd.ui.components.stats.StatRange;
+import com.vaadin.flow.component.Component;
+import com.vaadin.flow.component.UI;
+import com.vaadin.flow.component.html.Span;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.stream.Stream;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+/** The dashboard and the statistics: built for a user with and without data, the graphs' configuration. */
+class StatisticsPartsTest extends PlatformUITestBase {
+
+    @Autowired
+    private FoodService foodService;
+
+    @Autowired
+    private DiaryEntryService diaryService;
+
+    private static List<Span> empties(Component root) {
+        List<Span> found = new ArrayList<>();
+        walk(root).forEach(c -> {
+            if (c instanceof Span span && span.hasClassName(NomdCssStyles.STAT_EMPTY)) {
+                found.add(span);
+            }
+        });
+        return found;
+    }
+
+    private static Stream<Component> walk(Component root) {
+        return Stream.concat(Stream.of(root), root.getChildren().flatMap(StatisticsPartsTest::walk));
+    }
+
+    @Test
+    void withoutDataTheGraphsSayThereIsNothingAndWithFoodTheEnergyGraphShows() throws Exception {
+        login();
+        StatisticsPart part = new StatisticsPart(null);
+        Component layout = part.create();
+        UI.getCurrent().add(layout);
+        part.onTabSwitched();
+        assertThat(empties(layout)).hasSize(3).allMatch(Component::isVisible);
+        assertThat(part.getPlotted().getValue()).extracting(StatisticsPart.Plot::key)
+                .containsExactlyInAnyOrder("energy-eaten", "metric:weight");
+
+        Food food = new Food();
+        food.setName(uniqueName("rice"));
+        food = foodService.save(food);
+        foodService.setNutrients(food, Map.of(Nutrient.ENERGY, 130.0, Nutrient.CARBS, 28.0), null);
+        diaryService.log(LocalDate.now(), food, 150, null, null);
+        part.onTabSwitched();
+        // the energy graph and the general one (energy eaten) have data, the weight has none
+        assertThat(empties(layout)).extracting(Component::isVisible).containsExactly(false, true, false);
+
+        part.getRanges().getFirst().select(StatRange.CUSTOM, LocalDate.now().minusDays(20), LocalDate.now().minusDays(10));
+        assertThat(empties(layout).getFirst().isVisible()).isTrue();
+    }
+
+    @Test
+    void theDashboardShowsTodayAndTheStreaks() throws Exception {
+        login();
+        DashboardPart part = new DashboardPart(null);
+        Component layout = part.create();
+        UI.getCurrent().add(layout);
+        assertThat(part.getWeightRange().getRange()).isEqualTo(StatRange.ALL);
+        assertThat(empties(layout)).singleElement().matches(Component::isVisible);
+    }
+
+    @Test
+    void aStackedGraphFillsEachSeriesOnTheOneBelowAndGapsAreNulls() {
+        LocalDate day = LocalDate.of(2026, 7, 1);
+        String json = new LineChart(day, day.plusDays(2), Locale.ENGLISH).stacked()
+                .add("Protein", "kcal", "#199e70", Map.of(day, 400.0))
+                .add("Carbs", "kcal", "#3987e5", Map.of(day, 940.54, day.plusDays(2), 10.0))
+                .toJson();
+        assertThat(json).contains("\"data\":[400.0,null,null]").contains("\"data\":[940.5,null,10.0]")
+                .contains("\"fill\":\"origin\"").contains("\"fill\":\"-1\"").contains("\"stacked\":true")
+                .contains("Jul 1, 2026");
+        String twoUnits = new LineChart(day, day, Locale.ENGLISH).add("Weight", "kg", "#000", Map.of(), true)
+                .add("Energy eaten", "kcal", "#111", Map.of()).toJson();
+        assertThat(twoUnits).contains("\"yAxisID\":\"y1\"").contains("\"text\":\"kcal\"")
+                // only the measurement bridges its gaps
+                .containsOnlyOnce("\"spanGaps\":true");
+    }
+}

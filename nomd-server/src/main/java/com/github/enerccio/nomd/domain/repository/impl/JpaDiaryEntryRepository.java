@@ -8,6 +8,8 @@ import com.github.enerccio.nomd.domain.model.impl.Food;
 import com.github.enerccio.nomd.domain.repository.DiaryEntryRepository;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.TreeMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -75,6 +77,33 @@ public class JpaDiaryEntryRepository extends JpaExtendableRepository<DiaryEntry>
         Map<String, Double> sums = new LinkedHashMap<>();
         for (Object[] row : rows) {
             sums.put((String) row[0], ((Number) row[1]).doubleValue());
+        }
+        return sums;
+    }
+
+    @Override
+    public Map<LocalDate, Map<String, Double>> sumNutrientsByDay(User user, LocalDate from, LocalDate to,
+                                                                 Collection<String> codes) throws Exception {
+        Map<LocalDate, Map<String, Double>> sums = new TreeMap<>();
+        if (codes.isEmpty()) {
+            return sums;
+        }
+        List<Object[]> rows = entityManager.createQuery("SELECT e.day, n.nutrient, SUM(n.amount * e.factor)"
+                        + " FROM DiaryEntry e, FoodNutrient n WHERE n.food = e.food AND e.deleted = false"
+                        + " AND n.deleted = false AND e.owner.id = :owner AND e.day >= :from AND e.day <= :to"
+                        + " AND n.nutrient IN :codes GROUP BY e.day, n.nutrient", Object[].class)
+                .setParameter("owner", user.getId())
+                .setParameter("from", DayKeys.of(from))
+                .setParameter("to", DayKeys.of(to))
+                .setParameter("codes", codes)
+                .getResultList();
+        for (Object[] row : rows) {
+            sums.computeIfAbsent(DayKeys.parse((String) row[0]), k -> new LinkedHashMap<>())
+                    .put((String) row[1], ((Number) row[2]).doubleValue());
+        }
+        // a day logged with foods of no value of these nutrients still counts as logged
+        for (LocalDate day : findLoggedDays(user, from, to)) {
+            sums.computeIfAbsent(day, k -> new LinkedHashMap<>());
         }
         return sums;
     }

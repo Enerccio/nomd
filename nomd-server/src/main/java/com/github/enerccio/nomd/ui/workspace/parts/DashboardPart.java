@@ -1,0 +1,300 @@
+package com.github.enerccio.nomd.ui.workspace.parts;
+
+import com.github.enerccio.llm.commons.CssStyles;
+import com.github.enerccio.llm.commons.domain.service.SettingService;
+import com.github.enerccio.llm.commons.domain.traits.*;
+import com.github.enerccio.llm.commons.loc.Localization;
+import com.github.enerccio.llm.commons.ui.widgets.ChartJs;
+import com.github.enerccio.llm.commons.utils.UIUtils;
+import com.github.enerccio.nomd.domain.collections.Nutrient;
+import com.github.enerccio.nomd.domain.model.impl.Biometric;
+import com.github.enerccio.nomd.domain.model.impl.Exercise;
+import com.github.enerccio.nomd.domain.model.impl.settings.UserSetting;
+import com.github.enerccio.nomd.domain.service.DiaryEntryService;
+import com.github.enerccio.nomd.domain.service.EnergyProfileService;
+import com.github.enerccio.nomd.domain.service.ExerciseService;
+import com.github.enerccio.nomd.domain.service.StatisticsService;
+import com.github.enerccio.nomd.loc.NM_L;
+import com.github.enerccio.nomd.ui.NomdCssStyles;
+import com.github.enerccio.nomd.ui.components.food.NutrientFormat;
+import com.github.enerccio.nomd.ui.components.food.RingChart;
+import com.github.enerccio.nomd.ui.components.stats.LineChart;
+import com.github.enerccio.nomd.ui.components.stats.RangeSelector;
+import com.github.enerccio.nomd.ui.components.stats.StatRange;
+import com.github.enerccio.nomd.ui.workspace.Workspace;
+import com.github.enerccio.nomd.ui.workspace.WorkspaceComponent;
+import com.github.enerccio.nomd.ui.workspace.diary.BiometricDialog;
+import com.github.enerccio.nomd.ui.workspace.diary.BiometricNames;
+import com.github.enerccio.nomd.ui.workspace.diary.DiaryEntryDialog;
+import com.github.enerccio.nomd.ui.workspace.diary.DiaryInfoPanel;
+import com.github.enerccio.nomd.ui.workspace.diary.ExerciseDialog;
+import com.vaadin.flow.component.Component;
+import com.vaadin.flow.component.button.Button;
+import com.vaadin.flow.component.button.ButtonVariant;
+import com.vaadin.flow.component.html.Div;
+import com.vaadin.flow.component.html.Span;
+import com.vaadin.flow.component.icon.VaadinIcon;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Configurable;
+
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.time.format.FormatStyle;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * The first page: today's food, measurement and exercise added in a click (food under Other), today's numbers and
+ * summary as on the diary, the weight over this week, this month or all the time, and the streaks of days logged and
+ * finished.
+ */
+@Configurable
+@Extendable
+public class DashboardPart implements WorkspaceComponent {
+
+    @Autowired
+    private Localization loc;
+
+    @Autowired
+    private SettingService settingService;
+
+    @Autowired
+    private DiaryEntryService diaryService;
+
+    @Autowired
+    private ExerciseService exerciseService;
+
+    @Autowired
+    private EnergyProfileService energyProfileService;
+
+    @Autowired
+    private StatisticsService statisticsService;
+
+    private final Workspace workspace;
+    private final Span title = new Span();
+    private final DiaryInfoPanel info = new DiaryInfoPanel();
+    private final ChartJs weightChart = new ChartJs();
+    private final Span weightEmpty = new Span();
+    private final Div streaks = new Div();
+    private final Div actions = new Div();
+    private RangeSelector weightRange;
+    private LocalDate today;
+    private LocalDate firstDay;
+    private UserSetting setting;
+
+    public DashboardPart(Workspace workspace) {
+        this.workspace = workspace;
+    }
+
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = Component.class),
+            locals = {@APILocals(name = "layout", type = Div.class),
+                    @APILocals(name = "header", type = Div.class),
+                    @APILocals(name = "hint", type = Span.class),
+                    @APILocals(name = "grid", type = Div.class)})
+    @Override
+    public Component create() throws Exception {
+        Div layout = new Div();
+        layout.addClassNames(NomdCssStyles.DASHBOARD_PART, CssStyles.OVERFLOW_AUTO);
+        title.addClassName(CssStyles.SECTION_TITLE);
+        Div header = new Div(title);
+        header.addClassName(NomdCssStyles.DASHBOARD_HEADER);
+        actions.addClassName(NomdCssStyles.DASHBOARD_ACTIONS);
+        Span hint = new Span(loc.getValue(NM_L.MSG_QUICK_ADD_HINT));
+        hint.addClassName(NomdCssStyles.DASHBOARD_HINT);
+        info.createCompact();
+        Div grid = new Div(card(null, actions, hint, info), weightCard(), streaksCard());
+        grid.addClassName(NomdCssStyles.DASHBOARD_GRID);
+        layout.add(header, grid);
+        load();
+        return layout;
+    }
+
+    /** A box of the dashboard, with a heading when one is given. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = Div.class),
+            parameters = {@APIParameter(name = "heading", type = Component.class),
+                    @APIParameter(name = "content", type = Component[].class)},
+            locals = {@APILocals(name = "card", type = Div.class)})
+    protected Div card(Component heading, Component... content) {
+        Div card = new Div();
+        card.addClassName(NomdCssStyles.DASHBOARD_CARD);
+        if (heading != null) {
+            card.add(heading);
+        }
+        card.add(content);
+        return card;
+    }
+
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = Component.class),
+            locals = {@APILocals(name = "heading", type = Span.class),
+                    @APILocals(name = "header", type = Div.class)})
+    protected Component weightCard() {
+        Span heading = new Span(loc.getValue(NM_L.LABEL_WEIGHT));
+        heading.addClassName(NomdCssStyles.DIARY_SECTION_TITLE);
+        weightRange = new RangeSelector(loc, List.of(StatRange.CURRENT_WEEK, StatRange.THIS_MONTH, StatRange.ALL),
+                StatRange.ALL, () -> today, () -> firstDay);
+        weightRange.setOnChange(this::showWeight);
+        Div header = new Div(heading, weightRange);
+        header.addClassName(NomdCssStyles.STAT_CARD_HEADER);
+        weightChart.addClassName(NomdCssStyles.STAT_CHART);
+        weightChart.setHeight("260px");
+        weightEmpty.setText(loc.getValue(NM_L.MSG_NO_DATA_IN_RANGE));
+        weightEmpty.addClassName(NomdCssStyles.STAT_EMPTY);
+        return card(header, weightChart, weightEmpty);
+    }
+
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = Component.class),
+            locals = {@APILocals(name = "heading", type = Span.class)})
+    protected Component streaksCard() {
+        Span heading = new Span(loc.getValue(NM_L.LABEL_STREAKS));
+        heading.addClassName(NomdCssStyles.DIARY_SECTION_TITLE);
+        streaks.addClassName(NomdCssStyles.DIARY_TILES);
+        return card(heading, streaks);
+    }
+
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            locals = {@APILocals(name = "text", type = String.class)})
+    private void load() throws Exception {
+        setting = settingService.getOrCreate(UserSetting.class);
+        today = setting.dayOf(LocalDateTime.now());
+        firstDay = statisticsService.firstDay();
+        String text = today.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).withLocale(loc.getLocale()));
+        title.setText(loc.getValue(NM_L.LABEL_TODAY) + " · " + text);
+        boolean completed = diaryService.isCompleted(today);
+        showActions(completed);
+        showToday(completed);
+        showWeight();
+        showStreaks();
+    }
+
+    /** Adding food, a measurement and exercise to today; not on a finished day. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "completed", type = boolean.class)},
+            locals = {@APILocals(name = "food", type = Button.class),
+                    @APILocals(name = "measurement", type = Button.class),
+                    @APILocals(name = "exercise", type = Button.class),
+                    @APILocals(name = "button", type = Button.class)})
+    private void showActions(boolean completed) {
+        actions.removeAll();
+        Button food = new Button(loc.getValue(NM_L.LABEL_ADD_FOOD), VaadinIcon.CUTLERY.create(),
+                e -> new DiaryEntryDialog(today, null, null, setting.isPortionsFirst(), this::reload).open());
+        food.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
+        Button measurement = new Button(loc.getValue(NM_L.LABEL_ADD_BIOMETRIC), VaadinIcon.SCALE.create(),
+                e -> new BiometricDialog(today, null, this::reload).open());
+        Button exercise = new Button(loc.getValue(NM_L.LABEL_ADD_EXERCISE), VaadinIcon.HEART.create(),
+                e -> new ExerciseDialog(today, null, this::reload).open());
+        for (Button button : List.of(food, measurement, exercise)) {
+            button.setEnabled(!completed);
+        }
+        actions.add(food, measurement, exercise);
+    }
+
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "completed", type = boolean.class)},
+            locals = {@APILocals(name = "totals", type = Map.class),
+                    @APILocals(name = "exercise", type = Exercise.class),
+                    @APILocals(name = "profile", type = EnergyProfileService.Profile.class)})
+    private void showToday(boolean completed) throws Exception {
+        Map<Nutrient, Double> totals = diaryService.totals(today, today);
+        double burned = 0;
+        for (Exercise exercise : exerciseService.findDays(today, today)) {
+            burned += exercise.getEnergy();
+        }
+        EnergyProfileService.Profile profile = energyProfileService.profile();
+        info.show(new DiaryInfoPanel.DayInfo(burned, profile.limit(), profile.exerciseAddsToBudget(), totals, List.of(),
+                List.of(), diaryService.findDay(today).size(), completed, setting));
+    }
+
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            locals = {@APILocals(name = "chart", type = LineChart.class),
+                    @APILocals(name = "e", type = Exception.class)})
+    private void showWeight() {
+        try {
+            LineChart chart = new LineChart(weightRange.getFrom(), weightRange.getTo(), loc.getLocale()).bridgeGaps()
+                    .add(BiometricNames.name(loc, Biometric.WEIGHT), BiometricNames.unit(Biometric.WEIGHT),
+                            RingChart.Color.SERIES_1.getFill(),
+                            statisticsService.metricByDay(Biometric.WEIGHT, weightRange.getFrom(), weightRange.getTo()));
+            weightChart.setVisible(chart.hasData());
+            weightEmpty.setVisible(!chart.hasData());
+            if (chart.hasData()) {
+                weightChart.setChartConfig(chart.toJson());
+            }
+        } catch (Exception e) {
+            UIUtils.internalServerError(loc, e);
+        }
+    }
+
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            locals = {@APILocals(name = "found", type = StatisticsService.Streaks.class)})
+    private void showStreaks() throws Exception {
+        StatisticsService.Streaks found = statisticsService.streaks(today);
+        streaks.removeAll();
+        streaks.add(tile(found.current(), NM_L.LABEL_STREAK_CURRENT), tile(found.longest(), NM_L.LABEL_STREAK_LONGEST),
+                tile(found.logged(), NM_L.LABEL_DAYS_LOGGED), tile(found.finished(), NM_L.LABEL_DAYS_FINISHED),
+                tile(found.finishedRun(), NM_L.LABEL_FINISHED_RUN));
+    }
+
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = Div.class),
+            parameters = {@APIParameter(name = "count", type = int.class),
+                    @APIParameter(name = "label", type = NM_L.class)},
+            locals = {@APILocals(name = "value", type = Span.class),
+                    @APILocals(name = "name", type = Span.class),
+                    @APILocals(name = "tile", type = Div.class)})
+    private Div tile(int count, NM_L label) {
+        Span value = new Span(NutrientFormat.format((double) count, loc.getLocale()));
+        value.addClassName(NomdCssStyles.DIARY_TILE_VALUE);
+        Span name = new Span(loc.getValue(label));
+        name.addClassName(NomdCssStyles.DIARY_TILE_NAME);
+        Div tile = new Div(value, name);
+        tile.addClassName(NomdCssStyles.DIARY_TILE);
+        return tile;
+    }
+
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            locals = {@APILocals(name = "e", type = Exception.class)})
+    private void reload() {
+        try {
+            load();
+        } catch (Exception e) {
+            UIUtils.internalServerError(loc, e);
+        }
+    }
+
+    /** For tests: the range of the weight graph. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = RangeSelector.class))
+    public RangeSelector getWeightRange() {
+        return weightRange;
+    }
+
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class))
+    @Override
+    public void refresh() throws Exception {
+        load();
+    }
+
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class))
+    @Override
+    public void onTabSwitched() throws Exception {
+        load();
+    }
+
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class))
+    @Override
+    public void onTabClosed() throws Exception {
+    }
+}

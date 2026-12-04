@@ -5,6 +5,7 @@ import com.github.enerccio.llm.commons.domain.security.model.User;
 import com.github.enerccio.nomd.domain.model.impl.DiaryEntry;
 import com.github.enerccio.nomd.domain.model.impl.Food;
 import java.time.LocalDate;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 
@@ -27,5 +28,12 @@ public interface DiaryEntryRepository extends ExtendableRepository<DiaryEntry> {
      * A nutrient no eaten food has a value of is missing.
      */
     Map<String, Double> sumNutrients(User user, LocalDate from, LocalDate to) throws Exception;
+
+    /**
+     * The sums of the given nutrients (codes) the user ate on each day from and to (both included): day to nutrient
+     * code to amount. A day nothing is logged on is missing; so is a nutrient no food of the day has a value of.
+     */
+    Map<LocalDate, Map<String, Double>> sumNutrientsByDay(User user, LocalDate from, LocalDate to,
+                                                          Collection<String> codes) throws Exception;
 
 }

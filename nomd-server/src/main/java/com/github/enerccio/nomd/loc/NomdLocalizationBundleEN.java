@@ -182,6 +182,23 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_DIARY_CHAT, "Diary assistant");
         setValue(NM_L.LABEL_SEND, "Send");
         setValue(NM_L.LABEL_ASSISTANT, "Assistant");
+        setValue(NM_L.LABEL_DASHBOARD, "Dashboard");
+        setValue(NM_L.LABEL_STATISTICS, "Statistics");
+        setValue(NM_L.LABEL_STREAKS, "Streaks");
+        setValue(NM_L.LABEL_STREAK_CURRENT, "Days logged in a row");
+        setValue(NM_L.LABEL_STREAK_LONGEST, "Longest run");
+        setValue(NM_L.LABEL_DAYS_LOGGED, "Days logged");
+        setValue(NM_L.LABEL_DAYS_FINISHED, "Days finished");
+        setValue(NM_L.LABEL_FINISHED_RUN, "Days finished in a row");
+        setValue(NM_L.LABEL_ENERGY_CONSUMED, "Energy consumed (kcal)");
+        setValue(NM_L.LABEL_GENERAL_GRAPH, "General graph");
+        setValue(NM_L.LABEL_RANGE, "Range");
+        setValue(NM_L.LABEL_FROM, "From");
+        setValue(NM_L.LABEL_TO, "To");
+        setValue(NM_L.LABEL_PLOTTED, "Plotted");
+        setValue(NM_L.LABEL_ENERGY_NET, "Energy net");
+        setValue(NM_L.LABEL_ENERGY_EATEN, "Energy eaten");
+        setValue(NM_L.LABEL_MEASUREMENT, "Measurement");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Uninstalled");
@@ -384,6 +401,13 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.ENUM_METRIC_RECOVERY, "Recovery");
         setValue(NM_L.ENUM_METRIC_WAIST, "Waist");
         setValue(NM_L.ENUM_METRIC_BODY_PHOTO, "Body photo");
+        setValue(NM_L.ENUM_RANGE_ALL, "All the time");
+        setValue(NM_L.ENUM_RANGE_CURRENT_WEEK, "Current week");
+        setValue(NM_L.ENUM_RANGE_LAST_WEEK, "Last week");
+        setValue(NM_L.ENUM_RANGE_THIS_MONTH, "This month");
+        setValue(NM_L.ENUM_RANGE_LAST_MONTH, "Last month");
+        setValue(NM_L.ENUM_RANGE_LAST_TWO_MONTHS, "Last two months");
+        setValue(NM_L.ENUM_RANGE_CUSTOM, "Custom");
 
         // --- ERROR ---
         setValue(NM_L.ERROR_EXTENSION_INSTALL_FAILED, "Failed to load extension: %s");
@@ -518,6 +542,9 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_CHAT_THINKING, "Thinking…");
         setValue(NM_L.MSG_CHAT_LOOKING_UP, "Looking up %s…");
         setValue(NM_L.MSG_CHAT_ANSWERING_WITH, "Answers with %s");
+        setValue(NM_L.MSG_NO_DATA_IN_RANGE, "Nothing recorded in these days.");
+        setValue(NM_L.MSG_GENERAL_GRAPH_HINT, "Pick what to plot. Values of the same unit share an axis; days with nothing logged are gaps.");
+        setValue(NM_L.MSG_QUICK_ADD_HINT, "Added to today, food under Other.");
         setValue(NM_L.DESC_USERNAME, "Your name: the full name of your account, else the login.");
         setValue(NM_L.DESC_LANGUAGE, "The language of the interface, the one to answer in.");
         setValue(NM_L.DESC_TODAY, "Today's date.");

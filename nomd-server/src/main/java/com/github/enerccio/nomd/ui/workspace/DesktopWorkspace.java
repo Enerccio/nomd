@@ -50,6 +50,9 @@ public class DesktopWorkspace implements Workspace {
 
     private final Map<Tab, WorkspaceComponent> tabToComponent = new HashMap<>();
 
+    private final DashboardPart dashboardPart = new DashboardPart(this);
+    private Component dashboardPartComponent;
+
     private final DiaryPart diaryPart = new DiaryPart(this);
     private Component diaryPartComponent;
 
@@ -59,6 +62,9 @@ public class DesktopWorkspace implements Workspace {
     private final Map<FoodSection, Button> sectionOpenButtons = new EnumMap<>(FoodSection.class);
     // the workspace selects a section's tab itself (the one the user minimized was selected): not the user picking it
     private boolean followingSections;
+
+    private final StatisticsPart statisticsPart = new StatisticsPart(this);
+    private Component statisticsPartComponent;
 
     private final UserPart userPart = new UserPart(this);
     private Component userPartComponent;
@@ -89,9 +95,11 @@ public class DesktopWorkspace implements Workspace {
     @PublicAPI(from = "0.1.0",
             returns = @APIReturn(type = Component.class),
             locals = {@APILocals(name = "vl", type = VerticalLayout.class),
+                    @APILocals(name = "dashboardTab", type = Tab.class),
                     @APILocals(name = "diaryTabHeader", type = HorizontalLayout.class),
                     @APILocals(name = "diaryNameSpan", type = Span.class),
                     @APILocals(name = "diaryTab", type = Tab.class),
+                    @APILocals(name = "statisticsTab", type = Tab.class),
                     @APILocals(name = "userTabHeader", type = HorizontalLayout.class),
                     @APILocals(name = "userNameSpan", type = Span.class),
                     @APILocals(name = "userTab", type = Tab.class),
@@ -114,12 +122,17 @@ public class DesktopWorkspace implements Workspace {
         tabs.setTabsMaxWidth("300px");
         vl.add(tabs);
 
+        dashboardPartComponent = dashboardPart.create();
         diaryPartComponent = diaryPart.create();
+        statisticsPartComponent = statisticsPart.create();
         userPartComponent = userPart.create();
         aiPartComponent = aiPart.create();
         resourcesPartComponent = resourcesPart.create();
         trashPartComponent = trashPart.create();
         adminPartComponent = adminPart.create();
+
+        Tab dashboardTab = tabs.add(tabHeader(NM_L.LABEL_DASHBOARD), dashboardPartComponent);
+        tabToComponent.put(dashboardTab, dashboardPart);
 
         HorizontalLayout diaryTabHeader = new HorizontalLayout();
         diaryTabHeader.setAlignItems(Alignment.CENTER);
@@ -131,6 +144,9 @@ public class DesktopWorkspace implements Workspace {
         tabToComponent.put(diaryTab, diaryPart);
 
         addFoodSections();
+
+        Tab statisticsTab = tabs.add(tabHeader(NM_L.LABEL_STATISTICS), statisticsPartComponent);
+        tabToComponent.put(statisticsTab, statisticsPart);
 
         HorizontalLayout userTabHeader = new HorizontalLayout();
         userTabHeader.setAlignItems(Alignment.CENTER);
@@ -202,9 +218,21 @@ public class DesktopWorkspace implements Workspace {
             }
         });
 
-        activeComponent = diaryPart;
+        activeComponent = dashboardPart;
 
         return vl;
+    }
+
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = Component.class),
+            parameters = {@APIParameter(name = "label", type = NM_L.class)},
+            locals = {@APILocals(name = "header", type = HorizontalLayout.class)})
+    private Component tabHeader(NM_L label) {
+        HorizontalLayout header = new HorizontalLayout();
+        header.setAlignItems(Alignment.CENTER);
+        header.setSpacing(true);
+        header.add(new Span(loc.getValue(label)));
+        return header;
     }
 
     /**
@@ -411,7 +439,9 @@ public class DesktopWorkspace implements Workspace {
             returns = @APIReturn(type = void.class))
     @Override
     public void refresh() throws Exception {
+        dashboardPart.refresh();
         diaryPart.refresh();
+        statisticsPart.refresh();
         userPart.refresh();
         aiPart.refresh();
         resourcesPart.refresh();

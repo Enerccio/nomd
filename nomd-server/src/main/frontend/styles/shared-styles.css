@@ -1259,3 +1259,94 @@
 .diary-side .diary-calendar {
     flex: 0 0 auto;
 }
+
+/* the dashboard */
+.dashboard-part,
+.statistics-part {
+    flex: 1 1 0;
+    min-width: 0;
+    height: 100%;
+    box-sizing: border-box;
+    padding: var(--lumo-space-m);
+    display: flex;
+    flex-direction: column;
+    gap: var(--lumo-space-m);
+    scrollbar-width: thin;
+}
+
+.dashboard-header {
+    display: flex;
+    align-items: center;
+    gap: var(--lumo-space-m);
+}
+
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 30em), 1fr));
+    gap: var(--lumo-space-m);
+    align-items: start;
+}
+
+.dashboard-card,
+.stat-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--lumo-space-s);
+    padding: var(--lumo-space-m);
+    border: 1px solid var(--lumo-contrast-10pct);
+    border-radius: var(--lumo-border-radius-l);
+    background: var(--lumo-base-color);
+    min-width: 0;
+}
+
+.dashboard-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--lumo-space-s);
+}
+
+.dashboard-hint {
+    color: var(--lumo-secondary-text-color);
+    font-size: var(--lumo-font-size-s);
+    margin: 0;
+}
+
+.diary-info-compact {
+    margin-top: var(--lumo-space-s);
+}
+
+/* the statistics */
+.stat-card-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--lumo-space-s) var(--lumo-space-m);
+}
+
+.stat-card-header .diary-section-title {
+    flex: 1 1 auto;
+    align-self: center;
+    margin-bottom: 0;
+}
+
+.stat-range {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--lumo-space-s);
+}
+
+.stat-series {
+    flex: 0 1 28em;
+    min-width: 14em;
+}
+
+.stat-chart {
+    position: relative;
+    width: 100%;
+}
+
+.stat-empty {
+    color: var(--lumo-secondary-text-color);
+    padding: var(--lumo-space-l) 0;
+}
