@@ -189,6 +189,11 @@ source as a whole, and a source is removed by deleting its file.
 
 ### Translated names
 
+The interface is in the platform's languages: English, German, French, Spanish, Italian, Czech, Slovak, Japanese and
+Korean (`NomdLocalizationBundle*` beside the platform's `LocalizationBundle*`). English is the source; the others were
+translated by a language model (Sonnet) with the platform's own translations as a glossary, and `LocalizationTest`
+checks that every language has every key with the same placeholders. A new key gets its text in every bundle.
+
 The databases' names are in their own language, mostly English. An administrator translates them (Admin → Food
 databases): a model chosen for it (an AI of the administrator, kept in `NomdAppSettings`; a small, cheap one does it
 well) and a language of the interface, then **Translate names** on a database's card or on the activities' card

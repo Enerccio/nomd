@@ -97,7 +97,8 @@ First build is slow (Vaadin downloads Node.js and npm packages).
   strings (`DayKeys`). Values are per 100 g, per unit for supplements; `DiaryEntry.factor` multiplies them.
   Entity tests use the platform's `ExtendableCrudContract` (`src/test/.../crud`).
 - **Localization:** the platform's keys are `L`; nomd's are `NM_L` (`loc/NM_L.java`) with texts in
-  `NomdLocalizationBundleEN`. Reuse an `L` key with the same English text first. Keys are grouped by prefix (`LABEL_`,
+  `NomdLocalizationBundleEN` and its translation in every other `NomdLocalizationBundle*` (de, fr, es, it, cs, sk, ja,
+  ko; `LocalizationTest` checks keys and placeholders). Reuse an `L` key with the same English text first. Keys are grouped by prefix (`LABEL_`,
   `ENUM_`, `ERROR_`, `MSG_`, ...); a new key goes at the end of its group in the enum and the bundle. A key no code
   uses is removed.
 - **Styling:** CSS classes, not inline styles. `src/main/frontend/styles/shared-styles.css` imports the platform's

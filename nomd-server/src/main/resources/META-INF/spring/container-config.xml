@@ -24,6 +24,14 @@
         <property name="texts">
             <list>
                 <bean class="com.github.enerccio.nomd.loc.NomdLocalizationBundleEN" />
+                <bean class="com.github.enerccio.nomd.loc.NomdLocalizationBundleJP" />
+                <bean class="com.github.enerccio.nomd.loc.NomdLocalizationBundleFR" />
+                <bean class="com.github.enerccio.nomd.loc.NomdLocalizationBundleES" />
+                <bean class="com.github.enerccio.nomd.loc.NomdLocalizationBundleDE" />
+                <bean class="com.github.enerccio.nomd.loc.NomdLocalizationBundleKO" />
+                <bean class="com.github.enerccio.nomd.loc.NomdLocalizationBundleIT" />
+                <bean class="com.github.enerccio.nomd.loc.NomdLocalizationBundleCZ" />
+                <bean class="com.github.enerccio.nomd.loc.NomdLocalizationBundleSK" />
             </list>
         </property>
     </bean>
