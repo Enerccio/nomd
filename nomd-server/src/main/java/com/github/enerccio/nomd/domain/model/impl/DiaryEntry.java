@@ -50,6 +50,11 @@ public class DiaryEntry extends ExtendableEntity {
     @Transient
     private String mealGroup;
 
+    /** Its place in its group, set when the user orders the group; {@code null} ones follow in the order logged. */
+    @ExtendedAttribute
+    @Transient
+    private Integer position;
+
     /** As entered: the amount, in {@link #portion} or grams (units for a supplement). */
     @ExtendedAttribute
     @Transient
@@ -137,6 +142,14 @@ public class DiaryEntry extends ExtendableEntity {
 
     public void setMealGroup(String mealGroup) {
         this.mealGroup = mealGroup;
+    }
+
+    public Integer getPosition() {
+        return position;
+    }
+
+    public void setPosition(Integer position) {
+        this.position = position;
     }
 
     public Double getAmount() {

@@ -8,9 +8,9 @@ nomd: a self-hosted nutrition tracker in the spirit of Cronometer, with full mic
 HTTP API and MCP server, and logging by language through OpenAI-compatible LLMs. `DESIGN.md` is the design: what is
 decided, the data model, the Cronometer import, the roadmap and the open decisions. Read it before designing anything.
 
-Status: the skeleton plus the data model. `nomd-server` boots on the platform (login, then a workspace with a
-placeholder Diary part and the platform's parts); the entities, schema and services of foods, recipes, the diary,
-targets, biometrics, exercise, cookware and batches exist and are tested, with no UI or API yet.
+Status: `nomd-server` boots on the platform (login, then a workspace with the diary, the food sections and the
+platform's parts); the entities, schema and services of foods, recipes, the diary, targets, biometrics, exercise,
+cookware and batches exist and are tested. The diary, foods and recipes have a UI; there is no API yet.
 
 nomd is an application of the platform **llm-vaadin-commons** (git submodule `llm-vaadin-commons/`, package
 `com.github.enerccio.llm.commons`, its own `CLAUDE.md` and manual): users, permissions, settings, AIs and limits,

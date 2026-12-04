@@ -1,0 +1,364 @@
+package com.github.enerccio.nomd.ui.workspace.diary;
+
+import com.github.enerccio.llm.commons.domain.traits.*;
+import com.github.enerccio.llm.commons.loc.Localization;
+import com.github.enerccio.llm.commons.ui.widgets.Notification;
+import com.github.enerccio.nomd.domain.collections.Nutrient;
+import com.github.enerccio.nomd.domain.model.NutrientWarning;
+import com.github.enerccio.nomd.domain.model.impl.settings.UserSetting;
+import com.github.enerccio.nomd.loc.NM_L;
+import com.github.enerccio.nomd.ui.NomdCssStyles;
+import com.github.enerccio.nomd.ui.components.food.NutrientFormat;
+import com.github.enerccio.nomd.ui.components.food.RingChart;
+import com.vaadin.flow.component.button.Button;
+import com.vaadin.flow.component.button.ButtonVariant;
+import com.vaadin.flow.component.html.Div;
+import com.vaadin.flow.component.html.Paragraph;
+import com.vaadin.flow.component.html.Span;
+import com.vaadin.flow.component.icon.Icon;
+import com.vaadin.flow.component.icon.VaadinIcon;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Configurable;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+
+/**
+ * Under the day's table: the energy eaten, burned, the budget and what is left; a bar of the energy and of each
+ * macronutrient, warning outside the limits of the settings; a summary in words; the language model's note on the
+ * day; the energy by diary group and by food category (recipes counted by their ingredients' categories).
+ */
+@Configurable
+@Extendable
+public class DiaryInfoPanel extends Div {
+
+    /** The categories a ring shows on their own; the rest are folded together. */
+    static final int MAX_SLICES = 7;
+
+    /** A part of the day's energy: a group's, a food category's. */
+    public record Share(String name, double energy) {
+    }
+
+    /**
+     * What the panel shows.
+     *
+     * @param burned       kcal of the day's exercise
+     * @param limit        the daily calorie limit, {@code null} when none is set
+     * @param exerciseAdds whether the exercise adds to the budget
+     * @param totals       the day's nutrients
+     * @param byGroup      the energy of each group in the table's order (empty ones too)
+     * @param byCategory   the energy of each food category
+     * @param foods        how many entries the day has
+     */
+    public record DayInfo(double burned, Double limit, boolean exerciseAdds, Map<Nutrient, Double> totals,
+                          List<Share> byGroup, List<Share> byCategory, int foods, boolean completed,
+                          UserSetting setting) {
+
+        public double eaten() {
+            return totals.getOrDefault(Nutrient.ENERGY, 0.0);
+        }
+
+        /** The kcal the day may have, {@code null} without a limit. */
+        public Double budget() {
+            return limit == null ? null : limit + (exerciseAdds ? burned : 0);
+        }
+    }
+
+    @Autowired
+    private Localization loc;
+
+    private final Div tiles = new Div();
+    private final Div bars = new Div();
+    private final Div summary = new Div();
+    private final RingChart groupRing = new RingChart();
+    private final RingChart categoryRing = new RingChart();
+
+    public DiaryInfoPanel() {
+        addClassName(NomdCssStyles.DIARY_INFO);
+    }
+
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = DiaryInfoPanel.class),
+            locals = {@APILocals(name = "numbers", type = Div.class),
+                    @APILocals(name = "note", type = Div.class),
+                    @APILocals(name = "rings", type = Div.class)})
+    public DiaryInfoPanel create() {
+        tiles.addClassName(NomdCssStyles.DIARY_TILES);
+        bars.addClassName(NomdCssStyles.DIARY_BARS);
+        Div numbers = new Div(tiles, bars);
+        numbers.addClassName(NomdCssStyles.DIARY_INFO_NUMBERS);
+        summary.addClassName(NomdCssStyles.DIARY_SUMMARY);
+        Div note = aiNote();
+        Div rings = new Div(ring(groupRing, NM_L.LABEL_ENERGY_BY_GROUP), ring(categoryRing, NM_L.LABEL_ENERGY_BY_CATEGORY));
+        rings.addClassName(NomdCssStyles.DIARY_RINGS);
+        add(numbers, summary, note, rings);
+        return this;
+    }
+
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = Div.class),
+            parameters = {@APIParameter(name = "chart", type = RingChart.class),
+                    @APIParameter(name = "title", type = NM_L.class)},
+            locals = {@APILocals(name = "heading", type = Span.class),
+                    @APILocals(name = "box", type = Div.class)})
+    private Div ring(RingChart chart, NM_L title) {
+        Span heading = new Span(loc.getValue(title));
+        heading.addClassName(NomdCssStyles.DIARY_SECTION_TITLE);
+        Div box = new Div(heading, chart);
+        box.addClassName(NomdCssStyles.DIARY_RING);
+        return box;
+    }
+
+    /** The language model's evaluation of the day: only the place for it so far. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = Div.class),
+            locals = {@APILocals(name = "heading", type = Span.class),
+                    @APILocals(name = "evaluate", type = Button.class),
+                    @APILocals(name = "header", type = Div.class),
+                    @APILocals(name = "text", type = Paragraph.class),
+                    @APILocals(name = "box", type = Div.class)})
+    private Div aiNote() {
+        Span heading = new Span(loc.getValue(NM_L.LABEL_AI_NOTE));
+        heading.addClassName(NomdCssStyles.DIARY_SECTION_TITLE);
+        Button evaluate = new Button(loc.getValue(NM_L.LABEL_EVALUATE), VaadinIcon.REFRESH.create(),
+                e -> Notification.warning(loc.getValue(NM_L.MSG_AI_NOTE_NOT_YET)));
+        evaluate.addThemeVariants(ButtonVariant.LUMO_SMALL);
+        Div header = new Div(heading, evaluate);
+        header.addClassName(NomdCssStyles.DIARY_NOTE_HEADER);
+        Paragraph text = new Paragraph(loc.getValue(NM_L.MSG_AI_NOTE_EMPTY));
+        text.addClassName(NomdCssStyles.DIARY_NOTE_TEXT);
+        Div box = new Div(header, text);
+        box.addClassName(NomdCssStyles.DIARY_NOTE);
+        return box;
+    }
+
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "info", type = DiaryInfoPanel.DayInfo.class)},
+            locals = {@APILocals(name = "budget", type = Double.class),
+                    @APILocals(name = "setting", type = UserSetting.class),
+                    @APILocals(name = "warnings", type = List.class),
+                    @APILocals(name = "nutrient", type = Nutrient.class),
+                    @APILocals(name = "warning", type = NutrientWarning.class)})
+    public void show(DayInfo info) {
+        Double budget = info.budget();
+        tiles.removeAll();
+        tiles.add(tile(NM_L.LABEL_EATEN, info.eaten(), null),
+                tile(NM_L.LABEL_BURNED, info.burned(), null),
+                tile(NM_L.LABEL_BUDGET, budget, null),
+                tile(NM_L.LABEL_LEFT, budget == null ? null : budget - info.eaten(),
+                        budget != null && info.eaten() > budget ? NomdCssStyles.DIARY_TILE_OVER : null));
+        bars.removeAll();
+        UserSetting setting = info.setting();
+        bars.add(bar(loc.getValue(NM_L.LABEL_ENERGY), info.eaten(), "kcal",
+                budget == null || setting.getEnergyWarnBelow() == null ? null : budget * setting.getEnergyWarnBelow() / 100,
+                budget == null ? null : budget * setting.getEnergyWarnAbove() / 100, budget, 0));
+        List<NutrientWarning> warnings = setting.getNutrientWarnings();
+        // the macronutrients share one scale, so their bars compare
+        double scale = 0;
+        for (Nutrient nutrient : NutrientWarning.MACROS) {
+            NutrientWarning warning = NutrientWarning.of(warnings, nutrient);
+            scale = Math.max(scale, Math.max(info.totals().getOrDefault(nutrient, 0.0), Math.max(
+                    warning.below() == null ? 0 : warning.below(), warning.above() == null ? 0 : warning.above())));
+        }
+        for (Nutrient nutrient : NutrientWarning.MACROS) {
+            NutrientWarning warning = NutrientWarning.of(warnings, nutrient);
+            bars.add(bar(loc.getValue(nutrient.getLabel()), info.totals().getOrDefault(nutrient, 0.0),
+                    nutrient.getUnit().getSymbol(), warning.below(), warning.above(), null, scale));
+        }
+        showSummary(info);
+        showRing(groupRing, info.byGroup(), info.eaten(), false);
+        showRing(categoryRing, info.byCategory(), info.eaten(), true);
+    }
+
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = Div.class),
+            parameters = {@APIParameter(name = "label", type = NM_L.class),
+                    @APIParameter(name = "kcal", type = Double.class),
+                    @APIParameter(name = "extraClass", type = String.class)},
+            locals = {@APILocals(name = "value", type = Span.class),
+                    @APILocals(name = "name", type = Span.class),
+                    @APILocals(name = "tile", type = Div.class)})
+    private Div tile(NM_L label, Double kcal, String extraClass) {
+        Span value = new Span(kcal == null ? "–" : NutrientFormat.format((double) Math.round(kcal), loc.getLocale()));
+        value.addClassName(NomdCssStyles.DIARY_TILE_VALUE);
+        Span name = new Span(loc.getValue(label));
+        name.addClassName(NomdCssStyles.DIARY_TILE_NAME);
+        Div tile = new Div(value, name);
+        tile.addClassName(NomdCssStyles.DIARY_TILE);
+        if (extraClass != null) {
+            tile.addClassName(extraClass);
+        }
+        if (label == NM_L.LABEL_BUDGET && kcal == null) {
+            tile.getElement().setAttribute("title", loc.getValue(NM_L.MSG_NO_DAILY_LIMIT));
+        }
+        return tile;
+    }
+
+    /**
+     * A bar of an amount against its limits: the track spans the largest of the scale given, the amount, the limits and
+     * the target, a
+     * line marks each limit, and outside them the bar turns to the warning color with an icon and the limit in words.
+     */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = Div.class),
+            parameters = {@APIParameter(name = "name", type = String.class),
+                    @APIParameter(name = "amount", type = double.class),
+                    @APIParameter(name = "unit", type = String.class),
+                    @APIParameter(name = "below", type = Double.class),
+                    @APIParameter(name = "above", type = Double.class),
+                    @APIParameter(name = "target", type = Double.class),
+                    @APIParameter(name = "scale", type = double.class)},
+            locals = {@APILocals(name = "locale", type = Locale.class),
+                    @APILocals(name = "label", type = Span.class),
+                    @APILocals(name = "valueText", type = String.class),
+                    @APILocals(name = "value", type = Span.class),
+                    @APILocals(name = "head", type = Div.class),
+                    @APILocals(name = "fill", type = Div.class),
+                    @APILocals(name = "track", type = Div.class),
+                    @APILocals(name = "limit", type = Double.class),
+                    @APILocals(name = "mark", type = Div.class),
+                    @APILocals(name = "bar", type = Div.class),
+                    @APILocals(name = "icon", type = Icon.class),
+                    @APILocals(name = "status", type = Span.class),
+                    @APILocals(name = "line", type = Div.class)})
+    private Div bar(String name, double amount, String unit, Double below, Double above, Double target, double scale) {
+        Locale locale = loc.getLocale();
+        scale = Math.max(scale, Math.max(amount, Math.max(below == null ? 0 : below, Math.max(above == null ? 0 : above,
+                target == null ? 0 : target))));
+        scale = scale <= 0 ? 1 : scale * 1.05;
+        boolean low = below != null && amount < below;
+        boolean high = above != null && amount > above;
+        Span label = new Span(name);
+        label.addClassName(NomdCssStyles.DIARY_BAR_NAME);
+        String valueText = NutrientFormat.format((double) Math.round(amount), unit, locale);
+        if (target != null) {
+            valueText += " / " + NutrientFormat.format((double) Math.round(target), unit, locale);
+        }
+        Span value = new Span(valueText);
+        value.addClassName(NomdCssStyles.DIARY_BAR_VALUE);
+        Div head = new Div(label, value);
+        head.addClassName(NomdCssStyles.DIARY_BAR_HEAD);
+        Div fill = new Div();
+        fill.addClassName(NomdCssStyles.DIARY_BAR_FILL);
+        if (low || high) {
+            fill.addClassName(NomdCssStyles.DIARY_BAR_WARNING);
+        }
+        fill.setWidth(percent(amount / scale));
+        Div track = new Div(fill);
+        track.addClassName(NomdCssStyles.DIARY_BAR_TRACK);
+        for (Double limit : new Double[]{below, above}) {
+            if (limit != null) {
+                Div mark = new Div();
+                mark.addClassName(NomdCssStyles.DIARY_BAR_LIMIT);
+                mark.getStyle().set("left", percent(limit / scale));
+                track.add(mark);
+            }
+        }
+        Div bar = new Div(head, track);
+        bar.addClassName(NomdCssStyles.DIARY_BAR);
+        if (low || high) {
+            Icon icon = VaadinIcon.WARNING.create();
+            icon.addClassName(NomdCssStyles.DIARY_BAR_ICON);
+            Span status = new Span(String.format(locale, loc.getValue(low ? NM_L.MSG_BELOW_LIMIT : NM_L.MSG_ABOVE_LIMIT),
+                    NutrientFormat.format((double) Math.round(low ? below : above), unit, locale)));
+            Div line = new Div(icon, status);
+            line.addClassName(NomdCssStyles.DIARY_BAR_STATUS);
+            bar.add(line);
+        }
+        return bar;
+    }
+
+    private static String percent(double share) {
+        return String.format(Locale.ROOT, "%.1f%%", Math.max(0, Math.min(1, share)) * 100);
+    }
+
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "info", type = DiaryInfoPanel.DayInfo.class)},
+            locals = {@APILocals(name = "locale", type = Locale.class),
+                    @APILocals(name = "heading", type = Span.class),
+                    @APILocals(name = "budget", type = Double.class)})
+    private void showSummary(DayInfo info) {
+        Locale locale = loc.getLocale();
+        summary.removeAll();
+        Span heading = new Span(loc.getValue(com.github.enerccio.llm.commons.loc.L.LABEL_SUMMARY));
+        heading.addClassName(NomdCssStyles.DIARY_SECTION_TITLE);
+        summary.add(heading);
+        double protein = info.totals().getOrDefault(Nutrient.PROTEIN, 0.0) * 4;
+        double carbs = info.totals().getOrDefault(Nutrient.CARBS, 0.0) * 4;
+        double fat = info.totals().getOrDefault(Nutrient.FAT, 0.0) * 9;
+        double alcohol = info.totals().getOrDefault(Nutrient.ALCOHOL, 0.0) * 7;
+        double total = protein + carbs + fat + alcohol;
+        summary.add(new Paragraph(String.format(locale, loc.getValue(NM_L.MSG_SUMMARY_FOODS), info.foods(),
+                loc.getValue(info.completed() ? NM_L.MSG_SUMMARY_FINISHED : NM_L.MSG_SUMMARY_OPEN))));
+        Double budget = info.budget();
+        if (budget != null && budget > 0) {
+            summary.add(new Paragraph(String.format(locale, loc.getValue(NM_L.MSG_SUMMARY_BUDGET),
+                    NutrientFormat.format((double) Math.round(info.eaten()), locale),
+                    NutrientFormat.format((double) Math.round(budget), locale),
+                    Math.round(info.eaten() * 100 / budget))));
+        }
+        if (total > 0) {
+            summary.add(new Paragraph(String.format(locale, loc.getValue(NM_L.MSG_SUMMARY_SPLIT),
+                    Math.round(protein * 100 / total), Math.round(carbs * 100 / total),
+                    Math.round(fat * 100 / total), Math.round(alcohol * 100 / total))));
+        }
+    }
+
+    /**
+     * The energy by group (each group keeps the color of its place) or by category (the largest first, those past
+     * {@link #MAX_SLICES} folded into one gray slice).
+     */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "chart", type = RingChart.class),
+                    @APIParameter(name = "shares", type = List.class),
+                    @APIParameter(name = "total", type = double.class),
+                    @APIParameter(name = "byRank", type = boolean.class)},
+            locals = {@APILocals(name = "shown", type = List.class),
+                    @APILocals(name = "slices", type = List.class),
+                    @APILocals(name = "legend", type = List.class),
+                    @APILocals(name = "share", type = DiaryInfoPanel.Share.class),
+                    @APILocals(name = "color", type = RingChart.Color.class)})
+    private void showRing(RingChart chart, List<Share> shares, double total, boolean byRank) {
+        List<Share> shown = new ArrayList<>(shares);
+        if (byRank) {
+            shown.sort((a, b) -> Double.compare(b.energy(), a.energy()));
+        }
+        List<RingChart.Slice> slices = new ArrayList<>();
+        List<String> legend = new ArrayList<>();
+        double rest = 0;
+        for (int i = 0; i < shown.size(); i++) {
+            Share share = shown.get(i);
+            if (byRank && i >= MAX_SLICES) {
+                rest += share.energy();
+                continue;
+            }
+            if (share.energy() <= 0) {
+                continue;
+            }
+            RingChart.Color color = RingChart.Color.series(i);
+            slices.add(new RingChart.Slice(share.name(), share.energy(), color, true));
+            legend.add(legendText(share.name(), share.energy(), total));
+        }
+        if (rest > 0) {
+            slices.add(new RingChart.Slice(loc.getValue(NM_L.LABEL_OTHER_CATEGORIES), rest, RingChart.Color.NEUTRAL,
+                    true));
+            legend.add(legendText(loc.getValue(NM_L.LABEL_OTHER_CATEGORIES), rest, total));
+        }
+        chart.show(slices, NutrientFormat.format((double) Math.round(total), loc.getLocale()), "kcal", legend);
+    }
+
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = String.class),
+            parameters = {@APIParameter(name = "name", type = String.class),
+                    @APIParameter(name = "energy", type = double.class),
+                    @APIParameter(name = "total", type = double.class)})
+    private String legendText(String name, double energy, double total) {
+        return name + " · " + NutrientFormat.format((double) Math.round(energy), "kcal", loc.getLocale())
+                + (total > 0 ? " · " + Math.round(energy * 100 / total) + " %" : "");
+    }
+}

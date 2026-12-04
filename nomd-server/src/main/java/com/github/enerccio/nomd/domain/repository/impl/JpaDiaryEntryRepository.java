@@ -7,6 +7,7 @@ import com.github.enerccio.nomd.domain.model.impl.DiaryEntry;
 import com.github.enerccio.nomd.domain.model.impl.Food;
 import com.github.enerccio.nomd.domain.repository.DiaryEntryRepository;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -27,6 +28,20 @@ public class JpaDiaryEntryRepository extends JpaExtendableRepository<DiaryEntry>
                 .setParameter("from", DayKeys.of(from))
                 .setParameter("to", DayKeys.of(to))
                 .getResultList());
+    }
+
+    @Override
+    public List<LocalDate> findLoggedDays(User user, LocalDate from, LocalDate to) throws Exception {
+        List<LocalDate> days = new ArrayList<>();
+        for (String day : entityManager.createQuery("SELECT DISTINCT e.day FROM DiaryEntry e WHERE e.deleted = false"
+                        + " AND e.owner.id = :owner AND e.day >= :from AND e.day <= :to ORDER BY e.day", String.class)
+                .setParameter("owner", user.getId())
+                .setParameter("from", DayKeys.of(from))
+                .setParameter("to", DayKeys.of(to))
+                .getResultList()) {
+            days.add(DayKeys.parse(day));
+        }
+        return days;
     }
 
     @Override

@@ -128,6 +128,43 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_SERVINGS, "Share");
         setValue(NM_L.LABEL_NEW_RECIPE, "New recipe");
         setValue(NM_L.LABEL_NEW_FOOD, "New food");
+        setValue(NM_L.LABEL_TIME, "Time");
+        setValue(NM_L.LABEL_MAIN_MACROS, "Protein · Carbs · Fat");
+        setValue(NM_L.LABEL_BIOMETRICS, "Biometrics");
+        setValue(NM_L.LABEL_OTHER, "Other");
+        setValue(NM_L.LABEL_ADD_FOOD, "Add food");
+        setValue(NM_L.LABEL_ADD_BIOMETRIC, "Add a measurement");
+        setValue(NM_L.LABEL_EDIT_ENTRY, "Change the entry");
+        setValue(NM_L.LABEL_FOOD, "Food");
+        setValue(NM_L.LABEL_PASTE, "Paste");
+        setValue(NM_L.LABEL_BREAK_DOWN, "Break down into ingredients");
+        setValue(NM_L.LABEL_METRIC, "Measurement");
+        setValue(NM_L.LABEL_VALUE, "Value");
+        setValue(NM_L.LABEL_LOGGED, "Logged");
+        setValue(NM_L.LABEL_FINISHED, "Finished");
+        setValue(NM_L.LABEL_FINISH_DAY, "Finish the day");
+        setValue(NM_L.LABEL_REOPEN_DAY, "Open the day again");
+        setValue(NM_L.LABEL_PREVIOUS_DAY, "Previous day");
+        setValue(NM_L.LABEL_NEXT_DAY, "Next day");
+        setValue(NM_L.LABEL_TODAY, "Today");
+        setValue(NM_L.LABEL_EATEN, "Eaten");
+        setValue(NM_L.LABEL_BURNED, "Burned");
+        setValue(NM_L.LABEL_BUDGET, "Budget");
+        setValue(NM_L.LABEL_LEFT, "Left");
+        setValue(NM_L.LABEL_AI_NOTE, "AI evaluation");
+        setValue(NM_L.LABEL_EVALUATE, "Evaluate");
+        setValue(NM_L.LABEL_ENERGY_BY_GROUP, "Energy by group");
+        setValue(NM_L.LABEL_ENERGY_BY_CATEGORY, "Energy by food category");
+        setValue(NM_L.LABEL_OTHER_CATEGORIES, "Other categories");
+        setValue(NM_L.LABEL_UNCATEGORIZED, "Uncategorized");
+        setValue(NM_L.LABEL_CALORIES_AND_MACROS, "Calories and macronutrients");
+        setValue(NM_L.LABEL_WHOLE_DAY, "Whole day");
+        setValue(NM_L.LABEL_DIARY_GROUPS, "Diary groups");
+        setValue(NM_L.LABEL_ADD_GROUP, "Add a group");
+        setValue(NM_L.LABEL_NEW_GROUP, "New group");
+        setValue(NM_L.LABEL_DIARY_WARNINGS, "Warnings");
+        setValue(NM_L.LABEL_WARN_BELOW, "Warn below");
+        setValue(NM_L.LABEL_WARN_ABOVE, "Warn above");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Uninstalled");
@@ -308,6 +345,26 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.ENUM_BMR_FORMULA_CUSTOM, "Enter your own");
         setValue(NM_L.ENUM_LABEL_STYLE_USA, "USA");
         setValue(NM_L.ENUM_LABEL_STYLE_EUROPE, "Europe");
+        setValue(NM_L.ENUM_METRIC_WEIGHT, "Weight");
+        setValue(NM_L.ENUM_METRIC_BODY_FAT, "Body fat");
+        setValue(NM_L.ENUM_METRIC_MUSCLE_MASS, "Muscle mass");
+        setValue(NM_L.ENUM_METRIC_MUSCLE_MASS_PERCENT, "Muscle mass (%)");
+        setValue(NM_L.ENUM_METRIC_BODY_WATER, "Body water");
+        setValue(NM_L.ENUM_METRIC_HEIGHT, "Height");
+        setValue(NM_L.ENUM_METRIC_BP_SYSTOLIC, "Blood pressure, systolic");
+        setValue(NM_L.ENUM_METRIC_BP_DIASTOLIC, "Blood pressure, diastolic");
+        setValue(NM_L.ENUM_METRIC_HEART_RATE, "Heart rate");
+        setValue(NM_L.ENUM_METRIC_RESTING_HR, "Resting heart rate");
+        setValue(NM_L.ENUM_METRIC_HR_MIN, "Lowest heart rate");
+        setValue(NM_L.ENUM_METRIC_HR_AVG, "Average heart rate");
+        setValue(NM_L.ENUM_METRIC_HR_MAX, "Highest heart rate");
+        setValue(NM_L.ENUM_METRIC_HRV, "Heart rate variability");
+        setValue(NM_L.ENUM_METRIC_SPO2_AVG, "Blood oxygen, average");
+        setValue(NM_L.ENUM_METRIC_SPO2_MIN, "Blood oxygen, lowest");
+        setValue(NM_L.ENUM_METRIC_RESPIRATION_AVG, "Respiration, average");
+        setValue(NM_L.ENUM_METRIC_SLEEP, "Sleep");
+        setValue(NM_L.ENUM_METRIC_SLEEP_SCORE, "Sleep score");
+        setValue(NM_L.ENUM_METRIC_RECOVERY, "Recovery");
 
         // --- ERROR ---
         setValue(NM_L.ERROR_EXTENSION_INSTALL_FAILED, "Failed to load extension: %s");
@@ -323,6 +380,7 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.ERROR_DATA_IMPORT, "Not a nomd data file: %s");
         setValue(NM_L.ERROR_FOOD_NAME_EMPTY, "The food needs a name.");
         setValue(NM_L.ERROR_RECIPE_IN_ITSELF, "A recipe can't be its own ingredient, not even through another recipe.");
+        setValue(NM_L.ERROR_PICK_FOOD, "Pick a food first.");
 
         // --- MSG ---
         setValue(NM_L.MSG_EXTENSION_INSTALLED_SUCCESS, "Extension loaded successfully.");
@@ -338,7 +396,6 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_EXTENSION_STARTED, "Extension started.");
         setValue(NM_L.MSG_EXTENSION_STOPPED, "Extension stopped.");
         setValue(NM_L.MSG_COPIED_TO_CLIPBOARD, "Copied to clipboard");
-        setValue(NM_L.MSG_DIARY_NOT_YET, "The food diary is not built yet. For now the workspace has the platform's parts: settings, models, resources and the trash.");
         setValue(NM_L.MSG_FOOD_DATABASE_IMPORT_HINT, "Download a database's file from its page and upload it as it is on that database's card; a file of another database is refused. The foods are shared by all users; whether a database's licence allows that on this server is the administrator's responsibility. Each database is kept in a file of its own; uploading a newer release replaces it and refreshes the foods in use, so the diary entries and recipes that use them follow.");
         setValue(NM_L.MSG_FOOD_DATABASE_IMPORT_STARTED, "The import runs in the background and takes a few minutes; you may leave this page.");
         setValue(NM_L.MSG_FOOD_DATABASE_IMPORT_PROGRESS, "%d foods read");
@@ -403,5 +460,21 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_RAW_WEIGHT, "The ingredients weigh %s g.");
         setValue(NM_L.MSG_OPEN_SECTION_BESIDE, "Open %s beside to see the ingredient there.");
         setValue(NM_L.MSG_SECTION_HAS_UNSAVED, "%s has a food with unsaved changes; save or discard them first.");
+        setValue(NM_L.MSG_DAY_COMPLETED, "The day is finished: open it again to change it.");
+        setValue(NM_L.MSG_DIARY_COPIED, "%d entries copied: paste them into a group from the right-click menu.");
+        setValue(NM_L.MSG_CONFIRM_BREAK_DOWN, "Replace %s with its ingredients in the share eaten? The water the cooking took in or gave off is lost.");
+        setValue(NM_L.MSG_CONFIRM_DELETE_DIARY, "Delete %d selected entries?");
+        setValue(NM_L.MSG_SELECTED_ITEMS, "%d selected items");
+        setValue(NM_L.MSG_AI_NOTE_EMPTY, "No evaluation of the day yet. The language model will read the day and comment on it here.");
+        setValue(NM_L.MSG_AI_NOTE_NOT_YET, "The AI evaluation of the day is not built yet.");
+        setValue(NM_L.MSG_BELOW_LIMIT, "below %s");
+        setValue(NM_L.MSG_ABOVE_LIMIT, "above %s");
+        setValue(NM_L.MSG_SUMMARY_FOODS, "%d foods logged, the day is %s.");
+        setValue(NM_L.MSG_SUMMARY_FINISHED, "finished");
+        setValue(NM_L.MSG_SUMMARY_OPEN, "not finished");
+        setValue(NM_L.MSG_SUMMARY_BUDGET, "%s of %s kcal eaten (%d %%).");
+        setValue(NM_L.MSG_SUMMARY_SPLIT, "Energy from protein %d %%, carbohydrates %d %%, fat %d %%, alcohol %d %%.");
+        setValue(NM_L.MSG_DIARY_GROUPS_HINT, "The groups of the diary in their order. Biometrics is always first and Other always last; the entries of a removed group show in Other, and renaming a group keeps its entries.");
+        setValue(NM_L.MSG_DIARY_WARNINGS_HINT, "The diary's bars turn to a warning outside these limits: the energy as a percentage of the day's budget, the macronutrients in grams. Leave a field empty for no limit.");
     }
 }

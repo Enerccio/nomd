@@ -4,11 +4,11 @@ The state of the discussion about nomd as of 2026-11-30: what it is meant to be,
 data looks like, and what is still open.
 
 Status: the Maven skeleton exists (`nomd-protocol`, `nomd-server` on llm-vaadin-commons, ported from LingoLLM): it
-boots to the login and a workspace with a placeholder Diary part and the food sections (see [Workspace](#workspace)). The data model is built (entities, schema,
+boots to the login and a workspace with the diary and the food sections (see [Workspace](#workspace)). The data model is built (entities, schema,
 services, tests; see [Data model](#data-model)). A food opens in its section with its label, portions and values, editable when it is the user's own; a recipe is edited there by its ingredients (a tree that opens recipes in recipes), final weight (the difference counted as water) and portions by count or weight (see [Workspace](#workspace)). The settings have the user's body and daily energy (BMR, TDEE, the daily calorie limit, see [Body and daily energy](#body-and-daily-energy-settings--general)). nomd's own data file (export and import of a user's foods, recipes, diary, biometrics, exercise and targets, an
 upload in the Diary part, see [Data file](#data-file)) and the shared foods: reference databases (one read-only SQLite file each; the foods in use are cached in the main database, see [Reference databases](#reference-databases-and-the-cache-of-used-foods-decided)): imports for USDA FoodData Central (with Branded Foods), the German BLS 4.0, the Czech NutriDatabáze, the Canadian Nutrient File, the Swiss Food Composition Database, the Swedish Food Agency's database, the Japanese standard tables, Ciqual, CoFID, Fineli and Open Food Facts (Admin
 → Food databases, see [USDA import](#usda-import), [BLS import](#bls-import) and
-[NutriDatabáze import](#nutridatabáze-import), [CNF import](#cnf-import), [Swiss import](#swiss-import), [Swedish import](#swedish-import), [Japanese import](#japanese-import), [Ciqual import](#ciqual-import), [CoFID import](#cofid-import), [Fineli import](#fineli-import), [Open Food Facts import](#open-food-facts-import)). There is no diary UI, matching or API yet. Personal data
+[NutriDatabáze import](#nutridatabáze-import), [CNF import](#cnf-import), [Swiss import](#swiss-import), [Swedish import](#swedish-import), [Japanese import](#japanese-import), [Ciqual import](#ciqual-import), [CoFID import](#cofid-import), [Fineli import](#fineli-import), [Open Food Facts import](#open-food-facts-import)). The diary is built (see [The diary](#the-diary)); matching, language logging and the API are not yet. Personal data
 used during development (Cronometer exports, foods and recipes read from Cronometer) lives in `private/`, never in
 git.
 
@@ -522,8 +522,8 @@ where SQL must query, sort or sum; everything else is an `@ExtendedAttribute`. E
   cooked weight (the raw one when not weighed; the difference is water) as the recipe's own FoodNutrient rows and the
   weights of its portions by count, so a recipe is logged like any food. See [Recipes by weight](#recipes-by-weight).
 - **Supplement**: a Food of kind supplement whose values are per unit (tablet, softgel, capsule, scoop).
-- **DiaryEntry**: day, food, grams, factor (columns); time, meal group, amount and portion as entered, the portion's
-  name then, the phrase, how it was matched, the batch it came from. `factor` is what the food's values are
+- **DiaryEntry**: day, food, grams, factor (columns); time, meal group (the group's key), position in its group,
+  amount and portion as entered, the portion's name then, the phrase, how it was matched, the batch it came from. `factor` is what the food's values are
   multiplied by (grams / 100, or units), so a day's totals are one `SUM(n.amount * e.factor)`.
 - **DiaryDay**: day and completed (columns), note. **NutrientTarget**: nutrient; minimum, maximum, upper limit
   (defaults from the DRIs come later). **Biometric**: metric, time, value (columns), unit, origin. **Exercise**: day,
@@ -532,6 +532,9 @@ where SQL must query, sort or sum; everything else is an `@ExtendedAttribute`. E
   status (open, finished, discarded), remaining grams, cooked-on day, keep-for days, closed-on day.
 - **Days** are ISO strings (`2026-11-30`) in the database; the user's **day boundary** (default 04:00) and meal groups
   are in the user's settings.
+- **UserSetting** (extended attributes): the diary's groups (`MealGroup`: a stable key and a name; none stored means
+  Breakfast, Lunch, Dinner, Snacks), the energy warning below and above a percentage of the budget (default above
+  100 %), and per-macronutrient warnings below and above an amount (`NutrientWarning`).
 
 Not built yet: supplement stacks, lab results, household sharing of batches, aliases learned from use.
 
@@ -550,7 +553,7 @@ platform's Settings, Models, Resources, Trash) and the content on the right. **B
 - The food database is read only: a search of the shared foods. The custom foods and recipes are the user's own; their
   lists also show when each was created and last modified, and sort by name (in the user's language, so Č sorts with
   C) or by either date.
-- The diary stays a part of its own.
+- The diary stays a part of its own (see [The diary](#the-diary)).
 - **A food** opens in place of its section's list, with an arrow back (`FoodItemView`): the name (a field when the
   food is the user's own, the title follows it as it is typed) and the category (picked from the user's categories or
   typed), Duplicate (a copy named "… [copy]"; for a database food it is how the user gets a custom food to change) and
@@ -603,6 +606,32 @@ platform's Settings, Models, Resources, Trash) and the content on the right. **B
   grams or its first portion (`Food.offeredPortion`), for the diary and recipes.
 - Still to come: creating a custom food from a recipe's ingredient search without leaving the recipe, and keeping the
   dock's layout per user.
+
+### The diary
+
+**Built** (`DiaryPart`, `ui.workspace.diary`):
+
+- A header with the day (arrows, Today), the Finished badge and **Finish the day** / **Open the day again**. A
+  finished day refuses every change of the user (`DiaryEntryService.DayCompletedException`); system changes (a food's
+  or recipe's new values or portion weights, an import) still reach it.
+- The **table** (a TreeGrid): Biometrics first (only biometrics, entered with their own dialog; the day's biometrics are
+  those of the calendar day, since Garmin's daily values are stamped at midnight), then the user's groups, then Other
+  (always there: entries of a removed or unknown group show in it). Columns: name, time, calories, protein · carbs ·
+  fat. A **+** on each group adds a food (search, amount in grams or a portion, time); entries move up and down, drag
+  within or between groups (`arrange`), multiselect (Ctrl/⌘-click), double-click edits, and the right-click menu has
+  Edit, Copy, Paste (into the group, or another day), Break down into ingredients and Delete selected. A recipe
+  expands into its ingredients (recipes in recipes nested, scaled to the share eaten), selectable like entries; **Break
+  down** replaces the recipe's entry by its ingredients in the right proportions (share = grams eaten / final weight).
+- A **calendar** to the right marks the days logged and the days finished; a click shows the day.
+- The **information panel**: eaten, burned (exercise), budget (the daily limit, plus exercise when the profile adds it)
+  and left; bars of energy and the macronutrients that warn below or above the user's thresholds (Settings → Diary);
+  a summary; the **AI evaluation** box (only the UI: Evaluate says it is not there yet, see the roadmap); rings of the
+  energy by group and by food category (recipes counted by their ingredients' categories).
+- Under it the nutrition label and the other tracked nutrients of the selected rows (a row under a selected one is not
+  counted twice), or of the whole day when nothing is selected; a selected group counts its entries.
+- Settings → Diary: the groups (rename, move, add, remove) and the warning thresholds.
+
+Not yet: exercise as rows of the table, the day boundary applied to logging, the AI evaluation itself.
 
 ## Recipes by weight
 
@@ -949,7 +978,7 @@ The rules are in `CLAUDE.md`. The model id is not written into commit messages, 
    numbers.
    Proves the hardest part before any UI exists.
 2. **Server and web diary**: platform app skeleton (done), data model (done), body and daily energy settings (done), food database, diary, targets, day view,
-   custom foods, recipes.
+   custom foods, recipes (diary done: table, groups, finished days, calendar, information panel).
 3. **Language logging**: text logging, label OCR, recipe import.
 4. **API and MCP**: routes, `nomd-protocol`, the MCP endpoint.
 5. **Kitchen**: cookware, the weighing calculator, batches and their expiry.
@@ -957,7 +986,9 @@ The rules are in `CLAUDE.md`. The model id is not written into commit messages, 
 7. **Supplements and labs**: stacks with upper limits, lab PDFs.
 8. **Analysis**: weight trend and energy estimate, nutrient gaps from the user's own food, labs next to intake,
    correlations with sleep, HRV and weight.
-9. **Later**: receipts, household sharing, Czech interface (nomd's texts), export to Cronometer CSV.
+9. **AI evaluation of the day**: the diary's Evaluate sends the day (entries, totals, targets, biometrics) to the
+   language model with a prompt template and shows its comment, regenerable; only the UI exists.
+10. **Later**: receipts, household sharing, Czech interface (nomd's texts), export to Cronometer CSV.
 
 ## Open decisions
 

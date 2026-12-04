@@ -412,6 +412,11 @@
 .ring-chart-series-2 { background: #d95926; }
 .ring-chart-series-3 { background: #199e70; }
 .ring-chart-series-4 { background: #c98500; }
+.ring-chart-series-5 { background: #d55181; }
+.ring-chart-series-6 { background: #0ca30c; }
+.ring-chart-series-7 { background: #9085e9; }
+.ring-chart-series-8 { background: #e66767; }
+.ring-chart-neutral { background: #8a8986; }
 .ring-chart-critical { background: #d03b3b; }
 .ring-chart-track { background: rgba(138, 137, 134, 0.25); }
 
@@ -680,4 +685,390 @@
 .recipe-raw-weight {
     color: var(--lumo-secondary-text-color);
     font-size: var(--lumo-font-size-s);
+}
+
+/* --- the diary --- */
+
+.diary-part {
+    box-sizing: border-box;
+    height: 100%;
+    padding: var(--lumo-space-m);
+    display: flex;
+    flex-direction: column;
+    gap: var(--lumo-space-l);
+}
+
+.diary-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--lumo-space-s);
+}
+
+.diary-header-spacer {
+    flex: 1 1 auto;
+}
+
+.diary-finished-badge {
+    padding: 2px var(--lumo-space-s);
+    border-radius: var(--lumo-border-radius-m);
+    background: var(--lumo-success-color-10pct);
+    color: var(--lumo-success-text-color);
+    font-size: var(--lumo-font-size-s);
+    font-weight: 600;
+}
+
+.diary-main {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: var(--lumo-space-l);
+}
+
+.diary-table {
+    flex: 1 1 36em;
+    min-width: 0;
+}
+
+.diary-table-grid::part(diary-group-row) {
+    font-weight: 600;
+    background: var(--lumo-contrast-5pct);
+}
+
+.diary-table-grid::part(diary-ingredient-row) {
+    color: var(--lumo-secondary-text-color);
+    font-size: var(--lumo-font-size-s);
+}
+
+.diary-name-cell {
+    display: flex;
+    align-items: baseline;
+    gap: var(--lumo-space-s);
+    min-width: 0;
+    overflow: hidden;
+}
+
+.diary-row-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.diary-row-amount {
+    flex: 0 0 auto;
+    color: var(--lumo-secondary-text-color);
+    font-size: var(--lumo-font-size-s);
+    font-weight: normal;
+}
+
+.diary-section-title {
+    display: block;
+    font-weight: 600;
+    margin-bottom: var(--lumo-space-xs);
+}
+
+/* the calendar */
+
+.diary-calendar {
+    flex: 0 0 17em;
+    padding: var(--lumo-space-s);
+    border: 1px solid var(--lumo-contrast-10pct);
+    border-radius: var(--lumo-border-radius-m);
+}
+
+.diary-calendar-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.diary-calendar-title {
+    font-weight: 600;
+}
+
+.diary-calendar-days {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 2px;
+    text-align: center;
+}
+
+.diary-calendar-weekday {
+    color: var(--lumo-secondary-text-color);
+    font-size: var(--lumo-font-size-xxs);
+    padding: 2px 0;
+}
+
+.diary-calendar-day {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 3px 0;
+    border-radius: var(--lumo-border-radius-s);
+    font-size: var(--lumo-font-size-s);
+    cursor: pointer;
+}
+
+.diary-calendar-day:hover {
+    background: var(--lumo-contrast-5pct);
+}
+
+.diary-calendar-outside {
+    color: var(--lumo-tertiary-text-color);
+}
+
+.diary-calendar-today {
+    font-weight: 700;
+    color: var(--lumo-primary-text-color);
+}
+
+.diary-calendar-selected {
+    background: var(--lumo-primary-color-10pct);
+    box-shadow: inset 0 0 0 1px var(--lumo-primary-color-50pct);
+}
+
+.diary-calendar-mark {
+    width: 0.45em;
+    height: 0.45em;
+    border-radius: 50%;
+}
+
+.diary-calendar-logged {
+    box-shadow: inset 0 0 0 1.5px #3987e5;
+}
+
+.diary-calendar-completed {
+    background: #0ca30c;
+}
+
+.diary-calendar-legend {
+    display: flex;
+    gap: var(--lumo-space-m);
+    margin-top: var(--lumo-space-s);
+    font-size: var(--lumo-font-size-xxs);
+    color: var(--lumo-secondary-text-color);
+}
+
+.diary-calendar-legend-line {
+    display: flex;
+    align-items: center;
+    gap: var(--lumo-space-xs);
+}
+
+/* the information on the day */
+
+.diary-info {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--lumo-space-l);
+    align-items: flex-start;
+}
+
+.diary-info-numbers {
+    flex: 1 1 24em;
+    display: flex;
+    flex-direction: column;
+    gap: var(--lumo-space-m);
+}
+
+.diary-tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(5.5em, 1fr));
+    gap: var(--lumo-space-s);
+}
+
+.diary-tile {
+    display: flex;
+    flex-direction: column;
+    padding: var(--lumo-space-s) var(--lumo-space-m);
+    border: 1px solid var(--lumo-contrast-10pct);
+    border-radius: var(--lumo-border-radius-m);
+}
+
+.diary-tile-value {
+    font-size: var(--lumo-font-size-xl);
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+.diary-tile-name {
+    color: var(--lumo-secondary-text-color);
+    font-size: var(--lumo-font-size-s);
+}
+
+.diary-tile-over .diary-tile-value {
+    color: var(--lumo-error-text-color);
+}
+
+.diary-bars {
+    display: flex;
+    flex-direction: column;
+    gap: var(--lumo-space-s);
+}
+
+.diary-bar-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: var(--lumo-font-size-s);
+}
+
+.diary-bar-value {
+    color: var(--lumo-secondary-text-color);
+}
+
+.diary-bar-track {
+    position: relative;
+    height: 0.6em;
+    border-radius: 4px;
+    background: var(--lumo-contrast-10pct);
+}
+
+.diary-bar-fill {
+    height: 100%;
+    border-radius: 4px;
+    background: #3987e5;
+}
+
+.diary-bar-warning {
+    background: #fab219;
+}
+
+.diary-bar-limit {
+    position: absolute;
+    top: -2px;
+    bottom: -2px;
+    width: 2px;
+    margin-left: -1px;
+    background: var(--lumo-body-text-color);
+    opacity: 0.6;
+}
+
+.diary-bar-status {
+    display: flex;
+    align-items: center;
+    gap: var(--lumo-space-xs);
+    font-size: var(--lumo-font-size-xs);
+    color: var(--lumo-secondary-text-color);
+}
+
+.diary-bar-icon {
+    width: 0.9em;
+    height: 0.9em;
+    color: #fab219;
+}
+
+.diary-summary,
+.diary-note {
+    flex: 1 1 18em;
+    font-size: var(--lumo-font-size-s);
+}
+
+.diary-summary p,
+.diary-note p {
+    margin: 0 0 var(--lumo-space-xs);
+}
+
+.diary-note {
+    padding: var(--lumo-space-s) var(--lumo-space-m);
+    border: 1px dashed var(--lumo-contrast-20pct);
+    border-radius: var(--lumo-border-radius-m);
+}
+
+.diary-note-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--lumo-space-s);
+}
+
+.diary-note-text {
+    color: var(--lumo-secondary-text-color);
+}
+
+.diary-rings {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--lumo-space-l);
+}
+
+.diary-ring .ring-chart {
+    width: 15em;
+}
+
+/* the selection's nutrients */
+
+.diary-selection {
+    display: flex;
+    flex-direction: column;
+    gap: var(--lumo-space-s);
+    max-width: 40em;
+}
+
+/* the dialogs */
+
+.diary-dialog-fields {
+    display: flex;
+    flex-direction: column;
+    gap: var(--lumo-space-s);
+}
+
+.diary-dialog-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--lumo-space-s);
+}
+
+.diary-dialog-row > * {
+    flex: 1 1 8em;
+}
+
+.diary-dialog-food {
+    font-weight: 600;
+}
+
+.diary-dialog-weight {
+    color: var(--lumo-secondary-text-color);
+    font-size: var(--lumo-font-size-s);
+}
+
+/* the settings */
+
+.diary-settings {
+    display: flex;
+    flex-direction: column;
+    gap: var(--lumo-space-s);
+    max-width: 40em;
+}
+
+.diary-settings-groups {
+    display: flex;
+    flex-direction: column;
+    gap: var(--lumo-space-xs);
+}
+
+.diary-settings-group {
+    display: flex;
+    align-items: center;
+    gap: var(--lumo-space-xs);
+}
+
+.diary-settings-group vaadin-text-field {
+    flex: 1 1 auto;
+}
+
+.diary-settings-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--lumo-space-m);
+}
+
+.diary-settings-name {
+    width: 8em;
+}
+
+.diary-settings-field {
+    width: 10em;
 }

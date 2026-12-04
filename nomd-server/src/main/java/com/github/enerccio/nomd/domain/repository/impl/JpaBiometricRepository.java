@@ -26,6 +26,17 @@ public class JpaBiometricRepository extends JpaExtendableRepository<Biometric> i
                 .getResultList());
     }
 
+    @Override
+    public List<Biometric> findAllInRange(User user, Date from, Date to) throws Exception {
+        return hydrateAll(entityManager.createQuery("SELECT e FROM Biometric e WHERE e.deleted = false"
+                        + " AND e.owner.id = :owner AND e.measuredAt >= :from AND e.measuredAt < :to"
+                        + " ORDER BY e.measuredAt, e.id", Biometric.class)
+                .setParameter("owner", user.getId())
+                .setParameter("from", from)
+                .setParameter("to", to)
+                .getResultList());
+    }
+
     /** Hydrates the loaded rows (their extended attributes). */
     private List<Biometric> hydrateAll(List<Biometric> rows) throws Exception {
         for (Biometric row : rows) {

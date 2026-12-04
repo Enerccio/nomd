@@ -1,0 +1,248 @@
+package com.github.enerccio.nomd.ui.workspace.parts.settings;
+
+import com.github.enerccio.llm.commons.domain.traits.*;
+import com.github.enerccio.llm.commons.loc.L;
+import com.github.enerccio.llm.commons.loc.Localization;
+import com.github.enerccio.nomd.domain.collections.Nutrient;
+import com.github.enerccio.nomd.domain.model.MealGroup;
+import com.github.enerccio.nomd.domain.model.NutrientWarning;
+import com.github.enerccio.nomd.domain.model.impl.settings.UserSetting;
+import com.github.enerccio.nomd.loc.NM_L;
+import com.github.enerccio.nomd.ui.NomdCssStyles;
+import com.vaadin.flow.component.Component;
+import com.vaadin.flow.component.button.Button;
+import com.vaadin.flow.component.button.ButtonVariant;
+import com.vaadin.flow.component.html.Div;
+import com.vaadin.flow.component.html.Span;
+import com.vaadin.flow.component.icon.VaadinIcon;
+import com.vaadin.flow.component.textfield.NumberField;
+import com.vaadin.flow.component.textfield.TextField;
+import com.vaadin.flow.data.value.ValueChangeMode;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Configurable;
+
+import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * The diary's settings (Settings → Diary): its groups (renamed, moved, added, removed; Biometrics is always first and
+ * Other always last, and an entry of a removed group shows in Other) and when its bars warn: the day's energy below or
+ * above a percentage of the budget, each macronutrient below or above an amount.
+ */
+@Configurable
+@Extendable
+public class DiarySettingsSection {
+
+    @Autowired
+    private Localization loc;
+
+    private final List<MealGroup> groups = new ArrayList<>();
+    private final Div groupRows = new Div();
+    private final NumberField energyBelow = new NumberField();
+    private final NumberField energyAbove = new NumberField();
+    private final Map<Nutrient, NumberField> belowFields = new EnumMap<>(Nutrient.class);
+    private final Map<Nutrient, NumberField> aboveFields = new EnumMap<>(Nutrient.class);
+    private Runnable onChange = () -> { };
+
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = Component.class),
+            locals = {@APILocals(name = "groupsTitle", type = Span.class),
+                    @APILocals(name = "groupsHint", type = Span.class),
+                    @APILocals(name = "addGroup", type = Button.class),
+                    @APILocals(name = "warningsTitle", type = Span.class),
+                    @APILocals(name = "warningsHint", type = Span.class),
+                    @APILocals(name = "energyRow", type = Div.class),
+                    @APILocals(name = "layout", type = Div.class),
+                    @APILocals(name = "nutrient", type = Nutrient.class),
+                    @APILocals(name = "below", type = NumberField.class),
+                    @APILocals(name = "above", type = NumberField.class),
+                    @APILocals(name = "row", type = Div.class)})
+    public Component create() {
+        Span groupsTitle = new Span(loc.getValue(NM_L.LABEL_DIARY_GROUPS));
+        groupsTitle.addClassName(NomdCssStyles.DIARY_SECTION_TITLE);
+        Span groupsHint = new Span(loc.getValue(NM_L.MSG_DIARY_GROUPS_HINT));
+        groupsHint.addClassName(NomdCssStyles.PROFILE_HINT);
+        groupRows.addClassName(NomdCssStyles.DIARY_SETTINGS_GROUPS);
+        Button addGroup = new Button(loc.getValue(NM_L.LABEL_ADD_GROUP), VaadinIcon.PLUS.create(), e -> {
+            groups.add(new MealGroup(MealGroup.newKey(), loc.getValue(NM_L.LABEL_NEW_GROUP)));
+            showGroups();
+            onChange.run();
+        });
+
+        Span warningsTitle = new Span(loc.getValue(NM_L.LABEL_DIARY_WARNINGS));
+        warningsTitle.addClassName(NomdCssStyles.DIARY_SECTION_TITLE);
+        Span warningsHint = new Span(loc.getValue(NM_L.MSG_DIARY_WARNINGS_HINT));
+        warningsHint.addClassName(NomdCssStyles.PROFILE_HINT);
+        limitField(energyBelow, NM_L.LABEL_WARN_BELOW, "%");
+        limitField(energyAbove, NM_L.LABEL_WARN_ABOVE, "%");
+        Div energyRow = warningRow(loc.getValue(NM_L.LABEL_ENERGY), energyBelow, energyAbove);
+        Div layout = new Div(groupsTitle, groupsHint, groupRows, addGroup, warningsTitle, warningsHint, energyRow);
+        for (Nutrient nutrient : NutrientWarning.MACROS) {
+            NumberField below = new NumberField();
+            NumberField above = new NumberField();
+            limitField(below, NM_L.LABEL_WARN_BELOW, nutrient.getUnit().getSymbol());
+            limitField(above, NM_L.LABEL_WARN_ABOVE, nutrient.getUnit().getSymbol());
+            belowFields.put(nutrient, below);
+            aboveFields.put(nutrient, above);
+            Div row = warningRow(loc.getValue(nutrient.getLabel()), below, above);
+            layout.add(row);
+        }
+        layout.addClassName(NomdCssStyles.DIARY_SETTINGS);
+        return layout;
+    }
+
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "onChange", type = Runnable.class)})
+    public void setOnChange(Runnable onChange) {
+        this.onChange = onChange;
+    }
+
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "field", type = NumberField.class),
+                    @APIParameter(name = "label", type = NM_L.class),
+                    @APIParameter(name = "unit", type = String.class)})
+    private void limitField(NumberField field, NM_L label, String unit) {
+        field.setLabel(loc.getValue(label));
+        field.setMin(0);
+        field.setClearButtonVisible(true);
+        field.setSuffixComponent(new Span(unit));
+        field.addClassName(NomdCssStyles.DIARY_SETTINGS_FIELD);
+    }
+
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = Div.class),
+            parameters = {@APIParameter(name = "name", type = String.class),
+                    @APIParameter(name = "below", type = NumberField.class),
+                    @APIParameter(name = "above", type = NumberField.class)},
+            locals = {@APILocals(name = "label", type = Span.class),
+                    @APILocals(name = "row", type = Div.class)})
+    private Div warningRow(String name, NumberField below, NumberField above) {
+        Span label = new Span(name);
+        label.addClassName(NomdCssStyles.DIARY_SETTINGS_NAME);
+        Div row = new Div(label, below, above);
+        row.addClassName(NomdCssStyles.DIARY_SETTINGS_ROW);
+        return row;
+    }
+
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "setting", type = UserSetting.class)},
+            locals = {@APILocals(name = "warnings", type = List.class),
+                    @APILocals(name = "nutrient", type = Nutrient.class),
+                    @APILocals(name = "warning", type = NutrientWarning.class)})
+    public void load(UserSetting setting) {
+        groups.clear();
+        groups.addAll(setting.getMealGroups());
+        showGroups();
+        energyBelow.setValue(setting.getEnergyWarnBelow());
+        energyAbove.setValue(setting.getEnergyWarnAbove());
+        List<NutrientWarning> warnings = setting.getNutrientWarnings();
+        for (Nutrient nutrient : NutrientWarning.MACROS) {
+            NutrientWarning warning = NutrientWarning.of(warnings, nutrient);
+            belowFields.get(nutrient).setValue(warning.below());
+            aboveFields.get(nutrient).setValue(warning.above());
+        }
+    }
+
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "setting", type = UserSetting.class)},
+            locals = {@APILocals(name = "named", type = List.class),
+                    @APILocals(name = "group", type = MealGroup.class),
+                    @APILocals(name = "name", type = String.class),
+                    @APILocals(name = "warnings", type = List.class),
+                    @APILocals(name = "nutrient", type = Nutrient.class),
+                    @APILocals(name = "below", type = Double.class),
+                    @APILocals(name = "above", type = Double.class)})
+    public void apply(UserSetting setting) {
+        List<MealGroup> named = new ArrayList<>();
+        for (MealGroup group : groups) {
+            String name = group.name() == null ? "" : group.name().trim();
+            named.add(new MealGroup(group.key(), name.isEmpty() ? group.key() : name));
+        }
+        setting.setMealGroups(named.equals(MealGroup.DEFAULTS) ? null : named);
+        setting.setEnergyWarnBelow(energyBelow.getValue());
+        setting.setEnergyWarnAbove(energyAbove.getValue());
+        List<NutrientWarning> warnings = new ArrayList<>();
+        for (Nutrient nutrient : NutrientWarning.MACROS) {
+            Double below = belowFields.get(nutrient).getValue();
+            Double above = aboveFields.get(nutrient).getValue();
+            if (below != null || above != null) {
+                warnings.add(new NutrientWarning(nutrient.getCode(), below, above));
+            }
+        }
+        setting.setNutrientWarnings(warnings);
+    }
+
+    /** The groups as fields, each with its name and the buttons to move and remove it. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            locals = {@APILocals(name = "group", type = MealGroup.class),
+                    @APILocals(name = "name", type = TextField.class),
+                    @APILocals(name = "up", type = Button.class),
+                    @APILocals(name = "down", type = Button.class),
+                    @APILocals(name = "remove", type = Button.class),
+                    @APILocals(name = "row", type = Div.class)})
+    private void showGroups() {
+        groupRows.removeAll();
+        for (int i = 0; i < groups.size(); i++) {
+            int index = i;
+            MealGroup group = groups.get(i);
+            TextField name = new TextField();
+            name.setValue(group.name() == null ? "" : group.name());
+            name.setValueChangeMode(ValueChangeMode.LAZY);
+            name.setAriaLabel(loc.getValue(L.LABEL_NAME));
+            name.addValueChangeListener(e -> {
+                if (e.isFromClient()) {
+                    groups.set(index, new MealGroup(groups.get(index).key(), e.getValue()));
+                    onChange.run();
+                }
+            });
+            Button up = iconButton(VaadinIcon.ARROW_UP, L.LABEL_MOVE_UP, () -> move(index, -1));
+            up.setEnabled(i > 0);
+            Button down = iconButton(VaadinIcon.ARROW_DOWN, L.LABEL_MOVE_DOWN, () -> move(index, 1));
+            down.setEnabled(i < groups.size() - 1);
+            Button remove = iconButton(VaadinIcon.TRASH, L.LABEL_REMOVE, () -> {
+                groups.remove(index);
+                showGroups();
+                onChange.run();
+            });
+            remove.addThemeVariants(ButtonVariant.LUMO_ERROR);
+            Div row = new Div(name, up, down, remove);
+            row.addClassName(NomdCssStyles.DIARY_SETTINGS_GROUP);
+            groupRows.add(row);
+        }
+    }
+
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "index", type = int.class),
+                    @APIParameter(name = "by", type = int.class)})
+    private void move(int index, int by) {
+        int target = index + by;
+        if (target < 0 || target >= groups.size()) {
+            return;
+        }
+        groups.add(target, groups.remove(index));
+        showGroups();
+        onChange.run();
+    }
+
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = Button.class),
+            parameters = {@APIParameter(name = "icon", type = VaadinIcon.class),
+                    @APIParameter(name = "label", type = L.class),
+                    @APIParameter(name = "action", type = Runnable.class)},
+            locals = {@APILocals(name = "button", type = Button.class)})
+    private Button iconButton(VaadinIcon icon, L label, Runnable action) {
+        Button button = new Button(icon.create(), e -> action.run());
+        button.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
+        button.setTooltipText(loc.getValue(label));
+        button.setAriaLabel(loc.getValue(label));
+        return button;
+    }
+}

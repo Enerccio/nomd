@@ -1,0 +1,848 @@
+package com.github.enerccio.nomd.ui.workspace.diary;
+
+import com.github.enerccio.llm.commons.domain.traits.*;
+import com.github.enerccio.llm.commons.loc.L;
+import com.github.enerccio.llm.commons.loc.Localization;
+import com.github.enerccio.llm.commons.ui.dialogs.ConfirmDialog;
+import com.github.enerccio.llm.commons.ui.widgets.Notification;
+import com.github.enerccio.llm.commons.utils.UIUtils;
+import com.github.enerccio.nomd.domain.collections.Nutrient;
+import com.github.enerccio.nomd.domain.model.DiaryOrder;
+import com.github.enerccio.nomd.domain.model.MealGroup;
+import com.github.enerccio.nomd.domain.model.Portion;
+import com.github.enerccio.nomd.domain.model.impl.Biometric;
+import com.github.enerccio.nomd.domain.model.impl.DiaryEntry;
+import com.github.enerccio.nomd.domain.model.impl.Food;
+import com.github.enerccio.nomd.domain.model.impl.RecipeIngredient;
+import com.github.enerccio.nomd.domain.service.BiometricService;
+import com.github.enerccio.nomd.domain.service.DiaryEntryService;
+import com.github.enerccio.nomd.domain.service.FoodService;
+import com.github.enerccio.nomd.loc.NM_L;
+import com.github.enerccio.nomd.ui.NomdCssStyles;
+import com.github.enerccio.nomd.ui.components.food.NutrientFormat;
+import com.vaadin.flow.component.Component;
+import com.vaadin.flow.component.button.Button;
+import com.vaadin.flow.component.button.ButtonVariant;
+import com.vaadin.flow.component.grid.Grid;
+import com.vaadin.flow.component.grid.GridVariant;
+import com.vaadin.flow.component.grid.contextmenu.GridContextMenu;
+import com.vaadin.flow.component.grid.contextmenu.GridMenuItem;
+import com.vaadin.flow.component.grid.dnd.GridDropLocation;
+import com.vaadin.flow.component.grid.dnd.GridDropMode;
+import com.vaadin.flow.component.html.Div;
+import com.vaadin.flow.component.html.Span;
+import com.vaadin.flow.component.icon.VaadinIcon;
+import com.vaadin.flow.component.treegrid.TreeGrid;
+import com.vaadin.flow.data.provider.hierarchy.TreeData;
+import com.vaadin.flow.data.provider.hierarchy.TreeDataProvider;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Configurable;
+
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.function.Consumer;
+
+/**
+ * The day's diary as a table: Biometrics first, the user's groups in their order, then Other; under each group its
+ * entries in their order, under a recipe's entry its ingredients in the share eaten (recipes in recipes too). Rows are
+ * selected (several with Ctrl or ⌘), moved up and down, dragged to another place or group, copied, pasted, deleted
+ * and broken down from the right-click menu. A completed day is read only.
+ */
+@Configurable
+@Extendable
+public class DiaryTable extends Div {
+
+    /** How deep recipes in recipes are opened. */
+    static final int MAX_DEPTH = 6;
+
+    /** What a row is. */
+    public enum Kind {
+        /** One of the user's groups, or Other. */
+        GROUP,
+        /** The group of the day's measurements. */
+        BIOMETRICS,
+        /** Something eaten. */
+        ENTRY,
+        /** An ingredient of a recipe eaten, in the share eaten. */
+        INGREDIENT,
+        /** A measurement. */
+        BIOMETRIC
+    }
+
+    /** A row of the table, with the amounts of the nutrients it stands for (a group's are its entries'). */
+    public static final class Row {
+        private final Kind kind;
+        private final String group;
+        private final String name;
+        private final DiaryEntry entry;
+        private final Food food;
+        private final Double grams;
+        private final String amountText;
+        private final Biometric biometric;
+        private final Map<Nutrient, Double> values = new EnumMap<>(Nutrient.class);
+        private final List<Row> children = new ArrayList<>();
+        private Row parent;
+
+        Row(Kind kind, String group, String name, DiaryEntry entry, Food food, Double grams, String amountText,
+            Biometric biometric) {
+            this.kind = kind;
+            this.group = group;
+            this.name = name;
+            this.entry = entry;
+            this.food = food;
+            this.grams = grams;
+            this.amountText = amountText;
+            this.biometric = biometric;
+        }
+
+        public Kind getKind() {
+            return kind;
+        }
+
+        /** The key of the group (of a group row, an entry, an ingredient), {@code null} for Other. */
+        public String getGroup() {
+            return group;
+        }
+
+        /** A group's name, a food's name. */
+        public String getName() {
+            return name;
+        }
+
+        public DiaryEntry getEntry() {
+            return entry;
+        }
+
+        public Food getFood() {
+            return food;
+        }
+
+        public Double getGrams() {
+            return grams;
+        }
+
+        public Biometric getBiometric() {
+            return biometric;
+        }
+
+        /** The amounts of the nutrients eaten (absolute, not per 100 g); unknown ones are missing. */
+        public Map<Nutrient, Double> getValues() {
+            return values;
+        }
+
+        public List<Row> getChildren() {
+            return children;
+        }
+
+        public Row getParent() {
+            return parent;
+        }
+
+        public double energy() {
+            return values.getOrDefault(Nutrient.ENERGY, 0.0);
+        }
+    }
+
+    @Autowired
+    private Localization loc;
+
+    @Autowired
+    private FoodService foodService;
+
+    @Autowired
+    private DiaryEntryService diaryService;
+
+    @Autowired
+    private BiometricService biometricService;
+
+    private final TreeGrid<Row> grid = new TreeGrid<>();
+    private final List<Row> roots = new ArrayList<>();
+    private final Map<Long, Map<Nutrient, Double>> foodValues = new HashMap<>();
+    private final Map<Long, List<RecipeIngredient>> ingredients = new HashMap<>();
+    // the recipes' entries the user opened, kept open when the day is shown again
+    private final Set<Long> expanded = new HashSet<>();
+    private List<DiaryEntry> clipboard = List.of();
+    private List<Row> dragged = List.of();
+    private List<MealGroup> groups = List.of();
+    private LocalDate day;
+    private boolean completed;
+    private boolean portionsFirst;
+    private Runnable onChanged = () -> { };
+    private Consumer<List<Row>> onSelection = rows -> { };
+
+    public DiaryTable() {
+        addClassName(NomdCssStyles.DIARY_TABLE);
+    }
+
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = DiaryTable.class))
+    public DiaryTable create() {
+        grid.addClassName(NomdCssStyles.DIARY_TABLE_GRID);
+        grid.addThemeVariants(GridVariant.LUMO_COMPACT, GridVariant.LUMO_ROW_STRIPES);
+        grid.setAllRowsVisible(true);
+        grid.setSelectionMode(Grid.SelectionMode.MULTI);
+        grid.addComponentHierarchyColumn(this::nameCell).setHeader(loc.getValue(L.LABEL_NAME)).setFlexGrow(1)
+                .setWidth("12em");
+        grid.addColumn(this::timeText).setHeader(loc.getValue(NM_L.LABEL_TIME)).setFlexGrow(0).setWidth("4.5em");
+        grid.addColumn(this::energyText).setHeader(loc.getValue(NM_L.LABEL_CALORIES)).setFlexGrow(0).setWidth("5.5em")
+                .setTextAlign(com.vaadin.flow.component.grid.ColumnTextAlign.END);
+        grid.addColumn(this::macrosText).setHeader(loc.getValue(NM_L.LABEL_MAIN_MACROS)).setFlexGrow(0)
+                .setWidth("10.5em");
+        grid.addComponentColumn(this::actions).setFlexGrow(0).setWidth("5.5em");
+        grid.setPartNameGenerator(row -> row.kind == Kind.GROUP || row.kind == Kind.BIOMETRICS
+                ? NomdCssStyles.DIARY_GROUP_ROW : row.kind == Kind.INGREDIENT ? NomdCssStyles.DIARY_INGREDIENT_ROW
+                : null);
+        grid.addSelectionListener(e -> onSelection.accept(selected()));
+        // a click selects the row alone, with Ctrl or ⌘ it is added or taken away; the checkboxes select several too
+        grid.addItemClickListener(e -> {
+            if (e.isCtrlKey() || e.isMetaKey()) {
+                toggle(e.getItem());
+            } else if (!(grid.getSelectedItems().size() == 1 && grid.getSelectedItems().contains(e.getItem()))) {
+                grid.deselectAll();
+                grid.select(e.getItem());
+            }
+        });
+        grid.addItemDoubleClickListener(e -> {
+            if (e.getItem().kind == Kind.ENTRY) {
+                edit(e.getItem());
+            }
+        });
+        grid.addExpandListener(e -> e.getItems().forEach(row -> {
+            if (row.kind == Kind.ENTRY) {
+                expanded.add(row.entry.getId());
+            }
+        }));
+        grid.addCollapseListener(e -> e.getItems().forEach(row -> {
+            if (row.kind == Kind.ENTRY) {
+                expanded.remove(row.entry.getId());
+            }
+        }));
+        grid.setDragFilter(row -> !completed && row.kind == Kind.ENTRY);
+        grid.setDropFilter(row -> !completed && row.kind != Kind.BIOMETRICS && row.kind != Kind.BIOMETRIC);
+        grid.addDragStartListener(e -> dragged = e.getDraggedItems().stream()
+                .filter(row -> row.kind == Kind.ENTRY).toList());
+        grid.addDragEndListener(e -> dragged = List.of());
+        grid.addDropListener(e -> e.getDropTargetItem().ifPresent(target -> drop(target, e.getDropLocation())));
+        createMenu();
+        add(grid);
+        return this;
+    }
+
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "onChanged", type = Runnable.class)})
+    public void setOnChanged(Runnable onChanged) {
+        this.onChanged = onChanged;
+    }
+
+    /** Called with the selected rows (none: the whole day) whenever the selection changes. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "onSelection", type = Consumer.class)})
+    public void setOnSelection(Consumer<List<Row>> onSelection) {
+        this.onSelection = onSelection;
+    }
+
+    /** The group rows (Biometrics, the user's groups, Other) with everything under them. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = List.class))
+    public List<Row> getRoots() {
+        return roots;
+    }
+
+    /**
+     * Shows the day.
+     *
+     * @param completed     whether the day is completed: nothing can be changed
+     * @param groups        the user's groups in their order
+     * @param portionsFirst the user's default unit of a food without one of its own
+     */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "day", type = LocalDate.class),
+                    @APIParameter(name = "completed", type = boolean.class),
+                    @APIParameter(name = "groups", type = List.class),
+                    @APIParameter(name = "portionsFirst", type = boolean.class),
+                    @APIParameter(name = "entries", type = List.class),
+                    @APIParameter(name = "biometrics", type = List.class)},
+            locals = {@APILocals(name = "byGroup", type = Map.class),
+                    @APILocals(name = "entry", type = DiaryEntry.class),
+                    @APILocals(name = "biometricsRow", type = DiaryTable.Row.class),
+                    @APILocals(name = "biometric", type = Biometric.class),
+                    @APILocals(name = "group", type = MealGroup.class),
+                    @APILocals(name = "other", type = DiaryTable.Row.class),
+                    @APILocals(name = "data", type = TreeData.class),
+                    @APILocals(name = "root", type = DiaryTable.Row.class)})
+    public void show(LocalDate day, boolean completed, List<MealGroup> groups, boolean portionsFirst,
+                     List<DiaryEntry> entries, List<Biometric> biometrics) throws Exception {
+        this.day = day;
+        this.completed = completed;
+        this.groups = groups;
+        this.portionsFirst = portionsFirst;
+        foodValues.clear();
+        ingredients.clear();
+        roots.clear();
+        Map<String, List<DiaryEntry>> byGroup = new HashMap<>();
+        for (DiaryEntry entry : entries) {
+            byGroup.computeIfAbsent(MealGroup.resolve(groups, entry.getMealGroup()), key -> new ArrayList<>()).add(entry);
+        }
+        Row biometricsRow = new Row(Kind.BIOMETRICS, null, loc.getValue(NM_L.LABEL_BIOMETRICS), null, null, null, null,
+                null);
+        for (Biometric biometric : biometrics) {
+            addChild(biometricsRow, new Row(Kind.BIOMETRIC, null, BiometricNames.name(loc, biometric.getMetric()), null,
+                    null, null, BiometricNames.valueText(loc, biometric), biometric));
+        }
+        roots.add(biometricsRow);
+        for (MealGroup group : groups) {
+            roots.add(groupRow(group.key(), group.name(), byGroup.getOrDefault(group.key(), List.of())));
+        }
+        Row other = groupRow(null, loc.getValue(NM_L.LABEL_OTHER), byGroup.getOrDefault(null, List.of()));
+        roots.add(other);
+        TreeData<Row> data = new TreeData<>();
+        for (Row root : roots) {
+            data.addItem(null, root);
+            addTree(data, root);
+        }
+        grid.setDataProvider(new TreeDataProvider<>(data));
+        grid.expand(roots);
+        grid.expandRecursively(rowsToExpand(roots), 0);
+        grid.setRowsDraggable(!completed);
+        grid.setDropMode(completed ? null : GridDropMode.ON_TOP_OR_BETWEEN);
+        onSelection.accept(List.of());
+    }
+
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = DiaryTable.Row.class),
+            parameters = {@APIParameter(name = "key", type = String.class),
+                    @APIParameter(name = "name", type = String.class),
+                    @APIParameter(name = "entries", type = List.class)},
+            locals = {@APILocals(name = "row", type = DiaryTable.Row.class),
+                    @APILocals(name = "entry", type = DiaryEntry.class),
+                    @APILocals(name = "child", type = DiaryTable.Row.class)})
+    private Row groupRow(String key, String name, List<DiaryEntry> entries) throws Exception {
+        Row row = new Row(Kind.GROUP, key, name, null, null, null, null, null);
+        for (DiaryEntry entry : DiaryOrder.sort(entries)) {
+            Row child = new Row(Kind.ENTRY, key, entry.getFood().getName(), entry, entry.getFood(), entry.getGrams(),
+                    amountText(entry), null);
+            scaled(child, entry.getFood(), entry.getFactor());
+            addChild(row, child);
+            addIngredients(child, 1);
+        }
+        for (Row child : row.children) {
+            child.values.forEach((nutrient, amount) -> row.values.merge(nutrient, amount, Double::sum));
+        }
+        return row;
+    }
+
+    /** Under a recipe's row, its ingredients scaled to the share of it the row stands for. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "parent", type = DiaryTable.Row.class),
+                    @APIParameter(name = "depth", type = int.class)},
+            locals = {@APILocals(name = "recipe", type = Food.class),
+                    @APILocals(name = "weight", type = Double.class),
+                    @APILocals(name = "ingredient", type = RecipeIngredient.class),
+                    @APILocals(name = "food", type = Food.class),
+                    @APILocals(name = "grams", type = Double.class),
+                    @APILocals(name = "units", type = Double.class),
+                    @APILocals(name = "row", type = DiaryTable.Row.class)})
+    private void addIngredients(Row parent, int depth) throws Exception {
+        Food recipe = parent.food;
+        if (!recipe.isRecipe() || recipe.getId() == null || depth > MAX_DEPTH || parent.grams == null) {
+            return;
+        }
+        Double weight = recipe.getFinalWeight();
+        if (weight == null || weight <= 0) {
+            return;
+        }
+        double share = parent.grams / weight;
+        for (RecipeIngredient ingredient : ingredientsOf(recipe)) {
+            Food food = ingredient.getFood();
+            Double grams = ingredient.getGrams() == null ? null : ingredient.getGrams() * share;
+            Double units = ingredient.getAmount() == null ? null : ingredient.getAmount() * share;
+            Row row = new Row(Kind.INGREDIENT, parent.group, food.getName(), parent.entry, food, grams,
+                    ingredientText(food, ingredient, share), null);
+            if (food.isPerUnit()) {
+                scaled(row, food, units == null ? 0 : units);
+            } else {
+                scaled(row, food, grams == null ? 0 : grams / 100.0);
+            }
+            addChild(parent, row);
+            addIngredients(row, depth + 1);
+        }
+    }
+
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = List.class),
+            parameters = {@APIParameter(name = "recipe", type = Food.class)},
+            locals = {@APILocals(name = "list", type = List.class)})
+    private List<RecipeIngredient> ingredientsOf(Food recipe) throws Exception {
+        List<RecipeIngredient> list = ingredients.get(recipe.getId());
+        if (list == null) {
+            list = foodService.getIngredients(recipe);
+            ingredients.put(recipe.getId(), list);
+        }
+        return list;
+    }
+
+    /** Sets the row's amounts: the food's values times the factor. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "row", type = DiaryTable.Row.class),
+                    @APIParameter(name = "food", type = Food.class),
+                    @APIParameter(name = "factor", type = double.class)},
+            locals = {@APILocals(name = "values", type = Map.class)})
+    private void scaled(Row row, Food food, double factor) throws Exception {
+        Map<Nutrient, Double> values = foodValues.get(food.getId());
+        if (values == null) {
+            values = foodService.getNutrients(food);
+            foodValues.put(food.getId(), values);
+        }
+        values.forEach((nutrient, amount) -> row.values.put(nutrient, amount * factor));
+    }
+
+    private static void addChild(Row parent, Row child) {
+        child.parent = parent;
+        parent.children.add(child);
+    }
+
+    private static void addTree(TreeData<Row> data, Row parent) {
+        for (Row child : parent.children) {
+            data.addItem(parent, child);
+            addTree(data, child);
+        }
+    }
+
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = List.class),
+            parameters = {@APIParameter(name = "rows", type = List.class)},
+            locals = {@APILocals(name = "open", type = List.class),
+                    @APILocals(name = "row", type = DiaryTable.Row.class)})
+    private List<Row> rowsToExpand(List<Row> rows) {
+        List<Row> open = new ArrayList<>();
+        for (Row row : rows) {
+            if (row.kind == Kind.ENTRY && expanded.contains(row.entry.getId())) {
+                open.add(row);
+            }
+            open.addAll(rowsToExpand(row.children));
+        }
+        return open;
+    }
+
+    // --- cells ---
+
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = Component.class),
+            parameters = {@APIParameter(name = "row", type = DiaryTable.Row.class)},
+            locals = {@APILocals(name = "name", type = Span.class),
+                    @APILocals(name = "cell", type = Div.class),
+                    @APILocals(name = "amount", type = Span.class)})
+    private Component nameCell(Row row) {
+        Span name = new Span(row.kind == Kind.GROUP || row.kind == Kind.BIOMETRICS
+                ? row.name + " (" + row.children.size() + ")" : row.name);
+        name.addClassName(NomdCssStyles.DIARY_ROW_NAME);
+        Div cell = new Div(name);
+        cell.addClassName(NomdCssStyles.DIARY_NAME_CELL);
+        if (row.amountText != null && !row.amountText.isEmpty()) {
+            Span amount = new Span(row.amountText);
+            amount.addClassName(NomdCssStyles.DIARY_ROW_AMOUNT);
+            cell.add(amount);
+        }
+        cell.getElement().setAttribute("title", row.amountText == null ? row.name : row.name + ", " + row.amountText);
+        return cell;
+    }
+
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = String.class),
+            parameters = {@APIParameter(name = "row", type = DiaryTable.Row.class)},
+            locals = {@APILocals(name = "time", type = LocalTime.class)})
+    private String timeText(Row row) {
+        if (row.kind == Kind.ENTRY) {
+            return row.entry.getTime() == null ? "" : row.entry.getTime();
+        }
+        if (row.kind == Kind.BIOMETRIC) {
+            LocalTime time = row.biometric.getMeasuredAt().toInstant().atZone(ZoneId.systemDefault()).toLocalTime();
+            // a daily value (the night's sleep) is dated at midnight: it has no time of its own
+            return LocalTime.MIDNIGHT.equals(time) ? "" : time.format(DateTimeFormatter.ofPattern("HH:mm"));
+        }
+        return "";
+    }
+
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = String.class),
+            parameters = {@APIParameter(name = "row", type = DiaryTable.Row.class)})
+    private String energyText(Row row) {
+        if (row.kind == Kind.BIOMETRICS || row.kind == Kind.BIOMETRIC || row.values.get(Nutrient.ENERGY) == null
+                && row.kind != Kind.GROUP) {
+            return "";
+        }
+        return NutrientFormat.format((double) Math.round(row.energy()), loc.getLocale());
+    }
+
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = String.class),
+            parameters = {@APIParameter(name = "row", type = DiaryTable.Row.class)})
+    private String macrosText(Row row) {
+        if (row.kind == Kind.BIOMETRICS || row.kind == Kind.BIOMETRIC || row.kind != Kind.GROUP
+                && row.values.isEmpty()) {
+            return "";
+        }
+        return macro(row, Nutrient.PROTEIN) + " · " + macro(row, Nutrient.CARBS) + " · " + macro(row, Nutrient.FAT)
+                + " g";
+    }
+
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = String.class),
+            parameters = {@APIParameter(name = "row", type = DiaryTable.Row.class),
+                    @APIParameter(name = "nutrient", type = Nutrient.class)},
+            locals = {@APILocals(name = "amount", type = Double.class)})
+    private String macro(Row row, Nutrient nutrient) {
+        Double amount = row.values.get(nutrient);
+        if (amount == null && row.kind == Kind.GROUP) {
+            amount = 0.0;
+        }
+        return amount == null ? "–" : NutrientFormat.format((double) Math.round(amount), loc.getLocale());
+    }
+
+    /** "1.5 × slice (45 g)", "126 g", "2 tablet". */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = String.class),
+            parameters = {@APIParameter(name = "entry", type = DiaryEntry.class)},
+            locals = {@APILocals(name = "food", type = Food.class),
+                    @APILocals(name = "portion", type = Portion.class),
+                    @APILocals(name = "amount", type = Double.class),
+                    @APILocals(name = "text", type = String.class)})
+    private String amountText(DiaryEntry entry) {
+        Food food = entry.getFood();
+        Portion portion = food.getPortion(entry.getPortion());
+        Double amount = entry.getAmount();
+        if (portion != null && amount != null) {
+            String text = NutrientFormat.format(amount, loc.getLocale()) + " × " + portion.name();
+            return entry.getGrams() == null ? text
+                    : text + " (" + NutrientFormat.format(entry.getGrams(), "g", loc.getLocale()) + ")";
+        }
+        if (food.isPerUnit()) {
+            return NutrientFormat.format(amount == null ? entry.getFactor() : amount, unitOf(food), loc.getLocale());
+        }
+        return entry.getGrams() == null ? "" : NutrientFormat.format(entry.getGrams(), "g", loc.getLocale());
+    }
+
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = String.class),
+            parameters = {@APIParameter(name = "food", type = Food.class),
+                    @APIParameter(name = "ingredient", type = RecipeIngredient.class),
+                    @APIParameter(name = "share", type = double.class)},
+            locals = {@APILocals(name = "portion", type = Portion.class)})
+    private String ingredientText(Food food, RecipeIngredient ingredient, double share) {
+        Portion portion = food.getPortion(ingredient.getPortion());
+        if (portion != null && ingredient.getAmount() != null) {
+            return NutrientFormat.format(ingredient.getAmount() * share, loc.getLocale()) + " × " + portion.name();
+        }
+        if (food.isPerUnit()) {
+            return ingredient.getAmount() == null ? ""
+                    : NutrientFormat.format(ingredient.getAmount() * share, unitOf(food), loc.getLocale());
+        }
+        return ingredient.getGrams() == null ? ""
+                : NutrientFormat.format(ingredient.getGrams() * share, "g", loc.getLocale());
+    }
+
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = String.class),
+            parameters = {@APIParameter(name = "food", type = Food.class)})
+    private String unitOf(Food food) {
+        return food.getUnitName() == null ? loc.getValue(NM_L.LABEL_UNIT) : food.getUnitName();
+    }
+
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = Component.class),
+            parameters = {@APIParameter(name = "row", type = DiaryTable.Row.class)},
+            locals = {@APILocals(name = "add", type = Button.class),
+                    @APILocals(name = "siblings", type = List.class),
+                    @APILocals(name = "up", type = Button.class),
+                    @APILocals(name = "down", type = Button.class)})
+    private Component actions(Row row) {
+        if (row.kind == Kind.GROUP || row.kind == Kind.BIOMETRICS) {
+            Button add = smallButton(VaadinIcon.PLUS, row.kind == Kind.BIOMETRICS ? NM_L.LABEL_ADD_BIOMETRIC
+                    : NM_L.LABEL_ADD_FOOD, () -> {
+                if (row.kind == Kind.BIOMETRICS) {
+                    new BiometricDialog(day, onChanged).open();
+                } else {
+                    new DiaryEntryDialog(day, row.group, null, portionsFirst, onChanged).open();
+                }
+            });
+            add.setEnabled(!completed);
+            return add;
+        }
+        if (row.kind != Kind.ENTRY) {
+            return new Span();
+        }
+        List<Row> siblings = row.parent.children;
+        int index = siblings.indexOf(row);
+        Button up = smallButton(VaadinIcon.ARROW_UP, null, () -> move(row, -1));
+        up.setTooltipText(loc.getValue(L.LABEL_MOVE_UP));
+        up.setEnabled(!completed && index > 0);
+        Button down = smallButton(VaadinIcon.ARROW_DOWN, null, () -> move(row, 1));
+        down.setTooltipText(loc.getValue(L.LABEL_MOVE_DOWN));
+        down.setEnabled(!completed && index < siblings.size() - 1);
+        return new Div(up, down);
+    }
+
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = Button.class),
+            parameters = {@APIParameter(name = "icon", type = VaadinIcon.class),
+                    @APIParameter(name = "label", type = NM_L.class),
+                    @APIParameter(name = "action", type = Runnable.class)},
+            locals = {@APILocals(name = "button", type = Button.class)})
+    private Button smallButton(VaadinIcon icon, NM_L label, Runnable action) {
+        Button button = new Button(icon.create(), e -> action.run());
+        button.addThemeVariants(ButtonVariant.LUMO_SMALL, ButtonVariant.LUMO_TERTIARY);
+        if (label != null) {
+            button.setTooltipText(loc.getValue(label));
+            button.setAriaLabel(loc.getValue(label));
+        }
+        return button;
+    }
+
+    // --- selection ---
+
+    /** The rows selected, in the table's order. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = List.class),
+            locals = {@APILocals(name = "rows", type = List.class)})
+    public List<Row> selected() {
+        List<Row> rows = new ArrayList<>();
+        collect(roots, grid.getSelectedItems(), rows);
+        return rows;
+    }
+
+    private static void collect(List<Row> rows, Set<Row> selected, List<Row> into) {
+        for (Row row : rows) {
+            if (selected.contains(row)) {
+                into.add(row);
+            }
+            collect(row.children, selected, into);
+        }
+    }
+
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "row", type = DiaryTable.Row.class)})
+    private void toggle(Row row) {
+        if (grid.getSelectedItems().contains(row)) {
+            grid.deselect(row);
+        } else {
+            grid.select(row);
+        }
+    }
+
+    /** The entries selected (an ingredient's is its recipe's entry), else the row's own. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = List.class),
+            parameters = {@APIParameter(name = "row", type = DiaryTable.Row.class)},
+            locals = {@APILocals(name = "entries", type = List.class),
+                    @APILocals(name = "selected", type = DiaryTable.Row.class)})
+    private List<DiaryEntry> selectedEntries(Row row) {
+        List<DiaryEntry> entries = new ArrayList<>();
+        for (Row selected : selected()) {
+            if (selected.kind == Kind.ENTRY) {
+                entries.add(selected.entry);
+            } else if (selected.kind == Kind.GROUP) {
+                selected.children.forEach(child -> entries.add(child.entry));
+            }
+        }
+        if (entries.isEmpty() && row != null && row.kind == Kind.ENTRY) {
+            entries.add(row.entry);
+        }
+        return entries.stream().distinct().toList();
+    }
+
+    // --- the right-click menu ---
+
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            locals = {@APILocals(name = "menu", type = GridContextMenu.class)})
+    private void createMenu() {
+        GridContextMenu<Row> menu = grid.addContextMenu();
+        menu.setDynamicContentHandler(row -> {
+            menu.removeAll();
+            if (row != null && !grid.getSelectedItems().contains(row)) {
+                grid.deselectAll();
+                grid.select(row);
+            }
+            fillMenu(menu, row);
+            return true;
+        });
+    }
+
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "menu", type = GridContextMenu.class),
+                    @APIParameter(name = "row", type = DiaryTable.Row.class)},
+            locals = {@APILocals(name = "entries", type = List.class),
+                    @APILocals(name = "biometrics", type = List.class),
+                    @APILocals(name = "edit", type = GridMenuItem.class),
+                    @APILocals(name = "copy", type = GridMenuItem.class),
+                    @APILocals(name = "group", type = String.class),
+                    @APILocals(name = "paste", type = GridMenuItem.class),
+                    @APILocals(name = "breakDown", type = GridMenuItem.class),
+                    @APILocals(name = "delete", type = GridMenuItem.class)})
+    private void fillMenu(GridContextMenu<Row> menu, Row row) {
+        List<DiaryEntry> entries = selectedEntries(row);
+        List<Biometric> biometrics = selected().stream().filter(r -> r.kind == Kind.BIOMETRIC)
+                .map(r -> r.biometric).toList();
+        GridMenuItem<Row> edit = menu.addItem(loc.getValue(L.LABEL_EDIT), e -> edit(row));
+        edit.setEnabled(row != null && row.kind == Kind.ENTRY && !completed);
+        GridMenuItem<Row> copy = menu.addItem(loc.getValue(L.LABEL_COPY), e -> {
+            clipboard = entries;
+            Notification.success(String.format(loc.getLocale(), loc.getValue(NM_L.MSG_DIARY_COPIED), entries.size()));
+        });
+        copy.setEnabled(!entries.isEmpty());
+        String group = row == null || row.kind == Kind.BIOMETRICS || row.kind == Kind.BIOMETRIC ? null : row.group;
+        GridMenuItem<Row> paste = menu.addItem(loc.getValue(NM_L.LABEL_PASTE), e -> paste(group));
+        paste.setEnabled(!clipboard.isEmpty() && !completed);
+        GridMenuItem<Row> breakDown = menu.addItem(loc.getValue(NM_L.LABEL_BREAK_DOWN), e -> breakDown(row));
+        breakDown.setEnabled(row != null && row.kind == Kind.ENTRY && row.food.isRecipe() && row.grams != null
+                && !completed);
+        GridMenuItem<Row> delete = menu.addItem(loc.getValue(L.LABEL_DELETE_SELECTED), e -> delete(entries, biometrics));
+        delete.setEnabled(!completed && (!entries.isEmpty() || !biometrics.isEmpty()));
+    }
+
+    // --- changes ---
+
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "row", type = DiaryTable.Row.class)})
+    private void edit(Row row) {
+        if (completed) {
+            Notification.warning(loc.getValue(NM_L.MSG_DAY_COMPLETED));
+            return;
+        }
+        new DiaryEntryDialog(day, row.group, row.entry, portionsFirst, onChanged).open();
+    }
+
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "group", type = String.class)})
+    private void paste(String group) {
+        run(() -> diaryService.copy(clipboard, day, group));
+    }
+
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "row", type = DiaryTable.Row.class)})
+    private void breakDown(Row row) {
+        ConfirmDialog.show(String.format(loc.getLocale(), loc.getValue(NM_L.MSG_CONFIRM_BREAK_DOWN), row.name),
+                () -> run(() -> diaryService.breakDown(row.entry)));
+    }
+
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "entries", type = List.class),
+                    @APIParameter(name = "biometrics", type = List.class)})
+    private void delete(List<DiaryEntry> entries, List<Biometric> biometrics) {
+        ConfirmDialog.show(String.format(loc.getLocale(), loc.getValue(NM_L.MSG_CONFIRM_DELETE_DIARY),
+                entries.size() + biometrics.size()), () -> run(() -> {
+            diaryService.remove(entries);
+            for (Biometric biometric : biometrics) {
+                Biometric own = biometricService.findForUser(biometric.getUuid());
+                if (own != null) {
+                    biometricService.delete(own, false);
+                }
+            }
+        }));
+    }
+
+    /** Moves the entry one place up or down in its group. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "row", type = DiaryTable.Row.class),
+                    @APIParameter(name = "by", type = int.class)},
+            locals = {@APILocals(name = "order", type = List.class)})
+    private void move(Row row, int by) {
+        List<DiaryEntry> order = new ArrayList<>(row.parent.children.stream().map(child -> child.entry).toList());
+        int index = order.indexOf(row.entry);
+        int target = index + by;
+        if (index < 0 || target < 0 || target >= order.size()) {
+            return;
+        }
+        order.add(target, order.remove(index));
+        run(() -> diaryService.arrange(day, row.group, order));
+    }
+
+    /**
+     * The dragged entries dropped on a row: on a group they go to its end (just under its row: to its start), on an
+     * entry before or after it, on an ingredient after its recipe's entry.
+     */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "target", type = DiaryTable.Row.class),
+                    @APIParameter(name = "location", type = GridDropLocation.class)},
+            locals = {@APILocals(name = "moving", type = List.class),
+                    @APILocals(name = "anchor", type = DiaryTable.Row.class),
+                    @APILocals(name = "groupRow", type = DiaryTable.Row.class),
+                    @APILocals(name = "order", type = List.class),
+                    @APILocals(name = "child", type = DiaryTable.Row.class)})
+    private void drop(Row target, GridDropLocation location) {
+        List<DiaryEntry> moving = dragged.stream().map(row -> row.entry).toList();
+        dragged = List.of();
+        if (moving.isEmpty() || completed) {
+            return;
+        }
+        Row anchor = target;
+        while (anchor.kind == Kind.INGREDIENT) {
+            anchor = anchor.parent;
+        }
+        Row groupRow = anchor.kind == Kind.GROUP ? anchor : anchor.parent;
+        if (groupRow == null || groupRow.kind != Kind.GROUP) {
+            return;
+        }
+        List<DiaryEntry> order = new ArrayList<>();
+        for (Row child : groupRow.children) {
+            if (!moving.contains(child.entry)) {
+                order.add(child.entry);
+            }
+        }
+        int index;
+        if (anchor == groupRow) {
+            index = location == GridDropLocation.BELOW ? 0 : order.size();
+        } else if (moving.contains(anchor.entry)) {
+            return;
+        } else {
+            index = order.indexOf(anchor.entry) + (location == GridDropLocation.ABOVE ? 0 : 1);
+        }
+        order.addAll(Math.max(0, Math.min(index, order.size())), moving);
+        run(() -> diaryService.arrange(day, groupRow.group, order));
+    }
+
+    /** A change of the diary, then the day shown again; a completed day is said to be so. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "change", type = DiaryTable.Change.class)},
+            locals = {@APILocals(name = "e", type = DiaryEntryService.DayCompletedException.class),
+                    @APILocals(name = "e", type = Exception.class)})
+    private void run(Change change) {
+        try {
+            change.run();
+            onChanged.run();
+        } catch (DiaryEntryService.DayCompletedException e) {
+            Notification.warning(loc.getValue(NM_L.MSG_DAY_COMPLETED));
+        } catch (Exception e) {
+            UIUtils.internalServerError(loc, e);
+        }
+    }
+
+    /** A change that may fail. */
+    @FunctionalInterface
+    interface Change {
+        void run() throws Exception;
+    }
+}

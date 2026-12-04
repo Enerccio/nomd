@@ -29,14 +29,20 @@ public class RingChart extends Div {
     }
 
     /**
-     * The fills: the first categorical slots in their fixed order (blue, orange, aqua, yellow), the critical status
-     * and the track of an empty part. The legend's swatch has the class of the same name.
+     * The fills: the categorical slots in their fixed order (blue, orange, aqua, yellow, magenta, green, violet, red),
+     * a neutral gray for what is folded together ("other"), the critical status and the track of an empty part. The
+     * legend's swatch has the class of the same name.
      */
     public enum Color {
         SERIES_1("#3987e5", NomdCssStyles.RING_CHART_SERIES_1),
         SERIES_2("#d95926", NomdCssStyles.RING_CHART_SERIES_2),
         SERIES_3("#199e70", NomdCssStyles.RING_CHART_SERIES_3),
         SERIES_4("#c98500", NomdCssStyles.RING_CHART_SERIES_4),
+        SERIES_5("#d55181", NomdCssStyles.RING_CHART_SERIES_5),
+        SERIES_6("#0ca30c", NomdCssStyles.RING_CHART_SERIES_6),
+        SERIES_7("#9085e9", NomdCssStyles.RING_CHART_SERIES_7),
+        SERIES_8("#e66767", NomdCssStyles.RING_CHART_SERIES_8),
+        NEUTRAL("#8a8986", NomdCssStyles.RING_CHART_NEUTRAL),
         CRITICAL("#d03b3b", NomdCssStyles.RING_CHART_CRITICAL),
         TRACK("rgba(138, 137, 134, 0.25)", NomdCssStyles.RING_CHART_TRACK);
 
@@ -54,6 +60,12 @@ public class RingChart extends Div {
 
         public String getCssClass() {
             return cssClass;
+        }
+
+        /** The categorical slot of an index, in the fixed order (0: the first); past the eighth, the neutral gray. */
+        public static Color series(int index) {
+            Color[] series = {SERIES_1, SERIES_2, SERIES_3, SERIES_4, SERIES_5, SERIES_6, SERIES_7, SERIES_8};
+            return index >= 0 && index < series.length ? series[index] : NEUTRAL;
         }
     }
 

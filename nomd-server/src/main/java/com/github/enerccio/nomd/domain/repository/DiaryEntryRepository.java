@@ -13,6 +13,9 @@ public interface DiaryEntryRepository extends ExtendableRepository<DiaryEntry> {
     /** The user's entries of the days from and to (both included), by day and then as they were logged. */
     List<DiaryEntry> findByDays(User user, LocalDate from, LocalDate to) throws Exception;
 
+    /** The days from and to (both included) the user logged something on. */
+    List<LocalDate> findLoggedDays(User user, LocalDate from, LocalDate to) throws Exception;
+
     /** The user's entries of the food (not deleted). */
     List<DiaryEntry> findByFood(User user, Food food) throws Exception;
 

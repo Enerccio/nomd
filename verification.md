@@ -50,3 +50,4 @@ is unverified, whatever wrote it.
 | `bd9bbd0` |  | `claude-opus-5-5` | yes (auto) |
 | `0feb99a` |  | `claude-opus-5-5` | yes (auto) |
 | `8050b59` |  | `claude-opus-5-5` | yes (auto) |
+| `7564c8f` |  | `claude-opus-5-5` | yes (auto) |

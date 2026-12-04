@@ -1,0 +1,324 @@
+package com.github.enerccio.nomd.ui.workspace.diary;
+
+import com.github.enerccio.llm.commons.domain.service.SettingService;
+import com.github.enerccio.llm.commons.domain.traits.*;
+import com.github.enerccio.llm.commons.loc.L;
+import com.github.enerccio.llm.commons.loc.Localization;
+import com.github.enerccio.llm.commons.ui.widgets.Notification;
+import com.github.enerccio.llm.commons.utils.UIUtils;
+import com.github.enerccio.nomd.domain.model.Amounts;
+import com.github.enerccio.nomd.domain.model.Portion;
+import com.github.enerccio.nomd.domain.model.impl.DiaryEntry;
+import com.github.enerccio.nomd.domain.model.impl.Food;
+import com.github.enerccio.nomd.domain.model.impl.settings.UserSetting;
+import com.github.enerccio.nomd.domain.service.DiaryEntryService;
+import com.github.enerccio.nomd.domain.service.FoodService;
+import com.github.enerccio.nomd.loc.NM_L;
+import com.github.enerccio.nomd.ui.NomdCssStyles;
+import com.github.enerccio.nomd.ui.components.food.NutrientFormat;
+import com.vaadin.flow.component.button.Button;
+import com.vaadin.flow.component.combobox.ComboBox;
+import com.vaadin.flow.component.dialog.Dialog;
+import com.vaadin.flow.component.html.Div;
+import com.vaadin.flow.component.html.Span;
+import com.vaadin.flow.component.select.Select;
+import com.vaadin.flow.component.textfield.NumberField;
+import com.vaadin.flow.component.timepicker.TimePicker;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Configurable;
+
+import java.time.Duration;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+import java.util.stream.Stream;
+
+/**
+ * Adds a food to a group of the day, or changes an entry: the food (searched for when adding), the amount in grams or
+ * one of its portions, and the time (now when the day is today).
+ */
+@Configurable
+@Extendable
+public class DiaryEntryDialog extends Dialog {
+
+    @Autowired
+    private Localization loc;
+
+    @Autowired
+    private FoodService foodService;
+
+    @Autowired
+    private DiaryEntryService diaryService;
+
+    @Autowired
+    private SettingService settingService;
+
+    private final LocalDate day;
+    private final String group;
+    private final DiaryEntry entry;
+    private final boolean portionsFirst;
+    private final Runnable onSaved;
+
+    private final ComboBox<Food> search = new ComboBox<>();
+    private final NumberField amount = new NumberField();
+    private final Select<String> unit = new Select<>();
+    private final TimePicker time = new TimePicker();
+    private final Span weight = new Span();
+    private Food food;
+
+    /**
+     * @param group the key of the group to add to ({@code null}: Other)
+     * @param entry the entry to change, {@code null} to add one
+     */
+    public DiaryEntryDialog(LocalDate day, String group, DiaryEntry entry, boolean portionsFirst, Runnable onSaved) {
+        this.day = day;
+        this.group = group;
+        this.entry = entry;
+        this.portionsFirst = portionsFirst;
+        this.onSaved = onSaved;
+        this.food = entry == null ? null : entry.getFood();
+        create();
+    }
+
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            locals = {@APILocals(name = "fields", type = Div.class),
+                    @APILocals(name = "name", type = Span.class),
+                    @APILocals(name = "amountRow", type = Div.class),
+                    @APILocals(name = "setting", type = UserSetting.class),
+                    @APILocals(name = "save", type = Button.class),
+                    @APILocals(name = "cancel", type = Button.class)})
+    private void create() {
+        setHeaderTitle(loc.getValue(entry == null ? NM_L.LABEL_ADD_FOOD : NM_L.LABEL_EDIT_ENTRY));
+        addClassName(NomdCssStyles.DIARY_DIALOG);
+        Div fields = new Div();
+        fields.addClassName(NomdCssStyles.DIARY_DIALOG_FIELDS);
+        if (entry == null) {
+            search.setLabel(loc.getValue(NM_L.LABEL_FOOD));
+            search.setWidthFull();
+            search.setItemLabelGenerator(this::searchLabel);
+            search.setItems(query -> find(query.getFilter().orElse(""), query.getOffset(), query.getLimit()));
+            search.addValueChangeListener(e -> {
+                if (e.getValue() != null) {
+                    pick(e.getValue());
+                }
+            });
+            fields.add(search);
+        } else {
+            Span name = new Span(food.getName());
+            name.addClassName(NomdCssStyles.DIARY_DIALOG_FOOD);
+            fields.add(name);
+        }
+        amount.setLabel(loc.getValue(NM_L.LABEL_AMOUNT));
+        amount.setMin(0);
+        amount.addValueChangeListener(e -> showWeight());
+        unit.setLabel(loc.getValue(NM_L.LABEL_UNIT));
+        unit.addValueChangeListener(e -> {
+            if (e.isFromClient()) {
+                changeUnit(e.getOldValue(), e.getValue());
+            }
+            showWeight();
+        });
+        time.setLabel(loc.getValue(NM_L.LABEL_TIME));
+        time.setStep(Duration.ofMinutes(5));
+        time.setClearButtonVisible(true);
+        weight.addClassName(NomdCssStyles.DIARY_DIALOG_WEIGHT);
+        Div amountRow = new Div(amount, unit, time);
+        amountRow.addClassName(NomdCssStyles.DIARY_DIALOG_ROW);
+        fields.add(amountRow, weight);
+        add(fields);
+        if (entry != null) {
+            units();
+            unit.setValue(entry.getPortion() == null || food.getPortion(entry.getPortion()) == null ? Food.GRAMS
+                    : entry.getPortion());
+            amount.setValue(entry.getAmount() != null ? entry.getAmount()
+                    : entry.getGrams() != null ? entry.getGrams() : entry.getFactor());
+            time.setValue(entry.getTime() == null ? null : LocalTime.parse(entry.getTime()));
+        } else {
+            try {
+                UserSetting setting = settingService.getOrCreate(UserSetting.class);
+                if (setting.dayOf(LocalDateTime.now()).equals(day)) {
+                    time.setValue(LocalTime.now().withSecond(0).withNano(0));
+                }
+            } catch (Exception e) {
+                // no time then
+            }
+        }
+        Button save = new Button(loc.getValue(L.LABEL_SAVE), e -> save());
+        save.setThemeName("primary");
+        Button cancel = new Button(loc.getValue(L.LABEL_CANCEL), e -> close());
+        getFooter().add(cancel, save);
+        setWidth("32em");
+        if (entry == null) {
+            search.focus();
+        } else {
+            amount.focus();
+        }
+    }
+
+    /** A food picked: offered in its last amount, else one of the portion it is offered in, else 100 g. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "picked", type = Food.class)},
+            locals = {@APILocals(name = "portion", type = String.class)})
+    private void pick(Food picked) {
+        food = picked;
+        units();
+        if (!food.isShared() && food.getLastAmount() != null
+                && (food.getLastPortion() == null || food.getPortion(food.getLastPortion()) != null)) {
+            unit.setValue(food.getLastPortion() == null ? Food.GRAMS : food.getLastPortion());
+            amount.setValue(food.getLastAmount());
+            return;
+        }
+        String portion = food.isPerUnit() ? null : food.offeredPortion(portionsFirst);
+        if (portion != null && food.getPortion(portion).grams() == null) {
+            portion = null;
+        }
+        unit.setValue(portion == null ? Food.GRAMS : portion);
+        amount.setValue(portion != null || food.isPerUnit() ? 1.0 : 100.0);
+    }
+
+    /** Grams (units of a supplement) and the food's portions that weigh something. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            locals = {@APILocals(name = "keys", type = List.class),
+                    @APILocals(name = "portion", type = Portion.class)})
+    private void units() {
+        List<String> keys = new ArrayList<>();
+        keys.add(Food.GRAMS);
+        for (Portion portion : food.getPortions()) {
+            if (portion.grams() != null || food.isPerUnit()) {
+                keys.add(portion.key());
+            }
+        }
+        unit.setItems(keys);
+        unit.setItemLabelGenerator(key -> Food.GRAMS.equals(key) ? unitName()
+                : Objects.requireNonNullElse(food.getPortion(key), new Portion(key, key, null)).name());
+    }
+
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = String.class))
+    private String unitName() {
+        if (!food.isPerUnit()) {
+            return "g";
+        }
+        return food.getUnitName() == null ? loc.getValue(NM_L.LABEL_UNIT) : food.getUnitName();
+    }
+
+    /** The unit changed: the amount is converted so that it weighs the same. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "from", type = String.class),
+                    @APIParameter(name = "to", type = String.class)},
+            locals = {@APILocals(name = "grams", type = Double.class),
+                    @APILocals(name = "portion", type = Portion.class)})
+    private void changeUnit(String from, String to) {
+        if (food == null || food.isPerUnit() || amount.getValue() == null) {
+            return;
+        }
+        Double grams = grams(amount.getValue(), from);
+        Portion portion = food.getPortion(to);
+        if (grams == null) {
+            return;
+        }
+        if (portion == null) {
+            amount.setValue(NutrientFormat.round(grams));
+        } else if (portion.grams() != null && portion.grams() > 0) {
+            amount.setValue(NutrientFormat.round(grams / portion.grams()));
+        }
+    }
+
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = Double.class),
+            parameters = {@APIParameter(name = "value", type = double.class),
+                    @APIParameter(name = "key", type = String.class)},
+            locals = {@APILocals(name = "e", type = IllegalArgumentException.class)})
+    private Double grams(double value, String key) {
+        try {
+            return Amounts.resolve(food, value, Food.GRAMS.equals(key) ? null : key).grams();
+        } catch (IllegalArgumentException e) {
+            return null;
+        }
+    }
+
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            locals = {@APILocals(name = "grams", type = Double.class)})
+    private void showWeight() {
+        if (food == null || amount.getValue() == null || unit.getValue() == null || Food.GRAMS.equals(unit.getValue())) {
+            weight.setText("");
+            return;
+        }
+        Double grams = grams(amount.getValue(), unit.getValue());
+        weight.setText(grams == null ? "" : "= " + NutrientFormat.format(grams, "g", loc.getLocale()));
+    }
+
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            locals = {@APILocals(name = "portion", type = String.class),
+                    @APILocals(name = "timeText", type = String.class),
+                    @APILocals(name = "e", type = DiaryEntryService.DayCompletedException.class),
+                    @APILocals(name = "e", type = Exception.class)})
+    private void save() {
+        if (food == null) {
+            search.setInvalid(true);
+            search.setErrorMessage(loc.getValue(NM_L.ERROR_PICK_FOOD));
+            return;
+        }
+        if (amount.getValue() == null || amount.getValue() <= 0) {
+            amount.setInvalid(true);
+            return;
+        }
+        String portion = unit.getValue() == null || Food.GRAMS.equals(unit.getValue()) ? null : unit.getValue();
+        String timeText = time.getValue() == null ? null : time.getValue().withSecond(0).toString();
+        try {
+            if (entry == null) {
+                diaryService.add(day, food, amount.getValue(), portion, group, timeText);
+            } else {
+                diaryService.change(entry, amount.getValue(), portion, timeText);
+            }
+            close();
+            onSaved.run();
+        } catch (DiaryEntryService.DayCompletedException e) {
+            Notification.warning(loc.getValue(NM_L.MSG_DAY_COMPLETED));
+        } catch (Exception e) {
+            UIUtils.internalServerError(loc, e);
+        }
+    }
+
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = Stream.class),
+            parameters = {@APIParameter(name = "text", type = String.class),
+                    @APIParameter(name = "offset", type = int.class),
+                    @APIParameter(name = "limit", type = int.class)},
+            locals = {@APILocals(name = "e", type = Exception.class)})
+    private Stream<Food> find(String text, int offset, int limit) {
+        try {
+            return foodService.search(text, offset + limit).stream().filter(f -> !f.isDeleted())
+                    .skip(offset).limit(limit);
+        } catch (Exception e) {
+            return Stream.empty();
+        }
+    }
+
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = String.class),
+            parameters = {@APIParameter(name = "f", type = Food.class)},
+            locals = {@APILocals(name = "parts", type = List.class)})
+    private String searchLabel(Food f) {
+        List<String> parts = new ArrayList<>();
+        parts.add(f.getName());
+        if (f.getBrand() != null) {
+            parts.add(f.getBrand());
+        }
+        if (f.isShared()) {
+            parts.add(f.getSource());
+        } else if (f.isRecipe()) {
+            parts.add(loc.getValue(NM_L.ENUM_FOOD_KIND_RECIPE));
+        }
+        return String.join(" · ", parts);
+    }
+}

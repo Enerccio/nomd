@@ -10,6 +10,8 @@ import com.github.enerccio.nomd.domain.collections.WeightUnit;
 import com.github.enerccio.nomd.domain.label.LabelTemplate;
 import com.github.enerccio.nomd.domain.label.LabelTemplates;
 import com.github.enerccio.nomd.domain.model.JsonLists;
+import com.github.enerccio.nomd.domain.model.MealGroup;
+import com.github.enerccio.nomd.domain.model.NutrientWarning;
 import jakarta.persistence.DiscriminatorValue;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Transient;
@@ -40,10 +42,25 @@ public class UserSetting extends BaseUserSetting {
     @Transient
     private String dayStart;
 
-    /** JSON array of the user's meal groups, {@code null} for the default ones. */
+    /** JSON array of the user's diary groups ({@link MealGroup}), {@code null} for the default ones. */
     @ExtendedAttribute
     @Transient
     private String mealGroups;
+
+    /** The diary warns when the day's energy is below this percentage of the budget; {@code null}: never. */
+    @ExtendedAttribute
+    @Transient
+    private Double energyWarnBelow;
+
+    /** The diary warns when the day's energy is above this percentage of the budget; {@code null}: 100 %. */
+    @ExtendedAttribute
+    @Transient
+    private Double energyWarnAbove;
+
+    /** JSON array of the diary's warnings of the macronutrients ({@link NutrientWarning}). */
+    @ExtendedAttribute
+    @Transient
+    private String nutrientWarnings;
 
     // --- the body and the energy (EnergyProfileService) ---
 
@@ -155,13 +172,40 @@ public class UserSetting extends BaseUserSetting {
         return time.toLocalTime().isBefore(getDayStart()) ? day.minusDays(1) : day;
     }
 
-    /** The user's own meal groups, empty when they use the default ones. */
-    public List<String> getMealGroups() {
-        return JsonLists.read(mealGroups, String.class);
+    /** The user's diary groups in their order, the default ones when the user has not changed them. */
+    public List<MealGroup> getMealGroups() {
+        return mealGroups == null ? MealGroup.DEFAULTS : JsonLists.read(mealGroups, MealGroup.class);
     }
 
-    public void setMealGroups(List<String> groups) {
-        this.mealGroups = JsonLists.write(groups);
+    public void setMealGroups(List<MealGroup> groups) {
+        this.mealGroups = groups == null ? null : groups.isEmpty() ? "[]" : JsonLists.write(groups);
+    }
+
+    /** Percent of the day's energy budget, {@code null}: no warning. */
+    public Double getEnergyWarnBelow() {
+        return energyWarnBelow;
+    }
+
+    public void setEnergyWarnBelow(Double energyWarnBelow) {
+        this.energyWarnBelow = energyWarnBelow;
+    }
+
+    /** Percent of the day's energy budget, 100 unless set. */
+    public double getEnergyWarnAbove() {
+        return energyWarnAbove == null ? 100 : energyWarnAbove;
+    }
+
+    public void setEnergyWarnAbove(Double energyWarnAbove) {
+        this.energyWarnAbove = energyWarnAbove;
+    }
+
+    /** The warnings of the macronutrients set, by nutrient code. */
+    public List<NutrientWarning> getNutrientWarnings() {
+        return JsonLists.read(nutrientWarnings, NutrientWarning.class);
+    }
+
+    public void setNutrientWarnings(List<NutrientWarning> warnings) {
+        this.nutrientWarnings = warnings == null || warnings.isEmpty() ? null : JsonLists.write(warnings);
     }
 
     /** The age today: the age entered plus the full years since, {@code null} when none was entered. */
