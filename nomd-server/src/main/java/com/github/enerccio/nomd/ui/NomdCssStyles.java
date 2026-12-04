@@ -249,6 +249,14 @@ public final class NomdCssStyles {
     public static final String DIARY_UPPER_WARNING = "diary-upper-warning";
     public static final String KITCHENWARE_BUTTONS = "kitchenware-buttons";
     public static final String KITCHENWARE_PHOTO = "kitchenware-photo";
+    public static final String FOOD_PHOTO = "food-photo";
+    public static final String RECIPE_ASSISTANT = "recipe-assistant";
+    public static final String RECIPE_ASSISTANT_CONTENT = "recipe-assistant-content";
+    public static final String RECIPE_ASSISTANT_MESSAGES = "recipe-assistant-messages";
+    public static final String RECIPE_ASSISTANT_SEND = "recipe-assistant-send";
+    public static final String FOOD_PHOTO_PICTURE = "food-photo-picture";
+    public static final String FOOD_PHOTO_BUTTONS = "food-photo-buttons";
+    public static final String FOOD_PHOTO_UPLOAD = "food-photo-upload";
     public static final String KITCHENWARE_THUMBNAIL = "kitchenware-thumbnail";
     public static final String RECIPE_CONTAINER = "recipe-container";
 }

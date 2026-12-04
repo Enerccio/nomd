@@ -1,0 +1,193 @@
+package com.github.enerccio.nomd.ui.workspace.foods;
+
+import com.github.enerccio.llm.commons.domain.model.impl.AI;
+import com.github.enerccio.llm.commons.domain.service.AIService;
+import com.github.enerccio.llm.commons.domain.service.inference.LLMAttachment;
+import com.github.enerccio.llm.commons.domain.service.inference.LLMChatMessage;
+import com.github.enerccio.llm.commons.domain.service.inference.LLMRole;
+import com.github.enerccio.llm.commons.test.PlatformUITestBase;
+import com.github.enerccio.llm.commons.test.llm.MockLLMResponse;
+import com.github.enerccio.nomd.domain.collections.FoodKind;
+import com.github.enerccio.nomd.domain.collections.Nutrient;
+import com.github.enerccio.nomd.domain.model.Portion;
+import com.github.enerccio.nomd.domain.model.impl.Food;
+import com.github.enerccio.nomd.domain.model.impl.RecipeIngredient;
+import com.github.enerccio.nomd.domain.service.CookwareService;
+import com.github.enerccio.nomd.domain.service.DiaryAssistantService;
+import com.github.enerccio.nomd.domain.service.FoodService;
+import com.github.mvysny.kaributesting.v10.MockVaadin;
+import com.vaadin.flow.component.UI;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayOutputStream;
+import java.util.List;
+import java.util.Map;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.within;
+
+/**
+ * A food's photo (uploaded on its page, or kept by the model from the photo of the label it created the food from), and
+ * the recipe assistant changing the recipe in the editor: ingredients weighed in a container, the final weight and
+ * portions by count.
+ */
+class FoodPhotoAndRecipeAssistantTest extends PlatformUITestBase {
+
+    @Autowired
+    private FoodService foodService;
+
+    @Autowired
+    private CookwareService cookwareService;
+
+    @Autowired
+    private DiaryAssistantService assistantService;
+
+    @Autowired
+    private AIService aiService;
+
+    private static byte[] png() throws Exception {
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        ImageIO.write(new BufferedImage(60, 40, BufferedImage.TYPE_INT_RGB), "png", out);
+        return out.toByteArray();
+    }
+
+    private Food food(String name, double kcal) throws Exception {
+        Food food = new Food();
+        food.setName(uniqueName(name));
+        food.setPortions(List.of(new Portion("egg", "1 egg", 50.0)));
+        food = foodService.save(food);
+        foodService.setNutrients(food, Map.of(Nutrient.ENERGY, kcal, Nutrient.PROTEIN, 2.0), null);
+        return food;
+    }
+
+    private void waitFor(java.util.function.BooleanSupplier working) throws Exception {
+        for (int i = 0; i < 2000 && working.getAsBoolean(); i++) {
+            Thread.sleep(10);
+            MockVaadin.clientRoundtrip();
+        }
+        MockVaadin.clientRoundtrip();
+    }
+
+    @Test
+    void aPhotoUploadedOnTheFoodsPageIsSavedWithIt() throws Exception {
+        login();
+        Food food = food("cabbage", 25);
+        FoodItemView view = new FoodItemView(food, () -> { }, f -> { });
+        UI.getCurrent().add(view.create());
+        assertThat(view.isDirty()).isFalse();
+
+        view.photoForTest().pickForTest("cabbage.png", png());
+        assertThat(view.isDirty()).isTrue();
+        view.saveForTest();
+
+        Food saved = view.foodForTest();
+        assertThat(saved.getPhoto()).isNotNull();
+        assertThat(foodService.photo(saved)).isNotNull();
+        assertThat(view.isDirty()).isFalse();
+
+        view.photoForTest().removeForTest();
+        view.saveForTest();
+        assertThat(view.foodForTest().getPhoto()).isNull();
+    }
+
+    @Test
+    void aFoodTheModelCreatesFromALabelKeepsThePhotoItNames() throws Exception {
+        login();
+        AI ai = createAI();
+        String name = uniqueName("oat crackers");
+        llm.enqueue(MockLLMResponse.toolCall("create_food", "{\"food\": {\"name\": \"" + name + "\", \"photo\": 2, "
+                        + "\"values\": [{\"nutrient\": \"energy\", \"value\": 400}, {\"nutrient\": \"fat\", \"value\": 10}, "
+                        + "{\"nutrient\": \"carbs\", \"value\": 62}, {\"nutrient\": \"protein\", \"value\": 11}]}}"),
+                MockLLMResponse.text("Created."));
+        LLMChatMessage message = LLMChatMessage.of(LLMRole.USER, "");
+        message.addAttachment(LLMAttachment.of(LLMAttachment.Kind.IMAGE, "image/jpeg", "label.jpg", png()));
+        message.addAttachment(LLMAttachment.of(LLMAttachment.Kind.IMAGE, "image/jpeg", "front.jpg", png()));
+
+        DiaryAssistantService.PhotoAnswer answer = assistantService.foodsFromPhotos(ai, List.of(message),
+                (n, a) -> { }, () -> false);
+
+        assertThat(answer.created()).singleElement().satisfies(food -> {
+            assertThat(food.getPhoto()).isNotNull();
+            assertThat(foodService.photo(food).getOriginalName()).contains("front");
+        });
+    }
+
+    @Test
+    void theRecipeAssistantChangesTheRecipeInTheEditor() throws Exception {
+        login();
+        AI ai = createAI();
+        ai.setMultimodal(true);
+        aiService.save(ai);
+        Food cabbage = food("cabbage", 25);
+        Food eggs = food("eggs", 140);
+        cookwareService.savePiece(cookwareService.fromWeights("Blue pot", 900.0, 1300.0, null), null, null);
+        Food recipe = new Food();
+        recipe.setKind(FoodKind.RECIPE);
+        FoodItemView view = new FoodItemView(recipe, () -> { }, f -> { });
+        UI.getCurrent().add(view.create());
+
+        llm.enqueue(MockLLMResponse.toolCall("add_ingredient", "{\"food\": \"" + cabbage.getId()
+                        + "\", \"amount\": 1500, \"container\": \"blue pot\"}"),
+                MockLLMResponse.toolCall("add_ingredient", "{\"food\": \"" + eggs.getId()
+                        + "\", \"amount\": 2, \"portion\": \"1 egg\"}"),
+                MockLLMResponse.toolCall("set_final_weight", "{\"grams\": 1800, \"container\": \"Blue pot\", "
+                        + "\"withLid\": true}"),
+                MockLLMResponse.toolCall("set_portion", "{\"name\": \"1 portion\", \"count\": 6}"),
+                MockLLMResponse.toolCall("set_recipe_name", "{\"name\": \"Cabbage stew\"}"),
+                MockLLMResponse.text("Added the cabbage and the eggs, 500 g cooked, 6 portions."));
+        RecipeAssistantDialog assistant = view.assistantForTest();
+        assistant.sendForTest(Map.of("scale.png", png()), "Add this cabbage, it was in the blue pot; 2 eggs");
+        waitFor(assistant::isWorking);
+
+        DiaryAssistantService.RecipeDraft draft = view.recipeDraft();
+        assertThat(draft.name()).isEqualTo("Cabbage stew");
+        assertThat(draft.ingredients()).extracting(RecipeIngredient::getAmount).containsExactly(600.0, 2.0);
+        assertThat(draft.ingredients().get(1).getPortion()).isEqualTo("egg");
+        // 1800 on the scale less the pot (900) and its lid (400)
+        assertThat(draft.cookedWeight()).isCloseTo(500.0, within(0.001));
+        assertThat(draft.portions()).singleElement().satisfies(portion -> {
+            assertThat(portion.servings()).isEqualTo(6.0);
+            assertThat(portion.grams()).isCloseTo(500.0 / 6, within(0.01));
+        });
+        assertThat(view.isDirty()).isTrue();
+        // the photo went with the message, the recipe and the containers with the system prompt
+        assertThat(assistant.conversationForTest().getFirst().getAttachments()).hasSize(1);
+        String system = llm.getCompletionRequests().getFirst().getMessages("system").getFirst();
+        assertThat(system).contains("No ingredients yet", "Blue pot: empty 900 g, lid 400 g");
+        assertThat(llm.getCompletionRequests().get(1).getLastMessage().content())
+                .contains("600 g").contains("The ingredients weigh 600 g");
+    }
+
+    @Test
+    void aRefusedCallKeepsWhatWasAddedBefore() throws Exception {
+        login();
+        createAI();
+        Food cabbage = food("cabbage", 25);
+        Food water = food("water", 0);
+        Food eggs = food("eggs", 140);
+        Food recipe = new Food();
+        recipe.setKind(FoodKind.RECIPE);
+        FoodItemView view = new FoodItemView(recipe, () -> { }, f -> { });
+        UI.getCurrent().add(view.create());
+
+        llm.enqueue(MockLLMResponse.toolCall("add_ingredient", "{\"food\": \"" + cabbage.getId() + "\", \"amount\": 500}"),
+                MockLLMResponse.toolCall("add_ingredient", "{\"food\": \"" + water.getId() + "\", \"amount\": 1000}"),
+                MockLLMResponse.toolCall("set_final_weight", "{\"grams\": 1350}"),
+                MockLLMResponse.toolCall("set_portion", "{\"name\": \"1 portion\", \"count\": 4}"),
+                MockLLMResponse.toolCall("add_ingredient", "{\"food\": \"" + eggs.getId()
+                        + "\", \"amount\": 2, \"portion\": \"1 ostrich egg\"}"),
+                MockLLMResponse.toolCall("add_ingredient", "{\"food\": \"" + eggs.getId()
+                        + "\", \"amount\": 2, \"portion\": \"1 egg\"}"),
+                MockLLMResponse.text("Done."));
+        RecipeAssistantDialog assistant = view.assistantForTest();
+        assistant.sendForTest(Map.of(), "500 g cabbage, a litre of water, 2 eggs; 1350 g cooked, 4 portions");
+        waitFor(assistant::isWorking);
+
+        assertThat(view.recipeDraft().ingredients()).extracting(ingredient -> ingredient.getFood().getId())
+                .containsExactly(cabbage.getId(), water.getId(), eggs.getId());
+        assertThat(llm.getCompletionRequests().get(5).getLastMessage().content()).startsWith("Nothing changed");
+    }
+}

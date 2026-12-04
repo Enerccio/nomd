@@ -240,6 +240,8 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_RESOURCE_FILES, "Resource files");
         setValue(NM_L.LABEL_JOBS, "Jobs");
         setValue(NM_L.LABEL_UPDATE, "Update");
+        setValue(NM_L.LABEL_PHOTO, "Photo");
+        setValue(NM_L.LABEL_RECIPE_ASSISTANT, "Recipe assistant");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Uninstalled");
@@ -480,6 +482,7 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.ERROR_STACK_NAME_EMPTY, "The stack needs a name.");
         setValue(NM_L.ERROR_PIECE_NAME_EMPTY, "The piece needs a name.");
         setValue(NM_L.ERROR_NEGATIVE_WEIGHT, "A weight cannot be negative.");
+        setValue(NM_L.ERROR_RECIPE_ASSISTANT_FAILED, "The assistant did not answer: %s");
 
         // --- MSG ---
         setValue(NM_L.MSG_EXTENSION_INSTALLED_SUCCESS, "Extension loaded successfully.");
@@ -621,6 +624,10 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_KITCHENWARE_PHOTOS_HINT, "Photos of the empty piece, best on the kitchen scale, and its weights if the scale does not show them (with and without the lid). The model saves it with the weights it reads, never guessed ones; the first photo is kept.");
         setValue(NM_L.MSG_KITCHENWARE_NOTHING_SAVED, "Nothing was saved: %s");
         setValue(NM_L.MSG_CONTAINER_NET, "Food: %s (%s on the scale, less the container)");
+        setValue(NM_L.MSG_RECIPE_ASSISTANT_HINT, "Tell the assistant what goes into the recipe, with photos of the scale, a package or the pot if you like: it changes the recipe here, you save it.");
+        setValue(NM_L.MSG_RECIPE_ASSISTANT_PLACEHOLDER, "e.g. add 500 g of cabbage, set the final weight to 1800 g, split it into 6 portions");
+        setValue(NM_L.MSG_RECIPE_PHOTOS_SENT, "%d photo(s)");
+        setValue(NM_L.MSG_RECIPE_ASSISTANT_WORKING, "Thinking…");
         setValue(NM_L.DESC_USERNAME, "Your name: the full name of your account, else the login.");
         setValue(NM_L.DESC_LANGUAGE, "The language of the interface, the one to answer in.");
         setValue(NM_L.DESC_TODAY, "Today's date.");

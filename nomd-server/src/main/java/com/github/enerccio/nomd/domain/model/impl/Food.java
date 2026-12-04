@@ -71,6 +71,11 @@ public class Food extends ExtendableEntity {
     @Transient
     private String sourceUrl;
 
+    /** The uuid of the food's photo (a resource linked to the food), {@code null} without one. */
+    @ExtendedAttribute
+    @Transient
+    private String photo;
+
     /** Grams per millilitre, for liquids logged by volume. */
     @ExtendedAttribute
     @Transient
@@ -250,6 +255,14 @@ public class Food extends ExtendableEntity {
 
     public void setSourceUrl(String sourceUrl) {
         this.sourceUrl = sourceUrl;
+    }
+
+    public String getPhoto() {
+        return photo;
+    }
+
+    public void setPhoto(String photo) {
+        this.photo = photo;
     }
 
     public Double getDensity() {

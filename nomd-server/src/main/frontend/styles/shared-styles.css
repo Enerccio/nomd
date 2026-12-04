@@ -1512,6 +1512,59 @@
     object-fit: contain;
 }
 
+/* the recipe assistant beside a recipe (RecipeAssistantDialog) */
+.recipe-assistant-content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--lumo-space-s);
+}
+
+.recipe-assistant-messages {
+    min-height: 8em;
+    max-height: 26em;
+    overflow-y: auto;
+    border: 1px solid var(--lumo-contrast-10pct);
+    border-radius: var(--lumo-border-radius-m);
+}
+
+.recipe-assistant-send {
+    display: flex;
+    align-items: center;
+    gap: var(--lumo-space-xs);
+}
+
+.recipe-assistant-send vaadin-message-input {
+    flex: 1 1 auto;
+}
+
+/* a food's photo on its page (FoodPhoto) */
+.food-photo {
+    display: flex;
+    flex-direction: column;
+    gap: var(--lumo-space-xs);
+    flex: 0 0 auto;
+    max-width: 14em;
+}
+
+.food-photo-picture img {
+    display: block;
+    max-width: 14em;
+    max-height: 12em;
+    border-radius: var(--lumo-border-radius-m);
+    object-fit: contain;
+}
+
+.food-photo-buttons {
+    display: flex;
+    align-items: center;
+    gap: var(--lumo-space-xs);
+}
+
+.food-photo-upload {
+    padding: 0;
+    border: none;
+}
+
 .kitchenware-thumbnail {
     width: 3.5em;
     height: 3.5em;

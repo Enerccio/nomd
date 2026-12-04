@@ -36,7 +36,10 @@ public interface LabelTools {
                     + "or the serving's grams when the label gives values per serving only") Double perGrams,
             @JsonPropertyDescription("The label's values, each as printed") List<LabelValue> values,
             @JsonPropertyDescription("Portions: the package weight as '1 package', a piece or serving the label names")
-            List<PortionRequest> portions) {
+            List<PortionRequest> portions,
+            @JsonPropertyDescription("Which photo shows the product best (its front or package), kept as the food's "
+                    + "photo: 1 for the first photo the user sent, 2 for the second; leave it out when none does")
+            Integer photo) {
     }
 
     @LLMFunction(name = "search_foods", description = "Finds foods by name in the user's own foods, recipes and the food "

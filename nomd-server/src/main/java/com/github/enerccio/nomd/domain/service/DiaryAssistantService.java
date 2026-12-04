@@ -7,6 +7,8 @@ import com.github.enerccio.nomd.domain.collections.Nutrient;
 import com.github.enerccio.nomd.domain.model.impl.DiaryEntry;
 import com.github.enerccio.nomd.domain.model.impl.Cookware;
 import com.github.enerccio.nomd.domain.model.impl.Food;
+import com.github.enerccio.nomd.domain.model.impl.RecipeIngredient;
+import com.github.enerccio.nomd.domain.model.Portion;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -133,6 +135,27 @@ public interface DiaryAssistantService {
      */
     CookwareAnswer cookwareFromPhotos(AI ai, LLMChatMessage message, String photoName, byte[] photo, Progress progress,
                                       BooleanSupplier cancelled) throws Exception;
+
+    /**
+     * A recipe as it stands in the editor: its name, its ingredients (food, amount, portion), its final weight
+     * ({@code null}: not weighed) and its portions.
+     */
+    record RecipeDraft(String name, List<RecipeIngredient> ingredients, Double cookedWeight, List<Portion> portions) {
+    }
+
+    /** The recipe assistant's answer to a turn: its text, the recipe as the tools left it and the foods it created. */
+    record RecipeAnswer(String text, RecipeDraft draft, List<Food> created) {
+    }
+
+    /**
+     * A turn of the recipe assistant: the conversation (the user's messages may have photos), the recipe as it stands
+     * in the editor and the tools to find and create foods and change the recipe. Waits for the answer (call it off
+     * the page's thread); nothing is saved but the foods created.
+     *
+     * @param recipe the recipe edited (it can't be its own ingredient), new or saved
+     */
+    RecipeAnswer recipeTurn(AI ai, Food recipe, RecipeDraft draft, List<LLMChatMessage> conversation, Progress progress,
+                            BooleanSupplier cancelled) throws Exception;
 
     /** Logs the accepted proposal on the day in the group ({@code null}: Other), matched by the language model. */
     List<DiaryEntry> logProposal(LocalDate day, String mealGroup, List<Proposed> proposal) throws Exception;

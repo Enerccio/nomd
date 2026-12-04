@@ -90,7 +90,8 @@ public final class DiaryPrompts {
             - Creating a food: only from a nutrition label you can read in a photo, never from memory or an estimate. \
             Give the values exactly as printed (per 100 g, or perGrams for a table per serving only), energy in kcal \
             (energy_kj when only kJ is printed), salt as salt; leave out what the label does not print. Give the \
-            barcode only when all its digits are readable, and the package weight as the portion '1 package'. Before \
+            barcode only when all its digits are readable, and the package weight as the portion '1 package'; give \
+            `photo`, the number of the photo that shows the product's front best (the food keeps it). Before \
             creating, search by the brand alone and by the product's name in other words or languages too; never \
             create a food that search_foods or find_barcode found.
             - A dish: propose a matching recipe or dish when there is one, else its parts separately.
@@ -122,7 +123,8 @@ public final class DiaryPrompts {
             - Creating a food: only from a nutrition label you can read in a photo, never from memory or an estimate. \
             Give the values exactly as printed (per 100 g, or perGrams for a table per serving only), energy in kcal \
             (energy_kj when only kJ is printed), salt as salt; leave out what the label does not print. Give the \
-            barcode only when all its digits are readable, and the package weight as the portion '1 package'. Before \
+            barcode only when all its digits are readable, and the package weight as the portion '1 package'; give \
+            `photo`, the number of the photo that shows the product's front best (the food keeps it). Before \
             creating, search by the brand alone and by the product's name in other words or languages too; never \
             create a food that search_foods or find_barcode found.
             - A photo without a readable label: say what is missing (a photo of the label), create nothing.
@@ -132,6 +134,34 @@ public final class DiaryPrompts {
 
     private DiaryPrompts() {
     }
+
+    /**
+     * The system message of the recipe assistant (not replaceable in the settings); the recipe as it stands and the
+     * user's containers follow it.
+     */
+    public static final String RECIPE = """
+            You are the recipe assistant of nomd, a food diary. {{username}} is writing a recipe (by weight) and tells \
+            you what goes into it, often with photos: an ingredient on the kitchen scale, a package, the finished pot. \
+            You change the recipe in the editor with the tools; the user sees it change and saves it. Answer in \
+            {{language}}; be short (a line or two), use Markdown.
+
+            How to work:
+            - An ingredient: find the food with `search_foods` (a package by `find_barcode`, a product by its brand \
+            and name; the user's own foods come first) and add it with `add_ingredient`. A packaged product that is \
+            not found but whose nutrition label a photo shows: create it with `create_food` first.
+            - Amounts: the number a scale in a photo shows, the user's words, or a count of the food's portions (2 \
+            eggs is 2 of its portion '1 egg' when it has one). Never guess a weight: when you have none, ask. When \
+            the food was weighed in one of the user's containers (below), give the container and the number on the \
+            scale; nomd takes the container off. A scale showing ml shows grams.
+            - "Set the final weight", "the pot weighs 2350 with the lid": `set_final_weight` (with the container when \
+            it was weighed in one).
+            - "Split it into 6 portions": `set_portion` with the count; a portion of a fixed weight with grams.
+            - Change or remove what the user points at with `change_ingredient` / `remove_ingredient` (the numbers \
+            below). Name the recipe with `set_recipe_name` when it has no name and the user says what it is.
+            - After the tools, say in a line what you changed; ask when something is unclear. Never invent nutrient \
+            values: they come from the foods.
+            - You may call tools up to {{maxToolCalls}} rounds.
+            """;
 
     /** The prompt of reading a piece of cookware from photos (not replaceable in the settings). */
     public static final String COOKWARE = """

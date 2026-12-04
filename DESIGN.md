@@ -8,7 +8,7 @@ boots to the login and a workspace with the diary and the food sections (see [Wo
 services, tests; see [Data model](#data-model)). A food opens in its section with its label, portions and values, editable when it is the user's own; a recipe is edited there by its ingredients (a tree that opens recipes in recipes), final weight (the difference counted as water) and portions by count or weight (see [Workspace](#workspace)). The settings have the user's body and daily energy (BMR, TDEE, the daily calorie limit, see [Body and daily energy](#body-and-daily-energy-settings--general)). nomd's own data file (export and import of a user's foods, recipes, diary, biometrics, exercise and targets, an
 upload in the Diary part, see [Data file](#data-file)) and the shared foods: reference databases (one read-only SQLite file each; the foods in use are cached in the main database, see [Reference databases](#reference-databases-and-the-cache-of-used-foods-decided)): imports for USDA FoodData Central (with Branded Foods), the German BLS 4.0, the Czech NutriDatabáze, the Canadian Nutrient File, the Swiss Food Composition Database, the Swedish Food Agency's database, the Japanese standard tables, Ciqual, CoFID, Fineli and Open Food Facts (Admin
 → Food databases, see [USDA import](#usda-import), [BLS import](#bls-import) and
-[NutriDatabáze import](#nutridatabáze-import), [CNF import](#cnf-import), [Swiss import](#swiss-import), [Swedish import](#swedish-import), [Japanese import](#japanese-import), [Ciqual import](#ciqual-import), [CoFID import](#cofid-import), [Fineli import](#fineli-import), [Open Food Facts import](#open-food-facts-import)). The diary is built, with its AI evaluation of the day (see [The diary](#the-diary) and [The diary's language model](#the-diarys-language-model)), and so are the Dashboard and the Statistics (see [Dashboard and statistics](#dashboard-and-statistics)), logging and creating foods from photos (see [Logging from photos](#logging-from-photos)), and supplement stacks with nutrient targets and their upper limits (see [Supplements](#supplements)); matching, language logging and the API are not yet. Personal data
+[NutriDatabáze import](#nutridatabáze-import), [CNF import](#cnf-import), [Swiss import](#swiss-import), [Swedish import](#swedish-import), [Japanese import](#japanese-import), [Ciqual import](#ciqual-import), [CoFID import](#cofid-import), [Fineli import](#fineli-import), [Open Food Facts import](#open-food-facts-import)). The diary is built, with its AI evaluation of the day (see [The diary](#the-diary) and [The diary's language model](#the-diarys-language-model)), and so are the Dashboard and the Statistics (see [Dashboard and statistics](#dashboard-and-statistics)), logging and creating foods from photos, foods' photos and the recipe assistant (see [Logging from photos](#logging-from-photos)), and supplement stacks with nutrient targets and their upper limits (see [Supplements](#supplements)); matching, language logging and the API are not yet. Personal data
 used during development (Cronometer exports, foods and recipes read from Cronometer) lives in `private/`, never in
 git.
 
@@ -735,12 +735,23 @@ diary (matched as `LLM`) or discards them. Nothing is logged before that.
   not add up to the energy the answer asks the model to check its reading. Not created twice: a known barcode, one of
   the user's foods named the same but for spaces, case and accents, or one of the user's or the databases' foods
   (sharing a word of the name, or the brand) with the label's energy, fat, carbs and protein refuses it and names that
-  food. Foods created stay even when the entries are discarded; the dialog lists them. The label photo is not kept as
-  evidence of the food yet.
+  food. Foods created stay even when the entries are discarded; the dialog lists them. The model names the photo
+  that shows the product best (`photo` of `create_food`, 1 the first); it becomes the food's photo.
 - **In the Foods section** (Custom foods, **Foods from photos**) the same dialog without a day: the model gets the
   foods-from-photos prompt and the tools without `propose_entries`, finds each product of the photos and creates the
   missing ones; the dialog lists the foods created, a click opens one.
 - Photos are scaled to at most 1568 px on the longest side and sent as JPEG (larger costs tokens and does not help).
+- **A food's photo**: every food of the user's (recipes too) has one photo, uploaded on its page (scaled as above,
+  kept as a resource linked to the food, an extended attribute `photo`), removed with the bin, saved with Save.
+- **The recipe assistant** (`RecipeAssistantDialog`, `DiaryAssistantService.recipeTurn`, `RecipeTools` over
+  `LabelTools`): **Assistant** on a recipe's page opens a chat beside the recipe (not modal) where the user writes and
+  sends photos (an ingredient on the scale, a package, the pot): the model finds or creates the foods and changes the
+  recipe in the editor with `add_ingredient`, `change_ingredient`, `remove_ingredient` (grams or a number of a
+  portion; weighed in one of the user's containers, the container's weight, and its lid's, taken off),
+  `set_final_weight` (also in a container), `set_portion` (the dish divided into a count of portions, or a fixed
+  weight) and `set_recipe_name`. Each tool answers with the recipe as it is now; the system prompt has the recipe and
+  the user's containers. The weights come from the scale, the user's words or the food's portions, never estimated.
+  The user saves the recipe; nothing is saved by the assistant except the foods it creates.
 - The model must be marked Multimodal (Inference Providers); the dialog says so otherwise.
 - The development proxy to the `claude` command line tool (the platform's `tools/ClaudeProxy.java`) passes images on
   and repairs the unbalanced brackets models sometimes write in emulated function calls.
@@ -1146,7 +1157,7 @@ The rules are in `CLAUDE.md`. The model id is not written into commit messages, 
 2. **Server and web diary**: platform app skeleton (done), data model (done), body and daily energy settings (done), food database, diary, targets, day view,
    custom foods, recipes (diary done: table, groups, finished days, calendar, information panel; dashboard and
    statistics graphs done).
-3. **Language logging**: text logging, label OCR (done: foods from label photos, logging from photos), recipe import.
+3. **Language logging**: text logging, label OCR (done: foods from label photos, logging from photos, the recipe assistant), recipe import.
 4. **API and MCP**: routes, `nomd-protocol`, the MCP endpoint.
 5. **Kitchen**: cookware (done: the kitchenware section, reading a piece from photos, a recipe weighed in a container), the weighing calculator, batches and their expiry.
 6. **Phone apps**: logging, scanner, calculator, HealthKit.

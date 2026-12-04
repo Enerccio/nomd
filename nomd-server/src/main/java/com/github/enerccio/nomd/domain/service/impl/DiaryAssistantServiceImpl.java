@@ -10,6 +10,7 @@ import com.github.enerccio.llm.commons.domain.service.TemplateService;
 import com.github.enerccio.llm.commons.domain.service.function.FunctionContinuation;
 import com.github.enerccio.llm.commons.domain.service.function.FunctionSet;
 import com.github.enerccio.llm.commons.domain.service.inference.LLMChatMessage;
+import com.github.enerccio.llm.commons.domain.service.inference.LLMAttachment;
 import com.github.enerccio.llm.commons.domain.service.inference.LLMRole;
 import com.github.enerccio.llm.commons.domain.service.inference.LLMToolCall;
 import com.github.enerccio.llm.commons.domain.traits.CommonTx;
@@ -21,6 +22,7 @@ import com.github.enerccio.nomd.domain.assistant.DiaryTemplateData;
 import com.github.enerccio.nomd.domain.assistant.DiaryTools;
 import com.github.enerccio.nomd.domain.assistant.LabelTools;
 import com.github.enerccio.nomd.domain.assistant.PhotoTools;
+import com.github.enerccio.nomd.domain.assistant.RecipeTools;
 import com.github.enerccio.nomd.domain.collections.MatchMethod;
 import com.github.enerccio.nomd.domain.collections.Provenance;
 import com.github.enerccio.nomd.domain.model.Amounts;
@@ -46,6 +48,7 @@ import com.github.enerccio.nomd.domain.service.ExerciseService;
 import com.github.enerccio.nomd.domain.service.FoodEditService;
 import com.github.enerccio.nomd.domain.service.FoodService;
 import com.github.enerccio.nomd.domain.service.NutrientTargetService;
+import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -301,7 +304,7 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
         List<LLMChatMessage> payload = new ArrayList<>();
         payload.add(LLMChatMessage.of(LLMRole.SYSTEM, system));
         payload.addAll(turns);
-        PhotoToolsImpl tools = new PhotoToolsImpl(proposal);
+        PhotoToolsImpl tools = new PhotoToolsImpl(proposal, images(turns));
         String text = converse(ai, payload, inferenceServices.getFunctionRegistry().bind(PhotoTools.class, tools),
                 progress, cancelled);
         return new PhotoAnswer(text, tools.proposal, tools.created);
@@ -316,8 +319,9 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
         }
         List<LLMChatMessage> payload = new ArrayList<>();
         payload.add(LLMChatMessage.of(LLMRole.SYSTEM, render(foodPhotoPromptSource(), data(LocalDate.now(), List.of()))));
-        payload.addAll(turns(conversation));
-        PhotoToolsImpl tools = new PhotoToolsImpl(List.of());
+        List<LLMChatMessage> turns = turns(conversation);
+        payload.addAll(turns);
+        PhotoToolsImpl tools = new PhotoToolsImpl(List.of(), images(turns));
         String text = converse(ai, payload, inferenceServices.getFunctionRegistry().bind(LabelTools.class, tools),
                 progress, cancelled);
         return new PhotoAnswer(text, List.of(), tools.created);
@@ -352,6 +356,354 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
         String text = converse(ai, payload, inferenceServices.getFunctionRegistry().bind(CookwareTools.class, tools),
                 progress, cancelled);
         return new CookwareAnswer(text, saved);
+    }
+
+    /** The images the user sent in a conversation, in their order (photo 1 first). */
+    private static List<LLMAttachment> images(List<LLMChatMessage> conversation) {
+        List<LLMAttachment> images = new ArrayList<>();
+        for (LLMChatMessage message : conversation) {
+            if (message.getRole() == LLMRole.USER && message.getAttachments() != null) {
+                message.getAttachments().stream().filter(a -> a.getKind() == LLMAttachment.Kind.IMAGE)
+                        .forEach(images::add);
+            }
+        }
+        return images;
+    }
+
+    // --- the recipe assistant ---
+
+    @Override
+    @NoTx
+    public RecipeAnswer recipeTurn(AI ai, Food recipe, RecipeDraft draft, List<LLMChatMessage> conversation,
+                                   Progress progress, BooleanSupplier cancelled) throws Exception {
+        if (ai == null) {
+            throw new IllegalArgumentException("The recipe assistant needs a model");
+        }
+        List<LLMChatMessage> turns = turns(conversation);
+        RecipeToolsImpl tools = new RecipeToolsImpl(recipe, draft, images(turns));
+        List<LLMChatMessage> payload = new ArrayList<>();
+        payload.add(LLMChatMessage.of(LLMRole.SYSTEM, render(DiaryPrompts.RECIPE, data(LocalDate.now(), List.of()))
+                + "\n\n" + tools.recipeText() + "\n\n" + containersText()));
+        payload.addAll(turns);
+        String text = converse(ai, payload, inferenceServices.getFunctionRegistry().bind(RecipeTools.class, tools),
+                progress, cancelled);
+        return new RecipeAnswer(text, tools.draft(), tools.photos.created);
+    }
+
+    /** The user's kitchenware as the recipe assistant is told it. */
+    private String containersText() throws Exception {
+        List<Cookware> pieces = cookwareService.findPieces();
+        if (pieces.isEmpty()) {
+            return "## The user's containers\nNone saved (Kitchenware).";
+        }
+        StringBuilder text = new StringBuilder("## The user's containers\n");
+        for (Cookware piece : pieces) {
+            text.append("- ").append(piece.getName()).append(": empty ").append(unit(piece.getEmptyWeight(), "g"));
+            if (piece.getLidWeight() != null) {
+                text.append(", lid ").append(unit(piece.getLidWeight(), "g"));
+            }
+            text.append('\n');
+        }
+        return text.toString().strip();
+    }
+
+    /** The recipe assistant's tools, changing a copy of the recipe in the editor. */
+    private final class RecipeToolsImpl implements RecipeTools {
+
+        private final PhotoToolsImpl photos;
+        private final Food recipe;
+        private final List<RecipeIngredient> ingredients = new ArrayList<>();
+        private final List<Portion> portions = new ArrayList<>();
+        private String name;
+        private Double cookedWeight;
+
+        RecipeToolsImpl(Food recipe, RecipeDraft draft, List<LLMAttachment> images) {
+            this.photos = new PhotoToolsImpl(List.of(), images);
+            this.recipe = recipe;
+            this.name = draft.name();
+            this.cookedWeight = draft.cookedWeight();
+            for (RecipeIngredient ingredient : draft.ingredients()) {
+                ingredients.add(line(ingredient.getFood(), ingredient.getAmount() != null ? ingredient.getAmount()
+                        : ingredient.getGrams() == null ? 0 : ingredient.getGrams(), ingredient.getPortion()));
+            }
+            portions.addAll(draft.portions());
+        }
+
+        RecipeDraft draft() {
+            List<RecipeIngredient> list = new ArrayList<>();
+            for (int i = 0; i < ingredients.size(); i++) {
+                RecipeIngredient source = ingredients.get(i);
+                RecipeIngredient copy = line(source.getFood(), source.getAmount(), source.getPortion());
+                copy.setPosition(i);
+                list.add(copy);
+            }
+            return new RecipeDraft(name, list, cookedWeight, List.copyOf(portions));
+        }
+
+        @Override
+        public void searchFoods(FunctionContinuation continuation, String query, Integer limit) {
+            photos.searchFoods(continuation, query, limit);
+        }
+
+        @Override
+        public void food(FunctionContinuation continuation, String id) {
+            photos.food(continuation, id);
+        }
+
+        @Override
+        public void findBarcode(FunctionContinuation continuation, String barcode) {
+            photos.findBarcode(continuation, barcode);
+        }
+
+        @Override
+        public void createFood(FunctionContinuation continuation, NewFood food) {
+            photos.createFood(continuation, food);
+        }
+
+        @Override
+        public void addIngredient(FunctionContinuation continuation, String food, Double amount, String portion,
+                                  String container, Boolean withLid) {
+            change(continuation, "add_ingredient", () -> ingredients.add(ingredient(food, amount, portion, container,
+                    withLid)));
+        }
+
+        @Override
+        public void changeIngredient(FunctionContinuation continuation, Integer number, Double amount, String portion,
+                                     String food, String container, Boolean withLid) {
+            change(continuation, "change_ingredient", () -> {
+                int index = index(number);
+                String foodId = food == null || food.isBlank()
+                        ? DiaryAssistantService.foodId(ingredients.get(index).getFood()) : food;
+                ingredients.set(index, ingredient(foodId, amount, portion, container, withLid));
+            });
+        }
+
+        @Override
+        public void removeIngredient(FunctionContinuation continuation, Integer number) {
+            change(continuation, "remove_ingredient", () -> ingredients.remove(index(number)));
+        }
+
+        @Override
+        public void setFinalWeight(FunctionContinuation continuation, Double grams, String container, Boolean withLid) {
+            change(continuation, "set_final_weight", () -> {
+                if (grams == null) {
+                    cookedWeight = null;
+                } else {
+                    cookedWeight = net(grams, container, withLid);
+                }
+                refreshPortions();
+            });
+        }
+
+        @Override
+        public void setPortion(FunctionContinuation continuation, String portionName, Double count, Double grams) {
+            change(continuation, "set_portion", () -> {
+                if (portionName == null || portionName.isBlank()) {
+                    throw new IllegalArgumentException("the portion's name is missing");
+                }
+                String wanted = portionName.strip();
+                int at = -1;
+                for (int i = 0; i < portions.size(); i++) {
+                    if (portions.get(i).name() != null && portions.get(i).name().equalsIgnoreCase(wanted)) {
+                        at = i;
+                    }
+                }
+                if (count == null && grams == null) {
+                    if (at < 0) {
+                        throw new IllegalArgumentException("the recipe has no portion \"" + wanted + "\"");
+                    }
+                    portions.remove(at);
+                    return;
+                }
+                if (count != null && !(count > 0) || grams != null && !(grams > 0)) {
+                    throw new IllegalArgumentException("a portion's count and grams are more than 0");
+                }
+                String key = at >= 0 ? portions.get(at).key() : "p-" + UUID.randomUUID().toString().substring(0, 8);
+                Portion portion = count != null ? new Portion(key, wanted, null, count).forFinalWeight(finalWeight())
+                        : new Portion(key, wanted, grams);
+                if (at >= 0) {
+                    portions.set(at, portion);
+                } else {
+                    portions.add(portion);
+                }
+            });
+        }
+
+        @Override
+        public void setRecipeName(FunctionContinuation continuation, String recipeName) {
+            change(continuation, "set_recipe_name", () -> {
+                if (recipeName == null || recipeName.isBlank()) {
+                    throw new IllegalArgumentException("the name is empty");
+                }
+                name = recipeName.strip();
+            });
+        }
+
+        /** Runs a change and answers with the recipe after it, or with why nothing changed. */
+        private void change(FunctionContinuation continuation, String tool, ThrowingRunnable change) {
+            try {
+                change.run();
+                refreshPortions();
+                continuation.complete("Done. " + recipeText());
+            } catch (IllegalArgumentException e) {
+                continuation.complete("Nothing changed: " + e.getMessage());
+            } catch (Exception e) {
+                log.warn("{} failed", tool, e);
+                continuation.fail(e);
+            }
+        }
+
+        private int index(Integer number) {
+            if (number == null || number < 1 || number > ingredients.size()) {
+                throw new IllegalArgumentException("there is no ingredient " + number + " (the recipe has "
+                        + ingredients.size() + ")");
+            }
+            return number - 1;
+        }
+
+        /** An ingredient of the model's request, or why it is not one. */
+        private RecipeIngredient ingredient(String foodId, Double amount, String portionName, String container,
+                                           Boolean withLid) throws Exception {
+            Food food = lookUp(foodId);
+            if (food == null) {
+                throw new IllegalArgumentException("there is no food " + foodId);
+            }
+            if (recipe != null && recipe.getId() != null && recipe.getId().equals(food.getId())) {
+                throw new IllegalArgumentException("a recipe can't be its own ingredient");
+            }
+            if (amount == null || !(amount > 0)) {
+                throw new IllegalArgumentException("the amount of " + food.getName() + " is missing");
+            }
+            Portion portion = portionOf(food, portionName);
+            double value = amount;
+            if (container != null && !container.isBlank()) {
+                if (portion != null) {
+                    throw new IllegalArgumentException("a container goes with grams on the scale, not a portion");
+                }
+                value = net(amount, container, withLid);
+            }
+            Amounts.resolve(food, value, portion == null ? null : portion.key());
+            return line(food, value, portion == null ? null : portion.key());
+        }
+
+        /** What the scale shows less the container (and its lid), or the grams when no container is given. */
+        private double net(double gross, String container, Boolean withLid) throws Exception {
+            if (container == null || container.isBlank()) {
+                if (!(gross > 0)) {
+                    throw new IllegalArgumentException("the weight is more than 0");
+                }
+                return gross;
+            }
+            Cookware piece = piece(container);
+            double net = piece.netWeight(gross, Boolean.TRUE.equals(withLid));
+            if (!(net > 0)) {
+                throw new IllegalArgumentException(num(gross) + " g is not more than " + piece.getName()
+                        + " weighs empty");
+            }
+            return net;
+        }
+
+        private Cookware piece(String container) throws Exception {
+            String wanted = container.strip().toLowerCase(Locale.ROOT);
+            List<Cookware> pieces = cookwareService.findPieces();
+            for (Cookware piece : pieces) {
+                if (piece.getName().toLowerCase(Locale.ROOT).equals(wanted)) {
+                    return piece;
+                }
+            }
+            List<Cookware> partly = pieces.stream()
+                    .filter(piece -> piece.getName().toLowerCase(Locale.ROOT).contains(wanted)).toList();
+            if (partly.size() == 1) {
+                return partly.getFirst();
+            }
+            throw new IllegalArgumentException("the user has no container \"" + container + "\"; their containers: "
+                    + (pieces.isEmpty() ? "none" : String.join(", ", pieces.stream().map(Cookware::getName).toList())));
+        }
+
+        /** The weight the portions by count divide: the final weight, else what the ingredients weigh. */
+        private Double finalWeight() throws Exception {
+            return cookedWeight != null ? cookedWeight : rawWeight();
+        }
+
+        private double rawWeight() throws Exception {
+            double total = 0;
+            for (RecipeIngredient ingredient : ingredients) {
+                Double grams = grams(ingredient);
+                total += grams == null ? 0 : grams;
+            }
+            return total;
+        }
+
+        private void refreshPortions() throws Exception {
+            Double weight = finalWeight();
+            portions.replaceAll(portion -> portion.forFinalWeight(weight));
+        }
+
+        private Double grams(RecipeIngredient ingredient) {
+            try {
+                return Amounts.resolve(ingredient.getFood(), ingredient.getAmount(), ingredient.getPortion()).grams();
+            } catch (IllegalArgumentException e) {
+                return null;
+            }
+        }
+
+        /** The recipe as the model is told it: name, numbered ingredients, weights and portions. */
+        String recipeText() throws Exception {
+            StringBuilder text = new StringBuilder("## The recipe now\n");
+            text.append("Name: ").append(name == null || name.isBlank() ? "(none yet)" : name).append('\n');
+            if (ingredients.isEmpty()) {
+                text.append("No ingredients yet.\n");
+            }
+            double kcalTotal = 0;
+            for (int i = 0; i < ingredients.size(); i++) {
+                RecipeIngredient ingredient = ingredients.get(i);
+                Food food = ingredient.getFood();
+                Double grams = grams(ingredient);
+                Portion portion = ingredient.getPortion() == null ? null : food.getPortion(ingredient.getPortion());
+                Double energy = foodService.getNutrients(food).get(Nutrient.ENERGY);
+                double factor;
+                try {
+                    factor = Amounts.resolve(food, ingredient.getAmount(), ingredient.getPortion()).factor();
+                } catch (IllegalArgumentException e) {
+                    factor = 0;
+                }
+                double kcal = energy == null ? 0 : energy * factor;
+                kcalTotal += kcal;
+                text.append(i + 1).append(". ").append(describe(food)).append(", ")
+                        .append(portion != null ? num(ingredient.getAmount()) + " × " + portion.name()
+                                + (grams == null ? "" : " (" + num(grams) + " g)")
+                                : num(ingredient.getAmount()) + (food.isPerUnit() ? " " + unitOf(food) : " g"))
+                        .append(": ").append(kcal(kcal)).append('\n');
+            }
+            text.append("The ingredients weigh ").append(num(rawWeight())).append(" g, ").append(kcal(kcalTotal))
+                    .append(" in all.\n");
+            text.append("Final weight: ").append(cookedWeight == null ? "not weighed" : num(cookedWeight) + " g")
+                    .append('\n');
+            if (portions.isEmpty()) {
+                text.append("Portions: none");
+            } else {
+                List<String> list = new ArrayList<>();
+                for (Portion portion : portions) {
+                    list.add(portion.name() + (portion.isByCount() ? " (1/" + num(portion.servings()) + " of the dish)"
+                            : "") + (portion.grams() == null ? "" : " = " + num(portion.grams()) + " g"));
+                }
+                text.append("Portions: ").append(String.join("; ", list));
+            }
+            return text.toString();
+        }
+    }
+
+    @FunctionalInterface
+    private interface ThrowingRunnable {
+        void run() throws Exception;
+    }
+
+    private static RecipeIngredient line(Food food, double amount, String portion) {
+        RecipeIngredient ingredient = new RecipeIngredient();
+        ingredient.setFood(food);
+        ingredient.setAmount(amount);
+        ingredient.setPortion(portion);
+        return ingredient;
     }
 
     /** The user's and the model's messages of a conversation, which ends with the user's. */
@@ -401,20 +753,7 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
         if (request.amount() == null || !(request.amount() > 0)) {
             throw new IllegalArgumentException("the amount of " + food.getName() + " is missing");
         }
-        Portion portion = null;
-        if (request.portion() != null && !request.portion().isBlank()) {
-            String wanted = request.portion().strip();
-            for (Portion candidate : food.getPortions()) {
-                if (wanted.equalsIgnoreCase(candidate.name()) || wanted.equalsIgnoreCase(candidate.key())) {
-                    portion = candidate;
-                }
-            }
-            if (portion == null) {
-                List<String> names = food.getPortions().stream().map(Portion::name).toList();
-                throw new IllegalArgumentException(food.getName() + " has no portion \"" + wanted + "\""
-                        + (names.isEmpty() ? " (it has none: give grams)" : "; its portions: " + String.join(", ", names)));
-            }
-        }
+        Portion portion = portionOf(food, request.portion());
         Amounts.Resolved resolved = Amounts.resolve(food, request.amount(), portion == null ? null : portion.key());
         Map<Nutrient, Double> values = new EnumMap<>(Nutrient.class);
         foodService.getNutrients(food).forEach((nutrient, value) -> values.put(nutrient, value * resolved.factor()));
@@ -424,6 +763,22 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
                 : food.isPerUnit() ? num(request.amount()) + " " + unitOf(food) : num(request.amount()) + " g";
         return new Proposed(food, request.amount(), portion == null ? null : portion.key(), amountText,
                 resolved.grams(), values, request.note());
+    }
+
+    /** The food's portion of the name (or key) the model gave, {@code null} for none given, or why there is none. */
+    private static Portion portionOf(Food food, String name) {
+        if (name == null || name.isBlank()) {
+            return null;
+        }
+        String wanted = name.strip();
+        for (Portion candidate : food.getPortions()) {
+            if (wanted.equalsIgnoreCase(candidate.name()) || wanted.equalsIgnoreCase(candidate.key())) {
+                return candidate;
+            }
+        }
+        List<String> names = food.getPortions().stream().map(Portion::name).toList();
+        throw new IllegalArgumentException(food.getName() + " has no portion \"" + wanted + "\""
+                + (names.isEmpty() ? " (it has none: give grams)" : "; its portions: " + String.join(", ", names)));
     }
 
     /** Grams of salt in a milligram of sodium: labels give salt, nomd keeps sodium. */
@@ -607,9 +962,11 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
         private final Tools lookups = new Tools(List.of());
         private List<Proposed> proposal;
         private final List<Food> created = new ArrayList<>();
+        private final List<LLMAttachment> images;
 
-        PhotoToolsImpl(List<Proposed> proposal) {
+        PhotoToolsImpl(List<Proposed> proposal, List<LLMAttachment> images) {
             this.proposal = List.copyOf(proposal);
+            this.images = images;
         }
 
         @Override
@@ -646,6 +1003,7 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
         public void createFood(FunctionContinuation continuation, NewFood food) {
             try {
                 Food saved = createFromLabel(food);
+                saved = withPhoto(saved, food.photo(), images);
                 created.add(saved);
                 continuation.complete(createdText(saved));
             } catch (IllegalArgumentException e) {
@@ -684,6 +1042,20 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
         }
     }
 
+    /** The food with the user's photo of the number given (1 the first) as its photo; as it is without one. */
+    private Food withPhoto(Food food, Integer number, List<LLMAttachment> images) {
+        if (number == null || number < 1 || number > images.size()) {
+            return food;
+        }
+        LLMAttachment image = images.get(number - 1);
+        try {
+            return foodService.setPhoto(food, image.getName(), image.getData());
+        } catch (Exception e) {
+            log.warn("Keeping the photo of {} failed", food.getName(), e);
+            return food;
+        }
+    }
+
     /** Asks the model, runs the tools it calls and asks again, until it answers or the rounds run out. */
     private String converse(AI ai, List<LLMChatMessage> payload, FunctionSet functions, Progress progress,
                             BooleanSupplier cancelled) throws Exception {
@@ -709,6 +1081,7 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
                     Throwable cause = e.getCause() == null ? e : e.getCause();
                     result = "Error: " + cause.getMessage();
                 }
+                log.debug("Diary tool answer {}: {}", call.getName(), StringUtils.abbreviate(result, 300));
                 payload.add(LLMChatMessage.ofToolResult(call.getId(), result));
             }
         }

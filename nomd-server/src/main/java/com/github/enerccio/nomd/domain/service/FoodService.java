@@ -1,5 +1,6 @@
 package com.github.enerccio.nomd.domain.service;
 
+import com.github.enerccio.llm.commons.domain.model.impl.Resource;
 import com.github.enerccio.llm.commons.domain.service.ExtendableService;
 import com.github.enerccio.nomd.domain.collections.Nutrient;
 import com.github.enerccio.nomd.domain.importer.ImportedFood;
@@ -90,6 +91,18 @@ public interface FoodService extends ExtendableService<Food, FoodRepository> {
 
     /** Saves a food shared by every user (no owner): administrators and the application's own work only. */
     Food saveShared(Food food) throws Exception;
+
+    /**
+     * Gives a food of the user's (a custom food or a recipe) a photo, replacing the one it had, or takes it away.
+     *
+     * @param photoName the photo's file name
+     * @param photo     the photo's bytes (scaled already), {@code null} to remove the photo
+     * @return the food as saved
+     */
+    Food setPhoto(Food food, String photoName, byte[] photo) throws Exception;
+
+    /** The food's photo, {@code null} when it has none (or it is gone). */
+    Resource photo(Food food) throws Exception;
 
     /** The food's values, per 100 g (per unit for a supplement), in catalog order. */
     Map<Nutrient, Double> getNutrients(Food food) throws Exception;

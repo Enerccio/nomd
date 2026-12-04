@@ -16,6 +16,7 @@ import com.github.enerccio.nomd.domain.model.Portion;
 import com.github.enerccio.nomd.domain.model.impl.Food;
 import com.github.enerccio.nomd.domain.model.impl.settings.UserSetting;
 import com.github.enerccio.nomd.domain.service.FoodEditService;
+import com.github.enerccio.nomd.domain.service.DiaryAssistantService;
 import com.github.enerccio.nomd.domain.service.FoodService;
 import com.github.enerccio.nomd.loc.NM_L;
 import com.github.enerccio.nomd.ui.NomdCssStyles;
@@ -26,6 +27,7 @@ import com.github.enerccio.nomd.ui.components.food.NutrientFormat;
 import com.github.enerccio.nomd.ui.components.food.NutritionLabel;
 import com.github.enerccio.nomd.ui.components.food.PortionTable;
 import com.github.enerccio.nomd.ui.components.food.RecipeIngredients;
+import com.github.enerccio.nomd.ui.components.food.FoodPhoto;
 import com.github.enerccio.nomd.ui.components.food.MacroRings;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.button.Button;
@@ -107,6 +109,8 @@ public class FoodItemView {
     private PortionTable portions;
     private Select<String> defaultPortion;
     private MacroRings rings;
+    private FoodPhoto photoView;
+    private RecipeAssistantDialog assistant;
     private Select<LabelTemplate> templateSelect;
     private RadioButtonGroup<Boolean> viewBasis;
     private NutritionLabel label;
@@ -169,7 +173,8 @@ public class FoodItemView {
             returns = @APIReturn(type = Component.class),
             locals = {@APILocals(name = "back", type = Button.class),
                     @APILocals(name = "duplicate", type = Button.class),
-                    @APILocals(name = "header", type = Div.class)})
+                    @APILocals(name = "header", type = Div.class),
+                    @APILocals(name = "assistant", type = Button.class)})
     private Component createHeader() {
         Button back = new Button(VaadinIcon.ARROW_LEFT.create(), e -> leave(onBack));
         back.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
@@ -183,6 +188,12 @@ public class FoodItemView {
         duplicateButton = duplicate;
         Div header = new Div(back, title, duplicate);
         header.addClassName(NomdCssStyles.FOOD_ITEM_HEADER);
+        if (editable && food.isRecipe()) {
+            Button assistant = new Button(loc.getValue(NM_L.LABEL_ASSISTANT), VaadinIcon.MAGIC.create(),
+                    e -> openAssistant());
+            assistant.setTooltipText(loc.getValue(NM_L.MSG_RECIPE_ASSISTANT_HINT));
+            header.add(assistant);
+        }
         if (editable) {
             saveButton = new Button(loc.getValue(L.LABEL_SAVE), e -> save(() -> { }));
             saveButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
@@ -296,7 +307,9 @@ public class FoodItemView {
         Div ringColumn = new Div(rings, templateSelect);
         ringColumn.addClassName(NomdCssStyles.FOOD_ITEM_RING_COLUMN);
 
-        Div top = new Div(barcodes, portionColumn, ringColumn);
+        photoView = new FoodPhoto(editable);
+        photoView.setOnChange(this::changed);
+        Div top = new Div(photoView, barcodes, portionColumn, ringColumn);
         top.addClassName(NomdCssStyles.FOOD_ITEM_TOP);
         return top;
     }
@@ -372,6 +385,7 @@ public class FoodItemView {
             savedValues = new EnumMap<>(Nutrient.class);
             savedValues.putAll(values);
             title.setText(food.getName());
+            photoView.show(food);
             duplicateButton.setEnabled(food.getId() != null || food.isTransient());
             if (ingredients != null) {
                 ingredients.show(food, food.getId() == null ? List.of() : foodService.getIngredients(food),
@@ -529,6 +543,72 @@ public class FoodItemView {
         }
     }
 
+    // --- the recipe assistant ---
+
+    /** Opens the recipe assistant beside the recipe; the same one again while the recipe is open. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class))
+    private void openAssistant() {
+        if (assistant == null) {
+            assistant = new RecipeAssistantDialog(() -> food, this::recipeDraft, this::applyRecipeDraft);
+            // the recipe left (back, another food): its assistant goes with it
+            root.addDetachListener(e -> assistant.close());
+        }
+        assistant.open();
+    }
+
+    /** The recipe as it stands in the editor. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = DiaryAssistantService.RecipeDraft.class))
+    public DiaryAssistantService.RecipeDraft recipeDraft() {
+        return new DiaryAssistantService.RecipeDraft(blankToNull(nameField.getValue()), ingredients.getIngredients(),
+                ingredients.getCookedWeight(), cleanPortions());
+    }
+
+    /** Puts the recipe the assistant changed into the editor, as changes of the user's (saved with Save). */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "draft", type = DiaryAssistantService.RecipeDraft.class)},
+            locals = {@APILocals(name = "selected", type = Portion.class)})
+    public void applyRecipeDraft(DiaryAssistantService.RecipeDraft draft) {
+        if (draft.name() != null && !draft.name().equals(nameField.getValue().strip())) {
+            nameField.setValue(draft.name());
+        }
+        Portion selected = portions.getSelected();
+        portions.setPortions(draft.portions(), selected == null ? null : selected.key());
+        updateDefaultPortionItems();
+        ingredients.apply(draft.ingredients(), draft.cookedWeight());
+    }
+
+    /** For tests: the food's photo. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = FoodPhoto.class))
+    public FoodPhoto photoForTest() {
+        return photoView;
+    }
+
+    /** For tests: saves as Save does (no confirmation is asked when nothing in the diary changes). */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class))
+    public void saveForTest() {
+        save(() -> { });
+    }
+
+    /** For tests: the food as last saved or loaded. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = Food.class))
+    public Food foodForTest() {
+        return food;
+    }
+
+    /** For tests: the recipe assistant (opened). */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = RecipeAssistantDialog.class))
+    public RecipeAssistantDialog assistantForTest() {
+        openAssistant();
+        return assistant;
+    }
+
     // --- changes ---
 
     @PublicAPI(from = "0.1.0",
@@ -559,6 +639,7 @@ public class FoodItemView {
             return !nameField.getValue().isBlank() || (ingredients != null && !ingredients.getIngredients().isEmpty());
         }
         return !Objects.equals(nameField.getValue().trim(), food.getName())
+                || photoView.isChanged()
                 || (ingredients != null && ingredients.isChanged())
                 || !Objects.equals(blankToNull(categoryField.getValue()), blankToNull(food.getCategory()))
                 || !Objects.equals(blankToNull(brandField.getValue()), blankToNull(food.getBrand()))
@@ -670,6 +751,9 @@ public class FoodItemView {
                 saved = foodEditService.save(food, valuesChanged ? new EnumMap<>(values) : null);
             }
             food = saved.food();
+            if (photoView.isChanged()) {
+                food = foodService.setPhoto(food, photoView.getPhotoName(), photoView.getPhoto());
+            }
             String message = loc.getValue(NM_L.MSG_FOOD_SAVED);
             if (saved.entriesUpdated() > 0) {
                 message += " " + String.format(loc.getLocale(), loc.getValue(NM_L.MSG_ENTRIES_UPDATED), saved.entriesUpdated());

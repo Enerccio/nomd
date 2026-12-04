@@ -254,6 +254,29 @@ public class RecipeIngredients extends Div {
         rebuild();
     }
 
+    /**
+     * Puts ingredients and a final weight in place of the ones edited, as a change of the user's (the recipe
+     * assistant's): what was shown as saved stays, so the recipe is changed.
+     */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "ingredients", type = List.class),
+                    @APIParameter(name = "cookedWeight", type = Double.class)},
+            locals = {@APILocals(name = "ingredient", type = RecipeIngredient.class)})
+    public void apply(List<RecipeIngredient> ingredients, Double cookedWeight) {
+        lines.clear();
+        for (RecipeIngredient ingredient : ingredients) {
+            lines.add(new Line(ingredient.getFood(), ingredient.getAmount() == null ? 0 : ingredient.getAmount(),
+                    ingredient.getPortion()));
+        }
+        if (container != null) {
+            container.clear();
+        }
+        finalWeight.setValue(cookedWeight);
+        rebuild();
+        onChange.run();
+    }
+
     /** The ingredients as edited, in their order: food, amount and portion (grams are resolved on saving). */
     @PublicAPI(from = "0.1.0",
             returns = @APIReturn(type = List.class),

@@ -1,6 +1,8 @@
 package com.github.enerccio.nomd.domain.service.impl;
 
+import com.github.enerccio.llm.commons.domain.model.impl.Resource;
 import com.github.enerccio.llm.commons.domain.security.AdminGuard;
+import com.github.enerccio.llm.commons.domain.service.ResourceService;
 import com.github.enerccio.llm.commons.domain.service.impl.ExtendableServiceImpl;
 import com.github.enerccio.llm.commons.domain.traits.CommonTx;
 import com.github.enerccio.llm.commons.domain.traits.CommonTxReadOnly;
@@ -37,6 +39,9 @@ public class FoodServiceImpl extends ExtendableServiceImpl<Food, FoodRepository>
 
     @Autowired
     private AdminGuard adminGuard;
+
+    @Autowired
+    private ResourceService resourceService;
 
     @Autowired
     private ReferenceStore referenceStore;
@@ -279,6 +284,28 @@ public class FoodServiceImpl extends ExtendableServiceImpl<Food, FoodRepository>
             food.setSource(food.isRecipe() ? FoodSources.RECIPE : FoodSources.CUSTOM);
         }
         return super.save(food);
+    }
+
+    @Override
+    @CommonTx
+    public Food setPhoto(Food food, String photoName, byte[] photo) throws Exception {
+        if (food.isShared()) {
+            throw new IllegalArgumentException("Only the user's own foods have photos");
+        }
+        Resource image = photo == null ? null : resourceService.uploadImage(photoName == null ? "photo.jpg" : photoName,
+                photo);
+        food.setPhoto(image == null ? null : image.getUuid());
+        Food saved = save(food);
+        if (image != null) {
+            resourceService.link(image, Food.class, saved.getId());
+        }
+        return saved;
+    }
+
+    @Override
+    @CommonTxReadOnly
+    public Resource photo(Food food) throws Exception {
+        return food == null || food.getPhoto() == null ? null : resourceService.findImage(food.getPhoto());
     }
 
     @Override
