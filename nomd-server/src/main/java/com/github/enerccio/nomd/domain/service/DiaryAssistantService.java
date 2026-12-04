@@ -4,6 +4,8 @@ import com.github.enerccio.llm.commons.domain.model.impl.AI;
 import com.github.enerccio.llm.commons.domain.service.inference.LLMChatMessage;
 import com.github.enerccio.nomd.domain.assistant.DiaryTemplateData;
 import com.github.enerccio.nomd.domain.collections.Nutrient;
+import com.github.enerccio.nomd.domain.model.impl.DiaryEntry;
+import com.github.enerccio.nomd.domain.model.impl.Food;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -71,6 +73,39 @@ public interface DiaryAssistantService {
      */
     String evaluate(AI ai, LocalDate day, List<Selected> selection, Progress progress, BooleanSupplier cancelled)
             throws Exception;
+
+    /**
+     * An entry proposed by the model logging food from photos: the food, the amount as the diary takes it (grams, or a
+     * number of the portion), its weight and the values it gives, and the model's note.
+     */
+    record Proposed(Food food, double amount, String portionKey, String amountText, Double grams,
+                    Map<Nutrient, Double> values, String note) {
+
+        public double value(Nutrient nutrient) {
+            return values.getOrDefault(nutrient, 0.0);
+        }
+    }
+
+    /** The model's answer to a turn of logging from photos and the proposal as it stands after it. */
+    record PhotoAnswer(String text, List<Proposed> proposal) {
+    }
+
+    /** The system prompt of logging from photos as the user set it, else the built-in one (not rendered). */
+    String photoPromptSource() throws Exception;
+
+    /**
+     * A turn of logging food from photos: the photo prompt with the day, the conversation (the first message the user's
+     * photos as image attachments with the description, the last one the user's), the proposal so far, and the tools
+     * to search foods, look into one and propose the entries, for up to {@link #MAX_TOOL_ROUNDS} rounds. Waits for the
+     * answer (call it off the page's thread); nothing is logged.
+     *
+     * @param proposal the entries proposed before, empty at first; the answer keeps them unless the model proposes again
+     */
+    PhotoAnswer logFromPhotos(AI ai, LocalDate day, List<LLMChatMessage> conversation, List<Proposed> proposal,
+                              Progress progress, BooleanSupplier cancelled) throws Exception;
+
+    /** Logs the accepted proposal on the day in the group ({@code null}: Other), matched by the language model. */
+    List<DiaryEntry> logProposal(LocalDate day, String mealGroup, List<Proposed> proposal) throws Exception;
 
     /** How many of the last messages of a chat are sent with a question. */
     int MAX_CHAT_HISTORY = 20;

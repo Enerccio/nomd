@@ -12,11 +12,15 @@ import com.github.enerccio.llm.commons.domain.service.function.FunctionSet;
 import com.github.enerccio.llm.commons.domain.service.inference.LLMChatMessage;
 import com.github.enerccio.llm.commons.domain.service.inference.LLMRole;
 import com.github.enerccio.llm.commons.domain.service.inference.LLMToolCall;
+import com.github.enerccio.llm.commons.domain.traits.CommonTx;
 import com.github.enerccio.llm.commons.domain.traits.NoTx;
 import com.github.enerccio.llm.commons.loc.Localization;
 import com.github.enerccio.nomd.domain.assistant.DiaryPrompts;
 import com.github.enerccio.nomd.domain.assistant.DiaryTemplateData;
 import com.github.enerccio.nomd.domain.assistant.DiaryTools;
+import com.github.enerccio.nomd.domain.assistant.PhotoTools;
+import com.github.enerccio.nomd.domain.collections.MatchMethod;
+import com.github.enerccio.nomd.domain.model.Amounts;
 import com.github.enerccio.nomd.domain.collections.Nutrient;
 import com.github.enerccio.nomd.domain.model.DiaryOrder;
 import com.github.enerccio.nomd.domain.model.MealGroup;
@@ -153,6 +157,12 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
     }
 
     @Override
+    public String photoPromptSource() throws Exception {
+        String own = setting().getDiaryPhotoPrompt();
+        return own == null || own.isBlank() ? DiaryPrompts.PHOTO : own;
+    }
+
+    @Override
     public String render(String source, DiaryTemplateData data) throws Exception {
         return templateService.processTemplate(source, "diary-prompt", data).strip();
     }
@@ -219,7 +229,7 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
         List<LLMChatMessage> payload = new ArrayList<>();
         payload.add(LLMChatMessage.of(LLMRole.SYSTEM, render(systemPromptSource(), data)));
         payload.add(LLMChatMessage.of(LLMRole.USER, render(evaluationPromptSource(), data)));
-        String answer = converse(ai, payload, selection, progress, cancelled);
+        String answer = converse(ai, payload, diaryTools(selection), progress, cancelled);
         diaryDayService.setAiNote(day, answer);
         return answer;
     }
@@ -248,14 +258,154 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
         List<LLMChatMessage> payload = new ArrayList<>();
         payload.add(LLMChatMessage.of(LLMRole.SYSTEM, render(systemPromptSource(), data(day, selection))));
         payload.addAll(recent);
-        return converse(ai, payload, selection, progress, cancelled);
+        return converse(ai, payload, diaryTools(selection), progress, cancelled);
+    }
+
+    private FunctionSet diaryTools(List<Selected> selection) {
+        return inferenceServices.getFunctionRegistry().bind(DiaryTools.class, new Tools(selection));
+    }
+
+    // --- logging from photos ---
+
+    @Override
+    @NoTx
+    public PhotoAnswer logFromPhotos(AI ai, LocalDate day, List<LLMChatMessage> conversation, List<Proposed> proposal,
+                                     Progress progress, BooleanSupplier cancelled) throws Exception {
+        if (ai == null) {
+            throw new IllegalArgumentException("Logging from photos needs a model");
+        }
+        List<LLMChatMessage> turns = conversation.stream()
+                .filter(m -> m.getRole() == LLMRole.USER || m.getRole() == LLMRole.ASSISTANT).toList();
+        if (turns.isEmpty() || turns.getLast().getRole() != LLMRole.USER) {
+            throw new IllegalArgumentException("The conversation ends with the user's message");
+        }
+        String system = render(photoPromptSource(), data(day, List.of()));
+        if (!proposal.isEmpty()) {
+            system += "\n\n## Proposed so far\n" + proposalText(proposal);
+        }
+        List<LLMChatMessage> payload = new ArrayList<>();
+        payload.add(LLMChatMessage.of(LLMRole.SYSTEM, system));
+        payload.addAll(turns);
+        PhotoToolsImpl tools = new PhotoToolsImpl(proposal);
+        String text = converse(ai, payload, inferenceServices.getFunctionRegistry().bind(PhotoTools.class, tools),
+                progress, cancelled);
+        return new PhotoAnswer(text, tools.proposal);
+    }
+
+    @Override
+    @CommonTx
+    public List<DiaryEntry> logProposal(LocalDate day, String mealGroup, List<Proposed> proposal) throws Exception {
+        List<DiaryEntry> logged = new ArrayList<>();
+        for (Proposed entry : proposal) {
+            logged.add(diaryEntryService.add(day, entry.food(), entry.amount(), entry.portionKey(), mealGroup, null,
+                    MatchMethod.LLM));
+        }
+        return logged;
+    }
+
+    /** The entries in lines with their amounts, calories and macronutrients, and the total. */
+    private String proposalText(List<Proposed> proposal) {
+        StringBuilder text = new StringBuilder();
+        double total = 0;
+        for (int i = 0; i < proposal.size(); i++) {
+            Proposed entry = proposal.get(i);
+            text.append(i + 1).append(". ").append(describe(entry.food())).append(", ").append(entry.amountText())
+                    .append(": ").append(macros(entry.values()));
+            if (entry.note() != null && !entry.note().isBlank()) {
+                text.append(" (").append(entry.note().strip()).append(')');
+            }
+            text.append('\n');
+            total += entry.value(Nutrient.ENERGY);
+        }
+        return text.append("Total: ").append(kcal(total)).toString();
+    }
+
+    /** The entry of a request of the model, or why it is not one. */
+    private Proposed propose(PhotoTools.EntryRequest request) throws Exception {
+        Food food = lookUp(request.food());
+        if (food == null) {
+            throw new IllegalArgumentException("there is no food " + request.food());
+        }
+        if (request.amount() == null || !(request.amount() > 0)) {
+            throw new IllegalArgumentException("the amount of " + food.getName() + " is missing");
+        }
+        Portion portion = null;
+        if (request.portion() != null && !request.portion().isBlank()) {
+            String wanted = request.portion().strip();
+            for (Portion candidate : food.getPortions()) {
+                if (wanted.equalsIgnoreCase(candidate.name()) || wanted.equalsIgnoreCase(candidate.key())) {
+                    portion = candidate;
+                }
+            }
+            if (portion == null) {
+                List<String> names = food.getPortions().stream().map(Portion::name).toList();
+                throw new IllegalArgumentException(food.getName() + " has no portion \"" + wanted + "\""
+                        + (names.isEmpty() ? " (it has none: give grams)" : "; its portions: " + String.join(", ", names)));
+            }
+        }
+        Amounts.Resolved resolved = Amounts.resolve(food, request.amount(), portion == null ? null : portion.key());
+        Map<Nutrient, Double> values = new EnumMap<>(Nutrient.class);
+        foodService.getNutrients(food).forEach((nutrient, value) -> values.put(nutrient, value * resolved.factor()));
+        String amountText = portion != null
+                ? num(request.amount()) + " × " + portion.name()
+                + (resolved.grams() == null ? "" : " (" + num(resolved.grams()) + " g)")
+                : food.isPerUnit() ? num(request.amount()) + " " + unitOf(food) : num(request.amount()) + " g";
+        return new Proposed(food, request.amount(), portion == null ? null : portion.key(), amountText,
+                resolved.grams(), values, request.note());
+    }
+
+    /** The tools of a turn of logging from photos: searching and looking into foods, and the proposal. */
+    private final class PhotoToolsImpl implements PhotoTools {
+
+        private final Tools lookups = new Tools(List.of());
+        private List<Proposed> proposal;
+
+        PhotoToolsImpl(List<Proposed> proposal) {
+            this.proposal = List.copyOf(proposal);
+        }
+
+        @Override
+        public void searchFoods(FunctionContinuation continuation, String query, Integer limit) {
+            lookups.searchFoods(continuation, query, limit);
+        }
+
+        @Override
+        public void food(FunctionContinuation continuation, String id) {
+            lookups.food(continuation, id);
+        }
+
+        @Override
+        public void proposeEntries(FunctionContinuation continuation, List<EntryRequest> entries) {
+            try {
+                List<Proposed> made = new ArrayList<>();
+                List<String> errors = new ArrayList<>();
+                List<EntryRequest> requests = entries == null ? List.of() : entries;
+                for (int i = 0; i < requests.size(); i++) {
+                    try {
+                        made.add(propose(requests.get(i)));
+                    } catch (IllegalArgumentException e) {
+                        errors.add("Entry " + (i + 1) + ": " + e.getMessage());
+                    }
+                }
+                if (!errors.isEmpty()) {
+                    continuation.complete("Nothing was proposed, the proposal stays as it was.\n"
+                            + String.join("\n", errors));
+                    return;
+                }
+                proposal = List.copyOf(made);
+                continuation.complete(made.isEmpty() ? "The proposal is empty now."
+                        : "Proposed to the user:\n" + proposalText(made));
+            } catch (Exception e) {
+                log.warn("propose_entries failed", e);
+                continuation.fail(e);
+            }
+        }
     }
 
     /** Asks the model, runs the tools it calls and asks again, until it answers or the rounds run out. */
-    private String converse(AI ai, List<LLMChatMessage> payload, List<Selected> selection, Progress progress,
+    private String converse(AI ai, List<LLMChatMessage> payload, FunctionSet functions, Progress progress,
                             BooleanSupplier cancelled) throws Exception {
         InferenceService service = inferenceServices.forAIOrThrow(ai);
-        FunctionSet functions = inferenceServices.getFunctionRegistry().bind(DiaryTools.class, new Tools(selection));
         for (int round = 0; ; round++) {
             if (cancelled.getAsBoolean()) {
                 throw new CancellationException();

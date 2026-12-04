@@ -28,6 +28,7 @@ import com.github.enerccio.nomd.ui.workspace.diary.BiometricNames;
 import com.github.enerccio.nomd.ui.workspace.diary.DiaryEntryDialog;
 import com.github.enerccio.nomd.ui.workspace.diary.DiaryInfoPanel;
 import com.github.enerccio.nomd.ui.workspace.diary.ExerciseDialog;
+import com.github.enerccio.nomd.ui.workspace.diary.PhotoLogDialog;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
@@ -177,6 +178,7 @@ public class DashboardPart implements WorkspaceComponent {
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "completed", type = boolean.class)},
             locals = {@APILocals(name = "food", type = Button.class),
+                    @APILocals(name = "photo", type = Button.class),
                     @APILocals(name = "measurement", type = Button.class),
                     @APILocals(name = "exercise", type = Button.class),
                     @APILocals(name = "button", type = Button.class)})
@@ -185,14 +187,16 @@ public class DashboardPart implements WorkspaceComponent {
         Button food = new Button(loc.getValue(NM_L.LABEL_ADD_FOOD), VaadinIcon.CUTLERY.create(),
                 e -> new DiaryEntryDialog(today, null, null, setting.isPortionsFirst(), this::reload).open());
         food.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
+        Button photo = new Button(loc.getValue(NM_L.LABEL_ADD_FROM_PHOTO), VaadinIcon.CAMERA.create(),
+                e -> new PhotoLogDialog(today, null, this::reload).open());
         Button measurement = new Button(loc.getValue(NM_L.LABEL_ADD_BIOMETRIC), VaadinIcon.SCALE.create(),
                 e -> new BiometricDialog(today, null, this::reload).open());
         Button exercise = new Button(loc.getValue(NM_L.LABEL_ADD_EXERCISE), VaadinIcon.HEART.create(),
                 e -> new ExerciseDialog(today, null, this::reload).open());
-        for (Button button : List.of(food, measurement, exercise)) {
+        for (Button button : List.of(food, photo, measurement, exercise)) {
             button.setEnabled(!completed);
         }
-        actions.add(food, measurement, exercise);
+        actions.add(food, photo, measurement, exercise);
     }
 
     @PublicAPI(from = "0.1.0",

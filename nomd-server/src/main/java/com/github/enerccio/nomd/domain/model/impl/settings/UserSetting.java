@@ -146,6 +146,11 @@ public class UserSetting extends BaseUserSetting {
     @Transient
     private String diaryEvaluationPrompt;
 
+    /** The user's own system prompt of logging food from photos, {@code null} for the built-in one. */
+    @ExtendedAttribute
+    @Transient
+    private String diaryPhotoPrompt;
+
     // --- nutrition labels (LabelTemplates) ---
 
     /** JSON of the user's labels; built-in ones as they ship are not stored. */
@@ -343,6 +348,14 @@ public class UserSetting extends BaseUserSetting {
 
     public void setDiaryEvaluationPrompt(String diaryEvaluationPrompt) {
         this.diaryEvaluationPrompt = diaryEvaluationPrompt;
+    }
+
+    public String getDiaryPhotoPrompt() {
+        return diaryPhotoPrompt;
+    }
+
+    public void setDiaryPhotoPrompt(String diaryPhotoPrompt) {
+        this.diaryPhotoPrompt = diaryPhotoPrompt;
     }
 
     /** The user's labels: the built-in ones first, then their own. */

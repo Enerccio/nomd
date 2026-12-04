@@ -199,6 +199,14 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_ENERGY_NET, "Energy net");
         setValue(NM_L.LABEL_ENERGY_EATEN, "Energy eaten");
         setValue(NM_L.LABEL_MEASUREMENT, "Measurement");
+        setValue(NM_L.LABEL_ADD_FROM_PHOTO, "Add from photos");
+        setValue(NM_L.LABEL_DIARY_PHOTO_PROMPT, "Prompt of logging from photos");
+        setValue(NM_L.LABEL_GROUP, "Group");
+        setValue(NM_L.LABEL_PROPOSE, "Propose entries");
+        setValue(NM_L.LABEL_PROPOSE_AGAIN, "Start over");
+        setValue(NM_L.LABEL_PROPOSAL, "Proposed entries");
+        setValue(NM_L.LABEL_DISCARD, "Discard");
+        setValue(NM_L.LABEL_ADD_TO_DIARY, "Add to the diary");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Uninstalled");
@@ -432,6 +440,9 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.ERROR_INVALID_PROMPT, "The prompt is not a valid template: %s");
         setValue(NM_L.ERROR_PROMPTS_INVALID, "A prompt of the diary's language model is not a valid template: see Diary.");
         setValue(NM_L.ERROR_CHAT_FAILED, "No answer: %s");
+        setValue(NM_L.ERROR_MODEL_NOT_MULTIMODAL, "The model %s does not take images: mark it Multimodal in Inference Providers.");
+        setValue(NM_L.ERROR_PHOTO_FAILED, "No proposal: %s");
+        setValue(NM_L.ERROR_NOT_AN_IMAGE, "%s is not an image nomd can read (JPEG, PNG, GIF).");
 
         // --- MSG ---
         setValue(NM_L.MSG_EXTENSION_INSTALLED_SUCCESS, "Extension loaded successfully.");
@@ -545,6 +556,13 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_NO_DATA_IN_RANGE, "Nothing recorded in these days.");
         setValue(NM_L.MSG_GENERAL_GRAPH_HINT, "Pick what to plot. Values of the same unit share an axis; days with nothing logged are gaps.");
         setValue(NM_L.MSG_QUICK_ADD_HINT, "Added to today, food under Other.");
+        setValue(NM_L.MSG_PHOTO_HINT, "Add photos of the meal (and of its package or label) and, if you like, what and how much it was. The model finds the foods and proposes the entries; nothing is added until you add it.");
+        setValue(NM_L.MSG_PHOTO_DESCRIPTION_PLACEHOLDER, "e.g. half a pizza margherita and a can of cola");
+        setValue(NM_L.MSG_PHOTO_REPLY_PLACEHOLDER, "Ask about the proposal or say what to change");
+        setValue(NM_L.MSG_PHOTO_WORKING, "Looking at the photos…");
+        setValue(NM_L.MSG_PROPOSAL_EMPTY, "Nothing proposed.");
+        setValue(NM_L.MSG_PROPOSAL_TOTAL, "Total: %s kcal");
+        setValue(NM_L.MSG_ENTRIES_ADDED, "%d entries added to the diary.");
         setValue(NM_L.DESC_USERNAME, "Your name: the full name of your account, else the login.");
         setValue(NM_L.DESC_LANGUAGE, "The language of the interface, the one to answer in.");
         setValue(NM_L.DESC_TODAY, "Today's date.");

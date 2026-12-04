@@ -634,6 +634,7 @@ public class DiaryTable extends Div {
             returns = @APIReturn(type = Component.class),
             parameters = {@APIParameter(name = "row", type = DiaryTable.Row.class)},
             locals = {@APILocals(name = "add", type = Button.class),
+                    @APILocals(name = "photo", type = Button.class),
                     @APILocals(name = "siblings", type = List.class),
                     @APILocals(name = "up", type = Button.class),
                     @APILocals(name = "down", type = Button.class)})
@@ -650,7 +651,13 @@ public class DiaryTable extends Div {
                 }
             });
             add.setEnabled(!completed);
-            return add;
+            if (row.kind != Kind.GROUP) {
+                return add;
+            }
+            Button photo = smallButton(VaadinIcon.CAMERA, NM_L.LABEL_ADD_FROM_PHOTO,
+                    () -> new PhotoLogDialog(day, row.group, onChanged).open());
+            photo.setEnabled(!completed);
+            return new Div(add, photo);
         }
         if (row.kind != Kind.ENTRY) {
             return new Span();

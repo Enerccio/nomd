@@ -1,5 +1,7 @@
 package com.github.enerccio.nomd.domain.service;
 
+import com.github.enerccio.nomd.domain.collections.MatchMethod;
+
 import com.github.enerccio.llm.commons.domain.service.ExtendableService;
 import com.github.enerccio.nomd.domain.collections.Nutrient;
 import com.github.enerccio.nomd.domain.model.impl.DiaryEntry;
@@ -37,6 +39,10 @@ public interface DiaryEntryService extends ExtendableService<DiaryEntry, DiaryEn
     /** As {@link #log}, at the end of the group, at a time ({@code HH:mm}, or {@code null}). */
     DiaryEntry add(LocalDate day, Food food, double amount, String portionKey, String mealGroup, String time)
             throws Exception;
+
+    /** As {@link #add}, with how the food was matched (the language model's proposal, a barcode...). */
+    DiaryEntry add(LocalDate day, Food food, double amount, String portionKey, String mealGroup, String time,
+                   MatchMethod method) throws Exception;
 
     /** Changes an entry's amount, unit and time. */
     DiaryEntry change(DiaryEntry entry, double amount, String portionKey, String time) throws Exception;

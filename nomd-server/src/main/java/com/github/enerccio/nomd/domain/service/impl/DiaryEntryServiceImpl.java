@@ -49,6 +49,13 @@ public class DiaryEntryServiceImpl extends ExtendableServiceImpl<DiaryEntry, Dia
     @CommonTx
     public DiaryEntry add(LocalDate day, Food food, double amount, String portionKey, String mealGroup, String time)
             throws Exception {
+        return add(day, food, amount, portionKey, mealGroup, time, MatchMethod.MANUAL);
+    }
+
+    @Override
+    @CommonTx
+    public DiaryEntry add(LocalDate day, Food food, double amount, String portionKey, String mealGroup, String time,
+                          MatchMethod method) throws Exception {
         checkOpen(day);
         Food current = food == null ? null : foodService.find(foodService.cache(food));
         if (current == null || !(current.isShared() || current.getOwner().getId().equals(currentUser.getId()))) {
@@ -66,7 +73,7 @@ public class DiaryEntryServiceImpl extends ExtendableServiceImpl<DiaryEntry, Dia
         entry.setMealGroup(mealGroup);
         entry.setTime(time);
         entry.setPosition(nextPosition(day, mealGroup));
-        entry.setMatchMethod(MatchMethod.MANUAL);
+        entry.setMatchMethod(method);
         DiaryEntry saved = save(entry);
         if (!current.isShared()) {
             // the suggestion for next time; a shared food has no per-user place for it yet

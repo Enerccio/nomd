@@ -224,4 +224,13 @@ public final class NomdCssStyles {
     public static final String STAT_CHART = "stat-chart";
     public static final String STAT_EMPTY = "stat-empty";
     public static final String STAT_SERIES = "stat-series";
+    public static final String PHOTO_DIALOG = "photo-dialog";
+    public static final String PHOTO_CONTENT = "photo-content";
+    public static final String PHOTO_REQUEST = "photo-request";
+    public static final String PHOTO_UPLOAD = "photo-upload";
+    public static final String PHOTO_THUMBNAILS = "photo-thumbnails";
+    public static final String PHOTO_THUMBNAIL = "photo-thumbnail";
+    public static final String PHOTO_TALK = "photo-talk";
+    public static final String PHOTO_MESSAGES = "photo-messages";
+    public static final String PHOTO_TOTAL = "photo-total";
 }
