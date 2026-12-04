@@ -8,7 +8,7 @@ boots to the login and a workspace with the diary and the food sections (see [Wo
 services, tests; see [Data model](#data-model)). A food opens in its section with its label, portions and values, editable when it is the user's own; a recipe is edited there by its ingredients (a tree that opens recipes in recipes), final weight (the difference counted as water) and portions by count or weight (see [Workspace](#workspace)). The settings have the user's body and daily energy (BMR, TDEE, the daily calorie limit, see [Body and daily energy](#body-and-daily-energy-settings--general)). nomd's own data file (export and import of a user's foods, recipes, diary, biometrics, exercise and targets, an
 upload in the Diary part, see [Data file](#data-file)) and the shared foods: reference databases (one read-only SQLite file each; the foods in use are cached in the main database, see [Reference databases](#reference-databases-and-the-cache-of-used-foods-decided)): imports for USDA FoodData Central (with Branded Foods), the German BLS 4.0, the Czech NutriDatabáze, the Canadian Nutrient File, the Swiss Food Composition Database, the Swedish Food Agency's database, the Japanese standard tables, Ciqual, CoFID, Fineli and Open Food Facts (Admin
 → Food databases, see [USDA import](#usda-import), [BLS import](#bls-import) and
-[NutriDatabáze import](#nutridatabáze-import), [CNF import](#cnf-import), [Swiss import](#swiss-import), [Swedish import](#swedish-import), [Japanese import](#japanese-import), [Ciqual import](#ciqual-import), [CoFID import](#cofid-import), [Fineli import](#fineli-import), [Open Food Facts import](#open-food-facts-import)). The diary is built, with its AI evaluation of the day (see [The diary](#the-diary) and [The diary's language model](#the-diarys-language-model)), and so are the Dashboard and the Statistics (see [Dashboard and statistics](#dashboard-and-statistics)), logging and creating foods from photos, foods' photos and the recipe assistant (see [Logging from photos](#logging-from-photos)), and supplement stacks with nutrient targets and their upper limits (see [Supplements](#supplements)); the HTTP API for the phone apps (see [API and MCP](#api-and-mcp)) and the iOS app on it (see [Phone apps](#phone-apps)); matching, language logging and the MCP server are not yet. Personal data
+[NutriDatabáze import](#nutridatabáze-import), [CNF import](#cnf-import), [Swiss import](#swiss-import), [Swedish import](#swedish-import), [Japanese import](#japanese-import), [Ciqual import](#ciqual-import), [CoFID import](#cofid-import), [Fineli import](#fineli-import), [Open Food Facts import](#open-food-facts-import)). The diary is built, with its AI evaluation of the day (see [The diary](#the-diary) and [The diary's language model](#the-diarys-language-model)), and so are the Dashboard and the Statistics (see [Dashboard and statistics](#dashboard-and-statistics)), logging and creating foods from photos, foods' photos and the recipe assistant (see [Logging from photos](#logging-from-photos)), and supplement stacks with nutrient targets and their upper limits (see [Supplements](#supplements)); the HTTP API for the phone apps (see [API and MCP](#api-and-mcp)) and the iOS app on it, with the sync with Apple Health (see [Phone apps](#phone-apps)); matching, language logging and the MCP server are not yet. Personal data
 used during development (Cronometer exports, foods and recipes read from Cronometer) lives in `private/`, never in
 git.
 
@@ -79,12 +79,12 @@ custom foods, recipes, biometrics. The MCP server is a thin layer that exposes t
 API and MCP cannot drift apart. Both are described in `nomd-protocol`.
 
 Built (the HTTP API): the routes are in `nomd-server`'s `api` package (`DiaryApi`, `FoodsApi`, `SupplementsApi`,
-`ProfileApi`, `AssistantApi`, registered by `NomdApi`), described by `nomd-protocol`'s `openapi.yaml` and its JSON
+`ProfileApi`, `AssistantApi`, `HealthApi`, registered by `NomdApi`), described by `nomd-protocol`'s `openapi.yaml` and its JSON
 Schemas, which `NomdApiTest` checks the answers against. They cover everything a phone user does without the web: the
 diary day (entries, exercise, measurements, supplement ticks, the budget, finishing, the note, the evaluation and the
 chat), foods (search, barcode, own foods with their photos, recipes with a preview), supplement stacks, kitchenware,
 the profile (body and daily energy), targets (read only), statistics, and the assistant (logging and foods from words
-and photos, the recipe assistant, kitchenware from photos). Not in the API: prompt templates, labels, meal groups and
+and photos, the recipe assistant, kitchenware from photos), and the phone's health store (`POST /health/sync`). Not in the API: prompt templates, labels, meal groups and
 other advanced settings, administration. Login of a phone: the platform's OAuth (on by default in nomd, for every
 user): scanning the pairing QR of Settings → API keys logs the app in by itself (`pairing_offer`), or login and
 password (the platform's `password` grant), or the device code approved in the web.
@@ -1021,14 +1021,15 @@ tests, `mvn -Pswift`), `NomdClient` (the HTTP client, an actor; the session in t
   photos, from photos too) and the **weighing calculator**.
 - **Settings**: body and daily energy (the BMR equation, activity, the deficit or surplus); nutrient targets are
   shown, edited in the web.
+- **Apple Health** (More → Apple Health): measurements, sleep and workouts read from Health and kept in nomd, the
+  day's nutrition written to Health if the user wants (see [Garmin, through the iPhone](#garmin-through-the-iphone)).
 
-Still to do: an offline queue, HealthKit, voice logging, the Android app.
+Still to do: an offline queue, voice logging, the Android app (Health Connect there).
 
 - Barcode scanner (native camera), label photo, voice logging.
 - Quick re-log: favourites, "same as yesterday", recent items per meal group.
 - Offline queue, synced when the server is reachable.
-- HealthKit / Health Connect: weight, sleep, HRV, activity read from the phone (Garmin already syncs there), which
-  replaces what Cronometer received from Garmin, with no Garmin API needed.
+- Health Connect on Android, as Apple Health on iOS.
 
 ### Garmin, through the iPhone
 
@@ -1036,18 +1037,33 @@ Biometrics and exercise in Cronometer often come from Garmin (heart rate, respir
 weight from the scale, daily activity, workouts). nomd gets them **through the iPhone app and
 HealthKit**, not from Garmin:
 
-- **Garmin Connect writes to Apple Health**, and the nomd app reads HealthKit: weight, steps, active and resting
-  energy, heart rate and resting heart rate, sleep, workouts, and whatever else Garmin shares there (HRV and SpO₂
-  coverage to be checked on the phone). The app syncs in the background and on opening, sends new samples to the server
-  as biometrics and exercises, and remembers what it sent (HealthKit anchors).
+- **Garmin Connect writes to Apple Health**, and the nomd app reads HealthKit (built): weight, body fat, height, waist
+  and blood pressure as they were measured; resting heart rate, the day's lowest, average and highest heart rate, HRV,
+  SpO₂ (average and lowest) and respiration as daily values; hours asleep per night (counted on the morning's day; each
+  source's stretches merged, and of several sources the one that saw the most sleep, so a watch and the phone are not
+  added up); workouts with their active energy. Whatever Garmin, a watch or a scale write to Health comes along.
+- **A window, not anchors**: each sync sends everything of its window (from a week before the last sync, or from the
+  user's "Read from" day the first time, to the end of today) to `POST /health/sync`, and the server makes its rows of
+  that origin in the window the same: adds, changes and removes (`HealthSyncService`). So late data (a watch synced
+  days later) and deletions in Health follow for a week. Rows of other origins (typed by the user, imported from
+  Cronometer) are never touched; the "Read from" day keeps Health from doubling an import. Measurements are keyed by
+  metric and time (origin `apple_health`), workouts by Health's id (origin `apple_health:<id>`); a finished day's
+  workouts are left as they are. A failed query aborts the sync, so nothing is removed because Health did not answer.
+- **When**: on opening the app (at most every ten minutes), when Health has new data (background delivery, hourly) and
+  on "Sync now".
 - **Why not Garmin directly**: Garmin's Health API (what Cronometer uses) is for approved business partners;
   unofficial clients of Garmin Connect log in with the user's password and break when Garmin changes things. HealthKit
   is official, local and already filled.
-- **The other way**: the app can write the day's nutrition to HealthKit (dietary energy, macros, some micronutrients)
-  for other apps. Whether Garmin Connect reads nutrition from Apple Health is to be checked; if not, Garmin's calorie
-  balance stays without the intake.
-- **Raw versus daily**: HealthKit gives heart rate as samples (a Cronometer export of a few years has millions of them). The server
-  stores daily aggregates by default and the raw series only if the user asks (an open decision).
+- **The other way** (built): the app writes each day's totals of the last two weeks to HealthKit (dietary energy,
+  macronutrients, fats, cholesterol, sodium, caffeine and the vitamins and minerals Health has; not water, which in
+  nomd is the food's) for other apps, one sample per day and nutrient with a sync identifier, so a newer one replaces
+  it. Whether Garmin Connect reads nutrition from Apple Health is to be checked; if not, Garmin's calorie balance
+  stays without the intake.
+- **Access**: the first sync asks Health for reading (and for writing when that is on); iOS also asks how far back
+  the app may read (the last 30 days or everything), which limits the first sync whatever "Read from" says. A real
+  device needs the HealthKit capability of the App ID (automatic signing adds it from the entitlements).
+- **Raw versus daily**: HealthKit gives heart rate as samples (a Cronometer export of a few years has millions of them). The app
+  sends daily aggregates; the raw series stays in Health (keeping it is an open decision).
 - **Energy expenditure** from Garmin (active + resting) gives the energy balance of a day. With the weight trend and
   the intake it also allows an estimate of the user's real expenditure over weeks, independent of the watch's
   estimate, to set the energy target.
@@ -1233,7 +1249,7 @@ The rules are in `CLAUDE.md`. The model id is not written into commit messages, 
 3. **Language logging**: text logging, label OCR (done: foods from label photos, logging from photos, the recipe assistant), recipe import.
 4. **API and MCP**: routes, `nomd-protocol` (done: the HTTP API and its schemas), the MCP endpoint.
 5. **Kitchen**: cookware (done: the kitchenware section, reading a piece from photos, a recipe weighed in a container), the weighing calculator, batches and their expiry.
-6. **Phone apps**: logging, scanner, calculator (done on iOS: every feature but the advanced settings), HealthKit, Android.
+6. **Phone apps**: logging, scanner, calculator (done on iOS: every feature but the advanced settings), HealthKit (done: Apple Health read and nutrition written), Android.
 7. **Supplements and labs**: stacks with upper limits (done), lab PDFs.
 8. **Analysis**: weight trend and energy estimate, nutrient gaps from the user's own food, labs next to intake,
    correlations with sleep, HRV and weight.

@@ -44,6 +44,15 @@ targets:
           NSAllowsArbitraryLoads: true
         NSLocalNetworkUsageDescription: nomd connects to your nomd server on the local network.
         NSCameraUsageDescription: nomd uses the camera to scan barcodes and the server's QR code, and to take photos of food, labels and the scale.
+        NSHealthShareUsageDescription: nomd reads your weight, body measurements, heart rate, sleep and workouts from Health to keep them with your diary.
+        NSHealthUpdateUsageDescription: nomd writes the nutrition of your diary to Health, if you turn it on.
+    # Apple Health (HealthKit), with background delivery of new data
+    entitlements:
+      path: App/nomd.entitlements
+      properties:
+        com.apple.developer.healthkit: true
+        com.apple.developer.healthkit.access: []
+        com.apple.developer.healthkit.background-delivery: true
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: io.github.enerccio.nomd

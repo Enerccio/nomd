@@ -4,3 +4,4 @@ target/
 .build/
 Packages/*/.build/
 Packages/*/.swiftpm/
+App/nomd.entitlements

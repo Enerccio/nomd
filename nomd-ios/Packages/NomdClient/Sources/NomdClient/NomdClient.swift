@@ -246,6 +246,11 @@ public actor NomdClient {
         try await get("/catalog")
     }
 
+    /// Sends what the phone's health store has for a window: the server makes its rows of that source the same.
+    public func syncHealth(_ sync: HealthSync) async throws -> HealthSyncResult {
+        try await call("POST", "/health/sync", body: sync, timeout: 120)
+    }
+
     /// Activities of exercise whose name has the words of `text`.
     public func activities(_ text: String) async throws -> [Activity] {
         try await get("/activities" + query(["q": text]))

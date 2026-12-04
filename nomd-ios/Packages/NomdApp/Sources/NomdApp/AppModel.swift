@@ -22,6 +22,8 @@ public final class AppModel {
     public private(set) var loggingIn = false
     /// Bumped when the diary should load again (an entry was logged elsewhere).
     public private(set) var diaryVersion = 0
+    /// The sync with Apple Health.
+    public let health: AppleHealth
 
     private let store: CredentialStore
     private let defaults: UserDefaults
@@ -33,12 +35,14 @@ public final class AppModel {
         self.store = store
         self.defaults = defaults
         self.transport = transport
+        health = AppleHealth(defaults: defaults)
         if let text = defaults.string(forKey: "server"), let url = URL(string: text) {
             server = url
             let client = makeClient(url)
             self.client = client
             signedIn = store.load().authorization != nil
         }
+        health.model = self
     }
 
     /// The client of a signed-in session.
@@ -133,6 +137,7 @@ public final class AppModel {
         signedIn = false
         catalog = nil
         photos = [:]
+        health.forgetLastSync()
     }
 
     // MARK: data of the session

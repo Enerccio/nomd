@@ -5,6 +5,7 @@ import SwiftUI
 /// The app: the login, then the diary, the foods and the rest.
 public struct RootView: View {
     @State private var model: AppModel
+    @Environment(\.scenePhase) private var scenePhase
 
     public init(model: AppModel? = nil) {
         _model = State(initialValue: model ?? AppModel())
@@ -23,6 +24,15 @@ public struct RootView: View {
         .task(id: model.signedIn) {
             if model.signedIn && model.catalog == nil {
                 await model.loadCatalog()
+            }
+            if model.signedIn {
+                model.health.startObserving()
+                await model.health.syncIfDue()
+            }
+        }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active && model.signedIn {
+                Task { await model.health.syncIfDue() }
             }
         }
     }
@@ -61,6 +71,9 @@ struct MoreView: View {
                 Section {
                     NavigationLink { ProfileView() } label: { Label("Body and daily energy", systemImage: "figure") }
                     NavigationLink { TargetsView() } label: { Label("Nutrient targets", systemImage: "target") }
+                    if AppleHealth.available {
+                        NavigationLink { HealthView() } label: { Label("Apple Health", systemImage: "heart.text.square") }
+                    }
                 }
                 Section {
                     if let server = model.server {

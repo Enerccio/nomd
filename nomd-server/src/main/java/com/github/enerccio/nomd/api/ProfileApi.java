@@ -282,7 +282,7 @@ public class ProfileApi implements NomdApi.Area {
         }
         JsonObject json = new JsonObject();
         json.addProperty("code", metric);
-        json.addProperty("name", BiometricNames.name(loc, metric));
+        json.addProperty("name", text(BiometricNames.METRICS.get(metric).label()));
         ApiJson.put(json, "unit", BiometricNames.unit(metric));
         json.add("points", points(statisticsService.metricByDay(metric, range.from(), range.to())));
         return ApiJson.ok(json);
@@ -330,7 +330,7 @@ public class ProfileApi implements NomdApi.Area {
         for (String metric : BiometricNames.METRICS.keySet()) {
             JsonObject item = new JsonObject();
             item.addProperty("code", metric);
-            item.addProperty("name", BiometricNames.name(loc, metric));
+            item.addProperty("name", text(BiometricNames.METRICS.get(metric).label()));
             ApiJson.put(item, "unit", BiometricNames.unit(metric));
             item.addProperty("manual", BiometricNames.MANUAL.contains(metric));
             metrics.add(item);

@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/SyncCounts.schema.json",
+  "title": "SyncCounts",
+  "description": "What a sync did.",
+  "type": "object",
+  "required": [
+    "added",
+    "changed",
+    "removed",
+    "kept"
+  ],
+  "properties": {
+    "added": {
+      "type": "integer"
+    },
+    "changed": {
+      "type": "integer"
+    },
+    "removed": {
+      "type": "integer"
+    },
+    "kept": {
+      "type": "integer",
+      "description": "Changes left out because their day is completed."
+    }
+  }
+}

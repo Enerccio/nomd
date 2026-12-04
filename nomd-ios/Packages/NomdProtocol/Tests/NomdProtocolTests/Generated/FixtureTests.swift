@@ -231,6 +231,34 @@ import Testing
         try roundTrip(FoodsRequest.self, json)
     }
 
+    @Test func healthSample() throws {
+        let json = #"""
+{"metric":"text","value":1.5,"unit":"text","at":"2026-12-04T08:15:00+01:00"}
+"""#
+        try roundTrip(HealthSample.self, json)
+    }
+
+    @Test func healthSync() throws {
+        let json = #"""
+{"source":"energy","from":"2026-12-04T08:15:00+01:00","to":"2026-12-04T08:15:00+01:00","metrics":["text"],"samples":[{"metric":"text","value":1.5,"unit":"text","at":"2026-12-04T08:15:00+01:00"}],"workouts":[{"id":"text","day":"2026-12-04","time":"08:15","name":"text","minutes":1.5,"energy":1.5}]}
+"""#
+        try roundTrip(HealthSync.self, json)
+    }
+
+    @Test func healthSyncResult() throws {
+        let json = #"""
+{"biometrics":{"added":1,"changed":1,"removed":1,"kept":1},"workouts":{"added":1,"changed":1,"removed":1,"kept":1}}
+"""#
+        try roundTrip(HealthSyncResult.self, json)
+    }
+
+    @Test func healthWorkout() throws {
+        let json = #"""
+{"id":"text","day":"2026-12-04","time":"08:15","name":"text","minutes":1.5,"energy":1.5}
+"""#
+        try roundTrip(HealthWorkout.self, json)
+    }
+
     @Test func ingredient() throws {
         let json = #"""
 {"food":{"id":"text","name":"text","brand":"text","kind":"food","own":true,"perUnit":true,"unitName":"text","source":"text","energy":1.5,"protein":1.5,"carbs":1.5,"fat":1.5,"portions":[{"key":"text","name":"text","grams":1.5,"servings":1.5}],"defaultPortion":"text","lastAmount":1.5,"lastPortion":"text","hasPhoto":true},"amount":1.5,"portion":"text","grams":1.5}
@@ -446,6 +474,13 @@ import Testing
 {"current":1,"longest":1,"logged":1,"finished":1,"finishedRun":1,"firstDay":"2026-12-04"}
 """#
         try roundTrip(Streaks.self, json)
+    }
+
+    @Test func syncCounts() throws {
+        let json = #"""
+{"added":1,"changed":1,"removed":1,"kept":1}
+"""#
+        try roundTrip(SyncCounts.self, json)
     }
 
     @Test func target() throws {

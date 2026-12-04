@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/HealthSample.schema.json",
+  "title": "HealthSample",
+  "description": "A value of a metric from the phone's health store, in the metric's unit (the catalog's).",
+  "type": "object",
+  "required": [
+    "metric",
+    "value",
+    "at"
+  ],
+  "properties": {
+    "metric": {
+      "type": "string",
+      "description": "A metric's code (weight, hr_avg, sleep...)."
+    },
+    "value": {
+      "type": "number"
+    },
+    "unit": {
+      "type": "string"
+    },
+    "at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When it was measured, with the phone's offset; a daily value: the day's start."
+    }
+  }
+}

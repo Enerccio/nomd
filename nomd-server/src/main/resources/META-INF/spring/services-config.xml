@@ -55,6 +55,7 @@
     <bean class="com.github.enerccio.nomd.api.SupplementsApi" />
     <bean class="com.github.enerccio.nomd.api.ProfileApi" />
     <bean class="com.github.enerccio.nomd.api.AssistantApi" />
+    <bean class="com.github.enerccio.nomd.api.HealthApi" />
     <bean class="com.github.enerccio.nomd.api.NomdApi" />
 
     <!-- the places of the UI where extensions put what they add, whatever application they run in: panels of the user's settings
@@ -278,4 +279,7 @@
     <bean class="com.github.enerccio.nomd.domain.service.impl.ExerciseServiceImpl">
         <property name="repository" ref="exerciseRepository" />
     </bean>
+
+    <!-- measurements and workouts from the phone's health store (the iOS app's Apple Health sync) -->
+    <bean class="com.github.enerccio.nomd.domain.service.impl.HealthSyncServiceImpl" />
 </beans>

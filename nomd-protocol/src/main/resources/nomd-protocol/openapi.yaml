@@ -707,6 +707,22 @@ paths:
           content:
             application/json: {schema: {$ref: "#/components/schemas/Done"}}
         default: {$ref: "#/components/responses/Error"}
+  /health/sync:
+    post:
+      tags: [Health]
+      summary: "Syncs measurements and workouts of a window from the phone's health store"
+      security: [{bearer: [write]}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/HealthSync"}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/HealthSyncResult"}}
+        default: {$ref: "#/components/responses/Error"}
   /profile:
     get:
       tags: [Profile]
@@ -1048,6 +1064,14 @@ components:
       $ref: "schemas/FoodsAnswer.schema.json"
     FoodsRequest:
       $ref: "schemas/FoodsRequest.schema.json"
+    HealthSample:
+      $ref: "schemas/HealthSample.schema.json"
+    HealthSync:
+      $ref: "schemas/HealthSync.schema.json"
+    HealthSyncResult:
+      $ref: "schemas/HealthSyncResult.schema.json"
+    HealthWorkout:
+      $ref: "schemas/HealthWorkout.schema.json"
     Ingredient:
       $ref: "schemas/Ingredient.schema.json"
     IngredientInput:
@@ -1112,6 +1136,8 @@ components:
       $ref: "schemas/StackTake.schema.json"
     Streaks:
       $ref: "schemas/Streaks.schema.json"
+    SyncCounts:
+      $ref: "schemas/SyncCounts.schema.json"
     Target:
       $ref: "schemas/Target.schema.json"
     TextAnswer:

@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/HealthSync.schema.json",
+  "title": "HealthSync",
+  "description": "Everything the phone's health store has for a window: nomd makes what it has of the source in the window the same (adds, changes, removes; rows of other origins stay).",
+  "type": "object",
+  "required": [
+    "from",
+    "to"
+  ],
+  "properties": {
+    "source": {
+      "type": "string",
+      "pattern": "^[a-z0-9_]{1,32}$",
+      "description": "The store; none: apple_health."
+    },
+    "from": {
+      "type": "string",
+      "format": "date-time",
+      "description": "The window's start (included), with the phone's offset."
+    },
+    "to": {
+      "type": "string",
+      "format": "date-time",
+      "description": "The window's end (excluded)."
+    },
+    "metrics": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "The metrics the sync covers: their values of the source in the window that are not in samples are removed."
+    },
+    "samples": {
+      "type": "array",
+      "items": {
+        "$ref": "HealthSample.schema.json"
+      }
+    },
+    "workouts": {
+      "type": "array",
+      "items": {
+        "$ref": "HealthWorkout.schema.json"
+      },
+      "description": "The workouts of the window's days; none: workouts are not synced. Completed days are left as they are."
+    }
+  }
+}

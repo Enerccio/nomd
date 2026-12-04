@@ -60,6 +60,126 @@
         }
       }
     },
+    "NSHealthShareUsageDescription" : {
+      "comment" : "Privacy - Health Share Usage Description",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "nomd reads your weight, body measurements, heart rate, sleep and workouts from Health to keep them with your diary."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "nomd liest dein Gewicht, deine Körpermaße, Herzfrequenz, deinen Schlaf und deine Workouts aus Health, um sie bei deinem Tagebuch zu speichern."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "nomd lit votre poids, vos mesures corporelles, votre fréquence cardiaque, votre sommeil et vos séances dans Santé pour les conserver avec votre journal."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "nomd lee tu peso, medidas corporales, frecuencia cardíaca, sueño y entrenamientos de Salud para conservarlos junto con tu diario."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "nomd legge da Salute il tuo peso, le misurazioni corporee, la frequenza cardiaca, il sonno e gli allenamenti per conservarli insieme al tuo diario."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "nomd čte ze Zdraví vaši hmotnost, tělesné míry, tep, spánek a cvičení, aby je uchovával spolu s deníkem."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "nomd číta zo Zdravia vašu hmotnosť, telesné miery, srdcovú frekvenciu, spánok a tréningy, aby ich uchovával spolu s denníkom."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "nomd は、日記と合わせて記録するために、ヘルスケアから体重、身体測定値、心拍数、睡眠、ワークアウトを読み込みます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "nomd는 식단 일기와 함께 보관하기 위해 건강 앱에서 체중, 신체 측정값, 심박수, 수면, 운동을 읽습니다."
+          }
+        }
+      }
+    },
+    "NSHealthUpdateUsageDescription" : {
+      "comment" : "Privacy - Health Update Usage Description",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "nomd writes the nutrition of your diary to Health, if you turn it on."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "nomd schreibt die Ernährung deines Tagebuchs in Health, wenn du es aktivierst."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "nomd écrit la nutrition de votre journal dans Santé, si vous l'activez."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "nomd escribe la nutrición de tu diario en Salud, si lo activas."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se lo attivi, nomd scrive in Salute i dati nutrizionali del tuo diario."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "nomd zapisuje výživu z vašeho deníku do Zdraví, pokud to zapnete."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "nomd zapisuje výživu z vášho denníka do Zdravia, ak to zapnete."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "オンにすると、nomd は日記の栄養データをヘルスケアに書き込みます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "nomd는 켜 두면 식단 일기의 영양 정보를 건강 앱에 기록합니다."
+          }
+        }
+      }
+    },
     "NSLocalNetworkUsageDescription" : {
       "comment" : "Privacy - Local Network Usage Description",
       "localizations" : {

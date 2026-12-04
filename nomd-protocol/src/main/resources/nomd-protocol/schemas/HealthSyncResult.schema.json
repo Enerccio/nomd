@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/HealthSyncResult.schema.json",
+  "title": "HealthSyncResult",
+  "description": "What a sync of the health store did.",
+  "type": "object",
+  "required": [
+    "biometrics"
+  ],
+  "properties": {
+    "biometrics": {
+      "$ref": "SyncCounts.schema.json"
+    },
+    "workouts": {
+      "$ref": "SyncCounts.schema.json",
+      "description": "When workouts were sent."
+    }
+  }
+}

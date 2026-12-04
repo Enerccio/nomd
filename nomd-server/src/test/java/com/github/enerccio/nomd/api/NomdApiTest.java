@@ -145,6 +145,9 @@ class NomdApiTest extends NomdTestBase {
         if (path.equals("/assistant/log")) {
             return "LogAnswer";
         }
+        if (path.equals("/health/sync")) {
+            return "HealthSyncResult";
+        }
         return null;
     }
 
@@ -258,6 +261,32 @@ class NomdApiTest extends NomdTestBase {
         assertThat(catalog.getAsJsonArray("mealGroups")).isNotEmpty();
         assertThat(call("GET", "/statistics/nutrients", Map.of("from", "2026-07-01", "to", "2026-07-07",
                 "nutrients", "energy,protein"), null).status()).isEqualTo(200);
+    }
+
+    @Test
+    void theHealthStoreIsSynced() {
+        String body = """
+                {"from": "2026-03-02T00:00:00+01:00", "to": "2026-03-04T00:00:00+01:00",
+                 "metrics": ["weight", "sleep"],
+                 "samples": [{"metric": "weight", "value": 81.2, "unit": "kg", "at": "2026-03-02T07:10:00+01:00"},
+                             {"metric": "sleep", "value": 7.5, "unit": "h", "at": "2026-03-03T00:00:00+01:00"}],
+                 "workouts": [{"id": "W1", "day": "2026-03-03", "time": "18:00", "name": "Running", "minutes": 30,
+                               "energy": 310}]}
+                """;
+        check("HealthSync", JsonParser.parseString(body));
+        JsonObject result = check("HealthSyncResult", ok("POST", "/health/sync", body).json()).getAsJsonObject();
+        assertThat(result.getAsJsonObject("biometrics").get("added").getAsInt()).isEqualTo(2);
+        assertThat(result.getAsJsonObject("workouts").get("added").getAsInt()).isEqualTo(1);
+        JsonObject day = ok("GET", "/days/2026-03-03", null).object();
+        assertThat(day.getAsJsonArray("exercises")).anySatisfy(item ->
+                assertThat(item.getAsJsonObject().get("energy").getAsDouble()).isEqualTo(310));
+        // again: nothing changes; a sample outside the window is refused
+        result = ok("POST", "/health/sync", body).object();
+        assertThat(result.getAsJsonObject("biometrics").get("added").getAsInt()).isZero();
+        assertThat(call("POST", "/health/sync", """
+                {"from": "2026-03-02T00:00:00+01:00", "to": "2026-03-04T00:00:00+01:00", "metrics": ["weight"],
+                 "samples": [{"metric": "weight", "value": 80, "at": "2026-04-01T08:00:00+01:00"}]}
+                """).status()).isEqualTo(400);
     }
 
     @Test
