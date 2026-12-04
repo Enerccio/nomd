@@ -4,13 +4,19 @@ import com.github.enerccio.llm.commons.domain.traits.*;
 import com.github.enerccio.llm.commons.loc.L;
 import com.github.enerccio.llm.commons.loc.Localization;
 import com.github.enerccio.llm.commons.utils.UIUtils;
+import com.github.enerccio.llm.commons.ui.widgets.Notification;
+import com.github.enerccio.nomd.domain.collections.FoodKind;
+import com.github.enerccio.nomd.domain.collections.FoodSources;
 import com.github.enerccio.nomd.domain.collections.Nutrient;
 import com.github.enerccio.nomd.domain.model.impl.Food;
 import com.github.enerccio.nomd.domain.service.FoodService;
 import com.github.enerccio.nomd.loc.NM_L;
 import com.github.enerccio.nomd.ui.NomdCssStyles;
 import com.vaadin.flow.component.Component;
+import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.grid.Grid;
+import com.vaadin.flow.component.icon.VaadinIcon;
+import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
@@ -24,6 +30,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.function.Function;
 
 /**
  * One section of the foods: the user's recipes or custom foods (all of them, filtered by the text), or the shared food
@@ -51,14 +58,25 @@ public class FoodListView {
     private Div root;
     private VerticalLayout listLayout;
     private FoodItemView itemView;
+    private Function<FoodSection, FoodListView> sectionOnScreen = section -> null;
 
     public FoodListView(FoodSection section) {
         this.section = section;
     }
 
+    /** The view of a section when it is on screen, {@code null} when it is not: where an ingredient is opened. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "sectionOnScreen", type = Function.class)})
+    public void setSectionOnScreen(Function<FoodSection, FoodListView> sectionOnScreen) {
+        this.sectionOnScreen = sectionOnScreen;
+    }
+
     @PublicAPI(from = "0.1.0",
             returns = @APIReturn(type = Component.class),
-            locals = {@APILocals(name = "layout", type = VerticalLayout.class)})
+            locals = {@APILocals(name = "layout", type = VerticalLayout.class),
+                    @APILocals(name = "top", type = HorizontalLayout.class),
+                    @APILocals(name = "create", type = Button.class)})
     public Component create() throws Exception {
         VerticalLayout layout = new VerticalLayout();
         listLayout = layout;
@@ -83,7 +101,15 @@ public class FoodListView {
         grid.addItemClickListener(event -> open(event.getItem()));
         hint = new Span(loc.getValue(NM_L.MSG_FOOD_DATABASE_SEARCH_HINT));
         hint.addClassName(NomdCssStyles.FOOD_LIST_HINT);
-        layout.add(search, hint, grid);
+        HorizontalLayout top = new HorizontalLayout(search);
+        top.setWidthFull();
+        top.setPadding(false);
+        if (section != FoodSection.FOOD_DATABASE) {
+            Button create = new Button(loc.getValue(section == FoodSection.RECIPES ? NM_L.LABEL_NEW_RECIPE
+                    : NM_L.LABEL_NEW_FOOD), VaadinIcon.PLUS.create(), e -> open(newFood()));
+            top.add(create);
+        }
+        layout.add(top, hint, grid);
         layout.setFlexGrow(1, grid);
         refresh();
         root = new Div(layout);
@@ -100,10 +126,51 @@ public class FoodListView {
         try {
             closeItem();
             itemView = new FoodItemView(food, this::back, this::open);
+            itemView.setOnOpenIngredient(this::openIngredient);
             listLayout.setVisible(false);
             root.add(itemView.create());
         } catch (Exception e) {
             UIUtils.internalServerError(loc, e);
+        }
+    }
+
+    /** A new food of the section, not saved yet. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = Food.class),
+            locals = {@APILocals(name = "food", type = Food.class)})
+    private Food newFood() {
+        Food food = new Food();
+        food.setName("");
+        if (section == FoodSection.RECIPES) {
+            food.setKind(FoodKind.RECIPE);
+            food.setSource(FoodSources.RECIPE);
+        }
+        return food;
+    }
+
+    /**
+     * An ingredient double-clicked in a recipe: shown in its section when that section is on screen beside this one
+     * (a custom food in Custom foods, a database food in Food database), else the user is told to open it beside.
+     */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "food", type = Food.class)},
+            locals = {@APILocals(name = "target", type = FoodSection.class),
+                    @APILocals(name = "view", type = FoodListView.class)})
+    private void openIngredient(Food food) {
+        FoodSection target = FoodSection.of(food);
+        if (target == section) {
+            return;
+        }
+        FoodListView view = sectionOnScreen.apply(target);
+        if (view == null) {
+            Notification.warning(String.format(loc.getLocale(), loc.getValue(NM_L.MSG_OPEN_SECTION_BESIDE),
+                    loc.getValue(target.getLabel())));
+        } else if (view.hasUnsavedFood()) {
+            Notification.warning(String.format(loc.getLocale(), loc.getValue(NM_L.MSG_SECTION_HAS_UNSAVED),
+                    loc.getValue(target.getLabel())));
+        } else {
+            view.open(food);
         }
     }
 

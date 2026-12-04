@@ -6,6 +6,7 @@ import com.github.enerccio.nomd.domain.importer.FoodDatabaseReader;
 import com.github.enerccio.nomd.domain.importer.ImportedFood;
 import com.github.enerccio.nomd.domain.importer.NutrientUnits;
 import com.github.enerccio.nomd.domain.importer.XlsxSheets;
+import com.github.enerccio.nomd.domain.model.Portion;
 
 import java.nio.file.Path;
 import java.util.EnumMap;
@@ -26,7 +27,8 @@ import java.util.regex.Pattern;
  * the column titles with the unit in the last parentheses ("Water (g)"), the component codes ({@code WATER},
  * {@code PROT}, ...) and their long names; then a food per row: food code, name, description, group, previous code,
  * references, footnote, the components. The foods are joined across the sheets by code and name. Values are per 100 g,
- * except alcoholic beverages (group Q), which are per 100 ml and are left out: nomd stores per 100 g and has no density.
+ * except alcoholic beverages (group Q), which are per 100 ml: the dataset has no densities, so they are taken as per
+ * 100 g (1 ml counted as 1 g, close for beer and wine, about 5 % too much for spirits) and get a "100 ml" portion.
  * <p>
  * Read: proximates, inorganics, vitamins, vitamin fractions, polyunsaturated fatty acids per 100 g food and
  * phytosterols; the other sheets (per 100 g fatty acids, saturated and monounsaturated fatty acids one by one, organic
@@ -48,7 +50,7 @@ public class CofidReader implements FoodDatabaseReader {
     private static final int NAME = 1;
     private static final int GROUP = 3;
 
-    /** The group of alcoholic beverages, whose values are per 100 ml. */
+    /** The group of alcoholic beverages, whose values are per 100 ml (taken as per 100 g). */
     private static final String ALCOHOLIC_GROUP = "Q";
 
     /** The sheets read, by their name without the number; the others are skipped. */
@@ -182,20 +184,13 @@ public class CofidReader implements FoodDatabaseReader {
                         + " foods; their ids are the code and the name: " + String.join("; ", code.getValue()));
             }
         }
-        int alcoholic = 0;
         for (Entry entry : sheets.foods.values()) {
-            if (entry.group != null && entry.group.startsWith(ALCOHOLIC_GROUP)) {
-                alcoholic++;
-                sink.skipped();
-                continue;
-            }
             String id = namesOfCode.get(entry.code).size() > 1 ? entry.code + " " + entry.name : entry.code;
+            // a drink's values per 100 ml stand for 100 g (no densities); its "100 ml" portion is 100 g
+            List<Portion> portions = entry.group != null && entry.group.startsWith(ALCOHOLIC_GROUP)
+                    ? List.of(new Portion("ml100", "100 ml", 100.0)) : List.of();
             sink.food(new ImportedFood(FoodSources.COFID, id, entry.name, List.of(), category(entry.group), null,
-                    List.of(), values(entry, sheets.units, sink)));
-        }
-        if (alcoholic > 0) {
-            sink.warn(alcoholic + " alcoholic beverages were left out: CoFID gives them per 100 ml, nomd keeps values "
-                    + "per 100 g");
+                    portions, values(entry, sheets.units, sink)));
         }
     }
 

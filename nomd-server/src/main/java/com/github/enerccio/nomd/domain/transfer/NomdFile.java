@@ -28,7 +28,11 @@ public final class NomdFile {
                             String valueSource, RecipeEntry recipe) {
     }
 
-    public record PortionEntry(String key, String name, Double grams) {
+    public record PortionEntry(String key, String name, Double grams, Double servings) {
+
+        public PortionEntry(String key, String name, Double grams) {
+            this(key, name, grams, null);
+        }
     }
 
     public record RecipeEntry(List<IngredientEntry> ingredients, Double cookedWeight, Double servings, String cookedOn,

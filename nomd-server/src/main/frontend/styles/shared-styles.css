@@ -632,3 +632,52 @@
     flex: 1 1 auto;
     padding: 2px 0;
 }
+
+/* --- a recipe's ingredients --- */
+.recipe-ingredients {
+    display: flex;
+    flex-direction: column;
+    gap: var(--lumo-space-s);
+    margin: var(--lumo-space-m) 0;
+}
+
+.recipe-ingredients-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--lumo-space-m);
+}
+
+.recipe-ingredient-search {
+    flex: 0 1 28em;
+}
+
+.recipe-amount-cell {
+    display: flex;
+    gap: var(--lumo-space-xs);
+}
+
+.recipe-amount {
+    width: 5.5em;
+}
+
+.recipe-unit {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.recipe-weight-row {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: var(--lumo-space-m);
+}
+
+.recipe-final-weight {
+    width: 14em;
+}
+
+.recipe-raw-weight {
+    color: var(--lumo-secondary-text-color);
+    font-size: var(--lumo-font-size-s);
+}

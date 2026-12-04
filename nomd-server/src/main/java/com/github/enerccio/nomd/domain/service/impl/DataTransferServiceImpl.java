@@ -128,7 +128,7 @@ public class DataTransferServiceImpl implements DataTransferService {
             }
             List<NomdFile.PortionEntry> portions = new ArrayList<>();
             for (Portion portion : food.getPortions()) {
-                portions.add(new NomdFile.PortionEntry(portion.key(), portion.name(), portion.grams()));
+                portions.add(new NomdFile.PortionEntry(portion.key(), portion.name(), portion.grams(), portion.servings()));
             }
             entries.add(new NomdFile.FoodEntry(food.getUuid(), food.getName(), lower(food.getKind()), food.getBrand(),
                     food.getCategory(), food.getNotes(), emptyToNull(food.getAliases()), emptyToNull(food.getBarcodes()),
@@ -583,7 +583,8 @@ public class DataTransferServiceImpl implements DataTransferService {
                     run.warn("\"" + entry.name() + "\": a portion without a key or a name was left out");
                 } else {
                     portions.add(new Portion(portion.key().trim(), portion.name().trim(),
-                            portion.grams() != null && portion.grams() > 0 ? portion.grams() : null));
+                            portion.grams() != null && portion.grams() > 0 ? portion.grams() : null,
+                            food.isRecipe() ? positive(portion.servings()) : null));
                 }
             }
         }
@@ -599,6 +600,12 @@ public class DataTransferServiceImpl implements DataTransferService {
         if (food.isRecipe() && entry.recipe() != null) {
             food.setCookedWeight(positive(entry.recipe().cookedWeight()));
             food.setServings(positive(entry.recipe().servings()));
+            // a recipe's servings are its portion by count
+            Double servings = positive(entry.recipe().servings());
+            if (servings != null && portions.stream().noneMatch(Portion::isByCount)) {
+                portions.add(new Portion(uniqueKey(portions, "servings"), "1/" + format(servings), null, servings));
+                food.setPortions(portions);
+            }
             food.setCookedOn(date(run, entry, entry.recipe().cookedOn()));
         }
         food = foodService.save(food);
@@ -770,5 +777,20 @@ public class DataTransferServiceImpl implements DataTransferService {
 
     private static boolean blank(String text) {
         return text == null || text.isBlank();
+    }
+
+    /** The key, or the key with a number when a portion has it already. */
+    private static String uniqueKey(List<Portion> portions, String key) {
+        java.util.Set<String> used = new java.util.HashSet<>();
+        portions.forEach(p -> used.add(p.key()));
+        String candidate = key;
+        for (int i = 2; used.contains(candidate); i++) {
+            candidate = key + i;
+        }
+        return candidate;
+    }
+
+    private static String format(double value) {
+        return value == Math.rint(value) ? String.valueOf((long) value) : String.valueOf(value);
     }
 }

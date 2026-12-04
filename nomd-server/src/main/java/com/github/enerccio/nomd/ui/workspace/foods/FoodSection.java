@@ -1,5 +1,6 @@
 package com.github.enerccio.nomd.ui.workspace.foods;
 
+import com.github.enerccio.nomd.domain.model.impl.Food;
 import com.github.enerccio.nomd.loc.NM_L;
 
 /**
@@ -25,5 +26,13 @@ public enum FoodSection {
 
     public NM_L getLabel() {
         return label;
+    }
+
+    /** The section a food is shown in: recipes, the user's own foods, or the food databases. */
+    public static FoodSection of(Food food) {
+        if (food.isRecipe()) {
+            return RECIPES;
+        }
+        return food.isShared() || food.isTransient() ? FOOD_DATABASE : CUSTOM_FOODS;
     }
 }

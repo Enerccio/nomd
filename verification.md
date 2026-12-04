@@ -48,3 +48,4 @@ is unverified, whatever wrote it.
 | `608f643` |  | `claude-opus-5-5` | yes (auto) |
 | `c1561ef` |  | `claude-opus-5-5` | yes (auto) |
 | `bd9bbd0` |  | `claude-opus-5-5` | yes (auto) |
+| `0feb99a` |  | `claude-opus-5-5` | yes (auto) |

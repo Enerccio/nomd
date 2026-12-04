@@ -109,4 +109,14 @@ public final class NomdCssStyles {
     public static final String RING_CHART_SERIES_4 = "ring-chart-series-4";
     public static final String RING_CHART_SWATCH = "ring-chart-swatch";
     public static final String RING_CHART_TRACK = "ring-chart-track";
+    public static final String RECIPE_INGREDIENTS = "recipe-ingredients";
+    public static final String RECIPE_INGREDIENTS_HEADER = "recipe-ingredients-header";
+    public static final String RECIPE_INGREDIENTS_GRID = "recipe-ingredients-grid";
+    public static final String RECIPE_INGREDIENT_SEARCH = "recipe-ingredient-search";
+    public static final String RECIPE_AMOUNT_CELL = "recipe-amount-cell";
+    public static final String RECIPE_AMOUNT = "recipe-amount";
+    public static final String RECIPE_UNIT = "recipe-unit";
+    public static final String RECIPE_WEIGHT_ROW = "recipe-weight-row";
+    public static final String RECIPE_FINAL_WEIGHT = "recipe-final-weight";
+    public static final String RECIPE_RAW_WEIGHT = "recipe-raw-weight";
 }

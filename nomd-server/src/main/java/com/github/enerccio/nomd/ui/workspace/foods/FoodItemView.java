@@ -26,6 +26,7 @@ import com.github.enerccio.nomd.ui.components.food.NutrientDetails;
 import com.github.enerccio.nomd.ui.components.food.NutrientFormat;
 import com.github.enerccio.nomd.ui.components.food.NutritionLabel;
 import com.github.enerccio.nomd.ui.components.food.PortionTable;
+import com.github.enerccio.nomd.ui.components.food.RecipeIngredients;
 import com.github.enerccio.nomd.ui.components.food.RingChart;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.button.Button;
@@ -58,7 +59,8 @@ import java.util.function.Consumer;
  * One food, in place of the list it was picked from: its name and category, barcodes, portions and the default one,
  * the share of energy of its macronutrients and of the daily limit, its nutrition label (with the fields to enter it,
  * when the food is the user's own), a note and the other nutrients. A food of a database is read only; Duplicate makes
- * it the user's own. The label, portions, rings and nutrients are components recipes use too.
+ * it the user's own. A recipe shows its ingredients and final weight above the rest; its values are computed from them
+ * as they are edited (read only), and its portions are by count or of a fixed weight.
  */
 @Configurable
 @Extendable
@@ -88,6 +90,7 @@ public class FoodItemView {
     private Food food;
     private final Runnable onBack;
     private final Consumer<Food> onOpen;
+    private Consumer<Food> onOpenIngredient = food -> { };
 
     private boolean editable;
     private boolean valuesEditable;
@@ -116,6 +119,8 @@ public class FoodItemView {
     private LabelEntry entry;
     private TextArea notes;
     private NutrientDetails details;
+    private RecipeIngredients ingredients;
+    private Button duplicateButton;
     private boolean loading;
 
     /**
@@ -129,12 +134,22 @@ public class FoodItemView {
         this.onOpen = onOpen;
     }
 
+    /** Called with an ingredient's food the user double-clicked in a recipe. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "onOpenIngredient", type = Consumer.class)})
+    public void setOnOpenIngredient(Consumer<Food> onOpenIngredient) {
+        this.onOpenIngredient = onOpenIngredient;
+    }
+
     @PublicAPI(from = "0.1.0",
             returns = @APIReturn(type = Component.class),
             locals = {@APILocals(name = "e", type = Exception.class)})
     public Component create() throws Exception {
         setting = settingService.getOrCreate(UserSetting.class);
-        editable = !food.isShared() && !food.isDeleted() && food.getOwner().getId().equals(currentUser.getId());
+        // a new food (not saved yet) is the user's
+        editable = food.getId() == null && !food.isTransient()
+                || !food.isShared() && !food.isDeleted() && food.getOwner().getId().equals(currentUser.getId());
         // a recipe's values come from its ingredients
         valuesEditable = editable && !food.isRecipe();
         try {
@@ -149,6 +164,12 @@ public class FoodItemView {
             root.add(createNameRow());
         } else {
             root.add(createSubtitle());
+        }
+        if (food.isRecipe()) {
+            ingredients = new RecipeIngredients(editable).create();
+            ingredients.setOnChange(this::ingredientsChanged);
+            ingredients.setOnOpen(onOpenIngredient::accept);
+            root.add(ingredients);
         }
         root.add(createTop(), createLabelRow(), createNotes(), createDetails());
         load();
@@ -170,6 +191,7 @@ public class FoodItemView {
         Button duplicate = new Button(loc.getValue(NM_L.LABEL_DUPLICATE), VaadinIcon.COPY.create(),
                 e -> leave(this::duplicate));
         duplicate.setTooltipText(loc.getValue(editable ? NM_L.MSG_DUPLICATE_HINT : NM_L.MSG_DUPLICATE_SHARED_HINT));
+        duplicateButton = duplicate;
         Div header = new Div(back, title, duplicate);
         header.addClassName(NomdCssStyles.FOOD_ITEM_HEADER);
         if (editable) {
@@ -242,7 +264,7 @@ public class FoodItemView {
         barcodes = new BarcodeView(editable).create();
         barcodes.setOnChange(this::changed);
 
-        portions = new PortionTable(editable).create();
+        portions = new PortionTable(editable, food.isRecipe()).create();
         portions.setOnSelect(portion -> {
             if (!loading) {
                 portionChanged();
@@ -356,6 +378,13 @@ public class FoodItemView {
             savedValues = new EnumMap<>(Nutrient.class);
             savedValues.putAll(values);
             title.setText(food.getName());
+            duplicateButton.setEnabled(food.getId() != null || food.isTransient());
+            if (ingredients != null) {
+                ingredients.show(food, food.getId() == null ? List.of() : foodService.getIngredients(food),
+                        food.getCookedWeight(), setting.isPortionsFirst());
+                ingredients.setRawWeight(food.getRawWeight() == null ? 0 : food.getRawWeight());
+                portions.setFinalWeight(food.getFinalWeight());
+            }
             if (editable) {
                 nameField.setValue(food.getName() == null ? "" : food.getName());
                 categoryField.setValue(food.getCategory());
@@ -571,6 +600,26 @@ public class FoodItemView {
         return String.join(" + ", names);
     }
 
+    /** The ingredients or the final weight changed: the values, the weights and all that shows them follow. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            locals = {@APILocals(name = "computed", type = FoodService.RecipeValues.class),
+                    @APILocals(name = "e", type = Exception.class)})
+    private void ingredientsChanged() {
+        try {
+            FoodService.RecipeValues computed = foodService.computeValues(ingredients.getIngredients(),
+                    ingredients.getCookedWeight());
+            values.clear();
+            values.putAll(computed.per100());
+            ingredients.setRawWeight(computed.rawWeight());
+            portions.setFinalWeight(computed.finalWeight());
+            refresh(true);
+            changed();
+        } catch (Exception e) {
+            UIUtils.internalServerError(loc, e);
+        }
+    }
+
     // --- changes ---
 
     @PublicAPI(from = "0.1.0",
@@ -596,7 +645,12 @@ public class FoodItemView {
         if (!editable) {
             return false;
         }
+        if (food.getId() == null) {
+            // a new food is worth keeping once it has a name or ingredients
+            return !nameField.getValue().isBlank() || (ingredients != null && !ingredients.getIngredients().isEmpty());
+        }
         return !Objects.equals(nameField.getValue().trim(), food.getName())
+                || (ingredients != null && ingredients.isChanged())
                 || !Objects.equals(blankToNull(categoryField.getValue()), blankToNull(food.getCategory()))
                 || !Objects.equals(blankToNull(brandField.getValue()), blankToNull(food.getBrand()))
                 || !barcodes.getBarcodes().equals(food.getBarcodes())
@@ -654,10 +708,12 @@ public class FoodItemView {
                 return;
             }
             boolean valuesChanged = valuesEditable && !sameValues(values, savedValues);
+            // a recipe's values follow its ingredients
+            boolean recipeValuesChanged = ingredients != null && !sameValues(values, savedValues);
             Set<String> changedPortions = changedPortions(food.getPortions(), cleanPortions());
             FoodEditService.DiaryUse use = foodEditService.diaryUse(food);
             List<String> warnings = new ArrayList<>();
-            if (valuesChanged && use.entries() > 0) {
+            if ((valuesChanged || recipeValuesChanged) && use.entries() > 0) {
                 warnings.add(String.format(loc.getLocale(), loc.getValue(NM_L.MSG_SAVE_CHANGES_DIARY), use.entries()));
             }
             int inPortions = use.inPortions(changedPortions);
@@ -682,6 +738,7 @@ public class FoodItemView {
                     @APIParameter(name = "then", type = Runnable.class)},
             locals = {@APILocals(name = "saved", type = FoodEditService.Saved.class),
                     @APILocals(name = "message", type = String.class),
+                    @APILocals(name = "e", type = IllegalArgumentException.class),
                     @APILocals(name = "e", type = Exception.class)})
     private void doSave(String name, boolean valuesChanged, Runnable then) {
         try {
@@ -692,8 +749,13 @@ public class FoodItemView {
             food.setNotes(blankToNull(notes.getValue()));
             food.setPortions(cleanPortions());
             food.setDefaultPortion(chosenDefaultPortion());
-            FoodEditService.Saved saved = foodEditService.save(food,
-                    valuesChanged ? new EnumMap<>(values) : null);
+            FoodEditService.Saved saved;
+            if (ingredients != null) {
+                food.setCookedWeight(ingredients.getCookedWeight());
+                saved = foodEditService.saveRecipe(food, ingredients.getIngredients());
+            } else {
+                saved = foodEditService.save(food, valuesChanged ? new EnumMap<>(values) : null);
+            }
             food = saved.food();
             String message = loc.getValue(NM_L.MSG_FOOD_SAVED);
             if (saved.entriesUpdated() > 0) {
@@ -702,6 +764,13 @@ public class FoodItemView {
             Notification.success(message);
             load();
             then.run();
+        } catch (IllegalArgumentException e) {
+            if (e.getMessage() != null && e.getMessage().contains("itself")) {
+                // a recipe in itself (through another recipe)
+                Notification.error(loc.getValue(NM_L.ERROR_RECIPE_IN_ITSELF));
+            } else {
+                UIUtils.internalServerError(loc, e);
+            }
         } catch (Exception e) {
             UIUtils.internalServerError(loc, e);
         }
@@ -797,7 +866,7 @@ public class FoodItemView {
             String name = portion.name() == null || portion.name().isBlank() ? loc.getValue(NM_L.LABEL_NEW_PORTION)
                     : portion.name().trim();
             Double grams = portion.grams() != null && portion.grams() > 0 ? portion.grams() : null;
-            list.add(new Portion(portion.key(), name, grams));
+            list.add(new Portion(portion.key(), name, grams, food.isRecipe() && portion.isByCount() ? portion.servings() : null));
         }
         return list;
     }

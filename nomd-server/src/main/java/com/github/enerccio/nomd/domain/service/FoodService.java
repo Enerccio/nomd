@@ -107,8 +107,31 @@ public interface FoodService extends ExtendableService<Food, FoodRepository> {
     void setIngredientsAsGiven(Food recipe, List<RecipeIngredient> ingredients) throws Exception;
 
     /**
-     * Computes a recipe from its ingredients: the raw weight, and the values per 100 g of the cooked weight (the raw
-     * weight when it was not weighed), stored as the recipe's values.
+     * What a recipe's ingredients give.
+     *
+     * @param rawWeight   the ingredients' grams (supplements, counted in units, do not weigh)
+     * @param finalWeight the weight the values are divided by: the cooked weight, or the raw one when not weighed
+     * @param totals      the whole dish's values; what the dish gained or lost in cooking is water
+     * @param per100      the values per 100 g of the final weight
+     */
+    record RecipeValues(double rawWeight, Double finalWeight, Map<Nutrient, Double> totals,
+                        Map<Nutrient, Double> per100) {
+    }
+
+    /**
+     * Computes the values of ingredients (each a food, stored or transient, with its grams, or its amount in a portion
+     * or grams) without saving anything: what a recipe being edited shows. The difference between the cooked and the
+     * raw weight is water (a soup that boiled down lost water, pasta that was cooked took it in); the water is never
+     * below zero.
+     *
+     * @param cookedWeight what the finished dish weighs, {@code null} when it was not weighed
+     */
+    RecipeValues computeValues(List<RecipeIngredient> ingredients, Double cookedWeight) throws Exception;
+
+    /**
+     * Computes a recipe from its ingredients: the raw weight, the weights of its portions by count, and the values per
+     * 100 g of the cooked weight (the raw weight when it was not weighed), stored as the recipe's values (see
+     * {@link #computeValues}).
      *
      * @return the recipe as saved
      */

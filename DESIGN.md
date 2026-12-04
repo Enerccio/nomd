@@ -5,7 +5,7 @@ data looks like, and what is still open.
 
 Status: the Maven skeleton exists (`nomd-protocol`, `nomd-server` on llm-vaadin-commons, ported from LingoLLM): it
 boots to the login and a workspace with a placeholder Diary part and the food sections (see [Workspace](#workspace)). The data model is built (entities, schema,
-services, tests; see [Data model](#data-model)). A food opens in its section with its label, portions and values, editable when it is the user's own (see [Workspace](#workspace)). The settings have the user's body and daily energy (BMR, TDEE, the daily calorie limit, see [Body and daily energy](#body-and-daily-energy-settings--general)). nomd's own data file (export and import of a user's foods, recipes, diary, biometrics, exercise and targets, an
+services, tests; see [Data model](#data-model)). A food opens in its section with its label, portions and values, editable when it is the user's own; a recipe is edited there by its ingredients (a tree that opens recipes in recipes), final weight (the difference counted as water) and portions by count or weight (see [Workspace](#workspace)). The settings have the user's body and daily energy (BMR, TDEE, the daily calorie limit, see [Body and daily energy](#body-and-daily-energy-settings--general)). nomd's own data file (export and import of a user's foods, recipes, diary, biometrics, exercise and targets, an
 upload in the Diary part, see [Data file](#data-file)) and the shared foods: reference databases (one read-only SQLite file each; the foods in use are cached in the main database, see [Reference databases](#reference-databases-and-the-cache-of-used-foods-decided)): imports for USDA FoodData Central (with Branded Foods), the German BLS 4.0, the Czech NutriDatabáze, the Canadian Nutrient File, the Swiss Food Composition Database, the Swedish Food Agency's database, the Japanese standard tables, Ciqual, CoFID, Fineli and Open Food Facts (Admin
 → Food databases, see [USDA import](#usda-import), [BLS import](#bls-import) and
 [NutriDatabáze import](#nutridatabáze-import), [CNF import](#cnf-import), [Swiss import](#swiss-import), [Swedish import](#swedish-import), [Japanese import](#japanese-import), [Ciqual import](#ciqual-import), [CoFID import](#cofid-import), [Fineli import](#fineli-import), [Open Food Facts import](#open-food-facts-import)). There is no diary UI, matching or API yet. Personal data
@@ -96,7 +96,7 @@ Generic foods with full micronutrients (imported in bulk, shared by all users of
 | BLS 4.0 | Germany | 7 140 | CC BY 4.0 (free since 2025; name the Max Rubner-Institut) | **imported**; Central European foods, 138 nutrients, no portions |
 | Fineli | Finland | 4 238 (release 20) | CC BY 4.0 (stated in the package's descript.txt) | ZIP of CSV tables, household measures; **imported** |
 | CIQUAL | France | 3 185 (2020) | Licence Ouverte (Etalab) | European cheeses, charcuterie, pastries; a newer edition at DOI 10.57745/RDMHWY; XML package **imported** |
-| CoFID (McCance & Widdowson) | UK | 2 887 (2021) | Open Government Licence v3 (the page's general statement) | XLSX, 2021; **imported** (without the 31 alcoholic beverages, per 100 ml) |
+| CoFID (McCance & Widdowson) | UK | 2 887 (2021) | Open Government Licence v3 (the page's general statement) | XLSX, 2021; **imported** (the 31 alcoholic beverages, per 100 ml, with 1 ml as 1 g) |
 | NEVO | Netherlands | 2 300+ | use "only unchanged", with source and version; an agreement before download | |
 | Frida | Denmark | ~1 000 | not checked (the site is a script app) | very detailed per food |
 | NutriDatabáze.cz | Czech Republic | 1 136 | free with registration, the data may not be passed on; cite "Na základě dat z NutriDatabaze.cz, verze X.X, ÚZEI, Praha" | **imported**; the free export has only ~15 basic components |
@@ -439,14 +439,15 @@ monounsaturated fatty acids and the organic acids are skipped.
   first letter, A cereals ... W soups and sauces) as the category. The foods are joined across the sheets by code and
   name: the 2021 workbook gives one code (13-669) to two foods, and such foods get the code and the name as their id
   (with a warning). No portions, no link.
-- **Values** are per 100 g. Alcoholic beverages (group Q) are per 100 ml in CoFID and are left out with a warning:
-  nomd keeps values per 100 g and the dataset has no densities. Carbohydrates are the available ones (CoFID's are in
+- **Values** are per 100 g. Alcoholic beverages (group Q) are per 100 ml in CoFID; the dataset has no densities, so
+  they are taken as per 100 g (1 ml as 1 g: close for beer and wine, about 5 % too much for spirits) with a "100 ml"
+  portion of 100 g. Carbohydrates are the available ones (CoFID's are in
   monosaccharide equivalents) plus fiber, only where fiber is known; fiber is AOAC fibre, else NSP (Englyst); vitamin
   E is alpha-tocopherol, else the main table's vitamin E (alpha-tocopherol equivalents); kJ only where kcal is
   missing. Vitamin A is not imported: CoFID has retinol equivalents, not RAE (retinol and the carotenes are).
   "Tr" is 0, "N" (present, no reliable figure) and empty are unknown.
 - **Licence.** Open Government Licence v3.0; name the source (Public Health England, CoFID).
-- **Tests** on a made-up workbook; the real 2021 workbook imports 2,856 foods in about 6 s (31 drinks left out). 33
+- **Tests** on a made-up workbook; the real 2021 workbook imports 2,887 foods in about 6 s (the 31 drinks with 1 ml as 1 g). 33
   foods have no energy value in CoFID. Not in the catalog: chloride, oligosaccharides, branched-chain fatty acids,
   lutein (alone; the catalog's is lutein with zeaxanthin), single phytosterols, tocotrienols.
 
@@ -505,7 +506,8 @@ where SQL must query, sort or sum; everything else is an `@ExtendedAttribute`. E
 - **FoodNutrient**: food, nutrient code, amount per 100 g (per unit for a supplement), the source of the value. A
   missing row is unknown, not zero. Replacing values deletes the old rows for good; deleting a food keeps them, so
   old diary entries still count.
-- **Portion** (JSON list on the food): key, name, grams (none for a supplement's unit). The **default portion** is a
+- **Portion** (JSON list on the food): key, name, grams (none for a supplement's unit), and for a recipe's portion by
+  count the count (`servings`: the dish divided into so many), its grams following the final weight. The **default portion** is a
   portion's key, `@grams`, or none: the user's default unit (grams, or the food's first portion; grams unless the user
   changes it), so grams-first unless the user picks a portion ("1 piece" for a gas-station baguette).
   US portions are kept for conversion but never become the default by themselves. The last amount logged is
@@ -515,9 +517,10 @@ where SQL must query, sort or sum; everything else is an `@ExtendedAttribute`. E
   sugar), from which the powder's own values follow by subtracting the milk and sugar; the language model proposes the
   preparation from the package text, the user confirms it.
 - **Recipe**: a Food of kind recipe with **RecipeIngredient**s (recipe, food; amount, portion, resolved grams,
-  position), the raw weight (computed), the cooked weight, servings, cooked-on day and the recipe it was copied from.
-  `FoodService.computeRecipe` stores the values per 100 g of the cooked weight (the raw one when not weighed) as the
-  recipe's own FoodNutrient rows, so a recipe is logged like any food. See [Recipes by weight](#recipes-by-weight).
+  position), the raw weight (computed), the cooked weight, cooked-on day and the recipe it was copied from (the old
+  `servings` are imported as a portion by count). `FoodService.computeRecipe` stores the values per 100 g of the
+  cooked weight (the raw one when not weighed; the difference is water) as the recipe's own FoodNutrient rows and the
+  weights of its portions by count, so a recipe is logged like any food. See [Recipes by weight](#recipes-by-weight).
 - **Supplement**: a Food of kind supplement whose values are per unit (tablet, softgel, capsule, scoop).
 - **DiaryEntry**: day, food, grams, factor (columns); time, meal group, amount and portion as entered, the portion's
   name then, the phrase, how it was matched, the batch it came from. `factor` is what the food's values are
@@ -571,16 +574,33 @@ platform's Settings, Models, Resources, Trash) and the content on the right. **B
   the food, computed again. Before saving, the user is told how many diary entries the new values or portion weights
   change (a new name changes nothing there). Leaving a food with unsaved changes asks: discard, save and continue, or
   return to editing.
-- A recipe opens in the same view with its values read only (they come from its ingredients) until its own editor
-  exists. The label, portions, rings, barcode and nutrients are components of their own (`ui.components.food`) for it.
+- **A recipe** opens in the same view (`FoodItemView` with `RecipeIngredients`), its values read only: they are
+  computed from the ingredients as they are edited (`FoodService.computeValues`), before saving. Above the rest:
+  - the **ingredients** in a tree table, in their order: a food is added by searching (own foods, recipes and the food
+    databases; one portion of what the food is offered in, else 100 g), the amount and the unit (grams or one of the
+    food's portions; switching keeps the weight) are typed in the row, the arrows move it up or down, the bin removes
+    it. An ingredient that is a recipe opens into its own ingredients, as much of each as the share used (half of a
+    fried cabbage shows half of its cabbage and oil), at any depth. A double-click opens the ingredient in Custom foods
+    or Food database when that section is on screen beside; otherwise the user is told to open it beside;
+  - the **final weight**: what the finished dish weighs, the ingredients' weight as its placeholder. What it gained or
+    lost against the ingredients is **water** (pasta cooked, soup boiled down), never below zero; the values are per
+    100 g of it;
+  - the **portions** are by count ("large cup", the dish divided into 6, its weight following the final weight) or of a
+    fixed weight ("large dish", 300 g), both kinds in one recipe; no plain servings. The default portion (Default,
+    Grams, a portion) is as for foods: grams for a recipe used in recipes, a portion for a dish eaten in portions.
+  - **Saving** (`FoodEditService.saveRecipe`) resolves the ingredients' grams, computes the values and the portions'
+    weights, moves the diary entries logged in a portion whose weight changed (as for foods) and computes again the
+    recipes using this one, and theirs in turn. A recipe can't contain itself, not even through another recipe.
+  - **New recipe** and **New food** in the lists start an empty one.
+- The label, portions, rings, barcode and nutrients are components of their own (`ui.components.food`).
 - **Nutrition labels** (Settings → Nutrition labels, `LabelTemplates`): the built-in Europe (energy in kJ and kcal, fat,
   saturates, carbohydrate, sugars, fibre (voluntary in the EU, but shown), protein, salt) and USA ("Nutrition Facts")
   labels, which the user can change (add, remove, reorder and indent lines) and reset, and labels of their own with
   any nutrients. Salt is a line of its own, stored as sodium. Only changed or own labels are stored.
 - **The default unit** (Settings → General): what a food without a default portion of its own is offered in first,
   grams or its first portion (`Food.offeredPortion`), for the diary and recipes.
-- Still to come: the recipe editor, creating a custom food from a recipe's ingredient search without leaving the
-  recipe, and keeping the dock's layout per user.
+- Still to come: creating a custom food from a recipe's ingredient search without leaving the recipe, and keeping the
+  dock's layout per user.
 
 ## Recipes by weight
 
@@ -589,12 +609,13 @@ useless for batch cooking. A pot of risotto is not eaten in five equal servings;
 on Thursday. So in nomd a recipe is **weight-based** by default:
 
 - The ingredients give the total nutrients and the **raw weight** (the sum of their grams).
-- The user weighs the finished dish: the **cooked weight**. Cooking changes it (water boils off, rice and pasta
-  absorb it), so the nutrients per gram are the totals divided by the cooked weight, never by the raw one. Without a
-  cooked weight the raw weight is used, and the recipe shows that it was not weighed.
+- The user weighs the finished dish: the **cooked weight** (the final weight). Cooking changes it (water boils off,
+  rice and pasta absorb it), so the nutrients per gram are the totals divided by the cooked weight, never by the raw
+  one, and the difference is counted as water. Without a cooked weight the raw weight is used, and the recipe shows
+  that it was not weighed.
 - **Cookware**: the weight on the scale includes the pot; see [Cookware and the weighing calculator](#cookware-and-the-weighing-calculator).
-- A portion is logged in grams of the cooked dish; servings ("1 full recipe", "1/5") remain as optional portions
-  derived from the cooked weight.
+- A portion is logged in grams of the cooked dish, or in a portion: by count ("1/5" of the dish, its weight following
+  the cooked weight) or of a fixed weight.
 - Recipes are dated batches (named, for example, "Risotto 261115"), so "the same as last time" copies a recipe into a
   new batch to adjust and weigh again, without changing the old diary.
 - The Cronometer import keeps both modes it finds: weight-based recipes (with their total weight) and

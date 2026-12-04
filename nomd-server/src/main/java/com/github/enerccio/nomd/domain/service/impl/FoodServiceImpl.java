@@ -10,6 +10,7 @@ import com.github.enerccio.nomd.domain.collections.Nutrient;
 import com.github.enerccio.nomd.domain.collections.Provenance;
 import com.github.enerccio.nomd.domain.importer.ImportedFood;
 import com.github.enerccio.nomd.domain.model.Amounts;
+import com.github.enerccio.nomd.domain.model.Portion;
 import com.github.enerccio.nomd.domain.model.impl.Food;
 import com.github.enerccio.nomd.domain.model.impl.FoodNutrient;
 import com.github.enerccio.nomd.domain.model.impl.RecipeIngredient;
@@ -19,6 +20,7 @@ import com.github.enerccio.nomd.domain.repository.FoodTextQuery;
 import com.github.enerccio.nomd.domain.reference.ReferenceStore;
 import com.github.enerccio.nomd.domain.repository.RecipeIngredientRepository;
 import com.github.enerccio.nomd.domain.service.FoodService;
+import org.hibernate.Hibernate;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import java.util.ArrayList;
@@ -353,7 +355,12 @@ public class FoodServiceImpl extends ExtendableServiceImpl<Food, FoodRepository>
     @Override
     @CommonTxReadOnly
     public List<RecipeIngredient> getIngredients(Food recipe) throws Exception {
-        return ingredientRepository.findByRecipe(recipe);
+        List<RecipeIngredient> ingredients = ingredientRepository.findByRecipe(recipe);
+        // the foods are read here, so that they can be used after the transaction (the recipe view)
+        for (RecipeIngredient ingredient : ingredients) {
+            ingredient.setFood((Food) Hibernate.unproxy(ingredient.getFood()));
+        }
+        return ingredients;
     }
 
     @Override
@@ -372,7 +379,7 @@ public class FoodServiceImpl extends ExtendableServiceImpl<Food, FoodRepository>
             if (food == null) {
                 throw new IllegalArgumentException("An ingredient has no food");
             }
-            if (food.getId().equals(saved.getId())) {
+            if (food.getId().equals(saved.getId()) || uses(food, saved.getId(), new HashSet<>())) {
                 throw new IllegalArgumentException("A recipe can't contain itself");
             }
             double amount = ingredient.getAmount() == null ? 0 : ingredient.getAmount();
@@ -389,6 +396,20 @@ public class FoodServiceImpl extends ExtendableServiceImpl<Food, FoodRepository>
             ingredientRepository.save(row);
         }
         return computeRecipe(saved);
+    }
+
+    /** Whether the recipe has the food of the id among its ingredients, at any depth. */
+    private boolean uses(Food recipe, Long foodId, Set<Long> seen) throws Exception {
+        if (!recipe.isRecipe() || !seen.add(recipe.getId())) {
+            return false;
+        }
+        for (RecipeIngredient ingredient : ingredientRepository.findByRecipe(recipe)) {
+            Food food = ingredient.getFood();
+            if (food.getId().equals(foodId) || uses(food, foodId, seen)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     @Override
@@ -423,19 +444,16 @@ public class FoodServiceImpl extends ExtendableServiceImpl<Food, FoodRepository>
     }
 
     @Override
-    @CommonTx
-    public Food computeRecipe(Food recipe) throws Exception {
-        Food current = find(recipe);
-        if (current == null || current.getKind() != FoodKind.RECIPE) {
-            throw new IllegalArgumentException("Not a recipe");
-        }
-        checkSharedWrite(current);
-        checkOwner(current);
+    @CommonTxReadOnly
+    public RecipeValues computeValues(List<RecipeIngredient> ingredients, Double cookedWeight) throws Exception {
         Map<Nutrient, Double> totals = new EnumMap<>(Nutrient.class);
         double raw = 0;
-        for (RecipeIngredient ingredient : ingredientRepository.findByRecipe(current)) {
+        for (RecipeIngredient ingredient : ingredients) {
             Food food = ingredient.getFood();
-            double amount = ingredient.getGrams() == null ? 0 : ingredient.getGrams();
+            if (food == null) {
+                continue;
+            }
+            double amount = ingredientAmount(food, ingredient);
             // per unit for a supplement (the "grams" hold units), per 100 g for the rest
             double factor = food.isPerUnit() ? amount : amount / 100.0;
             if (!food.isPerUnit()) {
@@ -445,16 +463,55 @@ public class FoodServiceImpl extends ExtendableServiceImpl<Food, FoodRepository>
                 totals.merge(value.getKey(), value.getValue() * factor, Double::sum);
             }
         }
-        current.setRawWeight(raw);
-        Food saved = getRepository().save(current);
-        Double weight = saved.getFinalWeight();
+        boolean weighed = cookedWeight != null && cookedWeight > 0;
+        if (weighed && raw > 0) {
+            // what cooking added or took away is water
+            Double water = totals.get(Nutrient.WATER);
+            totals.put(Nutrient.WATER, Math.max(0, (water == null ? 0 : water) + cookedWeight - raw));
+        }
+        Double weight = weighed ? cookedWeight : (raw > 0 ? raw : null);
         Map<Nutrient, Double> per100 = new EnumMap<>(Nutrient.class);
-        if (weight != null && weight > 0) {
+        if (weight != null) {
             for (Map.Entry<Nutrient, Double> total : totals.entrySet()) {
                 per100.put(total.getKey(), total.getValue() * 100.0 / weight);
             }
         }
-        writeNutrients(saved, per100, RECIPE_VALUE_SOURCE);
+        return new RecipeValues(raw, weight, totals, per100);
+    }
+
+    /** The ingredient's grams (units for a supplement): as resolved, else from its amount and portion. */
+    private static double ingredientAmount(Food food, RecipeIngredient ingredient) {
+        if (ingredient.getGrams() != null) {
+            return ingredient.getGrams();
+        }
+        double amount = ingredient.getAmount() == null ? 0 : ingredient.getAmount();
+        try {
+            Amounts.Resolved resolved = Amounts.resolve(food, amount, ingredient.getPortion());
+            return food.isPerUnit() ? resolved.factor() : resolved.grams();
+        } catch (IllegalArgumentException e) {
+            return 0;
+        }
+    }
+
+    @Override
+    @CommonTx
+    public Food computeRecipe(Food recipe) throws Exception {
+        Food current = find(recipe);
+        if (current == null || current.getKind() != FoodKind.RECIPE) {
+            throw new IllegalArgumentException("Not a recipe");
+        }
+        checkSharedWrite(current);
+        checkOwner(current);
+        RecipeValues computed = computeValues(ingredientRepository.findByRecipe(current), current.getCookedWeight());
+        current.setRawWeight(computed.rawWeight());
+        // the portions by count follow the final weight
+        List<Portion> portions = new ArrayList<>();
+        for (Portion portion : current.getPortions()) {
+            portions.add(portion.forFinalWeight(computed.finalWeight()));
+        }
+        current.setPortions(portions);
+        Food saved = getRepository().save(current);
+        writeNutrients(saved, computed.per100(), RECIPE_VALUE_SOURCE);
         return saved;
     }
 

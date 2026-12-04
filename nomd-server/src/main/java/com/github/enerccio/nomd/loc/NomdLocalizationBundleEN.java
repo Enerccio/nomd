@@ -121,6 +121,13 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_INDENT, "Indent (part of the line above)");
         setValue(NM_L.LABEL_OUTDENT, "Outdent");
         setValue(NM_L.LABEL_BRAND, "Brand");
+        setValue(NM_L.LABEL_INGREDIENTS, "Ingredients");
+        setValue(NM_L.LABEL_ADD_INGREDIENT, "Add an ingredient");
+        setValue(NM_L.LABEL_AMOUNT, "Amount");
+        setValue(NM_L.LABEL_FINAL_WEIGHT, "Final weight");
+        setValue(NM_L.LABEL_SERVINGS, "Share");
+        setValue(NM_L.LABEL_NEW_RECIPE, "New recipe");
+        setValue(NM_L.LABEL_NEW_FOOD, "New food");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Uninstalled");
@@ -315,6 +322,7 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.ERROR_FOOD_DATABASE_UNKNOWN_FILE, "This file is not %s.");
         setValue(NM_L.ERROR_DATA_IMPORT, "Not a nomd data file: %s");
         setValue(NM_L.ERROR_FOOD_NAME_EMPTY, "The food needs a name.");
+        setValue(NM_L.ERROR_RECIPE_IN_ITSELF, "A recipe can't be its own ingredient, not even through another recipe.");
 
         // --- MSG ---
         setValue(NM_L.MSG_EXTENSION_INSTALLED_SUCCESS, "Extension loaded successfully.");
@@ -345,7 +353,7 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_FOOD_DATABASE_SWEDISH, "The Swedish national database, foods and dishes as eaten in Sweden (about 2,600 foods, about 55 nutrients). File: on the search page switch to \"In English\" (for English names), then \"Download the whole database\": LivsmedelsDB.xlsx; the Swedish export is read too, with Swedish names. Licence: CC BY 4.0; the values may not be changed, and the source is to be named (Livsmedelsverkets livsmedelsdatabas, with its version).");
         setValue(NM_L.MSG_FOOD_DATABASE_JAPAN, "The Japanese national tables, eighth revised edition with the 2023 supplement (about 2,500 foods, about 55 nutrients), names in Japanese only. File: the main table's Excel, \"第2章（データ）\" (…_02.xlsx). Licence: the data may be used freely; applications state the source (日本食品標準成分表（八訂）増補2023年).");
         setValue(NM_L.MSG_FOOD_DATABASE_CIQUAL, "The French food composition table, European cheeses, charcuterie, pastries and dishes (about 3,200 foods, about 65 nutrients), English and French names. File: the table in XML format, the ZIP (XML_2020_07_07.zip for the 2020 edition), not the Excel file. Licence: Licence Ouverte / Etalab; name the source (Anses, Table de composition nutritionnelle des aliments Ciqual, with its year).");
-        setValue(NM_L.MSG_FOOD_DATABASE_COFID, "McCance and Widdowson's Composition of Foods Integrated Dataset, the UK's national data, foods as eaten in the UK (about 2,850 foods, about 60 nutrients), English names. Alcoholic beverages are left out: the dataset gives them per 100 ml. File: the 2021 workbook (McCance_Widdowsons_Composition_of_Foods_Integrated_Dataset_2021.xlsx), not the old foods' file. Licence: Open Government Licence v3.0; name the source (Composition of foods integrated dataset (CoFID), Public Health England).");
+        setValue(NM_L.MSG_FOOD_DATABASE_COFID, "McCance and Widdowson's Composition of Foods Integrated Dataset, the UK's national data, foods as eaten in the UK (about 2,850 foods, about 60 nutrients), English names. Alcoholic beverages are given per 100 ml and are taken as per 100 g (1 ml as 1 g). File: the 2021 workbook (McCance_Widdowsons_Composition_of_Foods_Integrated_Dataset_2021.xlsx), not the old foods' file. Licence: Open Government Licence v3.0; name the source (Composition of foods integrated dataset (CoFID), Public Health England).");
         setValue(NM_L.MSG_FOOD_DATABASE_FINELI, "The Finnish national food composition database of the Finnish Institute for Health and Welfare, foods and dishes as eaten in Finland (about 4,200 foods, about 55 nutrients), English names with Finnish and Swedish as aliases, household measures. File: the open data package with all components, the ZIP (Fineli_Rel20.zip for release 20). Licence: CC BY 4.0; name the source (Fineli, THL, with the release).");
         setValue(NM_L.MSG_FOOD_DATABASE_USDA_BRANDED, "US packaged products from their labels (about 450,000 products: the label's nutrients only), with barcodes and the label's serving. File: the Branded Foods JSON ZIP (FoodData_Central_branded_food_json_….zip, about 200 MB). Licence: public domain (CC0).");
         setValue(NM_L.MSG_FOOD_DATABASE_OPEN_FOOD_FACTS, "Products from all over the world entered by volunteers from their labels (millions of products; those with a name and energy are taken), with barcodes, the serving and the package. File: the CSV export (en.openfoodfacts.org.products.csv.gz, about 1.5 GB; the import takes a while). Licence: Open Database License (ODbL); name Open Food Facts as the source.");
@@ -389,5 +397,11 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_HINT_OVER_WEIGHT, "The macronutrients weigh %s g in 100 g.");
         setValue(NM_L.MSG_HINT_PART_OVER_WHOLE, "%s is more than %s.");
         setValue(NM_L.MSG_LABEL_TEMPLATES_HINT, "The labels foods are shown and entered by. Change the built-in ones (and reset them), or add your own with any nutrients; a part of the line above is indented.");
+        setValue(NM_L.MSG_SERVINGS_HINT, "A portion by count: the whole dish divided into this many (1/6 is a sixth of the pot). Its weight follows the final weight. Leave it empty for a portion of a fixed weight.");
+        setValue(NM_L.MSG_INGREDIENT_OPEN_HINT, "Double-click an ingredient to open it in Custom foods or Food database, when that section is open beside.");
+        setValue(NM_L.MSG_FINAL_WEIGHT_HINT, "What the finished dish weighs. More or less than the ingredients is counted as water (soup boiled down, pasta cooked).");
+        setValue(NM_L.MSG_RAW_WEIGHT, "The ingredients weigh %s g.");
+        setValue(NM_L.MSG_OPEN_SECTION_BESIDE, "Open %s beside to see the ingredient there.");
+        setValue(NM_L.MSG_SECTION_HAS_UNSAVED, "%s has a food with unsaved changes; save or discard them first.");
     }
 }

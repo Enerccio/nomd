@@ -94,9 +94,9 @@ class CofidImportTest extends NomdTestBase {
                                 "99-003|Test ale, bitter|QA||"))));
         FoodDatabaseImportService.Result result = importService.importFile(FoodDatabase.COFID, file, null);
 
-        assertThat(result.foods()).isEqualTo(3);
+        assertThat(result.foods()).isEqualTo(4);
         assertThat(result.warnings()).anyMatch(w -> w.contains("CL (mg)")).anyMatch(w -> w.contains("OLIGO (g)"))
-                .anyMatch(w -> w.contains("LUT (µg)")).anyMatch(w -> w.contains("1 alcoholic beverages"))
+                .anyMatch(w -> w.contains("LUT (µg)")).noneMatch(w -> w.contains("alcoholic"))
                 .anyMatch(w -> w.contains("99-002"))
                 .noneMatch(w -> w.contains("SATFAC") || w.contains("RETEQU") || w.contains("FOD18:2 ")
                         || w.contains("FAC18") || w.contains("KJ") || w.contains("ENGFIB"));
@@ -139,8 +139,10 @@ class CofidImportTest extends NomdTestBase {
         // a trace of available carbohydrates and NSP fiber
         assertThat(cressValues.get(Nutrient.CARBS)).isEqualTo(1.5);
 
-        // per 100 ml: left out
-        assertThat(foodService.findBySource(FoodSources.COFID, "99-003")).isNull();
+        // per 100 ml, taken as per 100 g, with a 100 ml portion
+        Food ale = foodService.findBySource(FoodSources.COFID, "99-003");
+        assertThat(foodService.getNutrients(ale).get(Nutrient.ENERGY)).isEqualTo(30.0);
+        assertThat(ale.getPortions()).extracting(p -> p.name() + "=" + p.grams()).containsExactly("100 ml=100.0");
     }
 
     @Test

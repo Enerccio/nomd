@@ -2,6 +2,7 @@ package com.github.enerccio.nomd.domain.service;
 
 import com.github.enerccio.nomd.domain.collections.Nutrient;
 import com.github.enerccio.nomd.domain.model.impl.Food;
+import com.github.enerccio.nomd.domain.model.impl.RecipeIngredient;
 
 import java.util.List;
 import java.util.Map;
@@ -56,6 +57,14 @@ public interface FoodEditService {
      * @param values the values per 100 g (per unit), {@code null} to leave them as they are
      */
     Saved save(Food food, Map<Nutrient, Double> values) throws Exception;
+
+    /**
+     * Saves the user's own recipe (new or stored) with its ingredients (each a food with an amount in one of its
+     * portions or grams, in their order), and computes it: its values, and the weights of its portions by count from
+     * its final weight. Entries logged in a portion whose weight changed follow it, as in {@link #save}, and the user's
+     * recipes using this one are computed again (and theirs, in turn).
+     */
+    Saved saveRecipe(Food recipe, List<RecipeIngredient> ingredients) throws Exception;
 
     /**
      * Copies a food (the user's own or a shared one) into a new food of the user's with the name: its portions,

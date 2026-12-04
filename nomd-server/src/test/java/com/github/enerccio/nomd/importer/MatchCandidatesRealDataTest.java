@@ -30,7 +30,8 @@ import java.util.Map;
  * language model): imports real downloads into the test database, then writes, for every name of the list (one per
  * line), the best candidates with their source, id, names and main values as JSON. Runs only when given the files
  * ({@code -Dnomd.match.names=<names.txt> -Dnomd.match.out=<candidates.json>
- * -Dnomd.match.databases=USDA_SR_LEGACY=<file>,FINELI=<file>}, optionally {@code -Dnomd.match.limit=25}); the files
+ * -Dnomd.match.databases=USDA_SR_LEGACY=<file>,FINELI=<file>}, or {@code -Dnomd.match.reference=<folder>} to use the
+ * reference files already built there, optionally {@code -Dnomd.match.limit=25}); the files
  * and the output are never part of the repository. With {@code -Dnomd.match.import=<foods.json>} it then imports that
  * nomd data file as a user (a converter's output, checked against the same databases) and prints its warnings; with
  * {@code -Dnomd.match.totals=<totals.json>} it also writes what nomd computes for every day of the diary, per nutrient
@@ -38,6 +39,10 @@ import java.util.Map;
  */
 @EnabledIfSystemProperty(named = "nomd.match.names", matches = ".+")
 class MatchCandidatesRealDataTest extends NomdTestBase {
+
+    private static final java.util.Set<String> BRANDED = java.util.Set.of(
+            com.github.enerccio.nomd.domain.collections.FoodSources.OPEN_FOOD_FACTS,
+            com.github.enerccio.nomd.domain.collections.FoodSources.USDA_BRANDED);
 
     private static final List<Nutrient> SHOWN = List.of(Nutrient.ENERGY, Nutrient.PROTEIN, Nutrient.FAT, Nutrient.CARBS,
             Nutrient.FIBER, Nutrient.SUGARS);
@@ -54,7 +59,10 @@ class MatchCandidatesRealDataTest extends NomdTestBase {
     @Autowired
     private DiaryEntryService diaryService;
 
-    record Candidate(String source, String sourceId, String name, List<String> aliases, String category,
+    @Autowired
+    private com.github.enerccio.nomd.domain.reference.ReferenceStore referenceStore;
+
+    record Candidate(String source, String sourceId, String name, String brand, List<String> aliases, String category,
                      Map<String, Double> per100g) {
     }
 
@@ -64,6 +72,10 @@ class MatchCandidatesRealDataTest extends NomdTestBase {
     @Test
     void writesTheCandidates() throws Exception {
         loginAdmin();
+        String reference = System.getProperty("nomd.match.reference");
+        if (reference != null && !reference.isBlank()) {
+            referenceStore.setFolder(Path.of(reference));
+        }
         for (String database : System.getProperty("nomd.match.databases", "").split(",")) {
             if (database.isBlank()) {
                 continue;
@@ -82,7 +94,31 @@ class MatchCandidatesRealDataTest extends NomdTestBase {
                 continue;
             }
             List<Candidate> candidates = new ArrayList<>();
-            for (Food food : foodService.findSharedCandidates(name, limit)) {
+            // the products of the branded databases (millions) would crowd out the national tables: at most half each
+            List<Food> pool = foodService.findSharedCandidates(name, limit * 4);
+            List<Food> picked = new ArrayList<>();
+            int branded = 0;
+            int generic = 0;
+            for (Food food : pool) {
+                boolean isBranded = BRANDED.contains(food.getSource());
+                if (isBranded ? branded < (limit + 1) / 2 : generic < limit / 2) {
+                    picked.add(food);
+                    if (isBranded) {
+                        branded++;
+                    } else {
+                        generic++;
+                    }
+                }
+            }
+            for (Food food : pool) {
+                if (picked.size() >= limit) {
+                    break;
+                }
+                if (!picked.contains(food)) {
+                    picked.add(food);
+                }
+            }
+            for (Food food : picked) {
                 Map<Nutrient, Double> values = foodService.getNutrients(food);
                 Map<String, Double> shown = new LinkedHashMap<>();
                 for (Nutrient nutrient : SHOWN) {
@@ -91,7 +127,7 @@ class MatchCandidatesRealDataTest extends NomdTestBase {
                     }
                 }
                 List<String> aliases = food.getAliases();
-                candidates.add(new Candidate(food.getSource(), food.getSourceId(), food.getName(),
+                candidates.add(new Candidate(food.getSource(), food.getSourceId(), food.getName(), food.getBrand(),
                         aliases.size() > 2 ? aliases.subList(0, 2) : aliases, food.getCategory(), shown));
             }
             out.add(new Candidates(name, candidates));

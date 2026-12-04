@@ -3,6 +3,7 @@ package com.github.enerccio.nomd.domain.service.impl;
 import com.github.enerccio.llm.commons.domain.security.model.User;
 import com.github.enerccio.llm.commons.domain.traits.CommonTx;
 import com.github.enerccio.llm.commons.domain.traits.CommonTxReadOnly;
+import com.github.enerccio.nomd.domain.collections.FoodKind;
 import com.github.enerccio.nomd.domain.collections.FoodSources;
 import com.github.enerccio.nomd.domain.collections.Nutrient;
 import com.github.enerccio.nomd.domain.importer.ImportedFood;
@@ -19,6 +20,7 @@ import com.github.enerccio.nomd.domain.service.FoodService;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -94,32 +96,78 @@ public class FoodEditServiceImpl implements FoodEditService {
         if (valuesChanged) {
             foodService.setNutrients(saved, values, null);
         }
-        int entries = 0;
-        if (!changed.isEmpty()) {
-            for (DiaryEntry entry : diaryEntryRepository.findByFood(currentUser, saved)) {
-                if (entry.getPortion() != null && changed.contains(entry.getPortion())) {
-                    follow(entry, saved);
-                    diaryEntryService.save(entry);
-                    entries++;
-                }
-            }
-        }
-        int recipes = 0;
+        int entries = followEntries(saved, changed, false);
+        int[] recipes = {0, 0};
         if (valuesChanged || !changed.isEmpty()) {
-            for (Long id : foodService.findRecipeIdsUsing(saved)) {
-                Food recipe = foodService.find(id);
-                if (recipe == null || recipe.isDeleted() || !ownedByUser(recipe) || recipe.getId().equals(saved.getId())) {
-                    continue;
-                }
-                if (changed.isEmpty()) {
-                    foodService.computeRecipe(recipe);
+            recomputeUsing(saved, changed, false, new HashSet<>(), recipes);
+        }
+        return new Saved(foodService.find(saved.getId()), entries + recipes[1], recipes[0]);
+    }
+
+    @Override
+    @CommonTx
+    public Saved saveRecipe(Food recipe, List<RecipeIngredient> ingredients) throws Exception {
+        Food stored = recipe.getId() == null ? null : foodService.find(recipe.getId());
+        if (stored != null && !ownedByUser(stored)) {
+            throw new SecurityException("Not a food of the user");
+        }
+        List<Portion> before = stored == null ? List.of() : stored.getPortions();
+        recipe.setKind(FoodKind.RECIPE);
+        if (recipe.getSource() == null || FoodSources.CUSTOM.equals(recipe.getSource())) {
+            recipe.setSource(FoodSources.RECIPE);
+        }
+        Food saved = foodService.setIngredients(recipe, ingredients);
+        Set<String> changed = changedPortions(before, saved);
+        int entries = followEntries(saved, changed, false);
+        int[] recipes = {0, 0};
+        recomputeUsing(saved, changed, false, new HashSet<>(), recipes);
+        return new Saved(foodService.find(saved.getId()), entries + recipes[1], recipes[0]);
+    }
+
+    /** The diary entries (the user's, or everyone's) logged in a changed portion of the food follow it; how many. */
+    private int followEntries(Food food, Set<String> changed, boolean everyone) throws Exception {
+        if (changed.isEmpty()) {
+            return 0;
+        }
+        int count = 0;
+        List<DiaryEntry> entries = everyone ? diaryEntryRepository.findAllByFood(food)
+                : diaryEntryRepository.findByFood(currentUser, food);
+        for (DiaryEntry entry : entries) {
+            if (entry.getPortion() != null && changed.contains(entry.getPortion())) {
+                follow(entry, food);
+                if (everyone) {
+                    diaryEntryRepository.save(entry);
                 } else {
-                    foodService.setIngredients(recipe, followIngredients(foodService.getIngredients(recipe), saved, changed));
+                    diaryEntryService.save(entry);
                 }
-                recipes++;
+                count++;
             }
         }
-        return new Saved(foodService.find(saved.getId()), entries, recipes);
+        return count;
+    }
+
+    /**
+     * Computes again the recipes (the user's, or everyone's) using the food that changed, then those using them: a
+     * recipe's portions by count follow its new weight, and so do the diary entries logged in them.
+     *
+     * @param counts recipes computed, diary entries updated (added to)
+     */
+    private void recomputeUsing(Food food, Set<String> changed, boolean everyone, Set<Long> done, int[] counts)
+            throws Exception {
+        for (Long id : foodService.findRecipeIdsUsing(food)) {
+            Food recipe = foodService.find(id);
+            if (recipe == null || recipe.isDeleted() || recipe.getId().equals(food.getId()) || !done.add(id)
+                    || (!everyone && !ownedByUser(recipe))) {
+                continue;
+            }
+            List<Portion> before = recipe.getPortions();
+            Food computed = changed.isEmpty() ? foodService.computeRecipe(recipe)
+                    : foodService.setIngredients(recipe, followIngredients(foodService.getIngredients(recipe), food, changed));
+            counts[0]++;
+            Set<String> recipeChanged = changedPortions(before, computed);
+            counts[1] += followEntries(computed, recipeChanged, everyone);
+            recomputeUsing(computed, recipeChanged, everyone, done, counts);
+        }
     }
 
     /** The entry after its portion changed: the same number of portions in the new weight, or grams when it is gone. */
@@ -248,28 +296,12 @@ public class FoodEditServiceImpl implements FoodEditService {
             foods++;
             Set<String> changed = changedPortions(before, saved);
             boolean valuesChanged = !valuesBefore.equals(foodService.getNutrients(saved));
-            if (!changed.isEmpty()) {
-                for (DiaryEntry entry : diaryEntryRepository.findAllByFood(saved)) {
-                    if (entry.getPortion() != null && changed.contains(entry.getPortion())) {
-                        follow(entry, saved);
-                        diaryEntryRepository.save(entry);
-                        entries++;
-                    }
-                }
-            }
+            entries += followEntries(saved, changed, true);
             if (valuesChanged || !changed.isEmpty()) {
-                for (Long id : foodService.findRecipeIdsUsing(saved)) {
-                    Food recipe = foodService.find(id);
-                    if (recipe == null || recipe.isDeleted()) {
-                        continue;
-                    }
-                    if (changed.isEmpty()) {
-                        foodService.computeRecipe(recipe);
-                    } else {
-                        foodService.setIngredients(recipe, followIngredients(foodService.getIngredients(recipe), saved, changed));
-                    }
-                    recipes++;
-                }
+                int[] counts = {0, 0};
+                recomputeUsing(saved, changed, true, new HashSet<>(), counts);
+                recipes += counts[0];
+                entries += counts[1];
             }
         }
         return new Refreshed(foods, entries, recipes);

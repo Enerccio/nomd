@@ -192,7 +192,12 @@
         "grams": {
           "type": "number",
           "exclusiveMinimum": 0,
-          "description": "None for a supplement's unit."
+          "description": "None for a supplement's unit. A recipe's portion by count has the weight its count gives."
+        },
+        "servings": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "A recipe's portion by count: how many such portions the whole dish is; its weight follows the recipe's final weight."
         }
       },
       "additionalProperties": false
@@ -212,11 +217,12 @@
         "cookedWeight": {
           "type": "number",
           "exclusiveMinimum": 0,
-          "description": "Grams after cooking; the values are per 100 g of it (of the raw weight when it is missing)."
+          "description": "Grams after cooking; the values are per 100 g of it (of the raw weight when it is missing). What the dish gained or lost against its ingredients' weight counts as water."
         },
         "servings": {
           "type": "number",
-          "exclusiveMinimum": 0
+          "exclusiveMinimum": 0,
+          "description": "How many servings the dish makes; imported as a portion by count when the food has none."
         },
         "cookedOn": {
           "type": "string",

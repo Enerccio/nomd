@@ -82,6 +82,7 @@ public class FoodsPart implements WorkspaceComponent {
         dock.setLayout(layout);
         for (FoodSection section : FoodSection.values()) {
             FoodListView view = new FoodListView(section);
+            view.setSectionOnScreen(other -> isShown(other) ? views.get(other) : null);
             views.put(section, view);
             dock.add(section.getId(), loc.getValue(section.getLabel()), view.create());
         }
