@@ -429,4 +429,31 @@ public class Food extends ExtendableEntity {
     public void setCopiedFrom(String copiedFrom) {
         this.copiedFrom = copiedFrom;
     }
+
+    /** A reference database's food not stored yet ({@code FoodService}): no id, known by its source's id. */
+    public boolean isTransient() {
+        return getId() == null && getSourceId() != null;
+    }
+
+    /** Stored foods are equal by id; transient ones by their source's id; other new foods only to themselves. */
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) {
+            return true;
+        }
+        if (!(o instanceof Food that)) {
+            return false;
+        }
+        if (getId() != null || that.getId() != null) {
+            return java.util.Objects.equals(getId(), that.getId());
+        }
+        return isTransient() && java.util.Objects.equals(getSource(), that.getSource())
+                && getSourceId().equals(that.getSourceId());
+    }
+
+    @Override
+    public int hashCode() {
+        return getId() != null ? getId().hashCode()
+                : isTransient() ? java.util.Objects.hash(getSource(), getSourceId()) : System.identityHashCode(this);
+    }
 }

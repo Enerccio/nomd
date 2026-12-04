@@ -7,6 +7,8 @@ import com.github.enerccio.llm.commons.domain.traits.CommonTxReadOnly;
 import com.github.enerccio.nomd.domain.collections.FoodKind;
 import com.github.enerccio.nomd.domain.collections.FoodSources;
 import com.github.enerccio.nomd.domain.collections.Nutrient;
+import com.github.enerccio.nomd.domain.collections.Provenance;
+import com.github.enerccio.nomd.domain.importer.ImportedFood;
 import com.github.enerccio.nomd.domain.model.Amounts;
 import com.github.enerccio.nomd.domain.model.impl.Food;
 import com.github.enerccio.nomd.domain.model.impl.FoodNutrient;
@@ -14,14 +16,17 @@ import com.github.enerccio.nomd.domain.model.impl.RecipeIngredient;
 import com.github.enerccio.nomd.domain.repository.FoodNutrientRepository;
 import com.github.enerccio.nomd.domain.repository.FoodRepository;
 import com.github.enerccio.nomd.domain.repository.FoodTextQuery;
+import com.github.enerccio.nomd.domain.reference.ReferenceStore;
 import com.github.enerccio.nomd.domain.repository.RecipeIngredientRepository;
 import com.github.enerccio.nomd.domain.service.FoodService;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import java.util.ArrayList;
 import java.util.EnumMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 public class FoodServiceImpl extends ExtendableServiceImpl<Food, FoodRepository> implements FoodService {
 
@@ -30,6 +35,9 @@ public class FoodServiceImpl extends ExtendableServiceImpl<Food, FoodRepository>
 
     @Autowired
     private AdminGuard adminGuard;
+
+    @Autowired
+    private ReferenceStore referenceStore;
 
     private FoodNutrientRepository nutrientRepository;
 
@@ -48,35 +56,136 @@ public class FoodServiceImpl extends ExtendableServiceImpl<Food, FoodRepository>
     public List<Food> search(String text, int limit) throws Exception {
         String query = FoodTextQuery.of(text, FoodTextQuery.Mode.ALL);
         if (query == null) {
-            // blank, or only punctuation: everything, or what contains it
+            // blank, or only punctuation: the stored foods, or what contains it
             return getRepository().findVisible(currentUser, text, limit);
         }
-        return getRepository().findRanked(currentUser, query, false, limit);
+        // the user's own and the stored shared foods (the used ones of the databases) first, then the databases'
+        return merge(limit, getRepository().findRanked(currentUser, query, false, limit), reference(referenceStore.search(query, limit)));
     }
 
     @Override
     @CommonTxReadOnly
     public List<Food> findSharedCandidates(String name, int limit) throws Exception {
-        return getRepository().findRanked(currentUser, FoodTextQuery.of(name, FoodTextQuery.Mode.ANY), true, limit);
+        return shared(FoodTextQuery.of(name, FoodTextQuery.Mode.ANY), limit);
     }
 
     @Override
     @CommonTxReadOnly
     public List<Food> searchShared(String text, int limit) throws Exception {
-        String query = FoodTextQuery.of(text, FoodTextQuery.Mode.ALL);
-        return query == null ? List.of() : getRepository().findRanked(currentUser, query, true, limit);
+        return shared(FoodTextQuery.of(text, FoodTextQuery.Mode.ALL), limit);
+    }
+
+    /** The databases' matches, then the stored shared foods not among them (shared foods made here). */
+    private List<Food> shared(String query, int limit) throws Exception {
+        if (query == null) {
+            return List.of();
+        }
+        return merge(limit, reference(referenceStore.search(query, limit)),
+                getRepository().findRanked(currentUser, query, true, limit));
+    }
+
+    /**
+     * The lists' foods in order, a database's food once (its cached copy and its transient food are the same), at most
+     * {@code limit} ({@code <= 0}: all).
+     */
+    @SafeVarargs
+    private static List<Food> merge(int limit, List<Food>... lists) {
+        List<Food> foods = new ArrayList<>();
+        Set<Object> seen = new HashSet<>();
+        for (List<Food> list : lists) {
+            for (Food food : list) {
+                if (limit > 0 && foods.size() >= limit) {
+                    return foods;
+                }
+                Object key = food.isShared() && food.getSourceId() != null ? food.getSource() + ":" + food.getSourceId() : food;
+                if (seen.add(key)) {
+                    foods.add(food);
+                }
+            }
+        }
+        return foods;
     }
 
     @Override
     @CommonTxReadOnly
     public List<Food> findByBarcode(String barcode) throws Exception {
-        return getRepository().findByBarcode(currentUser, barcode);
+        List<Food> foods = new ArrayList<>(getRepository().findByBarcode(currentUser, barcode));
+        String code = Food.normalizeBarcode(barcode);
+        if (code != null) {
+            Set<String> seen = new HashSet<>();
+            for (Food food : foods) {
+                if (food.isShared()) {
+                    seen.add(food.getSource() + ":" + food.getSourceId());
+                }
+            }
+            for (Food food : reference(referenceStore.findByBarcode(code))) {
+                if (seen.add(food.getSource() + ":" + food.getSourceId())) {
+                    foods.add(food);
+                }
+            }
+        }
+        return foods;
+    }
+
+    @Override
+    @CommonTx
+    public Food findBySource(String source, String sourceId) throws Exception {
+        Food food = getRepository().findBySource(currentUser, source, sourceId);
+        if (food != null) {
+            return food;
+        }
+        ImportedFood item = referenceStore.find(source, sourceId);
+        return item == null ? null : cache(transientFood(item));
+    }
+
+    @Override
+    @CommonTx
+    public Food cache(Food food) throws Exception {
+        if (food == null || food.getId() != null) {
+            return food;
+        }
+        Food cached = getRepository().findShared(food.getSource(), food.getSourceId());
+        if (cached != null && !cached.isDeleted()) {
+            return cached;
+        }
+        ImportedFood item = referenceStore.find(food.getSource(), food.getSourceId());
+        if (item == null) {
+            throw new IllegalArgumentException("Not a food of a reference database: " + food.getSource() + ":" + food.getSourceId());
+        }
+        if (cached == null) {
+            cached = new Food();
+        }
+        // a user's use stores the database's food as it is: not a change of shared data, so no administrator check
+        return storeCached(cached, item);
+    }
+
+    @Override
+    @CommonTx
+    public Food updateCached(Food cached, ImportedFood item) throws Exception {
+        if (sessionUserId() != null && !adminGuard.isAdmin()) {
+            throw new SecurityException("Only administrators change shared foods");
+        }
+        Food current = find(cached);
+        if (current == null || !current.isShared()) {
+            throw new IllegalArgumentException("Not a cached food");
+        }
+        return storeCached(current, item);
+    }
+
+    private Food storeCached(Food food, ImportedFood item) throws Exception {
+        apply(food, item);
+        food.setOwner(null);
+        food.setDeleted(false);
+        Food saved = getRepository().save(food);
+        // null: the values' source is the food's own
+        writeNutrients(saved, item.values(), null);
+        return saved;
     }
 
     @Override
     @CommonTxReadOnly
-    public Food findBySource(String source, String sourceId) throws Exception {
-        return getRepository().findBySource(currentUser, source, sourceId);
+    public List<Food> findCached(String source) throws Exception {
+        return getRepository().findAllShared(source);
     }
 
     @Override
@@ -86,9 +195,39 @@ public class FoodServiceImpl extends ExtendableServiceImpl<Food, FoodRepository>
     }
 
     @Override
-    @CommonTxReadOnly
     public Map<String, Long> countSharedBySource() throws Exception {
-        return getRepository().countSharedBySource();
+        return referenceStore.counts();
+    }
+
+    /** The foods of a reference database's matches: the cached copy where there is one, else a transient food. */
+    private List<Food> reference(List<ImportedFood> items) throws Exception {
+        List<Food> foods = new ArrayList<>();
+        for (ImportedFood item : items) {
+            Food cached = getRepository().findShared(item.source(), item.sourceId());
+            foods.add(cached != null && !cached.isDeleted() ? cached : transientFood(item));
+        }
+        return foods;
+    }
+
+    /** A reference database's food not stored: no id, no owner. */
+    static Food transientFood(ImportedFood item) {
+        Food food = new Food();
+        apply(food, item);
+        return food;
+    }
+
+    private static void apply(Food food, ImportedFood item) {
+        food.setSource(item.source());
+        food.setSourceId(item.sourceId());
+        food.setName(item.name());
+        food.setKind(FoodKind.FOOD);
+        food.setBrand(item.brand());
+        food.setBarcodes(item.barcodes());
+        food.setCategory(item.category());
+        food.setSourceUrl(item.sourceUrl());
+        food.setAliases(item.aliases());
+        food.setProvenance(Provenance.DATABASE);
+        food.setPortions(item.portions());
     }
 
     @Override
@@ -158,6 +297,14 @@ public class FoodServiceImpl extends ExtendableServiceImpl<Food, FoodRepository>
     @CommonTxReadOnly
     public Map<Nutrient, Double> getNutrients(Food food) throws Exception {
         Map<Nutrient, Double> values = new EnumMap<>(Nutrient.class);
+        if (food != null && food.getId() == null && food.getSourceId() != null) {
+            // a transient food of a reference database
+            ImportedFood item = referenceStore.find(food.getSource(), food.getSourceId());
+            if (item != null) {
+                values.putAll(item.values());
+            }
+            return values;
+        }
         for (FoodNutrient row : nutrientRepository.findByFood(food)) {
             if (row.getNutrient() != null) {
                 values.put(row.getNutrient(), row.getAmount());
@@ -221,7 +368,7 @@ public class FoodServiceImpl extends ExtendableServiceImpl<Food, FoodRepository>
         }
         int position = 0;
         for (RecipeIngredient ingredient : ingredients) {
-            Food food = find(ingredient.getFood());
+            Food food = ingredient.getFood() == null ? null : find(cache(ingredient.getFood()));
             if (food == null) {
                 throw new IllegalArgumentException("An ingredient has no food");
             }
@@ -258,7 +405,7 @@ public class FoodServiceImpl extends ExtendableServiceImpl<Food, FoodRepository>
         }
         int position = 0;
         for (RecipeIngredient ingredient : ingredients) {
-            Food food = find(ingredient.getFood());
+            Food food = ingredient.getFood() == null ? null : find(cache(ingredient.getFood()));
             if (food == null) {
                 throw new IllegalArgumentException("An ingredient has no food");
             }

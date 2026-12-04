@@ -16,6 +16,9 @@ public interface DiaryEntryRepository extends ExtendableRepository<DiaryEntry> {
     /** The user's entries of the food (not deleted). */
     List<DiaryEntry> findByFood(User user, Food food) throws Exception;
 
+    /** Every user's entries of the food, not deleted (a shared food's, when its database is imported again). */
+    List<DiaryEntry> findAllByFood(Food food) throws Exception;
+
     /**
      * The sums of the nutrients the user ate on the days from and to (both included): nutrient code to amount.
      * A nutrient no eaten food has a value of is missing.

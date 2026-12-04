@@ -26,7 +26,7 @@ public class DiaryEntryServiceImpl extends ExtendableServiceImpl<DiaryEntry, Dia
     @Override
     @CommonTx
     public DiaryEntry log(LocalDate day, Food food, double amount, String portionKey, String mealGroup) throws Exception {
-        Food current = foodService.find(food);
+        Food current = food == null ? null : foodService.find(foodService.cache(food));
         if (current == null || !(current.isShared() || current.getOwner().getId().equals(currentUser.getId()))) {
             throw new IllegalArgumentException("Not a food of the user");
         }

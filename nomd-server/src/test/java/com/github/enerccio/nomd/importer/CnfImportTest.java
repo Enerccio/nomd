@@ -91,7 +91,7 @@ class CnfImportTest extends NomdTestBase {
         assertThat(result.foods()).isEqualTo(2);
         assertThat(result.warnings()).anyMatch(w -> w.contains("550 ASPARTAME"));
 
-        Food cheese = foodService.findSharedBySource(FoodSources.CNF, "99001");
+        Food cheese = foodService.findBySource(FoodSources.CNF, "99001");
         assertThat(cheese.isShared()).isTrue();
         assertThat(cheese.getName()).isEqualTo("Test cheese, aged");
         assertThat(cheese.getAliases()).containsExactly("Fromage d'essai, affiné");
@@ -106,7 +106,7 @@ class CnfImportTest extends NomdTestBase {
         assertThat(values).containsKey(Nutrient.SELENIUM);
         assertThat(values.get(Nutrient.VITAMIN_D)).isCloseTo(20.0, within(1e-9));
 
-        Food herb = foodService.findSharedBySource(FoodSources.CNF, "99002");
+        Food herb = foodService.findBySource(FoodSources.CNF, "99002");
         assertThat(herb.getCategory()).isEqualTo("Spices and Herbs");
         assertThat(foodService.getNutrients(herb).get(Nutrient.ENERGY)).isCloseTo(1000 / 4.184, within(1e-9));
     }

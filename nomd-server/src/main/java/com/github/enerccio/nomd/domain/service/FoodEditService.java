@@ -65,4 +65,16 @@ public interface FoodEditService {
 
     /** The categories of the user's foods, sorted, for picking one. */
     List<String> categories() throws Exception;
+
+    /** What refreshing a reference database's cached foods changed. */
+    record Refreshed(int foods, int entriesUpdated, int recipesUpdated) {
+    }
+
+    /**
+     * Refreshes the cached copies of a reference database's foods from its file (after an import of a new release):
+     * name, category, portions and values. Every user's diary entries in a portion whose weight changed keep their
+     * number of portions, and the recipes using a refreshed food are computed again. A cached food missing from the
+     * file stays as it is. Administrators and the application's own work only.
+     */
+    Refreshed refreshCached(String source) throws Exception;
 }

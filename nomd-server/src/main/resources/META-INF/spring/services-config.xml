@@ -213,6 +213,7 @@
     <bean class="com.github.enerccio.nomd.domain.service.impl.DataTransferServiceImpl" />
     <bean class="com.github.enerccio.nomd.domain.service.impl.EnergyProfileServiceImpl" />
     <bean class="com.github.enerccio.nomd.domain.service.impl.FoodEditServiceImpl" />
+    <bean id="referenceStore" class="com.github.enerccio.nomd.domain.reference.ReferenceStore" />
 
     <bean class="com.github.enerccio.nomd.domain.service.impl.FoodServiceImpl">
         <property name="repository" ref="foodRepository" />

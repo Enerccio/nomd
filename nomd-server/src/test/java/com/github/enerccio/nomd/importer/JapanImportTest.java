@@ -64,7 +64,7 @@ class JapanImportTest extends NomdTestBase {
         assertThat(result.foods()).isEqualTo(2);
         assertThat(result.warnings()).noneMatch(w -> w.contains("PROTCAA") || w.contains("REFUSE") || w.contains("NACL_EQ"));
 
-        Food rice = foodService.findSharedBySource(FoodSources.MEXT, "99001");
+        Food rice = foodService.findBySource(FoodSources.MEXT, "99001");
         assertThat(rice.isShared()).isTrue();
         assertThat(rice.getName()).isEqualTo("テスト米 精白米");
         assertThat(rice.getCategory()).isEqualTo("穀類");
@@ -83,7 +83,7 @@ class JapanImportTest extends NomdTestBase {
         assertThat(values.get(Nutrient.VITAMIN_E)).isEqualTo(0.1);
         assertThat(values.get(Nutrient.FOLATE)).isEqualTo(12.0);
 
-        Food fish = foodService.findSharedBySource(FoodSources.MEXT, "99002");
+        Food fish = foodService.findBySource(FoodSources.MEXT, "99002");
         assertThat(fish.getCategory()).isEqualTo("魚介類");
         Map<Nutrient, Double> fishValues = foodService.getNutrients(fish);
         assertThat(fishValues.get(Nutrient.ENERGY)).isCloseTo(500 / 4.184, within(1e-9));

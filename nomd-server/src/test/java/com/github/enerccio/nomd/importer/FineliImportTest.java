@@ -119,7 +119,7 @@ class FineliImportTest extends NomdTestBase {
         assertThat(result.warnings()).anyMatch(w -> w.contains("OA (G)"))
                 .noneMatch(w -> w.contains("CHOAVL") || w.contains("NACL"));
 
-        Food porridge = foodService.findSharedBySource(FoodSources.FINELI, "99001");
+        Food porridge = foodService.findBySource(FoodSources.FINELI, "99001");
         assertThat(porridge.isShared()).isTrue();
         assertThat(porridge.getName()).isEqualTo("Test porridge, oat");
         assertThat(porridge.getAliases()).containsExactly("Testipuuro, kaura", "Testgröt, havre");
@@ -139,7 +139,7 @@ class FineliImportTest extends NomdTestBase {
         assertThat(values.get(Nutrient.VITAMIN_D)).isCloseTo(20.0, within(1e-9));
         assertThat(values.get(Nutrient.ALA)).isCloseTo(0.025, within(1e-12));
 
-        Food drink = foodService.findSharedBySource(FoodSources.FINELI, "99002");
+        Food drink = foodService.findBySource(FoodSources.FINELI, "99002");
         assertThat(drink.getName()).isEqualTo("Test drink");
         assertThat(drink.getAliases()).containsExactly("Testijuoma, mehu");
         assertThat(drink.getPortions()).isEmpty();

@@ -3,9 +3,7 @@ package com.github.enerccio.nomd.domain.service.impl;
 import com.github.enerccio.llm.commons.domain.security.AdminGuard;
 import com.github.enerccio.llm.commons.domain.traits.NoTx;
 import com.github.enerccio.nomd.domain.collections.FoodDatabase;
-import com.github.enerccio.nomd.domain.collections.FoodKind;
 import com.github.enerccio.nomd.domain.collections.Nutrient;
-import com.github.enerccio.nomd.domain.collections.Provenance;
 import com.github.enerccio.nomd.domain.importer.FoodDatabaseReader;
 import com.github.enerccio.nomd.domain.importer.ImportedFood;
 import com.github.enerccio.nomd.domain.importer.bls.BlsReader;
@@ -17,10 +15,11 @@ import com.github.enerccio.nomd.domain.importer.japan.JapanReader;
 import com.github.enerccio.nomd.domain.importer.swedish.SwedishReader;
 import com.github.enerccio.nomd.domain.importer.swiss.SwissReader;
 import com.github.enerccio.nomd.domain.importer.nutridatabaze.NutriDatabazeReader;
+import com.github.enerccio.nomd.domain.importer.off.OpenFoodFactsReader;
 import com.github.enerccio.nomd.domain.importer.usda.UsdaReader;
-import com.github.enerccio.nomd.domain.model.impl.Food;
+import com.github.enerccio.nomd.domain.reference.ReferenceStore;
 import com.github.enerccio.nomd.domain.service.FoodDatabaseImportService;
-import com.github.enerccio.nomd.domain.service.FoodService;
+import com.github.enerccio.nomd.domain.service.FoodEditService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -53,7 +52,10 @@ public class FoodDatabaseImportServiceImpl implements FoodDatabaseImportService 
     private static final int WORKBOOK_STRINGS_READ = 4096;
 
     @Autowired
-    private FoodService foodService;
+    private FoodEditService foodEditService;
+
+    @Autowired
+    private ReferenceStore referenceStore;
 
     @Autowired
     private AdminGuard adminGuard;
@@ -66,9 +68,9 @@ public class FoodDatabaseImportServiceImpl implements FoodDatabaseImportService 
     }
 
     /**
-     * Not one transaction: each food is written in its own (through {@link FoodService}), as the foods file import
-     * does, so the persistence context stays small over thousands of foods. An import that stops half way is simply
-     * run again (it updates what it imported). The readers read the files as streams.
+     * The foods go into a new file of the reference store, which replaces the database's old one when every food was
+     * read (an import that stops half way changes nothing); then the cached copies of the database's foods are
+     * refreshed from it. The readers read the files as streams.
      */
     @Override
     @NoTx
@@ -83,13 +85,17 @@ public class FoodDatabaseImportServiceImpl implements FoodDatabaseImportService 
         if (!running.compareAndSet(false, true)) {
             throw new IllegalStateException("A food database import is already running");
         }
-        try {
-            Run run = new Run(database, progress);
+        try (ReferenceStore.Writer writer = referenceStore.create(database.getSource())) {
+            Run run = new Run(database, progress, writer);
             readerFor(format).read(file, run);
             if (run.read == 0) {
                 throw new IllegalArgumentException("no foods in the file");
             }
-            return run.result();
+            writer.commit();
+            FoodEditService.Refreshed refreshed = foodEditService.refreshCached(database.getSource());
+            log.info("Food database import of {}: {} foods, {} cached foods refreshed, {} diary entries, {} recipes",
+                    database.getSource(), run.foods, refreshed.foods(), refreshed.entriesUpdated(), refreshed.recipesUpdated());
+            return run.result(refreshed);
         } finally {
             running.set(false);
         }
@@ -107,11 +113,13 @@ public class FoodDatabaseImportServiceImpl implements FoodDatabaseImportService 
             case CIQUAL_XML -> new CiqualReader();
             case COFID_XLSX -> new CofidReader();
             case FINELI_CSV -> new FineliReader();
+            case OFF_CSV -> new OpenFoodFactsReader();
         };
     }
 
     /**
-     * What the file is, from its start: a CSV whose header starts with {@code OrigFdCd} is NutriDatabáze's; a ZIP with
+     * What the file is, from its start: a CSV whose header starts with {@code OrigFdCd} is NutriDatabáze's; one whose
+     * header starts with {@code code} (gzip-packed or not) is Open Food Facts'; a ZIP with
      * {@code xl/workbook.xml} is an XLSX workbook: the Swiss database's when it has the sheet "Generic Foods", the Japanese
      * main table when it has the sheet 表全体, CoFID when it has the sheet "1.3 Proximates", the Swedish
      * export when its first strings hold its title, else BLS; a ZIP with {@code compo_*.xml} is Ciqual; a ZIP with {@code component_value.csv} is Fineli; a ZIP with {@code NUTRIENT AMOUNT.csv} is the Canadian
@@ -126,6 +134,17 @@ public class FoodDatabaseImportServiceImpl implements FoodDatabaseImportService 
         String start = new String(magic, StandardCharsets.ISO_8859_1).replace("\u00ef\u00bb\u00bf", "");
         if (start.startsWith(NutriDatabazeReader.FIRST_COLUMN)) {
             return FoodDatabase.Format.NUTRIDATABAZE_CSV;
+        }
+        if (start.startsWith(OpenFoodFactsReader.FIRST_COLUMN)) {
+            return FoodDatabase.Format.OFF_CSV;
+        }
+        if (OpenFoodFactsReader.isGzip(magic)) {
+            try (InputStream in = OpenFoodFactsReader.open(file)) {
+                String unpacked = new String(in.readNBytes(16), StandardCharsets.UTF_8).replace("\uFEFF", "");
+                return unpacked.startsWith(OpenFoodFactsReader.FIRST_COLUMN) ? FoodDatabase.Format.OFF_CSV : null;
+            } catch (IOException e) {
+                return null;
+            }
         }
         if (magic.length >= 2 && magic[0] == 'P' && magic[1] == 'K') {
             boolean json = false;
@@ -182,17 +201,18 @@ public class FoodDatabaseImportServiceImpl implements FoodDatabaseImportService 
     private final class Run implements FoodDatabaseReader.Sink {
         final FoodDatabase database;
         final IntConsumer progress;
+        final ReferenceStore.Writer writer;
         int read;
         int foods;
-        int created;
         int skipped;
         int withoutEnergy;
         final Set<String> warnings = new LinkedHashSet<>();
         final Map<String, Integer> unmapped = new HashMap<>();
 
-        Run(FoodDatabase database, IntConsumer progress) {
+        Run(FoodDatabase database, IntConsumer progress, ReferenceStore.Writer writer) {
             this.database = database;
             this.progress = progress;
+            this.writer = writer;
         }
 
         @Override
@@ -203,7 +223,14 @@ public class FoodDatabaseImportServiceImpl implements FoodDatabaseImportService 
                 throw new WrongFileException(database, other == null ? null : other.getLabel());
             }
             read++;
-            write(this, food);
+            if (writer.add(food)) {
+                foods++;
+                if (!food.values().containsKey(Nutrient.ENERGY)) {
+                    withoutEnergy++;
+                }
+            } else {
+                skipped++;
+            }
             if (read % PROGRESS_EVERY == 0) {
                 if (progress != null) {
                     progress.accept(read);
@@ -231,7 +258,7 @@ public class FoodDatabaseImportServiceImpl implements FoodDatabaseImportService 
             skipped++;
         }
 
-        Result result() {
+        Result result(FoodEditService.Refreshed refreshed) {
             List<String> all = new ArrayList<>();
             if (withoutEnergy > 0) {
                 all.add(withoutEnergy + " foods have no energy value");
@@ -244,35 +271,7 @@ public class FoodDatabaseImportServiceImpl implements FoodDatabaseImportService 
                 all.add((unmapped.size() - MAX_UNMAPPED) + " more nutrients not in nomd's catalog");
             }
             all.addAll(warnings);
-            return new Result(foods, created, skipped, List.copyOf(all));
+            return new Result(foods, refreshed.foods(), skipped, List.copyOf(all));
         }
-    }
-
-    private void write(Run run, ImportedFood item) throws Exception {
-        Food food = foodService.findSharedBySource(item.source(), item.sourceId());
-        if (food != null && food.isDeleted()) {
-            run.skipped++;
-            return;
-        }
-        if (food == null) {
-            food = new Food();
-            food.setSource(item.source());
-            food.setSourceId(item.sourceId());
-            run.created++;
-        }
-        food.setName(item.name());
-        food.setKind(FoodKind.FOOD);
-        food.setCategory(item.category());
-        food.setSourceUrl(item.sourceUrl());
-        food.setAliases(item.aliases());
-        food.setProvenance(Provenance.DATABASE);
-        food.setPortions(item.portions());
-        food = foodService.saveShared(food);
-        if (!item.values().containsKey(Nutrient.ENERGY)) {
-            run.withoutEnergy++;
-        }
-        // null: the values' source is the food's own
-        foodService.setNutrients(food, item.values(), null);
-        run.foods++;
     }
 }

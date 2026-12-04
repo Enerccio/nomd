@@ -101,7 +101,7 @@ class CiqualImportTest extends NomdTestBase {
         assertThat(result.warnings()).anyMatch(w -> w.contains("10170 Chloride"))
                 .noneMatch(w -> w.contains("10004") || w.contains("31000") || w.contains("327 "));
 
-        Food cheese = foodService.findSharedBySource(FoodSources.CIQUAL, "99801");
+        Food cheese = foodService.findBySource(FoodSources.CIQUAL, "99801");
         assertThat(cheese.isShared()).isTrue();
         assertThat(cheese.getName()).isEqualTo("Test cheese, hard");
         assertThat(cheese.getAliases()).containsExactly("Fromage test, pâte dure");
@@ -116,7 +116,7 @@ class CiqualImportTest extends NomdTestBase {
         assertThat(values.get(Nutrient.VITAMIN_D)).isZero();
         assertThat(values).doesNotContainKey(Nutrient.VITAMIN_B12);
 
-        Food sauce = foodService.findSharedBySource(FoodSources.CIQUAL, "99802");
+        Food sauce = foodService.findBySource(FoodSources.CIQUAL, "99802");
         // no English name: the French one, with its bare "&"; the group without a known subgroup
         assertThat(sauce.getName()).isEqualTo("Sauce test aigre & douce");
         assertThat(sauce.getCategory()).isEqualTo("milk and milk products");

@@ -46,3 +46,4 @@ is unverified, whatever wrote it.
 | `dd226b5` |  | `claude-opus-5-5` | yes (auto) |
 | `3449022` |  | `claude-opus-5-5` | yes (auto) |
 | `608f643` |  | `claude-opus-5-5` | yes (auto) |
+| `c1561ef` |  | `claude-opus-5-5` | yes (auto) |

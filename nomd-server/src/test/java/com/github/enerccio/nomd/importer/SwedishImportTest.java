@@ -67,7 +67,7 @@ class SwedishImportTest extends NomdTestBase {
         assertThat(result.warnings()).anyMatch(w -> w.contains("fatty acid 12:0"))
                 .noneMatch(w -> w.contains("retinol equivalents") || w.contains("niacin equivalents") || w.contains("waste"));
 
-        Food bread = foodService.findSharedBySource(FoodSources.SWEDISH, "99701");
+        Food bread = foodService.findBySource(FoodSources.SWEDISH, "99701");
         assertThat(bread.isShared()).isTrue();
         assertThat(bread.getName()).isEqualTo("Test rye bread");
         assertThat(bread.getCategory()).isEqualTo("Bread");
@@ -83,7 +83,7 @@ class SwedishImportTest extends NomdTestBase {
         // retinol equivalents are not the catalog's RAE
         assertThat(values).doesNotContainKey(Nutrient.VITAMIN_A);
 
-        Map<Nutrient, Double> broth = foodService.getNutrients(foodService.findSharedBySource(FoodSources.SWEDISH, "99702"));
+        Map<Nutrient, Double> broth = foodService.getNutrients(foodService.findBySource(FoodSources.SWEDISH, "99702"));
         assertThat(broth.get(Nutrient.ENERGY)).isCloseTo(50 / 4.184, within(1e-9));
         assertThat(broth).doesNotContainKeys(Nutrient.CARBS, Nutrient.FIBER);
         assertThat(broth.get(Nutrient.SODIUM)).isCloseTo(300.0, within(1e-9));
@@ -98,7 +98,7 @@ class SwedishImportTest extends NomdTestBase {
         FoodDatabaseImportService.Result result = importService.importFile(FoodDatabase.SWEDISH, file, null);
 
         assertThat(result.warnings()).noneMatch(w -> w.contains("vitamin a") || w.contains("niacinekvivalenter") || w.contains("avfall"));
-        Food bread = foodService.findSharedBySource(FoodSources.SWEDISH, "99711");
+        Food bread = foodService.findBySource(FoodSources.SWEDISH, "99711");
         assertThat(bread.getName()).isEqualTo("Testrågbröd");
         Map<Nutrient, Double> values = foodService.getNutrients(bread);
         assertThat(values.get(Nutrient.CARBS)).isEqualTo(48.0);

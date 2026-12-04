@@ -261,6 +261,8 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.ENUM_FOOD_DATABASE_CIQUAL, "Ciqual (ANSES, France)");
         setValue(NM_L.ENUM_FOOD_DATABASE_COFID, "CoFID, McCance and Widdowson (UK)");
         setValue(NM_L.ENUM_FOOD_DATABASE_FINELI, "Fineli (THL, Finland)");
+        setValue(NM_L.ENUM_FOOD_DATABASE_USDA_BRANDED, "USDA FoodData Central: Branded Foods");
+        setValue(NM_L.ENUM_FOOD_DATABASE_OPEN_FOOD_FACTS, "Open Food Facts (products)");
         setValue(NM_L.ENUM_FOOD_DATABASE_FORMAT_USDA_JSON, "a USDA FoodData Central download");
         setValue(NM_L.ENUM_FOOD_DATABASE_FORMAT_BLS_XLSX, "a BLS workbook");
         setValue(NM_L.ENUM_FOOD_DATABASE_FORMAT_NUTRIDATABAZE_CSV, "a NutriDatabáze export");
@@ -271,6 +273,7 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.ENUM_FOOD_DATABASE_FORMAT_CIQUAL_XML, "a Ciqual XML package");
         setValue(NM_L.ENUM_FOOD_DATABASE_FORMAT_COFID_XLSX, "the CoFID workbook");
         setValue(NM_L.ENUM_FOOD_DATABASE_FORMAT_FINELI_CSV, "a Fineli open data package");
+        setValue(NM_L.ENUM_FOOD_DATABASE_FORMAT_OFF_CSV, "an Open Food Facts CSV export");
         setValue(NM_L.ENUM_SEX_MALE, "Male");
         setValue(NM_L.ENUM_SEX_FEMALE, "Female");
         setValue(NM_L.ENUM_WEIGHT_UNIT_KG, "kg");
@@ -327,10 +330,10 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_EXTENSION_STOPPED, "Extension stopped.");
         setValue(NM_L.MSG_COPIED_TO_CLIPBOARD, "Copied to clipboard");
         setValue(NM_L.MSG_DIARY_NOT_YET, "The food diary is not built yet. For now the workspace has the platform's parts: settings, models, resources and the trash.");
-        setValue(NM_L.MSG_FOOD_DATABASE_IMPORT_HINT, "Download a database's file from its page and upload it as it is on that database's card; a file of another database is refused. The foods are shared by all users; whether a database's licence allows that on this server is the administrator's responsibility. Uploading a newer release updates the foods imported before.");
+        setValue(NM_L.MSG_FOOD_DATABASE_IMPORT_HINT, "Download a database's file from its page and upload it as it is on that database's card; a file of another database is refused. The foods are shared by all users; whether a database's licence allows that on this server is the administrator's responsibility. Each database is kept in a file of its own; uploading a newer release replaces it and refreshes the foods in use, so the diary entries and recipes that use them follow.");
         setValue(NM_L.MSG_FOOD_DATABASE_IMPORT_STARTED, "The import runs in the background and takes a few minutes; you may leave this page.");
         setValue(NM_L.MSG_FOOD_DATABASE_IMPORT_PROGRESS, "%d foods read");
-        setValue(NM_L.MSG_FOOD_DATABASE_IMPORTED, "Imported %d foods (%d new, %d left out). %d warnings.");
+        setValue(NM_L.MSG_FOOD_DATABASE_IMPORTED, "Imported %d foods (%d used foods refreshed, %d left out). %d warnings.");
         setValue(NM_L.MSG_FOOD_DATABASE_USDA_FOUNDATION, "US raw and lightly processed foods with new analyses (about 420 foods, few amino acids and vitamins). File: the Foundation Foods JSON ZIP (FoodData_Central_foundation_food_json_….zip). Licence: public domain (CC0).");
         setValue(NM_L.MSG_FOOD_DATABASE_USDA_SR_LEGACY, "The classic US database, final release of 2018 (about 7,800 foods, the most complete nutrients). File: the SR Legacy JSON ZIP (FoodData_Central_sr_legacy_food_json_2018-04.zip). Licence: public domain (CC0).");
         setValue(NM_L.MSG_FOOD_DATABASE_USDA_FNDDS, "American dishes as eaten (about 5,400 foods, no amino acids). File: the FNDDS (survey) JSON ZIP (FoodData_Central_survey_food_json_….zip). Licence: public domain (CC0).");
@@ -343,6 +346,8 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_FOOD_DATABASE_CIQUAL, "The French food composition table, European cheeses, charcuterie, pastries and dishes (about 3,200 foods, about 65 nutrients), English and French names. File: the table in XML format, the ZIP (XML_2020_07_07.zip for the 2020 edition), not the Excel file. Licence: Licence Ouverte / Etalab; name the source (Anses, Table de composition nutritionnelle des aliments Ciqual, with its year).");
         setValue(NM_L.MSG_FOOD_DATABASE_COFID, "McCance and Widdowson's Composition of Foods Integrated Dataset, the UK's national data, foods as eaten in the UK (about 2,850 foods, about 60 nutrients), English names. Alcoholic beverages are left out: the dataset gives them per 100 ml. File: the 2021 workbook (McCance_Widdowsons_Composition_of_Foods_Integrated_Dataset_2021.xlsx), not the old foods' file. Licence: Open Government Licence v3.0; name the source (Composition of foods integrated dataset (CoFID), Public Health England).");
         setValue(NM_L.MSG_FOOD_DATABASE_FINELI, "The Finnish national food composition database of the Finnish Institute for Health and Welfare, foods and dishes as eaten in Finland (about 4,200 foods, about 55 nutrients), English names with Finnish and Swedish as aliases, household measures. File: the open data package with all components, the ZIP (Fineli_Rel20.zip for release 20). Licence: CC BY 4.0; name the source (Fineli, THL, with the release).");
+        setValue(NM_L.MSG_FOOD_DATABASE_USDA_BRANDED, "US packaged products from their labels (about 450,000 products: the label's nutrients only), with barcodes and the label's serving. File: the Branded Foods JSON ZIP (FoodData_Central_branded_food_json_….zip, about 200 MB). Licence: public domain (CC0).");
+        setValue(NM_L.MSG_FOOD_DATABASE_OPEN_FOOD_FACTS, "Products from all over the world entered by volunteers from their labels (millions of products; those with a name and energy are taken), with barcodes, the serving and the package. File: the CSV export (en.openfoodfacts.org.products.csv.gz, about 1.5 GB; the import takes a while). Licence: Open Database License (ODbL); name Open Food Facts as the source.");
         setValue(NM_L.MSG_FOOD_DATABASE_COUNT, "%d foods on this server");
         setValue(NM_L.MSG_DATA_TRANSFER_HINT, "Export writes all your data into a nomd data file (JSON): your own foods, supplements and recipes, the diary, biometrics, exercise and targets. Importing a file changes only what it has: foods it imported before are updated, a diary day or exercise day in the file replaces that day, and biometrics of the same time are updated. Foods from the food databases are referred to by their database and id, so they must be on the server that imports the file.");
         setValue(NM_L.MSG_DATA_IMPORTED, "Imported %d new and %d updated foods, %d diary days (%d entries), %d biometrics, %d exercises and %d targets. %d warnings.");

@@ -3,7 +3,7 @@ package com.github.enerccio.nomd.domain.importer.usda;
 import java.util.List;
 
 /**
- * One food of a FoodData Central JSON download (Foundation Foods, SR Legacy, FNDDS), as Gson reads it. Only the
+ * One food of a FoodData Central JSON download (Foundation Foods, SR Legacy, FNDDS, Branded), as Gson reads it. Only the
  * fields nomd uses; the rest (input foods, conversion factors, attributes) is skipped. Values are per 100 g.
  *
  * @param fdcId             the food's id in FoodData Central
@@ -11,9 +11,18 @@ import java.util.List;
  * @param dataType          "Foundation", "SR Legacy", "Survey (FNDDS)", "Branded"
  * @param foodCategory      the category of Foundation and SR Legacy foods
  * @param wweiaFoodCategory the category of FNDDS foods
+ * @param brandOwner        the company of a branded food
+ * @param brandName         the brand of a branded food, often missing
+ * @param gtinUpc           the barcode of a branded food
+ * @param servingSize       the label's serving of a branded food, in {@code servingSizeUnit} (g or ml; the values per
+ *                          100 g are then per 100 ml)
+ * @param householdServingFullText the label's serving as the label words it ("1 cup", "2 cookies")
+ * @param brandedFoodCategory the category of a branded food
  */
 public record UsdaFood(Long fdcId, String description, String dataType, Category foodCategory,
-                       WweiaCategory wweiaFoodCategory, List<FoodNutrient> foodNutrients, List<FoodPortion> foodPortions) {
+                       WweiaCategory wweiaFoodCategory, List<FoodNutrient> foodNutrients, List<FoodPortion> foodPortions,
+                       String brandOwner, String brandName, String gtinUpc, Double servingSize, String servingSizeUnit,
+                       String householdServingFullText, String brandedFoodCategory) {
 
     public record Category(String description) {
     }

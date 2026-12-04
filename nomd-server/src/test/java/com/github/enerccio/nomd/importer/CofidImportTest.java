@@ -101,7 +101,7 @@ class CofidImportTest extends NomdTestBase {
                 .noneMatch(w -> w.contains("SATFAC") || w.contains("RETEQU") || w.contains("FOD18:2 ")
                         || w.contains("FAC18") || w.contains("KJ") || w.contains("ENGFIB"));
 
-        Food beans = foodService.findSharedBySource(FoodSources.COFID, "99-001");
+        Food beans = foodService.findBySource(FoodSources.COFID, "99-001");
         assertThat(beans.isShared()).isTrue();
         assertThat(beans.getName()).isEqualTo("Test beans, boiled");
         assertThat(beans.getCategory()).isEqualTo("Vegetables");
@@ -119,7 +119,7 @@ class CofidImportTest extends NomdTestBase {
         assertThat(values.get(Nutrient.ALA)).isEqualTo(0.15);
         assertThat(values).doesNotContainKeys(Nutrient.VITAMIN_A, Nutrient.LA, Nutrient.LUTEIN_ZEAXANTHIN);
 
-        Food bread = foodService.findSharedBySource(FoodSources.COFID, "99-002 Test bread, toasted");
+        Food bread = foodService.findBySource(FoodSources.COFID, "99-002 Test bread, toasted");
         assertThat(bread.getCategory()).isEqualTo("Cereals and cereal products");
         Map<Nutrient, Double> breadValues = foodService.getNutrients(bread);
         // no kcal: from kJ; NSP fiber where AOAC is missing
@@ -131,7 +131,7 @@ class CofidImportTest extends NomdTestBase {
         assertThat(breadValues.get(Nutrient.SATURATED)).isEqualTo(0.4);
         assertThat(breadValues).doesNotContainKeys(Nutrient.SELENIUM, Nutrient.VITAMIN_B12);
 
-        Food cress = foodService.findSharedBySource(FoodSources.COFID, "99-002 Test cress, raw");
+        Food cress = foodService.findBySource(FoodSources.COFID, "99-002 Test cress, raw");
         Map<Nutrient, Double> cressValues = foodService.getNutrients(cress);
         assertThat(cressValues.get(Nutrient.ENERGY)).isEqualTo(11.0);
         // vitamin D in µg, the catalog's in IU
@@ -140,7 +140,7 @@ class CofidImportTest extends NomdTestBase {
         assertThat(cressValues.get(Nutrient.CARBS)).isEqualTo(1.5);
 
         // per 100 ml: left out
-        assertThat(foodService.findSharedBySource(FoodSources.COFID, "99-003")).isNull();
+        assertThat(foodService.findBySource(FoodSources.COFID, "99-003")).isNull();
     }
 
     @Test

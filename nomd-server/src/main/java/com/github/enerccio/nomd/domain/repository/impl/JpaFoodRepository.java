@@ -120,6 +120,14 @@ public class JpaFoodRepository extends JpaExtendableRepository<Food> implements 
         return hydrateAll(ranked);
     }
 
+    @Override
+    public List<Food> findAllShared(String source) throws Exception {
+        return hydrateAll(entityManager.createQuery("SELECT e FROM Food e WHERE e.owner IS NULL AND e.deleted = false"
+                        + " AND e.source = :source ORDER BY e.id", Food.class)
+                .setParameter("source", source)
+                .getResultList());
+    }
+
     /** Hydrates the loaded rows (their extended attributes). */
     private List<Food> hydrateAll(List<Food> rows) throws Exception {
         for (Food row : rows) {

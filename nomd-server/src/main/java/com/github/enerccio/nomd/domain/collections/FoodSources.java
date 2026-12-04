@@ -24,6 +24,12 @@ public final class FoodSources {
     /** USDA FoodData Central, FNDDS: dishes as eaten (shared, imported in bulk). */
     public static final String USDA_FNDDS = "usda-fndds";
 
+    /** USDA FoodData Central Branded Foods: US products from their labels (shared, imported in bulk). */
+    public static final String USDA_BRANDED = "usda-branded";
+
+    /** Open Food Facts: products from their labels, worldwide (shared, imported in bulk); the barcode. */
+    public static final String OPEN_FOOD_FACTS = "off";
+
     /** Bundeslebensmittelschlüssel, the German national database (shared, imported in bulk). */
     public static final String BLS = "bls";
 

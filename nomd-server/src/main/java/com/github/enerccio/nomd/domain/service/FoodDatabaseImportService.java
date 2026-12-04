@@ -8,13 +8,12 @@ import java.util.List;
 import java.util.function.IntConsumer;
 
 /**
- * Imports the download of one of the supported food databases ({@link FoodDatabase}) as shared foods: one copy for
- * every user of the server, changed only by administrators. The administrator picks the database; a file of another
+ * Imports the download of one of the supported food databases ({@link FoodDatabase}) into its file of the reference
+ * store: one copy for every user of the server, imported only by administrators. The administrator picks the database; a file of another
  * database, or of none, is refused before anything is written ({@link WrongFileException}). The databases:
  * <ul>
  *     <li>USDA FoodData Central JSON (Foundation Foods, SR Legacy or FNDDS; the ZIP as downloaded or the JSON inside
- *     it): sources {@code usda-foundation}, {@code usda-sr-legacy}, {@code usda-fndds}, the FDC id as the source id.
- *     Branded foods are refused.</li>
+ *     it): sources {@code usda-foundation}, {@code usda-sr-legacy}, {@code usda-fndds}, the FDC id as the source id.</li>
  *     <li>Bundeslebensmittelschlüssel 4.0 (the XLSX main file, German or English edition): source {@code bls}, the BLS
  *     code as the source id.</li>
  *     <li>NutriDatabáze.cz (the CSV data export): source {@code nutridatabaze}, the food code as the source id.</li>
@@ -27,20 +26,22 @@ import java.util.function.IntConsumer;
  *     as the source id.</li>
  *     <li>Ciqual (the ZIP of XML tables): source {@code ciqual}, the alim_code as the source id.</li>
  *     <li>CoFID (the XLSX workbook): source {@code cofid}, the food code as the source id.</li>
+ *     <li>USDA FoodData Central Branded Foods (the JSON ZIP): source {@code usda-branded}, the FDC id as the source id.</li>
+ *     <li>Open Food Facts (the CSV export): source {@code off}, the barcode as the source id.</li>
  * </ul>
- * Values are per 100 g. Importing a file again (a newer release) updates the foods it imported before; a food an
- * administrator deleted stays deleted. Whether a database's licence allows the server's use of it is the
+ * Values are per 100 g. Importing a file again (a newer release) replaces the database's file and refreshes the copies
+ * of its foods that are in use, so the diary entries and recipes that use them follow. Whether a database's licence allows the server's use of it is the
  * administrator's matter (see {@code DESIGN.md}, Food database).
  */
 public interface FoodDatabaseImportService {
 
     /**
-     * @param foods    foods imported (created and updated)
-     * @param created  of them, new foods
-     * @param skipped  foods left out (no id or name, deleted by an administrator)
+     * @param foods     foods imported
+     * @param refreshed cached foods (used by someone) refreshed from the new release
+     * @param skipped   foods left out (no id or name, an id twice)
      * @param warnings what the catalog lacks and other things to look at
      */
-    record Result(int foods, int created, int skipped, List<String> warnings) {
+    record Result(int foods, int refreshed, int skipped, List<String> warnings) {
     }
 
     /** The file is not a download of the chosen database. */

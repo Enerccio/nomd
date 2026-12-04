@@ -2,6 +2,7 @@ package com.github.enerccio.nomd.domain.service;
 
 import com.github.enerccio.llm.commons.domain.service.ExtendableService;
 import com.github.enerccio.nomd.domain.collections.Nutrient;
+import com.github.enerccio.nomd.domain.importer.ImportedFood;
 import com.github.enerccio.nomd.domain.model.impl.Food;
 import com.github.enerccio.nomd.domain.model.impl.RecipeIngredient;
 import com.github.enerccio.nomd.domain.repository.FoodRepository;
@@ -12,13 +13,18 @@ import java.util.Map;
 /**
  * Foods, their nutrient values and recipes. The current user sees their own foods and the shared ones; only
  * administrators (or the application's own work) change shared foods.
+ * <p>
+ * The foods of the reference databases live in their files ({@code ReferenceStore}); what the searches find there and
+ * is not used yet is a <em>transient</em> food: no id, read only, its values read from the file. Using one (logging,
+ * a recipe, a reference in a data file) stores a copy as a shared food first ({@link #cache(Food)}), which an import of
+ * the database's next release refreshes.
  */
 public interface FoodService extends ExtendableService<Food, FoodRepository> {
 
     /**
      * The user's and the shared foods with every word of the text at the start of a word of their name, brand or
-     * aliases (diacritics do not matter; all foods when blank), the user's own first, then the best matches;
-     * {@code limit <= 0} for all.
+     * aliases (diacritics do not matter; the stored foods when blank), the user's own first, then the reference
+     * databases' best matches; {@code limit <= 0} for all.
      */
     List<Food> search(String text, int limit) throws Exception;
 
@@ -34,21 +40,37 @@ public interface FoodService extends ExtendableService<Food, FoodRepository> {
      */
     List<Food> searchShared(String text, int limit) throws Exception;
 
+    /** The visible foods with the barcode, the user's own first, then the stored shared ones, then the reference databases'. */
     List<Food> findByBarcode(String barcode) throws Exception;
 
-    /** The visible food of a source's id (to find a food imported or fetched before), {@code null} when there is none. */
+    /**
+     * The visible food of a source's id (to find a food imported or fetched before), a reference database's food cached
+     * when it is not stored yet; {@code null} when there is none.
+     */
     Food findBySource(String source, String sourceId) throws Exception;
+
+    /**
+     * The stored food of a food: a transient reference food is cached (stored as a shared food, or the copy stored
+     * before, its values from the file); a stored food is returned as it is.
+     */
+    Food cache(Food food) throws Exception;
+
+    /**
+     * Updates a cached reference food from its database's food (name, category, portions, values): an import of the
+     * database's next release. Administrators and the application's own work only.
+     */
+    Food updateCached(Food cached, ImportedFood item) throws Exception;
+
+    /** The stored shared foods (the cached copies) of a reference database. */
+    List<Food> findCached(String source) throws Exception;
 
     /** The food of the uuid when the user may see it (their own or shared, not deleted), else {@code null}. */
     Food findVisible(String uuid) throws Exception;
 
-    /**
-     * The shared food (no owner) of a source's id, deleted or not, {@code null} when there is none: what a bulk import
-     * of a food database updates.
-     */
+    /** The stored shared food (no owner) of a source's id, deleted or not, {@code null} when there is none. */
     Food findSharedBySource(String source, String sourceId) throws Exception;
 
-    /** How many shared foods (not deleted) each source has, by source code. */
+    /** How many foods each reference database's file has, by source code. */
     Map<String, Long> countSharedBySource() throws Exception;
 
     /** Saves a food shared by every user (no owner): administrators and the application's own work only. */

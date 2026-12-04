@@ -33,7 +33,11 @@ public enum FoodDatabase {
             "https://www.gov.uk/government/publications/composition-of-foods-integrated-dataset-cofid",
             NM_L.ENUM_FOOD_DATABASE_COFID, NM_L.MSG_FOOD_DATABASE_COFID),
     FINELI(FoodSources.FINELI, Format.FINELI_CSV, "https://fineli.fi/fineli/en/avoin-data",
-            NM_L.ENUM_FOOD_DATABASE_FINELI, NM_L.MSG_FOOD_DATABASE_FINELI);
+            NM_L.ENUM_FOOD_DATABASE_FINELI, NM_L.MSG_FOOD_DATABASE_FINELI),
+    USDA_BRANDED(FoodSources.USDA_BRANDED, Format.USDA_JSON, "https://fdc.nal.usda.gov/download-datasets",
+            NM_L.ENUM_FOOD_DATABASE_USDA_BRANDED, NM_L.MSG_FOOD_DATABASE_USDA_BRANDED),
+    OPEN_FOOD_FACTS(FoodSources.OPEN_FOOD_FACTS, Format.OFF_CSV, "https://world.openfoodfacts.org/data",
+            NM_L.ENUM_FOOD_DATABASE_OPEN_FOOD_FACTS, NM_L.MSG_FOOD_DATABASE_OPEN_FOOD_FACTS);
 
     /** The kinds of file the databases come in. */
     public enum Format {
@@ -56,7 +60,9 @@ public enum FoodDatabase {
         /** CoFID's XLSX workbook. */
         COFID_XLSX(NM_L.ENUM_FOOD_DATABASE_FORMAT_COFID_XLSX),
         /** Fineli's ZIP of CSV tables. */
-        FINELI_CSV(NM_L.ENUM_FOOD_DATABASE_FORMAT_FINELI_CSV);
+        FINELI_CSV(NM_L.ENUM_FOOD_DATABASE_FORMAT_FINELI_CSV),
+        /** Open Food Facts' CSV export (gzip or unpacked). */
+        OFF_CSV(NM_L.ENUM_FOOD_DATABASE_FORMAT_OFF_CSV);
 
         private final NM_L label;
 

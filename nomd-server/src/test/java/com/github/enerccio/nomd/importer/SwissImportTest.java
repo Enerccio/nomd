@@ -71,7 +71,7 @@ class SwissImportTest extends NomdTestBase {
         assertThat(result.warnings()).anyMatch(w -> w.contains("chloride (cl) (mg)"))
                 .noneMatch(w -> w.contains("niacin equivalent") || w.contains("activity, re"));
 
-        Food cheese = foodService.findSharedBySource(FoodSources.SWISS, "99501");
+        Food cheese = foodService.findBySource(FoodSources.SWISS, "99501");
         assertThat(cheese.isShared()).isTrue();
         assertThat(cheese.getName()).isEqualTo("Test cheese, hard");
         assertThat(cheese.getAliases()).containsExactly("Hard test cheese");
@@ -91,7 +91,7 @@ class SwissImportTest extends NomdTestBase {
         assertThat(values.get(Nutrient.MAGNESIUM)).isEqualTo(40.0);
         assertThat(values.get(Nutrient.IODINE)).isEqualTo(15.0);
 
-        Food juice = foodService.findSharedBySource(FoodSources.SWISS, "99502");
+        Food juice = foodService.findBySource(FoodSources.SWISS, "99502");
         Map<Nutrient, Double> juiceValues = foodService.getNutrients(juice);
         assertThat(juiceValues.get(Nutrient.ENERGY)).isCloseTo(180 / 4.184, within(1e-9));
         // without fiber, the total carbohydrates are unknown
@@ -99,7 +99,7 @@ class SwissImportTest extends NomdTestBase {
         assertThat(juiceValues.get(Nutrient.SODIUM)).isCloseTo(100.0, within(1e-9));
         assertThat(juice.getPortions()).extracting(p -> p.name() + "=" + p.grams()).containsExactly("100 ml=104.0");
 
-        Food water = foodService.findSharedBySource(FoodSources.SWISS, "99503");
+        Food water = foodService.findBySource(FoodSources.SWISS, "99503");
         assertThat(water.getCategory()).isEqualTo("Non-alcoholic beverages/Mineral water");
     }
 

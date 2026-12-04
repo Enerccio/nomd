@@ -53,7 +53,8 @@ public class FoodDatabasePanel {
     private static final Logger log = LoggerFactory.getLogger(FoodDatabasePanel.class);
 
     /** The largest upload: SR Legacy's JSON unpacked is about 200 MB, the ZIP 12 MB; BLS's XLSX is smaller. */
-    private static final long MAX_UPLOAD = 512L * 1024 * 1024;
+    /** Open Food Facts' export is about 1.5 GB. */
+    private static final long MAX_UPLOAD = Integer.MAX_VALUE;
 
     @Autowired
     private Localization loc;
@@ -131,6 +132,7 @@ public class FoodDatabasePanel {
             case CIQUAL_XML -> new String[]{".zip"};
             case COFID_XLSX -> new String[]{".xlsx"};
             case FINELI_CSV -> new String[]{".zip"};
+            case OFF_CSV -> new String[]{".gz", ".csv"};
         });
         upload.setMaxFileSize((int) Math.min(Integer.MAX_VALUE, MAX_UPLOAD));
         upload.setUploadButton(new Button(loc.getValue(L.LABEL_UPLOAD_FILE), Solid.UPLOAD.create()));
@@ -248,7 +250,7 @@ public class FoodDatabasePanel {
                     @APIParameter(name = "result", type = FoodDatabaseImportService.Result.class)},
             locals = {@APILocals(name = "text", type = String.class)})
     private void showResult(Card card, FoodDatabaseImportService.Result result) {
-        String text = loc.getValue(NM_L.MSG_FOOD_DATABASE_IMPORTED).formatted(result.foods(), result.created(), result.skipped(),
+        String text = loc.getValue(NM_L.MSG_FOOD_DATABASE_IMPORTED).formatted(result.foods(), result.refreshed(), result.skipped(),
                 result.warnings().size());
         card.status().setText(text);
         Notification.success(text, Notification.DURATION_LONGER);

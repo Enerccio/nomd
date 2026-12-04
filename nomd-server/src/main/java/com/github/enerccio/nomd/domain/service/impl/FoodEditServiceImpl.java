@@ -5,7 +5,9 @@ import com.github.enerccio.llm.commons.domain.traits.CommonTx;
 import com.github.enerccio.llm.commons.domain.traits.CommonTxReadOnly;
 import com.github.enerccio.nomd.domain.collections.FoodSources;
 import com.github.enerccio.nomd.domain.collections.Nutrient;
+import com.github.enerccio.nomd.domain.importer.ImportedFood;
 import com.github.enerccio.nomd.domain.model.Amounts;
+import com.github.enerccio.nomd.domain.reference.ReferenceStore;
 import com.github.enerccio.nomd.domain.model.Portion;
 import com.github.enerccio.nomd.domain.model.impl.DiaryEntry;
 import com.github.enerccio.nomd.domain.model.impl.Food;
@@ -38,6 +40,9 @@ public class FoodEditServiceImpl implements FoodEditService {
 
     @Autowired
     private User currentUser;
+
+    @Autowired
+    private ReferenceStore referenceStore;
 
     @Override
     @CommonTxReadOnly
@@ -152,7 +157,7 @@ public class FoodEditServiceImpl implements FoodEditService {
     @Override
     @CommonTx
     public Food duplicate(Food food, String name) throws Exception {
-        Food source = foodService.findVisible(food.getUuid());
+        Food source = food.getId() == null ? foodService.cache(food) : foodService.findVisible(food.getUuid());
         if (source == null) {
             throw new IllegalArgumentException("Not a food of the user");
         }
@@ -212,6 +217,50 @@ public class FoodEditServiceImpl implements FoodEditService {
             }
         }
         return new ArrayList<>(categories);
+    }
+
+    @Override
+    @CommonTx
+    public Refreshed refreshCached(String source) throws Exception {
+        int foods = 0;
+        int entries = 0;
+        int recipes = 0;
+        for (Food cached : foodService.findCached(source)) {
+            ImportedFood item = referenceStore.find(source, cached.getSourceId());
+            if (item == null) {
+                continue;
+            }
+            List<Portion> before = cached.getPortions();
+            Map<Nutrient, Double> valuesBefore = foodService.getNutrients(cached);
+            Food saved = foodService.updateCached(cached, item);
+            foods++;
+            Set<String> changed = changedPortions(before, saved);
+            boolean valuesChanged = !valuesBefore.equals(foodService.getNutrients(saved));
+            if (!changed.isEmpty()) {
+                for (DiaryEntry entry : diaryEntryRepository.findAllByFood(saved)) {
+                    if (entry.getPortion() != null && changed.contains(entry.getPortion())) {
+                        follow(entry, saved);
+                        diaryEntryRepository.save(entry);
+                        entries++;
+                    }
+                }
+            }
+            if (valuesChanged || !changed.isEmpty()) {
+                for (Long id : foodService.findRecipeIdsUsing(saved)) {
+                    Food recipe = foodService.find(id);
+                    if (recipe == null || recipe.isDeleted()) {
+                        continue;
+                    }
+                    if (changed.isEmpty()) {
+                        foodService.computeRecipe(recipe);
+                    } else {
+                        foodService.setIngredients(recipe, followIngredients(foodService.getIngredients(recipe), saved, changed));
+                    }
+                    recipes++;
+                }
+            }
+        }
+        return new Refreshed(foods, entries, recipes);
     }
 
     private boolean ownedByUser(Food food) {

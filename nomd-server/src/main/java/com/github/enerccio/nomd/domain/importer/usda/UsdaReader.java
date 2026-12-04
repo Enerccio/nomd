@@ -26,8 +26,8 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 
 /**
- * Reads a JSON download of USDA FoodData Central (Foundation Foods, SR Legacy, FNDDS): the ZIP as downloaded or the
- * JSON inside it, as a stream (SR Legacy's JSON is about 200 MB). Branded foods are refused.
+ * Reads a JSON download of USDA FoodData Central (Foundation Foods, SR Legacy, FNDDS, Branded): the ZIP as downloaded
+ * or the JSON inside it, as a stream (SR Legacy's JSON is about 200 MB, Branded's about 3 GB).
  */
 public class UsdaReader implements FoodDatabaseReader {
 
@@ -107,12 +107,19 @@ public class UsdaReader implements FoodDatabaseReader {
             }
             UsdaNutrients.Values values = UsdaNutrients.map(item.foodNutrients());
             values.unmapped().forEach(sink::unmapped);
-            String name = item.description().trim();
+            String name = sentenceCase(item.description().trim());
             for (String problem : values.problems()) {
                 sink.warn("\"" + name + "\" (" + item.fdcId() + "): " + problem);
             }
+            List<Portion> portions = portions(item.foodPortions());
+            Portion serving = serving(item);
+            if (serving != null) {
+                portions.addFirst(serving);
+            }
+            String barcode = item.gtinUpc() == null ? null : item.gtinUpc().replaceAll("[^0-9]", "");
             sink.food(new ImportedFood(source, String.valueOf(item.fdcId()), name, List.of(), category(item),
-                    FOOD_URL.formatted(item.fdcId()), portions(item.foodPortions()), values.values()));
+                    FOOD_URL.formatted(item.fdcId()), portions, values.values(), brand(item),
+                    barcode == null || barcode.isEmpty() ? List.of() : List.of(barcode)));
         }
         reader.endArray();
     }
@@ -120,13 +127,12 @@ public class UsdaReader implements FoodDatabaseReader {
     /**
      * The source of a food: by its data type, by the name of its array when the type is missing.
      *
-     * @throws IllegalArgumentException for branded foods
      */
     static String source(String dataType, String arrayName) {
         String type = dataType == null || dataType.isBlank() ? arrayName : dataType;
         String t = type == null ? "" : type.toLowerCase(Locale.ROOT).replaceAll("[^a-z]", "");
         if (t.contains("branded")) {
-            throw new IllegalArgumentException("Branded foods are not imported (see the design: Open Food Facts covers products)");
+            return FoodSources.USDA_BRANDED;
         }
         if (t.contains("foundation")) {
             return FoodSources.USDA_FOUNDATION;
@@ -140,7 +146,45 @@ public class UsdaReader implements FoodDatabaseReader {
         return null;
     }
 
+    /** The label's serving of a branded food, {@code null} without one. */
+    static Portion serving(UsdaFood item) {
+        if (item.servingSize() == null || !(item.servingSize() > 0) || item.servingSizeUnit() == null) {
+            return null;
+        }
+        String unit = switch (item.servingSizeUnit().trim().toLowerCase(Locale.ROOT)) {
+            case "g", "grm" -> "g";
+            // the values are per 100 ml then, so the millilitres weigh as the grams do
+            case "ml", "mlt" -> "ml";
+            default -> null;
+        };
+        if (unit == null) {
+            return null;
+        }
+        double size = item.servingSize();
+        String amount = (size == Math.rint(size) ? String.valueOf((long) size) : String.valueOf(size)) + " " + unit;
+        String text = item.householdServingFullText() == null ? "" : item.householdServingFullText().trim();
+        String name = text.isEmpty() || text.equalsIgnoreCase(amount) ? "1 serving (" + amount + ")" : text + " (" + amount + ")";
+        return new Portion("serving", name, size);
+    }
+
+    private static String brand(UsdaFood item) {
+        String brand = item.brandName() != null && !item.brandName().isBlank() ? item.brandName() : item.brandOwner();
+        return brand == null || brand.isBlank() ? null : sentenceCase(brand.trim());
+    }
+
+    /** "CHOCOLATE CHIP COOKIES" as "Chocolate chip cookies"; a name with small letters stays as it is. */
+    static String sentenceCase(String text) {
+        if (text.isEmpty() || !text.equals(text.toUpperCase(Locale.ROOT)) || text.equals(text.toLowerCase(Locale.ROOT))) {
+            return text;
+        }
+        String lower = text.toLowerCase(Locale.ROOT);
+        return Character.toUpperCase(lower.charAt(0)) + lower.substring(1);
+    }
+
     private static String category(UsdaFood item) {
+        if (item.brandedFoodCategory() != null && !item.brandedFoodCategory().isBlank()) {
+            return item.brandedFoodCategory().trim();
+        }
         if (item.foodCategory() != null && item.foodCategory().description() != null && !item.foodCategory().description().isBlank()) {
             return item.foodCategory().description().trim();
         }

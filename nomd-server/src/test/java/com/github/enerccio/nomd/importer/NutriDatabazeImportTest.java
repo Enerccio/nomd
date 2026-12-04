@@ -56,7 +56,7 @@ class NutriDatabazeImportTest extends NomdTestBase {
         assertThat(result.foods()).isEqualTo(2);
         assertThat(result.warnings()).noneMatch(w -> w.startsWith("Not in nomd's catalog"));
 
-        Food dumpling = foodService.findSharedBySource(FoodSources.NUTRIDATABAZE, "9901");
+        Food dumpling = foodService.findBySource(FoodSources.NUTRIDATABAZE, "9901");
         assertThat(dumpling.isShared()).isTrue();
         assertThat(dumpling.getName()).isEqualTo("Test bread dumpling");
         assertThat(dumpling.getAliases()).containsExactly("Testovací knedlík houskový");
@@ -69,7 +69,7 @@ class NutriDatabazeImportTest extends NomdTestBase {
         assertThat(values.get(Nutrient.SODIUM)).isEqualTo(400.0);
         assertThat(values).doesNotContainKey(Nutrient.TRANS);
 
-        Food cheese = foodService.findSharedBySource(FoodSources.NUTRIDATABAZE, "9902");
+        Food cheese = foodService.findBySource(FoodSources.NUTRIDATABAZE, "9902");
         // no English name: the Czech one
         assertThat(cheese.getName()).isEqualTo("Testovací sýr");
         Map<Nutrient, Double> cheeseValues = foodService.getNutrients(cheese);
@@ -86,7 +86,7 @@ class NutriDatabazeImportTest extends NomdTestBase {
         Path file = Files.writeString(dir.resolve("utf8.csv"), text, StandardCharsets.UTF_8);
         importService.importFile(FoodDatabase.NUTRIDATABAZE, file, null);
 
-        assertThat(foodService.findSharedBySource(FoodSources.NUTRIDATABAZE, "9911").getAliases())
+        assertThat(foodService.findBySource(FoodSources.NUTRIDATABAZE, "9911").getAliases())
                 .containsExactly("Testovací knedlík houskový");
     }
 

@@ -6,9 +6,9 @@ data looks like, and what is still open.
 Status: the Maven skeleton exists (`nomd-protocol`, `nomd-server` on llm-vaadin-commons, ported from LingoLLM): it
 boots to the login and a workspace with a placeholder Diary part and the food sections (see [Workspace](#workspace)). The data model is built (entities, schema,
 services, tests; see [Data model](#data-model)). A food opens in its section with its label, portions and values, editable when it is the user's own (see [Workspace](#workspace)). The settings have the user's body and daily energy (BMR, TDEE, the daily calorie limit, see [Body and daily energy](#body-and-daily-energy-settings--general)). nomd's own data file (export and import of a user's foods, recipes, diary, biometrics, exercise and targets, an
-upload in the Diary part, see [Data file](#data-file)) and, as shared foods, imports for USDA FoodData Central, the German BLS 4.0, the Czech NutriDatabáze, the Canadian Nutrient File, the Swiss Food Composition Database, the Swedish Food Agency's database, the Japanese standard tables, Ciqual, CoFID and Fineli (Admin
+upload in the Diary part, see [Data file](#data-file)) and the shared foods: reference databases (one read-only SQLite file each; the foods in use are cached in the main database, see [Reference databases](#reference-databases-and-the-cache-of-used-foods-decided)): imports for USDA FoodData Central (with Branded Foods), the German BLS 4.0, the Czech NutriDatabáze, the Canadian Nutrient File, the Swiss Food Composition Database, the Swedish Food Agency's database, the Japanese standard tables, Ciqual, CoFID, Fineli and Open Food Facts (Admin
 → Food databases, see [USDA import](#usda-import), [BLS import](#bls-import) and
-[NutriDatabáze import](#nutridatabáze-import), [CNF import](#cnf-import), [Swiss import](#swiss-import), [Swedish import](#swedish-import), [Japanese import](#japanese-import), [Ciqual import](#ciqual-import), [CoFID import](#cofid-import), [Fineli import](#fineli-import)). There is no diary UI, matching or API yet. Personal data
+[NutriDatabáze import](#nutridatabáze-import), [CNF import](#cnf-import), [Swiss import](#swiss-import), [Swedish import](#swedish-import), [Japanese import](#japanese-import), [Ciqual import](#ciqual-import), [CoFID import](#cofid-import), [Fineli import](#fineli-import), [Open Food Facts import](#open-food-facts-import)). There is no diary UI, matching or API yet. Personal data
 used during development (Cronometer exports, foods and recipes read from Cronometer) lives in `private/`, never in
 git.
 
@@ -109,13 +109,15 @@ Branded products and the user's own:
 
 | Source | What it gives | License | Used for |
 |---|---|---|---|
-| Open Food Facts | barcodes, branded products, label nutrients only | ODbL | branded products, filtered to the chosen countries; unknown barcodes fetched on demand |
+| Open Food Facts | barcodes, branded products, label nutrients only | ODbL | branded products, every product with a name and energy (**imported**, a reference file); unknown barcodes fetched on demand |
+| USDA FoodData Central Branded Foods | US packaged products, barcodes, label nutrients only | CC0 | US products (**imported**, a reference file) |
 | kaloricketabulky.cz (plugin) | ~1.1 M Czech/Slovak foods and products, label-level nutrients | site terms, see below | local products the others lack, looked up on demand |
 | Custom foods | user's own, usually from a label | — | everything local the others lack |
 | Recipes | sums of ingredients | — | home cooking, batch cooking |
 
-USDA's Branded dataset is left out: it is huge and American, and Open Food Facts and the providers below cover
-European supermarkets. Not available: NCCDB and CRDB (Cronometer's, licensed), EuroFIR's aggregated access (paid),
+USDA's Branded dataset was left out at first (huge and American); with the reference files (see [Reference
+databases](#reference-databases-and-the-cache-of-used-foods-decided)) its size costs the main database nothing, so it
+is imported too, next to Open Food Facts; kaloricketabulky (a provider, below) covers Czech supermarkets. Not available: NCCDB and CRDB (Cronometer's, licensed), EuroFIR's aggregated access (paid),
 the Polish tables of NIZP PZH-PIB (4th edition, 2017: an XLSX sold under a licence agreement), the Slovak Food
 Composition Data Bank (pbd-online.sk: only an online browser, non-commercial use, datasets on request); both were
 checked on 2026-12-03 and skipped. Foods that came from Cronometer's databases are matched to the open sources; the import
@@ -127,12 +129,13 @@ uploads each download, and whether a database's licence allows using it on that 
 users) is the administrator's or the host's responsibility, not nomd's. The import page says so.
 
 **The supported databases are a fixed list (decided).** Admin → Food databases lists every database nomd can import
-(`FoodDatabase`: USDA Foundation Foods, SR Legacy, FNDDS, BLS 4.0, NutriDatabáze, CNF 2015, the Swiss, Swedish and Japanese databases, Ciqual, CoFID, Fineli), each as a card with what it is,
+(`FoodDatabase`: USDA Foundation Foods, SR Legacy, FNDDS, BLS 4.0, NutriDatabáze, CNF 2015, the Swiss, Swedish and Japanese databases, Ciqual, CoFID, Fineli, USDA Branded Foods, Open Food Facts), each as a card with what it is,
 which file to upload and its licence, a link to its download page, the number of its foods on the server, and its own
 upload. There is no guessing which database a file is: the administrator uploads into a database, and a file of
 another one is refused before anything is written ("This file is not BLS: it looks like a USDA FoodData Central
 download"). The format is checked from the file's start; USDA's three databases share one format, so their file is
-told by its first food's data type. Uploading a newer release into the same card updates its foods.
+told by its first food's data type. Uploading a newer release into the same card replaces the database's reference
+file and refreshes the foods of it that are in use.
 
 **US versus European data.** Raw foods (a tomato, an egg, chicken breast) are nearly the same everywhere, so the
 source matters in three places only:
@@ -145,6 +148,33 @@ source matters in three places only:
 3. **Dishes.** FNDDS's "lasagna" is an American lasagna; the user's own recipes win.
 
 Every source maps into the same nutrient catalog, and every value keeps its source.
+
+### Reference databases and the cache of used foods (decided)
+
+The imported databases (USDA, BLS, NutriDatabáze and the other national tables, then Open Food Facts and USDA
+Branded) are **reference data**, not part of the main database. Each source is a **read-only SQLite file of its own**
+(`<application folder>/reference/<source>.sqlite`, `ReferenceStore`): one wide table (source id, name, brand, aliases,
+category, link, portions, barcodes, and a column per nutrient of the catalog, per 100 g), an FTS5 index of the name and
+the rest (diacritics do not matter, the name weighs more) and a barcode index. Only administrators import them (Admin
+→ Food database): an import builds a new file next to the old one and swaps it in, so a newer release replaces the
+source as a whole, and a source is removed by deleting its file.
+
+- The main database (`nomd.sqlite`) keeps the users' own foods, recipes, diary and settings, and a **cache of the
+  reference foods in use**: a reference food is copied in as a shared food (no owner, its source and source id) the
+  first time it is logged, used in a recipe, duplicated or referred to by an imported data file
+  (`FoodService.cache`). Everything the diary and recipes point at is then in the main database, and a day's totals
+  stay one SQL sum.
+- **Re-importing a source refreshes the cached copies** of its foods from the new file (name, category, portions,
+  values), so the diary entries and recipes that use them follow the new release (decided: the corrections of a new
+  release are wanted more than past days staying as they were). A cached food the new release no longer has stays as
+  it is.
+- Searching, barcode lookup and the matcher's candidates ask the user's own foods (the main database's index) and the
+  reference files (each file's index, merged by rank). A reference food not cached yet is shown as a food without an
+  id, read only, its values read from its file; using it caches it.
+- Why: the reference data is most of the size (44,000 foods and 2.3 million value rows of the national tables were
+  most of a 423 MB `nomd.sqlite`, of which about 800 foods were used; the branded databases are gigabytes), and none of
+  it belongs in the backups, exports or migrations of the users' data. A file per source is rebuilt or dropped without
+  touching anything else.
 
 ### Food providers (extension point)
 
@@ -201,15 +231,20 @@ search and one confirmation.
 **Built** (`FoodDatabaseImportService` with `UsdaReader`, Admin → Food databases, a card per USDA database). An
 administrator uploads a JSON download of FoodData Central
 as it comes from `fdc.nal.usda.gov` (Download Datasets: the ZIP, or the JSON inside it): Foundation Foods, SR Legacy or
-FNDDS. Branded foods are refused. The server does not download anything itself, so it works offline and the
+FNDDS or Branded Foods. The server does not download anything itself, so it works offline and the
 administrator picks the release.
 
-- **Shared foods.** Every food becomes a shared food (no owner), source `usda-foundation`, `usda-sr-legacy` or
-  `usda-fndds`, source id the FDC id, provenance `DATABASE`, the FDC page as its URL and the food category (WWEIA's for
-  FNDDS). This answers the first open decision for USDA: one read-only copy for all users.
-- **Again is an update.** Importing a file again (a newer release) updates the foods by source and FDC id; a food an
-  administrator deleted stays deleted. Portions are keyed by FDC's portion id (unique; the sequence number repeats
-  within some Foundation foods), so diary entries keep them.
+- **Reference foods.** Every food goes into the database's reference file, source `usda-foundation`,
+  `usda-sr-legacy`, `usda-fndds` or `usda-branded`, source id the FDC id, provenance `DATABASE`, the FDC page as its
+  URL and the food category (WWEIA's for FNDDS, the branded category for Branded). One read-only copy for all users; a
+  food in use is cached in the main database (see [Reference
+  databases](#reference-databases-and-the-cache-of-used-foods-decided)).
+- **Again is a refresh.** Importing a file again (a newer release) replaces the file and refreshes the cached foods by
+  source and FDC id. Portions are keyed by FDC's portion id (unique; the sequence number repeats within some
+  Foundation foods), so diary entries keep them.
+- **Branded foods** add the brand (the brand name, else the owner), the barcode (GTIN/UPC) and the label's serving as
+  the first portion ("2 cookies (30 g)"; a serving in ml weighs as many grams, since FDC's values are then per 100
+  ml). All-capital names are written as a sentence ("TEST OAT COOKIES" as "Test oat cookies").
 - **Values** are per 100 g, as FDC gives them, matched by the nutrient number to the catalog's USDA number and
   converted to the catalog's unit. A row without an amount is unknown, not zero. Where a food lacks the catalog's
   number, the same quantity under another number stands in, only then: energy from Atwater specific (958), general
@@ -223,11 +258,12 @@ administrator picks the release.
 - **Portions** are FDC's with a weight: FNDDS's description ("1 cup"), the others' amount, unit and modifier
   ("1 tablespoon", "1 oz"; the unit "undetermined" left out, "RACC", the US label serving, shown as "serving (RACC)").
 - **Reading.** The file is read as a stream (SR Legacy's JSON is about 200 MB) and every array of foods in it is read,
-  whatever its name; a food's data type decides its source. Each food is saved in its own transaction, as in the
-  Cronometer import, on a thread of its own; the page shows the progress and, at the end, the nutrients nomd's catalog
+  whatever its name; a food's data type decides its source. The foods are written into a new reference file, on a
+  thread of its own; the page shows the progress and, at the end, the nutrients nomd's catalog
   lacks (by number and how many foods have them) and other warnings.
 - **Tests** on made-up foods of each dataset's shape; an opt-in test imports a real download
-  (`-Dnomd.fooddb.file=<zip>`). Checked against the real downloads (2026-12-03):
+  (`-Dnomd.fooddb.files=USDA_SR_LEGACY=<zip>,...`, with `-Dnomd.reference.out=<folder>` to write the files into an
+  application folder's `reference/`). Checked against the real downloads (2026-12-03):
   - Foundation Foods 2026-10-29: 424 foods in about 2 s; 50 have no energy (dry beans at 0 % moisture, salt), energy
     of 279 comes from the Atwater numbers; no folate (see above).
   - SR Legacy 2018-04 (210 MB of JSON): 7,793 foods in about 45 s; the stand-ins give ALA and LA to about 5,000 foods.
@@ -564,6 +600,29 @@ on Thursday. So in nomd a recipe is **weight-based** by default:
 - The Cronometer import keeps both modes it finds: weight-based recipes (with their total weight) and
   serving-based ones.
 
+### Open Food Facts import
+
+**Built** (`OpenFoodFactsReader`, Admin → Food databases, the Open Food Facts card). The administrator uploads Open
+Food Facts' CSV export as downloaded (`en.openfoodfacts.org.products.csv.gz`, about 1.5 GB, or unpacked); it goes into
+the reference file `off.sqlite`.
+
+- **Which products.** Every product with a barcode, a name and its energy (kcal, else kJ); the rest (no energy, no
+  name) is left out. All countries: the file is a reference file, so its size costs the main database nothing (this
+  settles which countries to import).
+- **Values** are the `_100g` columns (per 100 g, per 100 ml for drinks), in grams except energy and alcohol (% vol, ×
+  0.789 g/ml); sodium from salt / 2.5 when the product has no sodium. A value that cannot be (negative, over 100 g in
+  100 g, over 950 kcal) is left out.
+- **The product**: the barcode as the source id and its barcode, the first brand, the main category (else the most
+  specific one), the generic name as an alias, the product page as its link, and as portions the label's serving
+  ("1 serving (45 g)") and the package ("1 package (500 g)") when their weight is known.
+- **Reading**: the export is read as a stream, one product a line, split at tabs only (its texts hold no tabs or line
+  breaks and its quotes are not special); columns are found by name.
+- **Checked** against the export of 2026-12-04: 3,506,769 products in 194 s (1,439,283 left out), a 1.6 GB file; a
+  search of a common word ("milk", 47,000 matches) takes about 0.1 s once the file is in the page cache, because the
+  matches are ranked in the index before the wide rows are read. USDA Branded 2026-10-29: 434,001 foods in 23 s, a
+  216 MB file. The ranks of different files are not quite comparable (each file's bm25 has its own statistics), so a
+  search mixes the sources by rank only roughly.
+
 ### Cookware and the weighing calculator
 
 Food is weighed in whatever it was cooked or stored in, so nomd keeps an **inventory of the user's cookware**: pots,
@@ -887,7 +946,6 @@ The rules are in `CLAUDE.md`. The model id is not written into commit messages, 
 - Whether to keep the raw Garmin heart-rate series.
 - Whether Foundation Foods' total folate (417) may stand in for folate DFE where the food is neither enriched nor
   fortified (it is equal then), and how an import would know that.
-- Which Open Food Facts countries to import by default.
 - Plate photos at all, given how poor portion estimates from photos are.
 - Which shops' receipts to support first, and in what form (photo, PDF, the shop app's export).
 - Whether a GDPR export from Cronometer (a data request under Articles 15 and 20) replaces the data read from its web

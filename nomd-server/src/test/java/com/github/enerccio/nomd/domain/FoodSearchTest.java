@@ -62,10 +62,10 @@ class FoodSearchTest extends NomdTestBase {
         own.setName(tag + " bread from the bakery");
         own = foodService.save(own);
         assertThat(foodService.search(tag + " bread", 10)).extracting(Food::getId).containsExactly(own.getId(), shared.getId());
-        // candidates for matching are shared foods only
-        // (any word counts, so other tests' breads may follow)
-        assertThat(foodService.findSharedCandidates(tag + " bread", 10)).extracting(Food::getId)
-                .startsWith(shared.getId()).doesNotContain(own.getId());
+        // candidates for matching are shared foods only: the reference databases' first, then the shared foods made
+        // here (any word counts, so other tests' breads come too)
+        assertThat(foodService.findSharedCandidates(tag + " bread", 50)).extracting(Food::getId)
+                .contains(shared.getId()).doesNotContain(own.getId());
         // the food database: shared foods with every word, none for a text without words
         assertThat(foodService.searchShared(tag + " bread", 10)).extracting(Food::getId).containsExactly(shared.getId());
         assertThat(foodService.searchShared("\"*()", 10)).isEmpty();

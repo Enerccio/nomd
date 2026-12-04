@@ -6,6 +6,10 @@ import com.github.enerccio.nomd.domain.collections.Nutrient;
 import com.github.enerccio.nomd.domain.collections.Provenance;
 import com.github.enerccio.nomd.domain.model.impl.Food;
 import com.github.enerccio.nomd.domain.service.FoodService;
+import com.github.enerccio.nomd.domain.service.DiaryEntryService;
+import com.github.enerccio.nomd.domain.model.impl.DiaryEntry;
+import com.github.enerccio.nomd.domain.model.impl.RecipeIngredient;
+import com.github.enerccio.nomd.domain.collections.FoodKind;
 import com.github.enerccio.nomd.domain.service.FoodDatabaseImportService;
 import com.github.enerccio.nomd.test.NomdTestBase;
 import org.junit.jupiter.api.Test;
@@ -99,6 +103,9 @@ class UsdaImportTest extends NomdTestBase {
     @Autowired
     private FoodService foodService;
 
+    @Autowired
+    private DiaryEntryService diaryEntryService;
+
     @TempDir
     Path dir;
 
@@ -109,9 +116,9 @@ class UsdaImportTest extends NomdTestBase {
         FoodDatabaseImportService.Result result = importService.importFile(FoodDatabase.USDA_SR_LEGACY, json("sr.json", SR_LEGACY), progress::add);
 
         assertThat(result.foods()).isEqualTo(1);
-        assertThat(result.created()).isEqualTo(1);
+        assertThat(result.refreshed()).isZero();
         assertThat(result.warnings()).anyMatch(w -> w.contains("999 Mystery acid"));
-        Food cheese = foodService.findSharedBySource(FoodSources.USDA_SR_LEGACY, "9100001");
+        Food cheese = foodService.findBySource(FoodSources.USDA_SR_LEGACY, "9100001");
         assertThat(cheese.isShared()).isTrue();
         assertThat(cheese.getName()).isEqualTo("Test cheese, hard");
         assertThat(cheese.getCategory()).isEqualTo("Dairy and Egg Products");
@@ -138,7 +145,7 @@ class UsdaImportTest extends NomdTestBase {
         FoodDatabaseImportService.Result result = importService.importFile(FoodDatabase.USDA_FOUNDATION, zip("foundation.zip", "foundation.json", FOUNDATION), null);
 
         assertThat(result.foods()).isEqualTo(1);
-        Food lentils = foodService.findSharedBySource(FoodSources.USDA_FOUNDATION, "9100002");
+        Food lentils = foodService.findBySource(FoodSources.USDA_FOUNDATION, "9100002");
         Map<Nutrient, Double> values = foodService.getNutrients(lentils);
         // the specific factors before the general ones
         assertThat(values.get(Nutrient.ENERGY)).isEqualTo(340.0);
@@ -159,40 +166,114 @@ class UsdaImportTest extends NomdTestBase {
         loginAdmin();
         importService.importFile(FoodDatabase.USDA_FNDDS, json("fndds.json", FNDDS), null);
 
-        Food soup = foodService.findSharedBySource(FoodSources.USDA_FNDDS, "9100003");
+        Food soup = foodService.findBySource(FoodSources.USDA_FNDDS, "9100003");
         assertThat(soup.getCategory()).isEqualTo("Soups");
         assertThat(soup.getPortions()).extracting(p -> p.name() + "=" + p.grams())
                 .containsExactly("1 cup=245.0", "Quantity not specified=245.0");
     }
 
     @Test
-    void importingAgainUpdatesAndKeepsDeletedFoodsDeleted() throws Exception {
+    void importingAgainRefreshesTheUsedFoodsAndKeepsThoseNoLongerThere() throws Exception {
         loginAdmin();
         String first = SR_LEGACY.replace("9100001", "9100011");
         importService.importFile(FoodDatabase.USDA_SR_LEGACY, json("a.json", first), null);
-        Food food = foodService.findSharedBySource(FoodSources.USDA_SR_LEGACY, "9100011");
+        // used: cached in the main database
+        Food food = foodService.findBySource(FoodSources.USDA_SR_LEGACY, "9100011");
+        assertThat(food.getId()).isNotNull();
 
         FoodDatabaseImportService.Result again = importService.importFile(FoodDatabase.USDA_SR_LEGACY, json("b.json",
                 first.replace("Test cheese, hard", "Test cheese, aged").replace("\"amount\": 25.0", "\"amount\": 26.0")), null);
-        assertThat(again.created()).isZero();
-        Food updated = foodService.findSharedBySource(FoodSources.USDA_SR_LEGACY, "9100011");
+        assertThat(again.refreshed()).isEqualTo(1);
+        Food updated = foodService.findBySource(FoodSources.USDA_SR_LEGACY, "9100011");
         assertThat(updated.getId()).isEqualTo(food.getId());
         assertThat(updated.getName()).isEqualTo("Test cheese, aged");
         assertThat(foodService.getNutrients(updated).get(Nutrient.PROTEIN)).isEqualTo(26.0);
 
-        foodService.delete(updated, false);
-        FoodDatabaseImportService.Result third = importService.importFile(FoodDatabase.USDA_SR_LEGACY, json("c.json", first), null);
-        assertThat(third.foods()).isZero();
-        assertThat(third.skipped()).isEqualTo(1);
-        assertThat(foodService.findSharedBySource(FoodSources.USDA_SR_LEGACY, "9100011").isDeleted()).isTrue();
+        // a release without the food: the cached copy stays as it was
+        FoodDatabaseImportService.Result third = importService.importFile(FoodDatabase.USDA_SR_LEGACY,
+                json("c.json", first.replace("9100011", "9100012")), null);
+        assertThat(third.refreshed()).isZero();
+        Food kept = foodService.findBySource(FoodSources.USDA_SR_LEGACY, "9100011");
+        assertThat(kept.getId()).isEqualTo(food.getId());
+        assertThat(foodService.getNutrients(kept).get(Nutrient.PROTEIN)).isEqualTo(26.0);
     }
 
     @Test
-    void brandedFoodsAndOtherFilesAreRefused() throws Exception {
+    void aDatabaseFoodIsTransientUntilUsedAndItsUsesFollowANewRelease() throws Exception {
+        loginAdmin();
+        String first = SR_LEGACY.replace("9100001", "9100031").replace("Test cheese, hard", "Test cheese, smoked");
+        importService.importFile(FoodDatabase.USDA_SR_LEGACY, json("a.json", first), null);
+
+        login();
+        Food found = foodService.search("Test cheese smoked", 10).getFirst();
+        assertThat(found.getId()).isNull();
+        assertThat(found.isTransient()).isTrue();
+        assertThat(foodService.getNutrients(found).get(Nutrient.PROTEIN)).isEqualTo(25.0);
+        assertThat(foodService.findSharedBySource(FoodSources.USDA_SR_LEGACY, "9100031")).isNull();
+
+        // logging it stores a copy; a recipe uses the same copy
+        DiaryEntry entry = diaryEntryService.log(java.time.LocalDate.of(2026, 1, 5), found, 2, "u11", null);
+        Food cached = entry.getFood();
+        assertThat(cached.getId()).isNotNull();
+        assertThat(cached.isShared()).isTrue();
+        assertThat(entry.getGrams()).isEqualTo(56.7);
+        RecipeIngredient ingredient = new RecipeIngredient();
+        ingredient.setFood(foodService.search("Test cheese smoked", 10).getFirst());
+        ingredient.setAmount(100.0);
+        Food recipe = new Food();
+        recipe.setName("Cheese plate");
+        recipe.setKind(FoodKind.RECIPE);
+        recipe = foodService.setIngredients(recipe, List.of(ingredient));
+        assertThat(foodService.getIngredients(recipe).getFirst().getFood().getId()).isEqualTo(cached.getId());
+        assertThat(foodService.getNutrients(recipe).get(Nutrient.PROTEIN)).isEqualTo(25.0);
+
+        // the next release: an ounce weighs 30 g now and there is more protein
+        loginAdmin();
+        FoodDatabaseImportService.Result again = importService.importFile(FoodDatabase.USDA_SR_LEGACY, json("b.json",
+                first.replace("\"gramWeight\": 28.35", "\"gramWeight\": 30.0").replace("\"amount\": 25.0", "\"amount\": 27.0")), null);
+        assertThat(again.refreshed()).isEqualTo(1);
+        DiaryEntry followed = diaryEntryService.find(entry.getId());
+        assertThat(followed.getAmount()).isEqualTo(2.0);
+        assertThat(followed.getGrams()).isEqualTo(60.0);
+        assertThat(foodService.getNutrients(foodService.find(recipe.getId())).get(Nutrient.PROTEIN)).isEqualTo(27.0);
+    }
+
+    @Test
+    void brandedFoodsComeWithBrandBarcodeAndServing() throws Exception {
+        loginAdmin();
+        importService.importFile(FoodDatabase.USDA_BRANDED, json("branded.json", """
+                {"BrandedFoods": [
+                  {"fdcId": 9100041, "description": "TEST OAT COOKIES", "dataType": "Branded",
+                   "brandOwner": "Test Bakery Inc.", "brandName": "", "gtinUpc": "000123456789",
+                   "servingSize": 30.0, "servingSizeUnit": "GRM", "householdServingFullText": "2 cookies",
+                   "brandedFoodCategory": "Cookies & Biscuits",
+                   "foodNutrients": [
+                     {"amount": 467.0, "nutrient": {"id": 1008, "number": "208", "name": "Energy", "unitName": "KCAL"}},
+                     {"amount": 6.67, "nutrient": {"id": 1003, "number": "203", "name": "Protein", "unitName": "G"}}
+                   ],
+                   "foodPortions": []}
+                ]}"""), null);
+
+        login();
+        Food cookies = foodService.findByBarcode("000123456789").getFirst();
+        assertThat(cookies.isTransient()).isTrue();
+        assertThat(cookies.getSource()).isEqualTo(FoodSources.USDA_BRANDED);
+        assertThat(cookies.getName()).isEqualTo("Test oat cookies");
+        // the brand name is empty: the owner, as written
+        assertThat(cookies.getBrand()).isEqualTo("Test Bakery Inc.");
+        assertThat(cookies.getCategory()).isEqualTo("Cookies & Biscuits");
+        assertThat(cookies.getPortions()).extracting(p -> p.key() + " " + p.name() + "=" + p.grams())
+                .containsExactly("serving 2 cookies (30 g)=30.0");
+        assertThat(foodService.getNutrients(cookies).get(Nutrient.ENERGY)).isEqualTo(467.0);
+        assertThat(foodService.search("Test bakery oat", 10)).extracting(Food::getSourceId).containsExactly("9100041");
+    }
+
+    @Test
+    void otherFilesAreRefused() throws Exception {
         loginAdmin();
         assertThatThrownBy(() -> importService.importFile(FoodDatabase.USDA_FOUNDATION, json("branded.json",
                 "{\"BrandedFoods\": [{\"fdcId\": 1, \"description\": \"x\", \"dataType\": \"Branded\"}]}"), null))
-                .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("Branded");
+                .isInstanceOf(FoodDatabaseImportService.WrongFileException.class);
         assertThatThrownBy(() -> importService.importFile(FoodDatabase.USDA_FOUNDATION, json("empty.json", "{\"other\": 1}"), null))
                 .isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() -> importService.importFile(FoodDatabase.USDA_FOUNDATION, json("broken.json", "not json at all"), null))
@@ -212,7 +293,7 @@ class UsdaImportTest extends NomdTestBase {
                     assertThat(e.getExpected()).isEqualTo(FoodDatabase.USDA_FOUNDATION);
                     assertThat(e.getFound()).isEqualTo(FoodDatabase.USDA_SR_LEGACY.getLabel());
                 });
-        assertThat(foodService.findSharedBySource(FoodSources.USDA_SR_LEGACY, "9100021")).isNull();
+        assertThat(foodService.findBySource(FoodSources.USDA_SR_LEGACY, "9100021")).isNull();
         // a USDA JSON uploaded as BLS: another format
         assertThatThrownBy(() -> importService.importFile(FoodDatabase.BLS, json("usda-as-bls.json", SR_LEGACY), null))
                 .isInstanceOfSatisfying(FoodDatabaseImportService.WrongFileException.class,

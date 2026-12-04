@@ -74,7 +74,7 @@ class BlsImportTest extends NomdTestBase {
         assertThat(result.warnings()).anyMatch(w -> w.startsWith("Not in nomd's catalog: FAX "));
         assertThat(result.warnings()).noneMatch(w -> w.contains("NACL") || w.contains("ENERCJ") || w.contains(" CHO "));
 
-        Food quark = foodService.findSharedBySource(FoodSources.BLS, "X910001");
+        Food quark = foodService.findBySource(FoodSources.BLS, "X910001");
         assertThat(quark.isShared()).isTrue();
         assertThat(quark.getName()).isEqualTo("Test quark, low fat");
         assertThat(quark.getAliases()).containsExactly("Testquark mager");
@@ -97,7 +97,7 @@ class BlsImportTest extends NomdTestBase {
         // the file's code for cysteine
         assertThat(values.get(Nutrient.CYSTINE)).isEqualTo(0.08);
 
-        Food oil = foodService.findSharedBySource(FoodSources.BLS, "X910002");
+        Food oil = foodService.findBySource(FoodSources.BLS, "X910002");
         // no English name: the German one, and no alias
         assertThat(oil.getName()).isEqualTo("Testöl");
         assertThat(oil.getAliases()).isEmpty();
@@ -116,15 +116,15 @@ class BlsImportTest extends NomdTestBase {
         List<Object> row = List.of("X910011", "Testbrot", "Test bread",
                 1000.0, 240.0, 8.0, 1.0, 45.0, 6.0, 3.0, "-", "-", "-", 500.0, "-", "-", 1.25, "-");
         importService.importFile(FoodDatabase.BLS, workbook("a.xlsx", true, List.of(row)), null);
-        Food bread = foodService.findSharedBySource(FoodSources.BLS, "X910011");
+        Food bread = foodService.findBySource(FoodSources.BLS, "X910011");
 
         List<Object> changed = new java.util.ArrayList<>(row);
         changed.set(2, "Test bread, rye");
         changed.set(5, 9.0);
         FoodDatabaseImportService.Result again = importService.importFile(FoodDatabase.BLS, workbook("b.xlsx", true, List.of(changed)), null);
 
-        assertThat(again.created()).isZero();
-        Food updated = foodService.findSharedBySource(FoodSources.BLS, "X910011");
+        assertThat(again.refreshed()).isEqualTo(1);
+        Food updated = foodService.findBySource(FoodSources.BLS, "X910011");
         assertThat(updated.getId()).isEqualTo(bread.getId());
         assertThat(updated.getName()).isEqualTo("Test bread, rye");
         assertThat(foodService.getNutrients(updated).get(Nutrient.PROTEIN)).isEqualTo(9.0);

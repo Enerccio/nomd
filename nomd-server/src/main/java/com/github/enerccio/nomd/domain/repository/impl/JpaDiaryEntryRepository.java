@@ -39,6 +39,14 @@ public class JpaDiaryEntryRepository extends JpaExtendableRepository<DiaryEntry>
     }
 
     @Override
+    public List<DiaryEntry> findAllByFood(Food food) throws Exception {
+        return hydrateAll(entityManager.createQuery("SELECT e FROM DiaryEntry e WHERE e.deleted = false"
+                        + " AND e.food.id = :food ORDER BY e.id", DiaryEntry.class)
+                .setParameter("food", food.getId())
+                .getResultList());
+    }
+
+    @Override
     public Map<String, Double> sumNutrients(User user, LocalDate from, LocalDate to) throws Exception {
         // the food's values count even when the food was deleted later: the entry still says what was eaten
         List<Object[]> rows = entityManager.createQuery("SELECT n.nutrient, SUM(n.amount * e.factor)"

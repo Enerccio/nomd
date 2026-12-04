@@ -43,7 +43,7 @@ public class FoodListView {
     private FoodService foodService;
 
     private final FoodSection section;
-    private final Map<Long, String> energies = new HashMap<>();
+    private final Map<String, String> energies = new HashMap<>();
     private TextField search;
     private Grid<Food> grid;
     private Span hint;
@@ -197,7 +197,7 @@ public class FoodListView {
             returns = @APIReturn(type = String.class),
             parameters = {@APIParameter(name = "food", type = Food.class)})
     private String energy(Food food) {
-        return energies.computeIfAbsent(food.getId(), id -> {
+        return energies.computeIfAbsent(food.getId() != null ? "#" + food.getId() : food.getSource() + ":" + food.getSourceId(), key -> {
             try {
                 Double kcal = foodService.getNutrients(food).get(Nutrient.ENERGY);
                 return kcal == null ? "" : String.format(loc.getLocale(), "%.0f", kcal);
