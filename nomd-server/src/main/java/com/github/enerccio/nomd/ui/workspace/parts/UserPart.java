@@ -34,6 +34,7 @@ import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.select.Select;
 import com.vaadin.flow.component.tabs.TabSheet;
+import com.github.enerccio.llm.commons.ui.components.ApiKeysView;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Configurable;
 
@@ -160,6 +161,8 @@ public class UserPart implements WorkspaceComponent {
         extensionSettings = new Accordion();
         extensionSettings.setSizeFull();
         tabSheet.add(loc.getValue(NM_L.LABEL_EXTENSION_SETTINGS), extensionSettings);
+
+        tabSheet.add(loc.getValue(L.LABEL_API_KEYS), new ApiKeysView());
 
         mainLayout.add(headerLayout, tabSheet);
         mainLayout.setFlexGrow(1, tabSheet);

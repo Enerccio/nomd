@@ -6,3 +6,4 @@ docker-entrypoint.sh                       text eol=lf
 # server update scripts: shell script LF, batch file CRLF
 rebuild.sh                                 text eol=lf
 rebuild.bat                                text eol=crlf
+tools/update-watcher/*.sh                  text eol=lf

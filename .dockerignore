@@ -7,3 +7,9 @@ llm-vaadin-commons-extensions/**/target/
 /private/
 nomd-protocol/target/
 /build/
+llm-vaadin-commons/protocol/target/
+# what Vaadin's development mode leaves in the sources: the production build makes its own
+/nomd-server/src/main/frontend/generated/
+/nomd-server/src/main/bundles/
+/nomd-server/src/main/resources/META-INF/VAADIN/config/flow-build-info.json
+**/.DS_Store

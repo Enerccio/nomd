@@ -11,6 +11,7 @@ import com.github.enerccio.llm.commons.loc.Localization;
 import com.github.enerccio.llm.commons.ui.dialogs.UserDialog;
 import com.github.enerccio.llm.commons.ui.widgets.HTabSheet;
 import com.github.enerccio.llm.commons.ui.widgets.LanguageSelector;
+import com.github.enerccio.llm.commons.ui.widgets.ThemeSwitch;
 import com.github.enerccio.nomd.ui.workspace.parts.*;
 import com.github.enerccio.nomd.ui.workspace.foods.FoodSection;
 import com.github.enerccio.nomd.ui.NomdCssStyles;
@@ -341,6 +342,7 @@ public class DesktopWorkspace implements Workspace {
             returns = @APIReturn(type = Component.class),
             parameters = {@APIParameter(name = "user", type = User.class)},
             locals = {@APILocals(name = "footer", type = VerticalLayout.class),
+                    @APILocals(name = "languageRow", type = HorizontalLayout.class),
                     @APILocals(name = "changePasswordButton", type = Button.class)})
     private Component createFooter(User user) {
         VerticalLayout footer = new VerticalLayout();
@@ -354,7 +356,13 @@ public class DesktopWorkspace implements Workspace {
 
         languageSelector = new LanguageSelector();
         languageSelector.setWidthFull();
-        footer.add(languageSelector);
+        // the language and, beside it, the switch of the light and dark theme (kept in the user's settings)
+        HorizontalLayout languageRow = new HorizontalLayout(languageSelector, new ThemeSwitch());
+        languageRow.setWidthFull();
+        languageRow.setPadding(false);
+        languageRow.setAlignItems(Alignment.END);
+        languageRow.setFlexGrow(1, languageSelector);
+        footer.add(languageRow);
 
         Button changePasswordButton = new Button(loc.getValue(L.LABEL_CHANGE_PASSWORD), Solid.KEY.create());
         changePasswordButton.setWidthFull();

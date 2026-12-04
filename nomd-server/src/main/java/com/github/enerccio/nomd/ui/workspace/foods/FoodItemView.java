@@ -15,7 +15,6 @@ import com.github.enerccio.nomd.domain.label.NutritionCheck;
 import com.github.enerccio.nomd.domain.model.Portion;
 import com.github.enerccio.nomd.domain.model.impl.Food;
 import com.github.enerccio.nomd.domain.model.impl.settings.UserSetting;
-import com.github.enerccio.nomd.domain.service.EnergyProfileService;
 import com.github.enerccio.nomd.domain.service.FoodEditService;
 import com.github.enerccio.nomd.domain.service.FoodService;
 import com.github.enerccio.nomd.loc.NM_L;
@@ -27,7 +26,7 @@ import com.github.enerccio.nomd.ui.components.food.NutrientFormat;
 import com.github.enerccio.nomd.ui.components.food.NutritionLabel;
 import com.github.enerccio.nomd.ui.components.food.PortionTable;
 import com.github.enerccio.nomd.ui.components.food.RecipeIngredients;
-import com.github.enerccio.nomd.ui.components.food.RingChart;
+import com.github.enerccio.nomd.ui.components.food.MacroRings;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
@@ -79,9 +78,6 @@ public class FoodItemView {
     private FoodEditService foodEditService;
 
     @Autowired
-    private EnergyProfileService energyProfileService;
-
-    @Autowired
     private SettingService settingService;
 
     @Autowired
@@ -95,7 +91,6 @@ public class FoodItemView {
     private boolean editable;
     private boolean valuesEditable;
     private UserSetting setting;
-    private Double dailyLimit;
 
     // the values as edited and as saved, per 100 g (per unit)
     private final Map<Nutrient, Double> values = new EnumMap<>(Nutrient.class);
@@ -111,8 +106,7 @@ public class FoodItemView {
     private BarcodeView barcodes;
     private PortionTable portions;
     private Select<String> defaultPortion;
-    private RingChart macroRing;
-    private RingChart limitRing;
+    private MacroRings rings;
     private Select<LabelTemplate> templateSelect;
     private RadioButtonGroup<Boolean> viewBasis;
     private NutritionLabel label;
@@ -144,8 +138,7 @@ public class FoodItemView {
     }
 
     @PublicAPI(from = "0.1.0",
-            returns = @APIReturn(type = Component.class),
-            locals = {@APILocals(name = "e", type = Exception.class)})
+            returns = @APIReturn(type = Component.class))
     public Component create() throws Exception {
         setting = settingService.getOrCreate(UserSetting.class);
         // a new food (not saved yet) is the user's
@@ -153,11 +146,6 @@ public class FoodItemView {
                 || !food.isShared() && !food.isDeleted() && food.getOwner().getId().equals(currentUser.getId());
         // a recipe's values come from its ingredients
         valuesEditable = editable && !food.isRecipe();
-        try {
-            dailyLimit = energyProfileService.profile().limit();
-        } catch (Exception e) {
-            dailyLimit = null;
-        }
         root = new Div();
         root.addClassName(NomdCssStyles.FOOD_ITEM);
         root.add(createHeader());
@@ -267,7 +255,6 @@ public class FoodItemView {
     @PublicAPI(from = "0.1.0",
             returns = @APIReturn(type = Component.class),
             locals = {@APILocals(name = "portionColumn", type = Div.class),
-                    @APILocals(name = "rings", type = Div.class),
                     @APILocals(name = "ringColumn", type = Div.class),
                     @APILocals(name = "top", type = Div.class)})
     private Component createTop() {
@@ -293,10 +280,7 @@ public class FoodItemView {
         Div portionColumn = new Div(portions, defaultPortion);
         portionColumn.addClassName(NomdCssStyles.FOOD_ITEM_PORTIONS);
 
-        macroRing = new RingChart();
-        limitRing = new RingChart();
-        Div rings = new Div(macroRing, limitRing);
-        rings.addClassName(NomdCssStyles.FOOD_ITEM_RINGS);
+        rings = new MacroRings();
         templateSelect = new Select<>();
         templateSelect.setLabel(loc.getValue(NM_L.LABEL_NUTRITION_LABEL));
         templateSelect.setItemLabelGenerator(template -> NutrientFormat.templateName(loc, template));
@@ -472,8 +456,9 @@ public class FoodItemView {
         double factor = perPortion ? portion.grams() / 100.0 : 1;
         String basis = perPortion ? portionText(portion) : baseText();
         label.show(template, values, factor, basis);
-        drawMacros(factor, perPortion ? portion : null);
-        drawLimit(factor, perPortion ? portion : null);
+        rings.show(values, factor, food.isPerUnit() ? "1"
+                        : NutrientFormat.format(perPortion ? portion.grams() : 100, loc.getLocale()) + " g",
+                food.isPerUnit() ? unitName() : (perPortion ? portion.name() : null));
         drawHints();
         if (withDetails) {
             double detailsFactor = entry != null ? entry.getFactor() : factor;
@@ -484,95 +469,6 @@ public class FoodItemView {
                 entry.showValues();
             }
         }
-    }
-
-    @PublicAPI(from = "0.1.0",
-            returns = @APIReturn(type = void.class),
-            parameters = {@APIParameter(name = "factor", type = double.class),
-                    @APIParameter(name = "portion", type = Portion.class)},
-            locals = {@APILocals(name = "locale", type = Locale.class),
-                    @APILocals(name = "slices", type = List.class),
-                    @APILocals(name = "legend", type = List.class),
-                    @APILocals(name = "center", type = String.class),
-                    @APILocals(name = "caption", type = String.class)})
-    private void drawMacros(double factor, Portion portion) {
-        Locale locale = loc.getLocale();
-        double carbs = amount(Nutrient.CARBS) * 4 * factor;
-        double fat = amount(Nutrient.FAT) * 9 * factor;
-        double protein = amount(Nutrient.PROTEIN) * 4 * factor;
-        double alcohol = amount(Nutrient.ALCOHOL) * 7 * factor;
-        double total = carbs + fat + protein + alcohol;
-        List<RingChart.Slice> slices = new ArrayList<>();
-        List<String> legend = new ArrayList<>();
-        macroSlice(slices, legend, NM_L.LABEL_CARBS_SHORT, Nutrient.CARBS, carbs, total, factor, RingChart.Color.SERIES_1);
-        macroSlice(slices, legend, NM_L.LABEL_FAT_SHORT, Nutrient.FAT, fat, total, factor, RingChart.Color.SERIES_2);
-        macroSlice(slices, legend, NM_L.LABEL_PROTEIN_SHORT, Nutrient.PROTEIN, protein, total, factor,
-                RingChart.Color.SERIES_3);
-        if (values.get(Nutrient.ALCOHOL) != null && alcohol > 0) {
-            macroSlice(slices, legend, NM_L.LABEL_ALCOHOL_SHORT, Nutrient.ALCOHOL, alcohol, total, factor,
-                    RingChart.Color.SERIES_4);
-        }
-        String center = food.isPerUnit() ? "1" : NutrientFormat.format(portion == null ? 100 : portion.grams(), locale) + " g";
-        String caption = food.isPerUnit() ? unitName() : (portion == null ? null : portion.name());
-        macroRing.show(slices, center, caption, legend);
-    }
-
-    @PublicAPI(from = "0.1.0",
-            returns = @APIReturn(type = void.class),
-            parameters = {@APIParameter(name = "slices", type = List.class),
-                    @APIParameter(name = "legend", type = List.class),
-                    @APIParameter(name = "name", type = NM_L.class),
-                    @APIParameter(name = "nutrient", type = Nutrient.class),
-                    @APIParameter(name = "kcal", type = double.class),
-                    @APIParameter(name = "total", type = double.class),
-                    @APIParameter(name = "factor", type = double.class),
-                    @APIParameter(name = "color", type = RingChart.Color.class)},
-            locals = {@APILocals(name = "locale", type = Locale.class),
-                    @APILocals(name = "grams", type = Double.class),
-                    @APILocals(name = "share", type = String.class)})
-    private void macroSlice(List<RingChart.Slice> slices, List<String> legend, NM_L name, Nutrient nutrient,
-                            double kcal, double total, double factor, RingChart.Color color) {
-        Locale locale = loc.getLocale();
-        slices.add(new RingChart.Slice(loc.getValue(name), kcal, color, true));
-        Double grams = values.get(nutrient);
-        String share = total > 0 ? Math.round(kcal * 100 / total) + " %" : "–";
-        legend.add(loc.getValue(name) + " " + NutrientFormat.format(grams == null ? null : grams * factor, "g", locale)
-                + " · " + share);
-    }
-
-    @PublicAPI(from = "0.1.0",
-            returns = @APIReturn(type = void.class),
-            parameters = {@APIParameter(name = "factor", type = double.class),
-                    @APIParameter(name = "portion", type = Portion.class)},
-            locals = {@APILocals(name = "locale", type = Locale.class),
-                    @APILocals(name = "energy", type = Double.class),
-                    @APILocals(name = "center", type = String.class),
-                    @APILocals(name = "slices", type = List.class),
-                    @APILocals(name = "legend", type = List.class),
-                    @APILocals(name = "limitText", type = String.class)})
-    private void drawLimit(double factor, Portion portion) {
-        Locale locale = loc.getLocale();
-        Double energy = values.get(Nutrient.ENERGY);
-        double kcal = energy == null ? 0 : energy * factor;
-        String center = energy == null ? "–" : Math.round(kcal) + " kcal";
-        List<RingChart.Slice> slices = new ArrayList<>();
-        List<String> legend = new ArrayList<>();
-        if (dailyLimit == null || dailyLimit <= 0) {
-            limitRing.show(slices, center, loc.getValue(NM_L.MSG_NO_DAILY_LIMIT), legend);
-            return;
-        }
-        double share = kcal / dailyLimit;
-        String limitText = Math.round(dailyLimit) + " kcal";
-        if (share > 1) {
-            slices.add(new RingChart.Slice(loc.getValue(NM_L.LABEL_OF_DAILY_LIMIT), 1, RingChart.Color.CRITICAL, true));
-        } else {
-            slices.add(new RingChart.Slice(loc.getValue(NM_L.LABEL_OF_DAILY_LIMIT), kcal, RingChart.Color.SERIES_1, true));
-            slices.add(new RingChart.Slice(loc.getValue(NM_L.LABEL_REST_OF_DAILY_LIMIT), Math.max(0, dailyLimit - kcal),
-                    RingChart.Color.TRACK, false));
-        }
-        legend.add(String.format(locale, loc.getValue(NM_L.MSG_SHARE_OF_DAILY_LIMIT),
-                NutrientFormat.format(share * 100, locale), limitText));
-        limitRing.show(slices, center, String.format(locale, "%s %%", NutrientFormat.format(share * 100, locale)), legend);
     }
 
     @PublicAPI(from = "0.1.0",

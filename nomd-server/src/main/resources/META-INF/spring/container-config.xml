@@ -43,6 +43,12 @@
         <property name="cookieNamespace" value="${nomd.cookie-namespace:nomd}" />
     </bean>
 
+    <!-- the HTTP API's configuration: the address devices are sent to (the device login's links and the pairing QR code), when the
+         address a call came in on is not the one clients reach (a proxy) -->
+    <bean name="apiConfiguration" class="com.github.enerccio.llm.commons.api.ApiConfiguration">
+        <property name="publicUrl" value="${nomd.api.public-url:}" />
+    </bean>
+
     <bean name="applicationPoint" class="com.github.enerccio.llm.commons.bound.ApplicationPoint" />
 
     <bean name="sessionManager" class="com.github.enerccio.llm.commons.bound.SessionManager" />

@@ -2,6 +2,7 @@ package com.github.enerccio.nomd.ui.main;
 
 import com.github.enerccio.llm.commons.bound.SessionCookie;
 import com.github.enerccio.llm.commons.bound.SessionTrackingListener;
+import com.github.enerccio.llm.commons.ui.main.ApiServlet;
 import com.github.enerccio.llm.commons.ui.main.HealthServlet;
 import jakarta.servlet.ServletContext;
 import jakarta.servlet.ServletException;
@@ -20,6 +21,7 @@ public class WebappApplicationInitializer implements WebApplicationInitializer {
         SessionCookie.configure(servletContext, null);
         initRootApplicationContext(servletContext);
         servletContext.addServlet("HealthServlet", new HealthServlet()).addMapping(HealthServlet.PATH);
+        servletContext.addServlet("ApiServlet", new ApiServlet()).addMapping(ApiServlet.PATH);
     }
 
     @SuppressWarnings("UnusedReturnValue")

@@ -564,6 +564,11 @@ Not built yet: lab results, household sharing of batches, aliases learned from u
 
 The desktop workspace is the platform's navigation on the left (Dashboard, Diary, Recipes, Custom foods, Food database,
 Supplements, Kitchenware, Statistics, then the platform's Settings, Models, Resources, Trash) and the content on the right. **Built** (the sections' lists and a food's view).
+Under the navigation: Admin (for administrators), the language with the **light / dark theme** switch beside it (the
+platform's `ThemeSwitch`, kept in the user's settings), Change password, Logout. **Admin** has the platform's tabs
+(Users, Database backups, Cleanup, Resource files, Jobs with the live page `/jobs`, GPUs, Update, API access,
+Extensions) and nomd's Food databases; **Update** works with the update watcher of a Docker server
+(`tools/update-watcher`, see README.md). Settings has the user's **API keys** (the platform's `/api/v1`, `ApiServlet`).
 
 - **Recipes, custom foods and the food database are one dock** (`FoodsPart`, the platform's `TabDock`), each section a
   tab in a column of its own. Picking a section in the navigation shows it alone; the others are minimized and keep
@@ -584,9 +589,9 @@ Supplements, Kitchenware, Statistics, then the platform's Settings, Models, Reso
   - the **portions** in a small table (+ adds one, name and grams typed in place) and the **default portion**:
     Default (the user's setting), Grams, or one of the portions. The selected portion is what "per portion" means
     around it;
-  - two **rings**: the macronutrients' share of the energy (carbs, fat, protein, alcohol; the portion's weight in the
-    hole) and the portion's share of the daily limit (its kcal in the hole; from `EnergyProfileService.profile()`), both
-    for the selected portion, or 100 g;
+  - two **rings** (`MacroRings`, also in the diary's Add food): the macronutrients' share of the energy (carbs, fat,
+    protein, alcohol; the portion's weight in the hole) and the portion's share of the daily limit (its kcal in the
+    hole; from `EnergyProfileService.profile()`), both for the selected portion, or 100 g;
   - the **label template** picked (remembered in the user's settings), then the **nutrition label** read only, per
     100 g or per the selected portion, and beside it (the user's own food) the fields of the same lines, kJ and kcal
     linked on a European label, entered per 100 g or per the portion (the user's choice, remembered); the values are
@@ -640,7 +645,8 @@ Supplements, Kitchenware, Statistics, then the platform's Settings, Models, Reso
   since Garmin's daily values are stamped at midnight), then Exercise, then the user's groups, then Other
   (always there: entries of a removed or unknown group show in it), then Supplements when the day has a stack planned
   or taken (see [Supplements](#supplements)). Columns: name, time, calories, protein · carbs ·
-  fat. A **+** on each group adds a food (search, amount in grams or a portion, time); entries move up and down, drag
+  fat. A **+** on each group adds a food (search, amount in grams or a portion, time; under them the food's two rings,
+  as on its page, for the amount entered: `MacroRings`); entries move up and down, drag
   within or between groups (`arrange`), multiselect (Ctrl/⌘-click), double-click edits, and the right-click menu has
   Edit, Copy, Paste (into the group, or another day), Break down into ingredients and Delete selected. A recipe
   expands into its ingredients (recipes in recipes nested, scaled to the share eaten), selectable like entries; **Break

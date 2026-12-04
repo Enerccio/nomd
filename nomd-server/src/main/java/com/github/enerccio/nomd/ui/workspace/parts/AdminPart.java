@@ -15,6 +15,7 @@ import com.github.enerccio.llm.commons.domain.traits.*;
 import com.github.enerccio.llm.commons.loc.L;
 import com.github.enerccio.llm.commons.loc.Localization;
 import com.github.enerccio.llm.commons.ui.JavascriptLibrary;
+import com.github.enerccio.llm.commons.ui.components.ApiAccessView;
 import com.github.enerccio.llm.commons.ui.dialogs.ConfirmDialog;
 import com.github.enerccio.llm.commons.ui.dialogs.ExtensionLogDialog;
 import com.github.enerccio.llm.commons.ui.dialogs.UserDialog;
@@ -24,6 +25,10 @@ import com.github.enerccio.nomd.ui.workspace.WorkspaceComponent;
 import com.github.enerccio.nomd.ui.workspace.parts.admin.FoodDatabasePanel;
 import com.github.enerccio.llm.commons.ui.workspace.parts.admin.CleanupPanel;
 import com.github.enerccio.llm.commons.ui.workspace.parts.admin.DatabaseBackupPanel;
+import com.github.enerccio.llm.commons.ui.workspace.parts.admin.GpuPanel;
+import com.github.enerccio.llm.commons.ui.workspace.parts.admin.JobsPanel;
+import com.github.enerccio.llm.commons.ui.workspace.parts.admin.ResourceGarbagePanel;
+import com.github.enerccio.llm.commons.ui.workspace.parts.admin.UpdatePanel;
 import com.github.enerccio.llm.commons.utils.UIUtils;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.button.Button;
@@ -79,6 +84,10 @@ public class AdminPart implements WorkspaceComponent {
     private final DatabaseBackupPanel databaseBackupPanel = new DatabaseBackupPanel();
     private final CleanupPanel cleanupPanel = new CleanupPanel();
     private final FoodDatabasePanel foodDatabasePanel = new FoodDatabasePanel();
+    private final ResourceGarbagePanel resourceGarbagePanel = new ResourceGarbagePanel();
+    private final JobsPanel jobsPanel = new JobsPanel();
+    private final GpuPanel gpuPanel = new GpuPanel();
+    private final UpdatePanel updatePanel = new UpdatePanel();
 
     public AdminPart(Workspace workspace) {
         this.workspace = workspace;
@@ -92,6 +101,11 @@ public class AdminPart implements WorkspaceComponent {
                     @APILocals(name = "databaseTab", type = Tab.class),
                     @APILocals(name = "cleanupTab", type = Tab.class),
                     @APILocals(name = "foodsTab", type = Tab.class),
+                    @APILocals(name = "resourceFilesTab", type = Tab.class),
+                    @APILocals(name = "jobsTab", type = Tab.class),
+                    @APILocals(name = "gpusTab", type = Tab.class),
+                    @APILocals(name = "updateTab", type = Tab.class),
+                    @APILocals(name = "apiAccessTab", type = Tab.class),
                     @APILocals(name = "extensionsTab", type = Tab.class),
                     @APILocals(name = "extensionsContent", type = Component.class),
                     @APILocals(name = "container", type = Div.class)})
@@ -112,6 +126,22 @@ public class AdminPart implements WorkspaceComponent {
 
         Tab foodsTab = new Tab(loc.getValue(NM_L.LABEL_FOOD_DATABASES));
         tabSheet.add(foodsTab, foodDatabasePanel.create());
+
+        Tab resourceFilesTab = new Tab(loc.getValue(NM_L.LABEL_RESOURCE_FILES));
+        tabSheet.add(resourceFilesTab, resourceGarbagePanel.create());
+
+        Tab jobsTab = new Tab(loc.getValue(NM_L.LABEL_JOBS));
+        tabSheet.add(jobsTab, jobsPanel.create());
+
+        Tab gpusTab = new Tab(loc.getValue(L.LABEL_GPUS));
+        tabSheet.add(gpusTab, gpuPanel.create());
+
+        Tab updateTab = new Tab(loc.getValue(NM_L.LABEL_UPDATE));
+        tabSheet.add(updateTab, updatePanel.create());
+
+        // the login of clients of the HTTP API: keys, the OAuth device login, who may use it
+        Tab apiAccessTab = new Tab(loc.getValue(L.ENUM_PERMISSION_API));
+        tabSheet.add(apiAccessTab, new ApiAccessView());
 
         Tab extensionsTab = new Tab(loc.getValue(NM_L.LABEL_EXTENSIONS));
         Component extensionsContent = createExtensionsTab();
@@ -498,6 +528,9 @@ public class AdminPart implements WorkspaceComponent {
         databaseBackupPanel.refresh();
         cleanupPanel.refresh();
         foodDatabasePanel.refresh();
+        resourceGarbagePanel.refresh();
+        gpuPanel.refresh();
+        updatePanel.refresh();
     }
 
     @PublicAPI(from = "0.1.0",

@@ -59,3 +59,4 @@ is unverified, whatever wrote it.
 | `7349385` |  | `claude-opus-5-5` | yes (auto) |
 | `c08e0c0` |  | `claude-opus-5-5` | yes (auto) |
 | `840689b` |  | `claude-opus-5-5` | yes (auto) |
+| `46c5057` |  | `claude-opus-5-5` | yes (auto) |

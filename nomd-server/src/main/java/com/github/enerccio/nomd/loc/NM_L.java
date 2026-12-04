@@ -227,6 +227,9 @@ public enum NM_L implements LocalizationKey {
     LABEL_CONTAINER,
     LABEL_WITH_LID,
     LABEL_WEIGHT_ON_SCALE,
+    LABEL_RESOURCE_FILES,
+    LABEL_JOBS,
+    LABEL_UPDATE,
 
     // --- ENUM ---
     ENUM_BUNDLE_STATE_UNINSTALLED,

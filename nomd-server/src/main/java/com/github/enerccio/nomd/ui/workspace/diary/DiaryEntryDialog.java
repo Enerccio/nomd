@@ -6,6 +6,7 @@ import com.github.enerccio.llm.commons.loc.L;
 import com.github.enerccio.llm.commons.loc.Localization;
 import com.github.enerccio.llm.commons.ui.widgets.Notification;
 import com.github.enerccio.llm.commons.utils.UIUtils;
+import com.github.enerccio.nomd.domain.collections.Nutrient;
 import com.github.enerccio.nomd.domain.model.Amounts;
 import com.github.enerccio.nomd.domain.model.Portion;
 import com.github.enerccio.nomd.domain.model.impl.DiaryEntry;
@@ -15,6 +16,7 @@ import com.github.enerccio.nomd.domain.service.DiaryEntryService;
 import com.github.enerccio.nomd.domain.service.FoodService;
 import com.github.enerccio.nomd.loc.NM_L;
 import com.github.enerccio.nomd.ui.NomdCssStyles;
+import com.github.enerccio.nomd.ui.components.food.MacroRings;
 import com.github.enerccio.nomd.ui.components.food.NutrientFormat;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.combobox.ComboBox;
@@ -32,13 +34,16 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Stream;
 
 /**
  * Adds a food to a group of the day, or changes an entry: the food (searched for when adding), the amount in grams or
- * one of its portions, and the time (now when the day is today).
+ * one of its portions, and the time (now when the day is today). Under them the macronutrients of the amount and its
+ * part of the daily limit, as on the food's page.
  */
 @Configurable(preConstruction = true)
 @Extendable
@@ -67,6 +72,8 @@ public class DiaryEntryDialog extends Dialog {
     private final Select<String> unit = new Select<>();
     private final TimePicker time = new TimePicker();
     private final Span weight = new Span();
+    private final MacroRings rings = new MacroRings();
+    private final Map<Nutrient, Double> values = new EnumMap<>(Nutrient.class);
     private Food food;
 
     /**
@@ -128,9 +135,11 @@ public class DiaryEntryDialog extends Dialog {
         weight.addClassName(NomdCssStyles.DIARY_DIALOG_WEIGHT);
         Div amountRow = new Div(amount, unit, time);
         amountRow.addClassName(NomdCssStyles.DIARY_DIALOG_ROW);
-        fields.add(amountRow, weight);
+        rings.setVisible(false);
+        fields.add(amountRow, weight, rings);
         add(fields);
         if (entry != null) {
+            readValues();
             units();
             unit.setValue(entry.getPortion() == null || food.getPortion(entry.getPortion()) == null ? Food.GRAMS
                     : entry.getPortion());
@@ -166,6 +175,7 @@ public class DiaryEntryDialog extends Dialog {
             locals = {@APILocals(name = "portion", type = String.class)})
     private void pick(Food picked) {
         food = picked;
+        readValues();
         units();
         if (!food.isShared() && food.getLastAmount() != null
                 && (food.getLastPortion() == null || food.getPortion(food.getLastPortion()) != null)) {
@@ -248,12 +258,71 @@ public class DiaryEntryDialog extends Dialog {
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "grams", type = Double.class)})
     private void showWeight() {
+        showMacros();
         if (food == null || amount.getValue() == null || unit.getValue() == null || Food.GRAMS.equals(unit.getValue())) {
             weight.setText("");
             return;
         }
         Double grams = grams(amount.getValue(), unit.getValue());
         weight.setText(grams == null ? "" : "= " + NutrientFormat.format(grams, "g", loc.getLocale()));
+    }
+
+    /** The food's values per 100 g (per unit), for the rings. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            locals = {@APILocals(name = "e", type = Exception.class)})
+    private void readValues() {
+        values.clear();
+        try {
+            values.putAll(foodService.getNutrients(food));
+        } catch (Exception e) {
+            UIUtils.internalServerError(loc, e);
+        }
+    }
+
+    /** The macronutrients of the amount entered; hidden until there is a food and an amount it can be counted for. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            locals = {@APILocals(name = "key", type = String.class),
+                    @APILocals(name = "resolved", type = Amounts.Resolved.class),
+                    @APILocals(name = "e", type = IllegalArgumentException.class)})
+    private void showMacros() {
+        if (food == null || amount.getValue() == null || amount.getValue() <= 0 || unit.getValue() == null) {
+            rings.setVisible(false);
+            return;
+        }
+        String key = Food.GRAMS.equals(unit.getValue()) ? null : unit.getValue();
+        Amounts.Resolved resolved;
+        try {
+            resolved = Amounts.resolve(food, amount.getValue(), key);
+        } catch (IllegalArgumentException e) {
+            rings.setVisible(false);
+            return;
+        }
+        rings.show(values, resolved.factor(), resolved.grams() != null && !food.isPerUnit()
+                        ? NutrientFormat.format(resolved.grams(), loc.getLocale()) + " g"
+                        : NutrientFormat.format(amount.getValue(), loc.getLocale()),
+                food.isPerUnit() ? unitName() : key == null ? null : food.getPortion(key).name());
+        rings.setVisible(true);
+    }
+
+    /** For tests: picks the food (as from the search) and enters the amount in the unit (a portion's key or grams). */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "picked", type = Food.class),
+                    @APIParameter(name = "value", type = double.class),
+                    @APIParameter(name = "key", type = String.class)})
+    public void enterForTest(Food picked, double value, String key) {
+        search.setValue(picked);
+        unit.setValue(key);
+        amount.setValue(value);
+    }
+
+    /** For tests: the rings under the fields. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = MacroRings.class))
+    public MacroRings ringsForTest() {
+        return rings;
     }
 
     @PublicAPI(from = "0.1.0",

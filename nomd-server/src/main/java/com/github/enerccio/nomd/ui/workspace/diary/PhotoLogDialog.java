@@ -27,6 +27,8 @@ import com.github.enerccio.nomd.ui.components.food.NutrientFormat;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.UIDetachedException;
 import com.vaadin.flow.component.button.Button;
+import com.vaadin.flow.component.orderedlayout.FlexComponent;
+import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.grid.Grid;
@@ -174,7 +176,8 @@ public class PhotoLogDialog extends Dialog {
                     @APILocals(name = "createdTitle", type = Span.class),
                     @APILocals(name = "createdHint", type = Span.class),
                     @APILocals(name = "content", type = Div.class),
-                    @APILocals(name = "discard", type = Button.class)})
+                    @APILocals(name = "discard", type = Button.class),
+                    @APILocals(name = "actions", type = HorizontalLayout.class)})
     private void create(String mealGroup) {
         Map<String, String> names = new LinkedHashMap<>();
         try {
@@ -281,7 +284,12 @@ public class PhotoLogDialog extends Dialog {
         if (foods) {
             getFooter().add(discard);
         } else {
-            getFooter().add(group, discard, accept);
+            // one row aligned on the text's baseline: the footer centres its items, which puts buttons beside a field
+            // with a label higher than the field
+            HorizontalLayout actions = new HorizontalLayout(group, discard, accept);
+            actions.setPadding(false);
+            actions.setAlignItems(FlexComponent.Alignment.BASELINE);
+            getFooter().add(actions);
         }
         addDialogCloseActionListener(e -> closeDialog());
         updateButtons();

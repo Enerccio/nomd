@@ -2,7 +2,8 @@
 
 # Updates a Docker server from its Git checkout: pulls the branch the checkout is on, builds the extensions that come
 # with nomd and the image, and restarts the container. The application keeps running while the new version is
-# built, so a failed build leaves the old version up.
+# built, so a failed build leaves the old version up. Admin -> Update runs it through the update watcher
+# (tools/update-watcher, see README.md, Updates).
 #
 # Usage: ./rebuild.sh [--force] [--stop-first]
 # --force       rebuilds and restarts even when there are no new commits.
