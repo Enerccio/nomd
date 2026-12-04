@@ -1,0 +1,280 @@
+package com.github.enerccio.nomd.ui.components.food;
+
+import com.github.enerccio.llm.commons.domain.traits.*;
+import com.github.enerccio.llm.commons.loc.Localization;
+import com.github.enerccio.nomd.domain.collections.Nutrient;
+import com.github.enerccio.nomd.domain.label.LabelItems;
+import com.github.enerccio.nomd.domain.label.LabelRow;
+import com.github.enerccio.nomd.domain.label.LabelStyle;
+import com.github.enerccio.nomd.domain.label.LabelTemplate;
+import com.github.enerccio.nomd.domain.model.Portion;
+import com.github.enerccio.nomd.loc.NM_L;
+import com.github.enerccio.nomd.ui.NomdCssStyles;
+import com.vaadin.flow.component.html.Div;
+import com.vaadin.flow.component.html.Span;
+import com.vaadin.flow.component.radiobutton.RadioButtonGroup;
+import com.vaadin.flow.component.radiobutton.RadioGroupVariant;
+import com.vaadin.flow.component.textfield.NumberField;
+import com.vaadin.flow.data.value.ValueChangeMode;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Configurable;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Consumer;
+
+/**
+ * Entering a food's values by the lines of a label (kJ and kcal for a European one), per 100 g or per the selected
+ * portion. The values are kept per 100 g (per unit) in the map given, which the fields change; switching the basis or
+ * the portion shows them again.
+ */
+@Configurable
+@Extendable
+public class LabelEntry extends Div {
+
+    @Autowired
+    private Localization loc;
+
+    private final Map<Nutrient, Double> values;
+    private final RadioButtonGroup<Boolean> basis = new RadioButtonGroup<>();
+    private final Div fields = new Div();
+    private final List<Runnable> refreshers = new ArrayList<>();
+    private LabelTemplate template;
+    private Portion portion;
+    private boolean perUnit;
+    private Runnable onChange = () -> { };
+    private Consumer<Boolean> onBasisChange = perPortion -> { };
+    private boolean showing;
+
+    /** @param values the food's values per 100 g (per unit), changed as the user types */
+    public LabelEntry(Map<Nutrient, Double> values) {
+        this.values = values;
+        addClassName(NomdCssStyles.LABEL_ENTRY);
+        basis.addThemeVariants(RadioGroupVariant.LUMO_HELPER_ABOVE_FIELD);
+        basis.setItems(false, true);
+        basis.setValue(false);
+        basis.addValueChangeListener(e -> {
+            if (e.isFromClient()) {
+                onBasisChange.accept(Boolean.TRUE.equals(e.getValue()));
+            }
+            showValues();
+        });
+        fields.addClassName(NomdCssStyles.LABEL_ENTRY_FIELDS);
+        add(basis, fields);
+    }
+
+    /** Called after the user changed a value. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "onChange", type = Runnable.class)})
+    public void setOnChange(Runnable onChange) {
+        this.onChange = onChange;
+    }
+
+    /** Called when the user picks the basis (true: per portion), to remember it. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "onBasisChange", type = Consumer.class)})
+    public void setOnBasisChange(Consumer<Boolean> onBasisChange) {
+        this.onBasisChange = onBasisChange;
+    }
+
+    /** Whether the values are entered per the portion. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = boolean.class))
+    public boolean isPerPortion() {
+        return Boolean.TRUE.equals(basis.getValue()) && portionUsable();
+    }
+
+    /** What the shown values are multiplied by to get the stored ones' basis. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = double.class))
+    public double getFactor() {
+        return isPerPortion() ? portion.grams() / 100.0 : 1;
+    }
+
+    /**
+     * Shows the label's lines.
+     *
+     * @param perPortion the basis the user prefers
+     * @param portion    the selected portion, {@code null} for none
+     * @param perUnit    the values are per unit (a supplement): no portions
+     */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "template", type = LabelTemplate.class),
+                    @APIParameter(name = "perPortion", type = boolean.class),
+                    @APIParameter(name = "portion", type = Portion.class),
+                    @APIParameter(name = "perUnit", type = boolean.class)},
+            locals = {@APILocals(name = "row", type = LabelRow.class)})
+    public void show(LabelTemplate template, boolean perPortion, Portion portion, boolean perUnit) {
+        this.template = template;
+        this.perUnit = perUnit;
+        fields.removeAll();
+        refreshers.clear();
+        for (LabelRow row : template.rows()) {
+            if (Nutrient.ENERGY.getCode().equals(row.item())) {
+                energyFields(template.style() == LabelStyle.EUROPE);
+            } else {
+                itemField(row);
+            }
+        }
+        basis.setValue(perPortion);
+        setPortion(portion);
+    }
+
+    /** The selected portion changed (or its weight): the fields show their values per it. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "portion", type = Portion.class)})
+    public void setPortion(Portion portion) {
+        this.portion = portion;
+        basis.setItemLabelGenerator(perPortion -> perPortion
+                ? (portionUsable() ? String.format(loc.getLocale(), loc.getValue(NM_L.MSG_PER_PORTION), portion.name())
+                : loc.getValue(NM_L.LABEL_PER_PORTION))
+                : loc.getValue(perUnit ? NM_L.LABEL_PER_UNIT : NM_L.LABEL_PER_100_G));
+        basis.setItemEnabledProvider(perPortion -> !perPortion || portionUsable());
+        basis.setLabel(loc.getValue(NM_L.LABEL_ENTER_VALUES));
+        showValues();
+    }
+
+    /** Shows the values again (after they changed elsewhere). */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            locals = {@APILocals(name = "refresher", type = Runnable.class)})
+    public void showValues() {
+        showing = true;
+        try {
+            for (Runnable refresher : refreshers) {
+                refresher.run();
+            }
+        } finally {
+            showing = false;
+        }
+    }
+
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = boolean.class))
+    private boolean portionUsable() {
+        return !perUnit && portion != null && portion.grams() != null && portion.grams() > 0;
+    }
+
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "row", type = LabelRow.class)},
+            locals = {@APILocals(name = "item", type = String.class),
+                    @APILocals(name = "field", type = NumberField.class)})
+    private void itemField(LabelRow row) {
+        String item = row.item();
+        NumberField field = numberField(LabelItems.unitOf(item));
+        field.addValueChangeListener(e -> {
+            if (showing || !e.isFromClient()) {
+                return;
+            }
+            Nutrient nutrient = LabelItems.nutrientOf(item);
+            if (e.getValue() == null) {
+                values.remove(nutrient);
+            } else {
+                values.put(nutrient, LabelItems.stored(item, e.getValue(), getFactor()));
+            }
+            changed();
+        });
+        refreshers.add(() -> field.setValue(shown(LabelItems.value(item, values, getFactor()))));
+        fields.add(line(NutrientFormat.itemName(loc, item), row.indent(), field));
+    }
+
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "withKj", type = boolean.class)},
+            locals = {@APILocals(name = "kcal", type = NumberField.class),
+                    @APILocals(name = "kj", type = NumberField.class)})
+    private void energyFields(boolean withKj) {
+        NumberField kcal = numberField("kcal");
+        NumberField kj = withKj ? numberField("kJ") : null;
+        kcal.addValueChangeListener(e -> {
+            if (showing || !e.isFromClient()) {
+                return;
+            }
+            setEnergy(e.getValue() == null ? null : e.getValue() / getFactor());
+            if (kj != null) {
+                kj.setValue(e.getValue() == null ? null : Math.round(e.getValue() * LabelItems.KJ_PER_KCAL) * 1.0);
+            }
+            changed();
+        });
+        if (kj != null) {
+            kj.addValueChangeListener(e -> {
+                if (showing || !e.isFromClient()) {
+                    return;
+                }
+                Double shownKcal = e.getValue() == null ? null : e.getValue() / LabelItems.KJ_PER_KCAL;
+                setEnergy(shownKcal == null ? null : shownKcal / getFactor());
+                kcal.setValue(shownKcal == null ? null : NutrientFormat.round(shownKcal));
+                changed();
+            });
+        }
+        fields.add(kj == null ? line(loc.getValue(NM_L.LABEL_ENERGY), 0, kcal)
+                : line(loc.getValue(NM_L.LABEL_ENERGY), 0, kj, kcal));
+        refreshers.add(() -> {
+            Double value = LabelItems.value(Nutrient.ENERGY.getCode(), values, getFactor());
+            kcal.setValue(shown(value));
+            if (kj != null) {
+                kj.setValue(value == null ? null : Math.round(value * LabelItems.KJ_PER_KCAL) * 1.0);
+            }
+        });
+    }
+
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "kcal", type = Double.class)})
+    private void setEnergy(Double kcal) {
+        if (kcal == null) {
+            values.remove(Nutrient.ENERGY);
+        } else {
+            values.put(Nutrient.ENERGY, kcal);
+        }
+    }
+
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class))
+    private void changed() {
+        onChange.run();
+    }
+
+    private static Double shown(Double value) {
+        return value == null ? null : NutrientFormat.round(value);
+    }
+
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = NumberField.class),
+            parameters = {@APIParameter(name = "unit", type = String.class)},
+            locals = {@APILocals(name = "field", type = NumberField.class)})
+    private NumberField numberField(String unit) {
+        NumberField field = new NumberField();
+        field.setMin(0);
+        field.setSuffixComponent(new Span(unit));
+        field.setValueChangeMode(ValueChangeMode.LAZY);
+        field.addThemeName("small");
+        field.addClassName(NomdCssStyles.LABEL_ENTRY_FIELD);
+        return field;
+    }
+
+    /** A line of the entry: the name, then its fields. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = Div.class),
+            parameters = {@APIParameter(name = "name", type = String.class),
+                    @APIParameter(name = "indent", type = int.class),
+                    @APIParameter(name = "lineFields", type = NumberField[].class)},
+            locals = {@APILocals(name = "nameSpan", type = Span.class),
+                    @APILocals(name = "inputs", type = Div.class),
+                    @APILocals(name = "line", type = Div.class)})
+    private Div line(String name, int indent, NumberField... lineFields) {
+        Span nameSpan = new Span(name);
+        nameSpan.addClassName(NomdCssStyles.NUTRITION_LABEL_NAME);
+        Div inputs = new Div(lineFields);
+        inputs.addClassName(NomdCssStyles.LABEL_ENTRY_INPUTS);
+        Div line = new Div(nameSpan, inputs);
+        line.addClassNames(NomdCssStyles.LABEL_ENTRY_LINE, NomdCssStyles.NUTRITION_LABEL_INDENT + indent);
+        return line;
+    }
+}

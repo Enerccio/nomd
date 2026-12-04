@@ -4,6 +4,7 @@ import com.github.enerccio.llm.commons.domain.repository.impl.JpaExtendableRepos
 import com.github.enerccio.llm.commons.domain.security.model.User;
 import com.github.enerccio.nomd.domain.model.DayKeys;
 import com.github.enerccio.nomd.domain.model.impl.DiaryEntry;
+import com.github.enerccio.nomd.domain.model.impl.Food;
 import com.github.enerccio.nomd.domain.repository.DiaryEntryRepository;
 import java.time.LocalDate;
 import java.util.LinkedHashMap;
@@ -25,6 +26,15 @@ public class JpaDiaryEntryRepository extends JpaExtendableRepository<DiaryEntry>
                 .setParameter("owner", user.getId())
                 .setParameter("from", DayKeys.of(from))
                 .setParameter("to", DayKeys.of(to))
+                .getResultList());
+    }
+
+    @Override
+    public List<DiaryEntry> findByFood(User user, Food food) throws Exception {
+        return hydrateAll(entityManager.createQuery("SELECT e FROM DiaryEntry e WHERE e.deleted = false"
+                        + " AND e.owner.id = :owner AND e.food.id = :food ORDER BY e.day, e.creation, e.id", DiaryEntry.class)
+                .setParameter("owner", user.getId())
+                .setParameter("food", food.getId())
                 .getResultList());
     }
 

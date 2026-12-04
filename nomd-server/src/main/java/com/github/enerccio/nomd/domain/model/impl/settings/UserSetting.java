@@ -7,6 +7,8 @@ import com.github.enerccio.nomd.domain.collections.BmrFormula;
 import com.github.enerccio.nomd.domain.collections.HeightUnit;
 import com.github.enerccio.nomd.domain.collections.Sex;
 import com.github.enerccio.nomd.domain.collections.WeightUnit;
+import com.github.enerccio.nomd.domain.label.LabelTemplate;
+import com.github.enerccio.nomd.domain.label.LabelTemplates;
 import com.github.enerccio.nomd.domain.model.JsonLists;
 import jakarta.persistence.DiscriminatorValue;
 import jakarta.persistence.Entity;
@@ -116,6 +118,28 @@ public class UserSetting extends BaseUserSetting {
     @ExtendedAttribute
     @Transient
     private Double targetWeight;
+
+    // --- nutrition labels (LabelTemplates) ---
+
+    /** JSON of the user's labels; built-in ones as they ship are not stored. */
+    @ExtendedAttribute
+    @Transient
+    private String labelTemplates;
+
+    /** The key of the label the user picked last. */
+    @ExtendedAttribute
+    @Transient
+    private String labelTemplate;
+
+    /** Whether a food without a default portion of its own is offered in its first portion rather than in grams. */
+    @ExtendedAttribute
+    @Transient
+    private Boolean portionsFirst;
+
+    /** Whether a food's values are entered per the selected portion rather than per 100 g. */
+    @ExtendedAttribute
+    @Transient
+    private Boolean labelEntryPerPortion;
 
     public LocalTime getDayStart() {
         return dayStart == null || dayStart.isBlank() ? DEFAULT_DAY_START : LocalTime.parse(dayStart);
@@ -249,5 +273,40 @@ public class UserSetting extends BaseUserSetting {
 
     public void setTargetWeight(Double targetWeight) {
         this.targetWeight = targetWeight;
+    }
+
+    /** The user's labels: the built-in ones first, then their own. */
+    public List<LabelTemplate> getLabelTemplates() {
+        return LabelTemplates.read(labelTemplates);
+    }
+
+    public void setLabelTemplates(List<LabelTemplate> templates) {
+        this.labelTemplates = LabelTemplates.write(templates);
+    }
+
+    /** The label the user picked last, else the first one. */
+    public LabelTemplate getLabelTemplate() {
+        return LabelTemplates.pick(getLabelTemplates(), labelTemplate);
+    }
+
+    public void setLabelTemplate(String key) {
+        this.labelTemplate = key;
+    }
+
+    public boolean isLabelEntryPerPortion() {
+        return Boolean.TRUE.equals(labelEntryPerPortion);
+    }
+
+    public void setLabelEntryPerPortion(boolean perPortion) {
+        this.labelEntryPerPortion = perPortion;
+    }
+
+    /** Whether a food without a default portion of its own is offered in its first portion rather than in grams. */
+    public boolean isPortionsFirst() {
+        return Boolean.TRUE.equals(portionsFirst);
+    }
+
+    public void setPortionsFirst(boolean portionsFirst) {
+        this.portionsFirst = portionsFirst;
     }
 }

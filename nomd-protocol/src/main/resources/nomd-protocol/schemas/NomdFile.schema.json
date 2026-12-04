@@ -151,7 +151,7 @@
         },
         "defaultPortion": {
           "type": "string",
-          "description": "The key of the portion the food is logged in by default; none for grams."
+          "description": "The unit the food is offered in first: the key of one of its portions, \"@grams\" for grams, or none for the user's default (grams or the first portion)."
         },
         "nutrients": {
           "type": "object",

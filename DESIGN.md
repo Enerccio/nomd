@@ -5,7 +5,7 @@ data looks like, and what is still open.
 
 Status: the Maven skeleton exists (`nomd-protocol`, `nomd-server` on llm-vaadin-commons, ported from LingoLLM): it
 boots to the login and a workspace with a placeholder Diary part and the food sections (see [Workspace](#workspace)). The data model is built (entities, schema,
-services, tests; see [Data model](#data-model)). The settings have the user's body and daily energy (BMR, TDEE, the daily calorie limit, see [Body and daily energy](#body-and-daily-energy-settings--general)). nomd's own data file (export and import of a user's foods, recipes, diary, biometrics, exercise and targets, an
+services, tests; see [Data model](#data-model)). A food opens in its section with its label, portions and values, editable when it is the user's own (see [Workspace](#workspace)). The settings have the user's body and daily energy (BMR, TDEE, the daily calorie limit, see [Body and daily energy](#body-and-daily-energy-settings--general)). nomd's own data file (export and import of a user's foods, recipes, diary, biometrics, exercise and targets, an
 upload in the Diary part, see [Data file](#data-file)) and, as shared foods, imports for USDA FoodData Central, the German BLS 4.0, the Czech NutriDatabáze, the Canadian Nutrient File, the Swiss Food Composition Database, the Swedish Food Agency's database, the Japanese standard tables, Ciqual, CoFID and Fineli (Admin
 → Food databases, see [USDA import](#usda-import), [BLS import](#bls-import) and
 [NutriDatabáze import](#nutridatabáze-import), [CNF import](#cnf-import), [Swiss import](#swiss-import), [Swedish import](#swedish-import), [Japanese import](#japanese-import), [Ciqual import](#ciqual-import), [CoFID import](#cofid-import), [Fineli import](#fineli-import)). There is no diary UI, matching or API yet. Personal data
@@ -470,7 +470,8 @@ where SQL must query, sort or sum; everything else is an `@ExtendedAttribute`. E
   missing row is unknown, not zero. Replacing values deletes the old rows for good; deleting a food keeps them, so
   old diary entries still count.
 - **Portion** (JSON list on the food): key, name, grams (none for a supplement's unit). The **default portion** is a
-  key or none (grams): grams-first, a portion only when the user picks one ("1 piece" for a gas-station baguette).
+  portion's key, `@grams`, or none: the user's default unit (grams, or the food's first portion; grams unless the user
+  changes it), so grams-first unless the user picks a portion ("1 piece" for a gas-station baguette).
   US portions are kept for conversion but never become the default by themselves. The last amount logged is
   remembered separately as a suggestion (own foods only, for now).
 - **As sold / as prepared**: a food states which state its values describe. A product known only "as prepared" (a
@@ -498,7 +499,7 @@ Not built yet: supplement stacks, lab results, household sharing of batches, ali
 ## Workspace
 
 The desktop workspace is the platform's navigation on the left (Diary, Recipes, Custom foods, Food database, then the
-platform's Settings, Models, Resources, Trash) and the content on the right. **Built** (the sections as lists for now).
+platform's Settings, Models, Resources, Trash) and the content on the right. **Built** (the sections' lists and a food's view).
 
 - **Recipes, custom foods and the food database are one dock** (`FoodsPart`, the platform's `TabDock`), each section a
   tab in a column of its own. Picking a section in the navigation shows it alone; the others are minimized and keep
@@ -509,8 +510,41 @@ platform's Settings, Models, Resources, Trash) and the content on the right. **B
   still drag the tabs together or apart.
 - The food database is read only: a search of the shared foods. The custom foods and recipes are the user's own.
 - The diary stays a part of its own.
-- Still to come: the editors (a recipe, a custom food), creating a custom food from a recipe's ingredient search
-  without leaving the recipe, and keeping the dock's layout per user.
+- **A food** opens in place of its section's list, with an arrow back (`FoodItemView`): the name (a field when the
+  food is the user's own, the title follows it as it is typed) and the category (picked from the user's categories or
+  typed), Duplicate (a copy named "… [copy]"; for a database food it is how the user gets a custom food to change) and
+  Save (only when something changed). Under it:
+  - the **barcodes**, typed in a small field (space-separated) and drawn (EAN-13, UPC-A, EAN-8; other codes as text);
+  - the **portions** in a small table (+ adds one, name and grams typed in place) and the **default portion**:
+    Default (the user's setting), Grams, or one of the portions. The selected portion is what "per portion" means
+    around it;
+  - two **rings**: the macronutrients' share of the energy (carbs, fat, protein, alcohol; the portion's weight in the
+    hole) and the portion's share of the daily limit (its kcal in the hole; from `EnergyProfileService.profile()`), both
+    for the selected portion, or 100 g;
+  - the **label template** picked (remembered in the user's settings), then the **nutrition label** read only, per
+    100 g or per the selected portion, and beside it (the user's own food) the fields of the same lines, kJ and kcal
+    linked on a European label, entered per 100 g or per the portion (the user's choice, remembered); the values are
+    kept per 100 g whatever the basis. Under the label, **hints** when the values do not make nutritional sense (the
+    energy far from what the macronutrients give, more than 100 g in 100 g, a part over its whole), hints only
+    (`NutritionCheck`);
+  - a **note**, and the **other nutrients** (those the label does not show), collapsible: collapsed, the ones with a
+    value; expanded, all of them, fields when editable.
+- **Saving** (`FoodEditService.save`) in one transaction: the food, its values when they changed, then the diary
+  entries logged in a portion whose weight changed (they keep their number of portions and get the new grams; one in
+  a removed portion keeps its grams, logged in grams from then on; entries in grams stay) and the user's recipes using
+  the food, computed again. Before saving, the user is told how many diary entries the new values or portion weights
+  change (a new name changes nothing there). Leaving a food with unsaved changes asks: discard, save and continue, or
+  return to editing.
+- A recipe opens in the same view with its values read only (they come from its ingredients) until its own editor
+  exists. The label, portions, rings, barcode and nutrients are components of their own (`ui.components.food`) for it.
+- **Nutrition labels** (Settings → Nutrition labels, `LabelTemplates`): the built-in Europe (energy in kJ and kcal, fat,
+  saturates, carbohydrate, sugars, fibre (voluntary in the EU, but shown), protein, salt) and USA ("Nutrition Facts")
+  labels, which the user can change (add, remove, reorder and indent lines) and reset, and labels of their own with
+  any nutrients. Salt is a line of its own, stored as sodium. Only changed or own labels are stored.
+- **The default unit** (Settings → General): what a food without a default portion of its own is offered in first,
+  grams or its first portion (`Food.offeredPortion`), for the diary and recipes.
+- Still to come: the recipe editor, creating a custom food from a recipe's ingredient search without leaving the
+  recipe, and keeping the dock's layout per user.
 
 ## Recipes by weight
 
@@ -709,7 +743,8 @@ basal metabolic rate equation and the daily calorie limit. Weight and body fat a
   (Roza-Shizgal), Katch-McArdle, its hybrid and Cunningham (these three need a body fat measurement), the average of
   all that can be computed, or a BMR the user enters. The age entered grows with the years since.
 - **Compute TDEE**: the daily energy is the BMR times an activity level (the common 1.0 to 1.9 list), which already
-  counts the usual exercise, so logged exercise is not added to the day. Without it the daily energy is the BMR and
+  counts the usual exercise, so logged exercise is not added to the day's budget. It is still logged, and the diary
+  shows it separately, as an unofficial value next to the day (what was burned, not counted in the limit). Without it the daily energy is the BMR and
   logged exercise adds to the day, unless **Exercise does not count for the calorie budget** is checked: then it is
   extra burn that only adds to the deficit (`Profile.exerciseAddsToBudget()`, for the diary to apply).
 - **Units** are picked at the end of the target weight and height fields themselves; switching converts the value.

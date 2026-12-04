@@ -11,6 +11,7 @@ import com.github.enerccio.nomd.loc.NM_L;
 import com.github.enerccio.nomd.ui.NomdCssStyles;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.grid.Grid;
+import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.textfield.TextField;
@@ -47,6 +48,9 @@ public class FoodListView {
     private Grid<Food> grid;
     private Span hint;
     private List<Food> own = List.of();
+    private Div root;
+    private VerticalLayout listLayout;
+    private FoodItemView itemView;
 
     public FoodListView(FoodSection section) {
         this.section = section;
@@ -57,6 +61,7 @@ public class FoodListView {
             locals = {@APILocals(name = "layout", type = VerticalLayout.class)})
     public Component create() throws Exception {
         VerticalLayout layout = new VerticalLayout();
+        listLayout = layout;
         layout.addClassName(NomdCssStyles.FOOD_LIST);
         layout.setSizeFull();
         layout.setPadding(false);
@@ -75,12 +80,59 @@ public class FoodListView {
         grid.addColumn(food -> food.getCategory() == null ? food.getBrand() : food.getCategory())
                 .setHeader(loc.getValue(NM_L.LABEL_CATEGORY)).setFlexGrow(2).setResizable(true);
         grid.addColumn(this::energy).setHeader(loc.getValue(NM_L.LABEL_ENERGY_PER_100_G)).setFlexGrow(0).setWidth("9em");
+        grid.addItemClickListener(event -> open(event.getItem()));
         hint = new Span(loc.getValue(NM_L.MSG_FOOD_DATABASE_SEARCH_HINT));
         hint.addClassName(NomdCssStyles.FOOD_LIST_HINT);
         layout.add(search, hint, grid);
         layout.setFlexGrow(1, grid);
         refresh();
-        return layout;
+        root = new Div(layout);
+        root.addClassName(NomdCssStyles.FOOD_LIST_ROOT);
+        return root;
+    }
+
+    /** Shows the food in place of the list, with an arrow back to it. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "food", type = Food.class)},
+            locals = {@APILocals(name = "e", type = Exception.class)})
+    public void open(Food food) {
+        try {
+            closeItem();
+            itemView = new FoodItemView(food, this::back, this::open);
+            listLayout.setVisible(false);
+            root.add(itemView.create());
+        } catch (Exception e) {
+            UIUtils.internalServerError(loc, e);
+        }
+    }
+
+    /** Back from a food to the list, which shows what changed. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            locals = {@APILocals(name = "e", type = Exception.class)})
+    private void back() {
+        try {
+            closeItem();
+            listLayout.setVisible(true);
+            refresh();
+        } catch (Exception e) {
+            UIUtils.internalServerError(loc, e);
+        }
+    }
+
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class))
+    private void closeItem() {
+        itemView = null;
+        root.getChildren().filter(child -> child != listLayout).toList().forEach(root::remove);
+    }
+
+    /** Whether a food is shown with changes not saved. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = boolean.class))
+    public boolean hasUnsavedFood() {
+        return itemView != null && itemView.isDirty();
     }
 
     /** Loads the user's foods again (the database is searched as the text changes). */

@@ -99,7 +99,10 @@ public class Food extends ExtendableEntity {
     @Transient
     private String portions;
 
-    /** The key of the portion the food is logged in by default; {@code null} is grams. */
+    /**
+     * The unit the food is offered in first when it is used (the diary, a recipe): a portion's key, {@link #GRAMS}, or
+     * {@code null} for the user's default ({@code UserSetting.isPortionsFirst()}); see {@link #offeredPortion}.
+     */
     @ExtendedAttribute
     @Transient
     private String defaultPortion;
@@ -326,6 +329,28 @@ public class Food extends ExtendableEntity {
             }
         }
         return null;
+    }
+
+    /** The default portion that means grams, whatever the user's default is; never a portion's key. */
+    public static final String GRAMS = "@grams";
+
+    /**
+     * The portion the food is offered in first: {@code null} for grams.
+     *
+     * @param portionsFirst the user's default when the food has none: a portion (the first) rather than grams
+     */
+    public String offeredPortion(boolean portionsFirst) {
+        if (GRAMS.equals(defaultPortion)) {
+            return null;
+        }
+        if (getPortion(defaultPortion) != null) {
+            return defaultPortion;
+        }
+        if (!portionsFirst) {
+            return null;
+        }
+        List<Portion> list = getPortions();
+        return list.isEmpty() ? null : list.getFirst().key();
     }
 
     public String getDefaultPortion() {

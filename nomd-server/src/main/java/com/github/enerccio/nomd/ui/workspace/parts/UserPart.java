@@ -7,6 +7,7 @@ import com.github.enerccio.llm.commons.domain.model.impl.AI;
 import com.github.enerccio.nomd.domain.model.impl.settings.UserSetting;
 import com.github.enerccio.nomd.domain.service.EnergyProfileService;
 import com.github.enerccio.nomd.ui.NomdCssStyles;
+import com.github.enerccio.nomd.ui.workspace.parts.settings.LabelTemplatesSection;
 import com.github.enerccio.nomd.ui.workspace.parts.settings.UserProfileSection;
 import com.github.enerccio.llm.commons.domain.service.AIService;
 import com.github.enerccio.llm.commons.domain.service.SettingService;
@@ -29,6 +30,7 @@ import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
+import com.vaadin.flow.component.select.Select;
 import com.vaadin.flow.component.tabs.TabSheet;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Configurable;
@@ -65,9 +67,13 @@ public class UserPart implements WorkspaceComponent {
     protected Button discardButton;
 
     private ComboBox<AI> defaultModelCombo;
+    private Select<Boolean> portionsFirstSelect;
 
     // age, sex, height, weight and the daily energy
     private final UserProfileSection profileSection = new UserProfileSection();
+
+    // the nutrition labels foods are shown and entered by
+    private final LabelTemplatesSection labelsSection = new LabelTemplatesSection();
 
     // extensions add their settings here
     private Accordion extensionSettings;
@@ -92,7 +98,8 @@ public class UserPart implements WorkspaceComponent {
             returns = @APIReturn(type = Component.class),
             locals = {@APILocals(name = "headerLayout", type = Component.class),
                     @APILocals(name = "defaultsFormLayout", type = FormLayout.class),
-                    @APILocals(name = "generalLayout", type = Div.class)})
+                    @APILocals(name = "generalLayout", type = Div.class),
+                    @APILocals(name = "labelsLayout", type = Component.class)})
     @Override
     public Component create() throws Exception {
         mainLayout = new VerticalLayout();
@@ -110,11 +117,19 @@ public class UserPart implements WorkspaceComponent {
 
         FormLayout defaultsFormLayout = new FormLayout();
         defaultsFormLayout.setWidthFull();
-        defaultsFormLayout.add(defaultModelCombo);
+        defaultsFormLayout.add(defaultModelCombo, portionsFirstSelect);
 
         Div generalLayout = new Div(defaultsFormLayout, profileSection.create());
         generalLayout.addClassName(NomdCssStyles.SETTINGS_GENERAL);
         tabSheet.add(loc.getValue(L.LABEL_GENERAL_SETTINGS), generalLayout);
+
+        Component labelsLayout = labelsSection.create();
+        labelsSection.setOnChange(() -> {
+            if (!loading) {
+                setChanged(true);
+            }
+        });
+        tabSheet.add(loc.getValue(NM_L.LABEL_NUTRITION_LABELS), labelsLayout);
 
         extensionSettings = new Accordion();
         extensionSettings.setSizeFull();
@@ -198,6 +213,12 @@ public class UserPart implements WorkspaceComponent {
         defaultModelCombo.setWidthFull();
         defaultModelCombo.setItemLabelGenerator(AI::getName);
         defaultModelCombo.setClearButtonVisible(true);
+        portionsFirstSelect = new Select<>();
+        portionsFirstSelect.setLabel(loc.getValue(NM_L.LABEL_DEFAULT_UNIT));
+        portionsFirstSelect.setItems(false, true);
+        portionsFirstSelect.setItemLabelGenerator(first -> loc.getValue(first ? NM_L.LABEL_FIRST_PORTION
+                : NM_L.LABEL_GRAMS));
+        portionsFirstSelect.setHelperText(loc.getValue(NM_L.MSG_DEFAULT_UNIT_HINT));
     }
 
     @PublicAPI(from = "0.1.0",
@@ -226,7 +247,9 @@ public class UserPart implements WorkspaceComponent {
             } else {
                 defaultModelCombo.setValue(null);
             }
+            portionsFirstSelect.setValue(userSetting.isPortionsFirst());
             profileSection.load(userSetting);
+            labelsSection.load(userSetting);
         } catch (Exception e) {
             UIUtils.internalServerError(loc, e);
         } finally {
@@ -309,6 +332,8 @@ public class UserPart implements WorkspaceComponent {
             AI selectedModel = defaultModelCombo.getValue();
             userSetting.setDefaultModel(selectedModel != null ? selectedModel.getId() : null);
 
+            userSetting.setPortionsFirst(Boolean.TRUE.equals(portionsFirstSelect.getValue()));
+            labelsSection.apply(userSetting);
             profileSection.apply();
             energyProfileService.save(userSetting, profileSection.getManualLimit());
             setChanged(false);

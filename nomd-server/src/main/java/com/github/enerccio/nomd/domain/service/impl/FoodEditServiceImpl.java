@@ -1,0 +1,220 @@
+package com.github.enerccio.nomd.domain.service.impl;
+
+import com.github.enerccio.llm.commons.domain.security.model.User;
+import com.github.enerccio.llm.commons.domain.traits.CommonTx;
+import com.github.enerccio.llm.commons.domain.traits.CommonTxReadOnly;
+import com.github.enerccio.nomd.domain.collections.FoodSources;
+import com.github.enerccio.nomd.domain.collections.Nutrient;
+import com.github.enerccio.nomd.domain.model.Amounts;
+import com.github.enerccio.nomd.domain.model.Portion;
+import com.github.enerccio.nomd.domain.model.impl.DiaryEntry;
+import com.github.enerccio.nomd.domain.model.impl.Food;
+import com.github.enerccio.nomd.domain.model.impl.RecipeIngredient;
+import com.github.enerccio.nomd.domain.repository.DiaryEntryRepository;
+import com.github.enerccio.nomd.domain.service.DiaryEntryService;
+import com.github.enerccio.nomd.domain.service.FoodEditService;
+import com.github.enerccio.nomd.domain.service.FoodService;
+import org.springframework.beans.factory.annotation.Autowired;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
+import java.util.TreeSet;
+
+public class FoodEditServiceImpl implements FoodEditService {
+
+    @Autowired
+    private FoodService foodService;
+
+    @Autowired
+    private DiaryEntryService diaryEntryService;
+
+    @Autowired
+    private DiaryEntryRepository diaryEntryRepository;
+
+    @Autowired
+    private User currentUser;
+
+    @Override
+    @CommonTxReadOnly
+    public DiaryUse diaryUse(Food food) throws Exception {
+        if (food == null || food.getId() == null) {
+            return new DiaryUse(0, Map.of());
+        }
+        List<DiaryEntry> entries = diaryEntryRepository.findByFood(currentUser, food);
+        Map<String, Integer> byPortion = new HashMap<>();
+        for (DiaryEntry entry : entries) {
+            if (entry.getPortion() != null) {
+                byPortion.merge(entry.getPortion(), 1, Integer::sum);
+            }
+        }
+        return new DiaryUse(entries.size(), byPortion);
+    }
+
+    @Override
+    @CommonTxReadOnly
+    public Set<String> changedPortions(Food edited) throws Exception {
+        if (edited == null || edited.getId() == null) {
+            return Set.of();
+        }
+        Food stored = foodService.find(edited.getId());
+        return stored == null ? Set.of() : changedPortions(stored.getPortions(), edited);
+    }
+
+    static Set<String> changedPortions(List<Portion> before, Food edited) {
+        Set<String> changed = new LinkedHashSet<>();
+        for (Portion old : before) {
+            Portion now = edited.getPortion(old.key());
+            if (now == null || !Objects.equals(old.grams(), now.grams())) {
+                changed.add(old.key());
+            }
+        }
+        return changed;
+    }
+
+    @Override
+    @CommonTx
+    public Saved save(Food food, Map<Nutrient, Double> values) throws Exception {
+        Food stored = food.getId() == null ? null : foodService.find(food.getId());
+        if (stored != null && !ownedByUser(stored)) {
+            throw new SecurityException("Not a food of the user");
+        }
+        Set<String> changed = stored == null ? Set.of() : changedPortions(stored.getPortions(), food);
+        boolean valuesChanged = values != null && (stored == null || !values.equals(foodService.getNutrients(stored)));
+        Food saved = foodService.save(food);
+        if (valuesChanged) {
+            foodService.setNutrients(saved, values, null);
+        }
+        int entries = 0;
+        if (!changed.isEmpty()) {
+            for (DiaryEntry entry : diaryEntryRepository.findByFood(currentUser, saved)) {
+                if (entry.getPortion() != null && changed.contains(entry.getPortion())) {
+                    follow(entry, saved);
+                    diaryEntryService.save(entry);
+                    entries++;
+                }
+            }
+        }
+        int recipes = 0;
+        if (valuesChanged || !changed.isEmpty()) {
+            for (Long id : foodService.findRecipeIdsUsing(saved)) {
+                Food recipe = foodService.find(id);
+                if (recipe == null || recipe.isDeleted() || !ownedByUser(recipe) || recipe.getId().equals(saved.getId())) {
+                    continue;
+                }
+                if (changed.isEmpty()) {
+                    foodService.computeRecipe(recipe);
+                } else {
+                    foodService.setIngredients(recipe, followIngredients(foodService.getIngredients(recipe), saved, changed));
+                }
+                recipes++;
+            }
+        }
+        return new Saved(foodService.find(saved.getId()), entries, recipes);
+    }
+
+    /** The entry after its portion changed: the same number of portions in the new weight, or grams when it is gone. */
+    static void follow(DiaryEntry entry, Food food) {
+        Portion portion = food.getPortion(entry.getPortion());
+        if (portion == null || (portion.grams() == null && !food.isPerUnit())) {
+            entry.setPortion(null);
+            entry.setUnitLabel(null);
+            if (entry.getGrams() != null && !food.isPerUnit()) {
+                entry.setAmount(entry.getGrams());
+            }
+            return;
+        }
+        double amount = entry.getAmount() == null ? 1 : entry.getAmount();
+        Amounts.Resolved resolved = Amounts.resolve(food, amount, portion.key());
+        entry.setGrams(resolved.grams());
+        entry.setFactor(resolved.factor());
+    }
+
+    private static List<RecipeIngredient> followIngredients(List<RecipeIngredient> ingredients, Food food, Set<String> changed) {
+        for (RecipeIngredient ingredient : ingredients) {
+            if (Objects.equals(ingredient.getFood().getId(), food.getId()) && ingredient.getPortion() != null
+                    && changed.contains(ingredient.getPortion())) {
+                Portion portion = food.getPortion(ingredient.getPortion());
+                if (portion == null || portion.grams() == null) {
+                    // the portion is gone: the ingredient stays in grams
+                    ingredient.setPortion(null);
+                    ingredient.setAmount(ingredient.getGrams());
+                }
+            }
+        }
+        return ingredients;
+    }
+
+    @Override
+    @CommonTx
+    public Food duplicate(Food food, String name) throws Exception {
+        Food source = foodService.findVisible(food.getUuid());
+        if (source == null) {
+            throw new IllegalArgumentException("Not a food of the user");
+        }
+        Food copy = new Food();
+        copy.setName(name);
+        copy.setKind(source.getKind());
+        copy.setSource(source.isRecipe() ? FoodSources.RECIPE : FoodSources.CUSTOM);
+        copy.setBarcodes(source.getBarcodes());
+        copy.setBrand(source.getBrand());
+        copy.setCategory(source.getCategory());
+        copy.setSourceUrl(source.getSourceUrl());
+        copy.setDensity(source.getDensity());
+        copy.setState(source.getState());
+        copy.setProvenance(source.getProvenance());
+        copy.setNotes(source.getNotes());
+        copy.setPortions(source.getPortions());
+        copy.setDefaultPortion(source.getDefaultPortion());
+        copy.setUnitName(source.getUnitName());
+        copy.setRawWeight(source.getRawWeight());
+        copy.setCookedWeight(source.getCookedWeight());
+        copy.setServings(source.getServings());
+        copy.setCookedOn(source.getCookedOn());
+        if (source.isRecipe()) {
+            copy.setCopiedFrom(source.getUuid());
+        }
+        Food saved = foodService.save(copy);
+        // the values keep where they came from: the source's value source, else the source itself
+        String valueSource = foodService.getValueSource(source);
+        if (valueSource == null && !FoodSources.CUSTOM.equals(source.getSource())
+                && !FoodSources.RECIPE.equals(source.getSource())) {
+            valueSource = source.getSource();
+        }
+        foodService.setNutrients(saved, foodService.getNutrients(source), valueSource);
+        if (source.isRecipe()) {
+            List<RecipeIngredient> ingredients = new ArrayList<>();
+            for (RecipeIngredient old : foodService.getIngredients(source)) {
+                RecipeIngredient ingredient = new RecipeIngredient();
+                ingredient.setFood(old.getFood());
+                ingredient.setAmount(old.getAmount());
+                ingredient.setPortion(old.getPortion());
+                ingredient.setGrams(old.getGrams());
+                ingredient.setNote(old.getNote());
+                ingredients.add(ingredient);
+            }
+            foodService.setIngredientsAsGiven(saved, ingredients);
+        }
+        return foodService.find(saved.getId());
+    }
+
+    @Override
+    @CommonTxReadOnly
+    public List<String> categories() throws Exception {
+        Set<String> categories = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
+        for (Food food : foodService.findAllForUser()) {
+            if (!food.isDeleted() && food.getCategory() != null && !food.getCategory().isBlank()) {
+                categories.add(food.getCategory().trim());
+            }
+        }
+        return new ArrayList<>(categories);
+    }
+
+    private boolean ownedByUser(Food food) {
+        return food.getOwner() != null && food.getOwner().getId().equals(currentUser.getId());
+    }
+}

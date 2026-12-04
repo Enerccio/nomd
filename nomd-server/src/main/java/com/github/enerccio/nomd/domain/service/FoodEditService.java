@@ -1,0 +1,68 @@
+package com.github.enerccio.nomd.domain.service;
+
+import com.github.enerccio.nomd.domain.collections.Nutrient;
+import com.github.enerccio.nomd.domain.model.impl.Food;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+/**
+ * Editing a food as a whole, as the food view does: what the diary would feel, saving the food with its values (and
+ * what follows from it: diary entries in a portion whose weight changed, recipes using it), copying a food.
+ */
+public interface FoodEditService {
+
+    /**
+     * Where the user's diary has the food.
+     *
+     * @param entries   how many entries
+     * @param byPortion entries per portion key they were logged in (grams are not counted here)
+     */
+    record DiaryUse(int entries, Map<String, Integer> byPortion) {
+
+        /** How many entries are in any of the portions. */
+        public int inPortions(Set<String> keys) {
+            int count = 0;
+            for (String key : keys) {
+                count += byPortion.getOrDefault(key, 0);
+            }
+            return count;
+        }
+    }
+
+    /**
+     * @param food           the food as saved
+     * @param entriesUpdated diary entries whose grams followed a changed portion
+     * @param recipesUpdated recipes using the food that were computed again
+     */
+    record Saved(Food food, int entriesUpdated, int recipesUpdated) {
+    }
+
+    /** Where the user's diary has the food. */
+    DiaryUse diaryUse(Food food) throws Exception;
+
+    /**
+     * The keys of the stored food's portions that the edited food weighs differently or no longer has: the diary entries
+     * logged in them change when it is saved.
+     */
+    Set<String> changedPortions(Food edited) throws Exception;
+
+    /**
+     * Saves the user's own food. Entries logged in a portion whose weight changed keep their number of portions and
+     * get the new grams; those in a portion that is gone keep their grams (logged in grams from then on). When the
+     * values or portions changed, the user's recipes using the food are computed again.
+     *
+     * @param values the values per 100 g (per unit), {@code null} to leave them as they are
+     */
+    Saved save(Food food, Map<Nutrient, Double> values) throws Exception;
+
+    /**
+     * Copies a food (the user's own or a shared one) into a new food of the user's with the name: its portions,
+     * barcodes, notes and values (keeping where the values came from); a recipe with its ingredients.
+     */
+    Food duplicate(Food food, String name) throws Exception;
+
+    /** The categories of the user's foods, sorted, for picking one. */
+    List<String> categories() throws Exception;
+}

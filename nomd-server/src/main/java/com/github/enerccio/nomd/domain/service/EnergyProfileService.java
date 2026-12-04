@@ -31,7 +31,8 @@ public interface EnergyProfileService {
 
         /**
          * Whether the diary adds the day's logged exercise to the limit: only when the daily energy is the BMR (the
-         * TDEE already counts exercise) and the user eats it back (not when it is extra burn).
+         * TDEE already counts exercise) and the user eats it back (not when it is extra burn). With the TDEE the
+         * logged exercise is still shown in the diary, apart, as an unofficial value outside the limit.
          */
         public boolean exerciseAddsToBudget() {
             return !setting.isComputeTdee() && !setting.isExerciseNotBudgeted();

@@ -589,7 +589,8 @@ public class DataTransferServiceImpl implements DataTransferService {
         }
         food.setPortions(portions);
         String defaultPortion = trim(entry.defaultPortion());
-        if (defaultPortion != null && portions.stream().noneMatch(p -> p.key().equals(defaultPortion))) {
+        if (defaultPortion != null && !Food.GRAMS.equals(defaultPortion)
+                && portions.stream().noneMatch(p -> p.key().equals(defaultPortion))) {
             run.warn("\"" + entry.name() + "\": the default portion \"" + defaultPortion + "\" is not one of its portions");
             food.setDefaultPortion(null);
         } else {

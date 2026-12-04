@@ -1,0 +1,866 @@
+package com.github.enerccio.nomd.ui.workspace.foods;
+
+import com.github.enerccio.llm.commons.domain.security.model.User;
+import com.github.enerccio.llm.commons.domain.service.SettingService;
+import com.github.enerccio.llm.commons.domain.traits.*;
+import com.github.enerccio.llm.commons.loc.L;
+import com.github.enerccio.llm.commons.loc.Localization;
+import com.github.enerccio.llm.commons.ui.dialogs.ConfirmDialog;
+import com.github.enerccio.llm.commons.ui.widgets.Notification;
+import com.github.enerccio.llm.commons.utils.UIUtils;
+import com.github.enerccio.nomd.domain.collections.Nutrient;
+import com.github.enerccio.nomd.domain.label.LabelItems;
+import com.github.enerccio.nomd.domain.label.LabelTemplate;
+import com.github.enerccio.nomd.domain.label.NutritionCheck;
+import com.github.enerccio.nomd.domain.model.Portion;
+import com.github.enerccio.nomd.domain.model.impl.Food;
+import com.github.enerccio.nomd.domain.model.impl.settings.UserSetting;
+import com.github.enerccio.nomd.domain.service.EnergyProfileService;
+import com.github.enerccio.nomd.domain.service.FoodEditService;
+import com.github.enerccio.nomd.domain.service.FoodService;
+import com.github.enerccio.nomd.loc.NM_L;
+import com.github.enerccio.nomd.ui.NomdCssStyles;
+import com.github.enerccio.nomd.ui.components.food.BarcodeView;
+import com.github.enerccio.nomd.ui.components.food.LabelEntry;
+import com.github.enerccio.nomd.ui.components.food.NutrientDetails;
+import com.github.enerccio.nomd.ui.components.food.NutrientFormat;
+import com.github.enerccio.nomd.ui.components.food.NutritionLabel;
+import com.github.enerccio.nomd.ui.components.food.PortionTable;
+import com.github.enerccio.nomd.ui.components.food.RingChart;
+import com.vaadin.flow.component.Component;
+import com.vaadin.flow.component.button.Button;
+import com.vaadin.flow.component.button.ButtonVariant;
+import com.vaadin.flow.component.combobox.ComboBox;
+import com.vaadin.flow.component.dialog.Dialog;
+import com.vaadin.flow.component.html.Div;
+import com.vaadin.flow.component.html.H3;
+import com.vaadin.flow.component.html.Span;
+import com.vaadin.flow.component.icon.VaadinIcon;
+import com.vaadin.flow.component.radiobutton.RadioButtonGroup;
+import com.vaadin.flow.component.select.Select;
+import com.vaadin.flow.component.textfield.TextArea;
+import com.vaadin.flow.component.textfield.TextField;
+import com.vaadin.flow.data.value.ValueChangeMode;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Configurable;
+
+import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
+import java.util.function.Consumer;
+
+/**
+ * One food, in place of the list it was picked from: its name and category, barcodes, portions and the default one,
+ * the share of energy of its macronutrients and of the daily limit, its nutrition label (with the fields to enter it,
+ * when the food is the user's own), a note and the other nutrients. A food of a database is read only; Duplicate makes
+ * it the user's own. The label, portions, rings and nutrients are components recipes use too.
+ */
+@Configurable
+@Extendable
+public class FoodItemView {
+
+    /** The default portion's item that follows the user's setting. */
+    static final String DEFAULT = "";
+
+    @Autowired
+    private Localization loc;
+
+    @Autowired
+    private FoodService foodService;
+
+    @Autowired
+    private FoodEditService foodEditService;
+
+    @Autowired
+    private EnergyProfileService energyProfileService;
+
+    @Autowired
+    private SettingService settingService;
+
+    @Autowired
+    private User currentUser;
+
+    private Food food;
+    private final Runnable onBack;
+    private final Consumer<Food> onOpen;
+
+    private boolean editable;
+    private boolean valuesEditable;
+    private UserSetting setting;
+    private Double dailyLimit;
+
+    // the values as edited and as saved, per 100 g (per unit)
+    private final Map<Nutrient, Double> values = new EnumMap<>(Nutrient.class);
+    private Map<Nutrient, Double> savedValues = new EnumMap<>(Nutrient.class);
+
+    private Div root;
+    private H3 title;
+    private TextField nameField;
+    private ComboBox<String> categoryField;
+    private Button saveButton;
+    private BarcodeView barcodes;
+    private PortionTable portions;
+    private Select<String> defaultPortion;
+    private RingChart macroRing;
+    private RingChart limitRing;
+    private Select<LabelTemplate> templateSelect;
+    private RadioButtonGroup<Boolean> viewBasis;
+    private NutritionLabel label;
+    private Div hints;
+    private LabelEntry entry;
+    private TextArea notes;
+    private NutrientDetails details;
+    private boolean loading;
+
+    /**
+     * @param food   the food to show
+     * @param onBack back to the list
+     * @param onOpen shows another food instead (a copy just made)
+     */
+    public FoodItemView(Food food, Runnable onBack, Consumer<Food> onOpen) {
+        this.food = food;
+        this.onBack = onBack;
+        this.onOpen = onOpen;
+    }
+
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = Component.class),
+            locals = {@APILocals(name = "e", type = Exception.class)})
+    public Component create() throws Exception {
+        setting = settingService.getOrCreate(UserSetting.class);
+        editable = !food.isShared() && !food.isDeleted() && food.getOwner().getId().equals(currentUser.getId());
+        // a recipe's values come from its ingredients
+        valuesEditable = editable && !food.isRecipe();
+        try {
+            dailyLimit = energyProfileService.profile().limit();
+        } catch (Exception e) {
+            dailyLimit = null;
+        }
+        root = new Div();
+        root.addClassName(NomdCssStyles.FOOD_ITEM);
+        root.add(createHeader());
+        if (editable) {
+            root.add(createNameRow());
+        } else {
+            root.add(createSubtitle());
+        }
+        root.add(createTop(), createLabelRow(), createNotes(), createDetails());
+        load();
+        return root;
+    }
+
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = Component.class),
+            locals = {@APILocals(name = "back", type = Button.class),
+                    @APILocals(name = "duplicate", type = Button.class),
+                    @APILocals(name = "header", type = Div.class)})
+    private Component createHeader() {
+        Button back = new Button(VaadinIcon.ARROW_LEFT.create(), e -> leave(onBack));
+        back.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
+        back.setTooltipText(loc.getValue(NM_L.LABEL_BACK));
+        back.setAriaLabel(loc.getValue(NM_L.LABEL_BACK));
+        title = new H3();
+        title.addClassName(NomdCssStyles.FOOD_ITEM_TITLE);
+        Button duplicate = new Button(loc.getValue(NM_L.LABEL_DUPLICATE), VaadinIcon.COPY.create(),
+                e -> leave(this::duplicate));
+        duplicate.setTooltipText(loc.getValue(editable ? NM_L.MSG_DUPLICATE_HINT : NM_L.MSG_DUPLICATE_SHARED_HINT));
+        Div header = new Div(back, title, duplicate);
+        header.addClassName(NomdCssStyles.FOOD_ITEM_HEADER);
+        if (editable) {
+            saveButton = new Button(loc.getValue(L.LABEL_SAVE), e -> save(() -> { }));
+            saveButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
+            saveButton.setEnabled(false);
+            header.add(saveButton);
+        }
+        return header;
+    }
+
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = Component.class),
+            locals = {@APILocals(name = "row", type = Div.class)})
+    private Component createNameRow() throws Exception {
+        nameField = new TextField(loc.getValue(L.LABEL_NAME));
+        nameField.setValueChangeMode(ValueChangeMode.EAGER);
+        nameField.addClassName(NomdCssStyles.FOOD_ITEM_NAME);
+        nameField.addValueChangeListener(e -> {
+            title.setText(e.getValue());
+            changed();
+        });
+        categoryField = new ComboBox<>(loc.getValue(NM_L.LABEL_CATEGORY));
+        categoryField.setItems(foodEditService.categories());
+        categoryField.setAllowCustomValue(true);
+        categoryField.setClearButtonVisible(true);
+        categoryField.addCustomValueSetListener(e -> categoryField.setValue(e.getDetail()));
+        categoryField.addValueChangeListener(e -> changed());
+        categoryField.addClassName(NomdCssStyles.FOOD_ITEM_CATEGORY);
+        Div row = new Div(nameField, categoryField);
+        row.addClassName(NomdCssStyles.FOOD_ITEM_NAME_ROW);
+        return row;
+    }
+
+    /** A read-only food: where it is from and its category under the name. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = Component.class),
+            locals = {@APILocals(name = "parts", type = List.class),
+                    @APILocals(name = "subtitle", type = Span.class)})
+    private Component createSubtitle() {
+        List<String> parts = new ArrayList<>();
+        if (food.isShared()) {
+            parts.add(food.getSource());
+        }
+        if (food.getBrand() != null) {
+            parts.add(food.getBrand());
+        }
+        if (food.getCategory() != null) {
+            parts.add(food.getCategory());
+        }
+        Span subtitle = new Span(String.join(" · ", parts));
+        subtitle.addClassName(NomdCssStyles.FOOD_ITEM_SUBTITLE);
+        return subtitle;
+    }
+
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = Component.class),
+            locals = {@APILocals(name = "portionColumn", type = Div.class),
+                    @APILocals(name = "rings", type = Div.class),
+                    @APILocals(name = "ringColumn", type = Div.class),
+                    @APILocals(name = "top", type = Div.class)})
+    private Component createTop() {
+        barcodes = new BarcodeView(editable).create();
+        barcodes.setOnChange(this::changed);
+
+        portions = new PortionTable(editable).create();
+        portions.setOnSelect(portion -> {
+            if (!loading) {
+                portionChanged();
+            }
+        });
+        portions.setOnChange(() -> {
+            updateDefaultPortionItems();
+            portionChanged();
+            changed();
+        });
+        defaultPortion = new Select<>();
+        defaultPortion.setLabel(loc.getValue(NM_L.LABEL_DEFAULT_PORTION));
+        defaultPortion.setReadOnly(!editable);
+        defaultPortion.addValueChangeListener(e -> changed());
+        defaultPortion.addClassName(NomdCssStyles.FOOD_ITEM_DEFAULT_PORTION);
+        Div portionColumn = new Div(portions, defaultPortion);
+        portionColumn.addClassName(NomdCssStyles.FOOD_ITEM_PORTIONS);
+
+        macroRing = new RingChart();
+        limitRing = new RingChart();
+        Div rings = new Div(macroRing, limitRing);
+        rings.addClassName(NomdCssStyles.FOOD_ITEM_RINGS);
+        templateSelect = new Select<>();
+        templateSelect.setLabel(loc.getValue(NM_L.LABEL_NUTRITION_LABEL));
+        templateSelect.setItemLabelGenerator(template -> NutrientFormat.templateName(loc, template));
+        templateSelect.addValueChangeListener(e -> {
+            if (e.isFromClient() && e.getValue() != null) {
+                rememberTemplate(e.getValue());
+            }
+            if (!loading && e.getValue() != null) {
+                templateChanged();
+            }
+        });
+        templateSelect.addClassName(NomdCssStyles.FOOD_ITEM_TEMPLATE);
+        Div ringColumn = new Div(rings, templateSelect);
+        ringColumn.addClassName(NomdCssStyles.FOOD_ITEM_RING_COLUMN);
+
+        Div top = new Div(barcodes, portionColumn, ringColumn);
+        top.addClassName(NomdCssStyles.FOOD_ITEM_TOP);
+        return top;
+    }
+
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = Component.class),
+            locals = {@APILocals(name = "labelColumn", type = Div.class),
+                    @APILocals(name = "row", type = Div.class)})
+    private Component createLabelRow() {
+        viewBasis = new RadioButtonGroup<>();
+        viewBasis.setItems(false, true);
+        viewBasis.setValue(false);
+        viewBasis.addValueChangeListener(e -> {
+            if (!loading) {
+                refresh(true);
+            }
+        });
+        label = new NutritionLabel();
+        hints = new Div();
+        hints.addClassName(NomdCssStyles.FOOD_ITEM_HINTS);
+        Div labelColumn = new Div(viewBasis, label, hints);
+        labelColumn.addClassName(NomdCssStyles.FOOD_ITEM_LABEL_COLUMN);
+        Div row = new Div(labelColumn);
+        row.addClassName(NomdCssStyles.FOOD_ITEM_LABEL_ROW);
+        if (valuesEditable) {
+            entry = new LabelEntry(values);
+            entry.setOnChange(() -> {
+                refresh(false);
+                changed();
+            });
+            entry.setOnBasisChange(perPortion -> {
+                setting.setLabelEntryPerPortion(perPortion);
+                saveSetting();
+                refresh(true);
+            });
+            row.add(entry);
+        }
+        return row;
+    }
+
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = Component.class))
+    private Component createNotes() {
+        notes = new TextArea(loc.getValue(NM_L.LABEL_NOTE));
+        notes.setReadOnly(!editable);
+        notes.setValueChangeMode(ValueChangeMode.LAZY);
+        notes.addValueChangeListener(e -> changed());
+        notes.addClassName(NomdCssStyles.FOOD_ITEM_NOTES);
+        return notes;
+    }
+
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = Component.class))
+    private Component createDetails() {
+        details = new NutrientDetails(valuesEditable, values).create();
+        details.setOnChange(() -> {
+            refresh(false);
+            changed();
+        });
+        return details;
+    }
+
+    /** Shows the food as saved. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            locals = {@APILocals(name = "selected", type = String.class),
+                    @APILocals(name = "templates", type = List.class)})
+    private void load() throws Exception {
+        loading = true;
+        try {
+            values.clear();
+            values.putAll(foodService.getNutrients(food));
+            savedValues = new EnumMap<>(Nutrient.class);
+            savedValues.putAll(values);
+            title.setText(food.getName());
+            if (editable) {
+                nameField.setValue(food.getName() == null ? "" : food.getName());
+                categoryField.setValue(food.getCategory());
+            }
+            barcodes.setBarcodes(food.getBarcodes());
+            // the portion the food is offered in (none for grams): the label shows it, or 100 g
+            String selected = food.offeredPortion(setting.isPortionsFirst());
+            portions.setPortions(food.getPortions(), selected);
+            updateDefaultPortionItems();
+            defaultPortion.setValue(food.getDefaultPortion() == null ? DEFAULT : food.getDefaultPortion());
+            notes.setValue(food.getNotes() == null ? "" : food.getNotes());
+            List<LabelTemplate> templates = setting.getLabelTemplates();
+            templateSelect.setItems(templates);
+            templateSelect.setValue(setting.getLabelTemplate());
+            viewBasis.setValue(selected != null && portionUsable(portions.getSelected()));
+            if (entry != null) {
+                entry.show(setting.getLabelTemplate(), setting.isLabelEntryPerPortion(), portions.getSelected(),
+                        food.isPerUnit());
+            }
+        } finally {
+            loading = false;
+        }
+        refresh(true);
+        updateSave();
+    }
+
+    /** The label template was picked: everything that follows its lines. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class))
+    private void templateChanged() {
+        if (entry != null) {
+            entry.show(templateSelect.getValue(), setting.isLabelEntryPerPortion(), portions.getSelected(),
+                    food.isPerUnit());
+        }
+        refresh(true);
+    }
+
+    /** The selected portion (or its weight) changed. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class))
+    private void portionChanged() {
+        if (entry != null) {
+            entry.setPortion(portions.getSelected());
+        }
+        refresh(true);
+    }
+
+    /**
+     * Draws what follows the values: the label, the rings, the hints and (when {@code withDetails}) the other
+     * nutrients, which are fields being typed in otherwise.
+     */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "withDetails", type = boolean.class)},
+            locals = {@APILocals(name = "template", type = LabelTemplate.class),
+                    @APILocals(name = "portion", type = Portion.class),
+                    @APILocals(name = "basis", type = String.class),
+                    @APILocals(name = "detailsBasis", type = String.class)})
+    private void refresh(boolean withDetails) {
+        LabelTemplate template = templateSelect.getValue();
+        if (template == null) {
+            return;
+        }
+        Portion portion = portions.getSelected();
+        boolean portionUsable = portionUsable(portion);
+        viewBasis.setItemLabelGenerator(perPortion -> perPortion
+                ? (portionUsable ? portionText(portion) : loc.getValue(NM_L.LABEL_PER_PORTION))
+                : baseText());
+        viewBasis.setItemEnabledProvider(perPortion -> !perPortion || portionUsable);
+        boolean perPortion = Boolean.TRUE.equals(viewBasis.getValue()) && portionUsable;
+        double factor = perPortion ? portion.grams() / 100.0 : 1;
+        String basis = perPortion ? portionText(portion) : baseText();
+        label.show(template, values, factor, basis);
+        drawMacros(factor, perPortion ? portion : null);
+        drawLimit(factor, perPortion ? portion : null);
+        drawHints();
+        if (withDetails) {
+            double detailsFactor = entry != null ? entry.getFactor() : factor;
+            String detailsBasis = entry != null
+                    ? (entry.isPerPortion() ? portionText(portion) : baseText()) : basis;
+            details.show(LabelItems.nutrientsOf(template), detailsFactor, detailsBasis);
+            if (entry != null) {
+                entry.showValues();
+            }
+        }
+    }
+
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "factor", type = double.class),
+                    @APIParameter(name = "portion", type = Portion.class)},
+            locals = {@APILocals(name = "locale", type = Locale.class),
+                    @APILocals(name = "slices", type = List.class),
+                    @APILocals(name = "legend", type = List.class),
+                    @APILocals(name = "center", type = String.class),
+                    @APILocals(name = "caption", type = String.class)})
+    private void drawMacros(double factor, Portion portion) {
+        Locale locale = loc.getLocale();
+        double carbs = amount(Nutrient.CARBS) * 4 * factor;
+        double fat = amount(Nutrient.FAT) * 9 * factor;
+        double protein = amount(Nutrient.PROTEIN) * 4 * factor;
+        double alcohol = amount(Nutrient.ALCOHOL) * 7 * factor;
+        double total = carbs + fat + protein + alcohol;
+        List<RingChart.Slice> slices = new ArrayList<>();
+        List<String> legend = new ArrayList<>();
+        macroSlice(slices, legend, NM_L.LABEL_CARBS_SHORT, Nutrient.CARBS, carbs, total, factor, RingChart.Color.SERIES_1);
+        macroSlice(slices, legend, NM_L.LABEL_FAT_SHORT, Nutrient.FAT, fat, total, factor, RingChart.Color.SERIES_2);
+        macroSlice(slices, legend, NM_L.LABEL_PROTEIN_SHORT, Nutrient.PROTEIN, protein, total, factor,
+                RingChart.Color.SERIES_3);
+        if (values.get(Nutrient.ALCOHOL) != null && alcohol > 0) {
+            macroSlice(slices, legend, NM_L.LABEL_ALCOHOL_SHORT, Nutrient.ALCOHOL, alcohol, total, factor,
+                    RingChart.Color.SERIES_4);
+        }
+        String center = food.isPerUnit() ? "1" : NutrientFormat.format(portion == null ? 100 : portion.grams(), locale) + " g";
+        String caption = food.isPerUnit() ? unitName() : (portion == null ? null : portion.name());
+        macroRing.show(slices, center, caption, legend);
+    }
+
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "slices", type = List.class),
+                    @APIParameter(name = "legend", type = List.class),
+                    @APIParameter(name = "name", type = NM_L.class),
+                    @APIParameter(name = "nutrient", type = Nutrient.class),
+                    @APIParameter(name = "kcal", type = double.class),
+                    @APIParameter(name = "total", type = double.class),
+                    @APIParameter(name = "factor", type = double.class),
+                    @APIParameter(name = "color", type = RingChart.Color.class)},
+            locals = {@APILocals(name = "locale", type = Locale.class),
+                    @APILocals(name = "grams", type = Double.class),
+                    @APILocals(name = "share", type = String.class)})
+    private void macroSlice(List<RingChart.Slice> slices, List<String> legend, NM_L name, Nutrient nutrient,
+                            double kcal, double total, double factor, RingChart.Color color) {
+        Locale locale = loc.getLocale();
+        slices.add(new RingChart.Slice(loc.getValue(name), kcal, color, true));
+        Double grams = values.get(nutrient);
+        String share = total > 0 ? Math.round(kcal * 100 / total) + " %" : "–";
+        legend.add(loc.getValue(name) + " " + NutrientFormat.format(grams == null ? null : grams * factor, "g", locale)
+                + " · " + share);
+    }
+
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "factor", type = double.class),
+                    @APIParameter(name = "portion", type = Portion.class)},
+            locals = {@APILocals(name = "locale", type = Locale.class),
+                    @APILocals(name = "energy", type = Double.class),
+                    @APILocals(name = "center", type = String.class),
+                    @APILocals(name = "slices", type = List.class),
+                    @APILocals(name = "legend", type = List.class),
+                    @APILocals(name = "limitText", type = String.class)})
+    private void drawLimit(double factor, Portion portion) {
+        Locale locale = loc.getLocale();
+        Double energy = values.get(Nutrient.ENERGY);
+        double kcal = energy == null ? 0 : energy * factor;
+        String center = energy == null ? "–" : Math.round(kcal) + " kcal";
+        List<RingChart.Slice> slices = new ArrayList<>();
+        List<String> legend = new ArrayList<>();
+        if (dailyLimit == null || dailyLimit <= 0) {
+            limitRing.show(slices, center, loc.getValue(NM_L.MSG_NO_DAILY_LIMIT), legend);
+            return;
+        }
+        double share = kcal / dailyLimit;
+        String limitText = Math.round(dailyLimit) + " kcal";
+        if (share > 1) {
+            slices.add(new RingChart.Slice(loc.getValue(NM_L.LABEL_OF_DAILY_LIMIT), 1, RingChart.Color.CRITICAL, true));
+        } else {
+            slices.add(new RingChart.Slice(loc.getValue(NM_L.LABEL_OF_DAILY_LIMIT), kcal, RingChart.Color.SERIES_1, true));
+            slices.add(new RingChart.Slice(loc.getValue(NM_L.LABEL_REST_OF_DAILY_LIMIT), Math.max(0, dailyLimit - kcal),
+                    RingChart.Color.TRACK, false));
+        }
+        legend.add(String.format(locale, loc.getValue(NM_L.MSG_SHARE_OF_DAILY_LIMIT),
+                NutrientFormat.format(share * 100, locale), limitText));
+        limitRing.show(slices, center, String.format(locale, "%s %%", NutrientFormat.format(share * 100, locale)), legend);
+    }
+
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            locals = {@APILocals(name = "locale", type = Locale.class),
+                    @APILocals(name = "hint", type = NutritionCheck.Hint.class),
+                    @APILocals(name = "text", type = String.class),
+                    @APILocals(name = "line", type = Div.class)})
+    private void drawHints() {
+        hints.removeAll();
+        Locale locale = loc.getLocale();
+        for (NutritionCheck.Hint hint : NutritionCheck.check(values, food.isPerUnit())) {
+            String text = switch (hint.kind()) {
+                case ENERGY_LOW, ENERGY_HIGH -> String.format(locale, loc.getValue(
+                                hint.kind() == NutritionCheck.Kind.ENERGY_LOW ? NM_L.MSG_HINT_ENERGY_LOW : NM_L.MSG_HINT_ENERGY_HIGH),
+                        Math.round(hint.amounts().get(0)), range(hint.amounts().get(1), hint.amounts().get(2)));
+                case OVER_WEIGHT -> String.format(locale, loc.getValue(NM_L.MSG_HINT_OVER_WEIGHT),
+                        NutrientFormat.format(hint.amounts().getFirst(), locale));
+                case PART_OVER_WHOLE -> String.format(locale, loc.getValue(NM_L.MSG_HINT_PART_OVER_WHOLE),
+                        partNames(hint.nutrients()), loc.getValue(hint.nutrients().getFirst().getLabel()));
+            };
+            Div line = new Div(VaadinIcon.WARNING.create(), new Span(text));
+            line.addClassName(NomdCssStyles.FOOD_ITEM_HINT);
+            hints.add(line);
+        }
+    }
+
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = String.class),
+            parameters = {@APIParameter(name = "nutrients", type = List.class)},
+            locals = {@APILocals(name = "names", type = List.class),
+                    @APILocals(name = "part", type = Nutrient.class)})
+    private String partNames(List<Nutrient> nutrients) {
+        List<String> names = new ArrayList<>();
+        for (Nutrient part : nutrients.subList(1, nutrients.size())) {
+            names.add(loc.getValue(part.getLabel()));
+        }
+        return String.join(" + ", names);
+    }
+
+    // --- changes ---
+
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class))
+    private void changed() {
+        if (!loading) {
+            updateSave();
+        }
+    }
+
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class))
+    private void updateSave() {
+        if (saveButton != null) {
+            saveButton.setEnabled(isDirty());
+        }
+    }
+
+    /** Whether anything differs from the food as saved. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = boolean.class))
+    public boolean isDirty() {
+        if (!editable) {
+            return false;
+        }
+        return !Objects.equals(nameField.getValue().trim(), food.getName())
+                || !Objects.equals(blankToNull(categoryField.getValue()), blankToNull(food.getCategory()))
+                || !barcodes.getBarcodes().equals(food.getBarcodes())
+                || !Objects.equals(blankToNull(notes.getValue()), blankToNull(food.getNotes()))
+                || !cleanPortions().equals(food.getPortions())
+                || !Objects.equals(chosenDefaultPortion(), food.getDefaultPortion())
+                || (valuesEditable && !sameValues(values, savedValues));
+    }
+
+    /** Leaves the food (back, or to another): with unsaved changes the user first discards, saves or stays. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "then", type = Runnable.class)},
+            locals = {@APILocals(name = "dialog", type = Dialog.class),
+                    @APILocals(name = "discard", type = Button.class),
+                    @APILocals(name = "saveAndGo", type = Button.class),
+                    @APILocals(name = "stay", type = Button.class)})
+    private void leave(Runnable then) {
+        if (!isDirty()) {
+            then.run();
+            return;
+        }
+        Dialog dialog = new Dialog();
+        dialog.setHeaderTitle(loc.getValue(NM_L.MSG_FOOD_UNSAVED));
+        dialog.setCloseOnOutsideClick(false);
+        Button discard = new Button(loc.getValue(NM_L.LABEL_DISCARD_CHANGES), e -> {
+            dialog.close();
+            then.run();
+        });
+        discard.addThemeVariants(ButtonVariant.LUMO_ERROR);
+        Button saveAndGo = new Button(loc.getValue(NM_L.LABEL_SAVE_AND_CONTINUE), e -> {
+            dialog.close();
+            save(then);
+        });
+        saveAndGo.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
+        Button stay = new Button(loc.getValue(NM_L.LABEL_RETURN_TO_EDITING), e -> dialog.close());
+        dialog.getFooter().add(discard, stay, saveAndGo);
+        dialog.open();
+    }
+
+    /** Saves the food, first telling what it changes in the diary; runs {@code then} once saved. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "then", type = Runnable.class)},
+            locals = {@APILocals(name = "name", type = String.class),
+                    @APILocals(name = "changedPortions", type = Set.class),
+                    @APILocals(name = "use", type = FoodEditService.DiaryUse.class),
+                    @APILocals(name = "warnings", type = List.class),
+                    @APILocals(name = "e", type = Exception.class)})
+    private void save(Runnable then) {
+        try {
+            String name = nameField.getValue().trim();
+            if (name.isEmpty()) {
+                Notification.error(loc.getValue(NM_L.ERROR_FOOD_NAME_EMPTY));
+                return;
+            }
+            boolean valuesChanged = valuesEditable && !sameValues(values, savedValues);
+            Set<String> changedPortions = changedPortions(food.getPortions(), cleanPortions());
+            FoodEditService.DiaryUse use = foodEditService.diaryUse(food);
+            List<String> warnings = new ArrayList<>();
+            if (valuesChanged && use.entries() > 0) {
+                warnings.add(String.format(loc.getLocale(), loc.getValue(NM_L.MSG_SAVE_CHANGES_DIARY), use.entries()));
+            }
+            int inPortions = use.inPortions(changedPortions);
+            if (inPortions > 0) {
+                warnings.add(String.format(loc.getLocale(), loc.getValue(NM_L.MSG_SAVE_CHANGES_PORTIONS), inPortions));
+            }
+            if (warnings.isEmpty()) {
+                doSave(name, valuesChanged, then);
+            } else {
+                warnings.add(loc.getValue(NM_L.MSG_SAVE_ANYWAY));
+                ConfirmDialog.show(String.join("\n\n", warnings), () -> doSave(name, valuesChanged, then), () -> { });
+            }
+        } catch (Exception e) {
+            UIUtils.internalServerError(loc, e);
+        }
+    }
+
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "name", type = String.class),
+                    @APIParameter(name = "valuesChanged", type = boolean.class),
+                    @APIParameter(name = "then", type = Runnable.class)},
+            locals = {@APILocals(name = "saved", type = FoodEditService.Saved.class),
+                    @APILocals(name = "message", type = String.class),
+                    @APILocals(name = "e", type = Exception.class)})
+    private void doSave(String name, boolean valuesChanged, Runnable then) {
+        try {
+            food.setName(name);
+            food.setCategory(blankToNull(categoryField.getValue()));
+            food.setBarcodes(barcodes.getBarcodes());
+            food.setNotes(blankToNull(notes.getValue()));
+            food.setPortions(cleanPortions());
+            food.setDefaultPortion(chosenDefaultPortion());
+            FoodEditService.Saved saved = foodEditService.save(food,
+                    valuesChanged ? new EnumMap<>(values) : null);
+            food = saved.food();
+            String message = loc.getValue(NM_L.MSG_FOOD_SAVED);
+            if (saved.entriesUpdated() > 0) {
+                message += " " + String.format(loc.getLocale(), loc.getValue(NM_L.MSG_ENTRIES_UPDATED), saved.entriesUpdated());
+            }
+            Notification.success(message);
+            load();
+            then.run();
+        } catch (Exception e) {
+            UIUtils.internalServerError(loc, e);
+        }
+    }
+
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            locals = {@APILocals(name = "name", type = String.class),
+                    @APILocals(name = "copy", type = Food.class),
+                    @APILocals(name = "e", type = Exception.class)})
+    private void duplicate() {
+        try {
+            String name = String.format(loc.getLocale(), loc.getValue(NM_L.MSG_COPY_NAME), food.getName());
+            Food copy = foodEditService.duplicate(food, name);
+            Notification.success(loc.getValue(NM_L.MSG_FOOD_DUPLICATED));
+            onOpen.accept(copy);
+        } catch (Exception e) {
+            UIUtils.internalServerError(loc, e);
+        }
+    }
+
+    // --- settings remembered as they are picked ---
+
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "template", type = LabelTemplate.class)})
+    private void rememberTemplate(LabelTemplate template) {
+        setting.setLabelTemplate(template.key());
+        saveSetting();
+    }
+
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            locals = {@APILocals(name = "e", type = Exception.class)})
+    private void saveSetting() {
+        try {
+            setting = (UserSetting) settingService.save(setting);
+        } catch (Exception e) {
+            UIUtils.internalServerError(loc, e);
+        }
+    }
+
+    // --- helpers ---
+
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            locals = {@APILocals(name = "value", type = String.class),
+                    @APILocals(name = "items", type = List.class),
+                    @APILocals(name = "names", type = Map.class),
+                    @APILocals(name = "portion", type = Portion.class)})
+    private void updateDefaultPortionItems() {
+        String value = defaultPortion.getValue();
+        List<String> items = new ArrayList<>();
+        items.add(DEFAULT);
+        items.add(Food.GRAMS);
+        Map<String, String> names = new java.util.HashMap<>();
+        for (Portion portion : portions.getPortions()) {
+            items.add(portion.key());
+            names.put(portion.key(), portion.name());
+        }
+        defaultPortion.setItemLabelGenerator(key -> DEFAULT.equals(key)
+                ? String.format(loc.getLocale(), loc.getValue(NM_L.MSG_DEFAULT_PORTION_SETTING),
+                loc.getValue(setting.isPortionsFirst() ? NM_L.LABEL_FIRST_PORTION : NM_L.LABEL_GRAMS))
+                : Food.GRAMS.equals(key) ? loc.getValue(NM_L.LABEL_GRAMS) : names.getOrDefault(key, key));
+        boolean before = loading;
+        loading = true;
+        try {
+            defaultPortion.setItems(items);
+            defaultPortion.setValue(value != null && items.contains(value) ? value : DEFAULT);
+        } finally {
+            loading = before;
+        }
+    }
+
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = String.class),
+            locals = {@APILocals(name = "value", type = String.class)})
+    private String chosenDefaultPortion() {
+        String value = defaultPortion.getValue();
+        return value == null || DEFAULT.equals(value) ? null : value;
+    }
+
+    /** The portions as edited, the names trimmed. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = List.class),
+            locals = {@APILocals(name = "list", type = List.class),
+                    @APILocals(name = "portion", type = Portion.class),
+                    @APILocals(name = "name", type = String.class),
+                    @APILocals(name = "grams", type = Double.class)})
+    private List<Portion> cleanPortions() {
+        List<Portion> list = new ArrayList<>();
+        for (Portion portion : portions.getPortions()) {
+            String name = portion.name() == null || portion.name().isBlank() ? loc.getValue(NM_L.LABEL_NEW_PORTION)
+                    : portion.name().trim();
+            Double grams = portion.grams() != null && portion.grams() > 0 ? portion.grams() : null;
+            list.add(new Portion(portion.key(), name, grams));
+        }
+        return list;
+    }
+
+    static Set<String> changedPortions(List<Portion> before, List<Portion> after) {
+        Set<String> changed = new LinkedHashSet<>();
+        for (Portion old : before) {
+            Portion now = after.stream().filter(p -> p.key().equals(old.key())).findFirst().orElse(null);
+            if (now == null || !Objects.equals(old.grams(), now.grams())) {
+                changed.add(old.key());
+            }
+        }
+        return changed;
+    }
+
+    static boolean sameValues(Map<Nutrient, Double> a, Map<Nutrient, Double> b) {
+        if (!a.keySet().equals(b.keySet())) {
+            return false;
+        }
+        for (Map.Entry<Nutrient, Double> value : a.entrySet()) {
+            double x = value.getValue();
+            double y = b.get(value.getKey());
+            if (Math.abs(x - y) > 1e-9 * Math.max(1, Math.abs(y))) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /** "503" or "480–520". */
+    private static String range(double low, double high) {
+        return Math.round(low) == Math.round(high) ? String.valueOf(Math.round(low))
+                : Math.round(low) + "–" + Math.round(high);
+    }
+
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = boolean.class),
+            parameters = {@APIParameter(name = "portion", type = Portion.class)})
+    private boolean portionUsable(Portion portion) {
+        return !food.isPerUnit() && portion != null && portion.grams() != null && portion.grams() > 0;
+    }
+
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = double.class),
+            parameters = {@APIParameter(name = "nutrient", type = Nutrient.class)},
+            locals = {@APILocals(name = "value", type = Double.class)})
+    private double amount(Nutrient nutrient) {
+        Double value = values.get(nutrient);
+        return value == null ? 0 : value;
+    }
+
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = String.class))
+    private String baseText() {
+        return food.isPerUnit()
+                ? String.format(loc.getLocale(), loc.getValue(NM_L.MSG_PER_PORTION), unitName())
+                : loc.getValue(NM_L.LABEL_PER_100_G);
+    }
+
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = String.class),
+            parameters = {@APIParameter(name = "portion", type = Portion.class)})
+    private String portionText(Portion portion) {
+        return String.format(loc.getLocale(), loc.getValue(NM_L.MSG_PER_PORTION_GRAMS), portion.name(),
+                NutrientFormat.format(portion.grams(), loc.getLocale()));
+    }
+
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = String.class))
+    private String unitName() {
+        return food.getUnitName() == null ? loc.getValue(NM_L.LABEL_UNIT) : food.getUnitName();
+    }
+
+    private static String blankToNull(String value) {
+        return value == null || value.isBlank() ? null : value.trim();
+    }
+}

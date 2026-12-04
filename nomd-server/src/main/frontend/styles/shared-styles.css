@@ -153,3 +153,481 @@
     grid-template-columns: repeat(auto-fit, minmax(22em, 1fr));
     gap: var(--lumo-space-m);
 }
+
+/* --- a food in place of its list (FoodItemView) --- */
+
+.food-list-root {
+    height: 100%;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.food-list-root > .food-list {
+    flex: 1 1 auto;
+    min-height: 0;
+}
+
+.food-item {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: auto;
+    display: flex;
+    flex-direction: column;
+    gap: var(--lumo-space-m);
+    padding: var(--lumo-space-xs) var(--lumo-space-s) var(--lumo-space-l);
+    box-sizing: border-box;
+}
+
+.food-item-header {
+    display: flex;
+    align-items: center;
+    gap: var(--lumo-space-s);
+}
+
+.food-item-title {
+    flex: 1 1 auto;
+    margin: 0;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.food-item-subtitle {
+    color: var(--lumo-secondary-text-color);
+    font-size: var(--lumo-font-size-s);
+    margin-top: calc(-1 * var(--lumo-space-s));
+}
+
+.food-item-name-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--lumo-space-m);
+    margin-top: calc(-1 * var(--lumo-space-m));
+}
+
+.food-item-name {
+    flex: 3 1 20em;
+}
+
+.food-item-category {
+    flex: 1 1 12em;
+}
+
+.food-item-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: var(--lumo-space-l);
+}
+
+.food-item-portions {
+    flex: 1 1 22em;
+    max-width: 32em;
+    display: flex;
+    flex-direction: column;
+}
+
+.food-item-default-portion {
+    width: 100%;
+}
+
+.food-item-ring-column {
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.food-item-rings {
+    display: flex;
+    gap: var(--lumo-space-m);
+}
+
+.food-item-template {
+    width: 12em;
+}
+
+.food-item-label-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: var(--lumo-space-l);
+}
+
+.food-item-label-column {
+    flex: 0 1 22em;
+    min-width: 16em;
+    display: flex;
+    flex-direction: column;
+    gap: var(--lumo-space-s);
+}
+
+.food-item-hints {
+    display: flex;
+    flex-direction: column;
+    gap: var(--lumo-space-xs);
+}
+
+.food-item-hint {
+    display: flex;
+    gap: var(--lumo-space-xs);
+    align-items: flex-start;
+    color: var(--lumo-secondary-text-color);
+    font-size: var(--lumo-font-size-xs);
+}
+
+.food-item-hint vaadin-icon {
+    flex: 0 0 auto;
+    width: var(--lumo-icon-size-s);
+    height: var(--lumo-icon-size-s);
+    color: var(--lumo-warning-color, #c98500);
+}
+
+.food-item-notes {
+    width: 100%;
+    max-width: 60em;
+}
+
+/* --- the barcode --- */
+
+.barcode-view {
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: var(--lumo-space-xs);
+}
+
+.barcode-view-field {
+    width: 13em;
+}
+
+.barcode-view-codes {
+    display: flex;
+    flex-direction: column;
+    gap: var(--lumo-space-xs);
+}
+
+.barcode-view-codes svg {
+    display: block;
+    border-radius: var(--lumo-border-radius-s);
+}
+
+.barcode-view-none,
+.barcode-view-text {
+    color: var(--lumo-secondary-text-color);
+    font-size: var(--lumo-font-size-s);
+}
+
+.barcode-view-text {
+    font-family: monospace;
+}
+
+/* --- portions --- */
+
+.portion-table-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.portion-table-title {
+    color: var(--lumo-secondary-text-color);
+    font-size: var(--lumo-font-size-s);
+    font-weight: 500;
+}
+
+.portion-table-grid {
+    max-height: 14em;
+}
+
+/* --- rings --- */
+
+.ring-chart {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 10em;
+}
+
+.ring-chart-ring {
+    position: relative;
+    width: 8.5em;
+    height: 8.5em;
+}
+
+.ring-chart-ring .chart-js {
+    width: 100%;
+}
+
+.ring-chart-hole {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    text-align: center;
+}
+
+.ring-chart-center {
+    font-weight: 600;
+    font-size: var(--lumo-font-size-m);
+    line-height: 1.1;
+}
+
+.ring-chart-caption {
+    color: var(--lumo-secondary-text-color);
+    font-size: var(--lumo-font-size-xxs);
+    max-width: 5.5em;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.ring-chart-legend {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin-top: var(--lumo-space-xs);
+    font-size: var(--lumo-font-size-xxs);
+    color: var(--lumo-secondary-text-color);
+}
+
+.ring-chart-legend-line {
+    display: flex;
+    align-items: center;
+    gap: var(--lumo-space-xs);
+}
+
+.ring-chart-swatch {
+    flex: 0 0 auto;
+    width: 0.7em;
+    height: 0.7em;
+    border-radius: 2px;
+}
+
+.ring-chart-series-1 { background: #3987e5; }
+.ring-chart-series-2 { background: #d95926; }
+.ring-chart-series-3 { background: #199e70; }
+.ring-chart-series-4 { background: #c98500; }
+.ring-chart-critical { background: #d03b3b; }
+.ring-chart-track { background: rgba(138, 137, 134, 0.25); }
+
+/* --- the nutrition label (NutritionLabel) --- */
+
+.nutrition-label {
+    font-size: var(--lumo-font-size-s);
+    color: var(--lumo-body-text-color);
+}
+
+.nutrition-label-line {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--lumo-space-m);
+    padding: 2px 0;
+}
+
+.nutrition-label-value {
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.nutrition-label-indent-1 { padding-left: 1.2em; }
+.nutrition-label-indent-2 { padding-left: 2.4em; }
+
+.nutrition-label-usa {
+    border: 1px solid var(--lumo-body-text-color);
+    padding: 4px 8px 6px;
+    max-width: 20em;
+}
+
+.nutrition-label-usa .nutrition-label-title {
+    font-size: 1.9em;
+    font-weight: 900;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+}
+
+.nutrition-label-usa .nutrition-label-basis {
+    font-weight: 700;
+    border-bottom: 8px solid var(--lumo-body-text-color);
+    padding-bottom: 2px;
+}
+
+.nutrition-label-usa .nutrition-label-line {
+    border-top: 1px solid var(--lumo-body-text-color);
+}
+
+.nutrition-label-usa .nutrition-label-indent-0 .nutrition-label-name {
+    font-weight: 700;
+}
+
+.nutrition-label-usa .nutrition-label-energy {
+    border-top: none;
+    border-bottom: 4px solid var(--lumo-body-text-color);
+    font-size: 1.6em;
+    font-weight: 900;
+}
+
+.nutrition-label-usa .nutrition-label-energy .nutrition-label-name {
+    font-weight: 900;
+}
+
+.nutrition-label-europe {
+    border: 1px solid var(--lumo-contrast-30pct);
+    border-radius: var(--lumo-border-radius-m);
+    overflow: hidden;
+    max-width: 22em;
+}
+
+.nutrition-label-europe .nutrition-label-line {
+    padding: 3px 8px;
+    border-top: 1px solid var(--lumo-contrast-10pct);
+}
+
+.nutrition-label-europe .nutrition-label-indent-1 { padding-left: calc(8px + 1.2em); }
+.nutrition-label-europe .nutrition-label-indent-2 { padding-left: calc(8px + 2.4em); }
+
+.nutrition-label-europe .nutrition-label-header .nutrition-label-value {
+    white-space: normal;
+    text-align: right;
+}
+
+.nutrition-label-europe .nutrition-label-header {
+    border-top: none;
+    background: var(--lumo-contrast-5pct);
+    font-weight: 600;
+}
+
+/* --- entering a label (LabelEntry) --- */
+
+.label-entry {
+    flex: 1 1 20em;
+    max-width: 30em;
+}
+
+.label-entry-fields {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--lumo-contrast-30pct);
+    border-radius: var(--lumo-border-radius-m);
+    overflow: hidden;
+    font-size: var(--lumo-font-size-s);
+}
+
+.label-entry-line {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--lumo-space-s);
+    padding: 1px 4px 1px 8px;
+    border-top: 1px solid var(--lumo-contrast-10pct);
+}
+
+.label-entry-line:first-child {
+    border-top: none;
+}
+
+.label-entry-line.nutrition-label-indent-1 { padding-left: calc(8px + 1.2em); }
+.label-entry-line.nutrition-label-indent-2 { padding-left: calc(8px + 2.4em); }
+
+.label-entry-inputs {
+    display: flex;
+    gap: var(--lumo-space-xs);
+}
+
+.label-entry-field {
+    width: 7.5em;
+    padding: 0;
+}
+
+/* --- the other nutrients (NutrientDetails) --- */
+
+.nutrient-details-header {
+    display: flex;
+    align-items: baseline;
+    gap: var(--lumo-space-s);
+}
+
+.nutrient-details-toggle {
+    margin-left: calc(-1 * var(--lumo-space-s));
+    font-weight: 600;
+}
+
+.nutrient-details-basis,
+.nutrient-details-none {
+    color: var(--lumo-secondary-text-color);
+    font-size: var(--lumo-font-size-s);
+}
+
+.nutrient-details-items {
+    columns: 15em;
+    column-gap: var(--lumo-space-l);
+}
+
+.nutrient-details-line {
+    break-inside: avoid;
+    display: flex;
+    justify-content: space-between;
+    gap: var(--lumo-space-s);
+    font-size: var(--lumo-font-size-s);
+    padding: 2px 0;
+    border-bottom: 1px solid var(--lumo-contrast-10pct);
+}
+
+.nutrient-details-line {
+    align-items: center;
+}
+
+.nutrient-details-line.nutrition-label-indent-1 { padding-left: 1em; }
+.nutrient-details-line.nutrition-label-indent-2 { padding-left: 2em; }
+
+.nutrient-details-field {
+    width: 7.5em;
+    flex: 0 0 auto;
+    padding: 0;
+}
+
+/* --- Settings → Nutrition labels --- */
+
+.label-templates {
+    display: flex;
+    flex-direction: column;
+    gap: var(--lumo-space-s);
+    padding: var(--lumo-space-s) 0;
+    height: 100%;
+    overflow: auto;
+    box-sizing: border-box;
+}
+
+.label-templates-top,
+.label-templates-properties {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--lumo-space-s);
+}
+
+.label-templates-body {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: var(--lumo-space-l);
+}
+
+.label-templates-editor {
+    flex: 1 1 24em;
+    max-width: 34em;
+}
+
+.label-templates-row {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+}
+
+.label-templates-item {
+    flex: 1 1 auto;
+    padding: 2px 0;
+}

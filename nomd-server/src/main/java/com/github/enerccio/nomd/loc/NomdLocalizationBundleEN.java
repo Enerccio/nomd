@@ -85,6 +85,41 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_WEIGHT_CHART, "Weight");
         setValue(NM_L.LABEL_BMR_CHART, "BMR by equation (kcal/day)");
         setValue(NM_L.LABEL_EXERCISE_NOT_BUDGETED, "Exercise does not count for the calorie budget");
+        setValue(NM_L.LABEL_NUTRITION_LABEL, "Nutrition label");
+        setValue(NM_L.LABEL_NUTRITION_LABELS, "Nutrition labels");
+        setValue(NM_L.LABEL_NUTRITION_FACTS, "Nutrition Facts");
+        setValue(NM_L.LABEL_NUTRITION_DECLARATION, "Nutrition declaration");
+        setValue(NM_L.LABEL_CALORIES, "Calories");
+        setValue(NM_L.LABEL_SALT, "Salt");
+        setValue(NM_L.LABEL_PER_100_G, "per 100 g");
+        setValue(NM_L.LABEL_PER_PORTION, "per portion");
+        setValue(NM_L.LABEL_PER_UNIT, "per unit");
+        setValue(NM_L.LABEL_UNIT, "unit");
+        setValue(NM_L.LABEL_ENTER_VALUES, "Enter values");
+        setValue(NM_L.LABEL_PORTIONS, "Portions");
+        setValue(NM_L.LABEL_ADD_PORTION, "Add portion");
+        setValue(NM_L.LABEL_NEW_PORTION, "New portion");
+        setValue(NM_L.LABEL_GRAMS, "Grams");
+        setValue(NM_L.LABEL_FIRST_PORTION, "First portion");
+        setValue(NM_L.LABEL_DEFAULT_PORTION, "Default portion");
+        setValue(NM_L.LABEL_DEFAULT_UNIT, "Default unit of foods");
+        setValue(NM_L.LABEL_BARCODE, "Barcode");
+        setValue(NM_L.LABEL_BACK, "Back");
+        setValue(NM_L.LABEL_DUPLICATE, "Duplicate");
+        setValue(NM_L.LABEL_NOTE, "Note");
+        setValue(NM_L.LABEL_CARBS_SHORT, "Carbs");
+        setValue(NM_L.LABEL_FAT_SHORT, "Fat");
+        setValue(NM_L.LABEL_PROTEIN_SHORT, "Protein");
+        setValue(NM_L.LABEL_ALCOHOL_SHORT, "Alcohol");
+        setValue(NM_L.LABEL_OF_DAILY_LIMIT, "Of the daily limit");
+        setValue(NM_L.LABEL_REST_OF_DAILY_LIMIT, "Rest of the daily limit");
+        setValue(NM_L.LABEL_SAVE_AND_CONTINUE, "Save and continue");
+        setValue(NM_L.LABEL_RETURN_TO_EDITING, "Return to editing");
+        setValue(NM_L.LABEL_NEW_NUTRITION_LABEL, "New label");
+        setValue(NM_L.LABEL_LABEL_STYLE, "Drawn as");
+        setValue(NM_L.LABEL_ADD_LINE, "Add line");
+        setValue(NM_L.LABEL_INDENT, "Indent (part of the line above)");
+        setValue(NM_L.LABEL_OUTDENT, "Outdent");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Uninstalled");
@@ -260,6 +295,8 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.ENUM_BMR_FORMULA_CUNNINGHAM, "Cunningham");
         setValue(NM_L.ENUM_BMR_FORMULA_AVERAGE, "Average of the equations");
         setValue(NM_L.ENUM_BMR_FORMULA_CUSTOM, "Enter your own");
+        setValue(NM_L.ENUM_LABEL_STYLE_USA, "USA");
+        setValue(NM_L.ENUM_LABEL_STYLE_EUROPE, "Europe");
 
         // --- ERROR ---
         setValue(NM_L.ERROR_EXTENSION_INSTALL_FAILED, "Failed to load extension: %s");
@@ -273,6 +310,7 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.ERROR_FOOD_DATABASE_WRONG_FILE, "This file is not %s: it looks like %s.");
         setValue(NM_L.ERROR_FOOD_DATABASE_UNKNOWN_FILE, "This file is not %s.");
         setValue(NM_L.ERROR_DATA_IMPORT, "Not a nomd data file: %s");
+        setValue(NM_L.ERROR_FOOD_NAME_EMPTY, "The food needs a name.");
 
         // --- MSG ---
         setValue(NM_L.MSG_EXTENSION_INSTALLED_SUCCESS, "Extension loaded successfully.");
@@ -320,5 +358,30 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_TARGET_DAY, "about %s (in %d days)");
         setValue(NM_L.MSG_TARGET_REACHED, "reached");
         setValue(NM_L.MSG_TARGET_UNREACHABLE, "not with this limit");
+        setValue(NM_L.MSG_LABEL_OF_WHICH, "of which %s");
+        setValue(NM_L.MSG_PER_PORTION, "per %s");
+        setValue(NM_L.MSG_PER_PORTION_GRAMS, "per %s (%s g)");
+        setValue(NM_L.MSG_OTHER_NUTRIENTS, "Other nutrients (%d entered)");
+        setValue(NM_L.MSG_NO_OTHER_NUTRIENTS, "No other nutrients entered.");
+        setValue(NM_L.MSG_NO_BARCODE, "No barcode");
+        setValue(NM_L.MSG_NO_DAILY_LIMIT, "no daily limit");
+        setValue(NM_L.MSG_SHARE_OF_DAILY_LIMIT, "%s %% of the daily limit (%s)");
+        setValue(NM_L.MSG_DEFAULT_PORTION_SETTING, "Default (%s)");
+        setValue(NM_L.MSG_DEFAULT_UNIT_HINT, "What a food without a default portion of its own is offered in first: grams, or its first portion.");
+        setValue(NM_L.MSG_DUPLICATE_HINT, "Make a copy of this food");
+        setValue(NM_L.MSG_DUPLICATE_SHARED_HINT, "Copy this food into your custom foods, where you can change it");
+        setValue(NM_L.MSG_COPY_NAME, "%s [copy]");
+        setValue(NM_L.MSG_FOOD_DUPLICATED, "Copied.");
+        setValue(NM_L.MSG_FOOD_SAVED, "Food saved.");
+        setValue(NM_L.MSG_ENTRIES_UPDATED, "%d diary entries follow the new portion weights.");
+        setValue(NM_L.MSG_FOOD_UNSAVED, "The food has unsaved changes");
+        setValue(NM_L.MSG_SAVE_CHANGES_DIARY, "This food is in %d diary entries: the new values change those days too.");
+        setValue(NM_L.MSG_SAVE_CHANGES_PORTIONS, "%d diary entries were logged in a portion whose weight changed or that is gone: they keep their number of portions and get the new grams (those in a removed portion keep their grams). Entries logged in grams stay as they are.");
+        setValue(NM_L.MSG_SAVE_ANYWAY, "Save the food?");
+        setValue(NM_L.MSG_HINT_ENERGY_LOW, "The energy (%d kcal) is well below what the macronutrients give (about %s kcal).");
+        setValue(NM_L.MSG_HINT_ENERGY_HIGH, "The energy (%d kcal) is well above what the macronutrients give (about %s kcal).");
+        setValue(NM_L.MSG_HINT_OVER_WEIGHT, "The macronutrients weigh %s g in 100 g.");
+        setValue(NM_L.MSG_HINT_PART_OVER_WHOLE, "%s is more than %s.");
+        setValue(NM_L.MSG_LABEL_TEMPLATES_HINT, "The labels foods are shown and entered by. Change the built-in ones (and reset them), or add your own with any nutrients; a part of the line above is indented.");
     }
 }
