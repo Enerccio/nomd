@@ -1,0 +1,161 @@
+---
+label: iOS app
+icon: device-mobile
+order: 690
+covers:
+  - nomd-ios/project.yml
+  - nomd-ios/pom.xml
+  - nomd-ios/testflight.sh
+  - nomd-ios/ExportOptions.plist
+  - nomd-ios/App
+  - nomd-ios/Packages/NomdClient
+  - nomd-ios/Packages/NomdApp
+  - nomd-ios/Packages/NomdProtocol/Package.swift
+  - nomd-protocol/src/test/java/com/github/enerccio/nomd/protocol/swift
+verified: d234179
+---
+
+# iOS app
+
+`nomd-ios` is a SwiftUI app for iOS 17 and later, a native client of the [HTTP API](api.md). A user without the web does everything but
+the advanced settings and administration (prompt templates, labels, diary categories, models, users), which stay in the web. It was
+tried on a current iPhone and on an iPhone SE (2nd generation). It is built on a Mac with Xcode; it is in the Maven reactor only with the
+profile `ios`.
+
+## Layout
+
+`project.yml` is the **XcodeGen** spec, and the source of the Xcode project: `nomd.xcodeproj` and `App/Info.plist` are generated and
+not in git. The app target is only a shell (`App/NomdAppMain.swift`) around three Swift packages in `Packages/`:
+
+| Package | What it is | Platforms |
+|---|---|---|
+| `NomdProtocol` | the records of the schemas: `Codable` structs and enums, **generated, never edited** | iOS 17, macOS 14 |
+| `NomdClient` | the HTTP client and the login (`NomdClient`, an actor), the credential store, the Apple Health sync logic; tests with `swift test` | iOS 17, macOS 14 |
+| `NomdApp` | the screens (`RootView`, `DiaryView`, `FoodsView`, `FoodSearchView`, `RecipeEditorView`, `AssistantViews`, `KitchenViews`, `ProfileViews`, `HealthView`, `LoginView`, `AppleHealth`, `Capture`, `AppModel`, `Support`); iOS only | iOS 17 |
+
+Dependencies: `NomdApp` depends on `NomdProtocol` and `NomdClient`; `NomdClient` depends on `NomdProtocol`. The logic that can be
+tested without a phone lives in `NomdClient` (it builds on the Mac), so `NomdApp` stays a thin layer of views. The root is a
+`TabView`: Diary, Foods, Statistics and More (supplements, kitchenware, the weighing calculator, body and daily energy, targets, Apple
+Health).
+
+## NomdProtocol: generated
+
+`NomdProtocol/Sources/NomdProtocol/Generated/*.swift` is written by `SwiftGenerator`
+(`nomd-protocol/src/test/java/.../protocol/swift`) from the JSON Schemas, with the platform's schemas of the login of clients
+(`AuthInfo`, `TokenResponse`, `DeviceAuthorization`, ...) and the constants of `NomdProtocol` and `AuthProtocol`. It also writes the
+tests: a decode and an encode of a sample of each object schema (`Tests/.../Generated/FixtureTests.swift`). Enums get an `unknown`
+case, so a value of a newer server does not fail a decode. Dates are strings, as the API sends them. A schema feature the generator
+does not know is an error, not a guess. `NomdFile` is not part of the HTTP API and is left out.
+
+```bash
+mvn -Pswift process-test-classes -pl nomd-protocol     # regenerate after a schema change
+mvn -Pswift test -pl nomd-protocol                     # generate, run the Java tests, then `swift test` of the package
+```
+
+The generated files are in git (an Xcode build does not run Maven). `SwiftGeneratorTest` fails when they are stale, and prints the
+command. `NomdJSON.swift` and the tests `HandWrittenTests.swift` and `RoundTrip.swift` are hand-written.
+
+## NomdClient
+
+`NomdClient` is an `actor` with one method per route of the API (`day`, `addEntry`, `search`, `createRecipe`, `profile`, ...) and the
+login:
+
+- **Credentials** are an API key the user made, or the OAuth pair of a device login; `CredentialStore` keeps them in the **Keychain**
+  on the phone (in memory in tests).
+- `logIn(username:password:)` is the platform's `password` grant; `pair(offer:)` is the pairing (the QR code of the web's Settings → API
+  keys → Pair a device opens `nomd://pair?server=...&offer=...` in the app, `CFBundleURLTypes` in `project.yml`).
+- An access token that ends is renewed from the refresh token before a call and after a 401, with **one refresh at a time** (a second
+  one would use up the refresh token the first one already replaced, which ends the login).
+- `HTTPTransport` is the one place that sends a request, so tests use `FakeServer` instead of the network.
+- **Redirects** (`RedirectKeeper` in `HTTP.swift`): URLSession turns a POST into a GET without its body on a 301 or 302, so a server
+  address that redirects (`http://` to `https://` at a reverse proxy, a missing slash) broke the login ("Use POST"). The keeper
+  follows a redirect with the same request: method, body, form and headers; the credentials go along only to the same host.
+  `RedirectTests` covers it.
+- The assistant calls have a longer timeout (`assistantTimeout`, 300 s).
+
+## Texts: String Catalogs
+
+The app's texts are English literals in SwiftUI (`Text("...")`, `LocalizedStringKey` titles of the helpers (for example the number field's `title:`), else `String(localized: "...")`), and the translations are in **`App/Localizable.xcstrings`** and **`App/InfoPlist.xcstrings`**
+(the usage descriptions of the camera and Health), in the languages of the web: German, French, Spanish, Italian, Czech, Slovak,
+Japanese, Korean. The phone's language decides. What the server sends (names of nutrients, metrics, choices, foods' translated
+names) is already in the user's language of the web (`UserLanguage`).
+
+To add a text:
+
+1. Write it as an English literal in the view.
+2. Build with `SWIFT_EMIT_LOC_STRINGS=YES`, then add its key to the catalog:
+   `xcrun xcstringstool sync App/Localizable.xcstrings --stringsdata <NomdApp's .stringsdata>`.
+3. Add its translations to the catalog, in every language, with the same placeholders.
+
+A text that is not in the catalog shows in English.
+
+## Apple Health
+
+`AppleHealth` (in `NomdApp`) reads Health and sends it to `POST /health/sync`; `HealthSyncLogic` (in `NomdClient`) is the part that
+needs no HealthKit: the window, the days of it, the time stamps, the nights of sleep (the stretches of each source merged; of several
+sources the one that saw the most sleep, so a watch and the phone are not added up) and which nutrients go to Health in which unit.
+
+- **What is read**: weight, body fat, height, waist and blood pressure as measured; resting, lowest, average and highest heart rate,
+  HRV, SpO2 and respiration as daily values (`HKStatisticsCollectionQueryDescriptor`); hours asleep per night; workouts with active energy.
+  Whatever Garmin Connect, a watch or a scale writes to Health comes along.
+- **A window, not anchors**: each sync sends everything of its window (from a week before the last sync, or from the user's "Read
+  from" day the first time, to the end of today) and the server makes its rows of that origin in it the same (see [HTTP API](api.md)).
+  So late data and deletions in Health follow for a week. A failed query aborts the sync, so nothing is removed because Health did not
+  answer.
+- **When**: when the app opens (at most every ten minutes, `syncIfDue`), when Health has new data (background delivery, hourly,
+  `startObserving`), and on **Sync now** (More → Apple Health).
+- **The other way**: if the user turns it on, each day's nutrition of the last two weeks is written to Health (one sample per day
+  and nutrient, with a sync identifier `HealthSyncLogic.syncIdentifier`, so a newer one replaces it).
+- **Access**: the first sync asks Health for reading (and writing). iOS also asks how far back the app may read, which limits the first
+  sync whatever "Read from" says. A real device needs the HealthKit capability of the App ID; automatic signing adds it from
+  `App/nomd.entitlements` (`com.apple.developer.healthkit`, `...background-delivery`).
+
+## Building and running
+
+```bash
+mvn -Pswift,ios verify -pl nomd-ios -am       # from the root: Swift protocol, swift tests, the app for the Simulator
+```
+
+Needs Xcode and `brew install xcodegen`. What `nomd-ios/pom.xml` does by phase: `process-resources` runs `xcodegen generate --spec
+project.yml`; `test` runs `swift test --package-path Packages/NomdClient`; `compile` runs `xcodebuild` for the Simulator, signed ad
+hoc (`CODE_SIGN_IDENTITY=-`); `package` archives for a device only with `-Dios.skipArchive=false -Dios.team=<team id>`. The version is
+`ios.marketingVersion` and `ios.buildNumber`.
+
+By hand:
+
+```bash
+cd nomd-ios && xcodegen
+xcodebuild -project nomd.xcodeproj -scheme nomd -destination 'platform=iOS Simulator,id=<udid>' \
+    -derivedDataPath target/DerivedData CODE_SIGN_IDENTITY=- build
+```
+
+The app is `target/DerivedData/Build/Products/Debug-iphonesimulator/nomd.app`. The Simulator reaches a dev server on the Mac at
+`localhost`. The app allows plain `http` to a server on the local network (`NSAppTransportSecurity` in `project.yml`), because a home
+server is often one.
+
+## TestFlight
+
+`nomd-ios/testflight.sh` archives, signs for the App Store and uploads, with no Xcode window:
+
+```bash
+nomd-ios/testflight.sh                 # archive, export and upload
+nomd-ios/testflight.sh --no-upload     # only make target/export/nomd.ipa
+```
+
+It runs `xcodegen`, then `xcodebuild archive` (Release, `generic/platform=iOS`, `-allowProvisioningUpdates`) and `-exportArchive` with
+`ExportOptions.plist` (the destination `upload`; `--no-upload` writes a local copy that exports instead). Automatic signing uses the Apple
+ID signed in to Xcode (Settings → Accounts); the Apple Distribution certificate is in the login keychain. Environment: `NOMD_TEAM`
+(default the team `UN7458WJ4G`), `ASC_KEY_PATH`, `ASC_KEY_ID` and `ASC_ISSUER` (an App Store Connect API key instead of the Xcode
+account, for CI; the team's notarization key cannot sign, it may only upload), `BUILD_NUMBER`, `MARKETING_VERSION`. The **build number
+is the commit count** (`git rev-list --count HEAD`), so commit before each upload. The marketing version and the build number come from
+the build settings (`MARKETING_VERSION`, `CURRENT_PROJECT_VERSION`), not from XcodeGen's default. The app record (bundle id
+`io.github.enerccio.nomd`) must exist in App Store Connect before the first upload. Internal testers are App Store Connect users;
+external testers need Apple's beta review, a privacy policy (HealthKit) and a demo server with a login for the reviewers.
+
+## Tests
+
+`swift test --package-path nomd-ios/Packages/NomdClient` (Swift Testing, `@Suite`): `NomdClientTests` (the calls and the login, on
+`FakeServer`), `RedirectTests`, `HealthSyncLogicTests`. `NomdProtocol`'s tests are the generated fixtures plus `HandWrittenTests` and
+`RoundTrip`. `NomdApp` has no tests: it is built by the Simulator build. See [Testing](testing.md).
+
+Not built yet: an offline queue, voice logging, the Android app.

@@ -1,0 +1,216 @@
+---
+label: The diary
+icon: book
+order: 950
+expanded: true
+---
+
+# The diary
+
+The **Diary** tab is where you spend most of your time: one page per day with what you ate, your measurements, your exercise and
+the day's totals against your budget.
+
+![The diary of a day](../../images/diary-day.png)
+
+The page has two columns. On the left, from the top:
+
+1. the **header**: the day, the arrows to the days around it, **Today**, and **Finish the day**;
+2. the **table** of the day: measurements, exercise and your meal groups with what you ate;
+3. the **information panel**: energy eaten, burned, the budget and what is left, bars of the energy and the macronutrients, a
+   summary, the language model's evaluation, and rings of where the energy came from;
+4. the **nutrition label** and the other nutrients of what you selected in the table, or of the whole day;
+5. **Your data**, folded away: export and import of your diary, see [Your data](import-export.md).
+
+On the right, in view while the day scrolls: the **calendar** and the **Diary assistant**, a chat about your diary, see
+[Chat and evaluation](chat.md).
+
+More about the parts of the day: [Measurements](biometrics.md), [Exercise](exercise.md), [Logging from photos and
+words](photos.md). [The dashboard](../dashboard.md) has buttons that add to today without opening the diary.
+
+## The day
+
+The header shows the date of the day, with an arrow to the previous and to the next day (**Previous day**, **Next day**) and
+**Today**, which brings you back. The calendar shows the month of the day shown; a click on a day shows it.
+
+A day starts at 04:00: until then, nomd still calls it yesterday, so a snack at half past one at night belongs to the evening
+before. The start cannot be changed in the settings yet.
+
+### The calendar
+
+The calendar has arrows to page through the months. Each day with something logged has a dot (**Logged**), each [finished
+day](#finishing-a-day) another (**Finished**); today and the day shown are marked. Weeks start on the day your language's
+calendar starts them.
+
+## The table
+
+The table has the columns **Name**, **Time**, **Calories** and **Protein · Carbs · Fat** (in grams), and buttons at the end of a
+row. Its rows, from the top:
+
+| Row | What it holds |
+|---|---|
+| **Biometrics** | the day's measurements: weight, body fat, waist, sleep, heart rate... See [Measurements](biometrics.md) |
+| **Exercise** | the day's exercise, with its calories as a negative number. See [Exercise](exercise.md) |
+| your groups | **Breakfast**, **Lunch**, **Dinner** and **Snacks** at first, with the entries you logged in each. A group's row shows how many entries it has, and its calories and macronutrients |
+| **Other** | always there: entries without a group, and entries of a group you later removed |
+| **Supplements** | there only when a [supplement stack](../supplements.md) is planned for the day or was taken on it |
+
+You rename, add, remove and reorder the groups in **Settings → Diary** ([Settings](../settings.md)); renaming a group keeps its
+entries.
+
+An entry shows the food's name, and under it the amount as you logged it: `126 g`, `1.5 × slice (45 g)` (a portion and its
+weight), `2 tablet`. Hover for the whole name when it is cut. A food from a database is copied into nomd the first time you log
+it. When the administrator later uploads a newer release of that database, the copy is refreshed, so your entries follow the
+corrections of the new release.
+
+### Adding a food
+
+The **+** (**Add food**) at the end of a group's row adds a food to that group. The **camera** next to it, **Add from photos**,
+logs from photos and descriptions instead: see [Logging from photos](photos.md).
+
+![Adding a food: the search, the amount and the rings](../../images/diary-add-food.png)
+
+The window **Add food** has:
+
+- **Food**: type a name; the list shows your own foods and recipes first and then the foods of the databases, each with its brand
+  and where it comes from (a database's name, or **Recipe**). Every word you type has to start a word of the name, brand or aliases of
+  the food, so `sunk` finds `Šunka`, and accents do not matter. Names are searched in your language when the administrator translated the
+  database.
+- **Amount** and **Unit**: grams, or one of the food's portions (`slice`, `cup`), or `tablet` for a supplement. A food is offered
+  in the amount you logged it in last time (your own foods), else in its default portion, else in 100 g. Switching the unit keeps
+  the weight: 100 g becomes `2 × slice` when a slice is 50 g. Under the fields the weight in grams of the portions you typed,
+  after an `=`.
+- **Time**, now when the day is today, otherwise empty. The time only orders and shows the entry; it does not change the day.
+- Under them two **rings** for the amount you entered: the macronutrients' share of the energy (**Carbs**, **Fat**, **Protein**,
+  and **Alcohol** when the food has some), with the grams and percentage in the legend and the amount in the hole; and **the
+  amount's share of your daily limit**, with its calories in the hole. The second ring is full and in a warning colour when the
+  amount alone is more than your whole limit, and says **no daily limit** when you have not set one in [Settings](../settings.md).
+
+**Save** adds the entry at the end of the group, **Cancel** closes the window. The window asks you to **Pick a food first** when
+there is none.
+
+A food of a database that has no value for a nutrient counts as unknown, never as zero: its calories and macronutrients show as
+`–` where the database has none.
+
+### Changing an entry
+
+Double-click an entry, or right-click it and choose **Edit**: the window **Change the entry** has the amount, the unit and the
+time. The food and the group are not changed there: move an entry to another group by dragging it (below); to change the food,
+delete the entry and add another.
+
+### Moving entries
+
+- The **arrows** at the end of an entry's row move it one place **up** or **down** in its group.
+- **Drag** an entry by its row and drop it on another group's row (it goes to the group's end) or between two entries, in the same
+  group or another one. Several selected entries move together.
+- The entries of a supplement stack are not dragged or moved: see [Supplements](../supplements.md).
+
+### Selecting
+
+A click selects a row; Ctrl-click (⌘-click on a Mac) adds a row to the selection or takes it away; the checkboxes select several
+rows too. What you select is counted in the [nutrition label](#what-you-selected) under the panel and is told to the
+[chat](chat.md).
+
+### Recipes in the diary
+
+An entry of a **recipe** opens into its ingredients (the arrow at the start of the row), in the share you ate: half of a pot of
+soup shows half of every ingredient. A recipe in a recipe opens down to six levels. The ingredient rows are selectable, so you
+can see what one ingredient of a dish gave.
+
+**Break down into ingredients** (right-click menu) replaces the recipe's entry by its ingredients in the right proportions, so
+you can then change one of them: you ate the soup without the cream. nomd asks first, because the water the cooking took in or
+gave off is lost in the process.
+
+### The right-click menu
+
+Right-click a row (it is selected first) for:
+
+| Item | What it does |
+|---|---|
+| **Edit** | changes the entry, measurement or exercise, as a double-click |
+| **Copy** | copies the selected entries. nomd says `N entries copied: paste them into a group from the right-click menu` |
+| **Paste** | pastes the copied entries into the group of the row you right-clicked (**Other** for a row that is not in a group), at its end |
+| **Break down into ingredients** | on an entry of a recipe, see above |
+| **Delete selected** | deletes the selected entries, measurements and exercise, after a question |
+
+**Copy** works on entries of food, not on measurements or exercise. Paste keeps the amount, the unit and the time of each, and works across days: copy, go to
+another day with the arrows or the calendar, right-click a group and choose **Paste**. That is how you log "the same as
+yesterday".
+
+Deleted entries go to the [Trash](../trash.md), from where you can restore them until an administrator cleans it up. Deleting
+the entries of a supplement stack also records that the stack is skipped that day.
+
+## Finishing a day
+
+**Finish the day** marks the day as complete: you are saying that everything you ate is in. The header shows a **Finished**
+badge, the calendar a mark, and the button becomes **Open the day again**.
+
+![A finished day](../../images/diary-finished-day.png)
+
+A finished day cannot be changed by you: the **+** and camera buttons, the move arrows of the entries, **Paste** and **Delete
+selected** are off, and **Edit** answers `The day is finished: open it again to change it.` Open the day again to change it. Two things still reach a
+finished day: a change of a food's values or portion weights (when you save the food, your diary entries that use it follow
+it), and importing a data file that has the day. The evaluation of the day can also be asked again on a finished day.
+
+Finishing is how you tell a day that was fully logged from one you never got round to: the calendar marks finished days
+separately, and the [dashboard](../dashboard.md) counts them and the runs of them.
+
+## The information panel
+
+The panel under the table is for the whole day.
+
+![The information panel](../../images/diary-info-panel.png)
+
+**Tiles** in kcal:
+
+| Tile | What it shows |
+|---|---|
+| **Eaten** | the energy of all the entries of the day |
+| **Burned** | the energy of the day's exercise |
+| **Budget** | the day's allowance: your daily calorie limit, plus the exercise when your profile says exercise is eaten back. `–` (hover: **no daily limit**) when you have set no limit |
+| **Left** | the budget minus what you ate; negative and in a warning colour when you are over |
+
+Your limit, and whether exercise adds to the budget, are in **Settings → General Settings**, see [Settings](../settings.md).
+
+**Bars** compare an amount with its limits. **Energy** has a bar against the day's budget; **Protein**, **Carbs**, **Fat** and **Fiber**
+(grams) share one scale, so they compare with each other. A line marks each limit you set; outside the limits the bar changes to
+a warning colour, with a warning icon and `below 1,500 kcal` or `above 90 g`. You set the limits in **Settings → Diary**,
+under **Warnings**: the energy as a percentage of the day's budget (it warns above 100 % unless you change it), the
+macronutrients in grams. Under the bars a line `Above the upper limit: ...` names every nutrient where food and supplements
+together passed its upper limit, with the amount and the limit; those limits are in **Settings → Nutrient targets**.
+
+!!!info Minimum and maximum targets
+The minimum and maximum of a nutrient that you set in **Settings → Nutrient targets** are not drawn in the diary. They go to the
+language model, which uses them when it evaluates your day or answers a question. Only the upper limit warns.
+!!!
+
+**Summary** in words: `12 foods logged, the day is not finished.`, `1,820 of 2,100 kcal eaten (87 %).` (when you have a limit) and
+`Energy from protein 22 %, carbohydrates 45 %, fat 33 %, alcohol 0 %.`
+
+**AI evaluation**: the language model's comment on the day, with **Evaluate**; see [Chat and evaluation](chat.md).
+
+**Rings**: **Energy by group** (each group's share of the day's energy) and **Energy by food category** (the largest seven
+categories, the rest folded into **Other categories**; foods without a category are **Uncategorized**; a recipe is counted by
+the categories of its ingredients). The legend gives the kcal and the percentage of each slice.
+
+### What you selected
+
+![The nutrition label of a selection](../../images/diary-selection-label.png)
+
+Under the panel, **Calories and macronutrients · <what>** shows the nutrition label of what is selected in the table: the name of
+the row, or `3 selected items`, or **Whole day** when nothing is selected. A group counts its entries; a row inside a selected
+recipe is not counted twice. The label is in the style you chose in **Settings → Nutrition labels** (Europe or USA, or your own).
+Under it **Other nutrients (N entered)** unfolds every other nutrient with a value: vitamins, minerals, amino acids and so on.
+A nutrient no food of the selection has a value for is not shown.
+
+## The day's note
+
+The phone app has a **Notes** field for a day. The web page does not show or edit it. What the web page keeps on the day is the
+language model's evaluation (**AI evaluation** in the panel).
+
+## Next
+
+- [Measurements](biometrics.md)
+- [Exercise](exercise.md)
+- [Chat and evaluation](chat.md)
+- [Logging from photos](photos.md)
+- [Your data](import-export.md)

@@ -1,0 +1,74 @@
+---
+label: Food database
+icon: database
+order: 300
+---
+
+# Food database
+
+The **Food database** section is a search of the shared foods: the national tables, USDA and Open Food Facts that the
+administrator of your server imported. All users of the server see the same foods, and nobody can change them here. To
+get a food you can change, make a copy of it with [Duplicate](#duplicate).
+
+If the section stays empty whatever you type, no database has been imported yet: ask the administrator, who does it in
+[Admin → Food databases](../administration/food-databases.md).
+
+## Searching
+
+The list starts empty, with the hint *Type a name to search the shared food databases.* Type in **Filter**: the list shows
+the best matches of all the databases at once, at most 200.
+
+![Searching the food database](../../images/foods-database-search.png)
+
+| Column | What it shows |
+|---|---|
+| **Name** | the food's name. In the language of your interface when the administrator translated the names (see below), else as the database has it |
+| **Source** | which database the food is from, by its short name (`usda-sr-legacy`, `bls`, `off` for Open Food Facts...) |
+| **Brand** | the brand, for packaged products |
+| **Category** | the database's own category |
+| **kcal / 100 g** | the energy |
+
+Accents and case do not matter. The search reads the name and what goes with it (brand, other names). Several words must all
+be found. The more precise the words, the shorter and better the list: "milk" matches tens of thousands of products, "milk
+semi-skimmed 1.5" far fewer.
+
+### Translated names
+
+The databases are in their own languages, mostly English. An administrator can have a language model translate the names into
+the languages of the interface (see [Food databases](../administration/food-databases.md#translated-names)). Once that is
+done for your language you see the translated names in every list and view, and you find a food by its translated name **and**
+by its original one. The branded databases (USDA Branded, Open Food Facts) are not translated.
+
+## A food of the database
+
+Click a row to open the food. It is shown as every food is (see [Custom foods](custom-foods.md#a-foods-view) for each part), but
+read only:
+
+- the title, and under it where the food is from: the source, the brand and the category, separated by dots;
+- the **photo** and the **barcodes**, drawn (*No barcode* when it has none);
+- the **Portions** table (**Name**, **Grams**) and the **Default portion**, which you cannot change;
+- two rings: the share of the energy that carbohydrates, fat and protein (and alcohol) give, and the share of your daily
+  limit that the portion is;
+- the **Nutrition label**, as you picked its template (Europe, USA or one of your own), per 100 g or per a portion: click a
+  row of **Portions** to see the label per that portion;
+- the **Note**, and the **Other nutrients** under it: a fold that lists the nutrients the label does not show and that the
+  database has a value for.
+
+![A food of the database, read only](../../images/foods-database-food.png)
+
+Values the database does not have are simply not there. A branded database (USDA Branded, Open Food Facts) has only what is
+on the label, so such a product shows the label's nutrients and no vitamins or amino acids.
+
+## Duplicate
+
+**Duplicate** makes a copy of the food in your [Custom foods](custom-foods.md), named *name [copy]*, and opens it ready to
+edit. Use it to correct a value, to add a portion that you use, or to keep the food as it is today when a newer release of the
+database would change it. The copy is yours: later releases of the database do not touch it.
+
+## When a database food is used
+
+Searching reads the database's own file. The first time you **use** a food, by logging it, putting it in a recipe or
+duplicating it, nomd copies it into the server as a shared food, so that the diary and the recipes that point at it never wait
+for the file. When the administrator uploads a newer release of the database, the copies in use are refreshed from it: the diary
+entries and recipes that use them follow the corrections of the new release. A food that the new release no longer has stays as
+it was.

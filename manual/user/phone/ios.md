@@ -1,0 +1,118 @@
+---
+label: The iPhone app
+icon: device-mobile
+order: 300
+---
+
+# The iPhone app
+
+The iPhone app does everything you do day to day in the web: the diary, foods, recipes, supplements, kitchenware, statistics and your body settings. It adds what a
+phone is good for: the barcode scanner, the camera, the weighing calculator on the kitchen counter, and your measurements, sleep and workouts from
+[Apple Health](apple-health.md). It needs **iOS 17** or newer and runs on every iPhone that has it.
+
+What it leaves to the web: the prompts of the language models, nutrition label templates, the meal groups of the diary, the nutrient targets (it shows them), and the administration
+(users, models, food databases, backups). A line at the bottom of **More** says so.
+
+The app shows the language of the phone, in the languages of the web (English, German, French, Spanish, Italian, Czech, Slovak, Japanese and Korean). The names of nutrients,
+measurements and foods come from the server and follow the language you set in the web.
+
+## Installing it
+
+The app is distributed through Apple's **TestFlight**. Whoever provides the app to you invites you, by your Apple ID's email address or with a link, and then:
+
+1. Install **TestFlight** from the App Store.
+2. Open the invitation (the email or the link) on the phone and press **Accept** and **Install**.
+3. The app **nomd** appears on the home screen. TestFlight tells you when there is a newer build, and builds stop working after 90 days, so update when it asks.
+
+## Connecting it to your server
+
+On first start the app asks for the server. The server has to be reachable from the phone: the address of the computer on your network (`192.168.1.5:8080`), a VPN, or a public
+address. An address you type without `https://` is taken as `http://`: type the whole `https://nomd.example.com` for a server behind TLS. A plain `http` server on your home network works.
+
+There are three ways to log in.
+
+![The login screen of the app](../../images/ios-login.png)
+
+- **Scan the server's QR code** (the best way, nothing to type). In the web open **Settings → API keys → Pair a device**; the app's **Scan the server's QR code** reads the code and logs in by
+  itself. The phone's own camera app can open the code too and hands it to nomd. If the code does not carry an address the phone can reach, the app asks for the server first, and **Pair with this
+  server** finishes it. See [API keys and pairing a device](../settings.md#api-keys-and-pairing-a-device).
+- **Server, Login and Password**: type the server and your account's login and password, and press **Log in**.
+- **API key**: press *Log in with an API key*, give the server and a key made in **Settings → API keys**, and press **Log in with the key**.
+
+The session is kept in the phone's keychain and renewed by itself, so you do not log in again. **More → Log out** forgets it; to cut a phone off at the server, revoke
+its entry in the web's **Settings → API keys**.
+
+## The tabs
+
+The app has four tabs: **Diary**, **Foods**, **Statistics** and **More**.
+
+## Diary
+
+![The Diary tab](../../images/ios-diary.png)
+
+The diary of a day, as a list. The arrows at the top move a day back and forward, the calendar button picks any day, and **Today** brings you back. The **+** menu offers **Add food**,
+**Log by words or photos**, **Add exercise** and **Add a measurement**. Pull the list down to reload it.
+
+- The first block is the **budget**: **Eaten**, **Burned** and **Budget**, with bars, as in the web's [diary](../diary/index.md), and *Finished* when the day is finished.
+- Then each **meal group** of the day with its entries and its **Add food** row. Tap an entry to change it: its amount (grams or a portion), the meal group and the time. The same
+  screen has **Copy to another day** and **Delete**; swiping an entry to the left deletes it too.
+- **Supplements** has a switch for each supplement stack planned that day. Turn it on to log the stack, off to take it out. Stacks that log themselves show *logs itself*.
+- **Exercise** and **Measurements** list the day's, each with **Add exercise** and **Add a measurement**. An exercise is an activity you search for (*running, cycling...*), the
+  **Minutes**, an optional **Energy** (leave it empty to have it counted from the activity, the minutes and your weight) and the time. A measurement is picked by name, with
+  its value; a body photo is a measurement too, taken with the camera.
+- **Notes**: **Write a note** for the day, **Evaluate the day** (and **Evaluate again**) for the language model's evaluation, and **Ask about the diary**, a chat about your diary.
+- **Finish the day** (and **Reopen the day**) at the end. A finished day cannot be changed until it is reopened, and the **+** menu is off.
+
+### Adding food
+
+**Add food** opens a search of your foods and the food databases. Type a name, or pick from **Logged before**, the foods you logged recently. The barcode button opens the
+scanner: point the camera at the code of a product and the food comes up. If no food has the barcode, the app says so (*No food has the barcode 5901234123457. Make it from photos of its label in Foods,
+or search by its name.*). Pick the food, then the **Amount** in grams or in one of its portions, the meal group and the time, and press **Log**.
+
+### Logging by words or photos
+
+**Log by words or photos** opens a chat with the language model. Write what you ate (*2 eggs, a coffee with milk...*), or add photos of the plate, the package or the kitchen scale, then send. The model
+finds the foods (it can make one from a label photo) and replies with a **Proposal**: the entries with their amounts and calories. Tap a row to **Change the amount** or **Remove** it, write to the
+model to fix something, and press **Log N on the diary** when it is right. **Nothing is logged before that.** It needs a [language model](../language-models.md); photos need one marked **Multimodal**.
+
+## Foods
+
+![The Foods tab](../../images/ios-foods.png)
+
+The tab **Foods** has three kinds under a switch: **Foods**, **Recipes** and **Supplements**, your own. Type in the search field to filter. The **magnifying glass** at the top left opens **All
+foods**: a search of everything, the food databases too. The **+** menu makes a **New food**, a **New recipe**, a **New supplement**, or **Foods from label photos** (the model makes foods from photos of a
+package and its label, like [in the web](../foods/custom-foods.md#foods-from-photos)). Swipe a row to the left to delete the food: it goes to the [trash](../trash.md).
+
+A food opens to its page: the name, brand and category, the macronutrients, the **Ingredients** (of a recipe, each opening in turn) with the raw and **Final weight**, the **Portions**, the **Nutrients**
+(the main ones, then **All nutrients**), notes, barcodes and where the values come from. At the bottom: **Log today**, **Change** (a food of yours), **Duplicate** (**Copy as my own** for a food
+of a database) and **Delete**.
+
+- **A food's editor** has **Name**, **Brand**, **Category**, **Unit** (supplements), **Barcodes**, a **Photo**, the **Portions** (a name and its grams, or a count for a dish; **Add a portion**; the default),
+  and the **Values per 100 g** (per unit for a supplement), with **All nutrients** for the rest. Write the label's values; an empty field is not known, which is not 0.
+- **A recipe's editor** has the **Name**, **Category**, the **Ingredients** (**Add an ingredient**), the **Final weight**, the computed **Values** and **Notes**. **Weighed in a pot** takes
+  a weight from the [calculator](../kitchenware.md#in-the-iphone-app) and puts it in the final weight. **Assistant** (the sparkles in the corner) opens the
+  [recipe assistant](../foods/recipes.md#the-recipe-assistant): tell it what goes in, or send a photo of the scale; it changes the recipe, and you press **Save**.
+
+## Statistics
+
+The tab **Statistics** has a **Range** (**Week**, **Month**, **3 months**, **Year**), your streaks (days in a row, the longest run, days finished), a chart of any **Nutrient**
+you pick with the average of the days logged (the energy with your limit drawn), the weight and the exercise.
+
+## More
+
+![The More tab](../../images/ios-more.png)
+
+| Row | What it is |
+|---|---|
+| **Supplements** | your [supplement stacks](../supplements.md): add a stack (a name, its supplements with doses, the days, the time, **Logs itself**), change or delete it |
+| **Kitchenware** | your [pots and boxes](../kitchenware.md) with their weights, **New piece**, **From a photo** |
+| **Weighing calculator** | what the food in a pot weighs: pick the **Pot**, type what **The scale shows**, tick **With the lid** |
+| **Body and energy** | your [body and daily energy](../settings.md#body-and-daily-energy): sex, age, height, target weight, the BMR equation, the activity level, the calorie limit (manual or from the target weight); **Record the weight**; the computed BMR, TDEE and limit |
+| **Nutrient targets** | your minimums, maximums and upper limits, read only: *Targets are set in the web* |
+| **Apple Health** | the sync with [Apple Health](apple-health.md), on iPhones that have Health |
+| **Server** | the server you are logged in to |
+| **Log out** | leaves the server, after asking |
+
+## Not in the app yet
+
+An offline queue (the app needs the server to work), voice logging, and an Android app.

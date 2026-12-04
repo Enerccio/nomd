@@ -145,7 +145,13 @@ First build is slow (Vaadin downloads Node.js and npm packages).
     against the Parent commit column). Never mark a commit as verified without really reviewing it or having written it
     as the verifier. Never rebase or squash verified history.
 - Keep `DESIGN.md` current when a decision changes or a feature is built (its Status line, the roadmap).
-- There is no CHANGELOG or user/developer manual yet; when the first release approaches, follow LingoLLM's
-  (`CHANGELOG.MD`, `manual/` with Retype, `tools/check_dev_docs.py`).
+- **The manual** (Retype, English only): `manual/user` and `manual/developer`, pictures in `manual/images`;
+  `tools/retype_build.sh` builds it into `docs/` (not in Git), the `Manual` workflow publishes it to GitHub Pages. The
+  developer pages carry `covers` and `verified`: `python3 tools/check_dev_docs.py` lists the pages whose code changed.
+  When you build a feature or change a screen, update its pages (and the screenshot flows). There is no CHANGELOG yet;
+  when the first release approaches, follow LingoLLM's `CHANGELOG.MD`.
+- **The pictures** come from `screenshots/` (see `screenshots/SCREENSHOTS.md`): its own server on 8189 with a made-up
+  dataset (*Alex Novak*, `alex` / `nomd-demo`), a fake model on 8188, Playwright with Chrome; `bin/rebuild.sh`,
+  `bin/shoot-all.sh`, `bin/publish.sh`. The iPhone pictures are taken by hand in the Simulator. Never real data.
 - Logging: logback. `src/main/resources/logback.xml` (DEBUG, dev) is replaced by `resources-release/logback.xml`
   (INFO) in the WAR, so no diary content is logged in production.

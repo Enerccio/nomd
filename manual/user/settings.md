@@ -1,0 +1,153 @@
+---
+label: Settings
+icon: gear
+order: 740
+---
+
+# Settings
+
+The **Settings** tab is yours alone: your body and calorie limit, the groups and warnings of the diary, the labels your foods are
+drawn by, your nutrient targets and the keys for programs and devices. It has these tabs:
+
+| Tab | What it holds |
+|---|---|
+| **General Settings** | the default model and unit, [your body and daily energy](#general) |
+| **Nutrition labels** | [the labels foods are shown and entered by](#nutrition-labels) |
+| **Diary** | [the diary's groups, its warnings and the prompts of its language model](#diary) |
+| **Nutrient targets** | [the minimum, the maximum and the upper limit of each nutrient](#nutrient-targets) |
+| **Extension Settings** | what the installed extensions let you set, a folded panel each. Empty when none has settings |
+| **API keys** | [keys for programs and devices](#api-keys-and-pairing-a-device) |
+
+The title has **Discard Changes** and **Save**. Nothing is stored until you press **Save**, and while you have unsaved changes the rest of
+the workspace waits: *Unsaved changes - save or discard them to leave the tab.* **Discard Changes** loads what is saved again. The
+**API keys** tab is the exception: its changes happen at once.
+
+## General
+
+The tab **General Settings** starts with two defaults.
+
+| Field | Meaning |
+|---|---|
+| **Default Model** | the [language model](language-models.md) your requests go to: the evaluation of your day, the diary chat, logging and foods from photos, the recipe assistant, kitchenware from photos. Leave it empty to use your only model, when you have just one |
+| **Default unit of foods** | what a food without a default portion of its own is offered in first: **Grams**, or **First portion**. It is used by the diary and by recipes |
+
+![The General Settings tab](../images/settings-general.png)
+
+### Body and daily energy
+
+The **User** section tells nomd who you are, so that it can work out how much you may eat in a day.
+
+| Field | Meaning |
+|---|---|
+| **Age** | in years. It grows by itself with the years that pass |
+| **Sex** | **Male** or **Female**, for the equations of the basal rate |
+| **Height** | in centimetres, or in feet and inches: pick the unit at the end of the field and the number is converted |
+| **Weight** | read only: your latest weight and the day it was measured. The weight is not a setting but a [measurement](diary/biometrics.md), so **Enter weight** opens a small dialog (**Weight**, **Body fat**, **Save**) that records a new one |
+| **Body fat** | read only, your latest measurement, if you have one |
+| **Target weight** | the weight you aim for, in kg or lb (pick at the end of the field) |
+
+The **Energy** section sets the calories:
+
+| Field | Meaning |
+|---|---|
+| **BMR equation** | how the basal metabolic rate (what you burn at rest) is estimated: **Mifflin-St Jeor** (the default), the original and the revised **Harris-Benedict**, **Katch-McArdle**, its **hybrid** and **Cunningham**, **Average of the equations**, or **Enter your own**. The three that work from lean body mass say *needs body fat* until you have a body fat measurement |
+| **Your BMR** | your own number in kcal, for **Enter your own** |
+| **Compute TDEE** | tick it to get the total daily energy expenditure: the BMR times an **Activity level**. The list goes from *Completely immobile* (×1.0) through *Sedentary* (×1.2) and *Moderately active* (×1.55) to *Extremely active* (×1.9) |
+| **Activity level** | how active you are, with the factor in brackets. It already counts your usual exercise |
+| **Exercise does not count for the calorie budget** | shown while **Compute TDEE** is off: logged exercise then does not add to what you may eat, it only adds to the deficit |
+| **Automatic** | tick it to have the daily limit worked out from the target weight, see below |
+| **Daily calorie limit** | the most you aim to eat, in kcal, when you set it by hand |
+| **Desired deficit** or **Desired surplus** | with **Automatic**: how many kcal a day below (or above, when the target is higher than your weight) your daily energy the limit is, from 100 kcal up |
+
+A line under the fields says what logged exercise does to your day. With **Compute TDEE** it is *not added: the activity level already counts it*. Without
+it, exercise *is added to the day's energy*, or is *extra burn* when you ticked the box above.
+
+The numbers are computed while you edit and nothing computed is stored, so an automatic limit always follows your latest weight:
+
+- **BMR**, **TDEE** and **Daily calorie limit** are shown under the fields.
+- **Target weight reached** says on which day you reach the target weight at this limit (*about 3 May 2027 (in 140 days)*), uses 7,700 kcal
+  per kilogram, and says *not with this limit* when the limit leads away from the target. It needs a weight and a target.
+- A chart shows your weight over the last year, the **Projection** to the target at this limit, and the target. A second chart,
+  **BMR by equation (kcal/day)**, shows the result of every equation that can be computed, with yours marked.
+
+![The energy section with its charts](../images/settings-energy.png)
+
+An automatic limit needs your age, sex, height and weight, or a BMR of your own, and says so when it does not have them.
+
+## Nutrition labels
+
+A food is drawn and entered by a **nutrition label**: the lines it has and how they are drawn. Two are built in, **Europe** (energy in kJ and kcal,
+fat, saturates, carbohydrate, sugars, fibre, protein, salt) and **USA** (*Nutrition Facts*). You can change them, reset them and make labels
+of your own with any nutrients. Which one a food is shown by is picked on the food itself,
+see [Custom foods](foods/custom-foods.md#the-nutrition-label).
+
+![The Nutrition labels tab](../images/settings-labels.png)
+
+- **Nutrition label** picks the label to edit. **New label** makes a copy of the one shown, named *New label*, to be changed.
+- **Name** and **Drawn as** (**Europe** or **USA**) belong to a label of yours. A built-in label has a fixed name and style.
+- Each line is a nutrient. Pick it in the line's list, **indent** it (*part of the line above*, drawn under it as *of which sugars*) or **outdent** it,
+  move it up or down, or remove it. **Add line** adds the first nutrient the label does not have yet.
+- Next to the lines is a **preview** of the label.
+- **Delete** removes a label of yours. **Reset to default** brings a changed built-in label back.
+
+Salt is a line of its own and is stored as sodium. Only the labels you changed or made are stored.
+
+## Diary
+
+![The Diary tab](../images/settings-diary.png)
+
+**Diary groups** are the groups of the [diary](diary/index.md) in the order they are shown: *Breakfast*, *Lunch*... Rename one by typing, move it
+with the arrows, remove it with the bin, and **Add a group** adds a new one. **Biometrics** is always first and **Other** always last. The entries of a
+group you remove show in **Other**, and renaming a group keeps its entries.
+
+**Warnings** make the diary's bars warn: the **Energy** as a percentage of the day's budget, and **Protein**, **Carbs**, **Fat** and
+**Fiber** in grams. In **Warn below** and **Warn above** type a limit; leave a field empty for no limit.
+
+**Language model** holds the prompts of the language model that works on your diary. Leave a field empty to use the built-in prompt,
+shown grey in the field:
+
+| Prompt | What it is |
+|---|---|
+| **System prompt** | describes your day to the model: you, the day's totals, its food, measurements and exercise, your targets |
+| **Evaluation prompt** | what the **Evaluate** button asks the model |
+| **Prompt of logging from photos** | for [logging from photos](diary/photos.md) |
+| **Prompt of foods from photos** | for [foods from photos](foods/custom-foods.md#foods-from-photos) |
+
+A prompt is a template with `{{variables}}` that are filled in from your day, for example `{{weight}}` or `{{dayOverview}}`. The hint of each field lists the variables and
+can write the built-in text into the field for you to change. A prompt that is not a valid template is not saved: *A prompt of the diary's language model is
+not a valid template: see Diary.*
+
+## Nutrient targets
+
+The minimum and the maximum you aim for every day for each nutrient, and the tolerable **upper limit** of it. Energy is not here: its budget is the
+[daily calorie limit](#body-and-daily-energy).
+
+![The Nutrient targets tab](../images/settings-targets.png)
+
+Type in the field **Nutrient** to find one, tick **Only those set** to show what you have already filled in. Each line has a
+**Minimum**, a **Maximum** and an **Upper limit**, in the nutrient's unit. The diary shows your totals against them, and it warns
+*Above the upper limit* when your food and [supplements](supplements.md#upper-limits) together pass an upper limit. nomd does not fill in recommended
+intakes for you: enter the ones that are right for you.
+
+## API keys and pairing a device
+
+Programs, scripts and the [phone app](phone/index.md) use nomd through its HTTP API, as you. This tab is where you give them access.
+
+![The API keys tab](../images/settings-api-keys.png)
+
+- **New API key** makes a key for a program. Give it a **Name**, pick its **Access** (**Read**, **Write**, and for administrators the installation updates and the extensions) and
+  how long it lives in **Expires after (days)**; empty means never. The key is shown **once**: copy it at once, it cannot be shown again.
+  A program sends it as the header `Authorization: Bearer <key>`.
+- **Pair a device** logs the [iPhone app](phone/ios.md) in without typing: it shows a QR code that the phone's camera, or the app's own scanner, reads.
+  Keep the window open until it says the device is connected.
+- **Connect a device** is the same for a device that shows a code (like `WDJB-MJHT`): type it and approve.
+- The table lists your keys and devices with their **Name**, a start of the **Key**, the **Access**, and when each was **Created**, **Expires** and was **Last used**.
+  The pencil changes a key, **Revoke** (the bin) takes access away from a key or a device.
+
+![The Pair a device dialog](../images/settings-pair-device.png)
+
+In **Pair a device**, the field **Address of this server for the device** is what the phone will connect to: an address it can reach, on your network
+(`http://192.168.1.5:8080`) or from outside. An address of this computer's own (`localhost`) cannot be reached from a phone, and the dialog says so.
+
+An administrator decides whether keys and the device login are offered at all, and who may use the API (see [Administration](administration/index.md#api-access)); when they
+are not, this tab says it instead of the buttons.

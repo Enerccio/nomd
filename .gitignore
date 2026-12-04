@@ -25,3 +25,15 @@
 /nomd-server/src/main/frontend/index.html
 /nomd-server/src/main/bundles/
 /nomd-server/src/main/resources/META-INF/VAADIN/config/flow-build-info.json
+
+# the manual's generated site (tools/retype_build.sh) and Retype's list of it
+/docs/
+retype.manifest
+
+# screenshot environment (screenshots/SCREENSHOTS.md): data, run state, tooling, step backups, work-in-progress images
+/screenshots/.data/
+/screenshots/.run/
+/screenshots/node_modules/
+/screenshots/out/
+/screenshots/steps/*.tar.gz
+/screenshots/assets/*.png

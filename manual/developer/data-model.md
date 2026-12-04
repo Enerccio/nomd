@@ -1,0 +1,119 @@
+---
+label: Data model
+icon: database
+order: 760
+covers:
+  - nomd-server/src/main/java/com/github/enerccio/nomd/domain/model
+  - nomd-server/src/main/java/com/github/enerccio/nomd/domain/collections
+  - nomd-server/src/main/java/com/github/enerccio/nomd/domain/repository
+  - nomd-server/src/main/resources/migration/V1__initial.sql
+  - nomd-server/src/main/webapp/config/persistence.xml
+  - nomd-protocol/src/main/resources/nomd-protocol/schemas/Nutrient.schema.json
+verified: d234179
+---
+
+# Data model
+
+The entities are in `domain.model.impl`, the enums and catalogs in `domain.collections`, the services in `domain.service`. The
+rule that shapes everything: **real columns only where SQL must query, sort, sum or join; everything else is an
+`@ExtendedAttribute`**. An extended attribute is a field marked `@ExtendedAttribute @Transient`; the platform stores all of an
+entity's extended attributes as one compressed JSON document in the column `extendedContent`, and a `@Fulltextable` field also
+goes into `_fulltext`. So a new attribute needs no migration. A nutrient value or a diary entry's grams are columns because a
+day's totals are sums.
+
+## Nutrient
+
+`Nutrient` is not a table but the enum `domain.collections.Nutrient`: the catalog in display order. Each constant has a stable
+**code** (`getCode()`, for example `"energy"`, `"fiber_soluble"`), a unit (`NutrientUnit`: kcal, g, mg, and so on), a parent
+(`FIBER_SOLUBLE` is under `FIBER`, which is under `CARBS`), the USDA FoodData Central nutrient number where one fits (`0` where
+USDA has none; `ofUsdaNumber`) and its localized name (`NM_L`). `ofCode` finds one by code.
+
+- There are 94. They cover everything a Cronometer food shows: the 59 of its daily summary, alcohol, the single sugars, the
+  other amino acids, carotenoids, tocopherols, choline, biotin, iodine, chromium, molybdenum, fluoride.
+- **A code never changes.** It is stored in `food_nutrients.nutrient`, sent by the API and written into data files
+  (`Nutrient.schema.json` lists them). A new nutrient is a new constant (parents come first; `NutrientCatalogTest` checks the
+  codes are unique and fit the schema, and the units agree with it).
+- Net carbs and kJ are computed. Labels give salt, but salt is stored as sodium (salt / 2.5) and shown back as salt where the
+  user wants it.
+
+## Entities
+
+Every entity is an `ExtendableEntity`: owner (`userId`), `uuid`, `creation`, `modification`, `is_deleted`.
+
+| Entity (table) | Columns | Extended attributes (the main ones) |
+|---|---|---|
+| `Food` (`foods`) | `name`, `kind`, `source`, `sourceId`, `barcodes` | brand, category, source URL, photo, density, aliases, translated names, state, provenance, notes, portions (a JSON list of `Portion`), default portion, last amount, unit name, and a recipe's raw weight, cooked weight, cooked-on day and the recipe it was copied from |
+| `FoodNutrient` (`food_nutrients`) | `food_id`, `nutrient` (the code), `amount` | the source of the value |
+| `RecipeIngredient` (`recipe_ingredients`) | `recipe_id`, `food_id` | amount, portion, resolved grams, position |
+| `DiaryEntry` (`diary_entries`) | `day`, `food_id`, `grams`, `factor`, `batch_id` | time, meal group, position, amount and portion as entered, the portion's name then, the phrase, how it was matched (`MatchMethod`), origin name and id, the supplement stack |
+| `DiaryDay` (`diary_days`) | `day`, `completed` | note, `aiNote`, `aiNoteAt`, skipped stacks |
+| `NutrientTarget` (`nutrient_targets`) | `nutrient` | minimum, maximum, upper limit |
+| `Biometric` (`biometrics`) | `metric`, `measuredAt`, `value` | unit, origin, photo (a body photo is metric `body_photo` with a resource) |
+| `Exercise` (`exercises`) | `day`, `energy` | name, minutes, the activity code and MET, the weight used, origin, start time, position |
+| `SupplementStack` (`supplement_stacks`) | name | items, days of the week, time, active from and to, whether it logs itself, position |
+| `Cookware` (`cookware`) | name | empty weight, lid weight, photo; `netWeight(gross, withLid)` |
+| `Batch` (`batches`) | recipe, cookware, status (`BatchStatus`: open, finished, discarded) | remaining grams, cooked-on day, keep-for days, closed-on day |
+
+`UserSetting` (per user) and `NomdAppSettings` (per installation, one row; the AI that translates names and the language it
+was last translated into) are `Setting` subclasses with extended attributes only. The user's diary groups (`MealGroup`), the
+energy and nutrient warnings (`NutrientWarning`), the body and the daily energy choices, the nutrition label templates and the
+four prompts of the language model are in `UserSetting`. `NomdAppSettings` needs `@DiscriminatorValue("NomdAppSettings")`: the
+discriminator must be the simple class name.
+
+### Food
+
+- `kind` is `FOOD`, `RECIPE` or `SUPPLEMENT` (`FoodKind`).
+- `source` is a string, not an enum: `FoodSources` has the codes nomd itself makes (`custom`, `recipe`, `cronometer`, the
+  reference databases such as `usda-sr-legacy`, `bls`, `off`).
+- A food with an owner is the user's own. **A food without an owner is shared** (the cache of the imported databases): every user
+  sees it, only administrators change it (`FoodService.saveShared`).
+- **Values are per 100 g**, or per unit for a supplement (a tablet, a softgel). A missing `food_nutrients` row is *unknown*, never
+  zero. Replacing the values deletes the old rows for good; deleting a food keeps them, so old diary entries still count.
+- A `Portion` is `(key, name, grams, servings)`. A recipe's portion "by count" has `servings` (the dish divided into so many) and
+  its grams follow the final weight (`forFinalWeight`). The **default portion** is a portion's key, `@grams`, or none, meaning
+  the user's default (`UserSetting.portionsFirst`).
+- A recipe's values are computed: `FoodService.computeRecipe` stores the values per 100 g of the cooked weight (the raw weight when
+  it was not weighed; the difference is water) as the recipe's own `FoodNutrient` rows, so a recipe is logged like any food.
+  A recipe cannot contain itself, not even through another recipe.
+
+### Diary entries and the factor
+
+`DiaryEntry.factor` is what the food's values are multiplied by: grams / 100 for a food or a recipe, a number of units for a
+supplement. A day's totals are therefore one query, `SUM(n.amount * e.factor)` over the entries and the foods' nutrient rows
+(`StatisticsService`). `Amounts` turns an amount as entered (2 of the portion "1 large", 150 g, 1 tablet) into grams and a factor.
+
+A stack taken is ordinary diary entries carrying the stack's id and the match method `STACK`, with no meal group, so totals and
+statistics count them.
+
+### Days are ISO strings
+
+A day is an ISO string (`2026-11-30`) in `day` columns (`DayKeys.of`, `DayKeys.parse`): SQLite has no date type and the string
+sorts and compares as a date. The day of an entry is the user's day, whose boundary (default 04:00) is a setting; it is not the
+calendar day of the entry's time. Exception: a biometric's day is the calendar day, since a watch stamps its daily values at
+midnight. Applying the day boundary to logging is not built yet.
+
+## The schema: one migration
+
+There is one Flyway migration, `nomd-server/src/main/resources/migration/V1__initial.sql`: the platform's tables first (copied
+from the platform's test migration), then nomd's after the line `-- === nomd ===`. Hibernate only validates. **Until the first
+release, V1 is edited instead of adding `V2__*.sql`.** When you change an entity:
+
+1. add the entity to `config/persistence.xml` if it is new;
+2. edit `V1__initial.sql` (a table is `create table x (...)` plus `x_SEQ` with `INSERT INTO x_SEQ (next_val) VALUES (1)`, the
+   indexes the queries need);
+3. patch a live `~/.nomd` database with `ALTER` instead of wiping it, because the first start on the old file fails validation;
+4. run the CRUD test of the entity (see [Testing](testing.md)).
+
+`NomdDatabase` names the migration folder and the core tables (`foods`, `diary_entries`, plus the platform's) that the start, a
+restore and the backup before a migration check.
+
+Full-text search: `foods_fts` is an FTS5 virtual table over `foods` (`name`, `_fulltext`) kept by three triggers, with
+`unicode61 remove_diacritics 2`, so a search for "sunka" finds "šunka". `FoodTextQuery` builds the match expression; a word
+matches at the start of a word of the name, brand, aliases or translated names.
+
+## Not in the main database
+
+The reference food databases are not in `nomd.sqlite`: each is a read-only SQLite file of its own, and only the foods in use are
+copied in as shared foods. See [Food databases](food-databases.md). nomd's data file (the user's foods, recipes, diary,
+biometrics, exercise and targets as JSON) is described in [HTTP API](api.md). Not built yet: lab results, household sharing
+of batches, aliases learned from use.

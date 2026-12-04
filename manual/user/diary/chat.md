@@ -1,0 +1,105 @@
+---
+label: Chat and evaluation
+icon: comment-discussion
+order: 880
+---
+
+# Chat and evaluation
+
+With a language model connected, the diary can do two things with your day: **evaluate** it, and **answer questions** about it in
+a chat. Both are on the Diary page. Neither needs any setup beyond a model.
+
+!!!info The chat answers, it does not log
+The **Diary assistant** reads your diary and talks about it. It does not add, change or delete entries. To log food from words (a
+description such as "half a pizza margherita and a can of cola"), or from photos, use **Add from photos**: see
+[Logging from photos](photos.md). That window takes a description without any photo, shows the entries the model proposes, and
+adds them only when you say so.
+!!!
+
+## Which model answers
+
+nomd asks **your default model**: the one chosen in **Settings → General Settings → Default Model**, or your only model when you
+have just one. Models are added in the **Inference Providers** tab, see [Language models](../language-models.md). Without a model
+the chat's input is off and says `No model to ask: add one in AI providers, or choose your default model in Settings.`; the
+**Evaluate** button gives the same message.
+
+## What the model knows, and what it never makes up
+
+For each question the model is given:
+
+- **you**: your sex, age, height, weight, body fat, target weight, BMR, TDEE and daily calorie limit, as far as you entered them
+  (`unknown` where you did not);
+- **the day shown**: what you ate and its budget, the foods of each group with their time, amount, calories and macronutrients,
+  your measurements and exercise, and the day's nutrients against your minimum and maximum targets;
+- **the rows you selected** in the table.
+
+It can also look things up while it answers: a food or a recipe by its id (its portions, every known nutrient and, for a recipe,
+its ingredients, which it can go down into), a search of your foods and the databases, any other day, a week (Monday to Sunday)
+or a range of days (up to 92 at a time) with each day's totals and the averages, the history of a measurement, and which foods
+gave you the most of a nutrient in a range. It can make up to 40 rounds of such lookups for one answer.
+
+The model is told never to invent a nutrient value: every number comes from your diary or from a lookup, and a value nobody knows
+is *unknown*. It is also told it is not a doctor. It answers in the language of your interface, in Markdown.
+
+!!!warning A model can still be wrong
+Read an answer as an assistant's reading of your own numbers, not as advice. If a number matters, look at the diary: the model
+only reports what it was shown.
+!!!
+
+## The Diary assistant
+
+![The Diary assistant, answering a question about the day](../../images/diary-chat.png)
+
+The chat is on the right of the diary, under the calendar. Its header says **Diary assistant**, and `Answers with <model>`.
+
+- Type a question under the list and press **Enter** or **Send**. The conversation starts with a welcome message that suggests
+  what to ask: the day shown, the rows you selected, a food or a recipe, or your weeks.
+- While it works, its message says `Thinking…` and then what it looks up (`Looking up …`). The answer appears
+  when it is whole.
+- The square button (**Stop**) ends the answer between two lookups; the eraser (**Clear**) starts the conversation over.
+- If the model fails, the question is taken back and the message says `No answer: ...` with the reason.
+
+Examples of questions:
+
+- "Why was my protein low this week?"
+- "Which foods gave me most of my sodium in November?"
+- "I selected the lunch rows. Is that a lot of saturated fat?"
+- "How is my weight trending since I started?"
+- "Is this day fine for someone who wants to lose weight?"
+
+The question is always about **the day shown when you ask it**: you can switch days with the arrows or the calendar and ask about
+the next one in the same conversation. Selecting rows in the table changes what "this" means in the next question.
+
+The conversation lasts as long as the page: it is not stored, and a reload or another login starts a fresh one. The last 20
+messages of the conversation go along with each question, so it can follow what you said before.
+
+## The evaluation
+
+The **AI evaluation** box in the [information panel](index.md#the-information-panel) holds the model's comment on the day.
+**Evaluate** (the button with the circling arrows) asks for one. By default it asks the model how the calories and the
+macronutrients look against your budget and target weight, which nutrients are low or over their targets and which foods gave the
+most of them, what would round the day off when it is not finished, and for two or three concrete suggestions, in under 250 words.
+
+While it works, the box says `Evaluating the day…` and what the model is looking up. Closing the page cancels it.
+When it is done the comment (Markdown) is shown with `Evaluated <date and time>`.
+
+- The evaluation is **kept on the day**: it is there whenever you show the day again, until you ask for a new one, which replaces
+  it. A [finished day](index.md#finishing-a-day) can be evaluated again too.
+- Only one evaluation runs at a time. If it fails, a message says `The evaluation failed: ...` and the old one stays.
+- Before the first one the box says `No evaluation of the day yet. The language model will read the day and comment on it here.`
+
+## Your own prompts
+
+**Settings → Diary**, under **Language model**, has the prompts behind all of this:
+
+| Prompt | What it is |
+|---|---|
+| **System prompt** | what the model is told about you and the day, for the chat and the evaluation |
+| **Evaluation prompt** | what **Evaluate** asks |
+| **Prompt of logging from photos** | the instructions of [Add from photos](photos.md) |
+| **Prompt of foods from photos** | the instructions of **Foods from photos** in the Custom foods section |
+
+Leave a prompt **empty** to use the built-in one, which the field shows as its placeholder. The hint beside the field lists the
+template variables (`{{username}}`, `{{weight}}`, `{{dayOverview}}`, `{{selection}}`...) that are filled in with your day, and
+**Insert Default Template** puts the built-in text into the field for you to change. A prompt that is not a valid template is not
+saved: the settings say `The prompt is not a valid template: ...`. The settings page is explained in [Settings](../settings.md).

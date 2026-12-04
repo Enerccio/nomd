@@ -6,6 +6,7 @@ who verified the code. The scheme is the one of the sibling projects Joi and vte
 **Unverified:** every commit up to `aba3c71` (the six commits from `e85d648` to `aba3c71`, written before this log
 existed, with no row under Written by), so the first verification goes over the whole code. Any later commit with no row
 under Written by is unverified too.
+Also unverified: child of `d234179` (the manual: its user and developer pages were written by `claude-sonnet-5-5` subagents).
 
 **Verifier (top choice):** `claude-opus-5-5` at `medium` reasoning. Verify with it unless the user picks another. A
 commit it writes is verified as it is written (auto-verified).
@@ -71,3 +72,4 @@ is unverified, whatever wrote it.
 | `7f33b8d` |  | `claude-opus-5-5` | yes (auto) |
 | `9d0662c` |  | `claude-opus-5-5` | yes (auto) |
 | `44b8ffd` |  | `claude-opus-5-5` | yes (auto) |
+| `d234179` |  | `claude-opus-5-5` (screenshots, setup); `claude-sonnet-5-5` (manual pages) | no |

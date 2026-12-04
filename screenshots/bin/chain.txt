@@ -1,0 +1,8 @@
+# The setup chain: <flow> -> <step snapshot taken after it>. bin/rebuild.sh replays it from 00-empty.
+# One line per step, in order. Flows are in flows/, snapshots in steps/.
+00-first-start.mjs          01-admin
+01-dataset.mjs              02-dataset
+02-model.mjs                03-model
+03-seed.mjs                 04-seed
+04-reference.sh             05-reference
+05-users.mjs                06-users

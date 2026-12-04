@@ -1,0 +1,104 @@
+---
+label: User interface
+icon: browser
+order: 710
+covers:
+  - nomd-server/src/main/java/com/github/enerccio/nomd/ui
+  - nomd-server/src/main/java/com/github/enerccio/nomd/loc
+  - nomd-server/src/main/frontend/styles
+  - nomd-server/src/test/java/com/github/enerccio/nomd/ui
+  - nomd-server/src/test/java/com/github/enerccio/nomd/loc
+verified: d234179
+---
+
+# User interface
+
+The UI is Vaadin Flow (25.2) on the server: Java components, no separate frontend. `Main` is the route `/` (`@Route("/")`, extends the
+platform's `LoginCheckRoute`, `@Extendable`); `AppShellConfig` sets the shell: `@Push`, `@PWA`, the Lumo stylesheet, the dark colour
+scheme as the default (the platform's `ThemeSwitch` changes it per user), the body size and `shared-styles.css`. `NomdJobsView` is
+the route `/jobs`. The desktop on the web is the only desktop client; the phone apps are native.
+
+A Vaadin class is created with `new` and annotated `@Configurable` so that its `@Autowired` fields are injected by the weaving
+(see [Architecture](architecture.md)). Most of them are also `@Extendable` with `@PublicAPI` annotations.
+
+## Desktop and phone
+
+After login `Main` reads the width of the browser (`ExtendedClientDetails`): under `UIUtils.PHONE_MAX_WIDTH_PX` (768 px) it builds
+`PhoneWorkspace`, else `DesktopWorkspace`.
+
+- `DesktopWorkspace`: a vertical tab sheet (the platform's `HTabSheet`) on the left with Dashboard, Diary, the food sections,
+  Supplements, Kitchenware, Statistics, then Settings, Models, Resources, Trash; Admin (for administrators), the language selector,
+  the theme switch, Change password and Logout under it.
+- `PhoneWorkspace`: the parts are reached from a drawer, the active part fills the screen. It has the diary, `PhoneSettingsPart`,
+  `PhoneAIPart`, `ResourcesPart` and `PhoneTrashPart`: nomd's web on a phone is a small version; the native apps are the phone
+  clients.
+
+Each tab is a part, a `WorkspaceComponent` (`create`, `refresh`, `onTabSwitched`, `onTabClosed`). The list of parts is in
+[Architecture](architecture.md). A new section is a part class, a tab in `DesktopWorkspace.create`, an `NM_L` label, and a
+`@PublicAPI` annotation for the changed method (run `PublicAPISignatureTest`).
+
+### Foods: three sections in one dock
+
+`FoodsPart` holds Recipes, Custom foods and the Food database as one `TabDock` (the platform's), a `FoodSection` each, each shown by
+a `FoodListView`. Picking a section in the navigation shows it alone; the others are minimized and keep what they show (a half-edited
+recipe). While one is on screen the others have a **+** in the navigation that opens them beside it. The dock's own bar of minimized
+tabs is hidden (`setMinimizedBarVisible(false)`).
+
+A food opens in place of its list (`FoodItemView`): name, category, barcodes (`BarcodeView`, `Ean`), portions (`PortionTable`), two
+rings (`MacroRings`, built on `RingChart`), the nutrition label (`NutritionLabel`; the template is the user's, `LabelTemplates`), the
+fields (`LabelEntry`), hints from `NutritionCheck`, a note and the other nutrients (`NutrientDetails`). A recipe adds
+`RecipeIngredients`, a tree table whose rows can be opened into the ingredients' own ingredients. The values of a recipe are read
+only and computed as it is edited (`FoodService.computeValues`). Saving goes through `FoodEditService`; before it the user is told
+how many diary entries change. Leaving with unsaved changes asks.
+
+### The diary
+
+`DiaryPart` (in `ui.workspace.diary` and `parts`): `DiaryTable` (a `TreeGrid`: biometrics, exercise, the user's groups, Other,
+supplements; drag and drop, multiselect, a context menu), `DiaryCalendar`, `DiaryInfoPanel` (eaten, burned, budget, bars, summary,
+the AI evaluation, rings), `DiaryChat`, and the dialogs `DiaryEntryDialog`, `ExerciseDialog`, `BiometricDialog`, `PhotoLogDialog`. A
+finished day refuses user changes (`DiaryEntryService.DayCompletedException`); changes by the system (a food's new values, an import)
+still reach it. The Dashboard shows `DiaryInfoPanel` in its compact form. Statistics uses `LineChart` over the platform's `ChartJs`
+and `StatisticsService`, computed when the tab is opened.
+
+## Styling
+
+CSS classes, not inline styles. `nomd-server/src/main/frontend/styles/shared-styles.css` imports the platform's styles
+(`../generated/jar-resources/styles/platform-styles.css`, which Vaadin copies from the platform's JAR) and then has nomd's rules, built
+on Lumo variables (`--lumo-space-m`, ...). **Every rule gets a constant of the same name in `ui/NomdCssStyles`**
+(`FOOD_DATABASE = "food-database"`), and the Java code uses the constant. The platform's `CssStyles` has its own.
+
+## Client-side JavaScript
+
+Goes through the platform's `JavascriptLibrary` (`copyToClipboard`, `scrollToBottomAfterLayout`, `keepClickInside`, ...), never
+`executeJs` from a UI class. A new function belongs in `JavascriptLibrary`, in the platform.
+
+## Localization
+
+Two layers: the platform's keys are `L` (texts in `LocalizationBundle*`), nomd's are `NM_L` (`loc/NM_L.java`, texts in
+`NomdLocalizationBundle*`). A UI class has `@Autowired private Localization loc` and shows a text with
+`loc.getValue(NM_L.LABEL_NEW_PIECE)` (`.formatted(...)` for placeholders). `NomdLocalizationImpl` names nomd's entities
+(`putDomainObject`). The languages are English (the source), German, French, Spanish, Italian, Czech, Slovak, Japanese and Korean
+(`NomdLocalizationBundleEN`, `DE`, `FR`, `ES`, `IT`, `CZ`, `SK`, `JP`, `KO`), registered on the `localization` bean in
+`container-config.xml`. The others were translated by a language model with the platform's own translations as the glossary.
+
+To add a text:
+
+1. **Reuse an `L` key with the same English text first.**
+2. Else add the key to `NM_L`, **at the end of its group**: the groups are the prefixes `LABEL_`, `ENUM_`, `ERROR_`, `MSG_` and
+   `DESC_` (the description of a prompt variable), each group in the enum and in every bundle in the same order.
+3. Add its English text to `NomdLocalizationBundleEN` and its translation to every other `NomdLocalizationBundle*`, with the same
+   placeholders (`%s`, `%d`, ...).
+4. A key no code uses is removed.
+
+`LocalizationTest` fails when a language lacks a key or has other placeholders than the English text. The names of foods and
+activities that an administrator translates are a different mechanism (see [Food databases](food-databases.md)); `UserLanguage`
+gives the user's language for them, also in the API.
+
+The iOS app has its own texts (String Catalogs), see [iOS app](ios-app.md).
+
+## Tests of the UI
+
+`ui/...` tests use the platform's `PlatformUITestBase` (MockVaadin with Karibu testing, no browser): `loginAdmin()`, then build a
+part or a dialog and find components. `AdminPanelsTest` checks that the platform's panels find their services in nomd's context.
+Plain logic is tested without the UI (`EanTest`, `PhotoScalingTest`, `DiaryEntryRingsTest`). A visual change is checked by running
+the application (see [Building](building.md)). See [Testing](testing.md).

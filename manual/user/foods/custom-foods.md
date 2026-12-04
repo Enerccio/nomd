@@ -1,0 +1,158 @@
+---
+label: Custom foods
+icon: pencil
+order: 290
+---
+
+# Custom foods
+
+**Custom foods** holds the foods and supplements you made yourself: the cereal from the shop round the corner, your
+protein powder, a dish from a restaurant. They are yours alone. Foods you duplicated from the
+[Food database](food-database.md) are here too.
+
+## The list
+
+![The Custom foods list](../../images/foods-custom-list.png)
+
+Above the list:
+
+| Control | What it does |
+|---|---|
+| **Filter** | narrows the list to the foods whose name or brand has the words you type |
+| **All kinds** | a choice: **All kinds**, **Food** or **Supplement** |
+| **New food** | starts an empty food |
+| **New supplement** | starts an empty supplement, whose values are per unit (a tablet, a capsule), see [Supplements](../supplements.md) |
+| **Foods from photos** | makes foods from photos of packages and labels, see [below](#foods-from-photos) |
+
+The columns are **Name**, **Brand**, **Category**, **kcal / 100 g** (for a supplement the energy of one unit, such as *12 /
+capsule*), **Created** and **Last Modified**. Click the header of **Name**, **Created** or **Last Modified** to sort by it;
+names sort by the rules of your language, so *Č* comes with *C*. A click on a row opens the food.
+
+## A food's view
+
+A food opens in place of the list. At the top are the arrow **Back**, the food's name, **Duplicate** (a copy named *name
+[copy]*, opened at once) and **Save**, which is dimmed until you change something.
+
+![A custom food open: portions, rings and label](../../images/foods-custom-food.png)
+
+### Name, brand, category
+
+Three fields: **Name**, **Brand** and **Category**. The category and the brand are lists of the ones you used before, and you
+can type a new one. The category is what the diary's *Energy by food category* ring groups by. A supplement has a fourth
+field, **Unit**: what one is called (*tablet*, *capsule*, *scoop*).
+
+**Photo** adds a picture of the food from a file (a JPEG, PNG, GIF or WebP image; it is made smaller). The bin removes it. The
+photo is kept when you save.
+
+### Barcode
+
+Type the barcode into **Barcode**: digits only. Several codes are separated by a space. Each code is drawn under the field: EAN-13,
+UPC-A and EAN-8 as bars, any other code as text. The barcode is what the barcode scanner of the
+[iPhone app](../phone/ios.md) finds the food by.
+
+### Portions
+
+**Portions** is a small table of the ways you measure the food: **Name** and **Grams**, for example *1 cup* and *80 g*, *1
+slice* and *30 g*. The **+** above it adds a portion, you type its name and weight in the row, and the bin at the end of a row
+removes it.
+
+Clicking a row **selects** the portion. The selected portion is what "per portion" means in the rest of the view: the label, the
+rings and the entry fields show their numbers for it, instead of for 100 g.
+
+**Default portion** is what the diary and the recipes offer first for this food: **Default** (the unit you chose in
+[Settings → General](../settings.md#general), grams or the first portion), **Grams**, or one of the portions. Set it for a food you
+always eat the same way, such as *1 egg*.
+
+### The rings
+
+Two rings sum the food up for the selected portion (or for 100 g):
+
+- the **macronutrient ring** shows how the energy splits between carbohydrates, fat, protein and alcohol, with the weight
+  of the portion in the hole;
+- the **daily limit ring** shows how much of your daily calorie limit the portion is, with its calories in the hole. It says *no
+  daily limit* while [Settings](../settings.md#body-and-daily-energy) has no limit for you.
+
+### The nutrition label
+
+**Nutrition label** picks the template the food is drawn and entered by: **Europe**, **USA** or a label of your own, see
+[Nutrition labels](../settings.md#nutrition-labels). The choice is remembered.
+
+Two choices above the label say what it is **per**: *per 100 g* (for a supplement *per tablet*, or whatever the unit is) or *per*
+the selected portion with its weight in grams (*per 1 cup (80 g)*). The label is only a view: the values are stored per 100 g
+either way.
+
+### Entering the values
+
+For a food of yours, next to the label are the fields **Enter values**: one for each line of the label, in the same order and
+indentation. Write what the package says.
+
+- Choose first what the numbers on the package are **per**: **per 100 g**, or per the selected portion. It is
+  remembered. European packages give per 100 g, American ones per serving: pick the portion that is the serving, with its weight
+  in grams, and type the numbers as they stand. nomd converts them to per 100 g.
+- On the European label, **kJ** and **kcal** are linked: type one and the other is filled in.
+- Leave a field empty when the package does not say. An empty field means *not known*, which is not the same as 0.
+- The label's lines come from the template: a template without *Fiber*, say, has no field for it. **Other nutrients** (below)
+  has all the rest.
+
+### Hints
+
+Under the label nomd warns when the numbers do not make sense. They are only hints: you can save anyway.
+
+- *The energy (320 kcal) is well below (or above) what the macronutrients give (about 395 kcal).* A digit was probably mistyped,
+  or the energy is per portion and the rest per 100 g.
+- *The macronutrients weigh 112 g in 100 g.*
+- *Sugars is more than Carbs*, and the like: a part of a nutrient larger than its whole.
+
+### Note
+
+**Note** is free text of yours. A food made from a label photo has a note there asking you to check it against the package.
+
+### Other nutrients
+
+The fold **Other nutrients (N entered)** has the nutrients the label does not show. Closed, it lists the ones with a value; open,
+all the nutrients nomd knows, each with a field to fill in for a food of yours. This is where you put the vitamins and minerals
+when you have them from another source, so that they count in the diary's totals and against your
+[targets](../settings.md#nutrient-targets).
+
+## Saving
+
+**Save** writes the food. A food without a name is refused (*The food needs a name.*).
+
+Saving a food that is already used changes the past too, and nomd tells you before it does:
+
+- When the values changed and the food is in diary entries, you are asked first: *This food is in N diary entries: the new
+  values change those days too.* The days that are finished change as well.
+- When you changed the weight of a portion, or removed it, the diary entries that were logged **in that portion** keep their
+  number of portions and get the new grams (those in a removed portion keep their grams and are from then on logged in
+  grams). The question says how many entries that is. Entries logged in grams stay as they are.
+- Your recipes that use the food are computed again, and the recipes that use those recipes in turn.
+
+Confirm with **Save the food?** or go back to editing. A change of only the name or the category changes nothing in the diary.
+After saving you are told *Food saved.*, and how many diary entries follow the new portion weights.
+
+## Foods from photos
+
+**Foods from photos** (in the list) makes the foods of packages you have at hand by looking at them. It needs a
+[language model](../language-models.md) that is marked **Multimodal**.
+
+1. Press **Add photos** and pick the photos: the front of the package, its nutrition table, the barcode. Several products can
+   be on the photos.
+2. Write in **Description** what helps: *the label is on the second photo*.
+3. Press **Find the foods**. The model finds each product among your foods and the databases, by its name, brand or barcode,
+   and makes the missing ones from the label it reads.
+
+![The Foods from photos dialog](../../images/foods-from-photos.png)
+
+The list **Foods created** shows what was made: the food, its brand and its energy. Click one to open it. Write to the model
+in the field under the photos to have it fix something (*the second one is per 100 ml*), or **Start over**.
+
+The model reads numbers, it does not guess them. It copies the label's values per 100 g (or per the serving it reads, converted),
+its energy in kcal or kJ, the barcode when its check digit fits, and the package as a portion. A food needs at least energy, fat,
+carbohydrates and protein to be made, and the model is asked to check its reading when they do not add up. The food's source is
+*Label photo* and its note says to check it. A product that already exists (the same barcode, the same name, or a food of the same brand or
+with a word of the name in common and the same energy, fat, carbohydrates and protein) is not made twice: the model names the
+food that matches. The best photo of the product becomes the food's
+photo.
+
+The foods stay when you close the dialog. **Check them against the packages**: a reading of a label by a model is never as safe as
+typing it yourself.

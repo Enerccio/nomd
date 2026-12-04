@@ -1,0 +1,98 @@
+---
+label: Language model
+icon: comment-discussion
+order: 730
+covers:
+  - nomd-server/src/main/java/com/github/enerccio/nomd/domain/assistant
+  - nomd-server/src/main/java/com/github/enerccio/nomd/domain/service/DiaryAssistantService.java
+  - nomd-server/src/main/java/com/github/enerccio/nomd/domain/service/impl/DiaryAssistantServiceImpl.java
+  - nomd-server/src/main/java/com/github/enerccio/nomd/ui/workspace/diary/DiaryChat.java
+  - nomd-server/src/main/java/com/github/enerccio/nomd/ui/workspace/diary/PhotoLogDialog.java
+  - nomd-server/src/main/java/com/github/enerccio/nomd/ui/workspace/foods/RecipeAssistantDialog.java
+  - nomd-server/src/main/java/com/github/enerccio/nomd/ui/workspace/parts/KitchenwarePhotoDialog.java
+  - nomd-server/src/test/java/com/github/enerccio/nomd/domain/DiaryAssistantTest.java
+  - nomd-server/src/test/java/com/github/enerccio/nomd/domain/PhotoLogTest.java
+verified: d234179
+---
+
+# Language model
+
+nomd uses language models for a few things and keeps them on a short leash. The models are the platform's **AIs**: the user (or an
+administrator) sets up connections in Models (OpenAI-compatible APIs, and the providers that extensions add, see
+[Extensions](extensions.md)), and nomd asks `InferenceServices.forAIOrThrow(ai)` for the service of one. The platform handles
+limits and usage records.
+
+## The principle
+
+**The model never invents a nutrient value.** It maps words and pictures to foods of the database and to amounts; the numbers come
+from the database. Two exceptions, stated where they happen and shown as such: transcribing a label photo (the model *reads*
+numbers, it does not guess them) and estimating grams ("a handful of almonds"), which is always shown as an editable amount.
+Everything the model proposes is confirmed or changed by the user. The tools enforce this: a proposal is checked against the foods,
+an unknown food or portion is answered with the error (and proposes nothing) so the model corrects itself, and the values of an
+entry are the food's own for the amount.
+
+## What is built
+
+| Feature | Where | Service method |
+|---|---|---|
+| the diary's **chat** and the **evaluation** of a day | `DiaryChat`, the Evaluate box of `DiaryInfoPanel`; the API's `/assistant/chat` and `/days/{day}/evaluate` | `DiaryAssistantService.evaluate`, and the chat's own call |
+| **logging from photos** (meal, package, label) | `PhotoLogDialog`; `/assistant/log` | `logFromPhotos`, `logProposal` |
+| **foods from label photos** (Foods section) | `PhotoLogDialog` without a day; `/assistant/foods` | `foodsFromPhotos` |
+| the **recipe assistant** | `RecipeAssistantDialog`; `/assistant/recipe` | `recipeTurn` |
+| **cookware from photos** | `KitchenwarePhotoDialog`; `/assistant/cookware` | `cookwareFromPhotos` |
+| translating names of food databases and activities | Admin → Food databases | `NameTranslationService` (see [Food databases](food-databases.md)) |
+
+Not built yet: splitting a typed phrase into items and matching them ("two eggs and a slice of rye bread" as a one-step log), the
+aliases learned from corrections, recipe import from a URL, voice logging, plate photos, lab results. `DiaryEntry` already has
+fields for them (`phrase`, `matchMethod`).
+
+Photo features need a model marked **Multimodal** in Models (`AI.isMultimodal()`); the dialogs say so otherwise (API: 409).
+
+## The pieces
+
+**Prompts** are Handlebars templates rendered by the platform's `TemplateService` with the variables of `DiaryTemplateData`
+(`{{username}}`, `{{weight}}`, `{{dayOverview}}`, `{{selection}}`, ...). Every value is text, "unknown" when it is not known, so a
+prompt can say `Weight: {{weight}}` without conditions. `NomdTemplateDescription` gives each variable its description (an `NM_L` key)
+for the hints of the prompt field. The built-in prompts are `DiaryPrompts` (system, evaluation, photos, foods from photos); the user
+can replace each in Settings → Diary → Language model (`UserSetting.diarySystemPrompt`, `diaryEvaluationPrompt`,
+`diaryPhotoPrompt`, `foodPhotoPrompt`; empty means the built-in one). A prompt that is not a valid template is not saved. The
+prompts of translating names are `TranslationPrompts`.
+
+**Tools** are Java interfaces with `@LLMFunction` and `@LLMParam` annotations, bound with
+`inferenceServices.getFunctionRegistry().bind(Interface.class, impl)`. The tool interfaces in `domain.assistant`:
+
+| Interface | Tools |
+|---|---|
+| `DiaryTools` | `search_foods`, `selected_items`, `food`, `day`, `week`, `days` (up to 92), `biometrics`, `top_foods` |
+| `LabelTools` | `search_foods`, `food`, `find_barcode`, `create_food` |
+| `PhotoTools` (extends `LabelTools`) | `propose_entries` |
+| `RecipeTools` (extends `LabelTools`) | `add_ingredient`, `change_ingredient`, `remove_ingredient`, `set_final_weight`, `set_portion`, `set_recipe_name` |
+| `CookwareTools` | `save_cookware` |
+
+A food is known to the model by its id: a number, or `source:sourceId` for a database food not used yet. `food` shows a recipe's
+ingredients with their ids, so the model goes down a recipe in a recipe one call at a time.
+
+**The tool loop is nomd's own** (`DiaryAssistantServiceImpl.converse`): one `InferenceService.round` at a time, so that a request
+may make up to `MAX_TOOL_ROUNDS` = 40 rounds of calls (the platform's own loop stops at 10). The last round offers no tools, so the
+model has to answer. The tools run on the calling thread, in its request scope (they need it). A failed tool call answers the model
+with `Error: ...` so it can retry. A request is cancelled between rounds. Call the service off the page's thread; the UI uses a
+background thread and shows what the model looks up (`Progress.toolCalled`).
+
+**The chat** (`DiaryChat`) sends each question with the system prompt of the day shown then, the rows selected in the table, the last
+20 messages (`MAX_CHAT_HISTORY`) and the same tools. The conversation lasts as long as the page and is not stored.
+
+**The evaluation** sends the system prompt and the evaluation prompt as the user's message; the answer (Markdown) is kept on the day
+(`DiaryDay.aiNote`, `aiNoteAt`).
+
+**Photos** are scaled to at most 1568 px on the longest side (`PhotoLogDialog.MAX_SIDE`) and sent as JPEG attachments
+(`LLMAttachment`). A food created from a label (`create_food`) is the user's own, with the provenance *Label photo*: required are
+energy, fat, carbs and protein; an unknown nutrient code refuses the whole food; fat, carbs and protein that do not add up to the
+energy ask the model to check its reading; salt is kept as sodium; a barcode is kept only when its check digit fits; a product
+that already exists (a barcode, a same name, the same label values) is refused and the existing food named.
+
+## Testing
+
+`DiaryAssistantTest` and `PhotoLogTest` run against the platform's mock model server (`MockLLMServer`, `MockLLMResponse`), which
+scripts the model's answers and tool calls, so no real model is needed. `DiaryChatTest`, `PhotoLogDialogTest` and
+`FoodPhotoAndRecipeAssistantTest` test the dialogs without a browser. A prompt, a tool or a proposal check is changed together with
+its test. See [Testing](testing.md).

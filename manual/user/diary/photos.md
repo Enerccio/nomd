@@ -1,0 +1,134 @@
+---
+label: Logging from photos
+icon: device-camera
+order: 870
+---
+
+# Logging from photos
+
+Instead of searching for each food, you can show nomd your meal, or tell it what you ate, and let a language model find the foods
+and propose the entries. You look at the proposal, change what is wrong, and add it to the diary. **Nothing is logged before you
+say so.**
+
+This page is about **Add from photos**. It takes photos of a meal, of its package or its nutrition label, and a description in
+words, and it works with a description alone: it is also how you log from plain language on the web.
+
+## Before you start
+
+- A language model must be set up: see [Language models](../language-models.md). nomd asks your default model (**Settings →
+  General Settings → Default Model**, or your only one).
+- For **photos** the model must take images: its entry in **Inference Providers** has to be marked **Multimodal**. Otherwise nomd
+  says `The model <name> does not take images: mark it Multimodal in Inference Providers.` A description alone works with any model.
+- Photos and descriptions go to that model. If it runs elsewhere, so do your photos.
+
+## Opening it
+
+- The **camera** button (**Add from photos**) at the end of each food group's row in the [diary table](index.md#the-table): the
+  entries will go to that group at first.
+- **Add from photos** on the [dashboard](../dashboard.md): the entries go to today, in **Other** at first.
+- **Foods from photos** in the Custom foods section opens the same window for making foods only, see
+  [below](#foods-from-photos-without-a-diary).
+
+The buttons are off on a [finished day](index.md#finishing-a-day).
+
+## Asking for a proposal
+
+![The window Add from photos, with two photos and a description](../../images/diary-photo-dialog-request.png)
+
+The window **Add from photos** starts with:
+
+| Part | What to do |
+|---|---|
+| **Add photos** | pick one or several pictures: JPEG, PNG, WebP or GIF, up to 30 MB each. Each shows as a small thumbnail; remove one from the list of files. A phone photo that is stored sideways is turned upright, and a large picture is scaled down to 1568 pixels on its longest side before it is sent (more would only cost more) |
+| **Description** | optional words: what and how much it was. `half a pizza margherita and a can of cola` |
+| **Propose entries** | asks the model. It needs at least one photo or a description |
+
+Photos that help: the plate, and **the package or the label** of a packaged food (its barcode and brand, its nutrition table). A
+description helps most with amounts, which a photo cannot show well: `about 150 g of the rice`, `two slices`. **What you write
+wins over what the model estimates by eye.**
+
+## What the model does
+
+The model looks at your photos and reads your description. Then, for each food:
+
+1. It searches for it in the food databases, **your own foods and recipes first**. A packaged product it searches by brand and
+   name, in other words and languages too, and by its **barcode** when one is readable in the photo.
+2. When the food is a packaged product that it cannot find but whose nutrition label a photo shows, it **creates it as your own
+   food** from the label (see [below](#foods-made-from-labels)).
+3. It proposes the entries: a food with an amount in grams, or a number of one of the food's portions (`2 × slice`). Each proposal
+   replaces the one before and is checked against the foods: an unknown food or portion is refused, and the model corrects itself.
+
+**The numbers of an entry are the food's own for the amount: the model never gives nutrient values**, only the food and the
+amount. When no food fits, the model is told to say so, and to propose a close one only when it is close, saying it is
+approximate. A dish you have as a recipe is proposed as that recipe when it matches, else as its parts.
+
+!!!warning Amounts from a photo are estimates
+The model says in its answer which amounts it estimated and which matches it is unsure of. Check them before you add the entries,
+and write the amounts you know. A portion judged by eye from a picture is often off by a lot.
+!!!
+
+### A photo of the scale
+
+For an exact amount, put the food on a kitchen scale and say the number: `180 g cooked rice`. A picture of the scale's display
+is seen by the model like any other text in a photo, but nomd's instructions for logging do not single it out, so the number you
+write is the one to rely on. Where the scale does matter most is cooking: the **recipe assistant** reads weights from photos of
+the scale and of your pots, see [Recipes](../foods/recipes.md) and [Kitchenware](../kitchenware.md).
+
+## Talking it over
+
+When the model answers, the window shows two things.
+
+![The proposal: the model's answer and the proposed entries](../../images/diary-photo-dialog-proposal.png)
+
+- **The conversation**: the model's answer says what it saw, what it estimated and which matches it is unsure of. Under it a field
+  lets you write back: `that was oat milk, not cow's milk`, `make the rice 150 g`, `leave out the bread`. The model changes the
+  proposal, or answers your question. Your photos, the conversation and the proposal so far go with each turn.
+- **Proposed entries**: a table of the **Food**, the **Amount**, the calories (**kcal**) and **Protein**, **Carbs** and **Fat** of
+  each entry, with a bin to remove one, and `Total: <n> kcal` under it.
+
+While the model works, its message says `Looking at the photos…` and what it looks up; the square button (**Stop**) cancels. After
+the first answer **Propose entries** becomes **Start over**, which asks for a new proposal from your photos and description.
+
+## Adding it to the diary
+
+At the bottom of the window:
+
+- **Group**: the meal group the entries go to. It starts with the group whose button you pressed; change it before you add.
+- **Add to the diary** adds every entry of the proposal to the day and says `N entries added to the diary.` It is off while there
+  is nothing proposed or the model is working.
+- **Discard** closes the window and adds nothing.
+
+The entries are ordinary diary entries afterwards: edit, move or delete them as any other. They are marked as logged by the model,
+which only matters for the record.
+
+## Foods made from labels
+
+A packaged product that nomd finds neither by name nor by barcode, but whose **nutrition label** is in a photo, is created as
+**your own food**, in the Custom foods section (see [Custom foods](../foods/custom-foods.md)). The rules are strict, because this
+is where a model could make a number up:
+
+- The model **transcribes** the label: it reads the numbers as printed, per 100 g or per the label's serving (nomd scales that to
+  100 g), energy in kcal or kJ (converted), salt (kept as sodium). It leaves out what the label does not print. It is not allowed
+  to take values from memory or to estimate them.
+- Energy, fat, carbohydrates and protein are required; when fat, carbohydrates and protein do not add up to the energy, the model
+  is asked to read the label again.
+- The barcode is kept only when all its digits are readable and its check digit fits. The package weight becomes the portion
+  `1 package`.
+- The food gets the provenance **Label photo** and a note to check it against the package. The photo that shows the product's
+  front best becomes the food's photo.
+- A food is **not created twice**: a known barcode, one of your foods with the same name (spaces, case and accents ignored), or
+  a food of yours or of a database that shares a word of the name or the brand and has the same energy, fat, carbohydrates and
+  protein stops it, and the model is told which food that is.
+
+The foods created appear under **Foods created** in the window. They **stay even when you discard the entries**. Open them later
+in **Custom foods** and check them against the package: a label read from a photo can still be misread.
+
+## Foods from photos, without a diary
+
+In the **Custom foods** section, **Foods from photos** opens the same window without a day. It is for stocking up on foods: photograph
+the packages of what you bought (name, barcode, nutrition label), press **Find the foods**, and the model finds each product among
+your foods and the databases and creates the missing ones from their labels. Nothing is logged. **Foods created** lists them, and a
+click on one opens it in the section; **Close** ends the window. It has its own prompt in **Settings → Diary → Language model**,
+**Prompt of foods from photos**, see [Chat and evaluation](chat.md#your-own-prompts).
+
+A photo without a readable label gets an answer saying what is missing (a photo of the label), and nothing is created.

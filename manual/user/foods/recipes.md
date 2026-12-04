@@ -1,0 +1,106 @@
+---
+label: Recipes
+icon: list-ordered
+order: 280
+---
+
+# Recipes
+
+A **recipe** in nomd is a food made of other foods, and it works **by weight**. A pot of risotto is not eaten in five equal
+servings: it is eaten as 412 g today and 380 g on Thursday. So a recipe is the ingredients with their weights, plus **what
+the finished dish weighs**, and the nutrients of every gram follow from those two.
+
+## The list
+
+**Recipes** lists your recipes with **Name**, **Brand**, **Category**, **kcal / 100 g** (of the cooked dish), **Created** and
+**Last Modified**, as [Custom foods](custom-foods.md#the-list) does. **Filter** narrows the list and **New recipe** starts an
+empty one. A click on a row opens the recipe.
+
+## A recipe's view
+
+![A recipe: ingredients, final weight and portions](../../images/recipe-editor.png)
+
+The top is the same as a food's: **Back**, the title, **Duplicate**, **Save**, and the fields **Name**, **Brand** and **Category**,
+the **Photo** and the **Barcode**. A recipe also has the button **Assistant**, see [below](#the-recipe-assistant). Under them are
+the **Ingredients**, the **Final weight**, the **Portions**, and the label with the rest, as for a food, except that the
+**values cannot be typed in**: they are computed from the ingredients while you edit, and shown at once.
+
+**Duplicate** copies the whole recipe, ingredients, final weight and portions, as *name [copy]*. It is the way to start "the same
+as last time": cook the copy, change what was different, weigh it, and the old recipe and the diary entries that use it stay as
+they were.
+
+### Ingredients
+
+The ingredients are a table, in the order you want them:
+
+| Column | What it holds |
+|---|---|
+| **Name** | the ingredient. A recipe used as an ingredient has an arrow to open it into its own ingredients |
+| **Amount** | a number and a unit: grams (*g*), or one of the food's portions (*1.5 × cup*) |
+| **Weight** | what the amount weighs, in grams |
+| **Energy** | the calories of that amount |
+
+The three buttons at the end of a row move the ingredient up or down and remove it.
+
+To add an ingredient, click the field **Add an ingredient** above the table and type: it searches your recipes, your custom foods and
+the food databases together, and each answer says which of them it is. Picking one adds it at the end, as one portion of what the
+food is offered in (its default portion, see [Custom foods](custom-foods.md#portions)), else 100 g. Change the number and the
+unit in its row. Switching the unit keeps the weight: *100 g* becomes *1.25 × cup* when the cup is 80 g.
+
+A food you need may not exist yet. Open **Custom foods** beside the recipe (the **+** on its tab, see [Foods](index.md#one-dock-three-sections)),
+make the food there, and pick it here. A **double-click** on an ingredient opens it in the section beside, to look at or correct it.
+
+An ingredient that is a recipe opens into its own ingredients, as much of each as the share you use: half of a fried cabbage shows
+half of its cabbage and half of its oil. This goes down to six levels. A recipe can not contain itself, not even through another
+recipe: nomd refuses it.
+
+### Final weight and water
+
+**Final weight** is what the finished dish weighs, in grams. While you leave it empty, the field shows the weight of the ingredients
+in grey, and the line beside it says *The ingredients weigh 1,250 g.*
+
+Cooking changes the weight: soup boils down, pasta and rice take water in. The difference between the final weight and the
+ingredients is counted as **water**, never below zero, and the values are those of 100 g of the **finished** dish, the totals divided by
+the final weight, never by the raw one. A recipe you did not weigh uses the raw weight.
+
+Weighed in a pot? Pick the pot in **Container** (your [kitchenware](../kitchenware.md)). The field is then called **Weight on the
+scale**: type what the scale shows, and nomd takes the pot's empty weight off, and the lid's too when you tick **With lid** (it appears
+for a pot with a lid weight). Under the field it says what it saved: *Food: 1,430 g (1,880 g on the scale, less the container).* The
+container is only a help for this one weighing, it is not saved with the recipe.
+
+### Portions
+
+The **Portions** table has the columns **Name**, **Share** and **Grams**. A recipe has two kinds of portion, and may have both:
+
+- **By count**: the dish divided into so many equal parts. Type the count in **Share**, which is written *1/*: with *1/6* the
+  portion is a sixth of the pot. Its weight is not typed: it follows the final weight, so a pot that came out heavier has
+  heavier portions.
+- **Of a fixed weight**: leave **Share** empty and type the weight in **Grams**, for a *large plate* of 300 g.
+
+Click a row to see the label per that portion. **Default portion** works as for a food: use **Grams** for a recipe that is mostly
+an ingredient of other recipes, and a portion for a dish you eat in portions.
+
+## Saving
+
+**Save** (enabled once the recipe has a name or ingredients) writes it. nomd works out the weights of the ingredients, the values, and the
+weights of the portions by count. Like a food, a recipe that is already in the diary changes the days it is in: you are asked
+before, and the entries logged in a portion whose weight changed get the new grams. The recipes that use this one are computed
+again, and the ones that use them in turn.
+
+## The recipe assistant
+
+**Assistant** (in the header of a recipe of yours) opens a chat beside the recipe. It does not block the page, so you see the recipe
+change while you talk; drag it by its title and resize it where it suits you. It needs a [language model](../language-models.md).
+It goes away with the recipe and starts over when you open another one.
+
+![The recipe assistant beside a recipe](../../images/recipe-assistant.png)
+
+Tell it what goes into the recipe, in words, and press **Send**, or add photos with **Add photos**: an ingredient on the scale, a
+package, the pot. Photos need a model marked **Multimodal**. The model finds the foods among yours and the databases (and makes
+one from a label photo when it is missing), and then puts it all into the editor: it adds, changes and removes ingredients, sets the
+final weight, divides the dish into portions and renames the recipe. For example: *add 500 g of cabbage, set the final weight to 1800 g,
+split it into 6 portions.* **Stop** ends an answer that takes too long.
+
+Weights come from the scale (when you send a photo of it), from your words or from the food's portions, never from a guess. You can
+also say that the weight is in a pot of yours, and it takes the pot off. Every change is only a change in the editor: **you** save the
+recipe. Nothing is saved by the assistant except the foods it makes.
