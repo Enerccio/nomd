@@ -81,7 +81,7 @@ public class PhotoLogDialog extends Dialog {
     private static final Logger log = LoggerFactory.getLogger(PhotoLogDialog.class);
 
     /** The longest side of a photo sent to the model (larger costs more and does not help). */
-    static final int MAX_SIDE = 1568;
+    public static final int MAX_SIDE = 1568;
     private static final int THUMBNAIL_SIDE = 160;
     private static final int USER_COLOR = 1;
     private static final int ASSISTANT_COLOR = 3;
@@ -393,27 +393,97 @@ public class PhotoLogDialog extends Dialog {
         }
     }
 
-    /** The image as a JPEG whose longest side is at most the given one. */
-    static byte[] scaled(byte[] data, int maxSide) throws IOException {
+    /**
+     * The image as a JPEG whose longest side is at most the given one, turned upright as its EXIF orientation says (a
+     * phone stores a portrait photo sideways with a note to turn it).
+     */
+    public static byte[] scaled(byte[] data, int maxSide) throws IOException {
         BufferedImage source = ImageIO.read(new ByteArrayInputStream(data));
         if (source == null) {
             throw new IOException("Not an image");
         }
+        int orientation = exifOrientation(data);
         double ratio = Math.min(1, (double) maxSide / Math.max(source.getWidth(), source.getHeight()));
         int width = Math.max(1, (int) Math.round(source.getWidth() * ratio));
         int height = Math.max(1, (int) Math.round(source.getHeight() * ratio));
-        BufferedImage target = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
+        boolean swapped = orientation >= 5 && orientation <= 8;
+        BufferedImage target = new BufferedImage(swapped ? height : width, swapped ? width : height,
+                BufferedImage.TYPE_INT_RGB);
         Graphics2D graphics = target.createGraphics();
         try {
             graphics.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
             graphics.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY);
-            graphics.drawImage(source, 0, 0, width, height, java.awt.Color.WHITE, null);
+            graphics.setColor(java.awt.Color.WHITE);
+            graphics.fillRect(0, 0, target.getWidth(), target.getHeight());
+            graphics.transform(upright(orientation, width, height));
+            graphics.drawImage(source, 0, 0, width, height, null);
         } finally {
             graphics.dispose();
         }
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         ImageIO.write(target, "jpg", out);
         return out.toByteArray();
+    }
+
+    /** What turns an image of the size, stored with the EXIF orientation, upright. */
+    static java.awt.geom.AffineTransform upright(int orientation, int width, int height) {
+        java.awt.geom.AffineTransform t = new java.awt.geom.AffineTransform();
+        switch (orientation) {
+            case 2 -> { t.translate(width, 0); t.scale(-1, 1); }
+            case 3 -> { t.translate(width, height); t.rotate(Math.PI); }
+            case 4 -> { t.translate(0, height); t.scale(1, -1); }
+            case 5 -> { t.rotate(Math.PI / 2); t.scale(1, -1); }
+            case 6 -> { t.translate(height, 0); t.rotate(Math.PI / 2); }
+            case 7 -> { t.scale(-1, 1); t.translate(-height, 0); t.translate(0, width); t.rotate(-Math.PI / 2); }
+            case 8 -> { t.translate(0, width); t.rotate(-Math.PI / 2); }
+            default -> { }
+        }
+        return t;
+    }
+
+    /** The EXIF orientation of a JPEG (1 to 8), 1 when it has none or it is not a JPEG. */
+    static int exifOrientation(byte[] data) {
+        try {
+            if (data.length < 4 || (data[0] & 0xFF) != 0xFF || (data[1] & 0xFF) != 0xD8) {
+                return 1;
+            }
+            int at = 2;
+            while (at + 4 <= data.length && (data[at] & 0xFF) == 0xFF) {
+                int marker = data[at + 1] & 0xFF;
+                int length = ((data[at + 2] & 0xFF) << 8) | (data[at + 3] & 0xFF);
+                if (marker == 0xDA || marker == 0xD9) {
+                    return 1;
+                }
+                if (marker == 0xE1 && at + 10 <= data.length && data[at + 4] == 'E' && data[at + 5] == 'x'
+                        && data[at + 6] == 'i' && data[at + 7] == 'f') {
+                    int tiff = at + 10;
+                    boolean little = data[tiff] == 'I';
+                    int ifd = tiff + read(data, tiff + 4, 4, little);
+                    int entries = read(data, ifd, 2, little);
+                    for (int i = 0; i < entries; i++) {
+                        int entry = ifd + 2 + i * 12;
+                        if (read(data, entry, 2, little) == 0x0112) {
+                            int value = read(data, entry + 8, 2, little);
+                            return value >= 1 && value <= 8 ? value : 1;
+                        }
+                    }
+                    return 1;
+                }
+                at += 2 + length;
+            }
+        } catch (IndexOutOfBoundsException e) {
+            // a broken header: shown as stored
+        }
+        return 1;
+    }
+
+    private static int read(byte[] data, int at, int size, boolean little) {
+        int value = 0;
+        for (int i = 0; i < size; i++) {
+            int b = data[at + (little ? size - 1 - i : i)] & 0xFF;
+            value = (value << 8) | b;
+        }
+        return value;
     }
 
     /** The first turn: the photos and the description. */

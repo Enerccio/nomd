@@ -563,7 +563,7 @@ Not built yet: lab results, household sharing of batches, aliases learned from u
 ## Workspace
 
 The desktop workspace is the platform's navigation on the left (Dashboard, Diary, Recipes, Custom foods, Food database,
-Supplements, Statistics, then the platform's Settings, Models, Resources, Trash) and the content on the right. **Built** (the sections' lists and a food's view).
+Supplements, Kitchenware, Statistics, then the platform's Settings, Models, Resources, Trash) and the content on the right. **Built** (the sections' lists and a food's view).
 
 - **Recipes, custom foods and the food database are one dock** (`FoodsPart`, the platform's `TabDock`), each section a
   tab in a column of its own. Picking a section in the navigation shows it alone; the others are minimized and keep
@@ -807,6 +807,17 @@ the reference file `off.sqlite`.
   search mixes the sources by rank only roughly.
 
 ### Cookware and the weighing calculator
+
+**Built so far** (`CookwareService`, `KitchenwarePart`, `KitchenwarePhotoDialog`, the container of
+`RecipeIngredients`): the **Kitchenware** section lists the pieces (photo, name, empty weight, lid) and edits one:
+name, photo (uploaded, scaled and turned upright), empty weight and lid weight; **New piece**, **Delete**. **From
+photos** sends photos of the empty piece (best on the kitchen scale) and an optional description of its weights to
+the user's multimodal model, which saves each piece with `save_cookware`: a name and only the weights a scale shows or
+the description gives (a scale's ml are grams), never estimated; given with and without the lid, nomd computes the
+lid's weight. The first photo is kept as the piece's. A recipe's final weight can be weighed in a **container**: with
+a piece picked (and **With lid** when its lid is on the scale) the field is the weight on the scale and the food's
+weight, the piece's taken off, is shown under it and saved; the container itself is not saved with the recipe. The
+calculator, batches and logging by difference are not built yet.
 
 Food is weighed in whatever it was cooked or stored in, so nomd keeps an **inventory of the user's cookware**: pots,
 pans, baking trays, lunch boxes, bowls.
@@ -1131,7 +1142,7 @@ The rules are in `CLAUDE.md`. The model id is not written into commit messages, 
    statistics graphs done).
 3. **Language logging**: text logging, label OCR (done: foods from label photos, logging from photos), recipe import.
 4. **API and MCP**: routes, `nomd-protocol`, the MCP endpoint.
-5. **Kitchen**: cookware, the weighing calculator, batches and their expiry.
+5. **Kitchen**: cookware (done: the kitchenware section, reading a piece from photos, a recipe weighed in a container), the weighing calculator, batches and their expiry.
 6. **Phone apps**: logging, scanner, calculator, HealthKit.
 7. **Supplements and labs**: stacks with upper limits (done), lab PDFs.
 8. **Analysis**: weight trend and energy estimate, nutrient gaps from the user's own food, labs next to intake,

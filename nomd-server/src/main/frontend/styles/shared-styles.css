@@ -1498,3 +1498,27 @@
     width: var(--lumo-icon-size-s);
     height: var(--lumo-icon-size-s);
 }
+
+.kitchenware-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--lumo-space-s);
+}
+
+.kitchenware-photo img {
+    max-width: 100%;
+    max-height: 18em;
+    border-radius: var(--lumo-border-radius-m);
+    object-fit: contain;
+}
+
+.kitchenware-thumbnail {
+    width: 3.5em;
+    height: 3.5em;
+    object-fit: cover;
+    border-radius: var(--lumo-border-radius-s);
+}
+
+.recipe-container {
+    flex: 0 1 16em;
+}

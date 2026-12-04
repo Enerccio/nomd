@@ -15,6 +15,7 @@ import com.github.enerccio.llm.commons.domain.service.inference.LLMToolCall;
 import com.github.enerccio.llm.commons.domain.traits.CommonTx;
 import com.github.enerccio.llm.commons.domain.traits.NoTx;
 import com.github.enerccio.llm.commons.loc.Localization;
+import com.github.enerccio.nomd.domain.assistant.CookwareTools;
 import com.github.enerccio.nomd.domain.assistant.DiaryPrompts;
 import com.github.enerccio.nomd.domain.assistant.DiaryTemplateData;
 import com.github.enerccio.nomd.domain.assistant.DiaryTools;
@@ -30,11 +31,13 @@ import com.github.enerccio.nomd.domain.model.Portion;
 import com.github.enerccio.nomd.domain.model.impl.Biometric;
 import com.github.enerccio.nomd.domain.model.impl.DiaryEntry;
 import com.github.enerccio.nomd.domain.model.impl.Exercise;
+import com.github.enerccio.nomd.domain.model.impl.Cookware;
 import com.github.enerccio.nomd.domain.model.impl.Food;
 import com.github.enerccio.nomd.domain.model.impl.NutrientTarget;
 import com.github.enerccio.nomd.domain.model.impl.RecipeIngredient;
 import com.github.enerccio.nomd.domain.model.impl.settings.UserSetting;
 import com.github.enerccio.nomd.domain.service.BiometricService;
+import com.github.enerccio.nomd.domain.service.CookwareService;
 import com.github.enerccio.nomd.domain.service.DiaryAssistantService;
 import com.github.enerccio.nomd.domain.service.DiaryDayService;
 import com.github.enerccio.nomd.domain.service.DiaryEntryService;
@@ -128,6 +131,9 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
 
     @Autowired
     private NutrientTargetService nutrientTargetService;
+
+    @Autowired
+    private CookwareService cookwareService;
 
     @Autowired
     private AIService aiService;
@@ -315,6 +321,37 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
         String text = converse(ai, payload, inferenceServices.getFunctionRegistry().bind(LabelTools.class, tools),
                 progress, cancelled);
         return new PhotoAnswer(text, List.of(), tools.created);
+    }
+
+    @Override
+    @NoTx
+    public CookwareAnswer cookwareFromPhotos(AI ai, LLMChatMessage message, String photoName, byte[] photo,
+                                            Progress progress, BooleanSupplier cancelled) throws Exception {
+        if (ai == null) {
+            throw new IllegalArgumentException("Reading cookware from photos needs a model");
+        }
+        List<LLMChatMessage> payload = new ArrayList<>();
+        payload.add(LLMChatMessage.of(LLMRole.SYSTEM, render(DiaryPrompts.COOKWARE, data(LocalDate.now(), List.of()))));
+        payload.add(message);
+        List<Cookware> saved = new ArrayList<>();
+        CookwareTools tools = (continuation, name, withoutLid, withLid, lid) -> {
+            try {
+                Cookware piece = cookwareService.savePiece(cookwareService.fromWeights(name, withoutLid, withLid, lid),
+                        photoName, photo);
+                saved.add(piece);
+                continuation.complete("Saved \"" + piece.getName() + "\": empty weight "
+                        + unit(piece.getEmptyWeight(), "g")
+                        + ", lid " + unit(piece.getLidWeight(), "g") + ".");
+            } catch (IllegalArgumentException e) {
+                continuation.complete("Nothing was saved: " + e.getMessage());
+            } catch (Exception e) {
+                log.warn("save_cookware failed", e);
+                continuation.fail(e);
+            }
+        };
+        String text = converse(ai, payload, inferenceServices.getFunctionRegistry().bind(CookwareTools.class, tools),
+                progress, cancelled);
+        return new CookwareAnswer(text, saved);
     }
 
     /** The user's and the model's messages of a conversation, which ends with the user's. */

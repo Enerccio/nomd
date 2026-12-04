@@ -10,6 +10,9 @@ import com.github.enerccio.nomd.domain.model.Portion;
 import com.github.enerccio.nomd.domain.model.impl.Food;
 import com.github.enerccio.nomd.domain.model.impl.RecipeIngredient;
 import com.github.enerccio.nomd.domain.service.FoodService;
+import com.vaadin.flow.component.checkbox.Checkbox;
+import com.github.enerccio.nomd.domain.service.CookwareService;
+import com.github.enerccio.nomd.domain.model.impl.Cookware;
 import com.github.enerccio.nomd.loc.NM_L;
 import com.github.enerccio.nomd.ui.NomdCssStyles;
 import com.vaadin.flow.component.Component;
@@ -59,6 +62,9 @@ public class RecipeIngredients extends Div {
 
     @Autowired
     private FoodService foodService;
+
+    @Autowired
+    private CookwareService cookwareService;
 
     /** An ingredient as edited: the food and its amount in a portion (its key) or grams. */
     public static final class Line {
@@ -110,6 +116,9 @@ public class RecipeIngredients extends Div {
     private final Map<Food, Map<Nutrient, Double>> nutrients = new HashMap<>();
     private ComboBox<Food> search;
     private NumberField finalWeight;
+    // the piece the dish is weighed in: its weight is taken off the final weight (not saved with the recipe)
+    private ComboBox<Cookware> container;
+    private Checkbox withLid;
     private Span rawWeightText;
     private Food self;
     private boolean portionsFirst;
@@ -168,6 +177,31 @@ public class RecipeIngredients extends Div {
         rawWeightText = new Span();
         rawWeightText.addClassName(NomdCssStyles.RECIPE_RAW_WEIGHT);
         Div weightRow = new Div(finalWeight, rawWeightText);
+        if (editable) {
+            container = new ComboBox<>(loc.getValue(NM_L.LABEL_CONTAINER));
+            container.setClearButtonVisible(true);
+            container.setItemLabelGenerator(piece -> piece.getEmptyWeight() == null ? piece.getName()
+                    : piece.getName() + " · " + NutrientFormat.format(piece.getEmptyWeight(), "g", loc.getLocale()));
+            container.setItems(query -> pieces(query.getFilter().orElse("")).skip(query.getOffset())
+                    .limit(query.getLimit()));
+            container.addValueChangeListener(e -> {
+                showContainer();
+                if (e.isFromClient()) {
+                    onChange.run();
+                }
+            });
+            container.addClassName(NomdCssStyles.RECIPE_CONTAINER);
+            withLid = new Checkbox(loc.getValue(NM_L.LABEL_WITH_LID));
+            withLid.setVisible(false);
+            withLid.addValueChangeListener(e -> {
+                showContainer();
+                if (e.isFromClient()) {
+                    onChange.run();
+                }
+            });
+            finalWeight.addValueChangeListener(e -> showContainer());
+            weightRow.add(container, withLid);
+        }
         weightRow.addClassName(NomdCssStyles.RECIPE_WEIGHT_ROW);
         add(header, grid, weightRow);
         return this;
@@ -213,6 +247,9 @@ public class RecipeIngredients extends Div {
             lines.add(new Line(ingredient.getFood(), amount, ingredient.getPortion()));
         }
         finalWeight.setValue(cookedWeight);
+        if (container != null) {
+            container.clear();
+        }
         loaded = snapshot();
         rebuild();
     }
@@ -242,7 +279,62 @@ public class RecipeIngredients extends Div {
             locals = {@APILocals(name = "value", type = Double.class)})
     public Double getCookedWeight() {
         Double value = finalWeight.getValue();
+        if (value != null && container != null && container.getValue() != null) {
+            value = container.getValue().netWeight(value, withLid.getValue());
+        }
         return value != null && value > 0 ? value : null;
+    }
+
+    /** The user's kitchenware whose name has the text. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = Stream.class),
+            parameters = {@APIParameter(name = "text", type = String.class)},
+            locals = {@APILocals(name = "lower", type = String.class),
+                    @APILocals(name = "e", type = Exception.class)})
+    private Stream<Cookware> pieces(String text) {
+        try {
+            String lower = text.strip().toLowerCase(java.util.Locale.ROOT);
+            return cookwareService.findPieces().stream()
+                    .filter(piece -> piece.getName().toLowerCase(java.util.Locale.ROOT).contains(lower));
+        } catch (Exception e) {
+            return Stream.empty();
+        }
+    }
+
+    /**
+     * With a container picked the final weight is what the scale shows, and the food's weight (what is saved) is told
+     * under it; the lid's box shows when the piece has a lid weighed apart.
+     */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            locals = {@APILocals(name = "piece", type = Cookware.class),
+                    @APILocals(name = "net", type = Double.class)})
+    private void showContainer() {
+        Cookware piece = container.getValue();
+        withLid.setVisible(piece != null && piece.getLidWeight() != null);
+        if (piece == null) {
+            finalWeight.setLabel(loc.getValue(NM_L.LABEL_FINAL_WEIGHT));
+            finalWeight.setHelperText(loc.getValue(NM_L.MSG_FINAL_WEIGHT_HINT));
+            return;
+        }
+        finalWeight.setLabel(loc.getValue(NM_L.LABEL_WEIGHT_ON_SCALE));
+        Double net = getCookedWeight();
+        finalWeight.setHelperText(finalWeight.getValue() == null ? null
+                : String.format(loc.getValue(NM_L.MSG_CONTAINER_NET),
+                NutrientFormat.format(net == null ? 0 : net, "g", loc.getLocale()),
+                NutrientFormat.format(finalWeight.getValue(), "g", loc.getLocale())));
+    }
+
+    /** For tests: weighs the dish in the piece, with its lid or not. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "piece", type = Cookware.class),
+                    @APIParameter(name = "onScale", type = double.class),
+                    @APIParameter(name = "lid", type = boolean.class)})
+    public void weighInForTest(Cookware piece, double onScale, boolean lid) {
+        container.setValue(piece);
+        withLid.setValue(lid);
+        finalWeight.setValue(onScale);
     }
 
     /** Whether the ingredients or the final weight differ from what was shown. */

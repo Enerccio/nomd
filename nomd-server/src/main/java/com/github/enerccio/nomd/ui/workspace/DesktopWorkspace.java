@@ -66,6 +66,8 @@ public class DesktopWorkspace implements Workspace {
     private final StatisticsPart statisticsPart = new StatisticsPart(this);
     private final SupplementsPart supplementsPart = new SupplementsPart(this);
     private Component supplementsPartComponent;
+    private final KitchenwarePart kitchenwarePart = new KitchenwarePart(this);
+    private Component kitchenwarePartComponent;
     private Component statisticsPartComponent;
 
     private final UserPart userPart = new UserPart(this);
@@ -102,6 +104,7 @@ public class DesktopWorkspace implements Workspace {
                     @APILocals(name = "diaryNameSpan", type = Span.class),
                     @APILocals(name = "diaryTab", type = Tab.class),
                     @APILocals(name = "supplementsTab", type = Tab.class),
+                    @APILocals(name = "kitchenwareTab", type = Tab.class),
                     @APILocals(name = "statisticsTab", type = Tab.class),
                     @APILocals(name = "userTabHeader", type = HorizontalLayout.class),
                     @APILocals(name = "userNameSpan", type = Span.class),
@@ -129,6 +132,7 @@ public class DesktopWorkspace implements Workspace {
         diaryPartComponent = diaryPart.create();
         statisticsPartComponent = statisticsPart.create();
         supplementsPartComponent = supplementsPart.create();
+        kitchenwarePartComponent = kitchenwarePart.create();
         userPartComponent = userPart.create();
         aiPartComponent = aiPart.create();
         resourcesPartComponent = resourcesPart.create();
@@ -151,6 +155,9 @@ public class DesktopWorkspace implements Workspace {
 
         Tab supplementsTab = tabs.add(tabHeader(NM_L.LABEL_SUPPLEMENTS), supplementsPartComponent);
         tabToComponent.put(supplementsTab, supplementsPart);
+
+        Tab kitchenwareTab = tabs.add(tabHeader(NM_L.LABEL_KITCHENWARE), kitchenwarePartComponent);
+        tabToComponent.put(kitchenwareTab, kitchenwarePart);
 
         Tab statisticsTab = tabs.add(tabHeader(NM_L.LABEL_STATISTICS), statisticsPartComponent);
         tabToComponent.put(statisticsTab, statisticsPart);
@@ -450,6 +457,7 @@ public class DesktopWorkspace implements Workspace {
         diaryPart.refresh();
         statisticsPart.refresh();
         supplementsPart.refresh();
+        kitchenwarePart.refresh();
         userPart.refresh();
         aiPart.refresh();
         resourcesPart.refresh();

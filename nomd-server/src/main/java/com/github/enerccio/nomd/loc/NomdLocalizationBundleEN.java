@@ -227,6 +227,16 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_UPPER_LIMIT, "Upper limit");
         setValue(NM_L.LABEL_ONLY_SET_TARGETS, "Only those set");
         setValue(NM_L.LABEL_NUTRIENT, "Nutrient");
+        setValue(NM_L.LABEL_KITCHENWARE, "Kitchenware");
+        setValue(NM_L.LABEL_NEW_PIECE, "New piece");
+        setValue(NM_L.LABEL_PIECE_FROM_PHOTOS, "From photos");
+        setValue(NM_L.LABEL_EMPTY_WEIGHT, "Empty weight");
+        setValue(NM_L.LABEL_LID_WEIGHT, "Lid");
+        setValue(NM_L.LABEL_CHANGE_PHOTO, "Change photo");
+        setValue(NM_L.LABEL_READ_PHOTOS, "Read the photos");
+        setValue(NM_L.LABEL_CONTAINER, "Container");
+        setValue(NM_L.LABEL_WITH_LID, "With lid");
+        setValue(NM_L.LABEL_WEIGHT_ON_SCALE, "Weight on the scale");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Uninstalled");
@@ -465,6 +475,8 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.ERROR_PHOTO_FAILED, "No proposal: %s");
         setValue(NM_L.ERROR_NOT_AN_IMAGE, "%s is not an image nomd can read (JPEG, PNG, GIF).");
         setValue(NM_L.ERROR_STACK_NAME_EMPTY, "The stack needs a name.");
+        setValue(NM_L.ERROR_PIECE_NAME_EMPTY, "The piece needs a name.");
+        setValue(NM_L.ERROR_NEGATIVE_WEIGHT, "A weight cannot be negative.");
 
         // --- MSG ---
         setValue(NM_L.MSG_EXTENSION_INSTALLED_SUCCESS, "Extension loaded successfully.");
@@ -599,6 +611,13 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_STACK_SAVED, "Stack saved.");
         setValue(NM_L.MSG_UPPER_LIMITS_PASSED, "Above the upper limit: %s");
         setValue(NM_L.MSG_TARGETS_HINT, "The minimum and maximum you aim for each day, and the tolerable upper intake level: the diary warns when food and supplements together pass it. Energy is set under Body and daily energy.");
+        setValue(NM_L.MSG_KITCHENWARE_HINT, "Your pots, pans, bowls and boxes with what they weigh empty: food weighed in one of them has its weight taken off (a recipe's final weight).");
+        setValue(NM_L.MSG_NO_KITCHENWARE, "No kitchenware yet.");
+        setValue(NM_L.MSG_PIECE_SAVED, "Saved.");
+        setValue(NM_L.MSG_PIECE_DELETE, "Delete %s? Recipes keep their weights.");
+        setValue(NM_L.MSG_KITCHENWARE_PHOTOS_HINT, "Photos of the empty piece, best on the kitchen scale, and its weights if the scale does not show them (with and without the lid). The model saves it with the weights it reads, never guessed ones; the first photo is kept.");
+        setValue(NM_L.MSG_KITCHENWARE_NOTHING_SAVED, "Nothing was saved: %s");
+        setValue(NM_L.MSG_CONTAINER_NET, "Food: %s (%s on the scale, less the container)");
         setValue(NM_L.DESC_USERNAME, "Your name: the full name of your account, else the login.");
         setValue(NM_L.DESC_LANGUAGE, "The language of the interface, the one to answer in.");
         setValue(NM_L.DESC_TODAY, "Today's date.");

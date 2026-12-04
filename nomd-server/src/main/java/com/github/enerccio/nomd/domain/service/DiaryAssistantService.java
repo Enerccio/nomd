@@ -5,6 +5,7 @@ import com.github.enerccio.llm.commons.domain.service.inference.LLMChatMessage;
 import com.github.enerccio.nomd.domain.assistant.DiaryTemplateData;
 import com.github.enerccio.nomd.domain.collections.Nutrient;
 import com.github.enerccio.nomd.domain.model.impl.DiaryEntry;
+import com.github.enerccio.nomd.domain.model.impl.Cookware;
 import com.github.enerccio.nomd.domain.model.impl.Food;
 
 import java.time.LocalDate;
@@ -117,6 +118,21 @@ public interface DiaryAssistantService {
      */
     PhotoAnswer foodsFromPhotos(AI ai, List<LLMChatMessage> conversation, Progress progress, BooleanSupplier cancelled)
             throws Exception;
+
+    /** What reading cookware from photos gave: the model's answer and the pieces it saved. */
+    record CookwareAnswer(String text, List<Cookware> saved) {
+    }
+
+    /**
+     * Reads pieces of cookware from photos: the message has the photos as image attachments and the user's
+     * description; the model saves each piece with the weights a scale in a photo shows or the description gives
+     * (never estimated), the photo given kept as the piece's. Waits for the answer (call it off the page's thread).
+     *
+     * @param photoName the name of the photo kept, {@code null} for none
+     * @param photo     the photo kept with each piece saved, {@code null} for none
+     */
+    CookwareAnswer cookwareFromPhotos(AI ai, LLMChatMessage message, String photoName, byte[] photo, Progress progress,
+                                      BooleanSupplier cancelled) throws Exception;
 
     /** Logs the accepted proposal on the day in the group ({@code null}: Other), matched by the language model. */
     List<DiaryEntry> logProposal(LocalDate day, String mealGroup, List<Proposed> proposal) throws Exception;
