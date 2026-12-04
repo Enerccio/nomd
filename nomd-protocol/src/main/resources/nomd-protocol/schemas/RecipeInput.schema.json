@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/RecipeInput.schema.json",
+  "title": "RecipeInput",
+  "description": "A recipe to create or change: a field left out keeps its value.",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "Required to create."
+    },
+    "brand": {
+      "type": "string"
+    },
+    "category": {
+      "type": "string"
+    },
+    "notes": {
+      "type": "string"
+    },
+    "barcodes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "portions": {
+      "type": "array",
+      "items": {
+        "$ref": "Portion.schema.json"
+      }
+    },
+    "defaultPortion": {
+      "type": "string"
+    },
+    "finalWeight": {
+      "type": "number",
+      "description": "g; 0 or none: the ingredients' weight."
+    },
+    "ingredients": {
+      "type": "array",
+      "items": {
+        "$ref": "IngredientInput.schema.json"
+      },
+      "description": "In their order."
+    }
+  }
+}

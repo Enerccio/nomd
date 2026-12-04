@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/CookwareRequest.schema.json",
+  "title": "CookwareRequest",
+  "description": "A photo of an empty piece (best on the scale) and its weights in words.",
+  "type": "object",
+  "required": [
+    "photo"
+  ],
+  "properties": {
+    "text": {
+      "type": "string"
+    },
+    "photo": {
+      "type": "string",
+      "contentEncoding": "base64"
+    }
+  }
+}

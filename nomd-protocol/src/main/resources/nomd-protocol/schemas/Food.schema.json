@@ -1,0 +1,114 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/Food.schema.json",
+  "title": "Food",
+  "description": "A food whole: as the summary, with its details, every nutrient value per 100 g and, for a recipe, its ingredients and weights.",
+  "type": "object",
+  "required": [
+    "id",
+    "name",
+    "kind",
+    "own",
+    "perUnit",
+    "portions",
+    "hasPhoto",
+    "barcodes",
+    "nutrients"
+  ],
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "name": {
+      "type": "string"
+    },
+    "brand": {
+      "type": "string"
+    },
+    "kind": {
+      "$ref": "FoodKind.schema.json"
+    },
+    "own": {
+      "type": "boolean"
+    },
+    "perUnit": {
+      "type": "boolean"
+    },
+    "unitName": {
+      "type": "string"
+    },
+    "source": {
+      "type": "string"
+    },
+    "energy": {
+      "type": "number"
+    },
+    "protein": {
+      "type": "number"
+    },
+    "carbs": {
+      "type": "number"
+    },
+    "fat": {
+      "type": "number"
+    },
+    "portions": {
+      "type": "array",
+      "items": {
+        "$ref": "Portion.schema.json"
+      }
+    },
+    "defaultPortion": {
+      "type": "string"
+    },
+    "lastAmount": {
+      "type": "number"
+    },
+    "lastPortion": {
+      "type": "string"
+    },
+    "hasPhoto": {
+      "type": "boolean"
+    },
+    "category": {
+      "type": "string"
+    },
+    "barcodes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "notes": {
+      "type": "string"
+    },
+    "sourceUrl": {
+      "type": "string"
+    },
+    "provenance": {
+      "type": "string",
+      "description": "Where the values come from (label_photo, user, usda...)."
+    },
+    "nutrients": {
+      "type": "array",
+      "items": {
+        "$ref": "NutrientValue.schema.json"
+      }
+    },
+    "ingredients": {
+      "type": "array",
+      "items": {
+        "$ref": "Ingredient.schema.json"
+      },
+      "description": "A recipe's."
+    },
+    "rawWeight": {
+      "type": "number",
+      "description": "A recipe's ingredients together, g."
+    },
+    "finalWeight": {
+      "type": "number",
+      "description": "What a recipe weighs cooked, g."
+    }
+  }
+}

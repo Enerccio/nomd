@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/Biometric.schema.json",
+  "title": "Biometric",
+  "description": "A measurement: weight, body fat, waist, a body photo...",
+  "type": "object",
+  "required": [
+    "id",
+    "metric",
+    "value",
+    "time",
+    "hasPhoto"
+  ],
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "metric": {
+      "type": "string"
+    },
+    "value": {
+      "type": "number"
+    },
+    "unit": {
+      "type": "string"
+    },
+    "time": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "hasPhoto": {
+      "type": "boolean"
+    }
+  }
+}

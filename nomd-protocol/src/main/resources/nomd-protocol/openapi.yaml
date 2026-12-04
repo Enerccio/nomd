@@ -7,20 +7,1114 @@ info:
     recipes, cookware, biometrics. The message shapes are the JSON Schemas in `schemas/` (the source of truth); the
     Java records of `nomd-protocol`, the Swift and the Kotlin clients follow them.
 
-    **Auth.** The platform's API keys (llm-vaadin-commons, `/api/v1`): a key created in the user's settings, sent as
-    `Authorization: Bearer <key>`. A call without a valid key gets 401.
+    **Auth.** The platform's API keys (llm-vaadin-commons, `/api/v1`): a key created in the user's settings or an access token
+    of a device login, sent as `Authorization: Bearer <key>`; `GET` needs the scope `read`, the others `write`. A call without a valid key gets 401.
 
     **Versioning.** `major.minor`: a minor version only adds fields and calls, and clients ignore what they do not know.
     A new major version gets a new path.
 
-    Nothing of nomd's own is described yet; the platform's calls (`GET /api/v1`, the commands) are documented by the
-    server itself.
+    **Errors.** 400 a wrong request, 401 no valid key or token, 403 not the user's (a shared food can't be changed), 404
+    not found, 409 not possible now (no model set up, a model that can't see photos); the body is `ApiError`.
+
+    **Paths** are under `/api/v1`. The platform's own calls (`GET /api/v1`, the commands) and its login of devices
+    (OAuth: the device code, the pairing QR `nomd://pair?server=...&offer=...`, login and password) are documented by
+    the server itself (`GET /api/v1`, `/.well-known/oauth-authorization-server`).
 servers:
-  - url: http://localhost:8080
-paths: {}
+  - url: http://localhost:8080/api/v1
+paths:
+  /activities:
+    get:
+      tags: [Profile]
+      summary: "Activities of exercise whose name has the words of q"
+      security: [{bearer: [read]}]
+      parameters:
+        - name: q
+          in: query
+          required: false
+          schema: {type: string}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {type: array, items: {$ref: "#/components/schemas/Activity"}}}
+        default: {$ref: "#/components/responses/Error"}
+  /assistant/chat:
+    post:
+      tags: [Assistant]
+      summary: "A question about the diary of a day"
+      security: [{bearer: [write]}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/ChatRequest"}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/TextAnswer"}}
+        default: {$ref: "#/components/responses/Error"}
+  /assistant/cookware:
+    post:
+      tags: [Assistant]
+      summary: "A piece of kitchenware from a photo and its weights in words"
+      security: [{bearer: [write]}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/CookwareRequest"}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/CookwareAnswer"}}
+        default: {$ref: "#/components/responses/Error"}
+  /assistant/foods:
+    post:
+      tags: [Assistant]
+      summary: "Foods from label photos: the model finds or creates them"
+      security: [{bearer: [write]}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/FoodsRequest"}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/FoodsAnswer"}}
+        default: {$ref: "#/components/responses/Error"}
+  /assistant/log:
+    post:
+      tags: [Assistant]
+      summary: "Logging food from words and photos: the model's answer and its proposal"
+      security: [{bearer: [write]}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/LogRequest"}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/LogAnswer"}}
+        default: {$ref: "#/components/responses/Error"}
+  /assistant/log/accept:
+    post:
+      tags: [Assistant]
+      summary: "Logs a proposal on a day"
+      security: [{bearer: [write]}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/AcceptRequest"}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {type: array, items: {$ref: "#/components/schemas/DiaryEntry"}}}
+        default: {$ref: "#/components/responses/Error"}
+  /assistant/recipe:
+    post:
+      tags: [Assistant]
+      summary: "A turn of the recipe assistant: the recipe as the model changed it"
+      security: [{bearer: [write]}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/RecipeRequest"}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/RecipeAnswer"}}
+        default: {$ref: "#/components/responses/Error"}
+  /biometrics/{biometric}:
+    put:
+      tags: [Diary]
+      summary: "Changes a measurement"
+      security: [{bearer: [write]}]
+      parameters:
+        - name: biometric
+          in: path
+          required: true
+          schema: {type: string}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/BiometricInput"}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/Biometric"}}
+        default: {$ref: "#/components/responses/Error"}
+    delete:
+      tags: [Diary]
+      summary: "Removes a measurement"
+      security: [{bearer: [write]}]
+      parameters:
+        - name: biometric
+          in: path
+          required: true
+          schema: {type: string}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/Done"}}
+        default: {$ref: "#/components/responses/Error"}
+  /calendar:
+    get:
+      tags: [Diary]
+      summary: "The days logged and finished between from and to"
+      security: [{bearer: [read]}]
+      parameters:
+        - name: from
+          in: query
+          required: false
+          schema: {type: string}
+        - name: to
+          in: query
+          required: false
+          schema: {type: string}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/Calendar"}}
+        default: {$ref: "#/components/responses/Error"}
+  /catalog:
+    get:
+      tags: [Profile]
+      summary: "Names and units: nutrients, measurements, meal groups and the choices of the profile"
+      security: [{bearer: [read]}]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/Catalog"}}
+        default: {$ref: "#/components/responses/Error"}
+  /cookware:
+    get:
+      tags: [Supplements]
+      summary: "The user's pots, pans, bowls and boxes"
+      security: [{bearer: [read]}]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {type: array, items: {$ref: "#/components/schemas/Cookware"}}}
+        default: {$ref: "#/components/responses/Error"}
+    post:
+      tags: [Supplements]
+      summary: "Creates a piece (photo in base64)"
+      security: [{bearer: [write]}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/CookwareInput"}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/Cookware"}}
+        default: {$ref: "#/components/responses/Error"}
+  /cookware/{piece}:
+    put:
+      tags: [Supplements]
+      summary: "Changes a piece"
+      security: [{bearer: [write]}]
+      parameters:
+        - name: piece
+          in: path
+          required: true
+          schema: {type: string}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/CookwareInput"}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/Cookware"}}
+        default: {$ref: "#/components/responses/Error"}
+    delete:
+      tags: [Supplements]
+      summary: "Removes a piece"
+      security: [{bearer: [write]}]
+      parameters:
+        - name: piece
+          in: path
+          required: true
+          schema: {type: string}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/Done"}}
+        default: {$ref: "#/components/responses/Error"}
+  /cookware/{piece}/photo:
+    get:
+      tags: [Supplements]
+      summary: "The piece's photo (the image)"
+      security: [{bearer: [read]}]
+      parameters:
+        - name: piece
+          in: path
+          required: true
+          schema: {type: string}
+      responses:
+        "200":
+          description: OK
+          content:
+            image/*: {schema: {type: string, format: binary}}
+        default: {$ref: "#/components/responses/Error"}
+  /days/{day}:
+    get:
+      tags: [Diary]
+      summary: "A day of the diary: entries, exercise, measurements, supplements, totals, budget"
+      security: [{bearer: [read]}]
+      parameters:
+        - name: day
+          in: path
+          required: true
+          schema: {type: string}
+          description: "A day, ISO (2026-12-04)"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/DiaryDay"}}
+        default: {$ref: "#/components/responses/Error"}
+    put:
+      tags: [Diary]
+      summary: "Finishes or reopens a day, sets its note"
+      security: [{bearer: [write]}]
+      parameters:
+        - name: day
+          in: path
+          required: true
+          schema: {type: string}
+          description: "A day, ISO (2026-12-04)"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/DayChange"}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/DiaryDay"}}
+        default: {$ref: "#/components/responses/Error"}
+  /days/{day}/biometrics:
+    post:
+      tags: [Diary]
+      summary: "Records a measurement on the day"
+      security: [{bearer: [write]}]
+      parameters:
+        - name: day
+          in: path
+          required: true
+          schema: {type: string}
+          description: "A day, ISO (2026-12-04)"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/BiometricInput"}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/Biometric"}}
+        default: {$ref: "#/components/responses/Error"}
+  /days/{day}/entries:
+    post:
+      tags: [Diary]
+      summary: "Logs a food on the day"
+      security: [{bearer: [write]}]
+      parameters:
+        - name: day
+          in: path
+          required: true
+          schema: {type: string}
+          description: "A day, ISO (2026-12-04)"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/EntryInput"}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/DiaryEntry"}}
+        default: {$ref: "#/components/responses/Error"}
+  /days/{day}/evaluate:
+    post:
+      tags: [Assistant]
+      summary: "The model's evaluation of a day (kept as the day's note)"
+      security: [{bearer: [write]}]
+      parameters:
+        - name: day
+          in: path
+          required: true
+          schema: {type: string}
+          description: "A day, ISO (2026-12-04)"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/TextAnswer"}}
+        default: {$ref: "#/components/responses/Error"}
+  /days/{day}/exercises:
+    post:
+      tags: [Diary]
+      summary: "Logs exercise on the day"
+      security: [{bearer: [write]}]
+      parameters:
+        - name: day
+          in: path
+          required: true
+          schema: {type: string}
+          description: "A day, ISO (2026-12-04)"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/ExerciseInput"}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/Exercise"}}
+        default: {$ref: "#/components/responses/Error"}
+  /days/{day}/stacks/{stack}:
+    put:
+      tags: [Diary]
+      summary: "Ticks (taken) or unticks a supplement stack on the day"
+      security: [{bearer: [write]}]
+      parameters:
+        - name: day
+          in: path
+          required: true
+          schema: {type: string}
+          description: "A day, ISO (2026-12-04)"
+        - name: stack
+          in: path
+          required: true
+          schema: {type: string}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/StackTake"}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/DiaryDay"}}
+        default: {$ref: "#/components/responses/Error"}
+  /entries/copy:
+    post:
+      tags: [Diary]
+      summary: "Copies entries to a day and group"
+      security: [{bearer: [write]}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/EntryCopy"}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {type: array, items: {$ref: "#/components/schemas/DiaryEntry"}}}
+        default: {$ref: "#/components/responses/Error"}
+  /entries/{entry}:
+    put:
+      tags: [Diary]
+      summary: "Changes an entry's amount, portion, time or group"
+      security: [{bearer: [write]}]
+      parameters:
+        - name: entry
+          in: path
+          required: true
+          schema: {type: string}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/EntryChange"}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/DiaryEntry"}}
+        default: {$ref: "#/components/responses/Error"}
+    delete:
+      tags: [Diary]
+      summary: "Removes an entry"
+      security: [{bearer: [write]}]
+      parameters:
+        - name: entry
+          in: path
+          required: true
+          schema: {type: string}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/Done"}}
+        default: {$ref: "#/components/responses/Error"}
+  /exercises/{exercise}:
+    put:
+      tags: [Diary]
+      summary: "Changes exercise"
+      security: [{bearer: [write]}]
+      parameters:
+        - name: exercise
+          in: path
+          required: true
+          schema: {type: string}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/ExerciseInput"}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/Exercise"}}
+        default: {$ref: "#/components/responses/Error"}
+    delete:
+      tags: [Diary]
+      summary: "Removes exercise"
+      security: [{bearer: [write]}]
+      parameters:
+        - name: exercise
+          in: path
+          required: true
+          schema: {type: string}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/Done"}}
+        default: {$ref: "#/components/responses/Error"}
+  /foods:
+    get:
+      tags: [Foods]
+      summary: "The user's own foods (kind: food, recipe, supplement)"
+      security: [{bearer: [read]}]
+      parameters:
+        - name: kind
+          in: query
+          required: false
+          schema: {type: string}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {type: array, items: {$ref: "#/components/schemas/FoodSummary"}}}
+        default: {$ref: "#/components/responses/Error"}
+    post:
+      tags: [Foods]
+      summary: "Creates a food or a supplement of the user's"
+      security: [{bearer: [write]}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/FoodInput"}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/Food"}}
+        default: {$ref: "#/components/responses/Error"}
+  /foods/barcode/{code}:
+    get:
+      tags: [Foods]
+      summary: "The foods with a barcode"
+      security: [{bearer: [read]}]
+      parameters:
+        - name: code
+          in: path
+          required: true
+          schema: {type: string}
+          description: "A barcode"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {type: array, items: {$ref: "#/components/schemas/FoodSummary"}}}
+        default: {$ref: "#/components/responses/Error"}
+  /foods/names:
+    get:
+      tags: [Foods]
+      summary: "The categories and brands the user's foods have"
+      security: [{bearer: [read]}]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/FoodNames"}}
+        default: {$ref: "#/components/responses/Error"}
+  /foods/search:
+    get:
+      tags: [Foods]
+      summary: "The user's foods and the databases' with the words of q"
+      security: [{bearer: [read]}]
+      parameters:
+        - name: q
+          in: query
+          required: false
+          schema: {type: string}
+        - name: limit
+          in: query
+          required: false
+          schema: {type: integer}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {type: array, items: {$ref: "#/components/schemas/FoodSummary"}}}
+        default: {$ref: "#/components/responses/Error"}
+  /foods/{food}:
+    get:
+      tags: [Foods]
+      summary: "A food whole, a recipe with its ingredients"
+      security: [{bearer: [read]}]
+      parameters:
+        - name: food
+          in: path
+          required: true
+          schema: {type: string}
+          description: "A food: its id (uuid), or source:id of a food database"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/Food"}}
+        default: {$ref: "#/components/responses/Error"}
+    put:
+      tags: [Foods]
+      summary: "Changes a food of the user's"
+      security: [{bearer: [write]}]
+      parameters:
+        - name: food
+          in: path
+          required: true
+          schema: {type: string}
+          description: "A food: its id (uuid), or source:id of a food database"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/FoodInput"}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/Food"}}
+        default: {$ref: "#/components/responses/Error"}
+    delete:
+      tags: [Foods]
+      summary: "Removes a food of the user's (to the trash)"
+      security: [{bearer: [write]}]
+      parameters:
+        - name: food
+          in: path
+          required: true
+          schema: {type: string}
+          description: "A food: its id (uuid), or source:id of a food database"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/Done"}}
+        default: {$ref: "#/components/responses/Error"}
+  /foods/{food}/duplicate:
+    post:
+      tags: [Foods]
+      summary: "A copy of a food as the user's own"
+      security: [{bearer: [write]}]
+      parameters:
+        - name: food
+          in: path
+          required: true
+          schema: {type: string}
+          description: "A food: its id (uuid), or source:id of a food database"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/DuplicateInput"}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/Food"}}
+        default: {$ref: "#/components/responses/Error"}
+  /foods/{food}/photo:
+    get:
+      tags: [Foods]
+      summary: "The food's photo (the image)"
+      security: [{bearer: [read]}]
+      parameters:
+        - name: food
+          in: path
+          required: true
+          schema: {type: string}
+          description: "A food: its id (uuid), or source:id of a food database"
+      responses:
+        "200":
+          description: OK
+          content:
+            image/*: {schema: {type: string, format: binary}}
+        default: {$ref: "#/components/responses/Error"}
+    put:
+      tags: [Foods]
+      summary: "Sets the food's photo (base64 in photo; none removes it)"
+      security: [{bearer: [write]}]
+      parameters:
+        - name: food
+          in: path
+          required: true
+          schema: {type: string}
+          description: "A food: its id (uuid), or source:id of a food database"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/PhotoInput"}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/Done"}}
+        default: {$ref: "#/components/responses/Error"}
+  /profile:
+    get:
+      tags: [Profile]
+      summary: "The body and daily energy: the settings and what they compute"
+      security: [{bearer: [read]}]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/Profile"}}
+        default: {$ref: "#/components/responses/Error"}
+    put:
+      tags: [Profile]
+      summary: "Changes the body and daily energy settings"
+      security: [{bearer: [write]}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/ProfileInput"}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/Profile"}}
+        default: {$ref: "#/components/responses/Error"}
+  /profile/preview:
+    post:
+      tags: [Profile]
+      summary: "What changed settings would compute, not saved"
+      security: [{bearer: [write]}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/ProfileInput"}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/Profile"}}
+        default: {$ref: "#/components/responses/Error"}
+  /profile/weight:
+    post:
+      tags: [Profile]
+      summary: "Records the weight (kg) and the body fat (%) measured now"
+      security: [{bearer: [write]}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/WeightInput"}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/Profile"}}
+        default: {$ref: "#/components/responses/Error"}
+  /recipes:
+    post:
+      tags: [Foods]
+      summary: "Creates a recipe of the user's"
+      security: [{bearer: [write]}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/RecipeInput"}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/Food"}}
+        default: {$ref: "#/components/responses/Error"}
+  /recipes/preview:
+    post:
+      tags: [Foods]
+      summary: "The values a recipe would have, not saved"
+      security: [{bearer: [write]}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/RecipeInput"}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/RecipePreview"}}
+        default: {$ref: "#/components/responses/Error"}
+  /recipes/{food}:
+    put:
+      tags: [Foods]
+      summary: "Changes a recipe of the user's"
+      security: [{bearer: [write]}]
+      parameters:
+        - name: food
+          in: path
+          required: true
+          schema: {type: string}
+          description: "A food: its id (uuid), or source:id of a food database"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/RecipeInput"}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/Food"}}
+        default: {$ref: "#/components/responses/Error"}
+  /stacks:
+    get:
+      tags: [Supplements]
+      summary: "The user's supplement stacks"
+      security: [{bearer: [read]}]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {type: array, items: {$ref: "#/components/schemas/Stack"}}}
+        default: {$ref: "#/components/responses/Error"}
+    post:
+      tags: [Supplements]
+      summary: "Creates a stack"
+      security: [{bearer: [write]}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/StackInput"}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/Stack"}}
+        default: {$ref: "#/components/responses/Error"}
+  /stacks/{stack}:
+    put:
+      tags: [Supplements]
+      summary: "Changes a stack"
+      security: [{bearer: [write]}]
+      parameters:
+        - name: stack
+          in: path
+          required: true
+          schema: {type: string}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/StackInput"}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/Stack"}}
+        default: {$ref: "#/components/responses/Error"}
+    delete:
+      tags: [Supplements]
+      summary: "Removes a stack"
+      security: [{bearer: [write]}]
+      parameters:
+        - name: stack
+          in: path
+          required: true
+          schema: {type: string}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/Done"}}
+        default: {$ref: "#/components/responses/Error"}
+  /statistics/burned:
+    get:
+      tags: [Profile]
+      summary: "The exercise's energy by day"
+      security: [{bearer: [read]}]
+      parameters:
+        - name: from
+          in: query
+          required: false
+          schema: {type: string}
+        - name: to
+          in: query
+          required: false
+          schema: {type: string}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/Series"}}
+        default: {$ref: "#/components/responses/Error"}
+  /statistics/metric:
+    get:
+      tags: [Profile]
+      summary: "A measurement by day (metric: weight...)"
+      security: [{bearer: [read]}]
+      parameters:
+        - name: from
+          in: query
+          required: false
+          schema: {type: string}
+        - name: to
+          in: query
+          required: false
+          schema: {type: string}
+        - name: metric
+          in: query
+          required: false
+          schema: {type: string}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/Series"}}
+        default: {$ref: "#/components/responses/Error"}
+  /statistics/nutrients:
+    get:
+      tags: [Profile]
+      summary: "Nutrients by day from from to to (nutrients: codes, comma separated)"
+      security: [{bearer: [read]}]
+      parameters:
+        - name: from
+          in: query
+          required: false
+          schema: {type: string}
+        - name: to
+          in: query
+          required: false
+          schema: {type: string}
+        - name: nutrients
+          in: query
+          required: false
+          schema: {type: string}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/NutrientSeries"}}
+        default: {$ref: "#/components/responses/Error"}
+  /statistics/streaks:
+    get:
+      tags: [Profile]
+      summary: "Days logged and finished in a row"
+      security: [{bearer: [read]}]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/Streaks"}}
+        default: {$ref: "#/components/responses/Error"}
+  /targets:
+    get:
+      tags: [Profile]
+      summary: "The nutrient targets: minimum, maximum, upper limit"
+      security: [{bearer: [read]}]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {type: array, items: {$ref: "#/components/schemas/Target"}}}
+        default: {$ref: "#/components/responses/Error"}
 components:
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer
+  responses:
+    Error:
+      description: An error
+      content:
+        application/json: {schema: {$ref: "#/components/schemas/ApiError"}}
   schemas:
-    Nutrient:
-      $ref: "schemas/Nutrient.schema.json"
+    AcceptRequest:
+      $ref: "schemas/AcceptRequest.schema.json"
+    Activity:
+      $ref: "schemas/Activity.schema.json"
+    ApiError:
+      $ref: "schemas/ApiError.schema.json"
+    Biometric:
+      $ref: "schemas/Biometric.schema.json"
+    BiometricInput:
+      $ref: "schemas/BiometricInput.schema.json"
+    Calendar:
+      $ref: "schemas/Calendar.schema.json"
+    Catalog:
+      $ref: "schemas/Catalog.schema.json"
+    ChatMessage:
+      $ref: "schemas/ChatMessage.schema.json"
+    ChatRequest:
+      $ref: "schemas/ChatRequest.schema.json"
+    Choice:
+      $ref: "schemas/Choice.schema.json"
+    Cookware:
+      $ref: "schemas/Cookware.schema.json"
+    CookwareAnswer:
+      $ref: "schemas/CookwareAnswer.schema.json"
+    CookwareInput:
+      $ref: "schemas/CookwareInput.schema.json"
+    CookwareRequest:
+      $ref: "schemas/CookwareRequest.schema.json"
+    DayBudget:
+      $ref: "schemas/DayBudget.schema.json"
+    DayChange:
+      $ref: "schemas/DayChange.schema.json"
+    DiaryDay:
+      $ref: "schemas/DiaryDay.schema.json"
+    DiaryEntry:
+      $ref: "schemas/DiaryEntry.schema.json"
+    Done:
+      $ref: "schemas/Done.schema.json"
+    DuplicateInput:
+      $ref: "schemas/DuplicateInput.schema.json"
+    EntryChange:
+      $ref: "schemas/EntryChange.schema.json"
+    EntryCopy:
+      $ref: "schemas/EntryCopy.schema.json"
+    EntryInput:
+      $ref: "schemas/EntryInput.schema.json"
+    Equation:
+      $ref: "schemas/Equation.schema.json"
+    Exercise:
+      $ref: "schemas/Exercise.schema.json"
+    ExerciseInput:
+      $ref: "schemas/ExerciseInput.schema.json"
+    Food:
+      $ref: "schemas/Food.schema.json"
+    FoodInput:
+      $ref: "schemas/FoodInput.schema.json"
+    FoodKind:
+      $ref: "schemas/FoodKind.schema.json"
+    FoodNames:
+      $ref: "schemas/FoodNames.schema.json"
+    FoodSummary:
+      $ref: "schemas/FoodSummary.schema.json"
+    FoodsAnswer:
+      $ref: "schemas/FoodsAnswer.schema.json"
+    FoodsRequest:
+      $ref: "schemas/FoodsRequest.schema.json"
+    Ingredient:
+      $ref: "schemas/Ingredient.schema.json"
+    IngredientInput:
+      $ref: "schemas/IngredientInput.schema.json"
+    LogAnswer:
+      $ref: "schemas/LogAnswer.schema.json"
+    LogRequest:
+      $ref: "schemas/LogRequest.schema.json"
+    MealGroup:
+      $ref: "schemas/MealGroup.schema.json"
+    Metric:
+      $ref: "schemas/Metric.schema.json"
     NomdFile:
       $ref: "schemas/NomdFile.schema.json"
+    Nutrient:
+      $ref: "schemas/Nutrient.schema.json"
+    NutrientInfo:
+      $ref: "schemas/NutrientInfo.schema.json"
+    NutrientSeries:
+      $ref: "schemas/NutrientSeries.schema.json"
+    NutrientValue:
+      $ref: "schemas/NutrientValue.schema.json"
+    PhotoInput:
+      $ref: "schemas/PhotoInput.schema.json"
+    Point:
+      $ref: "schemas/Point.schema.json"
+    Portion:
+      $ref: "schemas/Portion.schema.json"
+    Profile:
+      $ref: "schemas/Profile.schema.json"
+    ProfileInput:
+      $ref: "schemas/ProfileInput.schema.json"
+    ProposedEntry:
+      $ref: "schemas/ProposedEntry.schema.json"
+    ProposedInput:
+      $ref: "schemas/ProposedInput.schema.json"
+    RecipeAnswer:
+      $ref: "schemas/RecipeAnswer.schema.json"
+    RecipeDraft:
+      $ref: "schemas/RecipeDraft.schema.json"
+    RecipeDraftInput:
+      $ref: "schemas/RecipeDraftInput.schema.json"
+    RecipeInput:
+      $ref: "schemas/RecipeInput.schema.json"
+    RecipePreview:
+      $ref: "schemas/RecipePreview.schema.json"
+    RecipeRequest:
+      $ref: "schemas/RecipeRequest.schema.json"
+    Series:
+      $ref: "schemas/Series.schema.json"
+    Stack:
+      $ref: "schemas/Stack.schema.json"
+    StackInput:
+      $ref: "schemas/StackInput.schema.json"
+    StackItem:
+      $ref: "schemas/StackItem.schema.json"
+    StackItemInput:
+      $ref: "schemas/StackItemInput.schema.json"
+    StackOnDay:
+      $ref: "schemas/StackOnDay.schema.json"
+    StackTake:
+      $ref: "schemas/StackTake.schema.json"
+    Streaks:
+      $ref: "schemas/Streaks.schema.json"
+    Target:
+      $ref: "schemas/Target.schema.json"
+    TextAnswer:
+      $ref: "schemas/TextAnswer.schema.json"
+    WeightInput:
+      $ref: "schemas/WeightInput.schema.json"

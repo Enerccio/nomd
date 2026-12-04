@@ -38,11 +38,24 @@
         <property name="repository" ref="apiKeyRepository" />
     </bean>
 
-    <!-- the login of clients: who may use the API and how (Administration → API access), the OAuth device login -->
-    <bean class="com.github.enerccio.llm.commons.domain.security.service.impl.ApiAccessServiceImpl" />
+    <!-- the login of clients: who may use the API and how (Administration → API access), the OAuth device login. The device
+         login (also the password login of the phone apps) and the API for everyone are on by default: nomd's phone apps log in so -->
+    <bean class="com.github.enerccio.llm.commons.domain.security.service.impl.ApiAccessServiceImpl">
+        <property name="defaultOauth" value="true" />
+        <property name="defaultEveryone" value="true" />
+    </bean>
     <bean class="com.github.enerccio.llm.commons.domain.security.service.impl.DeviceAuthorizationServiceImpl" />
 
     <bean class="com.github.enerccio.llm.commons.api.ApiDispatcher" />
+
+    <!-- nomd's HTTP API (the phone apps'; the wire format is nomd-protocol): its areas, registered by NomdApi -->
+    <bean class="com.github.enerccio.nomd.api.ApiViews" />
+    <bean class="com.github.enerccio.nomd.api.DiaryApi" />
+    <bean class="com.github.enerccio.nomd.api.FoodsApi" />
+    <bean class="com.github.enerccio.nomd.api.SupplementsApi" />
+    <bean class="com.github.enerccio.nomd.api.ProfileApi" />
+    <bean class="com.github.enerccio.nomd.api.AssistantApi" />
+    <bean class="com.github.enerccio.nomd.api.NomdApi" />
 
     <!-- the places of the UI where extensions put what they add, whatever application they run in: panels of the user's settings
          (shown in User Settings → Extensions) and buttons next to a run of a kind of inference (the prompt history's) -->

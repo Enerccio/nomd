@@ -1,0 +1,280 @@
+package com.github.enerccio.nomd.api;
+
+import com.github.enerccio.llm.commons.api.ApiCall;
+import com.github.enerccio.llm.commons.api.ApiException;
+import com.github.enerccio.llm.commons.api.ApiResponse;
+import com.github.enerccio.llm.commons.api.ApiRoute;
+import com.github.enerccio.llm.commons.domain.model.impl.Resource;
+import com.github.enerccio.llm.commons.domain.service.ResourceService;
+import com.github.enerccio.nomd.domain.collections.FoodKind;
+import com.github.enerccio.nomd.domain.collections.FoodSources;
+import com.github.enerccio.nomd.domain.collections.Nutrient;
+import com.github.enerccio.nomd.domain.model.Portion;
+import com.github.enerccio.nomd.domain.model.impl.Food;
+import com.github.enerccio.nomd.domain.model.impl.RecipeIngredient;
+import com.github.enerccio.nomd.domain.service.FoodEditService;
+import com.github.enerccio.nomd.domain.service.FoodService;
+import com.google.gson.JsonObject;
+import org.springframework.beans.factory.annotation.Autowired;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * Foods and recipes in the API: searching the user's foods and the databases, a barcode, the user's own foods, a food
+ * whole, creating and changing the user's foods and recipes (a recipe by its ingredients, final weight and portions), a
+ * preview of a recipe's values, duplicating, removing, and a food's photo.
+ */
+public class FoodsApi implements NomdApi.Area {
+
+    private static final int SEARCH_LIMIT = 50;
+
+    @Autowired
+    private ApiViews views;
+
+    @Autowired
+    private FoodService foodService;
+
+    @Autowired
+    private FoodEditService foodEditService;
+
+    @Autowired
+    private ResourceService resourceService;
+
+    @Override
+    public List<ApiRoute> routes() {
+        return new Routes("Foods")
+                .getList("/foods/search", "The user's foods and the databases' with the words of q", this::search)
+                .getList("/foods/barcode/{code}", "The foods with a barcode", this::barcode)
+                .getList("/foods", "The user's own foods (kind: food, recipe, supplement)", this::own)
+                .get("/foods/names", "The categories and brands the user's foods have", this::names)
+                .get("/foods/{food}", "A food whole, a recipe with its ingredients", call ->
+                        ApiJson.ok(views.food(views.food(call.parameter("food")))))
+                .post("/foods", "Creates a food or a supplement of the user's", this::create)
+                .put("/foods/{food}", "Changes a food of the user's", this::change)
+                .delete("/foods/{food}", "Removes a food of the user's (to the trash)", this::remove)
+                .post("/foods/{food}/duplicate", "A copy of a food as the user's own", this::duplicate)
+                .get("/foods/{food}/photo", "The food's photo (the image)", this::photo)
+                .put("/foods/{food}/photo", "Sets the food's photo (base64 in photo; none removes it)", this::setPhoto)
+                .post("/recipes", "Creates a recipe of the user's", this::createRecipe)
+                .put("/recipes/{food}", "Changes a recipe of the user's", this::changeRecipe)
+                .post("/recipes/preview", "The values a recipe would have, not saved", this::preview)
+                .list();
+    }
+
+    private ApiResponse search(ApiCall call) throws Exception {
+        String text = call.request().query("q");
+        if (text == null || text.isBlank()) {
+            throw new IllegalArgumentException("q is missing");
+        }
+        Integer limit = parse(call.request().query("limit"));
+        List<Food> foods = foodService.search(text.strip(), limit == null ? SEARCH_LIMIT : Math.min(limit, 200));
+        return ApiJson.ok(ApiJson.array(foods.stream().filter(f -> !f.isDeleted()).toList(), views::foodSummary));
+    }
+
+    private static Integer parse(String text) {
+        try {
+            return text == null || text.isBlank() ? null : Integer.parseInt(text.strip());
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException("Not a number: " + text);
+        }
+    }
+
+    private ApiResponse barcode(ApiCall call) throws Exception {
+        String code = Food.normalizeBarcode(call.parameter("code"));
+        List<Food> foods = code == null ? List.of() : foodService.findByBarcode(code);
+        return ApiJson.ok(ApiJson.array(foods.stream().filter(f -> !f.isDeleted()).toList(), views::foodSummary));
+    }
+
+    private ApiResponse own(ApiCall call) throws Exception {
+        FoodKind kind = ApiJson.enumOf(FoodKind.class, call.request().query("kind"));
+        List<Food> foods = new ArrayList<>();
+        for (Food food : foodService.findAllForUser()) {
+            if (!food.isDeleted() && (kind == null || food.getKind() == kind)) {
+                foods.add(food);
+            }
+        }
+        foods.sort(Comparator.comparing(f -> f.getName() == null ? "" : f.getName().toLowerCase(java.util.Locale.ROOT)));
+        return ApiJson.ok(ApiJson.array(foods, views::foodSummary));
+    }
+
+    private ApiResponse names(ApiCall call) throws Exception {
+        JsonObject json = new JsonObject();
+        json.add("categories", ApiJson.strings(foodEditService.categories(), name -> name));
+        json.add("brands", ApiJson.strings(foodEditService.brands(), name -> name));
+        return ApiJson.ok(json);
+    }
+
+    // --- foods ---
+
+    /** The fields every food has, from the body (a field left out keeps its value). */
+    private static void details(Food food, JsonObject body) {
+        if (body.has("name")) {
+            food.setName(ApiJson.requiredString(body, "name"));
+        }
+        if (body.has("brand")) {
+            food.setBrand(ApiJson.string(body, "brand"));
+        }
+        if (body.has("category")) {
+            food.setCategory(ApiJson.string(body, "category"));
+        }
+        if (body.has("notes")) {
+            food.setNotes(ApiJson.string(body, "notes"));
+        }
+        if (body.has("barcodes")) {
+            List<String> codes = new ArrayList<>();
+            for (String code : ApiJson.strings(body, "barcodes")) {
+                String normal = Food.normalizeBarcode(code);
+                if (normal != null && !codes.contains(normal)) {
+                    codes.add(normal);
+                }
+            }
+            food.setBarcodes(codes);
+        }
+        if (body.has("unitName")) {
+            food.setUnitName(ApiJson.string(body, "unitName"));
+        }
+        if (body.has("portions")) {
+            food.setPortions(ApiJson.portions(body, "portions"));
+        }
+        if (body.has("defaultPortion")) {
+            String key = ApiJson.string(body, "defaultPortion");
+            if (key != null && !Food.GRAMS.equals(key) && food.getPortion(key) == null) {
+                throw new IllegalArgumentException("The default portion is not one of the food's: " + key);
+            }
+            food.setDefaultPortion(key);
+        }
+        if (food.getName() == null || food.getName().isBlank()) {
+            throw new IllegalArgumentException("name is missing");
+        }
+    }
+
+    private ApiResponse create(ApiCall call) throws Exception {
+        JsonObject body = ApiJson.body(call);
+        Food food = new Food();
+        FoodKind kind = ApiJson.enumOf(FoodKind.class, ApiJson.string(body, "kind"));
+        if (kind == FoodKind.RECIPE) {
+            throw new IllegalArgumentException("A recipe is created with POST /recipes");
+        }
+        food.setKind(kind == null ? FoodKind.FOOD : kind);
+        details(food, body);
+        Map<Nutrient, Double> values = ApiJson.nutrients(body, "nutrients");
+        food = foodEditService.save(food, values).food();
+        return ApiJson.ok(views.food(food));
+    }
+
+    private ApiResponse change(ApiCall call) throws Exception {
+        Food food = views.ownFood(call.parameter("food"));
+        if (food.isRecipe()) {
+            throw new IllegalArgumentException("A recipe is changed with PUT /recipes/{food}");
+        }
+        JsonObject body = ApiJson.body(call);
+        details(food, body);
+        Map<Nutrient, Double> values = body.has("nutrients") ? ApiJson.nutrients(body, "nutrients") : null;
+        food = foodEditService.save(food, values).food();
+        return ApiJson.ok(views.food(food));
+    }
+
+    private ApiResponse remove(ApiCall call) throws Exception {
+        foodService.delete(views.ownFood(call.parameter("food")), false);
+        return ApiJson.done();
+    }
+
+    private ApiResponse duplicate(ApiCall call) throws Exception {
+        Food food = views.food(call.parameter("food"));
+        String name = ApiJson.string(ApiJson.body(call), "name");
+        Food copy = foodEditService.duplicate(food, name == null ? food.getName() : name);
+        return ApiJson.ok(views.food(copy));
+    }
+
+    // --- photos ---
+
+    private ApiResponse photo(ApiCall call) throws Exception {
+        Food food = views.food(call.parameter("food"));
+        Resource resource = food.getId() == null ? null : foodService.photo(food);
+        if (resource == null) {
+            throw new ApiException(404, food.getName() + " has no photo");
+        }
+        return image(resource, resourceService.getResourceData(resource));
+    }
+
+    static ApiResponse image(Resource resource, byte[] data) {
+        String type = resource.getMimeType() == null ? "image/jpeg" : resource.getMimeType();
+        return new ApiResponse(200, type, data, Map.of("Cache-Control", "private, max-age=300"));
+    }
+
+    private ApiResponse setPhoto(ApiCall call) throws Exception {
+        Food food = views.ownFood(call.parameter("food"));
+        JsonObject body = ApiJson.body(call);
+        byte[] photo = ApiJson.bytes(body, "photo");
+        food = foodService.setPhoto(food, photo == null ? null : "photo.jpg", photo == null ? null : Photos.scaled(photo));
+        return ApiJson.ok(views.food(food));
+    }
+
+    // --- recipes ---
+
+    /** The ingredients of a body: {@code [{"food": id, "amount": 2, "portion": key}]}, in their order. */
+    List<RecipeIngredient> ingredients(JsonObject body) throws Exception {
+        List<RecipeIngredient> list = new ArrayList<>();
+        for (JsonObject item : ApiJson.objects(body, "ingredients")) {
+            RecipeIngredient ingredient = new RecipeIngredient();
+            ingredient.setFood(views.food(ApiJson.requiredString(item, "food")));
+            ingredient.setAmount(ApiJson.requiredNumber(item, "amount"));
+            ingredient.setPortion(ApiJson.string(item, "portion"));
+            ingredient.setPosition(list.size());
+            list.add(ingredient);
+        }
+        return list;
+    }
+
+    private void recipeDetails(Food recipe, JsonObject body) {
+        details(recipe, body);
+        if (body.has("finalWeight")) {
+            Double weight = ApiJson.number(body, "finalWeight");
+            recipe.setCookedWeight(weight != null && weight > 0 ? weight : null);
+        }
+        // a portion by count follows the final weight, as the web's portion table keeps it
+        List<Portion> portions = new ArrayList<>();
+        for (Portion portion : recipe.getPortions()) {
+            portions.add(portion.forFinalWeight(recipe.getCookedWeight()));
+        }
+        recipe.setPortions(portions);
+    }
+
+    private ApiResponse createRecipe(ApiCall call) throws Exception {
+        JsonObject body = ApiJson.body(call);
+        Food recipe = new Food();
+        recipe.setKind(FoodKind.RECIPE);
+        recipe.setSource(FoodSources.RECIPE);
+        recipeDetails(recipe, body);
+        recipe = foodEditService.saveRecipe(recipe, ingredients(body)).food();
+        return ApiJson.ok(views.food(recipe));
+    }
+
+    private ApiResponse changeRecipe(ApiCall call) throws Exception {
+        Food recipe = views.ownFood(call.parameter("food"));
+        if (!recipe.isRecipe()) {
+            throw new IllegalArgumentException(recipe.getName() + " is not a recipe");
+        }
+        JsonObject body = ApiJson.body(call);
+        recipeDetails(recipe, body);
+        List<RecipeIngredient> ingredients = body.has("ingredients") ? ingredients(body)
+                : new ArrayList<>(foodService.getIngredients(recipe));
+        recipe = foodEditService.saveRecipe(recipe, ingredients).food();
+        return ApiJson.ok(views.food(recipe));
+    }
+
+    private ApiResponse preview(ApiCall call) throws Exception {
+        JsonObject body = ApiJson.body(call);
+        Double weight = ApiJson.number(body, "finalWeight");
+        FoodService.RecipeValues values = foodService.computeValues(ingredients(body), weight != null && weight > 0 ? weight : null);
+        JsonObject json = new JsonObject();
+        json.addProperty("rawWeight", ApiJson.round(values.rawWeight()));
+        ApiJson.put(json, "finalWeight", values.finalWeight());
+        json.add("totals", ApiJson.nutrients(values.totals(), 1));
+        json.add("per100", ApiJson.nutrients(values.per100(), 1));
+        return ApiJson.ok(json);
+    }
+}

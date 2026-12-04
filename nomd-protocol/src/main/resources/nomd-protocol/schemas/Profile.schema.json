@@ -1,0 +1,105 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/Profile.schema.json",
+  "title": "Profile",
+  "description": "The body and the daily energy: the settings (kg, cm) and what they compute.",
+  "type": "object",
+  "required": [
+    "computeTdee",
+    "exerciseNotBudgeted",
+    "automaticCalories",
+    "targetUnreachable",
+    "automaticPossible",
+    "exerciseAdds",
+    "equations"
+  ],
+  "properties": {
+    "sex": {
+      "type": "string"
+    },
+    "age": {
+      "type": "integer"
+    },
+    "height": {
+      "type": "number",
+      "description": "cm"
+    },
+    "heightUnit": {
+      "type": "string"
+    },
+    "weightUnit": {
+      "type": "string"
+    },
+    "weight": {
+      "type": "number",
+      "description": "kg, the latest"
+    },
+    "bodyFat": {
+      "type": "number",
+      "description": "%"
+    },
+    "targetWeight": {
+      "type": "number",
+      "description": "kg"
+    },
+    "bmrFormula": {
+      "type": "string"
+    },
+    "customBmr": {
+      "type": "number"
+    },
+    "computeTdee": {
+      "type": "boolean"
+    },
+    "activityLevel": {
+      "type": "string"
+    },
+    "exerciseNotBudgeted": {
+      "type": "boolean"
+    },
+    "automaticCalories": {
+      "type": "boolean"
+    },
+    "calorieChange": {
+      "type": "number",
+      "description": "kcal a day, minus to lose"
+    },
+    "bmr": {
+      "type": "number"
+    },
+    "tdee": {
+      "type": "number"
+    },
+    "dailyEnergy": {
+      "type": "number"
+    },
+    "limit": {
+      "type": "number"
+    },
+    "balance": {
+      "type": "number"
+    },
+    "daysToTarget": {
+      "type": "integer"
+    },
+    "targetDay": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "targetUnreachable": {
+      "type": "boolean"
+    },
+    "automaticPossible": {
+      "type": "boolean"
+    },
+    "exerciseAdds": {
+      "type": "boolean"
+    },
+    "equations": {
+      "type": "array",
+      "items": {
+        "$ref": "Equation.schema.json"
+      }
+    }
+  }
+}

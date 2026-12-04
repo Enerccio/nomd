@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/ProfileInput.schema.json",
+  "title": "ProfileInput",
+  "description": "Settings of the body and daily energy to save: a field left out keeps its value.",
+  "type": "object",
+  "properties": {
+    "sex": {
+      "type": "string"
+    },
+    "age": {
+      "type": "integer"
+    },
+    "height": {
+      "type": "number"
+    },
+    "heightUnit": {
+      "type": "string"
+    },
+    "weightUnit": {
+      "type": "string"
+    },
+    "targetWeight": {
+      "type": "number"
+    },
+    "bmrFormula": {
+      "type": "string"
+    },
+    "customBmr": {
+      "type": "number"
+    },
+    "computeTdee": {
+      "type": "boolean"
+    },
+    "activityLevel": {
+      "type": "string"
+    },
+    "exerciseNotBudgeted": {
+      "type": "boolean"
+    },
+    "automaticCalories": {
+      "type": "boolean"
+    },
+    "calorieChange": {
+      "type": "number"
+    },
+    "manualLimit": {
+      "type": "number",
+      "description": "kcal, without automatic calories"
+    }
+  }
+}

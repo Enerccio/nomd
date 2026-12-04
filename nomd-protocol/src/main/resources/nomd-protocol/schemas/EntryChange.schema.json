@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/EntryChange.schema.json",
+  "title": "EntryChange",
+  "description": "A change of an entry: a field left out keeps its value (the portion goes with the amount).",
+  "type": "object",
+  "properties": {
+    "amount": {
+      "type": "number"
+    },
+    "portion": {
+      "type": "string"
+    },
+    "time": {
+      "type": "string",
+      "pattern": "^\\d{1,2}:\\d{2}$"
+    },
+    "mealGroup": {
+      "type": "string"
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/StackItemInput.schema.json",
+  "title": "StackItemInput",
+  "description": "A supplement of a stack to save.",
+  "type": "object",
+  "required": [
+    "food",
+    "amount"
+  ],
+  "properties": {
+    "food": {
+      "type": "string"
+    },
+    "amount": {
+      "type": "number"
+    },
+    "portion": {
+      "type": "string"
+    }
+  }
+}

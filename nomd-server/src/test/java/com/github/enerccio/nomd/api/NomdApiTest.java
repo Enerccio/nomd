@@ -1,0 +1,294 @@
+package com.github.enerccio.nomd.api;
+
+import com.github.enerccio.llm.commons.api.ApiDispatcher;
+import com.github.enerccio.llm.commons.api.ApiRequest;
+import com.github.enerccio.llm.commons.api.ApiResponse;
+import com.github.enerccio.llm.commons.domain.model.impl.AI;
+import com.github.enerccio.llm.commons.domain.security.model.ApiScope;
+import com.github.enerccio.llm.commons.domain.security.service.ApiKeyService;
+import com.github.enerccio.llm.commons.domain.service.AIService;
+import com.github.enerccio.llm.commons.test.llm.MockLLMResponse;
+import com.github.enerccio.nomd.test.NomdTestBase;
+import com.google.gson.JsonArray;
+import com.networknt.schema.InputFormat;
+import com.networknt.schema.JsonSchemaFactory;
+import com.networknt.schema.SchemaLocation;
+import com.networknt.schema.SpecVersion;
+import com.networknt.schema.ValidationMessage;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayOutputStream;
+import java.nio.charset.StandardCharsets;
+import java.util.Base64;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Set;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.within;
+
+/** nomd's HTTP API through the platform's dispatcher (no HTTP), as the phone app calls it. */
+class NomdApiTest extends NomdTestBase {
+
+    private static final String DAY = "2026-07-02";
+
+    @Autowired
+    private ApiDispatcher dispatcher;
+
+    @Autowired
+    private ApiKeyService apiKeyService;
+
+    @Autowired
+    private AIService aiService;
+
+    private String token;
+
+    private static final String BASE = "https://enerccio.github.io/nomd/protocol/";
+    private static final JsonSchemaFactory SCHEMAS = JsonSchemaFactory.getInstance(SpecVersion.VersionFlag.V202012,
+            builder -> builder.schemaMappers(m -> m.mapPrefix(BASE, "classpath:nomd-protocol/schemas/")));
+
+    /** The answer follows the schema of nomd-protocol (an array: each item). */
+    private static JsonElement check(String schema, JsonElement json) {
+        if (json.isJsonArray()) {
+            json.getAsJsonArray().forEach(item -> check(schema, item));
+            return json;
+        }
+        Set<ValidationMessage> errors = SCHEMAS.getSchema(SchemaLocation.of(BASE + schema + ".schema.json"))
+                .validate(json.toString(), InputFormat.JSON);
+        assertThat(errors).as(schema + ": " + json).isEmpty();
+        return json;
+    }
+
+    @BeforeEach
+    void setUp() throws Exception {
+        loginAdmin();
+        token = apiKeyService.create(uniqueName("key"), Set.of(ApiScope.WRITE), null).token();
+    }
+
+    private record Answer(int status, JsonElement json) {
+        JsonObject object() {
+            return json.getAsJsonObject();
+        }
+
+        JsonArray array() {
+            return json.getAsJsonArray();
+        }
+    }
+
+    private Answer call(String method, String path, String body) {
+        return call(method, path, Map.of(), body);
+    }
+
+    private Answer call(String method, String path, Map<String, String> query, String body) {
+        ApiResponse response = dispatcher.handle(new ApiRequest(method, ApiDispatcher.PREFIX + path, query, "Bearer " + token,
+                body == null ? null : body.getBytes(StandardCharsets.UTF_8)));
+        String text = response.bodyText();
+        return new Answer(response.status(), text.isBlank() || !response.contentType().contains("json") ? null
+                : JsonParser.parseString(text));
+    }
+
+    private Answer ok(String method, String path, String body) {
+        Answer answer = call(method, path, body);
+        assertThat(answer.status()).as(method + " " + path + ": " + answer.json()).isEqualTo(200);
+        String schema = schemaOf(method, path);
+        if (schema != null) {
+            check(schema, answer.json());
+        }
+        return answer;
+    }
+
+    /** The schema of a call's answer. */
+    private static String schemaOf(String method, String path) {
+        if (path.startsWith("/foods/search") || path.startsWith("/foods?")) {
+            return "FoodSummary";
+        }
+        if (path.equals("/foods") || path.startsWith("/foods/") && !path.endsWith("/photo") || path.startsWith("/recipes/") && !path.equals("/recipes/preview") || path.equals("/recipes")) {
+            return method.equals("DELETE") ? "Done" : "Food";
+        }
+        if (path.equals("/recipes/preview")) {
+            return "RecipePreview";
+        }
+        if (path.matches("/days/[^/]+") || path.matches("/days/[^/]+/stacks/.+")) {
+            return "DiaryDay";
+        }
+        if (path.matches("/days/[^/]+/entries") || path.startsWith("/entries/copy") || path.equals("/assistant/log/accept")) {
+            return "DiaryEntry";
+        }
+        if (path.startsWith("/entries/")) {
+            return method.equals("DELETE") ? "Done" : "DiaryEntry";
+        }
+        if (path.startsWith("/stacks")) {
+            return "Stack";
+        }
+        if (path.startsWith("/cookware")) {
+            return "Cookware";
+        }
+        if (path.startsWith("/profile")) {
+            return "Profile";
+        }
+        if (path.equals("/catalog")) {
+            return "Catalog";
+        }
+        if (path.equals("/assistant/log")) {
+            return "LogAnswer";
+        }
+        return null;
+    }
+
+    private String food(String name, double kcal, double protein) {
+        return ok("POST", "/foods", """
+                {"name": "%s", "kind": "food", "portions": [{"name": "1 piece", "grams": 50}],
+                 "nutrients": [{"code": "energy", "value": %s}, {"code": "protein", "value": %s},
+                               {"code": "fat", "value": 1}, {"code": "carbs", "value": 10}]}
+                """.formatted(name, kcal, protein)).object().get("id").getAsString();
+    }
+
+    @Test
+    void foodsAreCreatedFoundAndLoggedAndTheDayAddsUp() {
+        String name = uniqueName("apple");
+        String apple = food(name, 52, 0.3);
+        JsonObject created = ok("GET", "/foods/" + apple, null).object();
+        assertThat(created.get("own").getAsBoolean()).isTrue();
+        assertThat(created.getAsJsonArray("portions").get(0).getAsJsonObject().get("grams").getAsDouble()).isEqualTo(50);
+
+        Answer found = call("GET", "/foods/search", Map.of("q", name), null);
+        assertThat(found.array().asList()).anySatisfy(item -> assertThat(item.getAsJsonObject().get("id").getAsString())
+                .isEqualTo(apple));
+
+        String portion = created.getAsJsonArray("portions").get(0).getAsJsonObject().get("key").getAsString();
+        JsonObject entry = ok("POST", "/days/" + DAY + "/entries", """
+                {"food": "%s", "amount": 3, "portion": "%s", "mealGroup": "Breakfast", "time": "8:15"}
+                """.formatted(apple, portion)).object();
+        assertThat(entry.get("grams").getAsDouble()).isEqualTo(150);
+        assertThat(entry.get("energy").getAsDouble()).isCloseTo(78, within(0.01));
+        assertThat(entry.get("time").getAsString()).isEqualTo("08:15");
+
+        JsonObject day = ok("GET", "/days/" + DAY, null).object();
+        assertThat(day.getAsJsonArray("entries")).hasSize(1);
+        assertThat(day.getAsJsonObject("budget").get("eaten").getAsDouble()).isCloseTo(78, within(0.01));
+
+        String id = entry.get("id").getAsString();
+        JsonObject changed = ok("PUT", "/entries/" + id, "{\"amount\": 200, \"mealGroup\": \"Lunch\"}").object();
+        assertThat(changed.get("grams").getAsDouble()).isEqualTo(200);
+        assertThat(changed.get("mealGroup").getAsString()).isEqualTo("Lunch");
+
+        JsonArray copies = ok("POST", "/entries/copy", "{\"entries\": [\"" + changed.get("id").getAsString()
+                + "\"], \"day\": \"2026-07-03\"}").array();
+        assertThat(copies).hasSize(1);
+        ok("DELETE", "/entries/" + changed.get("id").getAsString(), null);
+        assertThat(ok("GET", "/days/" + DAY, null).object().getAsJsonArray("entries")).isEmpty();
+
+        ok("PUT", "/days/" + DAY, "{\"completed\": true, \"note\": \"done\"}");
+        assertThat(call("POST", "/days/" + DAY + "/entries", "{\"food\": \"" + apple + "\", \"amount\": 10}").status())
+                .as("a finished day takes nothing").isEqualTo(409);
+    }
+
+    @Test
+    void anotherUsersFoodCannotBeChanged() throws Exception {
+        String apple = food(uniqueName("apple"), 52, 0.3);
+        login();
+        token = apiKeyService.create(uniqueName("key"), Set.of(ApiScope.WRITE), null).token();
+        assertThat(call("PUT", "/foods/" + apple, "{\"name\": \"mine\"}").status()).isEqualTo(404);
+        assertThat(call("GET", "/foods/" + apple, null).status()).isEqualTo(404);
+    }
+
+    @Test
+    void aRecipeIsBuiltWithAFinalWeightAndPortions() {
+        String flour = food(uniqueName("flour"), 350, 10);
+        JsonObject preview = ok("POST", "/recipes/preview", """
+                {"ingredients": [{"food": "%s", "amount": 500}], "finalWeight": 800}
+                """.formatted(flour)).object();
+        assertThat(preview.get("rawWeight").getAsDouble()).isEqualTo(500);
+
+        JsonObject bread = ok("POST", "/recipes", """
+                {"name": "%s", "ingredients": [{"food": "%s", "amount": 500}], "finalWeight": 800,
+                 "portions": [{"name": "1 slice", "servings": 16}]}
+                """.formatted(uniqueName("bread"), flour)).object();
+        assertThat(bread.get("kind").getAsString()).isEqualTo("recipe");
+        assertThat(bread.getAsJsonArray("ingredients")).hasSize(1);
+        assertThat(bread.getAsJsonArray("portions").get(0).getAsJsonObject().get("grams").getAsDouble()).isEqualTo(50);
+        // 500 g of flour at 350 kcal in 800 g of bread
+        assertThat(bread.get("energy").getAsDouble()).isCloseTo(218.75, within(0.01));
+
+        JsonObject changed = ok("PUT", "/recipes/" + bread.get("id").getAsString(), "{\"finalWeight\": 1000}").object();
+        assertThat(changed.get("energy").getAsDouble()).isCloseTo(175, within(0.01));
+    }
+
+    @Test
+    void stacksKitchenwareAndTheProfile() {
+        String vitamin = ok("POST", "/foods", """
+                {"name": "%s", "kind": "supplement", "unitName": "tablet", "nutrients": [{"code": "vitamin_c", "value": 500}]}
+                """.formatted(uniqueName("vitamin c"))).object().get("id").getAsString();
+        JsonObject stack = ok("POST", "/stacks", """
+                {"name": "Morning", "items": [{"food": "%s", "amount": 1}], "days": [], "time": "07:00"}
+                """.formatted(vitamin)).object();
+        assertThat(stack.getAsJsonArray("items")).hasSize(1);
+        JsonObject day = ok("PUT", "/days/" + DAY + "/stacks/" + stack.get("id").getAsString(), "{\"taken\": true}").object();
+        assertThat(day.getAsJsonArray("stacks").get(0).getAsJsonObject().get("taken").getAsBoolean()).isTrue();
+
+        JsonObject pot = ok("POST", "/cookware", "{\"name\": \"Blue pot\", \"emptyWeight\": 900, \"lidWeight\": 400}").object();
+        assertThat(ok("GET", "/cookware", null).array().asList())
+                .anySatisfy(p -> assertThat(p.getAsJsonObject().get("id").getAsString()).isEqualTo(pot.get("id").getAsString()));
+
+        JsonObject profile = ok("PUT", "/profile", """
+                {"sex": "female", "age": 30, "height": 170, "bmrFormula": "mifflin_st_jeor", "computeTdee": true,
+                 "activityLevel": "sedentary", "automaticCalories": false, "manualLimit": 1900}
+                """).object();
+        assertThat(profile.get("sex").getAsString()).isEqualTo("female");
+        assertThat(profile.get("limit").getAsDouble()).isEqualTo(1900);
+        JsonObject weighed = ok("POST", "/profile/weight", "{\"weight\": 65}").object();
+        assertThat(weighed.get("weight").getAsDouble()).isEqualTo(65);
+        assertThat(weighed.get("bmr").getAsDouble()).isGreaterThan(1000);
+
+        JsonObject catalog = ok("GET", "/catalog", null).object();
+        assertThat(catalog.getAsJsonArray("nutrients").size()).isGreaterThan(50);
+        assertThat(catalog.getAsJsonArray("mealGroups")).isNotEmpty();
+        assertThat(call("GET", "/statistics/nutrients", Map.of("from", "2026-07-01", "to", "2026-07-07",
+                "nutrients", "energy,protein"), null).status()).isEqualTo(200);
+    }
+
+    @Test
+    void theAssistantProposesAndTheProposalIsLogged() throws Exception {
+        String apple = food(uniqueName("apple"), 52, 0.3);
+        AI ai = createAI();
+        ai.setMultimodal(true);
+        aiService.save(ai);
+        llm.enqueue(MockLLMResponse.toolCall("propose_entries", "{\"entries\": [{\"food\": \"" + apple
+                + "\", \"amount\": 150}]}"), MockLLMResponse.text("An apple."));
+        JsonObject answer = ok("POST", "/assistant/log", """
+                {"day": "%s", "messages": [{"role": "user", "text": "an apple", "images": ["%s"]}]}
+                """.formatted(DAY, png())).object();
+        assertThat(answer.get("text").getAsString()).isEqualTo("An apple.");
+        JsonObject proposed = answer.getAsJsonArray("proposal").get(0).getAsJsonObject();
+        assertThat(proposed.get("energy").getAsDouble()).isCloseTo(78, within(0.01));
+
+        Map<String, Object> accept = new HashMap<>();
+        accept.put("day", DAY);
+        accept.put("mealGroup", "Snacks");
+        accept.put("proposal", java.util.List.of(Map.of("food", proposed.getAsJsonObject("food").get("id").getAsString(),
+                "amount", 150)));
+        JsonArray entries = ok("POST", "/assistant/log/accept", ApiJson.GSON.toJson(accept)).array();
+        assertThat(entries).hasSize(1);
+        assertThat(entries.get(0).getAsJsonObject().get("mealGroup").getAsString()).isEqualTo("Snacks");
+    }
+
+    @Test
+    void withoutAModelTheAssistantSaysSo() {
+        Answer answer = call("POST", "/assistant/chat", "{\"day\": \"" + DAY + "\", \"messages\": [{\"text\": \"hi\"}]}");
+        assertThat(answer.status()).isEqualTo(409);
+    }
+
+    private static String png() throws Exception {
+        BufferedImage image = new BufferedImage(40, 30, BufferedImage.TYPE_INT_RGB);
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        ImageIO.write(image, "png", out);
+        return Base64.getEncoder().encodeToString(out.toByteArray());
+    }
+}

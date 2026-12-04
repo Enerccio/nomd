@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/NutrientInfo.schema.json",
+  "title": "NutrientInfo",
+  "description": "A nutrient of the catalog in the user's language.",
+  "type": "object",
+  "required": [
+    "code",
+    "name",
+    "unit"
+  ],
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "name": {
+      "type": "string"
+    },
+    "unit": {
+      "type": "string"
+    },
+    "parent": {
+      "type": "string"
+    }
+  }
+}

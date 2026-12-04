@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/MealGroup.schema.json",
+  "title": "MealGroup",
+  "description": "A group of the diary: its stable key and name.",
+  "type": "object",
+  "required": [
+    "key",
+    "name"
+  ],
+  "properties": {
+    "key": {
+      "type": "string"
+    },
+    "name": {
+      "type": "string"
+    }
+  }
+}

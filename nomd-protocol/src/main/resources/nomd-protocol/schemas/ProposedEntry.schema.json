@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/ProposedEntry.schema.json",
+  "title": "ProposedEntry",
+  "description": "An entry the model proposes.",
+  "type": "object",
+  "required": [
+    "food",
+    "amount"
+  ],
+  "properties": {
+    "food": {
+      "$ref": "FoodSummary.schema.json"
+    },
+    "amount": {
+      "type": "number"
+    },
+    "portion": {
+      "type": "string"
+    },
+    "amountText": {
+      "type": "string"
+    },
+    "grams": {
+      "type": "number"
+    },
+    "energy": {
+      "type": "number"
+    },
+    "protein": {
+      "type": "number"
+    },
+    "carbs": {
+      "type": "number"
+    },
+    "fat": {
+      "type": "number"
+    },
+    "note": {
+      "type": "string"
+    }
+  }
+}

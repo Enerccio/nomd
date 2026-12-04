@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/NutrientValue.schema.json",
+  "title": "NutrientValue",
+  "description": "The amount of one nutrient (its code in the catalog) in the unit of the catalog.",
+  "type": "object",
+  "required": [
+    "code",
+    "value"
+  ],
+  "properties": {
+    "code": {
+      "type": "string",
+      "description": "The nutrient's code (energy, protein, vitamin_c...)."
+    },
+    "value": {
+      "type": "number",
+      "description": "The amount."
+    }
+  }
+}

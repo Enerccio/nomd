@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/RecipeRequest.schema.json",
+  "title": "RecipeRequest",
+  "description": "A turn of the recipe assistant.",
+  "type": "object",
+  "required": [
+    "draft",
+    "messages"
+  ],
+  "properties": {
+    "recipe": {
+      "type": "string",
+      "description": "The recipe's id when it is saved."
+    },
+    "draft": {
+      "$ref": "RecipeDraftInput.schema.json"
+    },
+    "messages": {
+      "type": "array",
+      "items": {
+        "$ref": "ChatMessage.schema.json"
+      }
+    }
+  }
+}

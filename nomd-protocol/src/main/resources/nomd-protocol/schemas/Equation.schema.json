@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/Equation.schema.json",
+  "title": "Equation",
+  "description": "What a formula gives for the basal metabolic rate.",
+  "type": "object",
+  "required": [
+    "formula"
+  ],
+  "properties": {
+    "formula": {
+      "type": "string"
+    },
+    "kcal": {
+      "type": "number"
+    }
+  }
+}

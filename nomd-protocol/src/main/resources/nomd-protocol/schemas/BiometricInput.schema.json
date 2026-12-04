@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/BiometricInput.schema.json",
+  "title": "BiometricInput",
+  "description": "A measurement to record or change.",
+  "type": "object",
+  "properties": {
+    "metric": {
+      "type": "string",
+      "description": "Required to record."
+    },
+    "value": {
+      "type": "number"
+    },
+    "time": {
+      "type": "string",
+      "pattern": "^\\d{1,2}:\\d{2}$",
+      "description": "On the day; none: now (today) or noon."
+    },
+    "photo": {
+      "type": "string",
+      "contentEncoding": "base64",
+      "description": "A body photo (metric body_photo)."
+    }
+  }
+}

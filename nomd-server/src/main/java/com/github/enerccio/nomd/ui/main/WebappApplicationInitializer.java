@@ -3,6 +3,7 @@ package com.github.enerccio.nomd.ui.main;
 import com.github.enerccio.llm.commons.bound.SessionCookie;
 import com.github.enerccio.llm.commons.bound.SessionTrackingListener;
 import com.github.enerccio.llm.commons.ui.main.ApiServlet;
+import com.github.enerccio.llm.commons.ui.main.OAuthServlet;
 import com.github.enerccio.llm.commons.ui.main.HealthServlet;
 import jakarta.servlet.ServletContext;
 import jakarta.servlet.ServletException;
@@ -22,6 +23,8 @@ public class WebappApplicationInitializer implements WebApplicationInitializer {
         initRootApplicationContext(servletContext);
         servletContext.addServlet("HealthServlet", new HealthServlet()).addMapping(HealthServlet.PATH);
         servletContext.addServlet("ApiServlet", new ApiServlet()).addMapping(ApiServlet.PATH);
+        // the login of clients (the phone apps): the OAuth device login, the password login and the server's metadata
+        servletContext.addServlet("OAuthServlet", new OAuthServlet()).addMapping(OAuthServlet.PATHS);
     }
 
     @SuppressWarnings("UnusedReturnValue")

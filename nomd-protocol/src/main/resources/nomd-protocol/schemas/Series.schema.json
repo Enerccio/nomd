@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/Series.schema.json",
+  "title": "Series",
+  "description": "Values by day.",
+  "type": "object",
+  "required": [
+    "code",
+    "points"
+  ],
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "name": {
+      "type": "string"
+    },
+    "unit": {
+      "type": "string"
+    },
+    "points": {
+      "type": "array",
+      "items": {
+        "$ref": "Point.schema.json"
+      }
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/StackItem.schema.json",
+  "title": "StackItem",
+  "description": "A supplement in a stack.",
+  "type": "object",
+  "required": [
+    "food",
+    "amount"
+  ],
+  "properties": {
+    "food": {
+      "$ref": "FoodSummary.schema.json"
+    },
+    "amount": {
+      "type": "number"
+    },
+    "portion": {
+      "type": "string"
+    }
+  }
+}

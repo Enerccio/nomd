@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/Choice.schema.json",
+  "title": "Choice",
+  "description": "A choice and its name in the user's language.",
+  "type": "object",
+  "required": [
+    "code",
+    "name"
+  ],
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "name": {
+      "type": "string"
+    }
+  }
+}

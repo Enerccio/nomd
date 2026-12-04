@@ -50,4 +50,21 @@ class SchemaFilesTest {
             assertThat(text).contains("version: \"" + NomdProtocol.VERSION + "\"");
         }
     }
+
+    @Test
+    void openApiNamesOnlySchemasThatExist() throws IOException {
+        String text = Files.readString(SCHEMAS.resolveSibling("openapi.yaml"), StandardCharsets.UTF_8);
+        java.util.regex.Matcher matcher = java.util.regex.Pattern.compile("\\$ref: \"schemas/([A-Za-z]+)\\.schema\\.json\"")
+                .matcher(text);
+        int count = 0;
+        while (matcher.find()) {
+            assertThat(SCHEMAS.resolve(matcher.group(1) + ".schema.json")).exists();
+            count++;
+        }
+        assertThat(count).isPositive();
+        matcher = java.util.regex.Pattern.compile("#/components/schemas/([A-Za-z]+)").matcher(text);
+        while (matcher.find()) {
+            assertThat(text).contains("    " + matcher.group(1) + ":\n      $ref: \"schemas/");
+        }
+    }
 }

@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/PhotoInput.schema.json",
+  "title": "PhotoInput",
+  "description": "A photo to set: a JPEG in base64; none removes the photo.",
+  "type": "object",
+  "properties": {
+    "photo": {
+      "type": "string",
+      "contentEncoding": "base64"
+    }
+  }
+}

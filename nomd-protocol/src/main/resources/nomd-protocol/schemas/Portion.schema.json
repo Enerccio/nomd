@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/Portion.schema.json",
+  "title": "Portion",
+  "description": "A portion of a food: its stable key, its name (\"1 slice\"), its grams, and for a recipe divided into portions the count it is divided into (its grams follow the final weight).",
+  "type": "object",
+  "required": [
+    "name"
+  ],
+  "properties": {
+    "key": {
+      "type": "string",
+      "description": "Stable key; left out when a new portion is sent, nomd gives one."
+    },
+    "name": {
+      "type": "string",
+      "description": "What the user calls it."
+    },
+    "grams": {
+      "type": "number",
+      "description": "What one weighs; none for a portion of a supplement counted in units."
+    },
+    "servings": {
+      "type": "number",
+      "description": "Into how many such portions a recipe is divided."
+    }
+  }
+}

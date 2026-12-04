@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/DayBudget.schema.json",
+  "title": "DayBudget",
+  "description": "The energy of a day: eaten, burned, the daily limit and what is left.",
+  "type": "object",
+  "required": [
+    "eaten",
+    "burned",
+    "exerciseAdds"
+  ],
+  "properties": {
+    "eaten": {
+      "type": "number"
+    },
+    "burned": {
+      "type": "number"
+    },
+    "limit": {
+      "type": "number"
+    },
+    "exerciseAdds": {
+      "type": "boolean",
+      "description": "Whether exercise adds to the budget."
+    },
+    "budget": {
+      "type": "number"
+    },
+    "left": {
+      "type": "number"
+    }
+  }
+}

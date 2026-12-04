@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/Cookware.schema.json",
+  "title": "Cookware",
+  "description": "A pot, pan, bowl or box: what it weighs empty and its lid.",
+  "type": "object",
+  "required": [
+    "id",
+    "name",
+    "hasPhoto"
+  ],
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "name": {
+      "type": "string"
+    },
+    "emptyWeight": {
+      "type": "number"
+    },
+    "lidWeight": {
+      "type": "number"
+    },
+    "hasPhoto": {
+      "type": "boolean"
+    }
+  }
+}

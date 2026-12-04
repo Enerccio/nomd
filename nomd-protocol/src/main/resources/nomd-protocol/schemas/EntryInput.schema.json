@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/EntryInput.schema.json",
+  "title": "EntryInput",
+  "description": "A food to log.",
+  "type": "object",
+  "required": [
+    "food",
+    "amount"
+  ],
+  "properties": {
+    "food": {
+      "type": "string"
+    },
+    "amount": {
+      "type": "number"
+    },
+    "portion": {
+      "type": "string"
+    },
+    "mealGroup": {
+      "type": "string"
+    },
+    "time": {
+      "type": "string",
+      "pattern": "^\\d{1,2}:\\d{2}$"
+    }
+  }
+}

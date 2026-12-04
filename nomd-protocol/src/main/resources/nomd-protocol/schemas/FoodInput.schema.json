@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/FoodInput.schema.json",
+  "title": "FoodInput",
+  "description": "A food or a supplement to create or change: a field left out keeps its value.",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "Required to create."
+    },
+    "kind": {
+      "type": "string",
+      "description": "food or supplement (a recipe goes to /recipes)."
+    },
+    "brand": {
+      "type": "string"
+    },
+    "category": {
+      "type": "string"
+    },
+    "notes": {
+      "type": "string"
+    },
+    "barcodes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "unitName": {
+      "type": "string"
+    },
+    "portions": {
+      "type": "array",
+      "items": {
+        "$ref": "Portion.schema.json"
+      }
+    },
+    "defaultPortion": {
+      "type": "string"
+    },
+    "nutrients": {
+      "type": "array",
+      "items": {
+        "$ref": "NutrientValue.schema.json"
+      },
+      "description": "Per 100 g (per unit); sent, they replace the food's."
+    }
+  }
+}

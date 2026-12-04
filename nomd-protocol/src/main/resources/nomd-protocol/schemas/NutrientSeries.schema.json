@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/NutrientSeries.schema.json",
+  "title": "NutrientSeries",
+  "description": "Nutrients by day.",
+  "type": "object",
+  "required": [
+    "series"
+  ],
+  "properties": {
+    "series": {
+      "type": "array",
+      "items": {
+        "$ref": "Series.schema.json"
+      }
+    }
+  }
+}

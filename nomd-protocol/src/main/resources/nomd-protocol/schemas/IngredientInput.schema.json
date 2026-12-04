@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/IngredientInput.schema.json",
+  "title": "IngredientInput",
+  "description": "An ingredient to save: the food's id, the amount (grams or a count of the portion).",
+  "type": "object",
+  "required": [
+    "food",
+    "amount"
+  ],
+  "properties": {
+    "food": {
+      "type": "string"
+    },
+    "amount": {
+      "type": "number"
+    },
+    "portion": {
+      "type": "string"
+    }
+  }
+}

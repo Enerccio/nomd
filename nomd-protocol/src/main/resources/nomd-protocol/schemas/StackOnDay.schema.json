@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/StackOnDay.schema.json",
+  "title": "StackOnDay",
+  "description": "A supplement stack planned on a day.",
+  "type": "object",
+  "required": [
+    "stack",
+    "name",
+    "autoLog",
+    "taken",
+    "skipped"
+  ],
+  "properties": {
+    "stack": {
+      "type": "string"
+    },
+    "name": {
+      "type": "string"
+    },
+    "time": {
+      "type": "string",
+      "pattern": "^\\d{1,2}:\\d{2}$"
+    },
+    "autoLog": {
+      "type": "boolean"
+    },
+    "taken": {
+      "type": "boolean"
+    },
+    "skipped": {
+      "type": "boolean",
+      "description": "Unticked: it does not log itself again that day."
+    }
+  }
+}

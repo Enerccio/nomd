@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/Activity.schema.json",
+  "title": "Activity",
+  "description": "An activity of exercise (the Compendium of Physical Activities).",
+  "type": "object",
+  "required": [
+    "code",
+    "heading",
+    "description",
+    "met"
+  ],
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "heading": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "met": {
+      "type": "number"
+    }
+  }
+}

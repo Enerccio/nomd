@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/ProposedInput.schema.json",
+  "title": "ProposedInput",
+  "description": "An entry of a proposal as the user left it.",
+  "type": "object",
+  "required": [
+    "food",
+    "amount"
+  ],
+  "properties": {
+    "food": {
+      "type": "string"
+    },
+    "amount": {
+      "type": "number"
+    },
+    "portion": {
+      "type": "string"
+    },
+    "amountText": {
+      "type": "string"
+    },
+    "note": {
+      "type": "string"
+    }
+  }
+}

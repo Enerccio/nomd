@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/FoodKind.schema.json",
+  "title": "FoodKind",
+  "description": "What a food is: a food, a recipe (made of ingredients) or a supplement (values per unit).",
+  "type": "string",
+  "enum": [
+    "food",
+    "recipe",
+    "supplement"
+  ]
+}

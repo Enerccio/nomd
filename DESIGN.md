@@ -8,7 +8,7 @@ boots to the login and a workspace with the diary and the food sections (see [Wo
 services, tests; see [Data model](#data-model)). A food opens in its section with its label, portions and values, editable when it is the user's own; a recipe is edited there by its ingredients (a tree that opens recipes in recipes), final weight (the difference counted as water) and portions by count or weight (see [Workspace](#workspace)). The settings have the user's body and daily energy (BMR, TDEE, the daily calorie limit, see [Body and daily energy](#body-and-daily-energy-settings--general)). nomd's own data file (export and import of a user's foods, recipes, diary, biometrics, exercise and targets, an
 upload in the Diary part, see [Data file](#data-file)) and the shared foods: reference databases (one read-only SQLite file each; the foods in use are cached in the main database, see [Reference databases](#reference-databases-and-the-cache-of-used-foods-decided)): imports for USDA FoodData Central (with Branded Foods), the German BLS 4.0, the Czech NutriDatabáze, the Canadian Nutrient File, the Swiss Food Composition Database, the Swedish Food Agency's database, the Japanese standard tables, Ciqual, CoFID, Fineli and Open Food Facts (Admin
 → Food databases, see [USDA import](#usda-import), [BLS import](#bls-import) and
-[NutriDatabáze import](#nutridatabáze-import), [CNF import](#cnf-import), [Swiss import](#swiss-import), [Swedish import](#swedish-import), [Japanese import](#japanese-import), [Ciqual import](#ciqual-import), [CoFID import](#cofid-import), [Fineli import](#fineli-import), [Open Food Facts import](#open-food-facts-import)). The diary is built, with its AI evaluation of the day (see [The diary](#the-diary) and [The diary's language model](#the-diarys-language-model)), and so are the Dashboard and the Statistics (see [Dashboard and statistics](#dashboard-and-statistics)), logging and creating foods from photos, foods' photos and the recipe assistant (see [Logging from photos](#logging-from-photos)), and supplement stacks with nutrient targets and their upper limits (see [Supplements](#supplements)); matching, language logging and the API are not yet. Personal data
+[NutriDatabáze import](#nutridatabáze-import), [CNF import](#cnf-import), [Swiss import](#swiss-import), [Swedish import](#swedish-import), [Japanese import](#japanese-import), [Ciqual import](#ciqual-import), [CoFID import](#cofid-import), [Fineli import](#fineli-import), [Open Food Facts import](#open-food-facts-import)). The diary is built, with its AI evaluation of the day (see [The diary](#the-diary) and [The diary's language model](#the-diarys-language-model)), and so are the Dashboard and the Statistics (see [Dashboard and statistics](#dashboard-and-statistics)), logging and creating foods from photos, foods' photos and the recipe assistant (see [Logging from photos](#logging-from-photos)), and supplement stacks with nutrient targets and their upper limits (see [Supplements](#supplements)); the HTTP API for the phone apps (see [API and MCP](#api-and-mcp)); matching, language logging and the MCP server are not yet. Personal data
 used during development (Cronometer exports, foods and recipes read from Cronometer) lives in `private/`, never in
 git.
 
@@ -78,6 +78,17 @@ calls. nomd's calls are routes: search foods, get a food, log entries, read a da
 custom foods, recipes, biometrics. The MCP server is a thin layer that exposes the same operations as tools, so the
 API and MCP cannot drift apart. Both are described in `nomd-protocol`.
 
+Built (the HTTP API): the routes are in `nomd-server`'s `api` package (`DiaryApi`, `FoodsApi`, `SupplementsApi`,
+`ProfileApi`, `AssistantApi`, registered by `NomdApi`), described by `nomd-protocol`'s `openapi.yaml` and its JSON
+Schemas, which `NomdApiTest` checks the answers against. They cover everything a phone user does without the web: the
+diary day (entries, exercise, measurements, supplement ticks, the budget, finishing, the note, the evaluation and the
+chat), foods (search, barcode, own foods with their photos, recipes with a preview), supplement stacks, kitchenware,
+the profile (body and daily energy), targets (read only), statistics, and the assistant (logging and foods from words
+and photos, the recipe assistant, kitchenware from photos). Not in the API: prompt templates, labels, meal groups and
+other advanced settings, administration. Login of a phone: the platform's OAuth (on by default in nomd, for every
+user): scanning the pairing QR of Settings → API keys logs the app in by itself (`pairing_offer`), or login and
+password (the platform's `password` grant), or the device code approved in the web.
+
 ## Food database
 
 Foods are normalised to **per 100 g** (or per 100 ml for liquids with a density), plus a table of portions
@@ -111,7 +122,7 @@ Branded products and the user's own:
 |---|---|---|---|
 | Open Food Facts | barcodes, branded products, label nutrients only | ODbL | branded products, every product with a name and energy (**imported**, a reference file); unknown barcodes fetched on demand |
 | USDA FoodData Central Branded Foods | US packaged products, barcodes, label nutrients only | CC0 | US products (**imported**, a reference file) |
-| kaloricketabulky.cz (plugin) | ~1.1 M Czech/Slovak foods and products, label-level nutrients | site terms, see below | local products the others lack, looked up on demand |
+| kaloricketabulky.cz (plugin, not planned) | ~1.1 M Czech/Slovak foods and products, label-level nutrients | site terms, see below | was: local products the others lack; label photos cover them now |
 | Custom foods | user's own, usually from a label | — | everything local the others lack |
 | Recipes | sums of ingredients | — | home cooking, batch cooking |
 
@@ -213,6 +224,8 @@ down, and never import in bulk. (Bulk work is exactly what hit HTTP 429 when Cro
 two requests a second.)
 
 ### kaloricketabulky.cz (plugin)
+
+**Not planned (decided 2026-12-04):** foods from label photos (the photo dialogs and the recipe assistant create a missing product from its label, see [Logging from photos](#logging-from-photos)) cover what this plugin was for, without depending on a site's terms, its user-entered data or scraping. The notes below stay in case it is wanted after all.
 
 The largest Czech and Slovak food database (Dine4fit, a.s.): about 1.1 million foods and products at
 `https://www.kaloricketabulky.cz/tabulka-potravin`, mostly entered by users from labels. It probably already has most
@@ -1158,7 +1171,7 @@ The rules are in `CLAUDE.md`. The model id is not written into commit messages, 
    custom foods, recipes (diary done: table, groups, finished days, calendar, information panel; dashboard and
    statistics graphs done).
 3. **Language logging**: text logging, label OCR (done: foods from label photos, logging from photos, the recipe assistant), recipe import.
-4. **API and MCP**: routes, `nomd-protocol`, the MCP endpoint.
+4. **API and MCP**: routes, `nomd-protocol` (done: the HTTP API and its schemas), the MCP endpoint.
 5. **Kitchen**: cookware (done: the kitchenware section, reading a piece from photos, a recipe weighed in a container), the weighing calculator, batches and their expiry.
 6. **Phone apps**: logging, scanner, calculator, HealthKit.
 7. **Supplements and labs**: stacks with upper limits (done), lab PDFs.
@@ -1168,6 +1181,10 @@ The rules are in `CLAUDE.md`. The model id is not written into commit messages, 
    prompt templates and tools to look into foods and recipes, and keeps its comment on the day; the diary's chat
    (done) asks the same model anything about the diary.
 10. **Later**: receipts, household sharing, Czech interface (nomd's texts), export to Cronometer CSV.
+11. **Translated names** (to do): food and exercise names come in the databases' language (mostly English). For a
+    user whose interface is in another language, a name is translated by a language model on first access with a
+    short prompt, on a model of its own (a small, cheap one such as Haiku, set apart from the diary's model), and
+    kept, so each name is translated once per language; the original stays the one searched and stored.
 
 ## Open decisions
 

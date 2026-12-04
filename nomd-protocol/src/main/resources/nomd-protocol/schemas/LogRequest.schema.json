@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/LogRequest.schema.json",
+  "title": "LogRequest",
+  "description": "A turn of logging food from words and photos.",
+  "type": "object",
+  "required": [
+    "day",
+    "messages"
+  ],
+  "properties": {
+    "day": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "mealGroup": {
+      "type": "string"
+    },
+    "messages": {
+      "type": "array",
+      "items": {
+        "$ref": "ChatMessage.schema.json"
+      }
+    },
+    "proposal": {
+      "type": "array",
+      "items": {
+        "$ref": "ProposedInput.schema.json"
+      },
+      "description": "The proposal as it stands."
+    }
+  }
+}

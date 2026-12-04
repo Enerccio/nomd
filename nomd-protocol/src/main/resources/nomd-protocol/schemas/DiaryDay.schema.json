@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/DiaryDay.schema.json",
+  "title": "DiaryDay",
+  "description": "A day of the diary.",
+  "type": "object",
+  "required": [
+    "day",
+    "today",
+    "completed",
+    "entries",
+    "exercises",
+    "biometrics",
+    "stacks",
+    "totals",
+    "budget",
+    "mealGroups"
+  ],
+  "properties": {
+    "day": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "today": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+      "description": "The user's today."
+    },
+    "completed": {
+      "type": "boolean"
+    },
+    "note": {
+      "type": "string"
+    },
+    "aiNote": {
+      "type": "string"
+    },
+    "entries": {
+      "type": "array",
+      "items": {
+        "$ref": "DiaryEntry.schema.json"
+      }
+    },
+    "exercises": {
+      "type": "array",
+      "items": {
+        "$ref": "Exercise.schema.json"
+      }
+    },
+    "biometrics": {
+      "type": "array",
+      "items": {
+        "$ref": "Biometric.schema.json"
+      }
+    },
+    "stacks": {
+      "type": "array",
+      "items": {
+        "$ref": "StackOnDay.schema.json"
+      }
+    },
+    "totals": {
+      "type": "array",
+      "items": {
+        "$ref": "NutrientValue.schema.json"
+      }
+    },
+    "budget": {
+      "$ref": "DayBudget.schema.json"
+    },
+    "mealGroups": {
+      "type": "array",
+      "items": {
+        "$ref": "MealGroup.schema.json"
+      }
+    }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/WeightInput.schema.json",
+  "title": "WeightInput",
+  "description": "A weight measured now.",
+  "type": "object",
+  "required": [
+    "weight"
+  ],
+  "properties": {
+    "weight": {
+      "type": "number",
+      "description": "kg"
+    },
+    "bodyFat": {
+      "type": "number",
+      "description": "%"
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/DayChange.schema.json",
+  "title": "DayChange",
+  "description": "A change of a day.",
+  "type": "object",
+  "properties": {
+    "completed": {
+      "type": "boolean"
+    },
+    "note": {
+      "type": "string"
+    }
+  }
+}

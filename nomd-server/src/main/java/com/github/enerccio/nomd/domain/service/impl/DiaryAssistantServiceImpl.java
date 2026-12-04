@@ -1221,6 +1221,10 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
         if (text.matches("\\d+")) {
             return foodService.findVisible(Long.parseLong(text));
         }
+        if (text.matches("[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}")) {
+            // a food's id in the HTTP API
+            return foodService.findVisible(text);
+        }
         int colon = text.indexOf(':');
         return colon <= 0 ? null : foodService.findReference(text.substring(0, colon), text.substring(colon + 1));
     }

@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/RecipeAnswer.schema.json",
+  "title": "RecipeAnswer",
+  "description": "The model's answer, the recipe and the foods it created.",
+  "type": "object",
+  "required": [
+    "text",
+    "draft",
+    "created"
+  ],
+  "properties": {
+    "text": {
+      "type": "string"
+    },
+    "draft": {
+      "$ref": "RecipeDraft.schema.json"
+    },
+    "created": {
+      "type": "array",
+      "items": {
+        "$ref": "FoodSummary.schema.json"
+      }
+    }
+  }
+}

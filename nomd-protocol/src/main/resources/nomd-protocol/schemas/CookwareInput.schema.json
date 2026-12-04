@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/CookwareInput.schema.json",
+  "title": "CookwareInput",
+  "description": "A piece to create or change.",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string"
+    },
+    "emptyWeight": {
+      "type": "number"
+    },
+    "lidWeight": {
+      "type": "number"
+    },
+    "photo": {
+      "type": "string",
+      "contentEncoding": "base64"
+    }
+  }
+}

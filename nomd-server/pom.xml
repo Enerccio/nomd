@@ -87,6 +87,13 @@
       <artifactId>nomd-protocol</artifactId>
       <version>${project.version}</version>
     </dependency>
+    <!-- the API's answers checked against nomd-protocol's schemas (NomdApiTest) -->
+    <dependency>
+      <groupId>com.networknt</groupId>
+      <artifactId>json-schema-validator</artifactId>
+      <version>1.5.6</version>
+      <scope>test</scope>
+    </dependency>
 
     <dependency>
       <groupId>com.vaadin</groupId>

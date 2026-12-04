@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/RecipeDraftInput.schema.json",
+  "title": "RecipeDraftInput",
+  "description": "A recipe as it stands in the app's editor.",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string"
+    },
+    "ingredients": {
+      "type": "array",
+      "items": {
+        "$ref": "IngredientInput.schema.json"
+      }
+    },
+    "finalWeight": {
+      "type": "number"
+    },
+    "portions": {
+      "type": "array",
+      "items": {
+        "$ref": "Portion.schema.json"
+      }
+    }
+  }
+}

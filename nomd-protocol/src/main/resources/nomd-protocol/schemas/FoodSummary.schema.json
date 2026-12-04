@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/FoodSummary.schema.json",
+  "title": "FoodSummary",
+  "description": "A food as a list shows it: values per 100 g (per unit of a supplement).",
+  "type": "object",
+  "required": [
+    "id",
+    "name",
+    "kind",
+    "own",
+    "perUnit",
+    "portions",
+    "hasPhoto"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Its id: a uuid, or source:id of a food database not in use yet."
+    },
+    "name": {
+      "type": "string"
+    },
+    "brand": {
+      "type": "string"
+    },
+    "kind": {
+      "$ref": "FoodKind.schema.json"
+    },
+    "own": {
+      "type": "boolean",
+      "description": "Whether it is the user's (they may change it)."
+    },
+    "perUnit": {
+      "type": "boolean",
+      "description": "Values per unit (a supplement), not per 100 g."
+    },
+    "unitName": {
+      "type": "string",
+      "description": "The unit's name (tablet)."
+    },
+    "source": {
+      "type": "string",
+      "description": "The database it comes from."
+    },
+    "energy": {
+      "type": "number",
+      "description": "kcal per 100 g."
+    },
+    "protein": {
+      "type": "number",
+      "description": "g per 100 g."
+    },
+    "carbs": {
+      "type": "number",
+      "description": "g per 100 g."
+    },
+    "fat": {
+      "type": "number",
+      "description": "g per 100 g."
+    },
+    "portions": {
+      "type": "array",
+      "items": {
+        "$ref": "Portion.schema.json"
+      }
+    },
+    "defaultPortion": {
+      "type": "string",
+      "description": "The portion offered first (@grams for grams)."
+    },
+    "lastAmount": {
+      "type": "number",
+      "description": "What the user logged last time."
+    },
+    "lastPortion": {
+      "type": "string",
+      "description": "The portion of the last time."
+    },
+    "hasPhoto": {
+      "type": "boolean",
+      "description": "Whether GET /foods/{food}/photo has one."
+    }
+  }
+}

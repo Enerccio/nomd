@@ -1,0 +1,196 @@
+package com.github.enerccio.nomd.api;
+
+import com.github.enerccio.llm.commons.api.ApiException;
+import com.github.enerccio.nomd.domain.collections.Nutrient;
+import com.github.enerccio.nomd.domain.model.Amounts;
+import com.github.enerccio.nomd.domain.model.impl.Biometric;
+import com.github.enerccio.nomd.domain.model.impl.Cookware;
+import com.github.enerccio.nomd.domain.model.impl.DiaryEntry;
+import com.github.enerccio.nomd.domain.model.impl.Exercise;
+import com.github.enerccio.nomd.domain.model.impl.Food;
+import com.github.enerccio.nomd.domain.model.impl.RecipeIngredient;
+import com.github.enerccio.nomd.domain.service.FoodService;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
+import org.springframework.beans.factory.annotation.Autowired;
+
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
+import java.util.Map;
+
+/**
+ * The objects of the API as JSON, the shapes of the schemas of {@code nomd-protocol}: a food as a list shows it
+ * ({@code FoodSummary}) and whole ({@code Food}), a diary entry, an exercise, a measurement, a piece of kitchenware. And
+ * the food a call names: its id (uuid) or {@code source:id} of a food database.
+ */
+public class ApiViews {
+
+    @Autowired
+    private FoodService foodService;
+
+    // --- foods ---
+
+    /** The id of a food in the API: its uuid, or {@code source:id} for a food of a database that is not in use yet. */
+    public static String foodId(Food food) {
+        if (food.getId() == null && food.getSource() != null && food.getSourceId() != null) {
+            return food.getSource() + ":" + food.getSourceId();
+        }
+        return food.getUuid();
+    }
+
+    /** The food a call names that the user may see; 404 when there is none. */
+    public Food food(String id) throws Exception {
+        Food food = null;
+        if (id != null && !id.isBlank()) {
+            String text = id.strip();
+            int colon = text.indexOf(':');
+            food = colon > 0 ? foodService.findReference(text.substring(0, colon), text.substring(colon + 1))
+                    : foodService.findVisible(text);
+        }
+        if (food == null || food.isDeleted()) {
+            throw new ApiException(404, "No food " + id);
+        }
+        return food;
+    }
+
+    /** The user's own food a call names; 404 when it is not theirs (a shared food is changed by an administrator, in the web). */
+    public Food ownFood(String id) throws Exception {
+        Food food = food(id);
+        if (food.isShared() || food.getId() == null) {
+            throw new ApiException(403, "Only your own foods are changed here: " + food.getName() + " is shared");
+        }
+        return food;
+    }
+
+    /** A food as lists show it: its name, kind, portions and the energy and macronutrients of 100 g (or a unit). */
+    public JsonObject foodSummary(Food food) throws Exception {
+        return foodSummary(food, foodService.getNutrients(food));
+    }
+
+    public JsonObject foodSummary(Food food, Map<Nutrient, Double> values) {
+        JsonObject json = new JsonObject();
+        json.addProperty("id", foodId(food));
+        json.addProperty("name", food.getName());
+        ApiJson.put(json, "brand", food.getBrand());
+        json.addProperty("kind", ApiJson.enumName(food.getKind()));
+        json.addProperty("own", !food.isShared() && food.getId() != null);
+        json.addProperty("perUnit", food.isPerUnit());
+        ApiJson.put(json, "unitName", food.getUnitName());
+        ApiJson.put(json, "source", food.getSource());
+        ApiJson.put(json, "energy", values.get(Nutrient.ENERGY));
+        ApiJson.put(json, "protein", values.get(Nutrient.PROTEIN));
+        ApiJson.put(json, "carbs", values.get(Nutrient.CARBS));
+        ApiJson.put(json, "fat", values.get(Nutrient.FAT));
+        json.add("portions", ApiJson.portions(food.getPortions()));
+        ApiJson.put(json, "defaultPortion", food.getDefaultPortion());
+        ApiJson.put(json, "lastAmount", food.getLastAmount());
+        ApiJson.put(json, "lastPortion", food.getLastPortion());
+        json.addProperty("hasPhoto", food.getPhoto() != null);
+        return json;
+    }
+
+    /** A food whole: the summary, its details and every nutrient value; a recipe also with its ingredients and weights. */
+    public JsonObject food(Food food) throws Exception {
+        Map<Nutrient, Double> values = foodService.getNutrients(food);
+        JsonObject json = foodSummary(food, values);
+        ApiJson.put(json, "category", food.getCategory());
+        json.add("barcodes", ApiJson.strings(food.getBarcodes() == null ? java.util.List.<String>of() : food.getBarcodes(),
+                code -> code));
+        ApiJson.put(json, "notes", food.getNotes());
+        ApiJson.put(json, "sourceUrl", food.getSourceUrl());
+        json.addProperty("provenance", ApiJson.enumName(food.getProvenance()));
+        json.add("nutrients", ApiJson.nutrients(values, 1));
+        if (food.isRecipe()) {
+            JsonArray ingredients = new JsonArray();
+            if (food.getId() != null) {
+                for (RecipeIngredient ingredient : foodService.getIngredients(food)) {
+                    ingredients.add(ingredient(ingredient));
+                }
+            }
+            json.add("ingredients", ingredients);
+            ApiJson.put(json, "rawWeight", food.getRawWeight());
+            ApiJson.put(json, "finalWeight", food.getCookedWeight());
+        }
+        return json;
+    }
+
+    public JsonObject ingredient(RecipeIngredient ingredient) throws Exception {
+        JsonObject json = new JsonObject();
+        json.add("food", foodSummary(ingredient.getFood()));
+        ApiJson.put(json, "amount", ingredient.getAmount());
+        ApiJson.put(json, "portion", ingredient.getPortion());
+        Double grams = ingredient.getGrams();
+        if (grams == null && ingredient.getAmount() != null) {
+            try {
+                grams = Amounts.resolve(ingredient.getFood(), ingredient.getAmount(), ingredient.getPortion()).grams();
+            } catch (IllegalArgumentException e) {
+                grams = null;
+            }
+        }
+        ApiJson.put(json, "grams", grams);
+        return json;
+    }
+
+    // --- the diary ---
+
+    public JsonObject entry(DiaryEntry entry) throws Exception {
+        Map<Nutrient, Double> values = foodService.getNutrients(entry.getFood());
+        double factor = entry.getFactor();
+        JsonObject json = new JsonObject();
+        json.addProperty("id", entry.getUuid());
+        json.addProperty("day", entry.getDay().toString());
+        json.add("food", foodSummary(entry.getFood(), values));
+        ApiJson.put(json, "amount", entry.getAmount());
+        ApiJson.put(json, "portion", entry.getPortion());
+        ApiJson.put(json, "unitLabel", entry.getUnitLabel());
+        ApiJson.put(json, "grams", entry.getGrams());
+        ApiJson.put(json, "mealGroup", entry.getMealGroup());
+        ApiJson.put(json, "time", entry.getTime());
+        if (entry.getStack() != null) {
+            json.addProperty("fromStack", true);
+        }
+        ApiJson.put(json, "energy", times(values.get(Nutrient.ENERGY), factor));
+        ApiJson.put(json, "protein", times(values.get(Nutrient.PROTEIN), factor));
+        ApiJson.put(json, "carbs", times(values.get(Nutrient.CARBS), factor));
+        ApiJson.put(json, "fat", times(values.get(Nutrient.FAT), factor));
+        return json;
+    }
+
+    private static Double times(Double value, double factor) {
+        return value == null ? null : value * factor;
+    }
+
+    public static JsonObject exercise(Exercise exercise) {
+        JsonObject json = new JsonObject();
+        json.addProperty("id", exercise.getUuid());
+        json.addProperty("day", exercise.getDay().toString());
+        ApiJson.put(json, "activity", exercise.getActivity());
+        ApiJson.put(json, "name", exercise.getName());
+        ApiJson.put(json, "minutes", exercise.getMinutes());
+        json.addProperty("energy", ApiJson.round(exercise.getEnergy()));
+        ApiJson.put(json, "time", exercise.getTime());
+        return json;
+    }
+
+    public static JsonObject biometric(Biometric biometric) {
+        JsonObject json = new JsonObject();
+        json.addProperty("id", biometric.getUuid());
+        json.addProperty("metric", biometric.getMetric());
+        json.addProperty("value", ApiJson.round(biometric.getValue()));
+        ApiJson.put(json, "unit", biometric.getUnit());
+        json.addProperty("time", DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(
+                biometric.getMeasuredAt().toInstant().atZone(ZoneId.systemDefault())));
+        json.addProperty("hasPhoto", biometric.getPhoto() != null);
+        return json;
+    }
+
+    public static JsonObject cookware(Cookware piece) {
+        JsonObject json = new JsonObject();
+        json.addProperty("id", piece.getUuid());
+        json.addProperty("name", piece.getName());
+        ApiJson.put(json, "emptyWeight", piece.getEmptyWeight());
+        ApiJson.put(json, "lidWeight", piece.getLidWeight());
+        json.addProperty("hasPhoto", piece.getPhoto() != null);
+        return json;
+    }
+}

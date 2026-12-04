@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/Catalog.schema.json",
+  "title": "Catalog",
+  "description": "Names and units the app shows.",
+  "type": "object",
+  "required": [
+    "nutrients",
+    "metrics",
+    "mealGroups",
+    "portionsFirst",
+    "sexes",
+    "activityLevels",
+    "bmrFormulas"
+  ],
+  "properties": {
+    "nutrients": {
+      "type": "array",
+      "items": {
+        "$ref": "NutrientInfo.schema.json"
+      }
+    },
+    "metrics": {
+      "type": "array",
+      "items": {
+        "$ref": "Metric.schema.json"
+      }
+    },
+    "mealGroups": {
+      "type": "array",
+      "items": {
+        "$ref": "MealGroup.schema.json"
+      }
+    },
+    "portionsFirst": {
+      "type": "boolean"
+    },
+    "sexes": {
+      "type": "array",
+      "items": {
+        "$ref": "Choice.schema.json"
+      }
+    },
+    "activityLevels": {
+      "type": "array",
+      "items": {
+        "$ref": "Choice.schema.json"
+      }
+    },
+    "bmrFormulas": {
+      "type": "array",
+      "items": {
+        "$ref": "Choice.schema.json"
+      }
+    }
+  }
+}

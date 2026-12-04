@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/RecipePreview.schema.json",
+  "title": "RecipePreview",
+  "description": "The values a recipe would have.",
+  "type": "object",
+  "required": [
+    "rawWeight",
+    "totals",
+    "per100"
+  ],
+  "properties": {
+    "rawWeight": {
+      "type": "number"
+    },
+    "finalWeight": {
+      "type": "number"
+    },
+    "totals": {
+      "type": "array",
+      "items": {
+        "$ref": "NutrientValue.schema.json"
+      },
+      "description": "The whole dish."
+    },
+    "per100": {
+      "type": "array",
+      "items": {
+        "$ref": "NutrientValue.schema.json"
+      },
+      "description": "Per 100 g of the dish."
+    }
+  }
+}

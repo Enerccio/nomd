@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/RecipeDraft.schema.json",
+  "title": "RecipeDraft",
+  "description": "The recipe as the model left it (not saved).",
+  "type": "object",
+  "required": [
+    "ingredients",
+    "portions",
+    "rawWeight"
+  ],
+  "properties": {
+    "name": {
+      "type": "string"
+    },
+    "ingredients": {
+      "type": "array",
+      "items": {
+        "$ref": "Ingredient.schema.json"
+      }
+    },
+    "finalWeight": {
+      "type": "number"
+    },
+    "portions": {
+      "type": "array",
+      "items": {
+        "$ref": "Portion.schema.json"
+      }
+    },
+    "rawWeight": {
+      "type": "number"
+    }
+  }
+}

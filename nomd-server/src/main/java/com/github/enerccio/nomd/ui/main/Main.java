@@ -5,6 +5,7 @@ import com.github.enerccio.nomd.loc.NM_L;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import com.github.enerccio.llm.commons.ui.dialogs.DeviceApprovalDialog;
 import com.github.enerccio.llm.commons.ui.main.CssRegistry;
 import com.github.enerccio.llm.commons.ui.main.LoginCheckRoute;
 
@@ -171,6 +172,10 @@ public class Main extends LoginCheckRoute {
             add(new BuildInfoFooter());
             workspace.refresh();
             workspace.restoreAutosaved();
+            // a device of the OAuth device login sent the user here (/?device=<code>): ask to approve it; a reload must not ask again
+            if (DeviceApprovalDialog.openIfAsked(UI.getCurrent().getActiveViewLocation(), null)) {
+                UI.getCurrent().getPage().getHistory().replaceState(null, "");
+            }
         } catch (Exception e) {
             UIUtils.internalServerError(loc, e);
         }

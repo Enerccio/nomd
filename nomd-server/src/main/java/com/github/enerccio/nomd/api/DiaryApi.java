@@ -1,0 +1,394 @@
+package com.github.enerccio.nomd.api;
+
+import com.github.enerccio.llm.commons.api.ApiCall;
+import com.github.enerccio.llm.commons.api.ApiException;
+import com.github.enerccio.llm.commons.api.ApiResponse;
+import com.github.enerccio.llm.commons.api.ApiRoute;
+import com.github.enerccio.llm.commons.domain.service.SettingService;
+import com.github.enerccio.nomd.domain.collections.Nutrient;
+import com.github.enerccio.nomd.domain.model.MealGroup;
+import com.github.enerccio.nomd.domain.model.impl.Biometric;
+import com.github.enerccio.nomd.domain.model.impl.DiaryDay;
+import com.github.enerccio.nomd.domain.model.impl.DiaryEntry;
+import com.github.enerccio.nomd.domain.model.impl.Exercise;
+import com.github.enerccio.nomd.domain.model.impl.Food;
+import com.github.enerccio.nomd.domain.model.impl.SupplementStack;
+import com.github.enerccio.nomd.domain.model.impl.settings.UserSetting;
+import com.github.enerccio.nomd.domain.service.BiometricService;
+import com.github.enerccio.nomd.domain.service.DiaryDayService;
+import com.github.enerccio.nomd.domain.service.DiaryEntryService;
+import com.github.enerccio.nomd.domain.service.EnergyProfileService;
+import com.github.enerccio.nomd.domain.service.ExerciseService;
+import com.github.enerccio.nomd.domain.service.SupplementStackService;
+import com.github.enerccio.nomd.ui.workspace.diary.BiometricNames;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
+import org.springframework.beans.factory.annotation.Autowired;
+
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.time.ZoneId;
+import java.time.format.DateTimeParseException;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+/**
+ * The diary in the API: a day with its entries, exercise, measurements, supplements and energy budget; adding, changing,
+ * moving, copying and removing entries; exercise; measurements; ticking a supplement stack; finishing a day.
+ */
+public class DiaryApi implements NomdApi.Area {
+
+    @Autowired
+    private ApiViews views;
+
+    @Autowired
+    private SettingService settingService;
+
+    @Autowired
+    private DiaryEntryService diaryService;
+
+    @Autowired
+    private DiaryDayService dayService;
+
+    @Autowired
+    private ExerciseService exerciseService;
+
+    @Autowired
+    private BiometricService biometricService;
+
+    @Autowired
+    private SupplementStackService stackService;
+
+    @Autowired
+    private EnergyProfileService energyProfileService;
+
+    @Override
+    public List<ApiRoute> routes() {
+        return new Routes("Diary")
+                .get("/days/{day}", "A day of the diary: entries, exercise, measurements, supplements, totals, budget",
+                        call -> ApiJson.ok(day(day(call))))
+                .put("/days/{day}", "Finishes or reopens a day, sets its note", this::changeDay)
+                .get("/calendar", "The days logged and finished between from and to", this::calendar)
+                .post("/days/{day}/entries", "Logs a food on the day", this::addEntry)
+                .put("/entries/{entry}", "Changes an entry's amount, portion, time or group", this::changeEntry)
+                .delete("/entries/{entry}", "Removes an entry", this::removeEntry)
+                .post("/entries/copy", "Copies entries to a day and group", this::copyEntries)
+                .post("/days/{day}/exercises", "Logs exercise on the day", this::addExercise)
+                .put("/exercises/{exercise}", "Changes exercise", this::changeExercise)
+                .delete("/exercises/{exercise}", "Removes exercise", this::removeExercise)
+                .post("/days/{day}/biometrics", "Records a measurement on the day", this::addBiometric)
+                .put("/biometrics/{biometric}", "Changes a measurement", this::changeBiometric)
+                .delete("/biometrics/{biometric}", "Removes a measurement", this::removeBiometric)
+                .put("/days/{day}/stacks/{stack}", "Ticks (taken) or unticks a supplement stack on the day",
+                        this::takeStack)
+                .list();
+    }
+
+    private static LocalDate day(ApiCall call) {
+        return ApiJson.day(call.parameter("day"));
+    }
+
+    private UserSetting setting() throws Exception {
+        return settingService.getOrCreate(UserSetting.class);
+    }
+
+    /** The day as the app shows it; stacks that log themselves are logged first, as when the web opens the day. */
+    JsonObject day(LocalDate day) throws Exception {
+        UserSetting setting = setting();
+        LocalDate today = setting.dayOf(LocalDateTime.now());
+        stackService.logAutomatic(day, today);
+        DiaryDay row = dayService.findDay(day);
+        List<DiaryEntry> entries = diaryService.findDay(day);
+        List<Exercise> exercises = exerciseService.findDays(day, day);
+        JsonObject json = new JsonObject();
+        json.addProperty("day", day.toString());
+        json.addProperty("today", today.toString());
+        json.addProperty("completed", row != null && row.isCompleted());
+        ApiJson.put(json, "note", row == null ? null : row.getNote());
+        ApiJson.put(json, "aiNote", row == null ? null : row.getAiNote());
+        json.add("entries", ApiJson.array(entries, views::entry));
+        json.add("exercises", ApiJson.array(exercises, ApiViews::exercise));
+        json.add("biometrics", ApiJson.array(biometricService.findDay(day), ApiViews::biometric));
+        JsonArray stacks = new JsonArray();
+        Set<Long> skipped = dayService.findSkippedStacks(day);
+        for (SupplementStack stack : stackService.plannedOn(day)) {
+            JsonObject item = new JsonObject();
+            item.addProperty("stack", stack.getUuid());
+            item.addProperty("name", stack.getName());
+            ApiJson.put(item, "time", stack.getTime());
+            item.addProperty("autoLog", stack.isAutoLog());
+            item.addProperty("taken", entries.stream().anyMatch(e -> stack.getId().equals(e.getStack())));
+            item.addProperty("skipped", skipped.contains(stack.getId()));
+            stacks.add(item);
+        }
+        json.add("stacks", stacks);
+        Map<Nutrient, Double> totals = diaryService.totals(day, day);
+        json.add("totals", ApiJson.nutrients(totals, 1));
+        double burned = exercises.stream().mapToDouble(Exercise::getEnergy).sum();
+        EnergyProfileService.Profile profile = energyProfileService.profile();
+        double eaten = totals.getOrDefault(Nutrient.ENERGY, 0.0);
+        JsonObject budget = new JsonObject();
+        budget.addProperty("eaten", ApiJson.round(eaten));
+        budget.addProperty("burned", ApiJson.round(burned));
+        ApiJson.put(budget, "limit", profile.limit());
+        budget.addProperty("exerciseAdds", profile.exerciseAddsToBudget());
+        Double total = profile.limit() == null ? null : profile.limit() + (profile.exerciseAddsToBudget() ? burned : 0);
+        ApiJson.put(budget, "budget", total);
+        ApiJson.put(budget, "left", total == null ? null : total - eaten);
+        json.add("budget", budget);
+        json.add("mealGroups", mealGroups(setting));
+        return json;
+    }
+
+    static JsonArray mealGroups(UserSetting setting) {
+        JsonArray groups = new JsonArray();
+        for (MealGroup group : setting.getMealGroups()) {
+            JsonObject item = new JsonObject();
+            item.addProperty("key", group.key());
+            item.addProperty("name", group.name());
+            groups.add(item);
+        }
+        return groups;
+    }
+
+    private ApiResponse changeDay(ApiCall call) throws Exception {
+        LocalDate day = day(call);
+        JsonObject body = ApiJson.body(call);
+        if (ApiJson.has(body, "note")) {
+            dayService.setNote(day, ApiJson.string(body, "note"));
+        }
+        Boolean completed = ApiJson.bool(body, "completed");
+        if (completed != null) {
+            dayService.setCompleted(day, completed);
+        }
+        return ApiJson.ok(day(day));
+    }
+
+    private ApiResponse calendar(ApiCall call) throws Exception {
+        LocalDate from = ApiJson.day(call.request().query("from"));
+        LocalDate to = ApiJson.day(call.request().query("to"));
+        if (to.isBefore(from) || from.plusDays(400).isBefore(to)) {
+            throw new IllegalArgumentException("from is before to, at most 400 days apart");
+        }
+        JsonObject json = new JsonObject();
+        json.add("logged", ApiJson.strings(diaryService.findLoggedDays(from, to), LocalDate::toString));
+        json.add("completed", ApiJson.strings(dayService.findCompletedDays(from, to), LocalDate::toString));
+        return ApiJson.ok(json);
+    }
+
+    // --- entries ---
+
+    private String group(JsonObject body) throws Exception {
+        String group = ApiJson.string(body, "mealGroup");
+        return group == null ? null : MealGroup.resolve(setting().getMealGroups(), group);
+    }
+
+    private ApiResponse addEntry(ApiCall call) throws Exception {
+        JsonObject body = ApiJson.body(call);
+        Food food = views.food(ApiJson.requiredString(body, "food"));
+        DiaryEntry entry = diaryService.add(day(call), food, ApiJson.requiredNumber(body, "amount"),
+                ApiJson.string(body, "portion"), group(body), time(ApiJson.string(body, "time")));
+        return ApiJson.ok(views.entry(entry));
+    }
+
+    private DiaryEntry entry(ApiCall call) throws Exception {
+        return entry(call.parameter("entry"));
+    }
+
+    /** Entries the services saved, loaded again as their days load them (with their foods). */
+    List<DiaryEntry> reload(List<DiaryEntry> saved) throws Exception {
+        List<DiaryEntry> list = new ArrayList<>();
+        java.util.Map<LocalDate, List<DiaryEntry>> days = new java.util.HashMap<>();
+        for (DiaryEntry entry : saved) {
+            List<DiaryEntry> day = days.get(entry.getDay());
+            if (day == null) {
+                day = diaryService.findDay(entry.getDay());
+                days.put(entry.getDay(), day);
+            }
+            day.stream().filter(e -> e.getId().equals(entry.getId())).findFirst().ifPresent(list::add);
+        }
+        return list;
+    }
+
+    /** The user's entry, loaded as the day loads it (with its food), as the diary's services take it. */
+    private DiaryEntry entry(String id) throws Exception {
+        DiaryEntry found = diaryService.findForUser(id);
+        if (found != null && !found.isDeleted()) {
+            for (DiaryEntry entry : diaryService.findDay(found.getDay())) {
+                if (entry.getId().equals(found.getId())) {
+                    return entry;
+                }
+            }
+        }
+        throw new ApiException(404, "No entry " + id);
+    }
+
+    private ApiResponse changeEntry(ApiCall call) throws Exception {
+        DiaryEntry entry = entry(call);
+        JsonObject body = ApiJson.body(call);
+        Double amount = ApiJson.number(body, "amount");
+        String portion = ApiJson.has(body, "amount") ? ApiJson.string(body, "portion") : entry.getPortion();
+        String time = ApiJson.has(body, "time") ? time(ApiJson.string(body, "time")) : entry.getTime();
+        entry = diaryService.change(entry, amount == null ? entry.getAmount() == null ? 0 : entry.getAmount() : amount,
+                portion, time);
+        if (body.has("mealGroup")) {
+            String group = group(body);
+            if (!java.util.Objects.equals(group, MealGroup.resolve(setting().getMealGroups(), entry.getMealGroup()))) {
+                List<DiaryEntry> moved = diaryService.copy(List.of(entry), entry.getDay(), group);
+                diaryService.remove(List.of(entry));
+                entry = reload(moved).getFirst();
+            }
+        }
+        return ApiJson.ok(views.entry(entry));
+    }
+
+    private ApiResponse removeEntry(ApiCall call) throws Exception {
+        diaryService.remove(List.of(entry(call)));
+        return ApiJson.done();
+    }
+
+    private ApiResponse copyEntries(ApiCall call) throws Exception {
+        JsonObject body = ApiJson.body(call);
+        List<DiaryEntry> entries = new ArrayList<>();
+        for (String id : ApiJson.strings(body, "entries")) {
+            entries.add(entry(id));
+        }
+        if (entries.isEmpty()) {
+            throw new IllegalArgumentException("entries is empty");
+        }
+        List<DiaryEntry> copies = diaryService.copy(entries, ApiJson.day(ApiJson.requiredString(body, "day")), group(body));
+        return ApiJson.ok(ApiJson.array(reload(copies), views::entry));
+    }
+
+    /** "HH:mm", or null. */
+    static String time(String text) {
+        if (text == null) {
+            return null;
+        }
+        try {
+            LocalTime time = LocalTime.parse(text.length() == 4 ? "0" + text : text);
+            return String.format("%02d:%02d", time.getHour(), time.getMinute());
+        } catch (DateTimeParseException e) {
+            throw new IllegalArgumentException("Not a time (08:30): " + text);
+        }
+    }
+
+    // --- exercise ---
+
+    private ApiResponse addExercise(ApiCall call) throws Exception {
+        JsonObject body = ApiJson.body(call);
+        Exercise exercise = exerciseService.log(day(call), ApiJson.requiredString(body, "activity"),
+                ApiJson.requiredNumber(body, "minutes"), time(ApiJson.string(body, "time")), ApiJson.number(body, "energy"));
+        return ApiJson.ok(ApiViews.exercise(exercise));
+    }
+
+    private Exercise exercise(ApiCall call) throws Exception {
+        Exercise exercise = exerciseService.findForUser(call.parameter("exercise"));
+        if (exercise == null || exercise.isDeleted()) {
+            throw new ApiException(404, "No exercise " + call.parameter("exercise"));
+        }
+        return exercise;
+    }
+
+    private ApiResponse changeExercise(ApiCall call) throws Exception {
+        Exercise exercise = exercise(call);
+        JsonObject body = ApiJson.body(call);
+        Double minutes = ApiJson.number(body, "minutes");
+        exercise = exerciseService.change(exercise, ApiJson.string(body, "activity"),
+                minutes != null ? minutes : exercise.getMinutes() == null ? 0 : exercise.getMinutes(),
+                ApiJson.has(body, "time") ? time(ApiJson.string(body, "time")) : exercise.getTime(),
+                ApiJson.number(body, "energy"));
+        return ApiJson.ok(ApiViews.exercise(exercise));
+    }
+
+    private ApiResponse removeExercise(ApiCall call) throws Exception {
+        exerciseService.remove(List.of(exercise(call)));
+        return ApiJson.done();
+    }
+
+    // --- measurements ---
+
+    /** The moment of a measurement: the day at the time ("HH:mm"), now on today without a time, noon on another day. */
+    private Date at(LocalDate day, String time) throws Exception {
+        LocalDateTime when;
+        if (time != null) {
+            when = day.atTime(LocalTime.parse(time(time)));
+        } else if (day.equals(setting().dayOf(LocalDateTime.now()))) {
+            when = LocalDateTime.now();
+        } else {
+            when = day.atTime(12, 0);
+        }
+        return Date.from(when.atZone(ZoneId.systemDefault()).toInstant());
+    }
+
+    private ApiResponse addBiometric(ApiCall call) throws Exception {
+        JsonObject body = ApiJson.body(call);
+        String metric = ApiJson.requiredString(body, "metric");
+        Date at = at(day(call), ApiJson.string(body, "time"));
+        Biometric biometric;
+        if (Biometric.BODY_PHOTO.equals(metric)) {
+            byte[] photo = ApiJson.bytes(body, "photo");
+            if (photo == null) {
+                throw new IllegalArgumentException("photo is missing");
+            }
+            biometric = biometricService.recordPhoto("body.jpg", photo, at);
+        } else {
+            if (!BiometricNames.METRICS.containsKey(metric)) {
+                throw new IllegalArgumentException("No metric " + metric);
+            }
+            biometric = biometricService.record(metric, ApiJson.requiredNumber(body, "value"), BiometricNames.unit(metric), at);
+        }
+        return ApiJson.ok(ApiViews.biometric(biometric));
+    }
+
+    private Biometric biometric(ApiCall call) throws Exception {
+        Biometric biometric = biometricService.findForUser(call.parameter("biometric"));
+        if (biometric == null || biometric.isDeleted()) {
+            throw new ApiException(404, "No measurement " + call.parameter("biometric"));
+        }
+        return biometric;
+    }
+
+    private ApiResponse changeBiometric(ApiCall call) throws Exception {
+        Biometric biometric = biometric(call);
+        JsonObject body = ApiJson.body(call);
+        Double value = ApiJson.number(body, "value");
+        Date at = biometric.getMeasuredAt();
+        String time = ApiJson.string(body, "time");
+        if (time != null) {
+            LocalDate day = at.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
+            at = at(day, time);
+        }
+        biometric = biometricService.change(biometric, value == null ? biometric.getValue() : value, at);
+        return ApiJson.ok(ApiViews.biometric(biometric));
+    }
+
+    private ApiResponse removeBiometric(ApiCall call) throws Exception {
+        biometricService.delete(biometric(call), false);
+        return ApiJson.done();
+    }
+
+    // --- supplements ---
+
+    private ApiResponse takeStack(ApiCall call) throws Exception {
+        LocalDate day = day(call);
+        SupplementStack stack = stackService.findForUser(call.parameter("stack"));
+        if (stack == null || stack.isDeleted()) {
+            throw new ApiException(404, "No stack " + call.parameter("stack"));
+        }
+        Boolean taken = ApiJson.bool(ApiJson.body(call), "taken");
+        if (taken == null) {
+            throw new IllegalArgumentException("taken is missing");
+        }
+        if (taken) {
+            stackService.take(stack, day);
+        } else {
+            stackService.untake(stack, day);
+        }
+        return ApiJson.ok(day(day));
+    }
+}

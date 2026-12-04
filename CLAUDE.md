@@ -10,7 +10,7 @@ decided, the data model, the Cronometer import, the roadmap and the open decisio
 
 Status: `nomd-server` boots on the platform (login, then a workspace with the diary, the food sections and the
 platform's parts); the entities, schema and services of foods, recipes, the diary, targets, biometrics, exercise,
-cookware and batches exist and are tested. The diary, foods and recipes have a UI; there is no API yet.
+cookware and batches exist and are tested. The diary, foods and recipes have a UI; the HTTP API (`api` package, `/api/v1`) covers what the phone apps do.
 
 nomd is an application of the platform **llm-vaadin-commons** (git submodule `llm-vaadin-commons/`, package
 `com.github.enerccio.llm.commons`, its own `CLAUDE.md` and manual): users, permissions, settings, AIs and limits,
@@ -25,7 +25,7 @@ when asked. The second submodule `llm-vaadin-commons-extensions/` holds the exte
 - `pom.xml`: the parent (`nomd-parent`), the one place with the version; aggregates the platform submodule,
   `nomd-protocol`, `nomd-server` and the extensions submodule.
 - `nomd-protocol/`: the public API, JSON Schemas and `openapi.yaml` in `src/main/resources/nomd-protocol` (the source of
-  truth), Java records later. The phone apps' Swift and Kotlin clients will be generated from the schemas, as in Joi.
+  truth; `openapi.yaml` lists the routes of the `api` package), Java records later. The phone apps' Swift and Kotlin clients will be generated from the schemas, as in Joi.
   `SchemaFilesTest` checks every schema.
 - `nomd-server/`: the application, a WAR (Vaadin Flow UI, Spring XML without Spring Boot, Hibernate + SQLite + Flyway).
   Runs in Docker (Jetty) or as a desktop app (`src/desktop`, `DesktopLauncher`, JDK-only, never in the WAR).

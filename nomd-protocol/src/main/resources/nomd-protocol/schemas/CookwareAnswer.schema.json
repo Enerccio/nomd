@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/CookwareAnswer.schema.json",
+  "title": "CookwareAnswer",
+  "description": "The model's answer and the pieces it saved.",
+  "type": "object",
+  "required": [
+    "text",
+    "saved"
+  ],
+  "properties": {
+    "text": {
+      "type": "string"
+    },
+    "saved": {
+      "type": "array",
+      "items": {
+        "$ref": "Cookware.schema.json"
+      }
+    }
+  }
+}

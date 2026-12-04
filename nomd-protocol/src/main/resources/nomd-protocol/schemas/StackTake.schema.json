@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/StackTake.schema.json",
+  "title": "StackTake",
+  "description": "Ticking a stack.",
+  "type": "object",
+  "required": [
+    "taken"
+  ],
+  "properties": {
+    "taken": {
+      "type": "boolean"
+    }
+  }
+}
