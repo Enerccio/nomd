@@ -62,7 +62,7 @@
     },
     "calorieChange": {
       "type": "number",
-      "description": "kcal a day, minus to lose"
+      "description": "kcal a day below the daily energy (towards a lower target weight) or above it (towards a higher one); positive"
     },
     "bmr": {
       "type": "number"

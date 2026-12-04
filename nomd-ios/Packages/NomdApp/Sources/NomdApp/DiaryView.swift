@@ -1,0 +1,725 @@
+import NomdClient
+import NomdProtocol
+import SwiftUI
+
+/// A day of the diary: the budget, the foods by meal group, supplements, exercise and measurements, and what to do with them.
+struct DiaryView: View {
+    @Environment(AppModel.self) private var model
+    @State private var day: String?
+    @State private var diary: DiaryDay?
+    @State private var loading = false
+    @State private var sheet: Sheet?
+    @State private var picking = false
+    @State private var pickedDate = Date()
+
+    enum Sheet: Identifiable {
+        case add(group: String?)
+        case edit(DiaryEntry)
+        case assistant(group: String?)
+        case exercise(Exercise?)
+        case biometric(Biometric?)
+        case note
+        case chat
+
+        var id: String {
+            switch self {
+            case .add(let group): "add-\(group ?? "")"
+            case .edit(let entry): "edit-" + entry.id
+            case .assistant(let group): "assistant-\(group ?? "")"
+            case .exercise(let exercise): "exercise-" + (exercise?.id ?? "")
+            case .biometric(let biometric): "biometric-" + (biometric?.id ?? "")
+            case .note: "note"
+            case .chat: "chat"
+            }
+        }
+    }
+
+    var body: some View {
+        NomdNavigation {
+            List {
+                if let diary {
+                    content(diary)
+                } else if loading {
+                    ProgressView().frame(maxWidth: .infinity)
+                }
+            }
+            .listStyle(.insetGrouped)
+            .refreshable { await load() }
+            .navigationTitle(diary.map { Days.title($0.day, today: $0.today) } ?? "Diary")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { toolbar }
+            .task(id: "\(day ?? "")-\(model.diaryVersion)") { await load() }
+            .sheet(item: $sheet, onDismiss: { Task { await load() } }) { sheet in
+                sheetView(sheet)
+            }
+            .sheet(isPresented: $picking) {
+                NomdNavigation {
+                    DatePicker("Day", selection: $pickedDate, displayedComponents: .date)
+                        .datePickerStyle(.graphical)
+                        .padding()
+                        .toolbar {
+                            ToolbarItem(placement: .confirmationAction) {
+                                Button("Open") {
+                                    day = Days.local(pickedDate)
+                                    picking = false
+                                }
+                            }
+                            ToolbarItem(placement: .cancellationAction) { Button("Cancel") { picking = false } }
+                        }
+                }
+                .presentationDetents([.medium, .large])
+            }
+            .gesture(DragGesture(minimumDistance: 40).onEnded { drag in
+                guard abs(drag.translation.width) > abs(drag.translation.height) * 2 else { return }
+                move(drag.translation.width < 0 ? 1 : -1)
+            })
+        }
+    }
+
+    // MARK: content
+
+    @ViewBuilder
+    private func content(_ diary: DiaryDay) -> some View {
+        Section {
+            BudgetView(diary: diary)
+        }
+        ForEach(groups(diary), id: \.key) { group in
+            let entries = diary.entries.filter { ($0.mealGroup ?? "") == group.key && $0.fromStack != true }
+            Section {
+                ForEach(entries, id: \.id) { entry in
+                    Button { sheet = .edit(entry) } label: { EntryRow(entry: entry) }
+                        .buttonStyle(.plain)
+                        .swipeActions {
+                            Button("Delete", role: .destructive) { Task { await remove(entry) } }
+                        }
+                }
+                if !diary.completed {
+                    Button {
+                        sheet = .add(group: group.key.isEmpty ? nil : group.key)
+                    } label: {
+                        Label("Add food", systemImage: "plus")
+                    }
+                }
+            } header: {
+                GroupHeader(name: group.name, entries: entries)
+            }
+        }
+        if !diary.stacks.isEmpty || diary.entries.contains(where: { $0.fromStack == true }) {
+            let entries = diary.entries.filter { $0.fromStack == true }
+            Section {
+                ForEach(diary.stacks, id: \.stack) { stack in
+                    Toggle(isOn: Binding(get: { stack.taken }, set: { taken in Task { await take(stack, taken) } })) {
+                        VStack(alignment: .leading) {
+                            Text(stack.name)
+                            if let time = stack.time {
+                                Text(time + (stack.autoLog ? " · logs itself" : "")).font(.caption).foregroundStyle(.secondary)
+                            }
+                        }
+                    }
+                    .disabled(diary.completed)
+                }
+                ForEach(entries, id: \.id) { entry in
+                    Button { sheet = .edit(entry) } label: { EntryRow(entry: entry) }
+                        .buttonStyle(.plain)
+                        .swipeActions {
+                            Button("Delete", role: .destructive) { Task { await remove(entry) } }
+                        }
+                }
+            } header: {
+                GroupHeader(name: "Supplements", entries: entries)
+            }
+        }
+        Section {
+            ForEach(diary.exercises, id: \.id) { exercise in
+                Button { sheet = .exercise(exercise) } label: {
+                    HStack {
+                        VStack(alignment: .leading) {
+                            Text(exercise.name ?? "Exercise")
+                            Text([exercise.minutes.map { Format.number($0, decimals: 0) + " min" }, exercise.time]
+                                .compactMap { $0 }.joined(separator: " · "))
+                                .font(.caption).foregroundStyle(.secondary)
+                        }
+                        Spacer()
+                        Text("−" + Format.kcal(exercise.energy)).monospacedDigit().foregroundStyle(.secondary)
+                    }
+                }
+                .buttonStyle(.plain)
+                .swipeActions {
+                    Button("Delete", role: .destructive) {
+                        Task { await change { try await model.api.removeExercise(exercise.id) } }
+                    }
+                }
+            }
+            Button { sheet = .exercise(nil) } label: { Label("Add exercise", systemImage: "figure.run") }
+        } header: {
+            Text("Exercise")
+        }
+        Section {
+            ForEach(diary.biometrics, id: \.id) { biometric in
+                Button { sheet = .biometric(biometric) } label: {
+                    HStack {
+                        Text(model.metric(biometric.metric)?.name ?? biometric.metric)
+                        Spacer()
+                        Text(biometric.metric == "body_photo" ? "photo" : Format.number(biometric.value) + " " + (biometric.unit ?? ""))
+                            .monospacedDigit().foregroundStyle(.secondary)
+                    }
+                }
+                .buttonStyle(.plain)
+                .swipeActions {
+                    Button("Delete", role: .destructive) {
+                        Task { await change { try await model.api.removeBiometric(biometric.id) } }
+                    }
+                }
+            }
+            Button { sheet = .biometric(nil) } label: { Label("Add a measurement", systemImage: "heart.text.square") }
+        } header: {
+            Text("Measurements")
+        }
+        Section {
+            if let note = diary.note, !note.isEmpty {
+                Text(note)
+            }
+            Button { sheet = .note } label: {
+                Label(diary.note?.isEmpty == false ? "Change the note" : "Write a note", systemImage: "note.text")
+            }
+            if let aiNote = diary.aiNote, !aiNote.isEmpty {
+                Text(.init(aiNote)).font(.callout)
+            }
+            AsyncButton {
+                await change { _ = try await model.api.evaluate(diary.day) }
+            } label: {
+                Label(diary.aiNote?.isEmpty == false ? "Evaluate again" : "Evaluate the day", systemImage: "sparkles")
+            }
+            Button { sheet = .chat } label: { Label("Ask about the diary", systemImage: "bubble.left.and.bubble.right") }
+        } header: {
+            Text("Notes")
+        }
+        Section {
+            AsyncButton {
+                await change { _ = try await model.api.changeDay(diary.day, DayChange(completed: !diary.completed)) }
+            } label: {
+                Label(diary.completed ? "Reopen the day" : "Finish the day", systemImage: diary.completed ? "lock.open" : "checkmark.seal")
+            }
+        } footer: {
+            if diary.completed { Text("A finished day can't be changed until it is reopened.") }
+        }
+    }
+
+    /// The meal groups of the day, then Other (entries of no group).
+    private func groups(_ diary: DiaryDay) -> [MealGroup] {
+        var groups = diary.mealGroups
+        let known = Set(groups.map(\.key))
+        for entry in diary.entries where entry.fromStack != true {
+            if let key = entry.mealGroup, !known.contains(key), !groups.contains(where: { $0.key == key }) {
+                groups.append(MealGroup(key: key, name: key))
+            }
+        }
+        groups.append(MealGroup(key: "", name: "Other"))
+        return groups
+    }
+
+    @ToolbarContentBuilder
+    private var toolbar: some ToolbarContent {
+        ToolbarItemGroup(placement: .topBarLeading) {
+            Button { move(-1) } label: { Image(systemName: "chevron.left") }
+                .accessibilityLabel("The day before")
+            Button {
+                pickedDate = Days.picker(diary?.day ?? Days.local(Date()))
+                picking = true
+            } label: { Image(systemName: "calendar") }
+                .accessibilityLabel("Another day")
+        }
+        ToolbarItemGroup(placement: .topBarTrailing) {
+            if let diary, diary.day != diary.today {
+                Button("Today") { day = diary.today }
+            }
+            Button { move(1) } label: { Image(systemName: "chevron.right") }
+                .accessibilityLabel("The day after")
+            Menu {
+                Button { sheet = .add(group: nil) } label: { Label("Add food", systemImage: "magnifyingglass") }
+                Button { sheet = .assistant(group: nil) } label: { Label("Log by words or photos", systemImage: "sparkles") }
+                Button { sheet = .exercise(nil) } label: { Label("Add exercise", systemImage: "figure.run") }
+                Button { sheet = .biometric(nil) } label: { Label("Add a measurement", systemImage: "heart.text.square") }
+            } label: {
+                Image(systemName: "plus.circle.fill")
+            }
+            .disabled(diary?.completed ?? true)
+        }
+    }
+
+    @ViewBuilder
+    private func sheetView(_ sheet: Sheet) -> some View {
+        let day = diary?.day ?? Days.local(Date())
+        let groups = diary?.mealGroups ?? []
+        switch sheet {
+        case .add(let group):
+            FoodSearchView(mode: .log(day: day, group: group, groups: groups))
+        case .edit(let entry):
+            EntryEditView(entry: entry, groups: groups)
+        case .assistant(let group):
+            AssistantLogView(day: day, group: group, groups: groups)
+        case .exercise(let exercise):
+            ExerciseEditView(day: day, exercise: exercise)
+        case .biometric(let biometric):
+            BiometricEditView(day: day, biometric: biometric)
+        case .note:
+            NoteEditView(day: day, note: diary?.note ?? "")
+        case .chat:
+            DayChatView(day: day)
+        }
+    }
+
+    // MARK: actions
+
+    private func move(_ days: Int) {
+        let current = diary?.day ?? day ?? Days.local(Date())
+        day = Days.adding(days, to: current)
+    }
+
+    private func load() async {
+        guard model.signedIn else { return }
+        loading = true
+        defer { loading = false }
+        do {
+            let loaded = try await model.api.day(day ?? Days.local(Date()))
+            diary = loaded
+            if day == nil { day = loaded.day }
+        } catch {
+            model.report(error)
+        }
+    }
+
+    private func change(_ work: () async throws -> Void) async {
+        if await model.attempt(work) {
+            await load()
+        }
+    }
+
+    private func remove(_ entry: DiaryEntry) async {
+        await change { try await model.api.removeEntry(entry.id) }
+    }
+
+    private func take(_ stack: StackOnDay, _ taken: Bool) async {
+        guard let diary else { return }
+        await model.attempt {
+            self.diary = try await model.api.takeStack(diary.day, stack: stack.stack, taken: taken)
+        }
+    }
+}
+
+struct EntryRow: View {
+    let entry: DiaryEntry
+
+    var body: some View {
+        HStack {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(entry.food.name).lineLimit(2)
+                Text([entry.amountText, entry.time].compactMap { $0 }.joined(separator: " · "))
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+            Spacer()
+            if let energy = entry.energy {
+                Text(Format.number(energy, decimals: 0)).monospacedDigit()
+            }
+        }
+        .contentShape(Rectangle())
+    }
+}
+
+private struct GroupHeader: View {
+    let name: String
+    let entries: [DiaryEntry]
+
+    var body: some View {
+        HStack {
+            Text(name)
+            Spacer()
+            if !entries.isEmpty {
+                Text(Format.kcal(entries.compactMap(\.energy).reduce(0, +))).monospacedDigit()
+            }
+        }
+    }
+}
+
+/// Eaten, burned, the limit and what is left, with the macronutrients.
+struct BudgetView: View {
+    let diary: DiaryDay
+
+    var body: some View {
+        let budget = diary.budget
+        VStack(spacing: 10) {
+            HStack(alignment: .firstTextBaseline) {
+                VStack(alignment: .leading) {
+                    Text(Format.number(budget.left, decimals: 0)).font(.largeTitle.bold()).monospacedDigit()
+                        .foregroundStyle((budget.left ?? 0) < 0 ? .red : .primary)
+                    Text((budget.left ?? 0) < 0 ? "kcal over" : "kcal left").font(.caption).foregroundStyle(.secondary)
+                }
+                Spacer()
+                VStack(alignment: .trailing, spacing: 2) {
+                    Text("Eaten " + Format.kcal(budget.eaten)).monospacedDigit()
+                    if budget.burned > 0 {
+                        Text("Burned " + Format.kcal(budget.burned)).monospacedDigit()
+                    }
+                    if let limit = budget.budget ?? budget.limit {
+                        Text("Budget " + Format.kcal(limit)).monospacedDigit()
+                    }
+                }
+                .font(.callout).foregroundStyle(.secondary)
+            }
+            if let limit = budget.budget ?? budget.limit, limit > 0 {
+                ProgressView(value: min(budget.eaten, limit), total: limit)
+                    .tint(budget.eaten > limit ? .red : .accentColor)
+            }
+            HStack {
+                macro("Protein", "protein")
+                macro("Carbs", "carbs")
+                macro("Fat", "fat")
+                macro("Fiber", "fiber")
+            }
+            if diary.completed {
+                Label("Finished", systemImage: "checkmark.seal.fill").font(.caption).foregroundStyle(.green)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
+        .padding(.vertical, 4)
+    }
+
+    private func macro(_ name: String, _ code: String) -> some View {
+        VStack {
+            Text(Format.number(diary.totals.value(code), decimals: 0) + " g").font(.headline).monospacedDigit()
+            Text(name).font(.caption2).foregroundStyle(.secondary)
+        }
+        .frame(maxWidth: .infinity)
+    }
+}
+
+// MARK: editing an entry
+
+struct EntryEditView: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.dismiss) private var dismiss
+    let entry: DiaryEntry
+    let groups: [MealGroup]
+    @State private var amount: Double?
+    @State private var portion: String?
+    @State private var group: String
+    @State private var time: String
+    @State private var copying = false
+    @State private var copyDate = Date()
+
+    init(entry: DiaryEntry, groups: [MealGroup]) {
+        self.entry = entry
+        self.groups = groups
+        _amount = State(initialValue: entry.amount)
+        _portion = State(initialValue: entry.portion)
+        _group = State(initialValue: entry.mealGroup ?? "")
+        _time = State(initialValue: entry.time ?? "")
+    }
+
+    var body: some View {
+        NomdNavigation {
+            Form {
+                Section {
+                    Text(entry.food.name).font(.headline)
+                    if !entry.food.subtitle.isEmpty {
+                        Text(entry.food.subtitle).font(.caption).foregroundStyle(.secondary)
+                    }
+                }
+                AmountSection(food: entry.food, amount: $amount, portion: $portion)
+                Section {
+                    GroupPicker(groups: groups, group: $group)
+                    TimeField(time: $time)
+                }
+                Section {
+                    NavigationLink("The food") { FoodDetailView(id: entry.food.id) }
+                    Button("Copy to another day") {
+                        copyDate = Days.picker(entry.day)
+                        copying = true
+                    }
+                    AsyncButton {
+                        if await model.attempt({ try await model.api.removeEntry(entry.id) }) { dismiss() }
+                    } label: {
+                        Text("Delete").foregroundStyle(.red)
+                    }
+                }
+            }
+            .navigationTitle("Entry")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) {
+                    AsyncButton("Save") { await save() }.disabled((amount ?? 0) <= 0)
+                }
+            }
+            .sheet(isPresented: $copying) {
+                NomdNavigation {
+                    DatePicker("Day", selection: $copyDate, displayedComponents: .date)
+                        .datePickerStyle(.graphical).padding()
+                        .toolbar {
+                            ToolbarItem(placement: .cancellationAction) { Button("Cancel") { copying = false } }
+                            ToolbarItem(placement: .confirmationAction) {
+                                AsyncButton("Copy") {
+                                    let day = Days.local(copyDate)
+                                    if await model.attempt({ _ = try await model.api.copyEntries(EntryCopy(entries: [entry.id], day: day)) }) {
+                                        copying = false
+                                        dismiss()
+                                    }
+                                }
+                            }
+                        }
+                }
+                .presentationDetents([.medium, .large])
+            }
+        }
+    }
+
+    private func save() async {
+        guard let amount else { return }
+        let change = EntryChange(amount: amount, portion: portion ?? "", time: time.isEmpty ? "" : time, mealGroup: group)
+        if await model.attempt({ _ = try await model.api.changeEntry(entry.id, change) }) {
+            dismiss()
+        }
+    }
+}
+
+/// The amount and its portion (grams, units or a portion of the food), with what it comes to.
+struct AmountSection: View {
+    let food: FoodSummary
+    @Binding var amount: Double?
+    @Binding var portion: String?
+
+    var body: some View {
+        Section {
+            NumberField(title: "Amount", value: $amount)
+            Picker("Unit", selection: $portion) {
+                Text(food.baseUnit).tag(String?.none)
+                ForEach(food.portions, id: \.key) { portion in
+                    Text(portion.name + (portion.grams.map { " (" + Format.grams($0) + ")" } ?? "")).tag(portion.key)
+                }
+            }
+        } footer: {
+            if let amount, let factor = food.factor(amount: amount, portion: portion) {
+                let grams = food.grams(amount: amount, portion: portion)
+                VStack(alignment: .leading) {
+                    if let grams { Text(Format.grams(grams)) }
+                    if food.energy != nil {
+                        MacroLine(energy: food.energy.map { $0 * factor }, protein: food.protein.map { $0 * factor },
+                                  carbs: food.carbs.map { $0 * factor }, fat: food.fat.map { $0 * factor })
+                    }
+                }
+            }
+        }
+    }
+}
+
+struct GroupPicker: View {
+    let groups: [MealGroup]
+    @Binding var group: String
+
+    var body: some View {
+        Picker("Meal", selection: $group) {
+            ForEach(groups, id: \.key) { Text($0.name).tag($0.key) }
+            Text("Other").tag("")
+        }
+    }
+}
+
+/// A time of the day (`08:15`), or none.
+struct TimeField: View {
+    @Binding var time: String
+
+    var body: some View {
+        HStack {
+            Toggle("Time", isOn: Binding(get: { !time.isEmpty }, set: { time = $0 ? Days.timeNow() : "" }))
+            if !time.isEmpty {
+                DatePicker("", selection: Binding(get: { date }, set: { time = Self.text($0) }), displayedComponents: .hourAndMinute)
+                    .labelsHidden()
+            }
+        }
+    }
+
+    private var date: Date {
+        let parts = time.split(separator: ":").compactMap { Int($0) }
+        return Foundation.Calendar.current.date(bySettingHour: parts.first ?? 12, minute: parts.count > 1 ? parts[1] : 0, second: 0, of: Date()) ?? Date()
+    }
+
+    private static func text(_ date: Date) -> String {
+        let parts = Foundation.Calendar.current.dateComponents([.hour, .minute], from: date)
+        return String(format: "%02d:%02d", parts.hour ?? 0, parts.minute ?? 0)
+    }
+}
+
+// MARK: the note, exercise, measurements
+
+struct NoteEditView: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.dismiss) private var dismiss
+    let day: String
+    @State var note: String
+
+    var body: some View {
+        NomdNavigation {
+            Form {
+                TextField("A note of the day", text: $note, axis: .vertical).lineLimit(4...12)
+            }
+            .navigationTitle("Note")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) {
+                    AsyncButton("Save") {
+                        if await model.attempt({ _ = try await model.api.changeDay(day, DayChange(note: note)) }) { dismiss() }
+                    }
+                }
+            }
+        }
+    }
+}
+
+struct ExerciseEditView: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.dismiss) private var dismiss
+    let day: String
+    let exercise: Exercise?
+    @State private var query = ""
+    @State private var activities: [Activity] = []
+    @State private var activity: Activity?
+    @State private var minutes: Double?
+    @State private var energy: Double?
+    @State private var time = ""
+
+    init(day: String, exercise: Exercise?) {
+        self.day = day
+        self.exercise = exercise
+        _minutes = State(initialValue: exercise?.minutes)
+        _energy = State(initialValue: exercise?.energy)
+        _time = State(initialValue: exercise?.time ?? "")
+    }
+
+    var body: some View {
+        NomdNavigation {
+            Form {
+                Section("Activity") {
+                    if let activity {
+                        HStack {
+                            Text(activity.description)
+                            Spacer()
+                            Button("Change") { self.activity = nil }
+                        }
+                    } else if let exercise, query.isEmpty {
+                        Text(exercise.name ?? "Exercise")
+                    }
+                    if activity == nil {
+                        TextField("Search activities (running, cycling…)", text: $query)
+                        ForEach(activities, id: \.code) { item in
+                            Button {
+                                activity = item
+                                query = ""
+                            } label: {
+                                VStack(alignment: .leading) {
+                                    Text(item.description).foregroundStyle(.primary)
+                                    Text(item.heading + " · MET " + Format.number(item.met)).font(.caption).foregroundStyle(.secondary)
+                                }
+                            }
+                        }
+                    }
+                }
+                Section {
+                    NumberField(title: "Minutes", value: $minutes, unit: "min")
+                    NumberField(title: "Energy", value: $energy, unit: "kcal")
+                    TimeField(time: $time)
+                } footer: {
+                    Text("Leave the energy empty to have it counted from the activity, the minutes and your weight.")
+                }
+            }
+            .navigationTitle(exercise == nil ? "Exercise" : "Change exercise")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) {
+                    AsyncButton("Save") { await save() }
+                        .disabled(exercise == nil && (activity == nil || minutes == nil))
+                }
+            }
+            .task(id: query) {
+                guard query.count >= 2 else { activities = []; return }
+                try? await Task.sleep(for: .milliseconds(300))
+                if let found = try? await model.api.activities(query) { activities = found }
+            }
+        }
+    }
+
+    private func save() async {
+        let input = ExerciseInput(activity: activity?.code, minutes: minutes, time: time.isEmpty ? nil : time,
+                                  energy: activity != nil && energy == exercise?.energy ? nil : energy)
+        let ok = await model.attempt {
+            if let exercise {
+                _ = try await model.api.changeExercise(exercise.id, input)
+            } else {
+                _ = try await model.api.addExercise(day, input)
+            }
+        }
+        if ok { dismiss() }
+    }
+}
+
+struct BiometricEditView: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.dismiss) private var dismiss
+    let day: String
+    let biometric: Biometric?
+    @State private var metric: String
+    @State private var value: Double?
+    @State private var photo: [Data] = []
+
+    init(day: String, biometric: Biometric?) {
+        self.day = day
+        self.biometric = biometric
+        _metric = State(initialValue: biometric?.metric ?? "weight")
+        _value = State(initialValue: biometric?.value)
+    }
+
+    var body: some View {
+        NomdNavigation {
+            Form {
+                Section {
+                    Picker("Measurement", selection: $metric) {
+                        ForEach((model.catalog?.metrics ?? []).filter(\.manual), id: \.code) { metric in
+                            Text(metric.name).tag(metric.code)
+                        }
+                    }
+                    .disabled(biometric != nil)
+                    if metric == "body_photo" {
+                        #if canImport(UIKit)
+                        PhotoStrip(photos: $photo)
+                        PhotoButton(multiple: false, add: { photo = $0 }) { Label("Photo", systemImage: "camera") }
+                        #endif
+                    } else {
+                        NumberField(title: "Value", value: $value, unit: model.metric(metric)?.unit)
+                    }
+                }
+            }
+            .navigationTitle("Measurement")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) {
+                    AsyncButton("Save") { await save() }
+                        .disabled(metric == "body_photo" ? photo.isEmpty && biometric == nil : value == nil)
+                }
+            }
+        }
+    }
+
+    private func save() async {
+        let input = BiometricInput(metric: metric, value: metric == "body_photo" ? nil : value, photo: photo.first)
+        let ok = await model.attempt {
+            if let biometric {
+                _ = try await model.api.changeBiometric(biometric.id, input)
+            } else {
+                _ = try await model.api.addBiometric(day, input)
+            }
+        }
+        if ok { dismiss() }
+    }
+}

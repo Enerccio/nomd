@@ -1,0 +1,249 @@
+import NomdClient
+import NomdProtocol
+import SwiftUI
+
+/// Finds a food by its words or its barcode: to log it on a day, or to pick it (an ingredient, an item of a stack).
+struct FoodSearchView: View {
+    enum Mode {
+        case log(day: String, group: String?, groups: [MealGroup])
+        /// Picks a food with an amount.
+        case pick(title: String, picked: (FoodSummary, Double, String?) -> Void)
+    }
+
+    @Environment(AppModel.self) private var model
+    @Environment(\.dismiss) private var dismiss
+    let mode: Mode
+    @State private var query = ""
+    @State private var results: [FoodSummary] = []
+    @State private var recent: [FoodSummary] = []
+    @State private var searching = false
+    @State private var scanning = false
+    @State private var chosen: FoodSummary?
+    @State private var barcode: String?
+    @State private var searchActive = false
+
+    var body: some View {
+        NomdNavigation {
+            List {
+                if let barcode, results.isEmpty, !searching {
+                    Section {
+                        Text("No food has the barcode \(barcode). Make it from photos of its label in Foods, or search by its name.")
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                Section {
+                    ForEach(query.isEmpty && barcode == nil ? recent : results, id: \.id) { food in
+                        Button { chosen = food } label: { FoodRow(food: food) }
+                            .buttonStyle(.plain)
+                    }
+                } header: {
+                    if query.isEmpty && barcode == nil && !recent.isEmpty { Text("Logged before") }
+                }
+            }
+            .overlay {
+                if searching { ProgressView() }
+            }
+            .searchable(text: $query, isPresented: $searchActive, placement: .navigationBarDrawer(displayMode: .always),
+                        prompt: "Search foods")
+            .onAppear {
+                Task {
+                    try? await Task.sleep(for: .milliseconds(450))
+                    searchActive = true
+                }
+            }
+            .navigationTitle(title)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() } }
+                ToolbarItem(placement: .primaryAction) {
+                    Button { scanning = true } label: { Image(systemName: "barcode.viewfinder") }
+                        .accessibilityLabel("Scan a barcode")
+                }
+            }
+            .task(id: query) {
+                guard !query.trimmingCharacters(in: .whitespaces).isEmpty else {
+                    results = []
+                    return
+                }
+                barcode = nil
+                try? await Task.sleep(for: .milliseconds(350))
+                guard !Task.isCancelled else { return }
+                searching = true
+                defer { searching = false }
+                do {
+                    results = try await model.api.search(query)
+                } catch {
+                    if !(error is CancellationError) { model.report(error) }
+                }
+            }
+            .task {
+                // the user's own foods they logged before (the databases' come by searching)
+                recent = ((try? await model.api.ownFoods()) ?? []).filter { $0.lastAmount != nil }
+            }
+            .sheet(isPresented: $scanning) {
+                #if canImport(UIKit)
+                CodeScanner(kind: .barcode) { code in
+                    Task { await scanned(code) }
+                }
+                #endif
+            }
+            .sheet(item: $chosen) { food in
+                switch mode {
+                case .log(let day, let group, let groups):
+                    AddEntryView(food: food, day: day, group: group ?? "", groups: groups) {
+                        chosen = nil
+                        dismiss()
+                    }
+                case .pick(_, let picked):
+                    PickAmountView(food: food) { amount, portion in
+                        picked(food, amount, portion)
+                        chosen = nil
+                        dismiss()
+                    }
+                }
+            }
+        }
+    }
+
+    private var title: String {
+        switch mode {
+        case .log: "Add food"
+        case .pick(let title, _): title
+        }
+    }
+
+    private func scanned(_ code: String) async {
+        guard !code.isEmpty else { return }
+        query = ""
+        barcode = code
+        searching = true
+        defer { searching = false }
+        do {
+            results = try await model.api.barcode(code)
+            if results.count == 1 { chosen = results[0] }
+        } catch {
+            model.report(error)
+        }
+    }
+}
+
+struct FoodRow: View {
+    let food: FoodSummary
+
+    var body: some View {
+        HStack {
+            if food.hasPhoto {
+                ServerPhoto(source: .food(food.id), size: 40)
+            }
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(spacing: 4) {
+                    Text(food.name).lineLimit(2)
+                    if food.kind == .recipe { Image(systemName: "frying.pan").font(.caption).foregroundStyle(.secondary) }
+                    if food.kind == .supplement { Image(systemName: "pills").font(.caption).foregroundStyle(.secondary) }
+                }
+                Text(food.subtitle).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .contentShape(Rectangle())
+    }
+}
+
+/// Logs a food: the amount, the meal and the time.
+struct AddEntryView: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.dismiss) private var dismiss
+    let food: FoodSummary
+    let day: String
+    let groups: [MealGroup]
+    let done: () -> Void
+    @State private var amount: Double?
+    @State private var portion: String?
+    @State private var group: String
+    @State private var time = ""
+
+    init(food: FoodSummary, day: String, group: String, groups: [MealGroup], done: @escaping () -> Void) {
+        self.food = food
+        self.day = day
+        self.groups = groups
+        self.done = done
+        let start = food.startAmount
+        _amount = State(initialValue: start.amount)
+        _portion = State(initialValue: start.portion)
+        _group = State(initialValue: group)
+    }
+
+    var body: some View {
+        NomdNavigation {
+            Form {
+                Section {
+                    HStack {
+                        if food.hasPhoto { ServerPhoto(source: .food(food.id), size: 56) }
+                        VStack(alignment: .leading) {
+                            Text(food.name).font(.headline)
+                            Text(food.subtitle).font(.caption).foregroundStyle(.secondary)
+                        }
+                    }
+                    NavigationLink("Values and details") { FoodDetailView(id: food.id) }
+                }
+                AmountSection(food: food, amount: $amount, portion: $portion)
+                Section {
+                    GroupPicker(groups: groups, group: $group)
+                    TimeField(time: $time)
+                }
+            }
+            .navigationTitle("Log")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Back") { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) {
+                    AsyncButton("Log") {
+                        guard let amount else { return }
+                        let input = EntryInput(food: food.id, amount: amount, portion: portion, mealGroup: group.isEmpty ? nil : group,
+                                               time: time.isEmpty ? nil : time)
+                        if await model.attempt({ _ = try await model.api.addEntry(day, input) }) {
+                            model.diaryChanged()
+                            done()
+                        }
+                    }
+                    .disabled((amount ?? 0) <= 0)
+                }
+            }
+        }
+        .presentationDetents([.large])
+    }
+}
+
+/// An amount of a food to pick (an ingredient, a supplement of a stack).
+struct PickAmountView: View {
+    @Environment(\.dismiss) private var dismiss
+    let food: FoodSummary
+    let picked: (Double, String?) -> Void
+    @State private var amount: Double?
+    @State private var portion: String?
+
+    init(food: FoodSummary, amount: Double? = nil, portion: String? = nil, picked: @escaping (Double, String?) -> Void) {
+        self.food = food
+        self.picked = picked
+        let start = food.startAmount
+        _amount = State(initialValue: amount ?? start.amount)
+        _portion = State(initialValue: amount == nil ? start.portion : portion)
+    }
+
+    var body: some View {
+        NomdNavigation {
+            Form {
+                Section { Text(food.name).font(.headline) }
+                AmountSection(food: food, amount: $amount, portion: $portion)
+            }
+            .navigationTitle("Amount")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Back") { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") { if let amount { picked(amount, portion) } }.disabled((amount ?? 0) <= 0)
+                }
+            }
+        }
+    }
+}

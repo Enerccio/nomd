@@ -1,0 +1,58 @@
+# The Xcode project of the iOS app, written by XcodeGen (`brew install xcodegen`): `cd nomd-ios && xcodegen`. The .xcodeproj
+# is not in Git; this file is the source. The app is only a shell around NomdApp (Packages/NomdApp).
+name: nomd
+options:
+  bundleIdPrefix: io.github.enerccio
+  deploymentTarget:
+    iOS: "17.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    # the signing team comes from the build (`xcodebuild DEVELOPMENT_TEAM=...`, Maven's -Pios) or Xcode's Signing tab, never from here
+    CODE_SIGN_STYLE: Automatic
+packages:
+  NomdApp:
+    path: Packages/NomdApp
+targets:
+  nomd:
+    type: application
+    platform: iOS
+    sources:
+      - path: App
+    dependencies:
+      - package: NomdApp
+        product: NomdApp
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: nomd
+        UILaunchScreen: {}
+        # the QR code of the server's Settings -> API keys -> Pair a device: the camera opens nomd://pair?server=...&offer=... in the app
+        CFBundleURLTypes:
+          - CFBundleURLName: io.github.enerccio.nomd
+            CFBundleURLSchemes:
+              - nomd
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        # a server at home is often plain http on the local network (192.168.x.x): allowed
+        NSAppTransportSecurity:
+          NSAllowsArbitraryLoads: true
+        NSLocalNetworkUsageDescription: nomd connects to your nomd server on the local network.
+        NSCameraUsageDescription: nomd uses the camera to scan barcodes and the server's QR code, and to take photos of food, labels and the scale.
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.enerccio.nomd
+        TARGETED_DEVICE_FAMILY: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+schemes:
+  nomd:
+    build:
+      targets:
+        nomd: all
+    run:
+      config: Debug
+    archive:
+      config: Release

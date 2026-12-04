@@ -1,0 +1,334 @@
+import NomdClient
+import NomdProtocol
+import SwiftUI
+
+// MARK: a conversation
+
+/// The messages of a conversation with the assistant, as the API takes them (the whole conversation each turn).
+struct Conversation {
+    var messages: [ChatMessage] = []
+
+    mutating func user(_ text: String, _ photos: [Data]) {
+        messages.append(ChatMessage(role: "user", text: text.isEmpty ? nil : text, images: photos.isEmpty ? nil : photos))
+    }
+
+    mutating func assistant(_ text: String) {
+        messages.append(ChatMessage(role: "assistant", text: text))
+    }
+}
+
+/// The messages, then what the user writes and the photos they add.
+struct ChatPanel<Extra: View>: View {
+    let conversation: Conversation
+    let placeholder: String
+    var photos = true
+    let send: (String, [Data]) async -> Void
+    @ViewBuilder let extra: () -> Extra
+    @State private var text = ""
+    @State private var attached: [Data] = []
+    @State private var sending = false
+    @FocusState private var writing: Bool
+
+    var body: some View {
+        VStack(spacing: 0) {
+            ScrollViewReader { scroll in
+                ScrollView {
+                    LazyVStack(alignment: .leading, spacing: 10) {
+                        ForEach(Array(conversation.messages.enumerated()), id: \.offset) { index, message in
+                            Bubble(message: message).id(index)
+                        }
+                        extra()
+                        if sending {
+                            HStack { ProgressView(); Text("Thinking…").foregroundStyle(.secondary) }.id("sending")
+                        }
+                    }
+                    .padding()
+                }
+                .scrollDismissesKeyboard(.interactively)
+                .onChange(of: conversation.messages.count) { _, count in
+                    withAnimation { scroll.scrollTo(count - 1, anchor: .top) }
+                }
+            }
+            Divider()
+            VStack(spacing: 8) {
+                #if canImport(UIKit)
+                PhotoStrip(photos: $attached)
+                #endif
+                HStack(alignment: .bottom) {
+                    #if canImport(UIKit)
+                    if photos {
+                        PhotoButton(add: { attached += $0 }) {
+                            Image(systemName: "camera").font(.title3).padding(6)
+                        }
+                        .accessibilityLabel("Add photos")
+                    }
+                    #endif
+                    TextField(placeholder, text: $text, axis: .vertical)
+                        .lineLimit(1...5)
+                        .textFieldStyle(.roundedBorder)
+                        .focused($writing)
+                    Button {
+                        let words = text.trimmingCharacters(in: .whitespacesAndNewlines)
+                        let images = attached
+                        text = ""
+                        attached = []
+                        // the keyboard goes away so the answer and its proposal can be read; a tap on the field brings it back
+                        writing = false
+                        sending = true
+                        Task {
+                            await send(words, images)
+                            sending = false
+                        }
+                    } label: {
+                        Image(systemName: "arrow.up.circle.fill").font(.title2)
+                    }
+                    .disabled(sending || text.trimmingCharacters(in: .whitespaces).isEmpty && attached.isEmpty)
+                    .accessibilityLabel("Send")
+                }
+            }
+            .padding(10)
+            .background(.bar)
+        }
+    }
+}
+
+private struct Bubble: View {
+    let message: ChatMessage
+
+    var body: some View {
+        let user = message.role == "user"
+        HStack {
+            if user { Spacer(minLength: 40) }
+            VStack(alignment: user ? .trailing : .leading, spacing: 6) {
+                #if canImport(UIKit)
+                if let images = message.images, !images.isEmpty {
+                    HStack {
+                        ForEach(Array(images.enumerated()), id: \.offset) { _, data in
+                            if let image = UIImage(data: data) {
+                                Image(uiImage: image).resizable().scaledToFill().frame(width: 72, height: 72)
+                                    .clipShape(RoundedRectangle(cornerRadius: 8))
+                            }
+                        }
+                    }
+                }
+                #endif
+                if let text = message.text, !text.isEmpty {
+                    Text(.init(text))
+                        .padding(10)
+                        .background(user ? Color.accentColor.opacity(0.18) : Color.secondary.opacity(0.12),
+                                    in: RoundedRectangle(cornerRadius: 12))
+                        .textSelection(.enabled)
+                }
+            }
+            if !user { Spacer(minLength: 40) }
+        }
+    }
+}
+
+// MARK: logging by words and photos
+
+/// Logging from words and photos: the model reads them, finds (or makes) the foods and proposes entries; the user changes
+/// the amounts and logs them.
+struct AssistantLogView: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.dismiss) private var dismiss
+    let day: String
+    let groups: [MealGroup]
+    @State private var group: String
+    @State private var conversation = Conversation()
+    @State private var proposal: [ProposedEntry] = []
+    @State private var editing: Int?
+
+    init(day: String, group: String?, groups: [MealGroup]) {
+        self.day = day
+        self.groups = groups
+        _group = State(initialValue: group ?? "")
+    }
+
+    var body: some View {
+        NomdNavigation {
+            ChatPanel(conversation: conversation, placeholder: "What did you eat? (2 eggs, a coffee with milk…)", send: send) {
+                if conversation.messages.isEmpty {
+                    Text("Write what you ate, or add photos of the plate, the package or the scale. Nothing is logged until you log the proposal.")
+                        .font(.callout).foregroundStyle(.secondary)
+                }
+                if !proposal.isEmpty {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("Proposal").font(.headline)
+                        ForEach(Array(proposal.enumerated()), id: \.offset) { index, entry in
+                            HStack {
+                                VStack(alignment: .leading) {
+                                    Text(entry.food.name)
+                                    Text(amountText(entry)).font(.caption).foregroundStyle(.secondary)
+                                    if let note = entry.note, !note.isEmpty {
+                                        Text(note).font(.caption2).foregroundStyle(.secondary)
+                                    }
+                                }
+                                Spacer()
+                                Text(Format.number(entry.energy, decimals: 0)).monospacedDigit()
+                                Menu {
+                                    Button("Change the amount") { editing = index }
+                                    Button("Remove", role: .destructive) { proposal.remove(at: index) }
+                                } label: {
+                                    Image(systemName: "ellipsis.circle")
+                                }
+                            }
+                            .padding(8)
+                            .background(.background.secondary, in: RoundedRectangle(cornerRadius: 10))
+                        }
+                        GroupPicker(groups: groups, group: $group)
+                        AsyncButton {
+                            await accept()
+                        } label: {
+                            Label("Log \(proposal.count) on the diary", systemImage: "checkmark.circle.fill")
+                                .frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(.borderedProminent)
+                    }
+                }
+            }
+            .navigationTitle("Log by words")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() } } }
+            .sheet(item: Binding(get: { editing.map { EditIndex(index: $0) } }, set: { editing = $0?.index })) { edit in
+                let entry = proposal[edit.index]
+                PickAmountView(food: entry.food, amount: entry.amount, portion: entry.portion) { amount, portion in
+                    var changed = proposal[edit.index]
+                    changed.amount = amount
+                    changed.portion = portion
+                    changed.amountText = nil
+                    if let factor = changed.food.factor(amount: amount, portion: portion) {
+                        changed.grams = changed.food.grams(amount: amount, portion: portion)
+                        changed.energy = changed.food.energy.map { $0 * factor }
+                        changed.protein = changed.food.protein.map { $0 * factor }
+                        changed.carbs = changed.food.carbs.map { $0 * factor }
+                        changed.fat = changed.food.fat.map { $0 * factor }
+                    }
+                    proposal[edit.index] = changed
+                    editing = nil
+                }
+            }
+        }
+    }
+
+    private func amountText(_ entry: ProposedEntry) -> String {
+        // the server writes the amount as the web shows it; the app's own text only when it sends none
+        if let said = entry.amountText, !said.isEmpty { return said }
+        if let portion = entry.food.portion(entry.portion) {
+            return Format.number(entry.amount) + " × " + portion.name + (entry.grams.map { " (" + Format.grams($0) + ")" } ?? "")
+        }
+        return Format.number(entry.amount) + " " + entry.food.baseUnit
+    }
+
+    private var inputs: [ProposedInput] {
+        proposal.map { ProposedInput(food: $0.food.id, amount: $0.amount, portion: $0.portion, amountText: $0.amountText, note: $0.note) }
+    }
+
+    private func send(_ text: String, _ photos: [Data]) async {
+        conversation.user(text, photos)
+        let request = LogRequest(day: day, mealGroup: group.isEmpty ? nil : group, messages: conversation.messages,
+                                 proposal: proposal.isEmpty ? nil : inputs)
+        do {
+            let answer = try await model.api.assistantLog(request)
+            conversation.assistant(answer.text)
+            proposal = answer.proposal
+        } catch {
+            conversation.messages.removeLast()
+            model.report(error)
+        }
+    }
+
+    private func accept() async {
+        let request = AcceptRequest(day: day, mealGroup: group.isEmpty ? nil : group, proposal: inputs)
+        if await model.attempt({ _ = try await model.api.acceptProposal(request) }) {
+            model.diaryChanged()
+            dismiss()
+        }
+    }
+}
+
+private struct EditIndex: Identifiable {
+    let index: Int
+    var id: Int { index }
+}
+
+// MARK: foods from label photos
+
+/// Photos of labels (and words): the model finds the foods or creates them with the label's values.
+struct FoodsFromPhotosView: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.dismiss) private var dismiss
+    @State private var conversation = Conversation()
+    @State private var created: [FoodSummary] = []
+
+    var body: some View {
+        NomdNavigation {
+            ChatPanel(conversation: conversation, placeholder: "Anything the photos don't show", send: send) {
+                if conversation.messages.isEmpty {
+                    Text("Add photos of a product: the front, the nutrition table, the barcode. The model makes the food with the values it reads; it never guesses a value.")
+                        .font(.callout).foregroundStyle(.secondary)
+                }
+                if !created.isEmpty {
+                    VStack(alignment: .leading) {
+                        Text("Made").font(.headline)
+                        ForEach(created, id: \.id) { food in
+                            NavigationLink { FoodDetailView(id: food.id) } label: { FoodRow(food: food) }
+                                .buttonStyle(.plain)
+                        }
+                    }
+                }
+            }
+            .navigationTitle("Foods from photos")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() } } }
+        }
+    }
+
+    private func send(_ text: String, _ photos: [Data]) async {
+        conversation.user(text, photos)
+        do {
+            let answer = try await model.api.assistantFoods(FoodsRequest(messages: conversation.messages))
+            conversation.assistant(answer.text)
+            for food in answer.created where !created.contains(where: { $0.id == food.id }) {
+                created.append(food)
+            }
+        } catch {
+            conversation.messages.removeLast()
+            model.report(error)
+        }
+    }
+}
+
+// MARK: asking about the diary
+
+struct DayChatView: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.dismiss) private var dismiss
+    let day: String
+    @State private var conversation = Conversation()
+
+    var body: some View {
+        NomdNavigation {
+            ChatPanel(conversation: conversation, placeholder: "Ask about your diary", photos: false, send: send) {
+                if conversation.messages.isEmpty {
+                    Text("Ask anything about your diary: what you ate this week, which nutrients are low, what to eat tonight.")
+                        .font(.callout).foregroundStyle(.secondary)
+                }
+            }
+            .navigationTitle("Ask")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() } } }
+        }
+    }
+
+    private func send(_ text: String, _ photos: [Data]) async {
+        conversation.user(text, photos)
+        do {
+            let answer = try await model.api.assistantChat(ChatRequest(day: day, messages: conversation.messages))
+            conversation.assistant(answer.text)
+        } catch {
+            conversation.messages.removeLast()
+            model.report(error)
+        }
+    }
+}

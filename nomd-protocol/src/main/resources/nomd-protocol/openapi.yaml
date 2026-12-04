@@ -188,7 +188,7 @@ paths:
         "200":
           description: OK
           content:
-            application/json: {schema: {$ref: "#/components/schemas/Calendar"}}
+            application/json: {schema: {$ref: "#/components/schemas/DiaryCalendar"}}
         default: {$ref: "#/components/responses/Error"}
   /catalog:
     get:
@@ -992,8 +992,6 @@ components:
       $ref: "schemas/Biometric.schema.json"
     BiometricInput:
       $ref: "schemas/BiometricInput.schema.json"
-    Calendar:
-      $ref: "schemas/Calendar.schema.json"
     Catalog:
       $ref: "schemas/Catalog.schema.json"
     ChatMessage:
@@ -1014,6 +1012,8 @@ components:
       $ref: "schemas/DayBudget.schema.json"
     DayChange:
       $ref: "schemas/DayChange.schema.json"
+    DiaryCalendar:
+      $ref: "schemas/DiaryCalendar.schema.json"
     DiaryDay:
       $ref: "schemas/DiaryDay.schema.json"
     DiaryEntry:

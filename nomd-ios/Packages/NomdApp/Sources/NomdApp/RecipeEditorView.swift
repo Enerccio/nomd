@@ -1,0 +1,213 @@
+import NomdClient
+import NomdProtocol
+import SwiftUI
+
+/// An ingredient being edited.
+struct EditIngredient: Identifiable, Equatable {
+    let id = UUID()
+    var food: FoodSummary
+    var amount: Double
+    var portion: String?
+
+    var input: IngredientInput { IngredientInput(food: food.id, amount: amount, portion: portion) }
+
+    var grams: Double? { food.grams(amount: amount, portion: portion) }
+}
+
+/// A recipe by weight: its ingredients, the final weight (weighed in a pot of the kitchenware, less the pot and its lid),
+/// its portions; with the assistant, which changes it from words and photos of the scale.
+struct RecipeEditorView: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.dismiss) private var dismiss
+    let recipe: Food?
+    @State private var name: String
+    @State private var category: String
+    @State private var notes: String
+    @State private var ingredients: [EditIngredient]
+    @State private var finalWeight: Double?
+    @State private var portions: [Portion]
+    @State private var defaultPortion: String?
+    @State private var preview: RecipePreview?
+    @State private var adding = false
+    @State private var editing: EditIngredient?
+    @State private var weighing = false
+    @State private var assistant = false
+    @State private var conversation = Conversation()
+
+    init(recipe: Food?) {
+        self.recipe = recipe
+        _name = State(initialValue: recipe?.name ?? "")
+        _category = State(initialValue: recipe?.category ?? "")
+        _notes = State(initialValue: recipe?.notes ?? "")
+        _ingredients = State(initialValue: (recipe?.ingredients ?? []).map {
+            EditIngredient(food: $0.food, amount: $0.amount ?? $0.grams ?? 0, portion: $0.portion)
+        })
+        _finalWeight = State(initialValue: recipe?.finalWeight)
+        _portions = State(initialValue: recipe?.portions ?? [])
+        _defaultPortion = State(initialValue: recipe?.defaultPortion)
+    }
+
+    var body: some View {
+        NomdNavigation {
+            Form {
+                Section {
+                    TextField("Name", text: $name)
+                    TextField("Category", text: $category)
+                }
+                Section {
+                    ForEach(ingredients) { ingredient in
+                        Button { editing = ingredient } label: {
+                            HStack {
+                                VStack(alignment: .leading) {
+                                    Text(ingredient.food.name)
+                                    // a portion (or a unit of a supplement) says what it was; plain grams are on the right already
+                                    if let portion = ingredient.food.portion(ingredient.portion) {
+                                        Text(Format.number(ingredient.amount) + " × " + portion.name)
+                                            .font(.caption).foregroundStyle(.secondary)
+                                    } else if ingredient.grams == nil {
+                                        Text(Format.number(ingredient.amount) + " " + ingredient.food.baseUnit)
+                                            .font(.caption).foregroundStyle(.secondary)
+                                    }
+                                }
+                                Spacer()
+                                if let grams = ingredient.grams {
+                                    Text(Format.grams(grams)).foregroundStyle(.secondary).monospacedDigit()
+                                }
+                            }
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                    }
+                    .onDelete { ingredients.remove(atOffsets: $0) }
+                    .onMove { ingredients.move(fromOffsets: $0, toOffset: $1) }
+                    Button { adding = true } label: { Label("Add an ingredient", systemImage: "plus") }
+                } header: {
+                    Text("Ingredients")
+                }
+                Section {
+                    NumberField(title: "Final weight", value: $finalWeight, unit: "g")
+                    Button { weighing = true } label: { Label("Weighed in a pot", systemImage: "scalemass") }
+                } footer: {
+                    Text("What the cooked recipe weighs; the difference from the raw weight is counted as water. Empty: the raw weight.")
+                }
+                PortionsSection(portions: $portions, defaultPortion: $defaultPortion, byCount: true)
+                Section {
+                    if let preview {
+                        ValueRow(title: "Raw weight", value: Format.grams(preview.rawWeight))
+                        ValueRow(title: "Final weight", value: Format.grams(preview.finalWeight ?? preview.rawWeight))
+                        ValueRow(title: "Whole recipe", value: Format.kcal(preview.totals.value("energy")))
+                        VStack(alignment: .leading) {
+                            Text("Per 100 g").font(.caption).foregroundStyle(.secondary)
+                            MacroLine(energy: preview.per100.value("energy"), protein: preview.per100.value("protein"),
+                                      carbs: preview.per100.value("carbs"), fat: preview.per100.value("fat"))
+                        }
+                    } else {
+                        Text("Add ingredients to see the values.").foregroundStyle(.secondary)
+                    }
+                } header: {
+                    Text("Values")
+                }
+                Section("Notes") {
+                    TextField("Notes", text: $notes, axis: .vertical).lineLimit(2...6)
+                }
+            }
+            .navigationTitle(recipe == nil ? "New recipe" : "Change the recipe")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) {
+                    AsyncButton("Save") { await save() }
+                        .disabled(name.trimmingCharacters(in: .whitespaces).isEmpty || ingredients.isEmpty)
+                }
+                ToolbarItem(placement: .bottomBar) {
+                    Button { assistant = true } label: { Label("Assistant", systemImage: "sparkles") }
+                }
+            }
+            .task(id: previewKey) {
+                try? await Task.sleep(for: .milliseconds(400))
+                guard !Task.isCancelled else { return }
+                await loadPreview()
+            }
+            .sheet(isPresented: $adding) {
+                FoodSearchView(mode: .pick(title: "Ingredient") { food, amount, portion in
+                    ingredients.append(EditIngredient(food: food, amount: amount, portion: portion))
+                })
+            }
+            .sheet(item: $editing) { ingredient in
+                PickAmountView(food: ingredient.food, amount: ingredient.amount, portion: ingredient.portion) { amount, portion in
+                    if let index = ingredients.firstIndex(where: { $0.id == ingredient.id }) {
+                        ingredients[index].amount = amount
+                        ingredients[index].portion = portion
+                    }
+                    editing = nil
+                }
+            }
+            .sheet(isPresented: $weighing) {
+                WeighSheet { weight in
+                    finalWeight = weight
+                    weighing = false
+                }
+            }
+            .sheet(isPresented: $assistant) {
+                NomdNavigation {
+                    ChatPanel(conversation: conversation,
+                              placeholder: "Add 200 g of rice, the pot weighs…", send: askAssistant) {
+                        if conversation.messages.isEmpty {
+                            Text("Tell the assistant what goes into the recipe, or add photos of the scale with an ingredient, a package or the pot. It changes the recipe here; you save it. Weights come from the scale or your words, never guesses.")
+                                .font(.callout).foregroundStyle(.secondary)
+                        }
+                    }
+                    .navigationTitle("Recipe assistant")
+                    .navigationBarTitleDisplayMode(.inline)
+                    .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { assistant = false } } }
+                }
+            }
+        }
+        .interactiveDismissDisabled()
+    }
+
+    private var previewKey: String {
+        ingredients.map { "\($0.food.id)\($0.amount)\($0.portion ?? "")" }.joined() + "\(finalWeight ?? 0)"
+    }
+
+    private var input: RecipeInput {
+        RecipeInput(name: name, category: category, notes: notes, portions: portions, defaultPortion: defaultPortion ?? "",
+                    finalWeight: finalWeight ?? 0, ingredients: ingredients.map(\.input))
+    }
+
+    private func loadPreview() async {
+        guard !ingredients.isEmpty else { preview = nil; return }
+        preview = try? await model.api.previewRecipe(RecipeInput(finalWeight: finalWeight, ingredients: ingredients.map(\.input)))
+    }
+
+    private func save() async {
+        let ok = await model.attempt {
+            if let recipe {
+                _ = try await model.api.changeRecipe(recipe.id, input)
+            } else {
+                _ = try await model.api.createRecipe(input)
+            }
+        }
+        if ok { dismiss() }
+    }
+
+    private func askAssistant(_ text: String, _ photos: [Data]) async {
+        conversation.user(text, photos)
+        let draft = RecipeDraftInput(name: name.isEmpty ? nil : name, ingredients: ingredients.map(\.input), finalWeight: finalWeight,
+                                     portions: portions)
+        do {
+            let answer = try await model.api.assistantRecipe(RecipeRequest(recipe: recipe?.id, draft: draft, messages: conversation.messages))
+            conversation.assistant(answer.text)
+            let changed = answer.draft
+            if let newName = changed.name, !newName.isEmpty { name = newName }
+            ingredients = changed.ingredients.map {
+                EditIngredient(food: $0.food, amount: $0.amount ?? $0.grams ?? 0, portion: $0.portion)
+            }
+            finalWeight = changed.finalWeight
+            portions = changed.portions
+        } catch {
+            conversation.messages.removeLast()
+            model.report(error)
+        }
+    }
+}

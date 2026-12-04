@@ -1,0 +1,244 @@
+import Foundation
+import NomdClient
+import NomdProtocol
+import Observation
+
+/// The session of the app: the server, the login, the catalog (names and units) and the errors to show.
+@MainActor @Observable
+public final class AppModel {
+    /// The server's address, kept between launches.
+    public private(set) var server: URL?
+    public private(set) var client: NomdClient?
+    public private(set) var signedIn = false
+    /// Names and units of nutrients, measurements, meal groups and the profile's choices; loaded after the login.
+    public private(set) var catalog: Catalog?
+    /// An error for the user (an alert at the root).
+    public var error: String?
+    /// The screens that can show an error, the topmost last (see `NomdNavigation`).
+    var errorHosts: [UUID] = []
+    /// A pairing link that arrived (the camera opened it, or it was scanned) whose server is not known: the login asks for one.
+    public var pendingPairing: PairingLink?
+    /// While a login runs.
+    public private(set) var loggingIn = false
+    /// Bumped when the diary should load again (an entry was logged elsewhere).
+    public private(set) var diaryVersion = 0
+
+    private let store: CredentialStore
+    private let defaults: UserDefaults
+    private let transport: HTTPTransport
+    private var photos: [String: Data] = [:]
+
+    public init(store: CredentialStore = KeychainCredentialStore(), defaults: UserDefaults = .standard,
+                transport: HTTPTransport = URLSessionTransport()) {
+        self.store = store
+        self.defaults = defaults
+        self.transport = transport
+        if let text = defaults.string(forKey: "server"), let url = URL(string: text) {
+            server = url
+            let client = makeClient(url)
+            self.client = client
+            signedIn = store.load().authorization != nil
+        }
+    }
+
+    /// The client of a signed-in session.
+    public var api: NomdClient {
+        guard let client else { fatalError("no server: the screens after the login only") }
+        return client
+    }
+
+    private func makeClient(_ url: URL) -> NomdClient {
+        NomdClient(server: url, store: store, transport: transport, clientID: "nomd-ios", clientName: Self.deviceName)
+    }
+
+    private static var deviceName: String {
+        #if canImport(UIKit)
+        return "nomd on " + DeviceName.current
+        #else
+        return "nomd"
+        #endif
+    }
+
+    // MARK: login
+
+    /// The address a user typed: `nomd.example.com`, `192.168.1.5:8080`, `https://...`; nil when it is none.
+    public static func serverURL(_ text: String) -> URL? {
+        var text = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !text.isEmpty else { return nil }
+        if !text.contains("://") { text = "http://" + text }
+        while text.hasSuffix("/") { text.removeLast() }
+        guard let url = URL(string: text), let scheme = url.scheme, ["http", "https"].contains(scheme.lowercased()), url.host != nil else {
+            return nil
+        }
+        return url
+    }
+
+    private func use(_ url: URL) -> NomdClient {
+        if server != url || client == nil {
+            server = url
+            client = makeClient(url)
+            defaults.set(url.absoluteString, forKey: "server")
+        }
+        return client!
+    }
+
+    /// Logs in with the login and password of the user's account on the server.
+    public func logIn(server url: URL, username: String, password: String) async {
+        await login(url) { try await $0.logIn(username: username, password: password) }
+    }
+
+    /// Logs in with the QR code of the server's settings (Settings → API keys → Pair a device): no password to type.
+    public func pair(_ link: PairingLink, server fallback: URL? = nil) async {
+        guard let url = link.server ?? fallback else {
+            pendingPairing = link
+            return
+        }
+        pendingPairing = nil
+        await login(url) { try await $0.pair(offer: link.offer) }
+    }
+
+    /// Logs in with an API key the user made in the server's settings.
+    public func useKey(server url: URL, key: String) async {
+        await login(url) { client in
+            await client.useKey(key)
+            _ = try await client.catalog()
+        }
+    }
+
+    private func login(_ url: URL, _ work: (NomdClient) async throws -> Void) async {
+        loggingIn = true
+        defer { loggingIn = false }
+        let client = use(url)
+        do {
+            await client.signOut()
+            try await work(client)
+            signedIn = true
+            await loadCatalog()
+        } catch {
+            await client.signOut()
+            self.error = Self.message(error)
+        }
+    }
+
+    /// A link the system opened in the app (the camera read the server's QR code).
+    public func handle(url: URL) {
+        guard let link = PairingLink(url.absoluteString) else { return }
+        Task { await pair(link, server: server) }
+    }
+
+    public func signOut() {
+        if let client {
+            Task { await client.signOut() }
+        }
+        signedIn = false
+        catalog = nil
+        photos = [:]
+    }
+
+    // MARK: data of the session
+
+    public func loadCatalog() async {
+        guard let client else { return }
+        do {
+            catalog = try await client.catalog()
+        } catch {
+            report(error)
+        }
+    }
+
+    /// The diary should load its day again.
+    public func diaryChanged() {
+        diaryVersion += 1
+    }
+
+    /// A photo of a food or a piece of kitchenware, kept while the app runs; nil when it has none.
+    public func photo(food id: String) async -> Data? {
+        await cachedPhoto("food/" + id) { try await $0.foodPhoto(id) }
+    }
+
+    public func photo(cookware id: String) async -> Data? {
+        await cachedPhoto("cookware/" + id) { try await $0.cookwarePhoto(id) }
+    }
+
+    /// Forgets a photo that changed.
+    public func forgetPhoto(food id: String) {
+        photos["food/" + id] = nil
+    }
+
+    public func forgetPhoto(cookware id: String) {
+        photos["cookware/" + id] = nil
+    }
+
+    private func cachedPhoto(_ key: String, _ load: (NomdClient) async throws -> Data?) async -> Data? {
+        if let data = photos[key] { return data }
+        guard let client, let data = try? await load(client) else { return nil }
+        photos[key] = data
+        return data
+    }
+
+    // MARK: names
+
+    public func nutrientName(_ code: String) -> String {
+        catalog?.nutrients.first { $0.code == code }?.name ?? code
+    }
+
+    public func nutrientUnit(_ code: String) -> String {
+        catalog?.nutrients.first { $0.code == code }?.unit ?? ""
+    }
+
+    public func metric(_ code: String) -> Metric? {
+        catalog?.metrics.first { $0.code == code }
+    }
+
+    // MARK: errors
+
+    /// Runs `work`, showing its error; returns whether it worked.
+    @discardableResult
+    public func attempt(_ work: () async throws -> Void) async -> Bool {
+        do {
+            try await work()
+            return true
+        } catch {
+            report(error)
+            return false
+        }
+    }
+
+    public func report(_ error: Error) {
+        // a call given up (the screen closed, the words of a search changed) is no error
+        if error is CancellationError || (error as? URLError)?.code == .cancelled { return }
+        if let error = error as? ServerError, error.status == 401 || error.code == "invalid_grant" && signedIn {
+            // the login ended (removed in the web, or the refresh token was refused): log in again
+            signOut()
+            self.error = "The server ended this login. Log in again."
+            return
+        }
+        self.error = Self.message(error)
+    }
+
+    nonisolated static func message(_ error: Error) -> String {
+        if let error = error as? ServerError {
+            return error.message
+        }
+        if let error = error as? URLError {
+            switch error.code {
+            case .timedOut: return "The server did not answer in time."
+            case .cannotConnectToHost, .cannotFindHost, .notConnectedToInternet, .networkConnectionLost:
+                return "The server can't be reached: \(error.localizedDescription)"
+            default: return error.localizedDescription
+            }
+        }
+        if error is DecodingError {
+            return "The server's answer was not understood (is the app older than the server?)."
+        }
+        return error.localizedDescription
+    }
+}
+
+#if canImport(UIKit)
+import UIKit
+
+enum DeviceName {
+    @MainActor static var current: String { UIDevice.current.name }
+}
+#endif

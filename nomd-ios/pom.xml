@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <!--
+    The iOS app of nomd. The Swift code is not Java, so this module only calls the tools. Part of the build only with the
+    root POM's profile `ios`, and with `swift` for the protocol's Swift package (written by nomd-protocol):
+
+      mvn -Pswift,ios verify -pl nomd-ios -am
+
+    needs Xcode (macOS only) and XcodeGen (`brew install xcodegen`). What it does, in the order of the lifecycle:
+      nomd-protocol (-Pswift)  the Swift protocol package from the schemas, its tests (`swift test`)
+      process-resources        xcodegen: nomd.xcodeproj from project.yml
+      test                     `swift test` of the package NomdClient (on the Mac; NomdApp is iOS only)
+      compile                  xcodebuild: the app for the Simulator, signed ad hoc (target/DerivedData)
+      package                  xcodebuild archive for a device, only with -Dios.skipArchive=false -Dios.team=<team id> (signing)
+    The version is ios.marketingVersion (x.y.z) and ios.buildNumber.
+  -->
+  <parent>
+    <groupId>io.github.enerccio</groupId>
+    <artifactId>nomd-parent</artifactId>
+    <version>0.1.0</version>
+  </parent>
+
+  <artifactId>nomd-ios</artifactId>
+  <packaging>pom</packaging>
+  <name>nomd-ios</name>
+
+  <properties>
+    <ios.marketingVersion>0.1.0</ios.marketingVersion>
+    <ios.buildNumber>1</ios.buildNumber>
+    <ios.team></ios.team>
+    <ios.skipArchive>true</ios.skipArchive>
+    <skipTests>false</skipTests>
+    <ios.derivedData>${project.build.directory}/DerivedData</ios.derivedData>
+  </properties>
+
+  <!-- not used by the Swift code; it puts this module after nomd-protocol in the reactor, which writes the Swift package of the protocol -->
+  <dependencies>
+    <dependency>
+      <groupId>io.github.enerccio</groupId>
+      <artifactId>nomd-protocol</artifactId>
+      <version>${project.version}</version>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>org.codehaus.mojo</groupId>
+        <artifactId>exec-maven-plugin</artifactId>
+        <version>3.5.0</version>
+        <configuration>
+          <executable>xcodebuild</executable>
+          <workingDirectory>${project.basedir}</workingDirectory>
+        </configuration>
+        <executions>
+          <execution>
+            <id>xcodegen</id>
+            <phase>process-resources</phase>
+            <goals>
+              <goal>exec</goal>
+            </goals>
+            <configuration>
+              <executable>xcodegen</executable>
+              <arguments>
+                <argument>generate</argument>
+                <argument>--spec</argument>
+                <argument>project.yml</argument>
+              </arguments>
+            </configuration>
+          </execution>
+          <execution>
+            <id>swift-test-client</id>
+            <phase>test</phase>
+            <goals>
+              <goal>exec</goal>
+            </goals>
+            <configuration>
+              <skip>${skipTests}</skip>
+              <executable>swift</executable>
+              <arguments>
+                <argument>test</argument>
+                <argument>--package-path</argument>
+                <argument>Packages/NomdClient</argument>
+              </arguments>
+            </configuration>
+          </execution>
+          <execution>
+            <id>xcodebuild-simulator</id>
+            <phase>compile</phase>
+            <goals>
+              <goal>exec</goal>
+            </goals>
+            <configuration>
+              <arguments>
+                <argument>-project</argument>
+                <argument>nomd.xcodeproj</argument>
+                <argument>-scheme</argument>
+                <argument>nomd</argument>
+                <argument>-destination</argument>
+                <argument>generic/platform=iOS Simulator</argument>
+                <argument>-derivedDataPath</argument>
+                <argument>${ios.derivedData}</argument>
+                <argument>CODE_SIGN_IDENTITY=-</argument>
+                <argument>DEVELOPMENT_TEAM=</argument>
+                <argument>MARKETING_VERSION=${ios.marketingVersion}</argument>
+                <argument>CURRENT_PROJECT_VERSION=${ios.buildNumber}</argument>
+                <argument>build</argument>
+              </arguments>
+            </configuration>
+          </execution>
+          <execution>
+            <id>xcodebuild-archive</id>
+            <phase>package</phase>
+            <goals>
+              <goal>exec</goal>
+            </goals>
+            <configuration>
+              <skip>${ios.skipArchive}</skip>
+              <arguments>
+                <argument>-project</argument>
+                <argument>nomd.xcodeproj</argument>
+                <argument>-scheme</argument>
+                <argument>nomd</argument>
+                <argument>-destination</argument>
+                <argument>generic/platform=iOS</argument>
+                <argument>-archivePath</argument>
+                <argument>${project.build.directory}/nomd.xcarchive</argument>
+                <argument>-allowProvisioningUpdates</argument>
+                <argument>DEVELOPMENT_TEAM=${ios.team}</argument>
+                <argument>MARKETING_VERSION=${ios.marketingVersion}</argument>
+                <argument>CURRENT_PROJECT_VERSION=${ios.buildNumber}</argument>
+                <argument>archive</argument>
+              </arguments>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+    </plugins>
+  </build>
+</project>

@@ -1,0 +1,452 @@
+import NomdClient
+import NomdProtocol
+import SwiftUI
+
+/// The user's own foods, recipes and supplements; new ones by hand or from photos of their labels.
+struct FoodsView: View {
+    @Environment(AppModel.self) private var model
+    @State private var kind: FoodKind = .food
+    @State private var foods: [FoodSummary] = []
+    @State private var filter = ""
+    @State private var sheet: Sheet?
+    @State private var loaded = false
+
+    enum Sheet: String, Identifiable {
+        case food, supplement, recipe, photos, search
+        var id: String { rawValue }
+    }
+
+    var body: some View {
+        NomdNavigation {
+            List {
+                Picker("Kind", selection: $kind) {
+                    Text("Foods").tag(FoodKind.food)
+                    Text("Recipes").tag(FoodKind.recipe)
+                    Text("Supplements").tag(FoodKind.supplement)
+                }
+                .pickerStyle(.segmented)
+                .listRowBackground(Color.clear)
+                .listRowInsets(EdgeInsets())
+                ForEach(shown, id: \.id) { food in
+                    NavigationLink { FoodDetailView(id: food.id) } label: { FoodRow(food: food) }
+                }
+                .onDelete { offsets in
+                    let removed = offsets.map { shown[$0] }
+                    Task {
+                        for food in removed {
+                            await model.attempt { try await model.api.removeFood(food.id) }
+                        }
+                        await load()
+                    }
+                }
+                if loaded && shown.isEmpty {
+                    Text(filter.isEmpty ? "None yet." : "None with these words.").foregroundStyle(.secondary)
+                }
+            }
+            .searchable(text: $filter, prompt: "Filter")
+            .refreshable { await load() }
+            .navigationTitle("Foods")
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button { sheet = .search } label: { Image(systemName: "magnifyingglass") }
+                        .accessibilityLabel("All foods")
+                }
+                ToolbarItem(placement: .primaryAction) {
+                    Menu {
+                        Button { sheet = .food } label: { Label("New food", systemImage: "carrot") }
+                        Button { sheet = .recipe } label: { Label("New recipe", systemImage: "frying.pan") }
+                        Button { sheet = .supplement } label: { Label("New supplement", systemImage: "pills") }
+                        Button { sheet = .photos } label: { Label("Foods from label photos", systemImage: "camera.viewfinder") }
+                    } label: {
+                        Image(systemName: "plus")
+                    }
+                }
+            }
+            .task(id: kind) { await load() }
+            .sheet(item: $sheet, onDismiss: { Task { await load() } }) { sheet in
+                switch sheet {
+                case .food: FoodEditorView(food: nil, kind: .food)
+                case .supplement: FoodEditorView(food: nil, kind: .supplement)
+                case .recipe: RecipeEditorView(recipe: nil)
+                case .photos: FoodsFromPhotosView()
+                case .search: FoodBrowserView()
+                }
+            }
+        }
+    }
+
+    private var shown: [FoodSummary] {
+        let words = filter.lowercased().split(separator: " ")
+        guard !words.isEmpty else { return foods }
+        return foods.filter { food in
+            let text = (food.name + " " + (food.brand ?? "")).lowercased()
+            return words.allSatisfy { text.contains($0) }
+        }
+    }
+
+    private func load() async {
+        do {
+            foods = try await model.api.ownFoods(kind: kind).sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
+            loaded = true
+        } catch {
+            model.report(error)
+        }
+    }
+}
+
+/// Every food (the databases' too): opens one.
+private struct FoodBrowserView: View {
+    @Environment(\.dismiss) private var dismiss
+    @Environment(AppModel.self) private var model
+    @State private var query = ""
+    @State private var results: [FoodSummary] = []
+
+    var body: some View {
+        NomdNavigation {
+            List(results, id: \.id) { food in
+                NavigationLink { FoodDetailView(id: food.id) } label: { FoodRow(food: food) }
+            }
+            .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search all foods")
+            .navigationTitle("All foods")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() } } }
+            .task(id: query) {
+                guard query.count >= 2 else { results = []; return }
+                try? await Task.sleep(for: .milliseconds(350))
+                guard !Task.isCancelled else { return }
+                if let found = try? await model.api.search(query) { results = found }
+            }
+        }
+    }
+}
+
+// MARK: a food
+
+/// A food whole: its values, portions and details; changed, copied, logged.
+struct FoodDetailView: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.dismiss) private var dismiss
+    let id: String
+    @State private var food: Food?
+    @State private var editing = false
+    @State private var logging = false
+    @State private var allNutrients = false
+
+    var body: some View {
+        List {
+            if let food {
+                Section {
+                    HStack(alignment: .top, spacing: 12) {
+                        if food.hasPhoto { ServerPhoto(source: .food(food.id), size: 88) }
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(food.name).font(.title3.bold())
+                            if let brand = food.brand, !brand.isEmpty { Text(brand).foregroundStyle(.secondary) }
+                            Text([food.category, food.source].compactMap { $0 }.joined(separator: " · ")).font(.caption).foregroundStyle(.secondary)
+                        }
+                    }
+                    MacroLine(energy: food.energy, protein: food.protein, carbs: food.carbs, fat: food.fat)
+                    Text(food.perUnit ? "Values per " + (food.unitName ?? "unit") : "Values per 100 g").font(.caption).foregroundStyle(.secondary)
+                }
+                if let ingredients = food.ingredients, !ingredients.isEmpty {
+                    Section("Ingredients") {
+                        ForEach(Array(ingredients.enumerated()), id: \.offset) { _, ingredient in
+                            NavigationLink { FoodDetailView(id: ingredient.food.id) } label: {
+                                HStack {
+                                    Text(ingredient.food.name)
+                                    Spacer()
+                                    Text(Format.grams(ingredient.grams)).foregroundStyle(.secondary).monospacedDigit()
+                                }
+                            }
+                        }
+                        if let raw = food.rawWeight { ValueRow(title: "Raw weight", value: Format.grams(raw)) }
+                        if let final = food.finalWeight { ValueRow(title: "Final weight", value: Format.grams(final)) }
+                    }
+                }
+                if !food.portions.isEmpty {
+                    Section("Portions") {
+                        ForEach(food.portions, id: \.name) { portion in
+                            ValueRow(title: portion.name, value: portion.grams.map(Format.grams)
+                                     ?? portion.servings.map { Format.number($0) + " " + (food.unitName ?? "units") } ?? "")
+                        }
+                    }
+                }
+                Section {
+                    let values = allNutrients ? food.nutrients : food.nutrients.filter { Self.main.contains($0.code) }
+                    ForEach(values, id: \.code) { value in
+                        ValueRow(title: model.nutrientName(value.code), value: Format.number(value.value) + " " + model.nutrientUnit(value.code))
+                    }
+                    if food.nutrients.count > values.count || allNutrients {
+                        Button(allNutrients ? "Fewer nutrients" : "All \(food.nutrients.count) nutrients") { allNutrients.toggle() }
+                    }
+                } header: {
+                    Text("Nutrients")
+                }
+                if let notes = food.notes, !notes.isEmpty {
+                    Section("Notes") { Text(notes) }
+                }
+                if !food.barcodes.isEmpty {
+                    Section("Barcodes") { Text(food.barcodes.joined(separator: ", ")).font(.callout.monospaced()) }
+                }
+                if let provenance = food.provenance, !provenance.isEmpty {
+                    Section("Where the values come from") { Text(provenance).font(.caption) }
+                }
+                Section {
+                    Button { logging = true } label: { Label("Log today", systemImage: "plus.circle") }
+                    if food.own {
+                        Button { editing = true } label: { Label("Change", systemImage: "pencil") }
+                    }
+                    AsyncButton {
+                        if let copy = try? await model.api.duplicateFood(food.id) {
+                            self.food = copy
+                        }
+                    } label: {
+                        Label(food.own ? "Duplicate" : "Copy as my own", systemImage: "doc.on.doc")
+                    }
+                    if food.own {
+                        AsyncButton {
+                            if await model.attempt({ try await model.api.removeFood(food.id) }) { dismiss() }
+                        } label: {
+                            Label("Delete", systemImage: "trash").foregroundStyle(.red)
+                        }
+                    }
+                }
+            } else {
+                ProgressView().frame(maxWidth: .infinity)
+            }
+        }
+        .navigationTitle(food?.name ?? "Food")
+        .navigationBarTitleDisplayMode(.inline)
+        .task(id: id) { await load() }
+        .sheet(isPresented: $editing, onDismiss: { Task { await load() } }) {
+            if let food {
+                if food.kind == .recipe {
+                    RecipeEditorView(recipe: food)
+                } else {
+                    FoodEditorView(food: food, kind: food.kind)
+                }
+            }
+        }
+        .sheet(isPresented: $logging) {
+            if let food {
+                LogTodayView(food: food.summary) { logging = false }
+            }
+        }
+    }
+
+    static let main: Set<String> = ["energy", "protein", "carbs", "fat", "fiber", "sugars", "fat_saturated", "sodium", "salt"]
+
+    private func load() async {
+        do {
+            food = try await model.api.food(id)
+        } catch {
+            model.report(error)
+        }
+    }
+}
+
+/// Logs a food on today's diary (from the food's page).
+private struct LogTodayView: View {
+    @Environment(AppModel.self) private var model
+    let food: FoodSummary
+    let done: () -> Void
+    @State private var diary: DiaryDay?
+
+    var body: some View {
+        Group {
+            if let diary {
+                AddEntryView(food: food, day: diary.day, group: "", groups: diary.mealGroups, done: done)
+            } else {
+                ProgressView()
+            }
+        }
+        .task { diary = try? await model.api.day(Days.local(Date())) }
+    }
+}
+
+// MARK: editing a food
+
+/// A food or a supplement of the user's: names, portions, the values (per 100 g, per unit for a supplement) and the photo.
+struct FoodEditorView: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.dismiss) private var dismiss
+    let food: Food?
+    let kind: FoodKind
+    @State private var name: String
+    @State private var brand: String
+    @State private var category: String
+    @State private var notes: String
+    @State private var barcodes: String
+    @State private var unitName: String
+    @State private var portions: [Portion]
+    @State private var defaultPortion: String?
+    @State private var values: [String: Double]
+    @State private var allNutrients = false
+    @State private var photo: Data?
+    @State private var removePhoto = false
+
+    init(food: Food?, kind: FoodKind) {
+        self.food = food
+        self.kind = kind
+        _name = State(initialValue: food?.name ?? "")
+        _brand = State(initialValue: food?.brand ?? "")
+        _category = State(initialValue: food?.category ?? "")
+        _notes = State(initialValue: food?.notes ?? "")
+        _barcodes = State(initialValue: food?.barcodes.joined(separator: ", ") ?? "")
+        _unitName = State(initialValue: food?.unitName ?? (kind == .supplement ? "tablet" : ""))
+        _portions = State(initialValue: food?.portions ?? [])
+        _defaultPortion = State(initialValue: food?.defaultPortion)
+        _values = State(initialValue: Dictionary(uniqueKeysWithValues: (food?.nutrients ?? []).map { ($0.code, $0.value) }))
+    }
+
+    var body: some View {
+        NomdNavigation {
+            Form {
+                Section {
+                    TextField("Name", text: $name)
+                    TextField("Brand", text: $brand)
+                    TextField("Category", text: $category)
+                    if kind == .supplement {
+                        TextField("Unit (tablet, capsule, drop…)", text: $unitName)
+                    }
+                    TextField("Barcodes", text: $barcodes)
+                        #if os(iOS)
+                        .keyboardType(.numbersAndPunctuation)
+                        #endif
+                }
+                #if canImport(UIKit)
+                Section {
+                    HStack {
+                        if let photo, let image = UIImage(data: photo) {
+                            Image(uiImage: image).resizable().scaledToFill().frame(width: 64, height: 64)
+                                .clipShape(RoundedRectangle(cornerRadius: 8))
+                        } else if let food, food.hasPhoto, !removePhoto {
+                            ServerPhoto(source: .food(food.id), size: 64)
+                        }
+                        PhotoButton(multiple: false, add: { photo = $0.first; removePhoto = false }) {
+                            Label("Photo", systemImage: "camera")
+                        }
+                        Spacer()
+                        if photo != nil || (food?.hasPhoto == true && !removePhoto) {
+                            Button(role: .destructive) {
+                                photo = nil
+                                removePhoto = true
+                            } label: { Image(systemName: "trash") }
+                                .buttonStyle(.borderless)
+                        }
+                    }
+                }
+                #endif
+                PortionsSection(portions: $portions, defaultPortion: $defaultPortion, perUnit: kind == .supplement,
+                                unit: unitName.isEmpty ? "unit" : unitName)
+                Section {
+                    ForEach(nutrients, id: \.code) { nutrient in
+                        NumberField(title: nutrient.name, value: Binding(get: { values[nutrient.code] }, set: { values[nutrient.code] = $0 }),
+                                    unit: nutrient.unit)
+                    }
+                    Button(allNutrients ? "Fewer nutrients" : "All nutrients") { allNutrients.toggle() }
+                } header: {
+                    Text(kind == .supplement ? "Values per " + (unitName.isEmpty ? "unit" : unitName) : "Values per 100 g")
+                } footer: {
+                    Text("Write the values of the label; an empty field is not known (not 0).")
+                }
+                Section("Notes") {
+                    TextField("Notes", text: $notes, axis: .vertical).lineLimit(2...6)
+                }
+            }
+            .navigationTitle(food == nil ? (kind == .supplement ? "New supplement" : "New food") : "Change")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) {
+                    AsyncButton("Save") { await save() }
+                        .disabled(name.trimmingCharacters(in: .whitespaces).isEmpty)
+                }
+            }
+        }
+        .interactiveDismissDisabled()
+    }
+
+    /// The nutrients shown: the main ones, the ones with a value, or all of the catalog.
+    private var nutrients: [NutrientInfo] {
+        let catalog = model.catalog?.nutrients ?? []
+        if allNutrients { return catalog }
+        return catalog.filter { FoodDetailView.main.contains($0.code) || values[$0.code] != nil }
+    }
+
+    private func save() async {
+        let input = FoodInput(name: name, kind: kind.rawValue, brand: brand, category: category, notes: notes,
+                              barcodes: barcodes.split(whereSeparator: { $0 == "," || $0 == " " }).map(String.init),
+                              unitName: kind == .supplement ? unitName : nil, portions: portions, defaultPortion: defaultPortion ?? "",
+                              nutrients: values.compactMap { code, value in NutrientValue(code: code, value: value) }
+                                  .sorted { $0.code < $1.code })
+        let ok = await model.attempt {
+            let saved = if let food {
+                try await model.api.changeFood(food.id, input)
+            } else {
+                try await model.api.createFood(input)
+            }
+            if photo != nil || removePhoto {
+                try await model.api.setFoodPhoto(saved.id, photo: photo)
+                model.forgetPhoto(food: saved.id)
+            }
+        }
+        if ok { dismiss() }
+    }
+}
+
+/// The portions of a food: a name and its grams (or units of a supplement, or a count of a recipe), and the default one.
+struct PortionsSection: View {
+    @Binding var portions: [Portion]
+    @Binding var defaultPortion: String?
+    var perUnit = false
+    var unit = "unit"
+    /// A recipe's portions can be a count of the whole (4 portions of the pot).
+    var byCount = false
+
+    var body: some View {
+        Section {
+            ForEach($portions, id: \.key) { $portion in
+                VStack(alignment: .leading) {
+                    TextField("Name (1 slice, 1 cup…)", text: $portion.name)
+                    HStack {
+                        if byCount {
+                            Picker("", selection: Binding(get: { portion.servings != nil }, set: { count in
+                                if count {
+                                    portion.servings = portion.servings ?? 4
+                                    portion.grams = nil
+                                } else {
+                                    portion.servings = nil
+                                }
+                            })) {
+                                Text("Grams").tag(false)
+                                Text("Count").tag(true)
+                            }
+                            .pickerStyle(.segmented)
+                            .frame(maxWidth: 160)
+                        }
+                        if perUnit || portion.servings != nil {
+                            NumberField(title: byCount ? "Portions in all" : "Units", value: $portion.servings,
+                                        unit: byCount ? nil : unit)
+                        } else {
+                            NumberField(title: "Grams", value: $portion.grams, unit: "g")
+                        }
+                    }
+                }
+            }
+            .onDelete { portions.remove(atOffsets: $0) }
+            Button {
+                portions.append(Portion(key: "p-" + UUID().uuidString.prefix(8).lowercased(), name: ""))
+            } label: {
+                Label("Add a portion", systemImage: "plus")
+            }
+            if !portions.isEmpty {
+                Picker("Default", selection: $defaultPortion) {
+                    Text(perUnit ? unit : "grams").tag(String?.none)
+                    ForEach(portions.filter { $0.key != nil }, id: \.key) { Text($0.name).tag($0.key) }
+                }
+            }
+        } header: {
+            Text("Portions")
+        }
+    }
+}

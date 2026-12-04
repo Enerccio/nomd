@@ -10,7 +10,7 @@ decided, the data model, the Cronometer import, the roadmap and the open decisio
 
 Status: `nomd-server` boots on the platform (login, then a workspace with the diary, the food sections and the
 platform's parts); the entities, schema and services of foods, recipes, the diary, targets, biometrics, exercise,
-cookware and batches exist and are tested. The diary, foods and recipes have a UI; the HTTP API (`api` package, `/api/v1`) covers what the phone apps do.
+cookware and batches exist and are tested. The diary, foods and recipes have a UI; the HTTP API (`api` package, `/api/v1`) covers what the phone apps do, and the iOS app (`nomd-ios`) uses it.
 
 nomd is an application of the platform **llm-vaadin-commons** (git submodule `llm-vaadin-commons/`, package
 `com.github.enerccio.llm.commons`, its own `CLAUDE.md` and manual): users, permissions, settings, AIs and limits,
@@ -29,7 +29,12 @@ when asked. The second submodule `llm-vaadin-commons-extensions/` holds the exte
   `SchemaFilesTest` checks every schema.
 - `nomd-server/`: the application, a WAR (Vaadin Flow UI, Spring XML without Spring Boot, Hibernate + SQLite + Flyway).
   Runs in Docker (Jetty) or as a desktop app (`src/desktop`, `DesktopLauncher`, JDK-only, never in the WAR).
-- Phone apps (`nomd-ios`, `nomd-android`) do not exist yet; they will join in Maven profiles like Joi's.
+- `nomd-ios/`: the iOS app (SwiftUI, iOS 17+), in the reactor only with the profile `ios` (as in Joi). `project.yml`
+  (XcodeGen; `nomd.xcodeproj` and `App/Info.plist` are generated, not in git) around three packages in `Packages/`:
+  `NomdProtocol` (generated from the schemas by `SwiftGenerator` in nomd-protocol's tests: never edit it, regenerate
+  with `mvn -Pswift process-test-classes -pl nomd-protocol`; `SwiftGeneratorTest` fails when it is stale), `NomdClient`
+  (the HTTP client, `swift test`) and `NomdApp` (the screens, iOS only). Needs Xcode and `brew install xcodegen`.
+- `nomd-android` does not exist yet.
 
 ## Environment
 
@@ -54,7 +59,12 @@ mvn package -Pdesktop                          # desktop distribution (jlink + j
 docker compose up --build                      # from the root; data in ./data
 ./rebuild.sh                                   # Docker server: pull, build the extensions and the image, restart
 ./install-extensions.sh                        # from the root: provider extensions into ~/.nomd/extensions
+mvn -Pswift,ios verify -pl nomd-ios -am        # from the root: Swift protocol, swift tests, the app for the Simulator
 ```
+
+The iOS app by hand: `cd nomd-ios && xcodegen`, then `xcodebuild -project nomd.xcodeproj -scheme nomd -destination
+'platform=iOS Simulator,id=<udid>' -derivedDataPath target/DerivedData CODE_SIGN_IDENTITY=- build`; the app is in
+`target/DerivedData/Build/Products/Debug-iphonesimulator/nomd.app`. It reaches a dev server on the Mac at localhost.
 
 First build is slow (Vaadin downloads Node.js and npm packages).
 

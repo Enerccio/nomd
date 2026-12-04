@@ -1,0 +1,6 @@
+nomd.xcodeproj/
+App/Info.plist
+target/
+.build/
+Packages/*/.build/
+Packages/*/.swiftpm/

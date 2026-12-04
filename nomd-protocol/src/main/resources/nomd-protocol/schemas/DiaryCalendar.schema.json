@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://enerccio.github.io/nomd/protocol/Calendar.schema.json",
-  "title": "Calendar",
+  "$id": "https://enerccio.github.io/nomd/protocol/DiaryCalendar.schema.json",
+  "title": "DiaryCalendar",
   "description": "The days logged and finished in a range.",
   "type": "object",
   "required": [

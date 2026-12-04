@@ -16,6 +16,12 @@ public final class NomdProtocol {
      */
     public static final String VERSION = "0.1";
 
+    /** The path of the API on the server (the platform's {@code /api/v1}); the paths of {@code openapi.yaml} follow it. */
+    public static final String API = "/api/v1";
+
+    /** The scheme of the pairing link a phone's camera opens ({@code nomd://pair?server=...&offer=...}). */
+    public static final String PAIR_SCHEME = "nomd";
+
     private NomdProtocol() {
     }
 }

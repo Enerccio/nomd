@@ -1,0 +1,353 @@
+import Foundation
+import NomdProtocol
+import SwiftUI
+
+// MARK: numbers
+
+enum Format {
+    /// A value as a person reads it: no decimals from 100, one below, two below 1 (and none when it is whole).
+    static func number(_ value: Double?, decimals: Int? = nil) -> String {
+        guard let value, value.isFinite else { return "–" }
+        let digits = decimals ?? (abs(value) >= 100 ? 0 : abs(value) >= 1 ? 1 : 2)
+        return value.formatted(.number.precision(.fractionLength(0...digits)))
+    }
+
+    static func kcal(_ value: Double?) -> String {
+        number(value, decimals: 0) + " kcal"
+    }
+
+    static func grams(_ value: Double?) -> String {
+        number(value) + " g"
+    }
+
+    /// A number typed by the user, with a comma or a point.
+    static func parse(_ text: String) -> Double? {
+        let clean = text.trimmingCharacters(in: .whitespaces).replacingOccurrences(of: ",", with: ".")
+        guard !clean.isEmpty, let value = Double(clean), value.isFinite else { return nil }
+        return value
+    }
+
+    /// The text of a number for a field: empty for none.
+    static func field(_ value: Double?) -> String {
+        guard let value else { return "" }
+        return value.formatted(.number.precision(.fractionLength(0...3)).grouping(.never))
+    }
+}
+
+// MARK: days
+
+/// Days are ISO strings (`2026-12-04`), as the API has them.
+enum Days {
+    private static let calendar: Foundation.Calendar = {
+        var calendar = Foundation.Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "UTC")!
+        return calendar
+    }()
+
+    private static let formatter: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.calendar = calendar
+        formatter.timeZone = calendar.timeZone
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.dateFormat = "yyyy-MM-dd"
+        return formatter
+    }()
+
+    static func date(_ day: String) -> Date? {
+        formatter.date(from: day)
+    }
+
+    static func day(_ date: Date) -> String {
+        formatter.string(from: date)
+    }
+
+    /// The day of a date the user picked (in the phone's zone).
+    static func local(_ date: Date) -> String {
+        let parts = Foundation.Calendar.current.dateComponents([.year, .month, .day], from: date)
+        return String(format: "%04d-%02d-%02d", parts.year ?? 2000, parts.month ?? 1, parts.day ?? 1)
+    }
+
+    /// A date for a date picker of the day (noon in the phone's zone).
+    static func picker(_ day: String) -> Date {
+        let parts = day.split(separator: "-").compactMap { Int($0) }
+        guard parts.count == 3 else { return Date() }
+        return Foundation.Calendar.current.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2], hour: 12)) ?? Date()
+    }
+
+    static func adding(_ days: Int, to day: String) -> String {
+        guard let date = date(day), let moved = calendar.date(byAdding: .day, value: days, to: date) else { return day }
+        return self.day(moved)
+    }
+
+    /// "Today", "Yesterday", "Tomorrow" or the day as the phone writes dates.
+    static func title(_ day: String, today: String?) -> String {
+        if let today {
+            if day == today { return "Today" }
+            if day == adding(-1, to: today) { return "Yesterday" }
+            if day == adding(1, to: today) { return "Tomorrow" }
+        }
+        guard let date = date(day) else { return day }
+        var style = Date.FormatStyle(date: .abbreviated, time: .omitted).weekday(.abbreviated)
+        style.timeZone = calendar.timeZone
+        return date.formatted(style)
+    }
+
+    /// The time now, `08:15`.
+    static func timeNow() -> String {
+        let parts = Foundation.Calendar.current.dateComponents([.hour, .minute], from: Date())
+        return String(format: "%02d:%02d", parts.hour ?? 0, parts.minute ?? 0)
+    }
+
+    /// The weekdays as the API names them, Monday first.
+    static let weekdays = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
+
+    static func weekdayShort(_ name: String) -> String {
+        String(name.prefix(3)).capitalized
+    }
+}
+
+// MARK: foods
+
+extension FoodSummary {
+    /// The portion of a key, nil for grams (or units).
+    func portion(_ key: String?) -> Portion? {
+        guard let key else { return nil }
+        return portions.first { $0.key == key }
+    }
+
+    /// What the amount is counted in without a portion: grams, or the unit of a supplement.
+    var baseUnit: String {
+        perUnit ? (unitName ?? "unit") : "g"
+    }
+
+    /// The factor of the food's values (per 100 g, or per unit) for an amount of a portion (nil: grams or units).
+    func factor(amount: Double, portion key: String?) -> Double? {
+        if let portion = portion(key) {
+            if perUnit {
+                return amount * (portion.servings ?? 1)
+            }
+            guard let grams = portion.grams else { return nil }
+            return amount * grams / 100
+        }
+        return perUnit ? amount : amount / 100
+    }
+
+    /// Grams of an amount, nil for a supplement counted in units.
+    func grams(amount: Double, portion key: String?) -> Double? {
+        if perUnit { return nil }
+        if let portion = portion(key) { return portion.grams.map { $0 * amount } }
+        return amount
+    }
+
+    /// "Brand · 52 kcal / 100 g".
+    var subtitle: String {
+        var parts: [String] = []
+        if let brand, !brand.isEmpty { parts.append(brand) }
+        if let energy { parts.append(Format.kcal(energy) + (perUnit ? " / " + (unitName ?? "unit") : " / 100 g")) }
+        if let source, !own { parts.append(source) }
+        return parts.joined(separator: " · ")
+    }
+
+    /// The amount to start an entry with: the last one logged, else the default portion, else 100 g (or 1 unit).
+    var startAmount: (amount: Double, portion: String?) {
+        if let lastAmount, lastAmount > 0 { return (lastAmount, lastPortion) }
+        if let defaultPortion, portion(defaultPortion) != nil { return (1, defaultPortion) }
+        return (perUnit ? 1 : 100, nil)
+    }
+}
+
+extension Food {
+    /// The summary of the whole food (for the screens that take one).
+    var summary: FoodSummary {
+        FoodSummary(id: id, name: name, brand: brand, kind: kind, own: own, perUnit: perUnit, unitName: unitName, source: source,
+                    energy: energy, protein: protein, carbs: carbs, fat: fat, portions: portions, defaultPortion: defaultPortion,
+                    lastAmount: lastAmount, lastPortion: lastPortion, hasPhoto: hasPhoto)
+    }
+}
+
+extension DiaryEntry {
+    /// "2 × 1 piece (100 g)", "150 g", "1 tablet".
+    var amountText: String {
+        let amount = Format.number(self.amount)
+        if let unitLabel, portion != nil {
+            let grams = self.grams.map { " (" + Format.grams($0) + ")" } ?? ""
+            return amount + " × " + unitLabel + grams
+        }
+        return amount + " " + food.baseUnit
+    }
+}
+
+// MARK: photos
+
+#if canImport(UIKit)
+import UIKit
+
+enum Photos {
+    /// A photo to send: turned upright, scaled to `maxSide` at most, JPEG. The server scales again; this keeps the upload small.
+    static func prepared(_ image: UIImage, maxSide: CGFloat = 1600) -> Data? {
+        let size = image.size
+        let scale = min(1, maxSide / max(size.width, size.height, 1))
+        let target = CGSize(width: (size.width * scale).rounded(), height: (size.height * scale).rounded())
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        let scaled = UIGraphicsImageRenderer(size: target, format: format).image { _ in
+            image.draw(in: CGRect(origin: .zero, size: target))
+        }
+        return scaled.jpegData(compressionQuality: 0.85)
+    }
+
+    static func prepared(_ data: Data) -> Data? {
+        UIImage(data: data).flatMap { prepared($0) }
+    }
+}
+#endif
+
+// MARK: views
+
+/// A photo of the server's (a food's, a piece's), loaded when shown.
+struct ServerPhoto: View {
+    @Environment(AppModel.self) private var model
+    enum Source: Equatable {
+        case food(String)
+        case cookware(String)
+    }
+
+    let source: Source
+    var size: CGFloat = 44
+    @State private var data: Data?
+
+    var body: some View {
+        Group {
+            #if canImport(UIKit)
+            if let data, let image = UIImage(data: data) {
+                Image(uiImage: image).resizable().scaledToFill()
+            } else {
+                placeholder
+            }
+            #else
+            placeholder
+            #endif
+        }
+        .frame(width: size, height: size)
+        .clipShape(RoundedRectangle(cornerRadius: size / 6))
+        .task(id: source) {
+            switch source {
+            case .food(let id): data = await model.photo(food: id)
+            case .cookware(let id): data = await model.photo(cookware: id)
+            }
+        }
+    }
+
+    private var placeholder: some View {
+        RoundedRectangle(cornerRadius: size / 6).fill(.quaternary)
+            .overlay(Image(systemName: "photo").foregroundStyle(.secondary))
+    }
+}
+
+/// A text field of a number (decimal pad), bound to an optional value.
+struct NumberField: View {
+    let title: String
+    @Binding var value: Double?
+    var unit: String?
+    @State private var text = ""
+    @FocusState private var focused: Bool
+
+    var body: some View {
+        HStack {
+            Text(title)
+            Spacer()
+            TextField("–", text: $text)
+                .multilineTextAlignment(.trailing)
+                #if os(iOS)
+                .keyboardType(.decimalPad)
+                #endif
+                .focused($focused)
+                .frame(minWidth: 60, maxWidth: 120)
+                .fixedSize(horizontal: false, vertical: true)
+                .onChange(of: text) { _, new in
+                    // the text is the truth while it says the same number: "1," stays as typed
+                    let parsed = Format.parse(new)
+                    if parsed != value { value = parsed }
+                }
+            if let unit {
+                Text(unit).foregroundStyle(.secondary)
+            }
+        }
+        // the whole row focuses the field, not only its few digits
+        .contentShape(Rectangle())
+        .onTapGesture { focused = true }
+        .onAppear { text = Format.field(value) }
+        .onChange(of: value) { _, new in
+            if Format.parse(text) != new { text = Format.field(new) }
+        }
+    }
+}
+
+/// A row of a label and a value.
+struct ValueRow: View {
+    let title: String
+    let value: String
+
+    var body: some View {
+        HStack {
+            Text(title)
+            Spacer()
+            Text(value).foregroundStyle(.secondary).monospacedDigit()
+        }
+    }
+}
+
+/// The macronutrients of an amount, small.
+struct MacroLine: View {
+    let energy: Double?
+    let protein: Double?
+    let carbs: Double?
+    let fat: Double?
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Text(Format.kcal(energy)).bold()
+            Text("P " + Format.number(protein, decimals: 1))
+            Text("C " + Format.number(carbs, decimals: 1))
+            Text("F " + Format.number(fat, decimals: 1))
+        }
+        .font(.caption)
+        .foregroundStyle(.secondary)
+        .monospacedDigit()
+    }
+}
+
+/// A button that runs an async action, showing a spinner and disabling itself while it runs.
+struct AsyncButton<Label: View>: View {
+    let action: () async -> Void
+    @ViewBuilder let label: () -> Label
+    @State private var running = false
+
+    init(action: @escaping () async -> Void, @ViewBuilder label: @escaping () -> Label) {
+        self.action = action
+        self.label = label
+    }
+
+    var body: some View {
+        Button {
+            running = true
+            Task {
+                await action()
+                running = false
+            }
+        } label: {
+            if running {
+                ProgressView()
+            } else {
+                label()
+            }
+        }
+        .disabled(running)
+    }
+}
+
+extension AsyncButton where Label == Text {
+    init(_ title: String, action: @escaping () async -> Void) {
+        self.init(action: action) { Text(title) }
+    }
+}

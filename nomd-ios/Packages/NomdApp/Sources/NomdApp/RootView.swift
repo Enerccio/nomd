@@ -1,0 +1,100 @@
+import NomdClient
+import NomdProtocol
+import SwiftUI
+
+/// The app: the login, then the diary, the foods and the rest.
+public struct RootView: View {
+    @State private var model: AppModel
+
+    public init(model: AppModel? = nil) {
+        _model = State(initialValue: model ?? AppModel())
+    }
+
+    public var body: some View {
+        Group {
+            if model.signedIn {
+                MainView()
+            } else {
+                LoginView()
+            }
+        }
+        .environment(model)
+        .onOpenURL { model.handle(url: $0) }
+        .task(id: model.signedIn) {
+            if model.signedIn && model.catalog == nil {
+                await model.loadCatalog()
+            }
+        }
+    }
+}
+
+struct MainView: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        TabView {
+            DiaryView()
+                .tabItem { Label("Diary", systemImage: "book.closed") }
+            FoodsView()
+                .tabItem { Label("Foods", systemImage: "carrot") }
+            StatisticsView()
+                .tabItem { Label("Statistics", systemImage: "chart.xyaxis.line") }
+            MoreView()
+                .tabItem { Label("More", systemImage: "ellipsis.circle") }
+        }
+    }
+}
+
+/// Supplements, kitchenware, the profile, targets and the account.
+struct MoreView: View {
+    @Environment(AppModel.self) private var model
+    @State private var confirmSignOut = false
+
+    var body: some View {
+        NomdNavigation {
+            List {
+                Section {
+                    NavigationLink { StacksView() } label: { Label("Supplements", systemImage: "pills") }
+                    NavigationLink { CookwareListView() } label: { Label("Kitchenware", systemImage: "frying.pan") }
+                    NavigationLink { WeighView() } label: { Label("Weighing calculator", systemImage: "scalemass") }
+                }
+                Section {
+                    NavigationLink { ProfileView() } label: { Label("Body and daily energy", systemImage: "figure") }
+                    NavigationLink { TargetsView() } label: { Label("Nutrient targets", systemImage: "target") }
+                }
+                Section {
+                    if let server = model.server {
+                        ValueRow(title: "Server", value: server.host() ?? server.absoluteString)
+                    }
+                    Button("Log out", role: .destructive) { confirmSignOut = true }
+                } footer: {
+                    Text("Prompts, labels, meal groups and the administration are set up in the web.")
+                }
+            }
+            .navigationTitle("More")
+            .confirmationDialog("Log out of the server?", isPresented: $confirmSignOut, titleVisibility: .visible) {
+                Button("Log out", role: .destructive) { model.signOut() }
+            }
+        }
+    }
+}
+
+/// A navigation stack that shows the session's errors while it is the topmost screen (a sheet's, else the tab's): an
+/// alert of a screen under a sheet would close the sheet.
+struct NomdNavigation<Content: View>: View {
+    @Environment(AppModel.self) private var model
+    @ViewBuilder let content: () -> Content
+    @State private var id = UUID()
+
+    var body: some View {
+        NavigationStack { content() }
+            .onAppear { model.errorHosts.append(id) }
+            .onDisappear { model.errorHosts.removeAll { $0 == id } }
+            .alert("nomd", isPresented: Binding(get: { model.error != nil && model.errorHosts.last == id },
+                                                set: { if !$0 { model.error = nil } })) {
+                Button("OK", role: .cancel) { model.error = nil }
+            } message: {
+                Text(model.error ?? "")
+            }
+    }
+}

@@ -36,6 +36,13 @@
       <version>2.10.1</version>
     </dependency>
 
+    <!-- the platform's login of clients (its schemas and AuthProtocol): only the Swift generator uses it -->
+    <dependency>
+      <groupId>io.github.enerccio</groupId>
+      <artifactId>llm-vaadin-commons-protocol</artifactId>
+      <version>1.1.0</version>
+      <scope>test</scope>
+    </dependency>
     <dependency>
       <groupId>org.junit.jupiter</groupId>
       <artifactId>junit-jupiter</artifactId>
@@ -74,4 +81,53 @@
       </plugin>
     </plugins>
   </build>
+
+  <profiles>
+    <!-- The Swift protocol package of the iOS app (nomd-ios/Packages/NomdProtocol), written from the schemas by SwiftGenerator:
+         mvn -Pswift test -pl nomd-protocol                    generates, runs the Java tests, then `swift test`
+         mvn -Pswift process-test-classes -pl nomd-protocol    generates only
+         Not in the normal build: that must not write into the source tree. SwiftGeneratorTest fails when the files in Git are stale. -->
+    <profile>
+      <id>swift</id>
+      <properties>
+        <swift.package>${project.basedir}/../nomd-ios/Packages/NomdProtocol</swift.package>
+      </properties>
+      <build>
+        <plugins>
+          <plugin>
+            <groupId>org.codehaus.mojo</groupId>
+            <artifactId>exec-maven-plugin</artifactId>
+            <version>3.5.0</version>
+            <executions>
+              <execution>
+                <id>swift-generate</id>
+                <phase>process-test-classes</phase>
+                <goals>
+                  <goal>java</goal>
+                </goals>
+                <configuration>
+                  <mainClass>com.github.enerccio.nomd.protocol.swift.SwiftGenerator</mainClass>
+                  <classpathScope>test</classpathScope>
+                  <arguments>
+                    <argument>${swift.package}</argument>
+                  </arguments>
+                </configuration>
+              </execution>
+              <execution>
+                <id>swift-test</id>
+                <phase>test</phase>
+                <goals>
+                  <goal>exec</goal>
+                </goals>
+                <configuration>
+                  <executable>swift</executable>
+                  <commandlineArgs>test --package-path ${swift.package}</commandlineArgs>
+                </configuration>
+              </execution>
+            </executions>
+          </plugin>
+        </plugins>
+      </build>
+    </profile>
+  </profiles>
 </project>

@@ -42,7 +42,8 @@
       "type": "boolean"
     },
     "calorieChange": {
-      "type": "number"
+      "type": "number",
+      "description": "kcal a day below the daily energy (towards a lower target weight) or above it (towards a higher one); positive"
     },
     "manualLimit": {
       "type": "number",

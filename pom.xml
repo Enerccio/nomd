@@ -33,5 +33,15 @@
     <module>llm-vaadin-commons-extensions</module>
   </modules>
 
-  <!-- the phone apps (nomd-ios, nomd-android) join the reactor in profiles of their own when they exist, as in Joi -->
+  <!-- the phone apps join the reactor in profiles of their own, as in Joi (nomd-android when it exists) -->
+  <profiles>
+    <!-- The iOS app (nomd-ios): Xcode and XcodeGen, macOS only. Build: mvn -Pswift,ios verify -pl nomd-ios -am
+         (swift: the protocol's Swift package, written by nomd-protocol), see nomd-ios/pom.xml. -->
+    <profile>
+      <id>ios</id>
+      <modules>
+        <module>nomd-ios</module>
+      </modules>
+    </profile>
+  </profiles>
 </project>

@@ -1,0 +1,540 @@
+import Foundation
+import NomdProtocol
+
+/// The HTTP API of a nomd server (`/api/v1`, `openapi.yaml` of nomd-protocol) and the login of this device (the platform's
+/// OAuth: login and password, the pairing QR, the refresh of the tokens).
+///
+/// An access token that ends is made again from the refresh token before a call, and after a 401; there is **one refresh at
+/// a time** (a second one would use up the refresh token the first one already replaced, which ends the login).
+public actor NomdClient {
+    public let server: URL
+    private let store: CredentialStore
+    private let transport: HTTPTransport
+    private let clientID: String
+    private let clientName: String
+    private let decoder = NomdJSON.makeDecoder()
+    private let encoder = NomdJSON.makeEncoder()
+    private var refreshing: Task<Void, Error>?
+    private let now: @Sendable () -> Date
+
+    /// Seconds a call of the language model may take (a photo, a recipe turn): far more than a call of the diary.
+    public static let assistantTimeout: TimeInterval = 300
+
+    /// - Parameters:
+    ///   - server: its address (`https://nomd.example.com`), without the path of the API.
+    ///   - clientID: what the server lists the device under (the OAuth `client_id`).
+    ///   - clientName: what the user sees in their list of devices (`nomd on iPhone`).
+    public init(server: URL, store: CredentialStore, transport: HTTPTransport = URLSessionTransport(), clientID: String = "nomd-ios",
+                clientName: String = "nomd iOS", now: @escaping @Sendable () -> Date = { Date() }) {
+        self.server = server
+        self.store = store
+        self.transport = transport
+        self.clientID = clientID
+        self.clientName = clientName
+        self.now = now
+    }
+
+    // MARK: the diary
+
+    /// A day: entries, exercise, measurements, supplements (stacks that log themselves are logged when it is read), totals, budget.
+    public func day(_ day: String) async throws -> DiaryDay {
+        try await get("/days/" + escaped(day))
+    }
+
+    /// Finishes or reopens a day, sets its note.
+    public func changeDay(_ day: String, _ change: DayChange) async throws -> DiaryDay {
+        try await call("PUT", "/days/" + escaped(day), body: change)
+    }
+
+    /// The days logged and finished between `from` and `to` (days, ISO).
+    public func calendar(from: String, to: String) async throws -> DiaryCalendar {
+        try await get("/calendar" + query(["from": from, "to": to]))
+    }
+
+    public func addEntry(_ day: String, _ entry: EntryInput) async throws -> DiaryEntry {
+        try await call("POST", "/days/" + escaped(day) + "/entries", body: entry)
+    }
+
+    public func changeEntry(_ id: String, _ change: EntryChange) async throws -> DiaryEntry {
+        try await call("PUT", "/entries/" + escaped(id), body: change)
+    }
+
+    public func removeEntry(_ id: String) async throws {
+        let _: Done = try await call("DELETE", "/entries/" + escaped(id), body: EmptyBody?.none)
+    }
+
+    /// Copies entries to a day (and a group; none keeps each one's).
+    public func copyEntries(_ copy: EntryCopy) async throws -> [DiaryEntry] {
+        try await call("POST", "/entries/copy", body: copy)
+    }
+
+    public func addExercise(_ day: String, _ exercise: ExerciseInput) async throws -> Exercise {
+        try await call("POST", "/days/" + escaped(day) + "/exercises", body: exercise)
+    }
+
+    public func changeExercise(_ id: String, _ exercise: ExerciseInput) async throws -> Exercise {
+        try await call("PUT", "/exercises/" + escaped(id), body: exercise)
+    }
+
+    public func removeExercise(_ id: String) async throws {
+        let _: Done = try await call("DELETE", "/exercises/" + escaped(id), body: EmptyBody?.none)
+    }
+
+    public func addBiometric(_ day: String, _ biometric: BiometricInput) async throws -> Biometric {
+        try await call("POST", "/days/" + escaped(day) + "/biometrics", body: biometric)
+    }
+
+    public func changeBiometric(_ id: String, _ biometric: BiometricInput) async throws -> Biometric {
+        try await call("PUT", "/biometrics/" + escaped(id), body: biometric)
+    }
+
+    public func removeBiometric(_ id: String) async throws {
+        let _: Done = try await call("DELETE", "/biometrics/" + escaped(id), body: EmptyBody?.none)
+    }
+
+    /// Ticks (taken) or unticks a supplement stack on a day; the day as it is then.
+    public func takeStack(_ day: String, stack: String, taken: Bool) async throws -> DiaryDay {
+        try await call("PUT", "/days/" + escaped(day) + "/stacks/" + escaped(stack), body: StackTake(taken: taken))
+    }
+
+    // MARK: foods
+
+    /// The user's foods and the databases' with the words of `text`.
+    public func search(_ text: String, limit: Int = 50) async throws -> [FoodSummary] {
+        try await get("/foods/search" + query(["q": text, "limit": String(limit)]))
+    }
+
+    public func barcode(_ code: String) async throws -> [FoodSummary] {
+        try await get("/foods/barcode/" + escaped(code))
+    }
+
+    /// The user's own foods, of one kind or all.
+    public func ownFoods(kind: FoodKind? = nil) async throws -> [FoodSummary] {
+        try await get("/foods" + query(["kind": kind?.rawValue]))
+    }
+
+    public func foodNames() async throws -> FoodNames {
+        try await get("/foods/names")
+    }
+
+    public func food(_ id: String) async throws -> Food {
+        try await get("/foods/" + escaped(id))
+    }
+
+    public func createFood(_ food: FoodInput) async throws -> Food {
+        try await call("POST", "/foods", body: food)
+    }
+
+    public func changeFood(_ id: String, _ food: FoodInput) async throws -> Food {
+        try await call("PUT", "/foods/" + escaped(id), body: food)
+    }
+
+    public func removeFood(_ id: String) async throws {
+        let _: Done = try await call("DELETE", "/foods/" + escaped(id), body: EmptyBody?.none)
+    }
+
+    /// A copy of a food (a shared one too) as the user's own.
+    public func duplicateFood(_ id: String, name: String? = nil) async throws -> Food {
+        try await call("POST", "/foods/" + escaped(id) + "/duplicate", body: DuplicateInput(name: name))
+    }
+
+    /// The food's photo (an image file), nil when it has none.
+    public func foodPhoto(_ id: String) async throws -> Data? {
+        try await image("/foods/" + escaped(id) + "/photo")
+    }
+
+    /// Sets the food's photo (the server scales it); nil removes it.
+    public func setFoodPhoto(_ id: String, photo: Data?) async throws {
+        let _: Done = try await call("PUT", "/foods/" + escaped(id) + "/photo", body: PhotoInput(photo: photo), timeout: 120)
+    }
+
+    public func createRecipe(_ recipe: RecipeInput) async throws -> Food {
+        try await call("POST", "/recipes", body: recipe)
+    }
+
+    public func changeRecipe(_ id: String, _ recipe: RecipeInput) async throws -> Food {
+        try await call("PUT", "/recipes/" + escaped(id), body: recipe)
+    }
+
+    /// The values a recipe would have, not saved.
+    public func previewRecipe(_ recipe: RecipeInput) async throws -> RecipePreview {
+        try await call("POST", "/recipes/preview", body: recipe)
+    }
+
+    // MARK: supplements and kitchenware
+
+    public func stacks() async throws -> [Stack] {
+        try await get("/stacks")
+    }
+
+    public func createStack(_ stack: StackInput) async throws -> Stack {
+        try await call("POST", "/stacks", body: stack)
+    }
+
+    public func changeStack(_ id: String, _ stack: StackInput) async throws -> Stack {
+        try await call("PUT", "/stacks/" + escaped(id), body: stack)
+    }
+
+    public func removeStack(_ id: String) async throws {
+        let _: Done = try await call("DELETE", "/stacks/" + escaped(id), body: EmptyBody?.none)
+    }
+
+    public func cookware() async throws -> [Cookware] {
+        try await get("/cookware")
+    }
+
+    public func createCookware(_ piece: CookwareInput) async throws -> Cookware {
+        try await call("POST", "/cookware", body: piece, timeout: 120)
+    }
+
+    public func changeCookware(_ id: String, _ piece: CookwareInput) async throws -> Cookware {
+        try await call("PUT", "/cookware/" + escaped(id), body: piece, timeout: 120)
+    }
+
+    public func removeCookware(_ id: String) async throws {
+        let _: Done = try await call("DELETE", "/cookware/" + escaped(id), body: EmptyBody?.none)
+    }
+
+    public func cookwarePhoto(_ id: String) async throws -> Data? {
+        try await image("/cookware/" + escaped(id) + "/photo")
+    }
+
+    // MARK: profile, targets, statistics
+
+    public func profile() async throws -> Profile {
+        try await get("/profile")
+    }
+
+    public func saveProfile(_ profile: ProfileInput) async throws -> Profile {
+        try await call("PUT", "/profile", body: profile)
+    }
+
+    /// What changed settings would compute (BMR, TDEE, the limit), not saved.
+    public func previewProfile(_ profile: ProfileInput) async throws -> Profile {
+        try await call("POST", "/profile/preview", body: profile)
+    }
+
+    /// Records the weight (kg) and body fat (%) measured now.
+    public func recordWeight(_ weight: WeightInput) async throws -> Profile {
+        try await call("POST", "/profile/weight", body: weight)
+    }
+
+    public func targets() async throws -> [Target] {
+        try await get("/targets")
+    }
+
+    /// Nutrients by day (codes: `energy`, `protein`...).
+    public func nutrientStatistics(from: String, to: String, nutrients: [String]) async throws -> NutrientSeries {
+        try await get("/statistics/nutrients" + query(["from": from, "to": to, "nutrients": nutrients.joined(separator: ",")]))
+    }
+
+    /// A measurement by day (`weight`, `body_fat`...).
+    public func metricStatistics(from: String, to: String, metric: String) async throws -> Series {
+        try await get("/statistics/metric" + query(["from": from, "to": to, "metric": metric]))
+    }
+
+    public func burnedStatistics(from: String, to: String) async throws -> Series {
+        try await get("/statistics/burned" + query(["from": from, "to": to]))
+    }
+
+    public func streaks() async throws -> Streaks {
+        try await get("/statistics/streaks")
+    }
+
+    /// Names and units: nutrients, measurements, meal groups, the choices of the profile.
+    public func catalog() async throws -> Catalog {
+        try await get("/catalog")
+    }
+
+    /// Activities of exercise whose name has the words of `text`.
+    public func activities(_ text: String) async throws -> [Activity] {
+        try await get("/activities" + query(["q": text]))
+    }
+
+    // MARK: the assistant (the language model; 409 when none is set up or it can't see photos)
+
+    /// Logging from words and photos: the model's answer and its proposal (nothing is logged yet).
+    public func assistantLog(_ request: LogRequest) async throws -> LogAnswer {
+        try await call("POST", "/assistant/log", body: request, timeout: Self.assistantTimeout)
+    }
+
+    /// Logs a proposal (as the user changed it) on a day.
+    public func acceptProposal(_ request: AcceptRequest) async throws -> [DiaryEntry] {
+        try await call("POST", "/assistant/log/accept", body: request)
+    }
+
+    /// Foods from label photos: the model finds or creates them.
+    public func assistantFoods(_ request: FoodsRequest) async throws -> FoodsAnswer {
+        try await call("POST", "/assistant/foods", body: request, timeout: Self.assistantTimeout)
+    }
+
+    /// A turn of the recipe assistant: the recipe as the model changed it (not saved).
+    public func assistantRecipe(_ request: RecipeRequest) async throws -> RecipeAnswer {
+        try await call("POST", "/assistant/recipe", body: request, timeout: Self.assistantTimeout)
+    }
+
+    /// A piece of kitchenware from a photo and its weights in words (saved by the model).
+    public func assistantCookware(_ request: CookwareRequest) async throws -> CookwareAnswer {
+        try await call("POST", "/assistant/cookware", body: request, timeout: Self.assistantTimeout)
+    }
+
+    /// A question about the diary of a day.
+    public func assistantChat(_ request: ChatRequest) async throws -> TextAnswer {
+        try await call("POST", "/assistant/chat", body: request, timeout: Self.assistantTimeout)
+    }
+
+    /// The model's evaluation of a day (kept as the day's note).
+    public func evaluate(_ day: String) async throws -> TextAnswer {
+        try await call("POST", "/days/" + escaped(day) + "/evaluate", body: EmptyBody?.none, timeout: Self.assistantTimeout)
+    }
+
+    // MARK: credentials
+
+    /// The `Authorization` header now, after making an access token that ends again; nil for none.
+    public func authorization() async throws -> String? {
+        let credentials = store.load()
+        if credentials.token == nil, credentials.refreshToken != nil,
+           credentials.accessToken == nil || now() > (credentials.accessExpires ?? .distantPast).addingTimeInterval(-60) {
+            try await refresh()
+        }
+        return store.load().authorization
+    }
+
+    /// Whether the app has credentials.
+    public var signedIn: Bool {
+        store.load().authorization != nil
+    }
+
+    /// Forgets the credentials (the server keeps the device listed until the user removes it in the web).
+    public func signOut() {
+        store.save(Credentials())
+    }
+
+    /// Uses an API key the user made in the server's settings.
+    public func useKey(_ key: String) {
+        store.save(Credentials(token: key))
+    }
+
+    // MARK: logging in
+
+    /// Logs in with the user's login and password (the platform's `password` grant): the server gives this device its tokens.
+    public func logIn(username: String, password: String) async throws {
+        let (data, response) = try await post(AuthProtocolInfo.token, [
+            "grant_type": AuthProtocolInfo.passwordGrant, "username": username, "password": password,
+            "client_id": clientID, "client_name": clientName,
+        ])
+        guard response.statusCode == 200 else { throw oauthError(data, response) }
+        try keep(try decoder.decode(TokenResponse.self, from: data))
+    }
+
+    /// Logs in with the pairing QR of the server's settings (API keys → Pair a device): the offer approves the device by
+    /// itself, so it only waits for the server to see it.
+    public func pair(offer: String) async throws {
+        let grant = try await startDeviceGrant(offer: offer)
+        try await waitForApproval(grant, askAtOnce: true)
+    }
+
+    /// Asks for a code the user approves in the server's web (the link it gives); with a pairing offer it is approved by itself.
+    public func startDeviceGrant(offer: String? = nil) async throws -> DeviceAuthorization {
+        var form = ["client_id": clientID, "client_name": clientName]
+        if let offer { form[AuthProtocolInfo.pairingOffer] = offer }
+        let (data, response) = try await post(AuthProtocolInfo.deviceAuthorization, form)
+        guard response.statusCode == 200 else { throw oauthError(data, response) }
+        return try decoder.decode(DeviceAuthorization.self, from: data)
+    }
+
+    /// Asks once whether the user approved the code: true when the tokens are kept, false while it waits.
+    public func pollDeviceGrant(_ deviceCode: String) async throws -> Bool {
+        let (data, response) = try await post(AuthProtocolInfo.token, [
+            "grant_type": AuthProtocolInfo.deviceCodeGrant, "device_code": deviceCode, "client_id": clientID,
+        ])
+        if response.statusCode == 200 {
+            try keep(try decoder.decode(TokenResponse.self, from: data))
+            return true
+        }
+        let error = oauthError(data, response)
+        if error.code == "authorization_pending" || error.code == "slow_down" {
+            return false
+        }
+        throw error
+    }
+
+    /// Polls as often as the server wants until the user approves or the code ends. Cancel the task to stop.
+    public func waitForApproval(_ grant: DeviceAuthorization, askAtOnce: Bool = false) async throws {
+        var interval = max(1, grant.interval)
+        let end = now().addingTimeInterval(TimeInterval(grant.expiresIn))
+        var first = askAtOnce
+        while now() < end {
+            if first { first = false } else { try await Task.sleep(for: .seconds(interval)) }
+            do {
+                if try await pollDeviceGrant(grant.deviceCode) { return }
+            } catch let error as ServerError where error.code == "slow_down" {
+                interval += 5
+            }
+        }
+        throw ServerError(status: 400, code: "expired_token", message: "The code was not approved in time")
+    }
+
+    // MARK: the machinery
+
+    private func url(_ path: String) -> URL {
+        // the server's own path (a reverse proxy under /nomd) comes first
+        URL(string: server.absoluteString.trimmingSlashes + path)!
+    }
+
+    private func escaped(_ part: String) -> String {
+        part.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed.subtracting(CharacterSet(charactersIn: "/?&=#+"))) ?? part
+    }
+
+    private func query(_ parameters: [String: String?]) -> String {
+        let unreserved = CharacterSet.alphanumerics.union(CharacterSet(charactersIn: "-._~,"))
+        let parts = parameters.compactMap { key, value in
+            value.flatMap { $0.isEmpty ? nil : key + "=" + ($0.addingPercentEncoding(withAllowedCharacters: unreserved) ?? $0) }
+        }.sorted()
+        return parts.isEmpty ? "" : "?" + parts.joined(separator: "&")
+    }
+
+    private func get<T: Decodable>(_ path: String) async throws -> T {
+        try await call("GET", path, body: EmptyBody?.none)
+    }
+
+    private func call<T: Decodable, B: Encodable>(_ method: String, _ path: String, body: B?, timeout: TimeInterval = 30) async throws -> T {
+        let (data, _) = try await authorized(method, NomdProtocolInfo.api + path, body: body, timeout: timeout)
+        return try decoder.decode(T.self, from: data)
+    }
+
+    /// An image, nil for a 404 (the food has no photo).
+    private func image(_ path: String) async throws -> Data? {
+        do {
+            return try await authorized("GET", NomdProtocolInfo.api + path, body: EmptyBody?.none, timeout: 60).0
+        } catch let error as ServerError where error.status == 404 {
+            return nil
+        }
+    }
+
+    private func authorized<B: Encodable>(_ method: String, _ path: String, body: B?, timeout: TimeInterval) async throws -> (Data, HTTPURLResponse) {
+        // an access token that ended is made again before the call, not after its 401
+        let used = try await authorization()
+        var (data, response) = try await exchange(method, path, body: body, authorization: used, timeout: timeout)
+        if response.statusCode == 401, try await refreshAfter(used) {
+            (data, response) = try await exchange(method, path, body: body, authorization: store.load().authorization, timeout: timeout)
+        }
+        guard (200..<300).contains(response.statusCode) else { throw apiError(data, response) }
+        return (data, response)
+    }
+
+    private func exchange<B: Encodable>(_ method: String, _ path: String, body: B?, authorization: String?,
+                                        timeout: TimeInterval) async throws -> (Data, HTTPURLResponse) {
+        var request = URLRequest(url: url(path), timeoutInterval: timeout)
+        request.httpMethod = method
+        if let authorization { request.setValue(authorization, forHTTPHeaderField: "Authorization") }
+        request.setValue("application/json", forHTTPHeaderField: "Accept")
+        if let body {
+            request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+            request.httpBody = try encoder.encode(body)
+        }
+        return try await transport.send(request)
+    }
+
+    private func post(_ path: String, _ form: [String: String]) async throws -> (Data, HTTPURLResponse) {
+        var request = URLRequest(url: url(path), timeoutInterval: 30)
+        request.httpMethod = "POST"
+        request.setValue("application/x-www-form-urlencoded", forHTTPHeaderField: "Content-Type")
+        request.setValue("application/json", forHTTPHeaderField: "Accept")
+        let unreserved = CharacterSet.alphanumerics.union(CharacterSet(charactersIn: "-._~"))
+        request.httpBody = Data(form.sorted { $0.key < $1.key }.map {
+            $0.key.addingPercentEncoding(withAllowedCharacters: unreserved)! + "=" + $0.value.addingPercentEncoding(withAllowedCharacters: unreserved)!
+        }.joined(separator: "&").utf8)
+        return try await transport.send(request)
+    }
+
+    /// After a 401 to a call made with `used`: refreshes, unless another call did meanwhile. Returns whether to call again.
+    private func refreshAfter(_ used: String?) async throws -> Bool {
+        guard store.load().refreshToken != nil else { return false }
+        if store.load().authorization == used {
+            try await refresh()
+        }
+        return true
+    }
+
+    /// One refresh at a time: whoever comes while one runs waits for that one.
+    private func refresh() async throws {
+        if let running = refreshing {
+            return try await running.value
+        }
+        let task = Task { try await self.refreshNow() }
+        refreshing = task
+        defer { refreshing = nil }
+        try await task.value
+    }
+
+    private func refreshNow() async throws {
+        var credentials = store.load()
+        guard let refreshToken = credentials.refreshToken else { return }
+        let (data, response) = try await post(AuthProtocolInfo.token, [
+            "grant_type": AuthProtocolInfo.refreshTokenGrant, "refresh_token": refreshToken, "client_id": clientID,
+        ])
+        guard response.statusCode == 200 else {
+            // a refused refresh token ends the login (a network error does not: it is thrown before this)
+            if response.statusCode == 400 || response.statusCode == 401 {
+                credentials.accessToken = nil
+                credentials.refreshToken = nil
+                credentials.accessExpires = nil
+                store.save(credentials)
+            }
+            throw oauthError(data, response)
+        }
+        try keep(try decoder.decode(TokenResponse.self, from: data))
+    }
+
+    private func keep(_ tokens: TokenResponse) throws {
+        store.save(Credentials(accessToken: tokens.accessToken, refreshToken: tokens.refreshToken,
+                               accessExpires: now().addingTimeInterval(TimeInterval(tokens.expiresIn))))
+        if let failure = store.saveFailure {
+            throw ServerError(status: 0, code: "credentials_not_kept", message: "The login worked, but \(failure).")
+        }
+    }
+
+    private func apiError(_ data: Data, _ response: HTTPURLResponse) -> ServerError {
+        if let error = try? decoder.decode(ApiError.self, from: data) {
+            return ServerError(status: response.statusCode, code: "http_\(response.statusCode)", message: error.error)
+        }
+        return ServerError(status: response.statusCode, code: "http_\(response.statusCode)", message: "HTTP \(response.statusCode)")
+    }
+
+    private func oauthError(_ data: Data, _ response: HTTPURLResponse) -> ServerError {
+        if let error = try? decoder.decode(OAuthError.self, from: data) {
+            return ServerError(status: response.statusCode, code: error.error, message: error.errorDescription ?? "HTTP \(response.statusCode)")
+        }
+        return ServerError(status: response.statusCode, code: "http_\(response.statusCode)", message: "HTTP \(response.statusCode)")
+    }
+}
+
+private struct EmptyBody: Encodable {}
+
+extension String {
+    var trimmingSlashes: String {
+        var text = self
+        while text.hasSuffix("/") { text.removeLast() }
+        return text
+    }
+}
+
+/// The pairing link of the server's QR code: `nomd://pair?server=<address>&offer=<secret>`.
+public struct PairingLink: Equatable, Sendable {
+    public let server: URL?
+    public let offer: String
+
+    /// The link of a text (a scanned QR code, a link the system opened), nil when it is not one.
+    public init?(_ text: String) {
+        guard let parts = URLComponents(string: text.trimmingCharacters(in: .whitespacesAndNewlines)),
+              parts.scheme?.lowercased() == NomdProtocolInfo.pairScheme, parts.host == "pair",
+              let offer = parts.queryItems?.first(where: { $0.name == "offer" })?.value, !offer.isEmpty else {
+            return nil
+        }
+        self.offer = offer
+        // "-": the server did not know an address a phone can reach; the app asks for one
+        let server = parts.queryItems?.first(where: { $0.name == "server" })?.value ?? "-"
+        self.server = server == "-" ? nil : URL(string: server.contains("://") ? server : "http://" + server)
+    }
+}
