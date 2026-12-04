@@ -547,7 +547,9 @@ platform's Settings, Models, Resources, Trash) and the content on the right. **B
   the recipe). A section beside others has the dock's minimize button; the last one on screen has none. The dock's
   own bar of minimized tabs is hidden (`setMinimizedBarVisible(false)`): the navigation stands for it. The user can
   still drag the tabs together or apart.
-- The food database is read only: a search of the shared foods. The custom foods and recipes are the user's own.
+- The food database is read only: a search of the shared foods. The custom foods and recipes are the user's own; their
+  lists also show when each was created and last modified, and sort by name (in the user's language, so Č sorts with
+  C) or by either date.
 - The diary stays a part of its own.
 - **A food** opens in place of its section's list, with an arrow back (`FoodItemView`): the name (a field when the
   food is the user's own, the title follows it as it is typed) and the category (picked from the user's categories or

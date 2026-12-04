@@ -49,3 +49,4 @@ is unverified, whatever wrote it.
 | `c1561ef` |  | `claude-opus-5-5` | yes (auto) |
 | `bd9bbd0` |  | `claude-opus-5-5` | yes (auto) |
 | `0feb99a` |  | `claude-opus-5-5` | yes (auto) |
+| `8050b59` |  | `claude-opus-5-5` | yes (auto) |

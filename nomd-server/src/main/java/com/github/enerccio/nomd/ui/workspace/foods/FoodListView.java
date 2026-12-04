@@ -25,7 +25,13 @@ import com.vaadin.flow.data.value.ValueChangeMode;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Configurable;
 
+import java.text.Collator;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
+import java.time.format.FormatStyle;
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -91,13 +97,24 @@ public class FoodListView {
         search.addValueChangeListener(event -> showSafely());
         grid = new Grid<>();
         grid.setSizeFull();
-        grid.addColumn(Food::getName).setHeader(loc.getValue(L.LABEL_NAME)).setFlexGrow(4).setResizable(true);
-        if (section == FoodSection.FOOD_DATABASE) {
+        boolean custom = section != FoodSection.FOOD_DATABASE;
+        grid.addColumn(Food::getName).setHeader(loc.getValue(L.LABEL_NAME)).setFlexGrow(4).setResizable(true)
+                .setSortable(custom).setComparator(byName());
+        if (!custom) {
             grid.addColumn(Food::getSource).setHeader(loc.getValue(L.LABEL_SOURCE)).setFlexGrow(1);
         }
         grid.addColumn(Food::getBrand).setHeader(loc.getValue(NM_L.LABEL_BRAND)).setFlexGrow(2).setResizable(true);
         grid.addColumn(Food::getCategory).setHeader(loc.getValue(NM_L.LABEL_CATEGORY)).setFlexGrow(2).setResizable(true);
         grid.addColumn(this::energy).setHeader(loc.getValue(NM_L.LABEL_ENERGY_PER_100_G)).setFlexGrow(0).setWidth("9em");
+        if (custom) {
+            grid.addColumn(food -> date(food.getCreation())).setHeader(loc.getValue(L.LABEL_CREATED))
+                    .setFlexGrow(0).setWidth("10em")
+                    .setComparator(Comparator.comparing(Food::getCreation, Comparator.nullsFirst(Comparator.naturalOrder())));
+            grid.addColumn(food -> date(food.getModification())).setHeader(loc.getValue(L.LABEL_LAST_MODIFIED))
+                    .setFlexGrow(0).setWidth("10em")
+                    .setComparator(Comparator.comparing(Food::getModification,
+                            Comparator.nullsFirst(Comparator.naturalOrder())));
+        }
         grid.addItemClickListener(event -> open(event.getItem()));
         hint = new Span(loc.getValue(NM_L.MSG_FOOD_DATABASE_SEARCH_HINT));
         hint.addClassName(NomdCssStyles.FOOD_LIST_HINT);
@@ -216,7 +233,7 @@ public class FoodListView {
                     foods.add(food);
                 }
             }
-            foods.sort((a, b) -> a.getName().compareToIgnoreCase(b.getName()));
+            foods.sort(byName());
             own = foods;
         }
         show();
@@ -253,6 +270,25 @@ public class FoodListView {
             }
         }
         grid.setItems(shown);
+    }
+
+    /** By name in the user's language: accents and case set apart only names otherwise equal. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = Comparator.class),
+            locals = {@APILocals(name = "collator", type = Collator.class)})
+    private Comparator<Food> byName() {
+        Collator collator = Collator.getInstance(loc.getLocale());
+        collator.setStrength(Collator.TERTIARY);
+        return Comparator.comparing(Food::getName, collator);
+    }
+
+    /** A creation or modification time in the user's locale, empty when there is none. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = String.class),
+            parameters = {@APIParameter(name = "date", type = Date.class)})
+    private String date(Date date) {
+        return date == null ? "" : DateTimeFormatter.ofLocalizedDateTime(FormatStyle.SHORT).withLocale(loc.getLocale())
+                .withZone(ZoneId.systemDefault()).format(date.toInstant());
     }
 
     private static boolean contains(String value, String text) {
