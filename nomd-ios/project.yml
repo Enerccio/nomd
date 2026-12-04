@@ -31,6 +31,9 @@ targets:
       path: App/Info.plist
       properties:
         CFBundleDisplayName: nomd
+        # the version and build number of the build settings (testflight.sh, Maven's -Pios), not XcodeGen's 1.0 (1)
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         UILaunchScreen: {}
         # the QR code of the server's Settings -> API keys -> Pair a device: the camera opens nomd://pair?server=...&offer=... in the app
         CFBundleURLTypes:
