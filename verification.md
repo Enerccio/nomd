@@ -70,3 +70,4 @@ is unverified, whatever wrote it.
 | `0d20dbf` |  | `claude-opus-5-5` | yes (auto) |
 | `7f33b8d` |  | `claude-opus-5-5` | yes (auto) |
 | `9d0662c` |  | `claude-opus-5-5` | yes (auto) |
+| `44b8ffd` |  | `claude-opus-5-5` | yes (auto) |
