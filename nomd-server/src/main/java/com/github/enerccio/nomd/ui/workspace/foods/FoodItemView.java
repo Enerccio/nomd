@@ -102,6 +102,7 @@ public class FoodItemView {
     private H3 title;
     private TextField nameField;
     private ComboBox<String> categoryField;
+    private ComboBox<String> brandField;
     private Button saveButton;
     private BarcodeView barcodes;
     private PortionTable portions;
@@ -198,7 +199,14 @@ public class FoodItemView {
         categoryField.addCustomValueSetListener(e -> categoryField.setValue(e.getDetail()));
         categoryField.addValueChangeListener(e -> changed());
         categoryField.addClassName(NomdCssStyles.FOOD_ITEM_CATEGORY);
-        Div row = new Div(nameField, categoryField);
+        brandField = new ComboBox<>(loc.getValue(NM_L.LABEL_BRAND));
+        brandField.setItems(foodEditService.brands());
+        brandField.setAllowCustomValue(true);
+        brandField.setClearButtonVisible(true);
+        brandField.addCustomValueSetListener(e -> brandField.setValue(e.getDetail()));
+        brandField.addValueChangeListener(e -> changed());
+        brandField.addClassName(NomdCssStyles.FOOD_ITEM_BRAND);
+        Div row = new Div(nameField, brandField, categoryField);
         row.addClassName(NomdCssStyles.FOOD_ITEM_NAME_ROW);
         return row;
     }
@@ -351,6 +359,7 @@ public class FoodItemView {
             if (editable) {
                 nameField.setValue(food.getName() == null ? "" : food.getName());
                 categoryField.setValue(food.getCategory());
+                brandField.setValue(food.getBrand());
             }
             barcodes.setBarcodes(food.getBarcodes());
             // the portion the food is offered in (none for grams): the label shows it, or 100 g
@@ -589,6 +598,7 @@ public class FoodItemView {
         }
         return !Objects.equals(nameField.getValue().trim(), food.getName())
                 || !Objects.equals(blankToNull(categoryField.getValue()), blankToNull(food.getCategory()))
+                || !Objects.equals(blankToNull(brandField.getValue()), blankToNull(food.getBrand()))
                 || !barcodes.getBarcodes().equals(food.getBarcodes())
                 || !Objects.equals(blankToNull(notes.getValue()), blankToNull(food.getNotes()))
                 || !cleanPortions().equals(food.getPortions())
@@ -677,6 +687,7 @@ public class FoodItemView {
         try {
             food.setName(name);
             food.setCategory(blankToNull(categoryField.getValue()));
+            food.setBrand(blankToNull(brandField.getValue()));
             food.setBarcodes(barcodes.getBarcodes());
             food.setNotes(blankToNull(notes.getValue()));
             food.setPortions(cleanPortions());

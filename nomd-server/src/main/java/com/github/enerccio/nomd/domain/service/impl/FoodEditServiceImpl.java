@@ -209,6 +209,18 @@ public class FoodEditServiceImpl implements FoodEditService {
 
     @Override
     @CommonTxReadOnly
+    public List<String> brands() throws Exception {
+        Set<String> brands = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
+        for (Food food : foodService.findAllForUser()) {
+            if (!food.isDeleted() && food.getBrand() != null && !food.getBrand().isBlank()) {
+                brands.add(food.getBrand().trim());
+            }
+        }
+        return new ArrayList<>(brands);
+    }
+
+    @Override
+    @CommonTxReadOnly
     public List<String> categories() throws Exception {
         Set<String> categories = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
         for (Food food : foodService.findAllForUser()) {

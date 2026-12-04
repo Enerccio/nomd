@@ -66,6 +66,9 @@ public interface FoodEditService {
     /** The categories of the user's foods, sorted, for picking one. */
     List<String> categories() throws Exception;
 
+    /** The brands of the user's foods, sorted, for picking one. */
+    List<String> brands() throws Exception;
+
     /** What refreshing a reference database's cached foods changed. */
     record Refreshed(int foods, int entriesUpdated, int recipesUpdated) {
     }

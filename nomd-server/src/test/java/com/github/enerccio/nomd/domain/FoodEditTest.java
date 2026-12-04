@@ -118,6 +118,7 @@ class FoodEditTest extends NomdTestBase {
         shared.setSource("usda-test");
         shared.setSourceId(UUID.randomUUID().toString());
         shared.setCategory("Cereals");
+        shared.setBrand("Test Mill");
         shared.setPortions(List.of(new Portion("cup", "1 cup", 81.0)));
         shared = foodService.saveShared(shared);
         foodService.setNutrients(shared, Map.of(Nutrient.ENERGY, 379.0, Nutrient.PROTEIN, 13.2), null);
@@ -136,6 +137,8 @@ class FoodEditTest extends NomdTestBase {
         // the values still say where they came from
         assertThat(foodService.getValueSource(copy)).isEqualTo("usda-test");
         assertThat(foodEditService.categories()).contains("Cereals");
+        assertThat(copy.getBrand()).isEqualTo("Test Mill");
+        assertThat(foodEditService.brands()).contains("Test Mill");
     }
 
     @Test

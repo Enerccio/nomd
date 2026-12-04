@@ -40,6 +40,7 @@ public final class NomdCssStyles {
     public static final String BARCODE_VIEW_TEXT = "barcode-view-text";
     public static final String FOOD_ITEM = "food-item";
     public static final String FOOD_ITEM_CATEGORY = "food-item-category";
+    public static final String FOOD_ITEM_BRAND = "food-item-brand";
     public static final String FOOD_ITEM_DEFAULT_PORTION = "food-item-default-portion";
     public static final String FOOD_ITEM_HEADER = "food-item-header";
     public static final String FOOD_ITEM_HINT = "food-item-hint";

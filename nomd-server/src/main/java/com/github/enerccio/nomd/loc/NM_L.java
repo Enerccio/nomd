@@ -110,6 +110,7 @@ public enum NM_L implements LocalizationKey {
     LABEL_ADD_LINE,
     LABEL_INDENT,
     LABEL_OUTDENT,
+    LABEL_BRAND,
 
     // --- ENUM ---
     ENUM_BUNDLE_STATE_UNINSTALLED,

@@ -120,6 +120,7 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_ADD_LINE, "Add line");
         setValue(NM_L.LABEL_INDENT, "Indent (part of the line above)");
         setValue(NM_L.LABEL_OUTDENT, "Outdent");
+        setValue(NM_L.LABEL_BRAND, "Brand");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Uninstalled");
