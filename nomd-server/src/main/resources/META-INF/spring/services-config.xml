@@ -38,6 +38,10 @@
         <property name="repository" ref="apiKeyRepository" />
     </bean>
 
+    <!-- the login of clients: who may use the API and how (Administration → API access), the OAuth device login -->
+    <bean class="com.github.enerccio.llm.commons.domain.security.service.impl.ApiAccessServiceImpl" />
+    <bean class="com.github.enerccio.llm.commons.domain.security.service.impl.DeviceAuthorizationServiceImpl" />
+
     <bean class="com.github.enerccio.llm.commons.api.ApiDispatcher" />
 
     <!-- the places of the UI where extensions put what they add, whatever application they run in: panels of the user's settings

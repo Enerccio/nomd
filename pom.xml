@@ -21,6 +21,8 @@
   <modules>
     <!-- the submodule llm-vaadin-commons: the platform (users, models and limits, prompts, extensions, the HTTP API,
          the generic UI); no parent POM, its own version -->
+    <!-- the platform's wire format of the login of clients (plain Java and Gson), before the platform that uses it -->
+    <module>llm-vaadin-commons/protocol</module>
     <module>llm-vaadin-commons</module>
     <!-- the public API: JSON Schemas and OpenAPI, the source of the phone apps' clients and the MCP tools -->
     <module>nomd-protocol</module>

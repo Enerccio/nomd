@@ -43,7 +43,7 @@ when asked. The second submodule `llm-vaadin-commons-extensions/` holds the exte
 ## Commands
 
 ```sh
-mvn install -DskipTests -pl llm-vaadin-commons,nomd-protocol   # platform (and its test-jar) and protocol into ~/.m2
+mvn install -DskipTests -pl llm-vaadin-commons/protocol,llm-vaadin-commons,nomd-protocol   # platform (its protocol, its test-jar) and nomd's protocol into ~/.m2
 mvn -N install                                                  # the parent POM (needed to build nomd-server alone)
 cd nomd-server
 mvn test -Dvaadin.skip=true                    # tests without preparing the frontend
