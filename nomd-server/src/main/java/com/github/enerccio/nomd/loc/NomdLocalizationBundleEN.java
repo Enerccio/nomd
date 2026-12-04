@@ -242,6 +242,8 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_UPDATE, "Update");
         setValue(NM_L.LABEL_PHOTO, "Photo");
         setValue(NM_L.LABEL_RECIPE_ASSISTANT, "Recipe assistant");
+        setValue(NM_L.LABEL_TRANSLATED_NAMES, "Translated names");
+        setValue(NM_L.LABEL_TRANSLATE_NAMES, "Translate names");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Uninstalled");
@@ -483,6 +485,9 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.ERROR_PIECE_NAME_EMPTY, "The piece needs a name.");
         setValue(NM_L.ERROR_NEGATIVE_WEIGHT, "A weight cannot be negative.");
         setValue(NM_L.ERROR_RECIPE_ASSISTANT_FAILED, "The assistant did not answer: %s");
+        setValue(NM_L.ERROR_TRANSLATION_NO_MODEL, "Choose the model that translates the names first.");
+        setValue(NM_L.ERROR_TRANSLATION_RUNNING, "A translation of names is already running.");
+        setValue(NM_L.ERROR_TRANSLATION_FAILED, "The translation stopped: %s");
 
         // --- MSG ---
         setValue(NM_L.MSG_EXTENSION_INSTALLED_SUCCESS, "Extension loaded successfully.");
@@ -628,6 +633,11 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_RECIPE_ASSISTANT_PLACEHOLDER, "e.g. add 500 g of cabbage, set the final weight to 1800 g, split it into 6 portions");
         setValue(NM_L.MSG_RECIPE_PHOTOS_SENT, "%d photo(s)");
         setValue(NM_L.MSG_RECIPE_ASSISTANT_WORKING, "Thinking…");
+        setValue(NM_L.MSG_TRANSLATED_NAMES_HINT, "A language model translates the names of a database's foods and of the exercise activities into a language, so the users of that language see and find them in it. A small, cheap model does it well; a database costs cents to a few dollars. Only the names are sent, never the values. The names stay searchable in their own language too, and a newer release of a database keeps the names of the foods that did not change. Branded products are not translated.");
+        setValue(NM_L.MSG_TRANSLATION_COUNT, "Names in %s: %d of %d");
+        setValue(NM_L.MSG_TRANSLATION_PROGRESS, "Translating: %d of %d");
+        setValue(NM_L.MSG_TRANSLATION_DONE, "Translated %d names; %d got no translation (tried again on the next run).");
+        setValue(NM_L.MSG_TRANSLATION_STOPPED, "Stopped; the names translated so far are kept.");
         setValue(NM_L.DESC_USERNAME, "Your name: the full name of your account, else the login.");
         setValue(NM_L.DESC_LANGUAGE, "The language of the interface, the one to answer in.");
         setValue(NM_L.DESC_TODAY, "Today's date.");

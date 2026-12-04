@@ -384,7 +384,7 @@ public class FoodItemView {
             values.putAll(foodService.getNutrients(food));
             savedValues = new EnumMap<>(Nutrient.class);
             savedValues.putAll(values);
-            title.setText(food.getName());
+            title.setText(food.displayName(loc.getCurrentLanguage().code()));
             photoView.show(food);
             duplicateButton.setEnabled(food.getId() != null || food.isTransient());
             if (ingredients != null) {
@@ -780,7 +780,7 @@ public class FoodItemView {
                     @APILocals(name = "e", type = Exception.class)})
     private void duplicate() {
         try {
-            String name = String.format(loc.getLocale(), loc.getValue(NM_L.MSG_COPY_NAME), food.getName());
+            String name = String.format(loc.getLocale(), loc.getValue(NM_L.MSG_COPY_NAME), food.displayName(loc.getCurrentLanguage().code()));
             Food copy = foodEditService.duplicate(food, name);
             Notification.success(loc.getValue(NM_L.MSG_FOOD_DUPLICATED));
             onOpen.accept(copy);

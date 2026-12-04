@@ -71,6 +71,14 @@ public interface FoodService extends ExtendableService<Food, FoodRepository> {
     /** The stored shared foods (the cached copies) of a reference database. */
     List<Food> findCached(String source) throws Exception;
 
+    /**
+     * Copies the translated names of a reference database's foods from its file to their cached copies (after a
+     * translation of the database). Administrators only.
+     *
+     * @return how many cached foods changed
+     */
+    int refreshTranslatedNames(String source) throws Exception;
+
     /** The food of the id when the user may see it (their own or shared, not deleted), else {@code null}. */
     Food findVisible(long id) throws Exception;
 

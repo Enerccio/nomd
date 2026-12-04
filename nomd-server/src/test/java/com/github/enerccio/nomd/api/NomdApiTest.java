@@ -11,10 +11,10 @@ import com.github.enerccio.llm.commons.test.llm.MockLLMResponse;
 import com.github.enerccio.nomd.test.NomdTestBase;
 import com.google.gson.JsonArray;
 import com.networknt.schema.InputFormat;
-import com.networknt.schema.JsonSchemaFactory;
+import com.networknt.schema.Error;
+import com.networknt.schema.SchemaRegistry;
 import com.networknt.schema.SchemaLocation;
-import com.networknt.schema.SpecVersion;
-import com.networknt.schema.ValidationMessage;
+import com.networknt.schema.SpecificationVersion;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -29,6 +29,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.Base64;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.List;
 import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -51,8 +52,8 @@ class NomdApiTest extends NomdTestBase {
     private String token;
 
     private static final String BASE = "https://enerccio.github.io/nomd/protocol/";
-    private static final JsonSchemaFactory SCHEMAS = JsonSchemaFactory.getInstance(SpecVersion.VersionFlag.V202012,
-            builder -> builder.schemaMappers(m -> m.mapPrefix(BASE, "classpath:nomd-protocol/schemas/")));
+    private static final SchemaRegistry SCHEMAS = SchemaRegistry.withDefaultDialect(SpecificationVersion.DRAFT_2020_12,
+            builder -> builder.schemaIdResolvers(r -> r.mapPrefix(BASE, "classpath:nomd-protocol/schemas/")));
 
     /** The answer follows the schema of nomd-protocol (an array: each item). */
     private static JsonElement check(String schema, JsonElement json) {
@@ -60,7 +61,7 @@ class NomdApiTest extends NomdTestBase {
             json.getAsJsonArray().forEach(item -> check(schema, item));
             return json;
         }
-        Set<ValidationMessage> errors = SCHEMAS.getSchema(SchemaLocation.of(BASE + schema + ".schema.json"))
+        List<Error> errors = SCHEMAS.getSchema(SchemaLocation.of(BASE + schema + ".schema.json"))
                 .validate(json.toString(), InputFormat.JSON);
         assertThat(errors).as(schema + ": " + json).isEmpty();
         return json;

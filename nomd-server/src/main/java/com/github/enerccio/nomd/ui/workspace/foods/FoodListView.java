@@ -104,7 +104,7 @@ public class FoodListView {
         grid = new Grid<>();
         grid.setSizeFull();
         boolean custom = section != FoodSection.FOOD_DATABASE;
-        grid.addColumn(Food::getName).setHeader(loc.getValue(L.LABEL_NAME)).setFlexGrow(4).setResizable(true)
+        grid.addColumn(food -> food.displayName(loc.getCurrentLanguage().code())).setHeader(loc.getValue(L.LABEL_NAME)).setFlexGrow(4).setResizable(true)
                 .setSortable(custom).setComparator(byName());
         if (!custom) {
             grid.addColumn(Food::getSource).setHeader(loc.getValue(L.LABEL_SOURCE)).setFlexGrow(1);
@@ -304,7 +304,7 @@ public class FoodListView {
             if (kind != null && food.getKind() != kind) {
                 continue;
             }
-            if (text.isEmpty() || contains(food.getName(), text) || contains(food.getBrand(), text)) {
+            if (text.isEmpty() || contains(food.getName(), text) || contains(food.displayName(loc.getCurrentLanguage().code()), text) || contains(food.getBrand(), text)) {
                 shown.add(food);
             }
         }
@@ -318,7 +318,7 @@ public class FoodListView {
     private Comparator<Food> byName() {
         Collator collator = Collator.getInstance(loc.getLocale());
         collator.setStrength(Collator.TERTIARY);
-        return Comparator.comparing(Food::getName, collator);
+        return Comparator.comparing(food -> food.displayName(loc.getCurrentLanguage().code()), collator);
     }
 
     /** A creation or modification time in the user's locale, empty when there is none. */

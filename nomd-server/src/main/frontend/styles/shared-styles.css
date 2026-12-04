@@ -50,6 +50,14 @@
     gap: var(--lumo-space-m);
 }
 
+/* the model and the language the names are translated with (Admin -> Food databases) */
+.food-database-translation {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--lumo-space-m);
+}
+
 /* recipes, custom foods and the food database: one dock under the section picked */
 .food-section-content {
     display: flex;

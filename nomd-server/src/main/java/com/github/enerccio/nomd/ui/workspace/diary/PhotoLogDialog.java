@@ -232,7 +232,7 @@ public class PhotoLogDialog extends Dialog {
         Span proposalTitle = new Span(loc.getValue(NM_L.LABEL_PROPOSAL));
         proposalTitle.addClassName(NomdCssStyles.DIARY_SECTION_TITLE);
         // the name takes the room and wraps; the numbers are as wide as they need
-        grid.addColumn(p -> p.food().getName()).setHeader(loc.getValue(NM_L.LABEL_FOOD)).setFlexGrow(1);
+        grid.addColumn(p -> p.food().displayName(loc.getCurrentLanguage().code())).setHeader(loc.getValue(NM_L.LABEL_FOOD)).setFlexGrow(1);
         grid.addColumn(DiaryAssistantService.Proposed::amountText).setHeader(loc.getValue(NM_L.LABEL_AMOUNT))
                 .setAutoWidth(true).setFlexGrow(0);
         grid.addColumn(p -> number(p.value(Nutrient.ENERGY))).setHeader("kcal").setAutoWidth(true).setFlexGrow(0);
@@ -253,7 +253,7 @@ public class PhotoLogDialog extends Dialog {
         createdTitle.addClassName(NomdCssStyles.DIARY_SECTION_TITLE);
         Span createdHint = new Span(loc.getValue(foods ? NM_L.MSG_NO_FOODS_CREATED : NM_L.MSG_FOOD_PHOTO_CREATED_HINT));
         createdHint.addClassName(NomdCssStyles.DASHBOARD_HINT);
-        createdGrid.addColumn(Food::getName).setHeader(loc.getValue(NM_L.LABEL_FOOD)).setFlexGrow(1);
+        createdGrid.addColumn(food -> food.displayName(loc.getCurrentLanguage().code())).setHeader(loc.getValue(NM_L.LABEL_FOOD)).setFlexGrow(1);
         createdGrid.addColumn(Food::getBrand).setHeader(loc.getValue(NM_L.LABEL_BRAND)).setAutoWidth(true)
                 .setFlexGrow(0);
         createdGrid.addColumn(this::energy).setHeader(loc.getValue(NM_L.LABEL_ENERGY_PER_100_G)).setAutoWidth(true)

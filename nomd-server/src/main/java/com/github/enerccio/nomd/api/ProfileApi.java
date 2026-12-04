@@ -40,6 +40,9 @@ public class ProfileApi implements NomdApi.Area {
     private static final int MAX_DAYS = 3660;
 
     @Autowired
+    private com.github.enerccio.nomd.loc.UserLanguage userLanguage;
+
+    @Autowired
     private SettingService settingService;
 
     @Autowired
@@ -356,8 +359,12 @@ public class ProfileApi implements NomdApi.Area {
         String text = call.request().query("q");
         String[] words = text == null ? new String[0] : text.toLowerCase(Locale.ROOT).strip().split("\\s+");
         JsonArray array = new JsonArray();
+        String language = userLanguage.code();
         for (Activity activity : activityCatalog.all()) {
-            String name = (activity.heading() + " " + activity.description()).toLowerCase(Locale.ROOT);
+            String heading = activityCatalog.translate(activity.heading(), language);
+            String description = activityCatalog.describe(activity, language);
+            String name = (activity.heading() + " " + activity.description() + " " + heading + " " + description)
+                    .toLowerCase(Locale.ROOT);
             boolean all = true;
             for (String word : words) {
                 if (!word.isEmpty() && !name.contains(word)) {
@@ -368,8 +375,8 @@ public class ProfileApi implements NomdApi.Area {
             if (all) {
                 JsonObject item = new JsonObject();
                 item.addProperty("code", activity.code());
-                item.addProperty("heading", activity.heading());
-                item.addProperty("description", activity.description());
+                item.addProperty("heading", heading);
+                item.addProperty("description", description);
                 item.addProperty("met", activity.met());
                 array.add(item);
                 if (array.size() >= 100) {

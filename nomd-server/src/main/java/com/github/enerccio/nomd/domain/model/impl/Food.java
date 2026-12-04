@@ -87,6 +87,16 @@ public class Food extends ExtendableEntity {
     @Transient
     private String aliases;
 
+    /**
+     * The name translated into other languages, one {@code language<TAB>name} per line: a reference database's food
+     * copies them from its file (an administrator's translation of the database). Searched like the name; the name stays
+     * the one stored and edited.
+     */
+    @Fulltextable
+    @ExtendedAttribute
+    @Transient
+    private String translatedNames;
+
     @ExtendedAttribute
     @Transient
     private FoodState state;
@@ -157,6 +167,39 @@ public class Food extends ExtendableEntity {
 
     public void setName(String name) {
         this.name = name;
+    }
+
+    /** The name in the language (its code, {@code cs}): the translated one when there is one, else the name. */
+    public String displayName(String language) {
+        String translated = language == null ? null : getTranslatedNames().get(language);
+        return translated == null || translated.isBlank() ? name : translated;
+    }
+
+    /** The translated names, language code → name. */
+    public java.util.Map<String, String> getTranslatedNames() {
+        java.util.Map<String, String> names = new java.util.TreeMap<>();
+        if (translatedNames != null) {
+            for (String line : translatedNames.split("\n")) {
+                int tab = line.indexOf('\t');
+                if (tab > 0 && tab < line.length() - 1) {
+                    names.put(line.substring(0, tab), line.substring(tab + 1));
+                }
+            }
+        }
+        return names;
+    }
+
+    /** Sets the translated names (language code → name); blank ones are left out. */
+    public void setTranslatedNames(java.util.Map<String, String> names) {
+        StringBuilder text = new StringBuilder();
+        if (names != null) {
+            new java.util.TreeMap<>(names).forEach((language, translated) -> {
+                if (language != null && !language.isBlank() && translated != null && !translated.isBlank()) {
+                    text.append(language.strip()).append('\t').append(translated.strip().replace('\n', ' ')).append('\n');
+                }
+            });
+        }
+        this.translatedNames = text.isEmpty() ? null : text.toString();
     }
 
     public FoodKind getKind() {

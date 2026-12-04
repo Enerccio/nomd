@@ -166,7 +166,7 @@ public class SupplementsPart implements WorkspaceComponent {
         Div schedule = new Div(name, time, from, to);
         schedule.addClassName(NomdCssStyles.SUPPLEMENTS_FIELDS);
 
-        items.addColumn(line -> line.getFood().getName()).setHeader(loc.getValue(NM_L.LABEL_FOOD)).setFlexGrow(1);
+        items.addColumn(line -> line.getFood().displayName(loc.getCurrentLanguage().code())).setHeader(loc.getValue(NM_L.LABEL_FOOD)).setFlexGrow(1);
         items.addComponentColumn(this::amountField).setHeader(loc.getValue(NM_L.LABEL_AMOUNT)).setWidth("8em")
                 .setFlexGrow(0);
         items.addComponentColumn(this::unitSelect).setWidth("10em").setFlexGrow(0);
@@ -360,7 +360,7 @@ public class SupplementsPart implements WorkspaceComponent {
             locals = {@APILocals(name = "parts", type = List.class)})
     private String searchLabel(Food food) {
         List<String> parts = new ArrayList<>();
-        parts.add(food.getName());
+        parts.add(food.displayName(loc.getCurrentLanguage().code()));
         if (food.getBrand() != null) {
             parts.add(food.getBrand());
         }

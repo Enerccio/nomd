@@ -115,7 +115,7 @@ public class DiaryEntryDialog extends Dialog {
             });
             fields.add(search);
         } else {
-            Span name = new Span(food.getName());
+            Span name = new Span(food.displayName(loc.getCurrentLanguage().code()));
             name.addClassName(NomdCssStyles.DIARY_DIALOG_FOOD);
             fields.add(name);
         }
@@ -379,7 +379,7 @@ public class DiaryEntryDialog extends Dialog {
             locals = {@APILocals(name = "parts", type = List.class)})
     private String searchLabel(Food f) {
         List<String> parts = new ArrayList<>();
-        parts.add(f.getName());
+        parts.add(f.displayName(loc.getCurrentLanguage().code()));
         if (f.getBrand() != null) {
             parts.add(f.getBrand());
         }

@@ -148,7 +148,7 @@ public class RecipeIngredients extends Div {
         grid.addThemeVariants(GridVariant.LUMO_COMPACT, GridVariant.LUMO_ROW_STRIPES);
         grid.setAllRowsVisible(true);
         grid.addClassName(NomdCssStyles.RECIPE_INGREDIENTS_GRID);
-        grid.addHierarchyColumn(row -> row.food.getName()).setHeader(loc.getValue(L.LABEL_NAME)).setFlexGrow(4)
+        grid.addHierarchyColumn(row -> row.food.displayName(loc.getCurrentLanguage().code())).setHeader(loc.getValue(L.LABEL_NAME)).setFlexGrow(4)
                 .setWidth("14em").setSortable(false).setResizable(true);
         grid.addComponentColumn(this::amountCell).setHeader(loc.getValue(NM_L.LABEL_AMOUNT)).setFlexGrow(0)
                 .setWidth(editable ? "13em" : "9em");
@@ -629,7 +629,7 @@ public class RecipeIngredients extends Div {
             locals = {@APILocals(name = "parts", type = List.class)})
     private String searchLabel(Food food) {
         List<String> parts = new ArrayList<>();
-        parts.add(food.getName());
+        parts.add(food.displayName(loc.getCurrentLanguage().code()));
         if (food.getBrand() != null) {
             parts.add(food.getBrand());
         }

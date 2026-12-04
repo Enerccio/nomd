@@ -18,6 +18,9 @@ import java.util.List;
 public class ExerciseServiceImpl extends ExtendableServiceImpl<Exercise, ExerciseRepository> implements ExerciseService {
 
     @Autowired
+    private com.github.enerccio.nomd.loc.UserLanguage userLanguage;
+
+    @Autowired
     private ActivityCatalog activityCatalog;
 
     @Autowired
@@ -92,7 +95,8 @@ public class ExerciseServiceImpl extends ExtendableServiceImpl<Exercise, Exercis
             throw new IllegalArgumentException("The minutes must be more than 0");
         }
         exercise.setActivity(activity.code());
-        exercise.setName(activity.description());
+        // the name the user reads: the activity translated into their language when an administrator translated it
+        exercise.setName(activityCatalog.describe(activity, userLanguage.code()));
         exercise.setMet(activity.met());
         exercise.setMinutes(minutes);
         exercise.setTime(time);

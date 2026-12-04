@@ -187,6 +187,34 @@ source as a whole, and a source is removed by deleting its file.
   it belongs in the backups, exports or migrations of the users' data. A file per source is rebuilt or dropped without
   touching anything else.
 
+### Translated names
+
+The databases' names are in their own language, mostly English. An administrator translates them (Admin → Food
+databases): a model chosen for it (an AI of the administrator, kept in `NomdAppSettings`; a small, cheap one does it
+well) and a language of the interface, then **Translate names** on a database's card or on the activities' card
+(`NameTranslationService`). Decided against translating a name on first access: the names would not be found in the
+user's language before someone opened them, every page with new names would wait for the model, and the same name
+would be translated per request instead of once.
+
+- The names go a chunk of 100 at a time, numbered, with a short prompt (`TranslationPrompts`), as many requests at once
+  as the AI's connections allow (8 at most); the model answers in a schema (structured output) with every number and
+  its name. Only names are sent, never values. A name the model leaves out stays untranslated and is tried again on the
+  next run; a stopped run keeps what was translated.
+- Kept in the database's file (`ReferenceStore`): a table `translation` (food, language, name) with an FTS5 index of
+  its own, so the search finds a food by its translated name too. A newer release of the database keeps the
+  translations of the foods whose source id and name did not change, so only new and renamed foods cost anything.
+- The cached copies of the foods get the names (`Food.translatedNames`, an extended attribute in the full-text index), and
+  everything shown to a user (the diary, foods, recipes, supplements, the API) is `Food.displayName(language)`: the
+  translation in the user's language, else the name. Editing a food edits its name.
+- Not translated: the branded databases (USDA Branded, Open Food Facts): product names, and millions of them.
+- The activities' texts (headings, activities, efforts) are translated the same way into `reference/activity-names.json`;
+  the exercise dialog and the API's catalog show them, and a logged exercise is named in the user's language.
+- Cost, measured (2026-12-04): 10,000 names of USDA SR Legacy and FNDDS into Slovak with Haiku 5.5, a chunk of 100 per
+  request as the app sends them: $0.41 in all, every name translated, 10 to 56 s a chunk (about 5 minutes with 8 at
+  once). The output is most of it (about 66 tokens a name, a third of them the model's thinking: a low reasoning
+  effort on the AI saves about that). The translations read well; a few are too literal ("cured" as "healed",
+  "Mouse nuts"), which is why the original name stays searchable.
+
 ### Exercise activities: Compendium of Physical Activities
 
 - The **2024 Adult Compendium of Physical Activities** (Herrmann et al., J Sport Health Sci 2024; pacompendium.com):
@@ -1202,10 +1230,10 @@ The rules are in `CLAUDE.md`. The model id is not written into commit messages, 
    prompt templates and tools to look into foods and recipes, and keeps its comment on the day; the diary's chat
    (done) asks the same model anything about the diary.
 10. **Later**: receipts, household sharing, Czech interface (nomd's texts), export to Cronometer CSV.
-11. **Translated names** (to do): food and exercise names come in the databases' language (mostly English). For a
-    user whose interface is in another language, a name is translated by a language model on first access with a
-    short prompt, on a model of its own (a small, cheap one such as Haiku, set apart from the diary's model), and
-    kept, so each name is translated once per language; the original stays the one searched and stored.
+11. **Translated names** (done): food and exercise names come in the databases' language (mostly English). An
+    administrator translates a whole database into a language (Admin → Food databases, see
+    [Translated names](#translated-names)) with a model chosen for it, so its foods are shown and found in that
+    language; the original names stay stored and searchable.
 
 ## Open decisions
 

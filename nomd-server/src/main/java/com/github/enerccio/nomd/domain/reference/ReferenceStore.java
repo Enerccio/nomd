@@ -39,7 +39,13 @@ import java.util.stream.Stream;
  * the rest (brand, aliases; diacritics do not matter) and an index of the barcodes. A {@link Writer} builds a new file
  * next to the old one and swaps it in when committed, so a source is replaced as a whole.
  * <p>
- * Reads go through one read-only connection per file, used by one thread at a time (the queries are short).
+ * A file may also hold its foods' names translated into other languages (table {@code translation}, one row per food
+ * and language, with an FTS5 index of its own so a food is found by its translated name too), written by an
+ * administrator's translation ({@link #saveTranslations}); a new file of the source keeps the translations of the foods
+ * whose source id and name did not change.
+ * <p>
+ * Reads go through one read-only connection per file, used by one thread at a time (the queries are short); the
+ * translations are written through a connection of their own, under the same lock.
  */
 public class ReferenceStore implements DisposableBean {
 
@@ -50,12 +56,23 @@ public class ReferenceStore implements DisposableBean {
     private static final String SUFFIX = ".sqlite";
     private static final String BUILDING = ".building";
     private static final int BATCH = 5000;
+    private static final int BUSY_MILLIS = 10_000;
+    private static final String TRANSLATION_TABLES = "CREATE TABLE IF NOT EXISTS translation (id INTEGER PRIMARY KEY,"
+            + " food_id INTEGER NOT NULL, lang TEXT NOT NULL, name TEXT NOT NULL, UNIQUE (food_id, lang));"
+            + " CREATE VIRTUAL TABLE IF NOT EXISTS translation_fts USING fts5 (name, content = 'translation',"
+            + " content_rowid = 'id', tokenize = 'unicode61 remove_diacritics 2')";
 
     @Autowired
     private Configuration configuration;
 
     private Path folder;
     private final Map<String, Connection> readers = new HashMap<>();
+    /** Whether a source's file has the translation tables (files built before them do not). */
+    private final Map<String, Boolean> translated = new HashMap<>();
+
+    /** A food's name to translate: its row in the file, its id in the source and its name. */
+    public record Name(long id, String sourceId, String name) {
+    }
 
     /** For tests and tools: the folder of the files, instead of the application folder's. */
     public void setFolder(Path folder) {
@@ -100,13 +117,22 @@ public class ReferenceStore implements DisposableBean {
         List<Ranked> all = new ArrayList<>();
         for (String source : sources()) {
             Connection c = reader(source);
+            boolean names = hasTranslations(source);
             // ranked in the index first, so only the best rows of the wide table are read (a common word matches
-            // tens of thousands of Open Food Facts' products)
-            String sql = "SELECT f.*, r.score FROM (SELECT rowid AS rid, bm25(food_fts, 10.0, 1.0) AS score FROM food_fts"
-                    + " WHERE food_fts MATCH ? ORDER BY score, rowid" + (limit > 0 ? " LIMIT " + limit : "") + ") r"
-                    + " JOIN food f ON f.id = r.rid ORDER BY r.score, f.id";
+            // tens of thousands of Open Food Facts' products); a translated name counts as much as the name
+            String ranked = names
+                    ? "SELECT rid, MIN(score) AS score FROM (SELECT rowid AS rid, bm25(food_fts, 10.0, 1.0) AS score"
+                    + " FROM food_fts WHERE food_fts MATCH ? UNION ALL SELECT t.food_id AS rid,"
+                    + " bm25(translation_fts) * 10.0 AS score FROM translation_fts JOIN translation t"
+                    + " ON t.id = translation_fts.rowid WHERE translation_fts MATCH ?) GROUP BY rid"
+                    : "SELECT rowid AS rid, bm25(food_fts, 10.0, 1.0) AS score FROM food_fts WHERE food_fts MATCH ?";
+            String sql = "SELECT f.*, r.score FROM (" + ranked + " ORDER BY score, rid" + (limit > 0 ? " LIMIT " + limit : "")
+                    + ") r JOIN food f ON f.id = r.rid ORDER BY r.score, f.id";
             try (PreparedStatement ps = c.prepareStatement(sql)) {
                 ps.setString(1, textQuery);
+                if (names) {
+                    ps.setString(2, textQuery);
+                }
                 try (ResultSet rs = ps.executeQuery()) {
                     while (rs.next()) {
                         all.add(new Ranked(food(source, rs), rs.getDouble("score")));
@@ -172,6 +198,7 @@ public class ReferenceStore implements DisposableBean {
     /** Removes the source's file. */
     public synchronized void delete(String source) throws IOException {
         closeReader(source);
+        translated.remove(source);
         Files.deleteIfExists(file(source));
     }
 
@@ -191,6 +218,7 @@ public class ReferenceStore implements DisposableBean {
         if (c == null || c.isClosed()) {
             SQLiteConfig config = new SQLiteConfig();
             config.setReadOnly(true);
+            config.setBusyTimeout(BUSY_MILLIS);
             c = DriverManager.getConnection("jdbc:sqlite:" + file(source), config.toProperties());
             readers.put(source, c);
         }
@@ -215,7 +243,23 @@ public class ReferenceStore implements DisposableBean {
         }
     }
 
-    private static ImportedFood food(String source, ResultSet rs) throws SQLException {
+    private ImportedFood food(String source, ResultSet rs) throws Exception {
+        Map<String, String> names = Map.of();
+        if (hasTranslations(source)) {
+            names = new TreeMap<>();
+            try (PreparedStatement ps = reader(source).prepareStatement("SELECT lang, name FROM translation WHERE food_id = ?")) {
+                ps.setLong(1, rs.getLong("id"));
+                try (ResultSet t = ps.executeQuery()) {
+                    while (t.next()) {
+                        names.put(t.getString(1), t.getString(2));
+                    }
+                }
+            }
+        }
+        return food(source, rs, names);
+    }
+
+    private static ImportedFood food(String source, ResultSet rs, Map<String, String> names) throws SQLException {
         Map<Nutrient, Double> values = new EnumMap<>(Nutrient.class);
         for (Nutrient nutrient : Nutrient.values()) {
             double value = rs.getDouble(nutrient.getCode());
@@ -228,7 +272,130 @@ public class ReferenceStore implements DisposableBean {
         return new ImportedFood(source, rs.getString("source_id"), rs.getString("name"),
                 aliases == null ? List.of() : Arrays.asList(aliases.split("\n")), rs.getString("category"),
                 rs.getString("url"), JsonLists.read(rs.getString("portions"), Portion.class), values,
-                rs.getString("brand"), barcodes == null ? List.of() : Arrays.asList(barcodes.split(" ")));
+                rs.getString("brand"), barcodes == null ? List.of() : Arrays.asList(barcodes.split(" ")), names);
+    }
+
+    // --- translated names ---
+
+    private boolean hasTranslations(String source) throws Exception {
+        Boolean has = translated.get(source);
+        if (has == null) {
+            try (PreparedStatement ps = reader(source).prepareStatement(
+                    "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'translation'");
+                 ResultSet rs = ps.executeQuery()) {
+                has = rs.next();
+            }
+            translated.put(source, has);
+        }
+        return has;
+    }
+
+    /**
+     * The names of the source's foods not translated into the language yet, in the order of the file, after the row
+     * {@code afterId} (0 for the first), at most {@code limit}.
+     */
+    public synchronized List<Name> untranslated(String source, String language, long afterId, int limit) throws Exception {
+        List<Name> names = new ArrayList<>();
+        if (!hasFile(source)) {
+            return names;
+        }
+        String sql = "SELECT id, source_id, name FROM food f WHERE id > ?"
+                + (hasTranslations(source)
+                ? " AND NOT EXISTS (SELECT 1 FROM translation t WHERE t.food_id = f.id AND t.lang = ?)" : "")
+                + " ORDER BY id LIMIT ?";
+        try (PreparedStatement ps = reader(source).prepareStatement(sql)) {
+            int i = 1;
+            ps.setLong(i++, afterId);
+            if (hasTranslations(source)) {
+                ps.setString(i++, language);
+            }
+            ps.setInt(i, limit);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    names.add(new Name(rs.getLong(1), rs.getString(2), rs.getString(3)));
+                }
+            }
+        }
+        return names;
+    }
+
+    /** How many of the source's foods have a name in each language. */
+    public synchronized Map<String, Long> translationCounts(String source) throws Exception {
+        Map<String, Long> counts = new TreeMap<>();
+        if (!hasFile(source) || !hasTranslations(source)) {
+            return counts;
+        }
+        try (Statement st = reader(source).createStatement();
+             ResultSet rs = st.executeQuery("SELECT lang, COUNT(*) FROM translation GROUP BY lang")) {
+            while (rs.next()) {
+                counts.put(rs.getString(1), rs.getLong(2));
+            }
+        }
+        return counts;
+    }
+
+    /**
+     * Writes names of the source's foods in the language (row id → name; a row the file does not have is skipped),
+     * replacing the ones they had. Blank names are skipped.
+     *
+     * @return how many were written
+     */
+    public synchronized int saveTranslations(String source, String language, Map<Long, String> names) throws Exception {
+        if (names.isEmpty() || !hasFile(source)) {
+            return 0;
+        }
+        SQLiteConfig config = new SQLiteConfig();
+        config.setBusyTimeout(BUSY_MILLIS);
+        int written = 0;
+        try (Connection c = DriverManager.getConnection("jdbc:sqlite:" + file(source), config.toProperties())) {
+            try (Statement st = c.createStatement()) {
+                st.executeUpdate(TRANSLATION_TABLES.split(";")[0]);
+                st.executeUpdate(TRANSLATION_TABLES.split(";")[1]);
+            }
+            c.setAutoCommit(false);
+            try (PreparedStatement old = c.prepareStatement("SELECT id, name FROM translation WHERE food_id = ? AND lang = ?");
+                 PreparedStatement unindex = c.prepareStatement(
+                         "INSERT INTO translation_fts (translation_fts, rowid, name) VALUES ('delete', ?, ?)");
+                 PreparedStatement remove = c.prepareStatement("DELETE FROM translation WHERE id = ?");
+                 PreparedStatement insert = c.prepareStatement(
+                         "INSERT INTO translation (food_id, lang, name) SELECT id, ?, ? FROM food WHERE id = ?",
+                         Statement.RETURN_GENERATED_KEYS);
+                 PreparedStatement index = c.prepareStatement("INSERT INTO translation_fts (rowid, name) VALUES (?, ?)")) {
+                for (Map.Entry<Long, String> entry : names.entrySet()) {
+                    String name = entry.getValue() == null ? "" : entry.getValue().strip();
+                    if (name.isEmpty()) {
+                        continue;
+                    }
+                    old.setLong(1, entry.getKey());
+                    old.setString(2, language);
+                    try (ResultSet rs = old.executeQuery()) {
+                        if (rs.next()) {
+                            unindex.setLong(1, rs.getLong(1));
+                            unindex.setString(2, rs.getString(2));
+                            unindex.executeUpdate();
+                            remove.setLong(1, rs.getLong(1));
+                            remove.executeUpdate();
+                        }
+                    }
+                    insert.setString(1, language);
+                    insert.setString(2, name);
+                    insert.setLong(3, entry.getKey());
+                    if (insert.executeUpdate() == 0) {
+                        continue;
+                    }
+                    try (ResultSet keys = insert.getGeneratedKeys()) {
+                        keys.next();
+                        index.setLong(1, keys.getLong(1));
+                    }
+                    index.setString(2, name);
+                    index.executeUpdate();
+                    written++;
+                }
+            }
+            c.commit();
+        }
+        translated.put(source, true);
+        return written;
     }
 
     // --- writing ---
@@ -249,6 +416,7 @@ public class ReferenceStore implements DisposableBean {
         private final PreparedStatement insertBarcode;
         private int count;
         private int pending;
+        private int kept;
         private boolean done;
 
         private Writer(String source) throws Exception {
@@ -269,6 +437,9 @@ public class ReferenceStore implements DisposableBean {
                 st.execute("CREATE VIRTUAL TABLE food_fts USING fts5 (name, rest, content = '',"
                         + " tokenize = 'unicode61 remove_diacritics 2')");
                 st.execute("CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT)");
+                for (String table : TRANSLATION_TABLES.split(";")) {
+                    st.execute(table);
+                }
             }
             connection.setAutoCommit(false);
             StringBuilder names = new StringBuilder("source_id, name, brand, aliases, category, url, portions, barcodes");
@@ -341,10 +512,43 @@ public class ReferenceStore implements DisposableBean {
             return count;
         }
 
-        /** Finishes the file and puts it in place of the source's old one. */
+        /** How many translated names the new file kept from the old one (known after {@link #commit()}). */
+        public int keptTranslations() {
+            return kept;
+        }
+
+        /**
+         * Finishes the file and puts it in place of the source's old one. The old file's translated names of the foods
+         * whose source id and name are the same in the new file are kept.
+         */
         public void commit() throws Exception {
             try (Statement st = connection.createStatement()) {
                 st.execute("CREATE INDEX barcode_code ON barcode (code)");
+                Path old = file(source);
+                if (Files.exists(old)) {
+                    connection.commit();
+                    connection.setAutoCommit(true);
+                    try (PreparedStatement attach = connection.prepareStatement("ATTACH DATABASE ? AS old")) {
+                        attach.setString(1, old.toString());
+                        attach.execute();
+                    }
+                    try {
+                        boolean has;
+                        try (ResultSet rs = st.executeQuery(
+                                "SELECT 1 FROM old.sqlite_master WHERE type = 'table' AND name = 'translation'")) {
+                            has = rs.next();
+                        }
+                        if (has) {
+                            kept = st.executeUpdate("INSERT INTO main.translation (food_id, lang, name)"
+                                    + " SELECT n.id, t.lang, t.name FROM old.translation t JOIN old.food o ON o.id = t.food_id"
+                                    + " JOIN main.food n ON n.source_id = o.source_id AND n.name = o.name");
+                            st.execute("INSERT INTO translation_fts (translation_fts) VALUES ('rebuild')");
+                        }
+                    } finally {
+                        st.execute("DETACH DATABASE old");
+                    }
+                    connection.setAutoCommit(false);
+                }
                 try (PreparedStatement ps = connection.prepareStatement("INSERT INTO meta (key, value) VALUES (?, ?)")) {
                     ps.setString(1, "source");
                     ps.setString(2, source);
@@ -361,6 +565,7 @@ public class ReferenceStore implements DisposableBean {
             closeWriter();
             synchronized (ReferenceStore.this) {
                 closeReader(source);
+                translated.remove(source);
                 Files.move(building, file(source), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
             }
             done = true;

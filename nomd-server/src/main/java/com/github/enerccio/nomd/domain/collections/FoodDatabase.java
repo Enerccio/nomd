@@ -76,6 +76,14 @@ public enum FoodDatabase {
         }
     }
 
+    /**
+     * Whether an administrator may translate the database's names (Admin → Food databases): the generic tables, not
+     * the branded products, whose names are product names (and of which there are millions).
+     */
+    public boolean isTranslatable() {
+        return this != USDA_BRANDED && this != OPEN_FOOD_FACTS;
+    }
+
     private final String source;
     private final Format format;
     private final String downloadUrl;

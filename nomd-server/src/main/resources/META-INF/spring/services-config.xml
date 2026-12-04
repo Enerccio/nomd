@@ -231,6 +231,7 @@
     </bean>
 
     <bean class="com.github.enerccio.nomd.domain.service.impl.FoodDatabaseImportServiceImpl" />
+    <bean class="com.github.enerccio.nomd.domain.service.impl.NameTranslationServiceImpl" />
     <bean class="com.github.enerccio.nomd.domain.service.impl.DataTransferServiceImpl" />
     <bean class="com.github.enerccio.nomd.domain.service.impl.EnergyProfileServiceImpl" />
     <bean class="com.github.enerccio.nomd.domain.service.impl.FoodEditServiceImpl" />
@@ -238,6 +239,7 @@
     <bean class="com.github.enerccio.nomd.domain.service.impl.StatisticsServiceImpl" />
     <bean id="referenceStore" class="com.github.enerccio.nomd.domain.reference.ReferenceStore" />
     <bean id="activityCatalog" class="com.github.enerccio.nomd.domain.exercise.ActivityCatalog" />
+    <bean class="com.github.enerccio.nomd.loc.UserLanguage" />
 
     <bean class="com.github.enerccio.nomd.domain.service.impl.FoodServiceImpl">
         <property name="repository" ref="foodRepository" />

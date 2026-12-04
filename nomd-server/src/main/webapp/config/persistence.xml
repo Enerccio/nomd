@@ -30,6 +30,7 @@
         <class>com.github.enerccio.llm.commons.domain.model.impl.settings.NotificationSettings</class>
         <!-- nomd -->
         <class>com.github.enerccio.nomd.domain.model.impl.settings.UserSetting</class>
+        <class>com.github.enerccio.nomd.domain.model.impl.settings.NomdAppSettings</class>
         <class>com.github.enerccio.nomd.domain.model.impl.Food</class>
         <class>com.github.enerccio.nomd.domain.model.impl.FoodNutrient</class>
         <class>com.github.enerccio.nomd.domain.model.impl.RecipeIngredient</class>

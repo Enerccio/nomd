@@ -417,7 +417,7 @@ public class DiaryTable extends Div {
     private Row groupRow(String key, String name, List<DiaryEntry> entries) throws Exception {
         Row row = new Row(Kind.GROUP, key, name, null, null, null, null, null);
         for (DiaryEntry entry : DiaryOrder.sort(entries)) {
-            Row child = new Row(Kind.ENTRY, key, entry.getFood().getName(), entry, entry.getFood(), entry.getGrams(),
+            Row child = new Row(Kind.ENTRY, key, entry.getFood().displayName(loc.getCurrentLanguage().code()), entry, entry.getFood(), entry.getGrams(),
                     amountText(entry), null);
             scaled(child, entry.getFood(), entry.getFactor());
             addChild(row, child);
@@ -487,7 +487,7 @@ public class DiaryTable extends Div {
             parameters = {@APIParameter(name = "entry", type = DiaryEntry.class)},
             locals = {@APILocals(name = "child", type = DiaryTable.Row.class)})
     private Row entryRow(DiaryEntry entry) throws Exception {
-        Row child = new Row(Kind.ENTRY, null, entry.getFood().getName(), entry, entry.getFood(), entry.getGrams(),
+        Row child = new Row(Kind.ENTRY, null, entry.getFood().displayName(loc.getCurrentLanguage().code()), entry, entry.getFood(), entry.getGrams(),
                 amountText(entry), null);
         scaled(child, entry.getFood(), entry.getFactor());
         addIngredients(child, 1);
@@ -526,7 +526,7 @@ public class DiaryTable extends Div {
             Food food = ingredient.getFood();
             Double grams = ingredient.getGrams() == null ? null : ingredient.getGrams() * share;
             Double units = ingredient.getAmount() == null ? null : ingredient.getAmount() * share;
-            Row row = new Row(Kind.INGREDIENT, parent.group, food.getName(), parent.entry, food, grams,
+            Row row = new Row(Kind.INGREDIENT, parent.group, food.displayName(loc.getCurrentLanguage().code()), parent.entry, food, grams,
                     ingredientText(food, ingredient, share), null);
             if (food.isPerUnit()) {
                 scaled(row, food, units == null ? 0 : units);

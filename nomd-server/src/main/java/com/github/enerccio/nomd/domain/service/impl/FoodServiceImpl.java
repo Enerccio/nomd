@@ -207,6 +207,25 @@ public class FoodServiceImpl extends ExtendableServiceImpl<Food, FoodRepository>
     }
 
     @Override
+    @CommonTx
+    public int refreshTranslatedNames(String source) throws Exception {
+        if (sessionUserId() != null && !adminGuard.isAdmin()) {
+            throw new SecurityException("Only administrators change shared foods");
+        }
+        int changed = 0;
+        for (Food cached : getRepository().findAllShared(source)) {
+            ImportedFood item = referenceStore.find(source, cached.getSourceId());
+            if (item == null || item.names().equals(cached.getTranslatedNames())) {
+                continue;
+            }
+            cached.setTranslatedNames(item.names());
+            getRepository().save(cached);
+            changed++;
+        }
+        return changed;
+    }
+
+    @Override
     @CommonTxReadOnly
     public Food findSharedBySource(String source, String sourceId) throws Exception {
         return getRepository().findShared(source, sourceId);
@@ -246,6 +265,7 @@ public class FoodServiceImpl extends ExtendableServiceImpl<Food, FoodRepository>
         food.setAliases(item.aliases());
         food.setProvenance(Provenance.DATABASE);
         food.setPortions(item.portions());
+        food.setTranslatedNames(item.names());
     }
 
     @Override

@@ -101,13 +101,16 @@ public class ExerciseDialog extends Dialog {
             families = List.of();
         }
         family.setLabel(loc.getValue(NM_L.LABEL_ACTIVITY));
-        family.setItems(ActivityCatalog::matches, families);
-        family.setItemLabelGenerator(f -> f.name().equals(f.heading()) ? f.name() : f.name() + " · " + f.heading());
+        // the names are shown (and found) in the user's language when an administrator translated them
+        family.setItems((f, typed) -> activityCatalog.matches(f, typed, loc.getCurrentLanguage().code()), families);
+        family.setItemLabelGenerator(f -> f.name().equals(f.heading())
+                ? activityCatalog.translate(f.name(), loc.getCurrentLanguage().code())
+                : activityCatalog.translate(f.name(), loc.getCurrentLanguage().code()) + " · " + activityCatalog.translate(f.heading(), loc.getCurrentLanguage().code()));
         family.setRenderer(new com.vaadin.flow.data.renderer.ComponentRenderer<>(this::familyItem));
         family.setClearButtonVisible(true);
         family.addClassName(NomdCssStyles.EXERCISE_ACTIVITY);
         effort.setLabel(loc.getValue(NM_L.LABEL_EFFORT));
-        effort.setItemLabelGenerator(a -> a == null ? "" : a.variant() + " · MET "
+        effort.setItemLabelGenerator(a -> a == null ? "" : activityCatalog.translate(a.variant(), loc.getCurrentLanguage().code()) + " · MET "
                 + NutrientFormat.format(a.met(), loc.getLocale()));
         effort.addClassName(NomdCssStyles.EXERCISE_EFFORT);
         family.addValueChangeListener(e -> {
@@ -182,8 +185,8 @@ public class ExerciseDialog extends Dialog {
                     @APILocals(name = "detail", type = Span.class),
                     @APILocals(name = "item", type = Div.class)})
     private Div familyItem(ActivityCatalog.Family f) {
-        Span name = new Span(f.name());
-        Span detail = new Span(f.heading() + (f.variants().size() > 1
+        Span name = new Span(activityCatalog.translate(f.name(), loc.getCurrentLanguage().code()));
+        Span detail = new Span(activityCatalog.translate(f.heading(), loc.getCurrentLanguage().code()) + (f.variants().size() > 1
                 ? " · " + String.format(loc.getLocale(), loc.getValue(NM_L.MSG_EXERCISE_VARIANTS), f.variants().size())
                 : ""));
         detail.addClassName(NomdCssStyles.EXERCISE_ITEM_DETAIL);

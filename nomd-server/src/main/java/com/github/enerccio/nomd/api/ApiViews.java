@@ -12,6 +12,7 @@ import com.github.enerccio.nomd.domain.model.impl.RecipeIngredient;
 import com.github.enerccio.nomd.domain.service.FoodService;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
+import com.github.enerccio.nomd.loc.UserLanguage;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import java.time.ZoneId;
@@ -27,6 +28,14 @@ public class ApiViews {
 
     @Autowired
     private FoodService foodService;
+
+    @Autowired
+    private UserLanguage userLanguage;
+
+    /** The code of the user's language: names translated into it are the names the API gives. */
+    public String language() {
+        return userLanguage.code();
+    }
 
     // --- foods ---
 
@@ -70,7 +79,7 @@ public class ApiViews {
     public JsonObject foodSummary(Food food, Map<Nutrient, Double> values) {
         JsonObject json = new JsonObject();
         json.addProperty("id", foodId(food));
-        json.addProperty("name", food.getName());
+        json.addProperty("name", food.displayName(language()));
         ApiJson.put(json, "brand", food.getBrand());
         json.addProperty("kind", ApiJson.enumName(food.getKind()));
         json.addProperty("own", !food.isShared() && food.getId() != null);
