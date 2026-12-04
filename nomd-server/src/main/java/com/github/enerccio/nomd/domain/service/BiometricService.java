@@ -21,4 +21,24 @@ public interface BiometricService extends ExtendableService<Biometric, Biometric
     /** Records a measurement entered by hand. */
     Biometric record(String metric, double value, String unit, Date measuredAt) throws Exception;
 
+    /** Changes the value and time of the user's measurement. */
+    Biometric change(Biometric biometric, double value, Date measuredAt) throws Exception;
+
+    /**
+     * Records a photo of the body taken at the time: the image is stored as the user's resource, linked to the new
+     * measurement.
+     *
+     * @throws IllegalArgumentException when the content is not a supported image or too large
+     */
+    Biometric recordPhoto(String filename, byte[] content, Date measuredAt) throws Exception;
+
+    /** The user's latest measurement of the metric before the time, {@code null} when there is none. */
+    Biometric latest(String metric, Date before) throws Exception;
+
+    /**
+     * The weight (kg) to compute the day's exercise with: the latest measured by the end of the day, else the first
+     * measured after it; {@code null} when the user never entered one.
+     */
+    Double weightOn(LocalDate day) throws Exception;
+
 }

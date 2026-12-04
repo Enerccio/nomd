@@ -188,4 +188,14 @@ public final class NomdCssStyles {
     public static final String DIARY_SETTINGS_ROW = "diary-settings-row";
     public static final String DIARY_SETTINGS_NAME = "diary-settings-name";
     public static final String DIARY_SETTINGS_FIELD = "diary-settings-field";
+    public static final String DIARY_PHOTO_UPLOAD = "diary-photo-upload";
+    public static final String DIARY_PHOTO_THUMBNAIL = "diary-photo-thumbnail";
+    public static final String DIARY_PHOTO_LARGE = "diary-photo-large";
+    public static final String DIARY_PHOTO_DIALOG = "diary-photo-dialog";
+    public static final String EXERCISE_DIALOG = "exercise-dialog";
+    public static final String EXERCISE_ACTIVITY = "exercise-activity";
+    public static final String EXERCISE_EFFORT = "exercise-effort";
+    public static final String EXERCISE_ESTIMATE = "exercise-estimate";
+    public static final String EXERCISE_ITEM = "exercise-item";
+    public static final String EXERCISE_ITEM_DETAIL = "exercise-item-detail";
 }

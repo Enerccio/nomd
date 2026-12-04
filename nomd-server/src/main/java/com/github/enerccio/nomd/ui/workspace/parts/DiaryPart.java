@@ -224,6 +224,7 @@ public class DiaryPart implements WorkspaceComponent {
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "entries", type = List.class),
                     @APILocals(name = "biometrics", type = List.class),
+                    @APILocals(name = "exercises", type = List.class),
                     @APILocals(name = "exercise", type = Exercise.class),
                     @APILocals(name = "profile", type = EnergyProfileService.Profile.class),
                     @APILocals(name = "byGroup", type = List.class),
@@ -236,10 +237,11 @@ public class DiaryPart implements WorkspaceComponent {
         completed = diaryService.isCompleted(day);
         List<DiaryEntry> entries = diaryService.findDay(day);
         List<Biometric> biometrics = biometricService.findDay(day);
-        table.show(day, completed, setting.getMealGroups(), setting.isPortionsFirst(), entries, biometrics);
+        List<Exercise> exercises = exerciseService.findDays(day, day);
+        table.show(day, completed, setting.getMealGroups(), setting.isPortionsFirst(), entries, biometrics, exercises);
         calendar.show(day, today);
         double burned = 0;
-        for (Exercise exercise : exerciseService.findDays(day, day)) {
+        for (Exercise exercise : exercises) {
             burned += exercise.getEnergy();
         }
         EnergyProfileService.Profile profile = energyProfileService.profile();

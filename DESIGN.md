@@ -176,6 +176,21 @@ source as a whole, and a source is removed by deleting its file.
   it belongs in the backups, exports or migrations of the users' data. A file per source is rebuilt or dropped without
   touching anything else.
 
+### Exercise activities: Compendium of Physical Activities
+
+- The **2024 Adult Compendium of Physical Activities** (Herrmann et al., J Sport Health Sci 2024; pacompendium.com):
+  1 111 activities, each a code, a major heading, a MET value and a description. The site says the Adult Compendium
+  is free to use, commercial use included. Like the food databases it is not in the repository: an administrator
+  downloads its PDF and uploads it (Admin → Food databases → Exercise activities); `CompendiumReader` reads the table
+  from the PDF by the text's positions (a long description wraps above and below its row) and `ActivityCatalog` keeps
+  it as `reference/activities.json` in the application folder.
+- An activity's **family** is its description up to the first comma within its heading ("Bicycling, stationary, 50
+  watts" is Bicycling); the family's variants are the efforts the user picks from, the variant called "general" first.
+- **Energy** is net, (MET − 1) × weight × hours: the diary's budget already holds the resting energy of the whole day
+  (BMR or TDEE), so the gross MET × weight × hours would count the exercise's own minutes of rest twice. The weight
+  is the latest measured by the end of the day (else the first one after it); without a weight the user enters the
+  calories.
+
 ### Food providers (extension point)
 
 A source is a **food provider**: `search(query, context)`, `byBarcode(code)` and `get(id)`, returning foods with
@@ -526,8 +541,10 @@ where SQL must query, sort or sum; everything else is an `@ExtendedAttribute`. E
   amount and portion as entered, the portion's name then, the phrase, how it was matched, the batch it came from. `factor` is what the food's values are
   multiplied by (grams / 100, or units), so a day's totals are one `SUM(n.amount * e.factor)`.
 - **DiaryDay**: day and completed (columns), note. **NutrientTarget**: nutrient; minimum, maximum, upper limit
-  (defaults from the DRIs come later). **Biometric**: metric, time, value (columns), unit, origin. **Exercise**: day,
-  energy (columns), name, minutes.
+  (defaults from the DRIs come later). **Biometric**: metric, time, value (columns), unit, origin, the photo's
+  resource (a body photo: metric `body_photo`, value 0, the image a resource linked to it). **Exercise**: day,
+  energy (columns), name, minutes, the activity's code and MET value, the weight it was computed with (none when the
+  energy was entered), the start time, the place in the day's list.
 - **Cookware**: name, empty weight, lid weight, photo; `netWeight(gross, withLid)`. **Batch**: recipe, cookware,
   status (open, finished, discarded), remaining grams, cooked-on day, keep-for days, closed-on day.
 - **Days** are ISO strings (`2026-11-30`) in the database; the user's **day boundary** (default 04:00) and meal groups
@@ -614,8 +631,8 @@ platform's Settings, Models, Resources, Trash) and the content on the right. **B
 - A header with the day (arrows, Today), the Finished badge and **Finish the day** / **Open the day again**. A
   finished day refuses every change of the user (`DiaryEntryService.DayCompletedException`); system changes (a food's
   or recipe's new values or portion weights, an import) still reach it.
-- The **table** (a TreeGrid): Biometrics first (only biometrics, entered with their own dialog; the day's biometrics are
-  those of the calendar day, since Garmin's daily values are stamped at midnight), then the user's groups, then Other
+- The **table** (a TreeGrid): Biometrics first (only biometrics; the day's biometrics are those of the calendar day,
+  since Garmin's daily values are stamped at midnight), then Exercise, then the user's groups, then Other
   (always there: entries of a removed or unknown group show in it). Columns: name, time, calories, protein · carbs ·
   fat. A **+** on each group adds a food (search, amount in grams or a portion, time); entries move up and down, drag
   within or between groups (`arrange`), multiselect (Ctrl/⌘-click), double-click edits, and the right-click menu has
@@ -631,7 +648,17 @@ platform's Settings, Models, Resources, Trash) and the content on the right. **B
   counted twice), or of the whole day when nothing is selected; a selected group counts its entries.
 - Settings → Diary: the groups (rename, move, add, remove) and the warning thresholds.
 
-Not yet: exercise as rows of the table, the day boundary applied to logging, the AI evaluation itself.
+- **Biometrics** entered by hand (its **+**, double-click edits): weight, body photos, body fat and waist; the other
+  metrics (heart rate, sleep, SpO2...) come from devices and imports and are only shown (and edited). Body photos are
+  uploaded several at once, each a measurement of its own, shown as a small picture in the row that opens large.
+- **Exercise** (its **+**, double-click edits, deleted from the menu): an activity of the
+  [Compendium](#exercise-activities-compendium-of-physical-activities) picked by any word, its effort (the family's
+  variants with their MET values), the minutes and the start time. The calories are the net energy
+  ((MET − 1) × kg × hours, with the latest weight measured by the end of the day), shown while typed; a watch's number
+  can be entered instead. Exercise shows as negative calories, is summed into Burned and is not counted as eaten. A
+  finished day refuses it like the food.
+
+Not yet: the day boundary applied to logging, the AI evaluation itself, weight entered in pounds.
 
 ## Recipes by weight
 

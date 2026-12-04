@@ -34,6 +34,9 @@ public class Biometric extends ExtendableEntity {
     public static final String AVERAGE_RESPIRATION = "respiration_avg";
     public static final String SLEEP_SCORE = "sleep_score";
     public static final String RECOVERY = "recovery";
+    public static final String WAIST = "waist";
+    /** A photo of the body: the value is 0, the picture is {@link #getPhoto()}. */
+    public static final String BODY_PHOTO = "body_photo";
 
     @Column(nullable = false, length = 32)
     private String metric;
@@ -85,6 +88,19 @@ public class Biometric extends ExtendableEntity {
 
     public void setUnit(String unit) {
         this.unit = unit;
+    }
+
+    /** The uuid of the photo's resource (a {@link #BODY_PHOTO}). */
+    @ExtendedAttribute
+    @Transient
+    private String photo;
+
+    public String getPhoto() {
+        return photo;
+    }
+
+    public void setPhoto(String photo) {
+        this.photo = photo;
     }
 
     public String getOrigin() {

@@ -40,7 +40,7 @@ import java.util.stream.Stream;
  * Adds a food to a group of the day, or changes an entry: the food (searched for when adding), the amount in grams or
  * one of its portions, and the time (now when the day is today).
  */
-@Configurable
+@Configurable(preConstruction = true)
 @Extendable
 public class DiaryEntryDialog extends Dialog {
 

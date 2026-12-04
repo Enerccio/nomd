@@ -1033,6 +1033,60 @@
     font-size: var(--lumo-font-size-s);
 }
 
+/* photos of the body */
+
+.diary-photo-upload {
+    flex: 0 0 auto;
+}
+
+.diary-photo-thumbnail {
+    height: 2em;
+    width: 2em;
+    object-fit: cover;
+    border-radius: var(--lumo-border-radius-s);
+    cursor: zoom-in;
+    margin-left: var(--lumo-space-s);
+    vertical-align: middle;
+}
+
+.diary-photo-large {
+    display: block;
+    max-width: min(80vw, 60em);
+    max-height: 75vh;
+    object-fit: contain;
+}
+
+/* the exercise dialog */
+
+.exercise-dialog {
+    max-width: 44em;
+}
+
+.exercise-dialog .exercise-activity {
+    flex: 2 1 16em;
+}
+
+.exercise-dialog .exercise-effort {
+    flex: 2 1 14em;
+}
+
+.exercise-estimate {
+    display: block;
+    margin-top: var(--lumo-space-s);
+    color: var(--lumo-secondary-text-color);
+    font-size: var(--lumo-font-size-s);
+}
+
+.exercise-item {
+    display: flex;
+    flex-direction: column;
+}
+
+.exercise-item-detail {
+    color: var(--lumo-secondary-text-color);
+    font-size: var(--lumo-font-size-xs);
+}
+
 /* the settings */
 
 .diary-settings {

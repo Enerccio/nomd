@@ -27,6 +27,19 @@ public class JpaBiometricRepository extends JpaExtendableRepository<Biometric> i
     }
 
     @Override
+    public Biometric findLatest(User user, String metric, Date before) throws Exception {
+        List<Biometric> found = hydrateAll(entityManager.createQuery("SELECT e FROM Biometric e WHERE e.deleted = false"
+                        + " AND e.owner.id = :owner AND e.metric = :metric AND e.measuredAt < :before"
+                        + " ORDER BY e.measuredAt DESC, e.id DESC", Biometric.class)
+                .setParameter("owner", user.getId())
+                .setParameter("metric", metric)
+                .setParameter("before", before)
+                .setMaxResults(1)
+                .getResultList());
+        return found.isEmpty() ? null : found.getFirst();
+    }
+
+    @Override
     public List<Biometric> findAllInRange(User user, Date from, Date to) throws Exception {
         return hydrateAll(entityManager.createQuery("SELECT e FROM Biometric e WHERE e.deleted = false"
                         + " AND e.owner.id = :owner AND e.measuredAt >= :from AND e.measuredAt < :to"

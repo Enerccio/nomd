@@ -34,6 +34,31 @@ public class Exercise extends ExtendableEntity {
     @Transient
     private String origin;
 
+    /** The activity's code in the catalog it was logged from (the Compendium), {@code null} for an imported one. */
+    @ExtendedAttribute
+    @Transient
+    private String activity;
+
+    /** The activity's MET value when it was logged. */
+    @ExtendedAttribute
+    @Transient
+    private Double met;
+
+    /** The weight (kg) the energy was computed with, {@code null} when the energy was entered. */
+    @ExtendedAttribute
+    @Transient
+    private Double weight;
+
+    /** When it started, "HH:mm". */
+    @ExtendedAttribute
+    @Transient
+    private String time;
+
+    /** Where it is in the day's list. */
+    @ExtendedAttribute
+    @Transient
+    private Integer position;
+
     public LocalDate getDay() {
         return DayKeys.parse(day);
     }
@@ -65,6 +90,46 @@ public class Exercise extends ExtendableEntity {
 
     public void setMinutes(Double minutes) {
         this.minutes = minutes;
+    }
+
+    public String getActivity() {
+        return activity;
+    }
+
+    public void setActivity(String activity) {
+        this.activity = activity;
+    }
+
+    public Double getMet() {
+        return met;
+    }
+
+    public void setMet(Double met) {
+        this.met = met;
+    }
+
+    public Double getWeight() {
+        return weight;
+    }
+
+    public void setWeight(Double weight) {
+        this.weight = weight;
+    }
+
+    public String getTime() {
+        return time;
+    }
+
+    public void setTime(String time) {
+        this.time = time;
+    }
+
+    public Integer getPosition() {
+        return position;
+    }
+
+    public void setPosition(Integer position) {
+        this.position = position;
     }
 
     public String getOrigin() {

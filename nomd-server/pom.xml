@@ -91,6 +91,13 @@
       <version>2.18.0</version>
     </dependency>
 
+    <!-- reads the Compendium of Physical Activities (a PDF) -->
+    <dependency>
+      <groupId>org.apache.pdfbox</groupId>
+      <artifactId>pdfbox</artifactId>
+      <version>3.0.8</version>
+    </dependency>
+
     <!-- SERVLET API -->
     <dependency>
       <groupId>jakarta.servlet</groupId>

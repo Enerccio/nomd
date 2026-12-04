@@ -165,6 +165,17 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_DIARY_WARNINGS, "Warnings");
         setValue(NM_L.LABEL_WARN_BELOW, "Warn below");
         setValue(NM_L.LABEL_WARN_ABOVE, "Warn above");
+        setValue(NM_L.LABEL_EXERCISE, "Exercise");
+        setValue(NM_L.LABEL_ADD_EXERCISE, "Log exercise");
+        setValue(NM_L.LABEL_EDIT_EXERCISE, "Edit the exercise");
+        setValue(NM_L.LABEL_EDIT_MEASUREMENT, "Edit the measurement");
+        setValue(NM_L.LABEL_ACTIVITY, "Activity");
+        setValue(NM_L.LABEL_EFFORT, "Effort");
+        setValue(NM_L.LABEL_DURATION, "Duration");
+        setValue(NM_L.LABEL_CALORIES_FROM_WATCH, "Calories (from a watch)");
+        setValue(NM_L.LABEL_EXERCISE_ACTIVITIES, "Exercise activities");
+        setValue(NM_L.LABEL_COMPENDIUM, "Compendium of Physical Activities (2024)");
+        setValue(NM_L.LABEL_ADD_PHOTOS, "Add photos");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Uninstalled");
@@ -365,6 +376,8 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.ENUM_METRIC_SLEEP, "Sleep");
         setValue(NM_L.ENUM_METRIC_SLEEP_SCORE, "Sleep score");
         setValue(NM_L.ENUM_METRIC_RECOVERY, "Recovery");
+        setValue(NM_L.ENUM_METRIC_WAIST, "Waist");
+        setValue(NM_L.ENUM_METRIC_BODY_PHOTO, "Body photo");
 
         // --- ERROR ---
         setValue(NM_L.ERROR_EXTENSION_INSTALL_FAILED, "Failed to load extension: %s");
@@ -381,6 +394,9 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.ERROR_FOOD_NAME_EMPTY, "The food needs a name.");
         setValue(NM_L.ERROR_RECIPE_IN_ITSELF, "A recipe can't be its own ingredient, not even through another recipe.");
         setValue(NM_L.ERROR_PICK_FOOD, "Pick a food first.");
+        setValue(NM_L.ERROR_PICK_ACTIVITY, "Pick an activity first.");
+        setValue(NM_L.ERROR_NO_WEIGHT, "The calories of exercise are computed from your weight: add a weight in Biometrics first, or enter the calories from a watch.");
+        setValue(NM_L.ERROR_NO_PHOTO, "Add a photo first.");
 
         // --- MSG ---
         setValue(NM_L.MSG_EXTENSION_INSTALLED_SUCCESS, "Extension loaded successfully.");
@@ -476,5 +492,12 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_SUMMARY_SPLIT, "Energy from protein %d %%, carbohydrates %d %%, fat %d %%, alcohol %d %%.");
         setValue(NM_L.MSG_DIARY_GROUPS_HINT, "The groups of the diary in their order. Biometrics is always first and Other always last; the entries of a removed group show in Other, and renaming a group keeps its entries.");
         setValue(NM_L.MSG_DIARY_WARNINGS_HINT, "The diary's bars turn to a warning outside these limits: the energy as a percentage of the day's budget, the macronutrients in grams. Leave a field empty for no limit.");
+        setValue(NM_L.MSG_EXERCISE_ESTIMATE, "≈ %s kcal above resting (MET %s, %s kg)");
+        setValue(NM_L.MSG_EXERCISE_NO_WEIGHT, "No weight yet: add one in Biometrics, or enter the calories.");
+        setValue(NM_L.MSG_NO_ACTIVITIES, "There are no exercise activities yet: an administrator imports the Compendium of Physical Activities in Admin → Food databases.");
+        setValue(NM_L.MSG_ACTIVITIES_COUNT, "%d activities");
+        setValue(NM_L.MSG_ACTIVITIES_DESCRIPTION, "The 2024 Adult Compendium of Physical Activities: over 1,100 activities with their energy as MET values (Herrmann et al., J Sport Health Sci 2024), free to use. Upload its PDF as downloaded; exercise is logged with these activities and its calories follow the weight of the day.");
+        setValue(NM_L.MSG_ACTIVITIES_IMPORTED, "Imported %d activities.");
+        setValue(NM_L.MSG_EXERCISE_VARIANTS, "%d efforts");
     }
 }

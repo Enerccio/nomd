@@ -10,6 +10,7 @@ import com.github.enerccio.llm.commons.ui.UIPushGuard;
 import com.github.enerccio.llm.commons.ui.widgets.Notification;
 import com.github.enerccio.llm.commons.utils.UIUtils;
 import com.github.enerccio.nomd.domain.collections.FoodDatabase;
+import com.github.enerccio.nomd.domain.exercise.ActivityCatalog;
 import com.github.enerccio.nomd.domain.service.FoodDatabaseImportService;
 import com.github.enerccio.nomd.domain.service.FoodService;
 import com.github.enerccio.nomd.loc.NM_L;
@@ -70,6 +71,13 @@ public class FoodDatabasePanel {
     }
 
     private final Map<FoodDatabase, Card> cards = new EnumMap<>(FoodDatabase.class);
+    private final Span activitiesCount = new Span();
+
+    /** Where the Compendium's PDF is downloaded. */
+    private static final String COMPENDIUM_URL = "https://pacompendium.com/adult-compendium/";
+
+    @Autowired
+    private ActivityCatalog activityCatalog;
 
     /** Builds the component of the panel. */
     @PublicAPI(from = "0.1.0",
@@ -88,6 +96,7 @@ public class FoodDatabasePanel {
         for (FoodDatabase database : FoodDatabase.values()) {
             layout.add(card(database));
         }
+        layout.add(new H3(loc.getValue(NM_L.LABEL_EXERCISE_ACTIVITIES)), activitiesCard());
         refresh();
         return layout;
     }
@@ -149,6 +158,60 @@ public class FoodDatabasePanel {
         return card;
     }
 
+    /**
+     * The card of the exercise activities (the Compendium of Physical Activities): what it is, how many activities the
+     * server has, the download link and the upload of its PDF, imported at once (it is small).
+     */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = Component.class),
+            locals = {@APILocals(name = "card", type = Div.class),
+                    @APILocals(name = "head", type = Div.class),
+                    @APILocals(name = "description", type = Paragraph.class),
+                    @APILocals(name = "download", type = Anchor.class),
+                    @APILocals(name = "status", type = Span.class),
+                    @APILocals(name = "upload", type = Upload.class),
+                    @APILocals(name = "actions", type = Div.class)})
+    protected Component activitiesCard() {
+        Div card = new Div();
+        card.addClassName(NomdCssStyles.FOOD_DATABASE);
+        Div head = new Div();
+        head.addClassName(NomdCssStyles.FOOD_DATABASE_HEAD);
+        activitiesCount.addClassName(NomdCssStyles.FOOD_DATABASE_COUNT);
+        head.add(new H4(loc.getValue(NM_L.LABEL_COMPENDIUM)), activitiesCount);
+        Paragraph description = new Paragraph(loc.getValue(NM_L.MSG_ACTIVITIES_DESCRIPTION));
+        description.addClassName(CssStyles.TEXT_SECONDARY);
+        Anchor download = new Anchor(COMPENDIUM_URL, loc.getValue(L.LABEL_DOWNLOAD), AnchorTarget.BLANK);
+        download.getElement().setAttribute("rel", "noopener noreferrer");
+        Span status = new Span();
+        Upload upload = new Upload(UploadHandler.toTempFile((metadata, file) -> {
+            try {
+                int count = activityCatalog.importCompendium(file.toPath());
+                String text = loc.getValue(NM_L.MSG_ACTIVITIES_IMPORTED).formatted(count);
+                status.setText(text);
+                Notification.success(text);
+                refresh();
+            } catch (IllegalArgumentException e) {
+                String text = loc.getValue(NM_L.ERROR_FOOD_DATABASE_IMPORT).formatted(e.getMessage());
+                status.setText(text);
+                Notification.error(text);
+            } catch (Exception e) {
+                log.error("Import of the activities failed", e);
+                UIUtils.internalServerError(loc, e);
+            } finally {
+                FileUtils.deleteQuietly(file);
+            }
+        }));
+        upload.setAcceptedFileExtensions(".pdf");
+        upload.setMaxFileSize(50 * 1024 * 1024);
+        upload.setUploadButton(new Button(loc.getValue(L.LABEL_UPLOAD_FILE), Solid.UPLOAD.create()));
+        upload.setDropLabel(new Span());
+        upload.setDropLabelIcon(new Span());
+        Div actions = new Div(download, upload);
+        actions.addClassName(NomdCssStyles.FOOD_DATABASE_ACTIONS);
+        card.add(head, description, actions, status);
+        return card;
+    }
+
     /** Shows the number of shared foods of each database again. */
     @PublicAPI(from = "0.1.0",
             returns = @APIReturn(type = void.class),
@@ -160,6 +223,7 @@ public class FoodDatabasePanel {
         }
         try {
             Map<String, Long> bySource = foodService.countSharedBySource();
+            activitiesCount.setText(loc.getValue(NM_L.MSG_ACTIVITIES_COUNT).formatted(activityCatalog.all().size()));
             cards.forEach((database, card) -> card.count().setText(loc.getValue(NM_L.MSG_FOOD_DATABASE_COUNT)
                     .formatted(bySource.getOrDefault(database.getSource(), 0L))));
         } catch (Exception e) {

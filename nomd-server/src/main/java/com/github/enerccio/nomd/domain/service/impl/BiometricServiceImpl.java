@@ -6,12 +6,18 @@ import com.github.enerccio.llm.commons.domain.traits.CommonTxReadOnly;
 import com.github.enerccio.nomd.domain.model.impl.Biometric;
 import com.github.enerccio.nomd.domain.repository.BiometricRepository;
 import com.github.enerccio.nomd.domain.service.BiometricService;
+import com.github.enerccio.llm.commons.domain.model.impl.Resource;
+import com.github.enerccio.llm.commons.domain.service.ResourceService;
+import org.springframework.beans.factory.annotation.Autowired;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.Date;
 import java.util.List;
 
 public class BiometricServiceImpl extends ExtendableServiceImpl<Biometric, BiometricRepository> implements BiometricService {
+
+    @Autowired
+    private ResourceService resourceService;
 
     @Override
     @CommonTxReadOnly
@@ -25,6 +31,53 @@ public class BiometricServiceImpl extends ExtendableServiceImpl<Biometric, Biome
         ZoneId zone = ZoneId.systemDefault();
         return getRepository().findAllInRange(currentUser, Date.from(day.atStartOfDay(zone).toInstant()),
                 Date.from(day.plusDays(1).atStartOfDay(zone).toInstant()));
+    }
+
+    @Override
+    @CommonTx
+    public Biometric change(Biometric biometric, double value, Date measuredAt) throws Exception {
+        Biometric own = biometric == null || biometric.getUuid() == null ? null : findForUser(biometric.getUuid());
+        if (own == null) {
+            throw new IllegalArgumentException("Not a measurement of the user");
+        }
+        own.setValue(value);
+        own.setMeasuredAt(measuredAt);
+        return save(own);
+    }
+
+    @Override
+    @CommonTx
+    public Biometric recordPhoto(String filename, byte[] content, Date measuredAt) throws Exception {
+        Resource image = resourceService.uploadImage(filename, content);
+        Biometric biometric = new Biometric();
+        biometric.setMetric(Biometric.BODY_PHOTO);
+        biometric.setValue(0);
+        biometric.setMeasuredAt(measuredAt);
+        biometric.setPhoto(image.getUuid());
+        biometric.setOrigin(EnergyProfileServiceImpl.MANUAL_ORIGIN);
+        Biometric saved = save(biometric);
+        resourceService.link(image, Biometric.class, saved.getId());
+        return saved;
+    }
+
+    @Override
+    @CommonTxReadOnly
+    public Biometric latest(String metric, Date before) throws Exception {
+        return getRepository().findLatest(currentUser, metric, before);
+    }
+
+    @Override
+    @CommonTxReadOnly
+    public Double weightOn(LocalDate day) throws Exception {
+        ZoneId zone = ZoneId.systemDefault();
+        Biometric weight = getRepository().findLatest(currentUser, Biometric.WEIGHT,
+                Date.from(day.plusDays(1).atStartOfDay(zone).toInstant()));
+        if (weight == null) {
+            List<Biometric> later = getRepository().findRange(currentUser, Biometric.WEIGHT,
+                    Date.from(day.atStartOfDay(zone).toInstant()), Date.from(day.plusYears(100).atStartOfDay(zone).toInstant()));
+            weight = later.isEmpty() ? null : later.getFirst();
+        }
+        return weight == null ? null : weight.getValue();
     }
 
     @Override

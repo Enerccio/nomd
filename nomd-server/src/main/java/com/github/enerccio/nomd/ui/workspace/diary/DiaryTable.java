@@ -1,6 +1,8 @@
 package com.github.enerccio.nomd.ui.workspace.diary;
 
 import com.github.enerccio.llm.commons.domain.traits.*;
+import com.github.enerccio.llm.commons.domain.model.impl.Resource;
+import com.github.enerccio.llm.commons.domain.service.ResourceService;
 import com.github.enerccio.llm.commons.loc.L;
 import com.github.enerccio.llm.commons.loc.Localization;
 import com.github.enerccio.llm.commons.ui.dialogs.ConfirmDialog;
@@ -12,10 +14,12 @@ import com.github.enerccio.nomd.domain.model.MealGroup;
 import com.github.enerccio.nomd.domain.model.Portion;
 import com.github.enerccio.nomd.domain.model.impl.Biometric;
 import com.github.enerccio.nomd.domain.model.impl.DiaryEntry;
+import com.github.enerccio.nomd.domain.model.impl.Exercise;
 import com.github.enerccio.nomd.domain.model.impl.Food;
 import com.github.enerccio.nomd.domain.model.impl.RecipeIngredient;
 import com.github.enerccio.nomd.domain.service.BiometricService;
 import com.github.enerccio.nomd.domain.service.DiaryEntryService;
+import com.github.enerccio.nomd.domain.service.ExerciseService;
 import com.github.enerccio.nomd.domain.service.FoodService;
 import com.github.enerccio.nomd.loc.NM_L;
 import com.github.enerccio.nomd.ui.NomdCssStyles;
@@ -29,7 +33,10 @@ import com.vaadin.flow.component.grid.contextmenu.GridContextMenu;
 import com.vaadin.flow.component.grid.contextmenu.GridMenuItem;
 import com.vaadin.flow.component.grid.dnd.GridDropLocation;
 import com.vaadin.flow.component.grid.dnd.GridDropMode;
+import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.html.Div;
+import com.vaadin.flow.component.html.Image;
+import com.vaadin.flow.server.StreamResource;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.component.treegrid.TreeGrid;
@@ -38,11 +45,13 @@ import com.vaadin.flow.data.provider.hierarchy.TreeDataProvider;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Configurable;
 
+import java.io.ByteArrayInputStream;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -50,9 +59,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Consumer;
+import java.util.stream.Stream;
 
 /**
- * The day's diary as a table: Biometrics first, the user's groups in their order, then Other; under each group its
+ * The day's diary as a table: Biometrics first (photos of the body as small pictures), Exercise, the user's groups in
+ * their order, then Other; under each group its
  * entries in their order, under a recipe's entry its ingredients in the share eaten (recipes in recipes too). Rows are
  * selected (several with Ctrl or ⌘), moved up and down, dragged to another place or group, copied, pasted, deleted
  * and broken down from the right-click menu. A completed day is read only.
@@ -75,7 +86,11 @@ public class DiaryTable extends Div {
         /** An ingredient of a recipe eaten, in the share eaten. */
         INGREDIENT,
         /** A measurement. */
-        BIOMETRIC
+        BIOMETRIC,
+        /** The group of the day's exercise. */
+        EXERCISES,
+        /** Exercise done. */
+        EXERCISE
     }
 
     /** A row of the table, with the amounts of the nutrients it stands for (a group's are its entries'). */
@@ -88,6 +103,7 @@ public class DiaryTable extends Div {
         private final Double grams;
         private final String amountText;
         private final Biometric biometric;
+        private Exercise exercise;
         private final Map<Nutrient, Double> values = new EnumMap<>(Nutrient.class);
         private final List<Row> children = new ArrayList<>();
         private Row parent;
@@ -134,6 +150,10 @@ public class DiaryTable extends Div {
             return biometric;
         }
 
+        public Exercise getExercise() {
+            return exercise;
+        }
+
         /** The amounts of the nutrients eaten (absolute, not per 100 g); unknown ones are missing. */
         public Map<Nutrient, Double> getValues() {
             return values;
@@ -163,6 +183,12 @@ public class DiaryTable extends Div {
 
     @Autowired
     private BiometricService biometricService;
+
+    @Autowired
+    private ExerciseService exerciseService;
+
+    @Autowired
+    private ResourceService resourceService;
 
     private final TreeGrid<Row> grid = new TreeGrid<>();
     private final List<Row> roots = new ArrayList<>();
@@ -198,7 +224,7 @@ public class DiaryTable extends Div {
         grid.addColumn(this::macrosText).setHeader(loc.getValue(NM_L.LABEL_MAIN_MACROS)).setFlexGrow(0)
                 .setWidth("10.5em");
         grid.addComponentColumn(this::actions).setFlexGrow(0).setWidth("5.5em");
-        grid.setPartNameGenerator(row -> row.kind == Kind.GROUP || row.kind == Kind.BIOMETRICS
+        grid.setPartNameGenerator(row -> isGroup(row)
                 ? NomdCssStyles.DIARY_GROUP_ROW : row.kind == Kind.INGREDIENT ? NomdCssStyles.DIARY_INGREDIENT_ROW
                 : null);
         grid.addSelectionListener(e -> onSelection.accept(selected()));
@@ -212,7 +238,7 @@ public class DiaryTable extends Div {
             }
         });
         grid.addItemDoubleClickListener(e -> {
-            if (e.getItem().kind == Kind.ENTRY) {
+            if (editable(e.getItem())) {
                 edit(e.getItem());
             }
         });
@@ -227,7 +253,8 @@ public class DiaryTable extends Div {
             }
         }));
         grid.setDragFilter(row -> !completed && row.kind == Kind.ENTRY);
-        grid.setDropFilter(row -> !completed && row.kind != Kind.BIOMETRICS && row.kind != Kind.BIOMETRIC);
+        grid.setDropFilter(row -> !completed && (row.kind == Kind.GROUP || row.kind == Kind.ENTRY
+                || row.kind == Kind.INGREDIENT));
         grid.addDragStartListener(e -> dragged = e.getDraggedItems().stream()
                 .filter(row -> row.kind == Kind.ENTRY).toList());
         grid.addDragEndListener(e -> dragged = List.of());
@@ -273,17 +300,23 @@ public class DiaryTable extends Div {
                     @APIParameter(name = "groups", type = List.class),
                     @APIParameter(name = "portionsFirst", type = boolean.class),
                     @APIParameter(name = "entries", type = List.class),
-                    @APIParameter(name = "biometrics", type = List.class)},
+                    @APIParameter(name = "biometrics", type = List.class),
+                    @APIParameter(name = "exercises", type = List.class)},
             locals = {@APILocals(name = "byGroup", type = Map.class),
                     @APILocals(name = "entry", type = DiaryEntry.class),
                     @APILocals(name = "biometricsRow", type = DiaryTable.Row.class),
                     @APILocals(name = "biometric", type = Biometric.class),
+                    @APILocals(name = "exercisesRow", type = DiaryTable.Row.class),
+                    @APILocals(name = "ordered", type = List.class),
+                    @APILocals(name = "exercise", type = Exercise.class),
+                    @APILocals(name = "row", type = DiaryTable.Row.class),
                     @APILocals(name = "group", type = MealGroup.class),
                     @APILocals(name = "other", type = DiaryTable.Row.class),
                     @APILocals(name = "data", type = TreeData.class),
                     @APILocals(name = "root", type = DiaryTable.Row.class)})
     public void show(LocalDate day, boolean completed, List<MealGroup> groups, boolean portionsFirst,
-                     List<DiaryEntry> entries, List<Biometric> biometrics) throws Exception {
+                     List<DiaryEntry> entries, List<Biometric> biometrics, List<Exercise> exercises)
+            throws Exception {
         this.day = day;
         this.completed = completed;
         this.groups = groups;
@@ -302,6 +335,19 @@ public class DiaryTable extends Div {
                     null, null, BiometricNames.valueText(loc, biometric), biometric));
         }
         roots.add(biometricsRow);
+        Row exercisesRow = new Row(Kind.EXERCISES, null, loc.getValue(NM_L.LABEL_EXERCISE), null, null, null, null,
+                null);
+        List<Exercise> ordered = new ArrayList<>(exercises);
+        ordered.sort(Comparator.comparing((Exercise e) -> e.getPosition() == null ? Integer.MAX_VALUE : e.getPosition())
+                .thenComparing(e -> e.getTime() == null ? "" : e.getTime()));
+        for (Exercise exercise : ordered) {
+            Row row = new Row(Kind.EXERCISE, null, exercise.getName() == null ? "" : exercise.getName(), null, null,
+                    null, exercise.getMinutes() == null ? null
+                    : NutrientFormat.format(exercise.getMinutes(), "min", loc.getLocale()), null);
+            row.exercise = exercise;
+            addChild(exercisesRow, row);
+        }
+        roots.add(exercisesRow);
         for (MealGroup group : groups) {
             roots.add(groupRow(group.key(), group.name(), byGroup.getOrDefault(group.key(), List.of())));
         }
@@ -445,13 +491,21 @@ public class DiaryTable extends Div {
             parameters = {@APIParameter(name = "row", type = DiaryTable.Row.class)},
             locals = {@APILocals(name = "name", type = Span.class),
                     @APILocals(name = "cell", type = Div.class),
+                    @APILocals(name = "thumbnail", type = Image.class),
                     @APILocals(name = "amount", type = Span.class)})
     private Component nameCell(Row row) {
-        Span name = new Span(row.kind == Kind.GROUP || row.kind == Kind.BIOMETRICS
-                ? row.name + " (" + row.children.size() + ")" : row.name);
+        Span name = new Span(isGroup(row) ? row.name + " (" + row.children.size() + ")" : row.name);
         name.addClassName(NomdCssStyles.DIARY_ROW_NAME);
         Div cell = new Div(name);
         cell.addClassName(NomdCssStyles.DIARY_NAME_CELL);
+        if (row.kind == Kind.BIOMETRIC && row.biometric.getPhoto() != null) {
+            Image thumbnail = photo(row.biometric);
+            if (thumbnail != null) {
+                thumbnail.addClassName(NomdCssStyles.DIARY_PHOTO_THUMBNAIL);
+                thumbnail.addClickListener(e -> showPhoto(row.biometric));
+                cell.add(thumbnail);
+            }
+        }
         if (row.amountText != null && !row.amountText.isEmpty()) {
             Span amount = new Span(row.amountText);
             amount.addClassName(NomdCssStyles.DIARY_ROW_AMOUNT);
@@ -469,6 +523,9 @@ public class DiaryTable extends Div {
         if (row.kind == Kind.ENTRY) {
             return row.entry.getTime() == null ? "" : row.entry.getTime();
         }
+        if (row.kind == Kind.EXERCISE) {
+            return row.exercise.getTime() == null ? "" : row.exercise.getTime();
+        }
         if (row.kind == Kind.BIOMETRIC) {
             LocalTime time = row.biometric.getMeasuredAt().toInstant().atZone(ZoneId.systemDefault()).toLocalTime();
             // a daily value (the night's sleep) is dated at midnight: it has no time of its own
@@ -481,6 +538,12 @@ public class DiaryTable extends Div {
             returns = @APIReturn(type = String.class),
             parameters = {@APIParameter(name = "row", type = DiaryTable.Row.class)})
     private String energyText(Row row) {
+        if (row.kind == Kind.EXERCISE || row.kind == Kind.EXERCISES) {
+            double burned = row.kind == Kind.EXERCISE ? row.exercise.getEnergy()
+                    : row.children.stream().mapToDouble(child -> child.exercise.getEnergy()).sum();
+            return burned == 0 && row.kind == Kind.EXERCISES ? ""
+                    : "−" + NutrientFormat.format((double) Math.round(burned), loc.getLocale());
+        }
         if (row.kind == Kind.BIOMETRICS || row.kind == Kind.BIOMETRIC || row.values.get(Nutrient.ENERGY) == null
                 && row.kind != Kind.GROUP) {
             return "";
@@ -492,7 +555,7 @@ public class DiaryTable extends Div {
             returns = @APIReturn(type = String.class),
             parameters = {@APIParameter(name = "row", type = DiaryTable.Row.class)})
     private String macrosText(Row row) {
-        if (row.kind == Kind.BIOMETRICS || row.kind == Kind.BIOMETRIC || row.kind != Kind.GROUP
+        if (row.kind != Kind.GROUP && row.kind != Kind.ENTRY && row.kind != Kind.INGREDIENT || row.kind != Kind.GROUP
                 && row.values.isEmpty()) {
             return "";
         }
@@ -570,11 +633,13 @@ public class DiaryTable extends Div {
                     @APILocals(name = "up", type = Button.class),
                     @APILocals(name = "down", type = Button.class)})
     private Component actions(Row row) {
-        if (row.kind == Kind.GROUP || row.kind == Kind.BIOMETRICS) {
+        if (isGroup(row)) {
             Button add = smallButton(VaadinIcon.PLUS, row.kind == Kind.BIOMETRICS ? NM_L.LABEL_ADD_BIOMETRIC
-                    : NM_L.LABEL_ADD_FOOD, () -> {
+                    : row.kind == Kind.EXERCISES ? NM_L.LABEL_ADD_EXERCISE : NM_L.LABEL_ADD_FOOD, () -> {
                 if (row.kind == Kind.BIOMETRICS) {
-                    new BiometricDialog(day, onChanged).open();
+                    new BiometricDialog(day, null, onChanged).open();
+                } else if (row.kind == Kind.EXERCISES) {
+                    new ExerciseDialog(day, null, onChanged).open();
                 } else {
                     new DiaryEntryDialog(day, row.group, null, portionsFirst, onChanged).open();
                 }
@@ -689,6 +754,7 @@ public class DiaryTable extends Div {
                     @APIParameter(name = "row", type = DiaryTable.Row.class)},
             locals = {@APILocals(name = "entries", type = List.class),
                     @APILocals(name = "biometrics", type = List.class),
+                    @APILocals(name = "exercises", type = List.class),
                     @APILocals(name = "edit", type = GridMenuItem.class),
                     @APILocals(name = "copy", type = GridMenuItem.class),
                     @APILocals(name = "group", type = String.class),
@@ -699,21 +765,27 @@ public class DiaryTable extends Div {
         List<DiaryEntry> entries = selectedEntries(row);
         List<Biometric> biometrics = selected().stream().filter(r -> r.kind == Kind.BIOMETRIC)
                 .map(r -> r.biometric).toList();
+        List<Exercise> exercises = selected().stream()
+                .flatMap(r -> r.kind == Kind.EXERCISE ? Stream.of(r)
+                        : r.kind == Kind.EXERCISES ? r.children.stream() : Stream.<Row>empty())
+                .map(r -> r.exercise).distinct().toList();
         GridMenuItem<Row> edit = menu.addItem(loc.getValue(L.LABEL_EDIT), e -> edit(row));
-        edit.setEnabled(row != null && row.kind == Kind.ENTRY && !completed);
+        edit.setEnabled(row != null && editable(row) && !completed);
         GridMenuItem<Row> copy = menu.addItem(loc.getValue(L.LABEL_COPY), e -> {
             clipboard = entries;
             Notification.success(String.format(loc.getLocale(), loc.getValue(NM_L.MSG_DIARY_COPIED), entries.size()));
         });
         copy.setEnabled(!entries.isEmpty());
-        String group = row == null || row.kind == Kind.BIOMETRICS || row.kind == Kind.BIOMETRIC ? null : row.group;
+        String group = row == null || row.kind != Kind.GROUP && row.kind != Kind.ENTRY && row.kind != Kind.INGREDIENT
+                ? null : row.group;
         GridMenuItem<Row> paste = menu.addItem(loc.getValue(NM_L.LABEL_PASTE), e -> paste(group));
         paste.setEnabled(!clipboard.isEmpty() && !completed);
         GridMenuItem<Row> breakDown = menu.addItem(loc.getValue(NM_L.LABEL_BREAK_DOWN), e -> breakDown(row));
         breakDown.setEnabled(row != null && row.kind == Kind.ENTRY && row.food.isRecipe() && row.grams != null
                 && !completed);
-        GridMenuItem<Row> delete = menu.addItem(loc.getValue(L.LABEL_DELETE_SELECTED), e -> delete(entries, biometrics));
-        delete.setEnabled(!completed && (!entries.isEmpty() || !biometrics.isEmpty()));
+        GridMenuItem<Row> delete = menu.addItem(loc.getValue(L.LABEL_DELETE_SELECTED),
+                e -> delete(entries, biometrics, exercises));
+        delete.setEnabled(!completed && (!entries.isEmpty() || !biometrics.isEmpty() || !exercises.isEmpty()));
     }
 
     // --- changes ---
@@ -726,7 +798,70 @@ public class DiaryTable extends Div {
             Notification.warning(loc.getValue(NM_L.MSG_DAY_COMPLETED));
             return;
         }
-        new DiaryEntryDialog(day, row.group, row.entry, portionsFirst, onChanged).open();
+        switch (row.kind) {
+            case EXERCISE -> new ExerciseDialog(day, row.exercise, onChanged).open();
+            case BIOMETRIC -> new BiometricDialog(day, row.biometric, onChanged).open();
+            default -> new DiaryEntryDialog(day, row.group, row.entry, portionsFirst, onChanged).open();
+        }
+    }
+
+    private static boolean isGroup(Row row) {
+        return row.kind == Kind.GROUP || row.kind == Kind.BIOMETRICS || row.kind == Kind.EXERCISES;
+    }
+
+    private static boolean editable(Row row) {
+        return row.kind == Kind.ENTRY || row.kind == Kind.EXERCISE || row.kind == Kind.BIOMETRIC;
+    }
+
+    /** The photo of a body photo's measurement; {@code null} when its image is gone. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = Image.class),
+            parameters = {@APIParameter(name = "biometric", type = Biometric.class)},
+            locals = {@APILocals(name = "resource", type = Resource.class),
+                    @APILocals(name = "stream", type = StreamResource.class),
+                    @APILocals(name = "e", type = Exception.class)})
+    private Image photo(Biometric biometric) {
+        try {
+            Resource resource = resourceService.findImage(biometric.getPhoto());
+            if (resource == null) {
+                return null;
+            }
+            StreamResource stream = new StreamResource(resource.getUuid() + "." + resource.getMimeType()
+                    .substring(resource.getMimeType().indexOf('/') + 1), () -> {
+                try {
+                    return new ByteArrayInputStream(resourceService.getResourceData(resource));
+                } catch (Exception ex) {
+                    throw new IllegalStateException(ex);
+                }
+            });
+            stream.setContentType(resource.getMimeType());
+            return new Image(stream, loc.getValue(NM_L.ENUM_METRIC_BODY_PHOTO));
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    /** The photo large, in a dialog. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "biometric", type = Biometric.class)},
+            locals = {@APILocals(name = "image", type = Image.class),
+                    @APILocals(name = "dialog", type = Dialog.class),
+                    @APILocals(name = "close", type = Button.class)})
+    private void showPhoto(Biometric biometric) {
+        Image image = photo(biometric);
+        if (image == null) {
+            return;
+        }
+        image.addClassName(NomdCssStyles.DIARY_PHOTO_LARGE);
+        Dialog dialog = new Dialog(image);
+        dialog.setHeaderTitle(loc.getValue(NM_L.ENUM_METRIC_BODY_PHOTO));
+        dialog.addClassName(NomdCssStyles.DIARY_PHOTO_DIALOG);
+        Button close = new Button(VaadinIcon.CLOSE.create(), e -> dialog.close());
+        close.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
+        close.setAriaLabel(loc.getValue(L.LABEL_CLOSE));
+        dialog.getHeader().add(close);
+        dialog.open();
     }
 
     @PublicAPI(from = "0.1.0",
@@ -747,11 +882,13 @@ public class DiaryTable extends Div {
     @PublicAPI(from = "0.1.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "entries", type = List.class),
-                    @APIParameter(name = "biometrics", type = List.class)})
-    private void delete(List<DiaryEntry> entries, List<Biometric> biometrics) {
+                    @APIParameter(name = "biometrics", type = List.class),
+                    @APIParameter(name = "exercises", type = List.class)})
+    private void delete(List<DiaryEntry> entries, List<Biometric> biometrics, List<Exercise> exercises) {
         ConfirmDialog.show(String.format(loc.getLocale(), loc.getValue(NM_L.MSG_CONFIRM_DELETE_DIARY),
-                entries.size() + biometrics.size()), () -> run(() -> {
+                entries.size() + biometrics.size() + exercises.size()), () -> run(() -> {
             diaryService.remove(entries);
+            exerciseService.remove(exercises);
             for (Biometric biometric : biometrics) {
                 Biometric own = biometricService.findForUser(biometric.getUuid());
                 if (own != null) {

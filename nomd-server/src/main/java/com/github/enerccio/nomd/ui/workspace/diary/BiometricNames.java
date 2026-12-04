@@ -6,6 +6,7 @@ import com.github.enerccio.nomd.loc.NM_L;
 import com.github.enerccio.nomd.ui.components.food.NutrientFormat;
 
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 /** The names and the usual units of the metrics of {@link Biometric}, for the diary. */
@@ -21,6 +22,8 @@ public final class BiometricNames {
     static {
         METRICS.put(Biometric.WEIGHT, new Metric(NM_L.ENUM_METRIC_WEIGHT, "kg"));
         METRICS.put(Biometric.BODY_FAT, new Metric(NM_L.ENUM_METRIC_BODY_FAT, "%"));
+        METRICS.put(Biometric.WAIST, new Metric(NM_L.ENUM_METRIC_WAIST, "cm"));
+        METRICS.put(Biometric.BODY_PHOTO, new Metric(NM_L.ENUM_METRIC_BODY_PHOTO, null));
         METRICS.put(Biometric.MUSCLE_MASS, new Metric(NM_L.ENUM_METRIC_MUSCLE_MASS, "kg"));
         METRICS.put(Biometric.MUSCLE_MASS_PERCENT, new Metric(NM_L.ENUM_METRIC_MUSCLE_MASS_PERCENT, "%"));
         METRICS.put(Biometric.BODY_WATER, new Metric(NM_L.ENUM_METRIC_BODY_WATER, "L"));
@@ -41,6 +44,13 @@ public final class BiometricNames {
         METRICS.put(Biometric.RECOVERY, new Metric(NM_L.ENUM_METRIC_RECOVERY, "%"));
     }
 
+    /**
+     * What is entered by hand, in the order offered: the rest (heart rate, sleep, SpO2...) comes from devices (Garmin
+     * through the phone app) and an import.
+     */
+    public static final List<String> MANUAL = List.of(Biometric.WEIGHT, Biometric.BODY_PHOTO, Biometric.BODY_FAT,
+            Biometric.WAIST);
+
     private BiometricNames() {
     }
 
@@ -58,6 +68,9 @@ public final class BiometricNames {
 
     /** "70.2 kg", sleep as "7 h 30 min". */
     public static String valueText(Localization loc, Biometric biometric) {
+        if (Biometric.BODY_PHOTO.equals(biometric.getMetric())) {
+            return "";
+        }
         String unit = biometric.getUnit() == null ? unit(biometric.getMetric()) : biometric.getUnit();
         if (Biometric.SLEEP.equals(biometric.getMetric()) && "h".equals(unit)) {
             long minutes = Math.round(biometric.getValue() * 60);
