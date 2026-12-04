@@ -18,8 +18,10 @@ import com.github.enerccio.llm.commons.loc.Localization;
 import com.github.enerccio.nomd.domain.assistant.DiaryPrompts;
 import com.github.enerccio.nomd.domain.assistant.DiaryTemplateData;
 import com.github.enerccio.nomd.domain.assistant.DiaryTools;
+import com.github.enerccio.nomd.domain.assistant.LabelTools;
 import com.github.enerccio.nomd.domain.assistant.PhotoTools;
 import com.github.enerccio.nomd.domain.collections.MatchMethod;
+import com.github.enerccio.nomd.domain.collections.Provenance;
 import com.github.enerccio.nomd.domain.model.Amounts;
 import com.github.enerccio.nomd.domain.collections.Nutrient;
 import com.github.enerccio.nomd.domain.model.DiaryOrder;
@@ -38,6 +40,7 @@ import com.github.enerccio.nomd.domain.service.DiaryDayService;
 import com.github.enerccio.nomd.domain.service.DiaryEntryService;
 import com.github.enerccio.nomd.domain.service.EnergyProfileService;
 import com.github.enerccio.nomd.domain.service.ExerciseService;
+import com.github.enerccio.nomd.domain.service.FoodEditService;
 import com.github.enerccio.nomd.domain.service.FoodService;
 import com.github.enerccio.nomd.domain.service.NutrientTargetService;
 import org.slf4j.Logger;
@@ -66,6 +69,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.UUID;
 import java.util.concurrent.Callable;
 import java.util.concurrent.CancellationException;
 import java.util.concurrent.CompletableFuture;
@@ -103,6 +107,9 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
 
     @Autowired
     private FoodService foodService;
+
+    @Autowired
+    private FoodEditService foodEditService;
 
     @Autowired
     private DiaryEntryService diaryEntryService;
@@ -160,6 +167,12 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
     public String photoPromptSource() throws Exception {
         String own = setting().getDiaryPhotoPrompt();
         return own == null || own.isBlank() ? DiaryPrompts.PHOTO : own;
+    }
+
+    @Override
+    public String foodPhotoPromptSource() throws Exception {
+        String own = setting().getFoodPhotoPrompt();
+        return own == null || own.isBlank() ? DiaryPrompts.FOOD_PHOTO : own;
     }
 
     @Override
@@ -274,11 +287,7 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
         if (ai == null) {
             throw new IllegalArgumentException("Logging from photos needs a model");
         }
-        List<LLMChatMessage> turns = conversation.stream()
-                .filter(m -> m.getRole() == LLMRole.USER || m.getRole() == LLMRole.ASSISTANT).toList();
-        if (turns.isEmpty() || turns.getLast().getRole() != LLMRole.USER) {
-            throw new IllegalArgumentException("The conversation ends with the user's message");
-        }
+        List<LLMChatMessage> turns = turns(conversation);
         String system = render(photoPromptSource(), data(day, List.of()));
         if (!proposal.isEmpty()) {
             system += "\n\n## Proposed so far\n" + proposalText(proposal);
@@ -289,7 +298,33 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
         PhotoToolsImpl tools = new PhotoToolsImpl(proposal);
         String text = converse(ai, payload, inferenceServices.getFunctionRegistry().bind(PhotoTools.class, tools),
                 progress, cancelled);
-        return new PhotoAnswer(text, tools.proposal);
+        return new PhotoAnswer(text, tools.proposal, tools.created);
+    }
+
+    @Override
+    @NoTx
+    public PhotoAnswer foodsFromPhotos(AI ai, List<LLMChatMessage> conversation, Progress progress,
+                                       BooleanSupplier cancelled) throws Exception {
+        if (ai == null) {
+            throw new IllegalArgumentException("Reading foods from photos needs a model");
+        }
+        List<LLMChatMessage> payload = new ArrayList<>();
+        payload.add(LLMChatMessage.of(LLMRole.SYSTEM, render(foodPhotoPromptSource(), data(LocalDate.now(), List.of()))));
+        payload.addAll(turns(conversation));
+        PhotoToolsImpl tools = new PhotoToolsImpl(List.of());
+        String text = converse(ai, payload, inferenceServices.getFunctionRegistry().bind(LabelTools.class, tools),
+                progress, cancelled);
+        return new PhotoAnswer(text, List.of(), tools.created);
+    }
+
+    /** The user's and the model's messages of a conversation, which ends with the user's. */
+    private static List<LLMChatMessage> turns(List<LLMChatMessage> conversation) {
+        List<LLMChatMessage> turns = conversation.stream()
+                .filter(m -> m.getRole() == LLMRole.USER || m.getRole() == LLMRole.ASSISTANT).toList();
+        if (turns.isEmpty() || turns.getLast().getRole() != LLMRole.USER) {
+            throw new IllegalArgumentException("The conversation ends with the user's message");
+        }
+        return turns;
     }
 
     @Override
@@ -354,11 +389,187 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
                 resolved.grams(), values, request.note());
     }
 
-    /** The tools of a turn of logging from photos: searching and looking into foods, and the proposal. */
+    /** Grams of salt in a milligram of sodium: labels give salt, nomd keeps sodium. */
+    private static final double SALT_PER_SODIUM = 2.5;
+    private static final double KJ_PER_KCAL = 4.184;
+
+    /** A food of the user's from what the model read on a label, or why it is not one. */
+    private Food createFromLabel(LabelTools.NewFood request) throws Exception {
+        if (request == null || request.name() == null || request.name().isBlank()) {
+            throw new IllegalArgumentException("the food's name is missing");
+        }
+        String name = request.name().strip();
+        String barcode = request.barcode() == null ? null : Food.normalizeBarcode(request.barcode());
+        if (barcode != null && !barcode.isBlank()) {
+            if (!validGtin(barcode)) {
+                throw new IllegalArgumentException("the barcode " + barcode + " is not a valid EAN (its check digit "
+                        + "does not fit): read it again, or leave it out");
+            }
+            List<Food> known = foodService.findByBarcode(barcode);
+            if (!known.isEmpty()) {
+                throw new IllegalArgumentException("the barcode " + barcode + " is already the food "
+                        + describe(known.getFirst()) + ": use it");
+            }
+        }
+        double per = request.perGrams() == null ? 100 : request.perGrams();
+        if (!(per > 0)) {
+            throw new IllegalArgumentException("perGrams must be more than 0");
+        }
+        Map<Nutrient, Double> values = new EnumMap<>(Nutrient.class);
+        Double kj = null;
+        Double salt = null;
+        List<String> unknown = new ArrayList<>();
+        for (LabelTools.LabelValue value : request.values() == null ? List.<LabelTools.LabelValue>of() : request.values()) {
+            if (value == null || value.nutrient() == null || value.value() == null) {
+                continue;
+            }
+            if (value.value() < 0) {
+                throw new IllegalArgumentException(value.nutrient() + " is negative");
+            }
+            String code = value.nutrient().strip().toLowerCase(Locale.ROOT);
+            double scaled = value.value() * 100 / per;
+            switch (code) {
+                case "energy_kj", "kj" -> kj = scaled;
+                case "salt" -> salt = scaled;
+                default -> {
+                    Nutrient nutrient = Nutrient.ofCode(code);
+                    if (nutrient == null) {
+                        unknown.add(value.nutrient());
+                    } else {
+                        values.put(nutrient, scaled);
+                    }
+                }
+            }
+        }
+        if (!unknown.isEmpty()) {
+            throw new IllegalArgumentException("unknown nutrient codes: " + String.join(", ", unknown));
+        }
+        if (!values.containsKey(Nutrient.ENERGY) && kj != null) {
+            values.put(Nutrient.ENERGY, kj / KJ_PER_KCAL);
+        }
+        if (!values.containsKey(Nutrient.SODIUM) && salt != null) {
+            values.put(Nutrient.SODIUM, salt * 1000 / SALT_PER_SODIUM);
+        }
+        List<String> missing = new ArrayList<>();
+        for (Nutrient needed : List.of(Nutrient.ENERGY, Nutrient.FAT, Nutrient.CARBS, Nutrient.PROTEIN)) {
+            if (!values.containsKey(needed)) {
+                missing.add(needed.getCode());
+            }
+        }
+        if (!missing.isEmpty()) {
+            throw new IllegalArgumentException("the label's " + String.join(", ", missing) + " are missing");
+        }
+        Food same = sameFood(name, request.brand(), values);
+        if (same != null) {
+            throw new IllegalArgumentException((same.isShared() ? "the food databases have " : "the user already has ")
+                    + "the food " + describe(same) + " (the same name or the same values per 100 g): use it");
+        }
+        List<Portion> portions = new ArrayList<>();
+        for (LabelTools.PortionRequest portion : request.portions() == null ? List.<LabelTools.PortionRequest>of()
+                : request.portions()) {
+            if (portion == null || portion.name() == null || portion.name().isBlank()) {
+                continue;
+            }
+            if (portion.grams() == null || !(portion.grams() > 0)) {
+                throw new IllegalArgumentException("the portion " + portion.name() + " needs its grams");
+            }
+            portions.add(new Portion("p-" + UUID.randomUUID().toString().substring(0, 8), portion.name().strip(),
+                    portion.grams()));
+        }
+        Food food = new Food();
+        food.setName(name);
+        food.setBrand(blankToNull(request.brand()));
+        food.setCategory(blankToNull(request.category()));
+        if (barcode != null && !barcode.isBlank()) {
+            food.setBarcodes(List.of(barcode));
+        }
+        food.setPortions(portions);
+        food.setProvenance(Provenance.LABEL_PHOTO);
+        food.setNotes("Read from a label photo by the language model on " + LocalDate.now() + "; check it against "
+                + "the package.");
+        return foodEditService.save(food, values).food();
+    }
+
+    /**
+     * A food that is the product of the label: one of the user's own named the same but for spaces, case and accents
+     * ("kus kus" is "kuskus"), or one of the user's or the databases' (sharing a word of the name, or the brand) whose
+     * energy, fat, carbs and protein are those of the label. The model searched, but a name read from a package is
+     * often spelled differently from the stored one, or in another language.
+     */
+    private Food sameFood(String name, String brand, Map<Nutrient, Double> values) throws Exception {
+        String key = compact(name);
+        List<Food> candidates = new ArrayList<>(foodService.findOwnCandidates(name, 50));
+        for (Food own : candidates) {
+            if (!own.isRecipe() && compact(own.getName()).equals(key)) {
+                return own;
+            }
+        }
+        candidates.addAll(foodService.findSharedCandidates(name, 30));
+        if (brand != null && !brand.isBlank()) {
+            candidates.addAll(foodService.findSharedCandidates(brand, 30));
+        }
+        for (Food candidate : candidates) {
+            if (candidate.isRecipe()) {
+                continue;
+            }
+            Map<Nutrient, Double> stored = foodService.getNutrients(candidate);
+            boolean equal = true;
+            for (Nutrient nutrient : List.of(Nutrient.ENERGY, Nutrient.FAT, Nutrient.CARBS, Nutrient.PROTEIN)) {
+                Double a = stored.get(nutrient);
+                double b = values.get(nutrient);
+                equal &= a != null && Math.abs(a - b) <= Math.max(0.05, b * 0.005);
+            }
+            if (equal) {
+                return candidate;
+            }
+        }
+        return null;
+    }
+
+    /** The letters and digits of a name, lower case, without accents. */
+    private static String compact(String name) {
+        return java.text.Normalizer.normalize(name, java.text.Normalizer.Form.NFD).replaceAll("\\p{M}", "")
+                .toLowerCase(Locale.ROOT).replaceAll("[^\\p{L}\\p{N}]", "");
+    }
+
+    /** What the model is told about a food it created: its values, and a doubt when the energy does not add up. */
+    private String createdText(Food food) throws Exception {
+        StringBuilder text = new StringBuilder("Created the user's food ").append(details(food));
+        Map<Nutrient, Double> values = foodService.getNutrients(food);
+        double fromMacros = 4 * values.getOrDefault(Nutrient.CARBS, 0.0) + 4 * values.getOrDefault(Nutrient.PROTEIN, 0.0)
+                + 9 * values.getOrDefault(Nutrient.FAT, 0.0) + 2 * values.getOrDefault(Nutrient.FIBER, 0.0)
+                + 7 * values.getOrDefault(Nutrient.ALCOHOL, 0.0);
+        double energy = values.getOrDefault(Nutrient.ENERGY, 0.0);
+        if (energy > 0 && Math.abs(fromMacros - energy) > Math.max(20, energy * 0.15)) {
+            text.append("\nCheck the reading: fat, carbs and protein give ").append(kcal(fromMacros))
+                    .append(" but the energy is ").append(kcal(energy)).append(".");
+        }
+        return text.toString();
+    }
+
+    /** Whether the digits are an EAN-8, UPC-A, EAN-13 or GTIN-14 whose check digit fits. */
+    static boolean validGtin(String digits) {
+        int length = digits.length();
+        if (length != 8 && length != 12 && length != 13 && length != 14) {
+            return false;
+        }
+        int sum = 0;
+        for (int i = length - 2, weight = 3; i >= 0; i--, weight = 4 - weight) {
+            sum += (digits.charAt(i) - '0') * weight;
+        }
+        return (10 - sum % 10) % 10 == digits.charAt(length - 1) - '0';
+    }
+
+    private static String blankToNull(String text) {
+        return text == null || text.isBlank() ? null : text.strip();
+    }
+
+    /** The tools of a turn of reading photos: searching, looking into and creating foods, and the proposal. */
     private final class PhotoToolsImpl implements PhotoTools {
 
         private final Tools lookups = new Tools(List.of());
         private List<Proposed> proposal;
+        private final List<Food> created = new ArrayList<>();
 
         PhotoToolsImpl(List<Proposed> proposal) {
             this.proposal = List.copyOf(proposal);
@@ -372,6 +583,40 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
         @Override
         public void food(FunctionContinuation continuation, String id) {
             lookups.food(continuation, id);
+        }
+
+        @Override
+        public void findBarcode(FunctionContinuation continuation, String barcode) {
+            try {
+                String code = barcode == null ? "" : Food.normalizeBarcode(barcode);
+                List<Food> foods = code == null || code.isBlank() ? List.of() : foodService.findByBarcode(code);
+                if (foods.isEmpty()) {
+                    continuation.complete("No food has the barcode " + barcode + ".");
+                    return;
+                }
+                StringBuilder text = new StringBuilder();
+                for (Food food : foods) {
+                    text.append("- ").append(describe(food)).append('\n');
+                }
+                continuation.complete(text.toString());
+            } catch (Exception e) {
+                log.warn("find_barcode failed", e);
+                continuation.fail(e);
+            }
+        }
+
+        @Override
+        public void createFood(FunctionContinuation continuation, NewFood food) {
+            try {
+                Food saved = createFromLabel(food);
+                created.add(saved);
+                continuation.complete(createdText(saved));
+            } catch (IllegalArgumentException e) {
+                continuation.complete("Nothing was created: " + e.getMessage());
+            } catch (Exception e) {
+                log.warn("create_food failed", e);
+                continuation.fail(e);
+            }
         }
 
         @Override

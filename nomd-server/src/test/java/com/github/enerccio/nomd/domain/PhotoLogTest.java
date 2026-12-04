@@ -7,6 +7,7 @@ import com.github.enerccio.llm.commons.domain.service.inference.LLMRole;
 import com.github.enerccio.llm.commons.test.llm.MockLLMResponse;
 import com.github.enerccio.nomd.domain.collections.MatchMethod;
 import com.github.enerccio.nomd.domain.collections.Nutrient;
+import com.github.enerccio.nomd.domain.collections.Provenance;
 import com.github.enerccio.nomd.domain.model.Portion;
 import com.github.enerccio.nomd.domain.model.impl.DiaryEntry;
 import com.github.enerccio.nomd.domain.model.impl.Food;
@@ -25,7 +26,10 @@ import java.util.Map;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
 
-/** Logging from photos: the photos go to the model, its proposal is checked against the foods, then logged. */
+/**
+ * Logging from photos: the photos go to the model, its proposal is checked against the foods, then logged; a food
+ * missing from the databases is created from its label, here and in the Foods section.
+ */
 class PhotoLogTest extends NomdTestBase {
 
     private static final LocalDate DAY = LocalDate.of(2026, 7, 14);
@@ -138,5 +142,178 @@ class PhotoLogTest extends NomdTestBase {
             assertThat(entry.getMealGroup()).isEqualTo("Breakfast");
             assertThat(entry.getMatchMethod()).isEqualTo(MatchMethod.LLM);
         });
+    }
+
+    /** A made-up label: per 100 g, energy in kJ only, salt; a 200 g package. */
+    private static String label(String name, String barcode, String extra) {
+        return "{\"food\": {\"name\": \"" + name + "\", \"brand\": \"Example Mill\", \"category\": \"Crackers\", "
+                + (barcode == null ? "" : "\"barcode\": \"" + barcode + "\", ")
+                + extra
+                + "\"values\": [{\"nutrient\": \"energy_kj\", \"value\": 1700}, {\"nutrient\": \"fat\", \"value\": 10}, "
+                + "{\"nutrient\": \"saturated\", \"value\": 1.5}, {\"nutrient\": \"carbs\", \"value\": 62}, "
+                + "{\"nutrient\": \"sugars\", \"value\": 3}, {\"nutrient\": \"fiber\", \"value\": 7}, "
+                + "{\"nutrient\": \"protein\", \"value\": 11}, {\"nutrient\": \"salt\", \"value\": 1.0}], "
+                + "\"portions\": [{\"name\": \"1 package\", \"grams\": 200}]}}";
+    }
+
+    @Test
+    void aFoodMissingFromTheDatabasesIsCreatedFromItsLabelOnce() throws Exception {
+        login();
+        AI ai = createAI();
+        String name = uniqueName("oat crackers");
+        llm.enqueue(MockLLMResponse.toolCall("find_barcode", "{\"barcode\": \"4006381333931\"}"),
+                MockLLMResponse.toolCall("create_food", label(name, "4006381333931", "")),
+                MockLLMResponse.toolCall("create_food", label(name, "4006381333931", "")),
+                MockLLMResponse.toolCall("find_barcode", "{\"barcode\": \"4006381333931\"}"),
+                MockLLMResponse.text("Created **" + name + "**."));
+
+        DiaryAssistantService.PhotoAnswer answer = assistantService.logFromPhotos(ai, DAY, List.of(photo("snack")),
+                List.of(), (n, a) -> { }, () -> false);
+
+        assertThat(llm.getCompletionRequests().get(1).getLastMessage().content()).startsWith("No food has the barcode");
+        assertThat(answer.created()).singleElement().satisfies(food -> {
+            assertThat(food.getName()).isEqualTo(name);
+            assertThat(food.getBrand()).isEqualTo("Example Mill");
+            assertThat(food.getBarcodes()).containsExactly("4006381333931");
+            assertThat(food.getProvenance()).isEqualTo(Provenance.LABEL_PHOTO);
+            assertThat(food.getPortions()).singleElement().satisfies(p -> {
+                assertThat(p.name()).isEqualTo("1 package");
+                assertThat(p.grams()).isEqualTo(200.0);
+            });
+            Map<Nutrient, Double> values = foodService.getNutrients(food);
+            assertThat(values.get(Nutrient.ENERGY)).isCloseTo(1700 / 4.184, within(0.01));
+            assertThat(values.get(Nutrient.SODIUM)).isCloseTo(400, within(0.01));
+            assertThat(values.get(Nutrient.SATURATED)).isEqualTo(1.5);
+            assertThat(values.get(Nutrient.FIBER)).isEqualTo(7.0);
+        });
+        String created = llm.getCompletionRequests().get(2).getLastMessage().content();
+        assertThat(created).startsWith("Created the user's food").contains("Portions: 1 package = 200 g")
+                .doesNotContain("Check the reading");
+        // the same barcode again is refused, and now it is found
+        assertThat(llm.getCompletionRequests().get(3).getLastMessage().content())
+                .startsWith("Nothing was created: the barcode 4006381333931 is already the food " + name);
+        assertThat(llm.getCompletionRequests().get(4).getLastMessage().content()).contains(name)
+                .contains("[food " + answer.created().getFirst().getId() + "]");
+        assertThat(llm.getCompletionRequests().getFirst().getMessages("system").getFirst()).contains("create_food");
+    }
+
+    @Test
+    void aLabelThatIsIncompleteOrMisreadCreatesNothing() throws Exception {
+        login();
+        AI ai = createAI();
+        llm.enqueue(MockLLMResponse.toolCall("create_food", label(uniqueName("crackers"), "4006381333932", "")),
+                MockLLMResponse.toolCall("create_food", "{\"food\": {\"name\": \"Plain crackers\", \"values\": "
+                        + "[{\"nutrient\": \"energy\", \"value\": 400}, {\"nutrient\": \"vitamin_x\", \"value\": 1}]}}"),
+                MockLLMResponse.toolCall("create_food", "{\"food\": {\"name\": \"Plain crackers\", \"values\": "
+                        + "[{\"nutrient\": \"energy\", \"value\": 400}]}}"),
+                MockLLMResponse.text("I could not read it."));
+
+        DiaryAssistantService.PhotoAnswer answer = assistantService.logFromPhotos(ai, DAY, List.of(photo("")),
+                List.of(), (n, a) -> { }, () -> false);
+
+        assertThat(answer.created()).isEmpty();
+        assertThat(llm.getCompletionRequests().get(1).getLastMessage().content())
+                .contains("not a valid EAN");
+        assertThat(llm.getCompletionRequests().get(2).getLastMessage().content())
+                .contains("unknown nutrient codes: vitamin_x");
+        assertThat(llm.getCompletionRequests().get(3).getLastMessage().content())
+                .contains("the label's fat, carbs, protein are missing");
+    }
+
+    @Test
+    void valuesPerServingAreStoredPer100GramsAndADoubtfulEnergyIsPointedOut() throws Exception {
+        login();
+        AI ai = createAI();
+        String name = uniqueName("granola bar");
+        // per a 40 g bar: 4·20 + 4·4 + 9·6 = 150 kcal from the macronutrients, the "label" says 250
+        llm.enqueue(MockLLMResponse.toolCall("create_food", "{\"food\": {\"name\": \"" + name + "\", "
+                        + "\"perGrams\": 40, \"values\": [{\"nutrient\": \"energy\", \"value\": 250}, "
+                        + "{\"nutrient\": \"fat\", \"value\": 6}, {\"nutrient\": \"carbs\", \"value\": 20}, "
+                        + "{\"nutrient\": \"protein\", \"value\": 4}]}}"),
+                MockLLMResponse.text("Created."));
+
+        DiaryAssistantService.PhotoAnswer answer = assistantService.logFromPhotos(ai, DAY, List.of(photo("")),
+                List.of(), (n, a) -> { }, () -> false);
+
+        Map<Nutrient, Double> values = foodService.getNutrients(answer.created().getFirst());
+        assertThat(values.get(Nutrient.ENERGY)).isCloseTo(625, within(0.01));
+        assertThat(values.get(Nutrient.FAT)).isCloseTo(15, within(0.01));
+        assertThat(llm.lastCompletionRequest().getLastMessage().content()).contains("Check the reading");
+    }
+
+    @Test
+    void theFoodsSectionFindsAndCreatesFoodsButCannotPropose() throws Exception {
+        login();
+        AI ai = createAI();
+        String name = uniqueName("rice cakes");
+        llm.enqueue(MockLLMResponse.toolCall("create_food", label(name, null, "")),
+                MockLLMResponse.text("Created **" + name + "**."));
+
+        DiaryAssistantService.PhotoAnswer answer = assistantService.foodsFromPhotos(ai, List.of(photo("")),
+                (n, a) -> { }, () -> false);
+
+        assertThat(answer.proposal()).isEmpty();
+        assertThat(answer.created()).singleElement().satisfies(food -> assertThat(food.getName()).isEqualTo(name));
+        String body = llm.getCompletionRequests().getFirst().getRawBody();
+        assertThat(body).contains("create_food").contains("find_barcode").contains("search_foods")
+                .doesNotContain("propose_entries");
+        assertThat(llm.getCompletionRequests().getFirst().getMessages("system").getFirst())
+                .contains("Nothing is logged to the diary").doesNotContain("{{");
+    }
+
+    @Test
+    void aFoodSpelledDifferentlyOrWithTheSameValuesIsNotCreatedTwice() throws Exception {
+        login();
+        AI ai = createAI();
+        String word = uniqueName("Spelt").replaceAll("[^A-Za-z0-9]", "");
+        Food stored = new Food();
+        stored.setName(word + " pop corn");
+        stored = foodService.save(stored);
+        foodService.setNutrients(stored, Map.of(Nutrient.ENERGY, 400.0, Nutrient.FAT, 5.0, Nutrient.CARBS, 70.0,
+                Nutrient.PROTEIN, 12.0), null);
+        String values = "\"values\": [{\"nutrient\": \"energy\", \"value\": %s}, {\"nutrient\": \"fat\", \"value\": 5}, "
+                + "{\"nutrient\": \"carbs\", \"value\": 70}, {\"nutrient\": \"protein\", \"value\": 12}]";
+        llm.enqueue(MockLLMResponse.toolCall("create_food", "{\"food\": {\"name\": \"" + word.toUpperCase()
+                        + " Pópcorn\", " + values.formatted("410") + "}}"),
+                MockLLMResponse.toolCall("create_food", "{\"food\": {\"name\": \"" + word + " puffs\", "
+                        + values.formatted("400") + "}}"),
+                MockLLMResponse.text("It was there."));
+
+        DiaryAssistantService.PhotoAnswer answer = assistantService.foodsFromPhotos(ai, List.of(photo("")),
+                (n, a) -> { }, () -> false);
+
+        assertThat(answer.created()).isEmpty();
+        for (int request = 1; request <= 2; request++) {
+            assertThat(llm.getCompletionRequests().get(request).getLastMessage().content())
+                    .startsWith("Nothing was created: the user already has the food " + stored.getName())
+                    .contains("[food " + stored.getId() + "]");
+        }
+    }
+
+    @Test
+    void aDatabaseFoodOfTheBrandWithTheLabelsValuesIsNotCreatedAgain() throws Exception {
+        loginAdmin();
+        AI ai = createAI();
+        String brand = "Brand" + java.util.UUID.randomUUID().toString().substring(0, 8);
+        Food shared = new Food();
+        shared.setName("Couscous moroccan style");
+        shared.setBrand(brand);
+        shared.setSource("test");
+        shared.setSourceId(java.util.UUID.randomUUID().toString());
+        shared = foodService.saveShared(shared);
+        foodService.setNutrients(shared, Map.of(Nutrient.ENERGY, 364.0, Nutrient.FAT, 3.4, Nutrient.CARBS, 66.0,
+                Nutrient.PROTEIN, 15.0), null);
+        llm.enqueue(MockLLMResponse.toolCall("create_food", "{\"food\": {\"name\": \"Kuskus po marocku\", "
+                        + "\"brand\": \"" + brand + "\", \"values\": [{\"nutrient\": \"energy\", \"value\": 364}, "
+                        + "{\"nutrient\": \"fat\", \"value\": 3.4}, {\"nutrient\": \"carbs\", \"value\": 66}, "
+                        + "{\"nutrient\": \"protein\", \"value\": 15}]}}"),
+                MockLLMResponse.text("It is in the database."));
+
+        DiaryAssistantService.PhotoAnswer answer = assistantService.logFromPhotos(ai, DAY, List.of(photo("")),
+                List.of(), (n, a) -> { }, () -> false);
+
+        assertThat(answer.created()).isEmpty();
+        assertThat(llm.lastCompletionRequest().getLastMessage().content())
+                .startsWith("Nothing was created: the food databases have the food Couscous moroccan style");
     }
 }

@@ -57,6 +57,7 @@ public class DiarySettingsSection {
     private TextAreaPopoverComponent systemPrompt;
     private TextAreaPopoverComponent evaluationPrompt;
     private TextAreaPopoverComponent photoPrompt;
+    private TextAreaPopoverComponent foodPhotoPrompt;
     private Runnable onChange = () -> { };
 
     @PublicAPI(from = "0.1.0",
@@ -111,7 +112,8 @@ public class DiarySettingsSection {
         systemPrompt = promptField(NM_L.LABEL_DIARY_SYSTEM_PROMPT, DiaryPrompts.SYSTEM);
         evaluationPrompt = promptField(NM_L.LABEL_DIARY_EVALUATION_PROMPT, DiaryPrompts.EVALUATION);
         photoPrompt = promptField(NM_L.LABEL_DIARY_PHOTO_PROMPT, DiaryPrompts.PHOTO);
-        layout.add(promptsTitle, promptsHint, systemPrompt, evaluationPrompt, photoPrompt);
+        foodPhotoPrompt = promptField(NM_L.LABEL_FOOD_PHOTO_PROMPT, DiaryPrompts.FOOD_PHOTO);
+        layout.add(promptsTitle, promptsHint, systemPrompt, evaluationPrompt, photoPrompt, foodPhotoPrompt);
         layout.addClassName(NomdCssStyles.DIARY_SETTINGS);
         return layout;
     }
@@ -200,6 +202,7 @@ public class DiarySettingsSection {
         systemPrompt.setValue(setting.getDiarySystemPrompt() == null ? "" : setting.getDiarySystemPrompt());
         evaluationPrompt.setValue(setting.getDiaryEvaluationPrompt() == null ? "" : setting.getDiaryEvaluationPrompt());
         photoPrompt.setValue(setting.getDiaryPhotoPrompt() == null ? "" : setting.getDiaryPhotoPrompt());
+        foodPhotoPrompt.setValue(setting.getFoodPhotoPrompt() == null ? "" : setting.getFoodPhotoPrompt());
     }
 
     @PublicAPI(from = "0.1.0",
@@ -233,6 +236,7 @@ public class DiarySettingsSection {
         setting.setDiarySystemPrompt(prompt(systemPrompt, DiaryPrompts.SYSTEM));
         setting.setDiaryEvaluationPrompt(prompt(evaluationPrompt, DiaryPrompts.EVALUATION));
         setting.setDiaryPhotoPrompt(prompt(photoPrompt, DiaryPrompts.PHOTO));
+        setting.setFoodPhotoPrompt(prompt(foodPhotoPrompt, DiaryPrompts.FOOD_PHOTO));
     }
 
     /**
@@ -248,7 +252,7 @@ public class DiarySettingsSection {
                     @APILocals(name = "result", type = TemplateService.ValidationResult.class)})
     public boolean validatePrompts() throws Exception {
         boolean valid = true;
-        for (TextAreaPopoverComponent field : List.of(systemPrompt, evaluationPrompt, photoPrompt)) {
+        for (TextAreaPopoverComponent field : List.of(systemPrompt, evaluationPrompt, photoPrompt, foodPhotoPrompt)) {
             String text = field.getValue() == null ? "" : field.getValue().strip();
             TemplateService.ValidationResult result = text.isEmpty() ? null
                     : templateService.isValidTemplate(text, "diary-prompt", DiaryTemplateData.class);

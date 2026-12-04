@@ -86,8 +86,11 @@ public interface DiaryAssistantService {
         }
     }
 
-    /** The model's answer to a turn of logging from photos and the proposal as it stands after it. */
-    record PhotoAnswer(String text, List<Proposed> proposal) {
+    /**
+     * The model's answer to a turn of reading photos, the proposal as it stands after it (empty in the Foods section),
+     * and the foods it created in the turn from labels.
+     */
+    record PhotoAnswer(String text, List<Proposed> proposal, List<Food> created) {
     }
 
     /** The system prompt of logging from photos as the user set it, else the built-in one (not rendered). */
@@ -96,13 +99,24 @@ public interface DiaryAssistantService {
     /**
      * A turn of logging food from photos: the photo prompt with the day, the conversation (the first message the user's
      * photos as image attachments with the description, the last one the user's), the proposal so far, and the tools
-     * to search foods, look into one and propose the entries, for up to {@link #MAX_TOOL_ROUNDS} rounds. Waits for the
-     * answer (call it off the page's thread); nothing is logged.
+     * to search foods (by name or barcode), look into one, create one from a label and propose the entries, for up to
+     * {@link #MAX_TOOL_ROUNDS} rounds. Waits for the answer (call it off the page's thread); nothing is logged, but
+     * the foods created stay.
      *
      * @param proposal the entries proposed before, empty at first; the answer keeps them unless the model proposes again
      */
     PhotoAnswer logFromPhotos(AI ai, LocalDate day, List<LLMChatMessage> conversation, List<Proposed> proposal,
                               Progress progress, BooleanSupplier cancelled) throws Exception;
+
+    /** The system prompt of reading foods from photos (the Foods section) as the user set it, else the built-in one. */
+    String foodPhotoPromptSource() throws Exception;
+
+    /**
+     * A turn of reading foods from photos in the Foods section: as {@link #logFromPhotos} without a day or a proposal,
+     * the model only finding foods and creating the missing ones from their labels.
+     */
+    PhotoAnswer foodsFromPhotos(AI ai, List<LLMChatMessage> conversation, Progress progress, BooleanSupplier cancelled)
+            throws Exception;
 
     /** Logs the accepted proposal on the day in the group ({@code null}: Other), matched by the language model. */
     List<DiaryEntry> logProposal(LocalDate day, String mealGroup, List<Proposed> proposal) throws Exception;

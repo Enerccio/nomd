@@ -207,6 +207,10 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_PROPOSAL, "Proposed entries");
         setValue(NM_L.LABEL_DISCARD, "Discard");
         setValue(NM_L.LABEL_ADD_TO_DIARY, "Add to the diary");
+        setValue(NM_L.LABEL_FOOD_PHOTO_PROMPT, "Prompt of foods from photos");
+        setValue(NM_L.LABEL_FOODS_FROM_PHOTOS, "Foods from photos");
+        setValue(NM_L.LABEL_FIND_FOODS, "Find the foods");
+        setValue(NM_L.LABEL_CREATED_FOODS, "Foods created");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Uninstalled");
@@ -563,6 +567,11 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_PROPOSAL_EMPTY, "Nothing proposed.");
         setValue(NM_L.MSG_PROPOSAL_TOTAL, "Total: %s kcal");
         setValue(NM_L.MSG_ENTRIES_ADDED, "%d entries added to the diary.");
+        setValue(NM_L.MSG_FOOD_PHOTO_HINT, "Add photos of food packages: their name, barcode and nutrition label. The model finds each product among your foods and the databases, and creates the missing ones from their labels (check them after).");
+        setValue(NM_L.MSG_FOOD_PHOTO_DESCRIPTION_PLACEHOLDER, "e.g. the label is on the second photo");
+        setValue(NM_L.MSG_FOOD_PHOTO_REPLY_PLACEHOLDER, "Ask or say what to fix");
+        setValue(NM_L.MSG_NO_FOODS_CREATED, "No food created.");
+        setValue(NM_L.MSG_FOOD_PHOTO_CREATED_HINT, "Created from labels into Custom foods; they stay even when you discard the entries.");
         setValue(NM_L.DESC_USERNAME, "Your name: the full name of your account, else the login.");
         setValue(NM_L.DESC_LANGUAGE, "The language of the interface, the one to answer in.");
         setValue(NM_L.DESC_TODAY, "Today's date.");

@@ -73,6 +73,17 @@ public class FoodServiceImpl extends ExtendableServiceImpl<Food, FoodRepository>
 
     @Override
     @CommonTxReadOnly
+    public List<Food> findOwnCandidates(String name, int limit) throws Exception {
+        String query = FoodTextQuery.of(name, FoodTextQuery.Mode.ANY);
+        if (query == null) {
+            return List.of();
+        }
+        return getRepository().findRanked(currentUser, query, false, limit).stream().filter(f -> !f.isShared())
+                .toList();
+    }
+
+    @Override
+    @CommonTxReadOnly
     public List<Food> searchShared(String text, int limit) throws Exception {
         return shared(FoodTextQuery.of(text, FoodTextQuery.Mode.ALL), limit);
     }

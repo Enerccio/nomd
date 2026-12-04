@@ -1,0 +1,66 @@
+package com.github.enerccio.nomd.domain.assistant;
+
+import com.fasterxml.jackson.annotation.JsonPropertyDescription;
+import com.github.enerccio.llm.commons.domain.service.function.FunctionContinuation;
+import com.github.enerccio.llm.commons.domain.traits.LLMFunction;
+import com.github.enerccio.llm.commons.domain.traits.LLMParam;
+
+import java.util.List;
+
+/**
+ * What a model reading food photos can do: find foods (by name or barcode), look into one, and create a food from a
+ * nutrition label it sees. The Foods section uses these alone; logging to the diary adds {@link PhotoTools}.
+ */
+public interface LabelTools {
+    /** A value read from a nutrition label. */
+    record LabelValue(
+            @JsonPropertyDescription("The nutrient's code: energy (kcal), energy_kj, fat, saturated, monounsaturated, "
+                    + "polyunsaturated, trans, carbs, sugars, added_sugars, sugar_alcohol, starch, fiber, protein, salt "
+                    + "(grams of salt), sodium (mg), cholesterol (mg), or another code of nomd's nutrients") String nutrient,
+            @JsonPropertyDescription("The number as the label prints it, in the nutrient's unit") Double value) {
+    }
+
+    /** A portion of a new food. */
+    record PortionRequest(
+            @JsonPropertyDescription("Its name, e.g. '1 package' or '1 piece'") String name,
+            @JsonPropertyDescription("Its weight in grams") Double grams) {
+    }
+
+    /** A food read from a nutrition label. */
+    record NewFood(
+            @JsonPropertyDescription("The product's name as on the package") String name,
+            @JsonPropertyDescription("The brand or producer, when the package shows it") String brand,
+            @JsonPropertyDescription("A short category, e.g. 'Pastry' or 'Grains'") String category,
+            @JsonPropertyDescription("The barcode (EAN) digits, when the photo shows all of them") String barcode,
+            @JsonPropertyDescription("How many grams the values are given for: 100 for a 'per 100 g' table (default), "
+                    + "or the serving's grams when the label gives values per serving only") Double perGrams,
+            @JsonPropertyDescription("The label's values, each as printed") List<LabelValue> values,
+            @JsonPropertyDescription("Portions: the package weight as '1 package', a piece or serving the label names")
+            List<PortionRequest> portions) {
+    }
+
+    @LLMFunction(name = "search_foods", description = "Finds foods by name in the user's own foods, recipes and the food "
+            + "databases. Returns each food's id, name, brand, category and energy per 100 g; the other tools take "
+            + "the id.")
+    void searchFoods(FunctionContinuation continuation,
+                     @LLMParam(description = "Words of the food's name, e.g. 'rye bread'") String query,
+                     @LLMParam(description = "How many foods at most (default 10, at most 30)", required = false)
+                     Integer limit);
+
+    @LLMFunction(name = "food", description = "Shows a food or recipe by its id: name, kind, brand, category, portions, "
+            + "every known nutrient per 100 g and, for a recipe, its final weight and its ingredients with their ids.")
+    void food(FunctionContinuation continuation,
+              @LLMParam(description = "The food's id: a number like 260411, or source:id for a database food") String id);
+
+    @LLMFunction(name = "find_barcode", description = "Finds the foods with a barcode (EAN) in the user's own foods and "
+            + "the food databases.")
+    void findBarcode(FunctionContinuation continuation,
+                     @LLMParam(description = "The barcode's digits") String barcode);
+
+    @LLMFunction(name = "create_food", description = "Creates a food of the user's from a nutrition label that a photo "
+            + "shows, when neither search_foods nor find_barcode found the product. Transcribe the label exactly: never "
+            + "estimate or fill in a value the label does not print. Energy, fat, carbs and protein are needed. Answers "
+            + "with the new food's id and values (or with what was wrong: then nothing was created).")
+    void createFood(FunctionContinuation continuation,
+                    @LLMParam(description = "The food as the label gives it") NewFood food);
+}

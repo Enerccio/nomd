@@ -696,17 +696,17 @@ Not yet: the day boundary applied to logging, weight entered in pounds.
   why. The conversation lasts as long as the page and is not stored. Vaadin's `AIOrchestrator` (a preview in 25.1+)
   is not used: it runs its own tool calls and memory through Spring AI or LangChain4j, past the platform's inference
   and nomd's 40-round loop.
-- **Settings → Diary → Language model**: the system prompt, the evaluation prompt and the prompt of logging from
-  photos, empty for the built-in ones (`DiaryPrompts`, shown as the placeholder); the hints list the variables and
+- **Settings → Diary → Language model**: the system prompt, the evaluation prompt, the prompt of logging from
+  photos and the prompt of foods from photos (the Foods section), empty for the built-in ones (`DiaryPrompts`, shown as the placeholder); the hints list the variables and
   fill the built-in text in to be changed. A prompt that is not a valid template is not saved.
 
 ### Logging from photos
 
-**Built** (`PhotoLogDialog`, `DiaryAssistantService.logFromPhotos`, `PhotoTools`). A camera button on each food group
+**Built** (`PhotoLogDialog`, `DiaryAssistantService.logFromPhotos`, `PhotoTools` over `LabelTools`). A camera button on each food group
 of the diary and **Add from photos** on the dashboard (today, Other) open a dialog: photos of the meal (and of its
 package or label) and an optional description of what and how much it was. The model gets the photo prompt (the
-user, the day's food so far), the photos as images with the description, and three tools: `search_foods`, `food`, and
-`propose_entries` (food id with grams, or a number of one of the food's portions by name, and a note). Each proposal
+user, the day's food so far), the photos as images with the description, and the tools `search_foods`, `food`,
+`find_barcode`, `create_food` (below) and `propose_entries` (food id with grams, or a number of one of the food's portions by name, and a note). Each proposal
 replaces the one before and is checked against the foods: an unknown food or portion is answered with the error and
 proposes nothing, so the model corrects itself; the values of an entry are the food's own for the amount (the model
 never gives values). The dialog shows the model's answer (what it saw, what it estimated, which matches it is unsure
@@ -714,6 +714,20 @@ of) and the proposed entries with their calories and macronutrients; the user wr
 the conversation and the proposal so far go with each turn), removes an entry, picks the group, and adds them to the
 diary (matched as `LLM`) or discards them. Nothing is logged before that.
 
+- **Foods from labels.** A packaged product found neither by name (the brand alone, other words and languages too)
+  nor by barcode, whose nutrition label a photo shows, is created as the user's food with `create_food`: the label
+  transcribed (Principles: the model reads numbers, it does not guess them), values per 100 g or per a serving's grams
+  (scaled to 100 g), energy in kcal or kJ (converted), salt (kept as sodium), the barcode only when its check digit
+  fits, portions such as the package; provenance *Label photo* and a note to check it against the package. Energy,
+  fat, carbs and protein are required; an unknown nutrient code refuses the whole food; when fat, carbs and protein do
+  not add up to the energy the answer asks the model to check its reading. Not created twice: a known barcode, one of
+  the user's foods named the same but for spaces, case and accents, or one of the user's or the databases' foods
+  (sharing a word of the name, or the brand) with the label's energy, fat, carbs and protein refuses it and names that
+  food. Foods created stay even when the entries are discarded; the dialog lists them. The label photo is not kept as
+  evidence of the food yet.
+- **In the Foods section** (Custom foods, **Foods from photos**) the same dialog without a day: the model gets the
+  foods-from-photos prompt and the tools without `propose_entries`, finds each product of the photos and creates the
+  missing ones; the dialog lists the foods created, a click opens one.
 - Photos are scaled to at most 1568 px on the longest side and sent as JPEG (larger costs tokens and does not help).
 - The model must be marked Multimodal (Inference Providers); the dialog says so otherwise.
 - The development proxy to the `claude` command line tool (the platform's `tools/ClaudeProxy.java`) passes images on

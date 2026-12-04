@@ -12,6 +12,7 @@ import com.github.enerccio.nomd.domain.model.impl.Food;
 import com.github.enerccio.nomd.domain.service.FoodService;
 import com.github.enerccio.nomd.loc.NM_L;
 import com.github.enerccio.nomd.ui.NomdCssStyles;
+import com.github.enerccio.nomd.ui.workspace.diary.PhotoLogDialog;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.grid.Grid;
@@ -82,7 +83,8 @@ public class FoodListView {
             returns = @APIReturn(type = Component.class),
             locals = {@APILocals(name = "layout", type = VerticalLayout.class),
                     @APILocals(name = "top", type = HorizontalLayout.class),
-                    @APILocals(name = "create", type = Button.class)})
+                    @APILocals(name = "create", type = Button.class),
+                    @APILocals(name = "fromPhotos", type = Button.class)})
     public Component create() throws Exception {
         VerticalLayout layout = new VerticalLayout();
         listLayout = layout;
@@ -125,6 +127,11 @@ public class FoodListView {
             Button create = new Button(loc.getValue(section == FoodSection.RECIPES ? NM_L.LABEL_NEW_RECIPE
                     : NM_L.LABEL_NEW_FOOD), VaadinIcon.PLUS.create(), e -> open(newFood()));
             top.add(create);
+        }
+        if (section == FoodSection.CUSTOM_FOODS) {
+            Button fromPhotos = new Button(loc.getValue(NM_L.LABEL_FOODS_FROM_PHOTOS), VaadinIcon.CAMERA.create(),
+                    e -> new PhotoLogDialog(this::showSafely, this::open).open());
+            top.add(fromPhotos);
         }
         layout.add(top, hint, grid);
         layout.setFlexGrow(1, grid);

@@ -18,11 +18,15 @@ import java.io.ByteArrayOutputStream;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** The dialog of logging from photos: a photo made small, the proposal shown, talked over, added to the diary. */
+/**
+ * The dialog of logging from photos: a photo made small, the proposal shown, talked over, added to the diary; in the
+ * Foods section, the foods created from labels listed and opened.
+ */
 class PhotoLogDialogTest extends PlatformUITestBase {
 
     private static final LocalDate DAY = LocalDate.of(2026, 7, 14);
@@ -87,5 +91,33 @@ class PhotoLogDialogTest extends PlatformUITestBase {
         assertThat(saved).isTrue();
         assertThat(diaryService.findDay(DAY)).singleElement()
                 .satisfies(entry -> assertThat(entry.getGrams()).isEqualTo(200.0));
+    }
+
+    @Test
+    void theFoodsSectionListsTheCreatedFoodsAndOpensOne() throws Exception {
+        login();
+        AI ai = createAI();
+        ai.setMultimodal(true);
+        aiService.save(ai);
+        String name = uniqueName("lentil chips");
+        llm.enqueue(MockLLMResponse.toolCall("create_food", "{\"food\": {\"name\": \"" + name + "\", \"values\": ["
+                        + "{\"nutrient\": \"energy\", \"value\": 480}, {\"nutrient\": \"fat\", \"value\": 22}, "
+                        + "{\"nutrient\": \"carbs\", \"value\": 55}, {\"nutrient\": \"protein\", \"value\": 14}]}}"),
+                MockLLMResponse.text("Created it."));
+        AtomicBoolean changed = new AtomicBoolean();
+        AtomicReference<Food> opened = new AtomicReference<>();
+        PhotoLogDialog dialog = new PhotoLogDialog(() -> changed.set(true), opened::set);
+        dialog.open();
+
+        dialog.proposeForTest(Map.of("label.png", png(400, 300)), "");
+        await(dialog);
+
+        assertThat(dialog.conversationForTest().getFirst().getContent()).isEqualTo(PhotoLogDialog.NO_FOODS_DESCRIPTION);
+        assertThat(dialog.createdForTest()).singleElement().satisfies(food -> assertThat(food.getName()).isEqualTo(name));
+        assertThat(llm.getCompletionRequests().getFirst().getRawBody()).doesNotContain("propose_entries");
+        dialog.openCreatedForTest(dialog.createdForTest().getFirst());
+        assertThat(changed).isTrue();
+        assertThat(opened.get().getName()).isEqualTo(name);
+        assertThat(dialog.isOpened()).isFalse();
     }
 }

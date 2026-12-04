@@ -35,6 +35,12 @@ public interface FoodService extends ExtendableService<Food, FoodRepository> {
     List<Food> findSharedCandidates(String name, int limit) throws Exception;
 
     /**
+     * The user's own foods that may be what a name means: any word of the name counts, the foods sharing the most (and
+     * the rarest) words first.
+     */
+    List<Food> findOwnCandidates(String name, int limit) throws Exception;
+
+    /**
      * The shared foods (the food databases) with every word of the text at the start of a word of their name, brand or
      * aliases, the best matches first; none for a text without words.
      */

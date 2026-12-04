@@ -17,8 +17,10 @@ import com.github.enerccio.llm.commons.ui.widgets.Notification;
 import com.github.enerccio.llm.commons.utils.UIUtils;
 import com.github.enerccio.nomd.domain.collections.Nutrient;
 import com.github.enerccio.nomd.domain.model.MealGroup;
+import com.github.enerccio.nomd.domain.model.impl.Food;
 import com.github.enerccio.nomd.domain.model.impl.settings.UserSetting;
 import com.github.enerccio.nomd.domain.service.DiaryAssistantService;
+import com.github.enerccio.nomd.domain.service.FoodService;
 import com.github.enerccio.nomd.loc.NM_L;
 import com.github.enerccio.nomd.ui.NomdCssStyles;
 import com.github.enerccio.nomd.ui.components.food.NutrientFormat;
@@ -62,11 +64,15 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.CancellationException;
+import java.util.function.Consumer;
 
 /**
  * Logging food from photos: the user adds photos of the meal (and of its packaging or label) and, if they like, what
- * and how much it was; the language model finds the foods and proposes the entries. The user talks the proposal over
- * with the model, removes an entry, and adds it to the diary or discards it. Nothing is logged before that.
+ * and how much it was; the language model finds the foods (creating a packaged one from its label when it is missing)
+ * and proposes the entries. The user talks the proposal over with the model, removes an entry, and adds it to the diary
+ * or discards it. Nothing is logged before that; the foods created stay.
+ * <p>
+ * Without a day (the Foods section) the dialog only finds the foods of the photos and creates the missing ones.
  */
 @Configurable(preConstruction = true)
 @Extendable
@@ -82,6 +88,8 @@ public class PhotoLogDialog extends Dialog {
 
     /** The text that goes with the photos when the user wrote nothing. */
     static final String NO_DESCRIPTION = "What did I eat? (no description)";
+    /** The text that goes with the photos in the Foods section when the user wrote nothing. */
+    static final String NO_FOODS_DESCRIPTION = "Find these foods and create the missing ones (no description)";
 
     @Autowired
     private Localization loc;
@@ -95,8 +103,15 @@ public class PhotoLogDialog extends Dialog {
     @Autowired
     private User currentUser;
 
+    @Autowired
+    private FoodService foodService;
+
     private final LocalDate day;
     private final Runnable onSaved;
+    private final Consumer<Food> openFood;
+    private final Grid<Food> createdGrid = new Grid<>();
+    private final Div createdBox = new Div();
+    private final List<Food> created = new ArrayList<>();
     private final Map<String, LLMAttachment> photos = new LinkedHashMap<>();
     private final Div thumbnails = new Div();
     private final Upload upload = new Upload();
@@ -120,10 +135,25 @@ public class PhotoLogDialog extends Dialog {
      * @param mealGroup the key of the group the entries go to at first ({@code null}: Other)
      */
     public PhotoLogDialog(LocalDate day, String mealGroup, Runnable onSaved) {
+        this(day, mealGroup, onSaved, null);
+    }
+
+    /**
+     * The dialog of the Foods section: finds the foods of the photos and creates the missing ones, nothing logged.
+     *
+     * @param onChanged runs on closing when foods were created
+     * @param openFood  opens a created food (the dialog closes)
+     */
+    public PhotoLogDialog(Runnable onChanged, Consumer<Food> openFood) {
+        this(null, null, onChanged, openFood);
+    }
+
+    private PhotoLogDialog(LocalDate day, String mealGroup, Runnable onSaved, Consumer<Food> openFood) {
         this.day = day;
         this.onSaved = onSaved;
+        this.openFood = openFood;
         addClassName(NomdCssStyles.PHOTO_DIALOG);
-        setHeaderTitle(loc.getValue(NM_L.LABEL_ADD_FROM_PHOTO));
+        setHeaderTitle(loc.getValue(day == null ? NM_L.LABEL_FOODS_FROM_PHOTOS : NM_L.LABEL_ADD_FROM_PHOTO));
         setWidth("min(64rem, 96vw)");
         setCloseOnOutsideClick(false);
         create(mealGroup);
@@ -141,6 +171,8 @@ public class PhotoLogDialog extends Dialog {
                     @APILocals(name = "handler", type = InMemoryUploadHandler.class),
                     @APILocals(name = "request", type = Div.class),
                     @APILocals(name = "proposalTitle", type = Span.class),
+                    @APILocals(name = "createdTitle", type = Span.class),
+                    @APILocals(name = "createdHint", type = Span.class),
                     @APILocals(name = "content", type = Div.class),
                     @APILocals(name = "discard", type = Button.class)})
     private void create(String mealGroup) {
@@ -160,7 +192,8 @@ public class PhotoLogDialog extends Dialog {
         group.setLabel(loc.getValue(NM_L.LABEL_GROUP));
         group.setValue(mealGroup != null && names.containsKey(mealGroup) ? mealGroup : "");
 
-        Span hint = new Span(loc.getValue(NM_L.MSG_PHOTO_HINT));
+        boolean foods = day == null;
+        Span hint = new Span(loc.getValue(foods ? NM_L.MSG_FOOD_PHOTO_HINT : NM_L.MSG_PHOTO_HINT));
         hint.addClassName(NomdCssStyles.DASHBOARD_HINT);
         InMemoryUploadHandler handler = new InMemoryUploadHandler((metadata, data) -> addPhoto(metadata.fileName(), data));
         upload.setUploadHandler(handler);
@@ -171,7 +204,8 @@ public class PhotoLogDialog extends Dialog {
         upload.addClassName(NomdCssStyles.PHOTO_UPLOAD);
         thumbnails.addClassName(NomdCssStyles.PHOTO_THUMBNAILS);
         description.setLabel(loc.getValue(L.LABEL_DESCRIPTION));
-        description.setPlaceholder(loc.getValue(NM_L.MSG_PHOTO_DESCRIPTION_PLACEHOLDER));
+        description.setPlaceholder(loc.getValue(foods ? NM_L.MSG_FOOD_PHOTO_DESCRIPTION_PLACEHOLDER
+                : NM_L.MSG_PHOTO_DESCRIPTION_PLACEHOLDER));
         description.setWidthFull();
         description.setMaxHeight("8em");
         propose.setText(loc.getValue(NM_L.LABEL_PROPOSE));
@@ -190,7 +224,8 @@ public class PhotoLogDialog extends Dialog {
         messages.setMarkdown(true);
         messages.addClassName(NomdCssStyles.PHOTO_MESSAGES);
         input.addSubmitListener(e -> say(e.getValue()));
-        input.setTooltipText(loc.getValue(NM_L.MSG_PHOTO_REPLY_PLACEHOLDER));
+        input.setTooltipText(loc.getValue(foods ? NM_L.MSG_FOOD_PHOTO_REPLY_PLACEHOLDER
+                : NM_L.MSG_PHOTO_REPLY_PLACEHOLDER));
         Span proposalTitle = new Span(loc.getValue(NM_L.LABEL_PROPOSAL));
         proposalTitle.addClassName(NomdCssStyles.DIARY_SECTION_TITLE);
         // the name takes the room and wraps; the numbers are as wide as they need
@@ -210,7 +245,27 @@ public class PhotoLogDialog extends Dialog {
         grid.addThemeVariants(GridVariant.LUMO_COMPACT, GridVariant.LUMO_NO_BORDER, GridVariant.LUMO_WRAP_CELL_CONTENT);
         grid.setAllRowsVisible(true);
         total.addClassName(NomdCssStyles.PHOTO_TOTAL);
-        talk.add(messages, input, proposalTitle, grid, total);
+
+        Span createdTitle = new Span(loc.getValue(NM_L.LABEL_CREATED_FOODS));
+        createdTitle.addClassName(NomdCssStyles.DIARY_SECTION_TITLE);
+        Span createdHint = new Span(loc.getValue(foods ? NM_L.MSG_NO_FOODS_CREATED : NM_L.MSG_FOOD_PHOTO_CREATED_HINT));
+        createdHint.addClassName(NomdCssStyles.DASHBOARD_HINT);
+        createdGrid.addColumn(Food::getName).setHeader(loc.getValue(NM_L.LABEL_FOOD)).setFlexGrow(1);
+        createdGrid.addColumn(Food::getBrand).setHeader(loc.getValue(NM_L.LABEL_BRAND)).setAutoWidth(true)
+                .setFlexGrow(0);
+        createdGrid.addColumn(this::energy).setHeader(loc.getValue(NM_L.LABEL_ENERGY_PER_100_G)).setAutoWidth(true)
+                .setFlexGrow(0);
+        createdGrid.addThemeVariants(GridVariant.LUMO_COMPACT, GridVariant.LUMO_NO_BORDER,
+                GridVariant.LUMO_WRAP_CELL_CONTENT);
+        createdGrid.setAllRowsVisible(true);
+        createdGrid.addItemClickListener(e -> openCreated(e.getItem()));
+        createdBox.add(createdTitle, createdHint, createdGrid);
+        createdBox.setVisible(foods);
+        if (foods) {
+            talk.add(messages, input, createdBox);
+        } else {
+            talk.add(messages, input, proposalTitle, grid, total, createdBox);
+        }
         talk.addClassName(NomdCssStyles.PHOTO_TALK);
         talk.setVisible(false);
 
@@ -218,20 +273,56 @@ public class PhotoLogDialog extends Dialog {
         content.addClassName(NomdCssStyles.PHOTO_CONTENT);
         add(content);
 
-        Button discard = new Button(loc.getValue(NM_L.LABEL_DISCARD), e -> {
-            cancelled = true;
-            close();
-        });
+        Button discard = new Button(loc.getValue(foods ? L.LABEL_CLOSE : NM_L.LABEL_DISCARD), e -> closeDialog());
         accept.setText(loc.getValue(NM_L.LABEL_ADD_TO_DIARY));
         accept.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
         accept.addClickListener(e -> acceptProposal());
         accept.setEnabled(false);
-        getFooter().add(group, discard, accept);
-        addDialogCloseActionListener(e -> {
-            cancelled = true;
-            close();
-        });
+        if (foods) {
+            getFooter().add(discard);
+        } else {
+            getFooter().add(group, discard, accept);
+        }
+        addDialogCloseActionListener(e -> closeDialog());
         updateButtons();
+    }
+
+    /** Closes without logging; the foods created are told about (the list shows them). */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class))
+    private void closeDialog() {
+        cancelled = true;
+        close();
+        if (!created.isEmpty() && onSaved != null) {
+            onSaved.run();
+        }
+    }
+
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = String.class),
+            parameters = {@APIParameter(name = "food", type = Food.class)},
+            locals = {@APILocals(name = "kcal", type = Double.class),
+                    @APILocals(name = "e", type = Exception.class)})
+    private String energy(Food food) {
+        try {
+            Double kcal = foodService.getNutrients(food).get(Nutrient.ENERGY);
+            return kcal == null ? "" : number(kcal);
+        } catch (Exception e) {
+            log.debug("No energy of {}", food.getName(), e);
+            return "";
+        }
+    }
+
+    /** A created food clicked: opened where the dialog was asked to open it (the dialog closes). */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "food", type = Food.class)})
+    private void openCreated(Food food) {
+        if (openFood == null || working) {
+            return;
+        }
+        closeDialog();
+        openFood.accept(food);
     }
 
     @PublicAPI(from = "0.1.0",
@@ -332,10 +423,11 @@ public class PhotoLogDialog extends Dialog {
                     @APILocals(name = "first", type = LLMChatMessage.class)})
     private void start() {
         String text = description.getValue() == null ? "" : description.getValue().strip();
-        if (photos.isEmpty() && text.isEmpty()) {
+        if (photos.isEmpty() && text.isEmpty() || working || usableModel() == null) {
             return;
         }
-        LLMChatMessage first = LLMChatMessage.of(LLMRole.USER, text.isEmpty() ? NO_DESCRIPTION : text);
+        LLMChatMessage first = LLMChatMessage.of(LLMRole.USER, !text.isEmpty() ? text
+                : day == null ? NO_FOODS_DESCRIPTION : NO_DESCRIPTION);
         photos.values().forEach(first::addAttachment);
         conversation.clear();
         messages.setItems(List.of());
@@ -357,6 +449,29 @@ public class PhotoLogDialog extends Dialog {
         ask(LLMChatMessage.of(LLMRole.USER, reply), reply);
     }
 
+    /** The model to ask, {@code null} (and the user told why) when there is none or it does not take the photos. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = AI.class),
+            locals = {@APILocals(name = "ai", type = AI.class),
+                    @APILocals(name = "e", type = Exception.class)})
+    private AI usableModel() {
+        try {
+            AI ai = assistantService.model();
+            if (ai == null) {
+                Notification.warning(loc.getValue(NM_L.ERROR_NO_MODEL));
+                return null;
+            }
+            if (!photos.isEmpty() && !ai.isMultimodal()) {
+                Notification.warning(loc.getValue(NM_L.ERROR_MODEL_NOT_MULTIMODAL).formatted(ai.getName()));
+                return null;
+            }
+            return ai;
+        } catch (Exception e) {
+            UIUtils.internalServerError(loc, e);
+            return null;
+        }
+    }
+
     /** Sends the message; the model answers on a thread of its own, in the page's request scope. */
     @PublicAPI(from = "0.1.0",
             returns = @APIReturn(type = void.class),
@@ -375,13 +490,8 @@ public class PhotoLogDialog extends Dialog {
             return;
         }
         try {
-            AI ai = assistantService.model();
+            AI ai = usableModel();
             if (ai == null) {
-                Notification.warning(loc.getValue(NM_L.ERROR_NO_MODEL));
-                return;
-            }
-            if (!photos.isEmpty() && !ai.isMultimodal()) {
-                Notification.warning(loc.getValue(NM_L.ERROR_MODEL_NOT_MULTIMODAL).formatted(ai.getName()));
                 return;
             }
             conversation.add(message);
@@ -416,6 +526,7 @@ public class PhotoLogDialog extends Dialog {
                     @APIParameter(name = "ui", type = UI.class),
                     @APIParameter(name = "request", type = RequestAttributes.class)},
             locals = {@APILocals(name = "_", type = ThreadCopyRequestAttributes.InRequestScope.class),
+                    @APILocals(name = "progress", type = DiaryAssistantService.Progress.class),
                     @APILocals(name = "result", type = DiaryAssistantService.PhotoAnswer.class),
                     @APILocals(name = "e", type = CancellationException.class),
                     @APILocals(name = "e", type = Exception.class),
@@ -423,11 +534,15 @@ public class PhotoLogDialog extends Dialog {
     private void answer(AI ai, List<LLMChatMessage> history, List<DiaryAssistantService.Proposed> before,
                         LLMChatMessage message, MessageListItem answer, UI ui, RequestAttributes request) {
         try (ThreadCopyRequestAttributes.InRequestScope _ = new ThreadCopyRequestAttributes.InRequestScope(request)) {
-            DiaryAssistantService.PhotoAnswer result = assistantService.logFromPhotos(ai, day, history, before,
-                    (name, arguments) -> onPage(ui, () -> answer.setText("*" + loc.getValue(NM_L.MSG_CHAT_LOOKING_UP)
-                            .formatted(DiaryAssistantService.describeCall(name, arguments)) + "*")),
+            DiaryAssistantService.Progress progress = (name, arguments) -> onPage(ui, () -> answer.setText(
+                    "*" + loc.getValue(NM_L.MSG_CHAT_LOOKING_UP)
+                            .formatted(DiaryAssistantService.describeCall(name, arguments)) + "*"));
+            DiaryAssistantService.PhotoAnswer result = day == null
+                    ? assistantService.foodsFromPhotos(ai, history, progress, () -> cancelled || ui.isClosing())
+                    : assistantService.logFromPhotos(ai, day, history, before, progress,
                     () -> cancelled || ui.isClosing());
             onPage(ui, () -> {
+                showCreated(result.created());
                 conversation.add(LLMChatMessage.of(LLMRole.ASSISTANT, result.text()));
                 answer.removeClassNames(NomdCssStyles.DIARY_CHAT_PENDING);
                 answer.setText(result.text().isBlank() ? "–" : result.text());
@@ -481,6 +596,23 @@ public class PhotoLogDialog extends Dialog {
         updateButtons();
     }
 
+    /** Adds the foods the model created in a turn to the list. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "foods", type = List.class)})
+    private void showCreated(List<Food> foods) {
+        if (foods.isEmpty()) {
+            return;
+        }
+        created.addAll(foods);
+        createdGrid.setItems(created);
+        createdBox.setVisible(true);
+        if (day == null) {
+            // the hint "none created" goes
+            createdBox.getComponentAt(1).setVisible(false);
+        }
+    }
+
     @PublicAPI(from = "0.1.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "value", type = boolean.class)})
@@ -501,8 +633,9 @@ public class PhotoLogDialog extends Dialog {
     private void updateButtons() {
         boolean request = !photos.isEmpty() || !description.getValue().isBlank();
         propose.setEnabled(!working);
-        propose.setText(loc.getValue(conversation.isEmpty() ? NM_L.LABEL_PROPOSE : NM_L.LABEL_PROPOSE_AGAIN));
-        propose.setTooltipText(request ? null : loc.getValue(NM_L.MSG_PHOTO_HINT));
+        propose.setText(loc.getValue(!conversation.isEmpty() ? NM_L.LABEL_PROPOSE_AGAIN
+                : day == null ? NM_L.LABEL_FIND_FOODS : NM_L.LABEL_PROPOSE));
+        propose.setTooltipText(request ? null : loc.getValue(day == null ? NM_L.MSG_FOOD_PHOTO_HINT : NM_L.MSG_PHOTO_HINT));
         accept.setEnabled(!working && !proposal.isEmpty());
     }
 
@@ -590,6 +723,21 @@ public class PhotoLogDialog extends Dialog {
             returns = @APIReturn(type = List.class))
     public List<LLMChatMessage> conversationForTest() {
         return conversation;
+    }
+
+    /** For tests: the foods the model created. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = List.class))
+    public List<Food> createdForTest() {
+        return created;
+    }
+
+    /** For tests: clicks a created food. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "food", type = Food.class)})
+    public void openCreatedForTest(Food food) {
+        openCreated(food);
     }
 
     /** For tests: adds the proposal to the diary. */
