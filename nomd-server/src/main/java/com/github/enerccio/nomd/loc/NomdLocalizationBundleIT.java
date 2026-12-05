@@ -287,6 +287,7 @@ public class NomdLocalizationBundleIT extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_TRACKING_START, "Il monitoraggio inizia il");
         setValue(NM_L.LABEL_DEFICIT, "Deficit");
         setValue(NM_L.LABEL_SURPLUS, "Surplus");
+        setValue(NM_L.LABEL_LOG_FOOD, "Registra");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Disinstallato");
@@ -736,6 +737,7 @@ public class NomdLocalizationBundleIT extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_HINT_WATER_ESTIMATED, "L'acqua (%s g per 100 g) è stimata dall'IA; inserisci un valore per sostituirla.");
         setValue(NM_L.MSG_TRACKING_START_HINT, "Niente di datato prima di questo giorno viene mostrato da nessuna parte (il diario, le misurazioni, le statistiche, l'assistente, il telefono) né può essere modificato, ma resta conservato. Vuoto: viene mostrato tutto.");
         setValue(NM_L.MSG_NET_ENERGY_HINT, "Una stima: la tua energia giornaliera (metabolismo basale, o TDEE se viene calcolato) e l'attività registrata (a meno che il TDEE non la includa) meno ciò che hai mangiato. Circa 7.700 kcal sono un chilogrammo di grasso corporeo. Finché la giornata non è finita, conta l'energia dell'intera giornata.");
+        setValue(NM_L.MSG_LOG_FOOD_HINT, "Aggiunge l'alimento al diario, nel giorno in cui si trova il diario (oggi, o il giorno in cui l'hai lasciato).");
         setValue(NM_L.DESC_USERNAME, "Il tuo nome: il nome completo del tuo account, altrimenti il nome di accesso.");
         setValue(NM_L.DESC_LANGUAGE, "La lingua dell'interfaccia, quella in cui rispondere.");
         setValue(NM_L.DESC_TODAY, "La data di oggi.");

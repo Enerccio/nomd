@@ -188,6 +188,8 @@ struct AddEntryView: View {
                 }
                 AmountSection(food: food, amount: $amount, portion: $portion)
                 Section {
+                    // the day, as it may not be today (a food's Log goes to the day the diary is on)
+                    LabeledContent("Day", value: Days.title(day, today: Days.local(Date())))
                     GroupPicker(groups: groups, group: $group)
                     TimeField(time: $time)
                 }

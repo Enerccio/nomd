@@ -1,5 +1,7 @@
 package com.github.enerccio.nomd.ui.components.food;
 
+import com.vaadin.flow.data.renderer.ComponentRenderer;
+import com.github.enerccio.nomd.ui.components.CookwarePhotos;
 import com.github.enerccio.llm.commons.domain.traits.*;
 import com.github.enerccio.llm.commons.loc.L;
 import com.github.enerccio.llm.commons.loc.Localization;
@@ -65,6 +67,8 @@ public class RecipeIngredients extends Div {
 
     @Autowired
     private CookwareService cookwareService;
+
+    private final CookwarePhotos photos = new CookwarePhotos();
 
     /** An ingredient as edited: the food and its amount in a portion (its key) or grams. */
     public static final class Line {
@@ -185,12 +189,19 @@ public class RecipeIngredients extends Div {
             container.setItems(query -> pieces(query.getFilter().orElse("")).skip(query.getOffset())
                     .limit(query.getLimit()));
             container.addValueChangeListener(e -> {
+                container.setPrefixComponent(e.getValue() == null ? null : photos.thumbnail(e.getValue(), true));
                 showContainer();
                 if (e.isFromClient()) {
                     onChange.run();
                 }
             });
             container.addClassName(NomdCssStyles.RECIPE_CONTAINER);
+            // the pieces' photos in the list, the picked one's in the field (a click shows it large)
+            container.setRenderer(new ComponentRenderer<>(piece -> {
+                Div item = new Div(photos.thumbnail(piece, false), new Span(container.getItemLabelGenerator().apply(piece)));
+                item.addClassName(NomdCssStyles.RECIPE_CONTAINER_ITEM);
+                return item;
+            }));
             withLid = new Checkbox(loc.getValue(NM_L.LABEL_WITH_LID));
             withLid.setVisible(false);
             withLid.addValueChangeListener(e -> {

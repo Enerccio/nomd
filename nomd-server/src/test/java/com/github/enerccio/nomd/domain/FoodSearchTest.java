@@ -18,6 +18,9 @@ class FoodSearchTest extends NomdTestBase {
     @Autowired
     private FoodService foodService;
 
+    @Autowired
+    private com.github.enerccio.nomd.domain.service.DiaryEntryService diaryService;
+
     /** A word no other test's food has, so a test sees only its own foods. */
     private static String tag() {
         return "q" + UUID.randomUUID().toString().substring(0, 8);
@@ -113,5 +116,34 @@ class FoodSearchTest extends NomdTestBase {
                 .isEqualTo("\"sunka\"* \"91\"* \"or\"* \"near\"*");
         assertThat(FoodTextQuery.of("a-b, a", FoodTextQuery.Mode.ANY)).isEqualTo("\"a\" OR \"a\"* OR \"b\" OR \"b\"*");
         assertThat(FoodTextQuery.of(" ,; ", FoodTextQuery.Mode.ANY)).isNull();
+    }
+
+    private Food own(String name, java.time.LocalDate made) throws Exception {
+        Food food = new Food();
+        food.setName(name);
+        food.setCreation(java.util.Date.from(made.atStartOfDay(java.time.ZoneId.systemDefault()).toInstant()));
+        return foodService.save(food);
+    }
+
+    @Test
+    void amongMatchesAsGoodTheLatestUsedComesFirst() throws Exception {
+        login();
+        String tag = tag();
+        // recipes of a dated name: the newest first, though its name ranks no better
+        Food older = own(tag + " chili 2026-11-03", java.time.LocalDate.of(2026, 11, 3));
+        Food newer = own(tag + " chili 2026-11-20", java.time.LocalDate.of(2026, 11, 20));
+        assertThat(foodService.search(tag + " chili", 10)).extracting(Food::getId)
+                .containsExactly(newer.getId(), older.getId());
+
+        // logged after the newer one was made: the older comes first
+        diaryService.log(java.time.LocalDate.of(2026, 11, 25), older, 100, null, null);
+        assertThat(foodService.search(tag + " chili", 10)).extracting(Food::getId)
+                .containsExactly(older.getId(), newer.getId());
+
+        // the name that is the text comes before one used later
+        Food egg = own(tag + " egg", java.time.LocalDate.of(2026, 1, 1));
+        Food spread = own(tag + " eggplant spread", java.time.LocalDate.of(2026, 11, 30));
+        assertThat(foodService.search(tag + " egg", 10)).extracting(Food::getId)
+                .containsExactly(egg.getId(), spread.getId());
     }
 }

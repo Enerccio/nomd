@@ -355,7 +355,12 @@ struct WeighCalculator: View {
         Section {
             Picker("Pot", selection: $piece) {
                 Text("None").tag(String?.none)
-                ForEach(pieces) { Text($0.name).tag(Optional($0.id)) }
+                ForEach(pieces) { CookwareRow(piece: $0).tag(Optional($0.id)) }
+            }
+            .pickerStyle(.navigationLink)
+            if let chosen, chosen.hasPhoto {
+                // the pot's photo, large on a tap
+                ZoomablePhoto(source: .cookware(chosen.id), size: 64)
             }
             NumberField(title: "The scale shows", value: $scale, unit: "g")
             if chosen?.lidWeight != nil {

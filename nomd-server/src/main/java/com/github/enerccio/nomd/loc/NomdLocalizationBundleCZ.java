@@ -287,6 +287,7 @@ public class NomdLocalizationBundleCZ extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_TRACKING_START, "Sledování začíná dne");
         setValue(NM_L.LABEL_DEFICIT, "Deficit");
         setValue(NM_L.LABEL_SURPLUS, "Přebytek");
+        setValue(NM_L.LABEL_LOG_FOOD, "Zapsat");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Odinstalováno");
@@ -736,6 +737,7 @@ public class NomdLocalizationBundleCZ extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_HINT_WATER_ESTIMATED, "Voda (%s g na 100 g) je odhad AI; zadejte hodnotu, která ho nahradí.");
         setValue(NM_L.MSG_TRACKING_START_HINT, "Nic s datem před tímto dnem se nikde nezobrazuje (deník, měření, statistiky, asistent, telefon) a nelze to měnit, ale zůstává uloženo. Prázdné: zobrazuje se vše.");
         setValue(NM_L.MSG_NET_ENERGY_HINT, "Odhad: vaše denní energie (BMR, nebo TDEE, pokud se počítá) a zapsaný pohyb (pokud ho TDEE nezahrnuje) mínus to, co jste snědli. Asi 7 700 kcal je kilogram tělesného tuku. Dokud den neskončí, počítá s energií celého dne.");
+        setValue(NM_L.MSG_LOG_FOOD_HINT, "Přidá potravinu do deníku, na den, na kterém deník je (dnešek, nebo den, na kterém jste ho nechali).");
         setValue(NM_L.DESC_USERNAME, "Vaše jméno: celé jméno účtu, jinak přihlašovací jméno.");
         setValue(NM_L.DESC_LANGUAGE, "Jazyk rozhraní, ve kterém se má odpovídat.");
         setValue(NM_L.DESC_TODAY, "Dnešní datum.");

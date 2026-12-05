@@ -9,6 +9,8 @@ import com.github.enerccio.nomd.domain.collections.FoodKind;
 import com.github.enerccio.nomd.domain.collections.FoodSources;
 import com.github.enerccio.nomd.domain.collections.Nutrient;
 import com.github.enerccio.nomd.domain.model.impl.Food;
+import com.github.enerccio.nomd.domain.model.impl.settings.UserSetting;
+import com.github.enerccio.llm.commons.domain.service.SettingService;
 import com.github.enerccio.nomd.domain.service.FoodService;
 import com.github.enerccio.nomd.domain.service.WaterEstimateService;
 import com.github.enerccio.nomd.loc.NM_L;
@@ -17,6 +19,8 @@ import com.github.enerccio.nomd.ui.workspace.diary.PhotoLogDialog;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.grid.Grid;
+import com.vaadin.flow.component.grid.GridSortOrder;
+import com.vaadin.flow.data.provider.SortDirection;
 import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.html.Div;
@@ -39,6 +43,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.function.Function;
 
 /**
@@ -48,6 +53,15 @@ import java.util.function.Function;
 @Configurable
 @Extendable
 public class FoodListView {
+
+    // the keys of the columns, kept with the table's sort in the settings
+    static final String SORT_NAME = "name";
+    static final String SORT_SOURCE = "source";
+    static final String SORT_BRAND = "brand";
+    static final String SORT_CATEGORY = "category";
+    static final String SORT_ENERGY = "energy";
+    static final String SORT_CREATED = "created";
+    static final String SORT_MODIFIED = "modified";
 
     /** How many database foods a search shows. */
     static final int DATABASE_LIMIT = 200;
@@ -61,8 +75,12 @@ public class FoodListView {
     @Autowired
     private WaterEstimateService waterEstimateService;
 
+    @Autowired
+    private SettingService settingService;
+
     private final FoodSection section;
     private final Map<String, String> energies = new HashMap<>();
+    private final Map<String, Optional<Double>> kcals = new HashMap<>();
     private TextField search;
     // Custom foods: all, foods only or supplements only
     private Select<FoodKind> kindFilter;
@@ -109,23 +127,36 @@ public class FoodListView {
         grid = new Grid<>();
         grid.setSizeFull();
         boolean custom = section != FoodSection.FOOD_DATABASE;
+        // every column sorts; the database's results are in the order of the best match until one does
         grid.addColumn(food -> food.displayName(loc.getCurrentLanguage().code())).setHeader(loc.getValue(L.LABEL_NAME)).setFlexGrow(4).setResizable(true)
-                .setSortable(custom).setComparator(byName());
+                .setKey(SORT_NAME).setComparator(byName());
         if (!custom) {
-            grid.addColumn(Food::getSource).setHeader(loc.getValue(L.LABEL_SOURCE)).setFlexGrow(1);
+            grid.addColumn(Food::getSource).setHeader(loc.getValue(L.LABEL_SOURCE)).setFlexGrow(1)
+                    .setKey(SORT_SOURCE).setComparator(byText(Food::getSource));
         }
-        grid.addColumn(Food::getBrand).setHeader(loc.getValue(NM_L.LABEL_BRAND)).setFlexGrow(2).setResizable(true);
-        grid.addColumn(Food::getCategory).setHeader(loc.getValue(NM_L.LABEL_CATEGORY)).setFlexGrow(2).setResizable(true);
-        grid.addColumn(this::energy).setHeader(loc.getValue(NM_L.LABEL_ENERGY_PER_100_G)).setFlexGrow(0).setWidth("9em");
+        grid.addColumn(Food::getBrand).setHeader(loc.getValue(NM_L.LABEL_BRAND)).setFlexGrow(2).setResizable(true)
+                .setKey(SORT_BRAND).setComparator(byText(Food::getBrand));
+        grid.addColumn(Food::getCategory).setHeader(loc.getValue(NM_L.LABEL_CATEGORY)).setFlexGrow(2).setResizable(true)
+                .setKey(SORT_CATEGORY).setComparator(byText(Food::getCategory));
+        grid.addColumn(this::energy).setHeader(loc.getValue(NM_L.LABEL_ENERGY_PER_100_G)).setFlexGrow(0).setWidth("9em")
+                .setKey(SORT_ENERGY).setComparator(Comparator.comparing(this::kcal,
+                        Comparator.nullsLast(Comparator.naturalOrder())));
         if (custom) {
             grid.addColumn(food -> date(food.getCreation())).setHeader(loc.getValue(L.LABEL_CREATED))
-                    .setFlexGrow(0).setWidth("10em")
+                    .setFlexGrow(0).setWidth("10em").setKey(SORT_CREATED)
                     .setComparator(Comparator.comparing(Food::getCreation, Comparator.nullsFirst(Comparator.naturalOrder())));
             grid.addColumn(food -> date(food.getModification())).setHeader(loc.getValue(L.LABEL_LAST_MODIFIED))
-                    .setFlexGrow(0).setWidth("10em")
+                    .setFlexGrow(0).setWidth("10em").setKey(SORT_MODIFIED)
                     .setComparator(Comparator.comparing(Food::getModification,
                             Comparator.nullsFirst(Comparator.naturalOrder())));
         }
+        grid.setMultiSort(false);
+        restoreSort();
+        grid.addSortListener(event -> {
+            if (event.isFromClient()) {
+                saveSort(event.getSortOrder());
+            }
+        });
         grid.addItemClickListener(event -> open(event.getItem()));
         hint = new Span(loc.getValue(NM_L.MSG_FOOD_DATABASE_SEARCH_HINT));
         hint.addClassName(NomdCssStyles.FOOD_LIST_HINT);
@@ -281,6 +312,7 @@ public class FoodListView {
                     @APILocals(name = "food", type = Food.class)})
     public void refresh() throws Exception {
         energies.clear();
+        kcals.clear();
         if (section != FoodSection.FOOD_DATABASE) {
             List<Food> foods = new ArrayList<>();
             for (Food food : foodService.findAllForUser()) {
@@ -332,6 +364,61 @@ public class FoodListView {
         grid.setItems(shown);
     }
 
+    /** The table's sort as the user left it (Settings keep it per table). */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            locals = {@APILocals(name = "saved", type = String.class),
+                    @APILocals(name = "column", type = Grid.Column.class)})
+    private void restoreSort() {
+        try {
+            String saved = settingService.getOrCreate(UserSetting.class).getFoodSort(section.getId());
+            int at = saved == null ? -1 : saved.lastIndexOf(':');
+            Grid.Column<Food> column = at < 0 ? null : grid.getColumnByKey(saved.substring(0, at));
+            if (column != null) {
+                grid.sort(List.of(new GridSortOrder<>(column, "desc".equals(saved.substring(at + 1))
+                        ? SortDirection.DESCENDING : SortDirection.ASCENDING)));
+            }
+        } catch (Exception e) {
+            // the table is in its own order
+        }
+    }
+
+    /** Keeps the sort the user picked (or none), on the settings as stored now. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "order", type = List.class)},
+            locals = {@APILocals(name = "sort", type = String.class),
+                    @APILocals(name = "first", type = GridSortOrder.class),
+                    @APILocals(name = "setting", type = UserSetting.class),
+                    @APILocals(name = "e", type = Exception.class)})
+    private void saveSort(List<GridSortOrder<Food>> order) {
+        String sort = null;
+        if (!order.isEmpty()) {
+            GridSortOrder<Food> first = order.getFirst();
+            sort = first.getSorted().getKey() + ":"
+                    + (first.getDirection() == SortDirection.DESCENDING ? "desc" : "asc");
+        }
+        try {
+            UserSetting setting = settingService.getOrCreate(UserSetting.class);
+            setting.setFoodSort(section.getId(), sort);
+            settingService.save(setting);
+        } catch (Exception e) {
+            UIUtils.internalServerError(loc, e);
+        }
+    }
+
+    /** By a text in the user's language, empty ones last. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = Comparator.class),
+            parameters = {@APIParameter(name = "text", type = Function.class)},
+            locals = {@APILocals(name = "collator", type = Collator.class)})
+    private Comparator<Food> byText(Function<Food, String> text) {
+        Collator collator = Collator.getInstance(loc.getLocale());
+        collator.setStrength(Collator.SECONDARY);
+        return Comparator.comparing(food -> text.apply(food) == null || text.apply(food).isBlank() ? null
+                : text.apply(food), Comparator.nullsLast(collator::compare));
+    }
+
     /** By name in the user's language: accents and case set apart only names otherwise equal. */
     @PublicAPI(from = "0.1.0",
             returns = @APIReturn(type = Comparator.class),
@@ -353,6 +440,22 @@ public class FoodListView {
 
     private static boolean contains(String value, String text) {
         return value != null && value.toLowerCase(Locale.ROOT).contains(text);
+    }
+
+    /** kcal per 100 g (per unit for a supplement), {@code null} without a value: what the energy sorts by. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = Double.class),
+            parameters = {@APIParameter(name = "food", type = Food.class)},
+            locals = {@APILocals(name = "key", type = String.class)})
+    private Double kcal(Food food) {
+        String key = food.getId() != null ? "#" + food.getId() : food.getSource() + ":" + food.getSourceId();
+        return kcals.computeIfAbsent(key, k -> {
+            try {
+                return Optional.ofNullable(foodService.getNutrients(food).get(Nutrient.ENERGY));
+            } catch (Exception e) {
+                return Optional.empty();
+            }
+        }).orElse(null);
     }
 
     /** kcal per 100 g (per unit for a supplement), read when the row is shown. */

@@ -287,6 +287,7 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_TRACKING_START, "기록 시작일");
         setValue(NM_L.LABEL_DEFICIT, "결손");
         setValue(NM_L.LABEL_SURPLUS, "잉여");
+        setValue(NM_L.LABEL_LOG_FOOD, "기록");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "설치 제거됨");
@@ -736,6 +737,7 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_HINT_WATER_ESTIMATED, "수분(100 g당 %s g)은 AI 추정입니다. 값을 입력하면 대체됩니다.");
         setValue(NM_L.MSG_TRACKING_START_HINT, "이 날짜 이전의 기록은 어디에도 표시되지 않고(일기, 측정, 통계, 어시스턴트, 휴대폰) 변경할 수도 없지만 저장은 유지됩니다. 비워 두면 모두 표시합니다.");
         setValue(NM_L.MSG_NET_ENERGY_HINT, "추정치: 하루 에너지(기초대사량, 계산하는 경우 TDEE)와 기록한 운동(TDEE에 포함되지 않은 경우)에서 먹은 양을 뺀 값입니다. 체지방 1 kg은 약 7,700 kcal입니다. 하루가 끝나기 전에는 하루 전체의 에너지로 계산합니다.");
+        setValue(NM_L.MSG_LOG_FOOD_HINT, "일기가 보고 있는 날(오늘, 또는 마지막으로 열어 둔 날)에 이 식품을 추가합니다.");
         setValue(NM_L.DESC_USERNAME, "사용자의 이름: 계정의 전체 이름이며, 없으면 로그인 이름.");
         setValue(NM_L.DESC_LANGUAGE, "인터페이스 언어이자 답변에 사용할 언어.");
         setValue(NM_L.DESC_TODAY, "오늘 날짜.");

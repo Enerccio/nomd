@@ -25,8 +25,9 @@ Above the list:
 | **Foods from photos** | makes foods from photos of packages and labels, see [below](#foods-from-photos) |
 
 The columns are **Name**, **Brand**, **Category**, **kcal / 100 g** (for a supplement the energy of one unit, such as *12 /
-capsule*), **Created** and **Last Modified**. Click the header of **Name**, **Created** or **Last Modified** to sort by it;
-names sort by the rules of your language, so *Č* comes with *C*. A click on a row opens the food.
+capsule*), **Created** and **Last Modified**. Click a column's header to sort by it, again to reverse it, a
+third time for no sort; names sort by the rules of your language, so *Č* comes with *C*. Each table (Custom foods, Recipes, Food
+database) keeps the sort you left it in, also the next time you log in. A click on a row opens the food.
 
 ## A food's view
 

@@ -22,6 +22,9 @@ public final class AppModel {
     public private(set) var loggingIn = false
     /// Bumped when the diary should load again (an entry was logged elsewhere).
     public private(set) var diaryVersion = 0
+    /// The day the diary shows, and the server's today when it showed it (see `diaryDay(today:)`).
+    public private(set) var diaryShown: String?
+    private var diaryShownToday: String?
     /// The sync with Apple Health.
     public let health: AppleHealth
 
@@ -149,6 +152,19 @@ public final class AppModel {
         } catch {
             report(error)
         }
+    }
+
+    /// The diary shows the day now (its today then).
+    public func showDiary(day: String, today: String) {
+        diaryShown = day
+        diaryShownToday = today
+    }
+
+    /// The day the diary is on: the day it was left on, or today when it was left on today (or not opened yet); a food's Log goes
+    /// there, to log tomorrow's meals ahead, say.
+    public func diaryDay(today: String) -> String {
+        guard let diaryShown, diaryShown != diaryShownToday else { return today }
+        return diaryShown
     }
 
     /// The diary should load its day again.

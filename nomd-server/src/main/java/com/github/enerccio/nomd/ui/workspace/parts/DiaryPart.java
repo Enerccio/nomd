@@ -42,6 +42,7 @@ import com.github.enerccio.nomd.ui.components.food.NutritionLabel;
 import com.github.enerccio.nomd.ui.workspace.Workspace;
 import com.github.enerccio.nomd.ui.workspace.WorkspaceComponent;
 import com.github.enerccio.nomd.ui.workspace.diary.DiaryCalendar;
+import com.github.enerccio.nomd.ui.workspace.diary.DiaryDayMemory;
 import com.github.enerccio.nomd.ui.workspace.diary.DiaryChat;
 import com.github.enerccio.nomd.ui.workspace.diary.DiaryInfoPanel;
 import com.github.enerccio.nomd.ui.workspace.diary.DiaryTable;
@@ -206,7 +207,8 @@ public class DiaryPart implements WorkspaceComponent {
         main.addClassName(NomdCssStyles.DIARY_MAIN);
         layout.add(main);
         setting = settingService.getOrCreate(UserSetting.class);
-        day = setting.dayOf(LocalDateTime.now());
+        // the day the diary was left on in this session (today when it was today)
+        day = DiaryDayMemory.get(setting.dayOf(LocalDateTime.now()));
         load();
         return layout;
     }
@@ -356,6 +358,7 @@ public class DiaryPart implements WorkspaceComponent {
             // nothing before the start of the tracking is shown: the diary begins there
             day = start;
         }
+        DiaryDayMemory.set(day, today);
         completed = diaryService.isCompleted(day);
         // the stacks that log themselves are logged when their day is opened (not before it comes)
         stackService.logAutomatic(day, today);

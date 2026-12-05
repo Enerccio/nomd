@@ -33,6 +33,8 @@ import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.time.format.FormatStyle;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
@@ -99,7 +101,9 @@ public class DiaryEntryDialog extends Dialog {
                     @APILocals(name = "save", type = Button.class),
                     @APILocals(name = "cancel", type = Button.class)})
     private void create() {
-        setHeaderTitle(loc.getValue(entry == null ? NM_L.LABEL_ADD_FOOD : NM_L.LABEL_EDIT_ENTRY));
+        // the day, as it may not be the one in view (a food's Log, the dashboard)
+        setHeaderTitle(loc.getValue(entry == null ? NM_L.LABEL_ADD_FOOD : NM_L.LABEL_EDIT_ENTRY) + " · "
+                + day.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).withLocale(loc.getLocale())));
         addClassName(NomdCssStyles.DIARY_DIALOG);
         Div fields = new Div();
         fields.addClassName(NomdCssStyles.DIARY_DIALOG_FIELDS);
@@ -166,6 +170,15 @@ public class DiaryEntryDialog extends Dialog {
         } else {
             amount.focus();
         }
+    }
+
+    /** Starts with the food picked (a food's Log). */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "picked", type = Food.class)})
+    public void withFood(Food picked) {
+        // the search still finds another food
+        search.setValue(picked);
     }
 
     /** A food picked: offered in its last amount, else one of the portion it is offered in, else 100 g. */

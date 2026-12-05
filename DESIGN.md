@@ -716,6 +716,16 @@ Extensions) and nomd's Food databases; **Update** works with the update watcher 
 - A header with the day (arrows, Today), the Finished badge and **Finish the day** / **Open the day again**. A
   finished day refuses every change of the user (`DiaryEntryService.DayCompletedException`); system changes (a food's
   or recipe's new values or portion weights, an import) still reach it.
+- The diary stays on the day it was left on for the session (`DiaryDayMemory`; the iPhone keeps it in `AppModel`): left
+  on today it follows today, another day stays. A food's **Log** (its page, web and phone) logs to that day, so the
+  meals of tomorrow can be logged ahead; the add dialog names the day.
+- **The food search** (`FoodService.search`: the diary's Add food, a recipe's ingredients, supplements, the API and the
+  model's tools): the user's own foods and the database foods they logged first, the best match first (the name is
+  the text, then starts with it, then the rest) and among matches as good the latest used (logged last, or made last
+  for an own food: recipes of a dated name come newest first), then the most logged; then the stored database foods
+  never logged, then the reference databases' matches. The food tables (Recipes, Custom foods, Food database) sort by
+  any column and keep each table's sort in the user's settings (`UserSetting.foodSorts`); the search does not follow
+  them (a table sort by energy or brand does not help typing).
 - The **table** (a TreeGrid): Biometrics first (only biometrics; the day's biometrics are those of the calendar day,
   since Garmin's daily values are stamped at midnight), then Exercise, then the user's groups, then Other
   (always there: entries of a removed or unknown group show in it), then Supplements when the day has a stack planned
@@ -938,7 +948,8 @@ the reference file `off.sqlite`.
 ### Cookware and the weighing calculator
 
 **Built so far** (`CookwareService`, `KitchenwarePart`, `KitchenwarePhotoDialog`, the container of
-`RecipeIngredients`): the **Kitchenware** section lists the pieces (photo, name, empty weight, lid) and edits one:
+`RecipeIngredients` with the pieces' photos in its list and the picked one's in the field, large on a click
+(`CookwarePhotos`); the phone's pot picker the same): the **Kitchenware** section lists the pieces (photo, name, empty weight, lid) and edits one:
 name, photo (uploaded, scaled and turned upright), empty weight and lid weight; **New piece**, **Delete**. **From
 photos** sends photos of the empty piece (best on the kitchen scale) and an optional description of its weights to
 the user's multimodal model, which saves each piece with `save_cookware`: a name and only the weights a scale shows or

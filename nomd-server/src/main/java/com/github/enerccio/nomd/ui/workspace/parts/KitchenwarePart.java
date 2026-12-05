@@ -1,5 +1,6 @@
 package com.github.enerccio.nomd.ui.workspace.parts;
 
+import com.github.enerccio.nomd.ui.components.CookwarePhotos;
 import com.github.enerccio.llm.commons.CssStyles;
 import com.github.enerccio.llm.commons.domain.model.impl.Resource;
 import com.github.enerccio.llm.commons.domain.service.ResourceService;
@@ -54,6 +55,8 @@ public class KitchenwarePart implements WorkspaceComponent {
 
     @Autowired
     private CookwareService cookwareService;
+
+    private final CookwarePhotos photos = new CookwarePhotos();
 
     @Autowired
     private ResourceService resourceService;
@@ -213,29 +216,9 @@ public class KitchenwarePart implements WorkspaceComponent {
     /** The piece's photo, {@code null} without one. */
     @PublicAPI(from = "0.1.0",
             returns = @APIReturn(type = Image.class),
-            parameters = {@APIParameter(name = "piece", type = Cookware.class)},
-            locals = {@APILocals(name = "resource", type = Resource.class),
-                    @APILocals(name = "stream", type = StreamResource.class),
-                    @APILocals(name = "e", type = Exception.class)})
+            parameters = {@APIParameter(name = "piece", type = Cookware.class)})
     private Image image(Cookware piece) {
-        try {
-            Resource resource = cookwareService.photo(piece);
-            if (resource == null) {
-                return null;
-            }
-            StreamResource stream = new StreamResource(resource.getUuid() + "." + resource.getMimeType()
-                    .substring(resource.getMimeType().indexOf('/') + 1), () -> {
-                try {
-                    return new ByteArrayInputStream(resourceService.getResourceData(resource));
-                } catch (Exception ex) {
-                    throw new IllegalStateException(ex);
-                }
-            });
-            stream.setContentType(resource.getMimeType());
-            return new Image(stream, piece.getName());
-        } catch (Exception e) {
-            return null;
-        }
+        return photos.image(piece);
     }
 
     /** Shows the piece in the editor (a new one when it has no id). */

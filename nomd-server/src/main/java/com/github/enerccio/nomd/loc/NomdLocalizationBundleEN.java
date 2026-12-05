@@ -286,6 +286,7 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_TRACKING_START, "Tracking starts on");
         setValue(NM_L.LABEL_DEFICIT, "Deficit");
         setValue(NM_L.LABEL_SURPLUS, "Surplus");
+        setValue(NM_L.LABEL_LOG_FOOD, "Log");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Uninstalled");
@@ -735,6 +736,7 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_HINT_WATER_ESTIMATED, "Water (%s g per 100 g) is estimated by AI; enter a value to replace it.");
         setValue(NM_L.MSG_TRACKING_START_HINT, "Nothing dated before this day is shown anywhere (the diary, measurements, statistics, the assistant, the phone) and it cannot be changed, but it is kept. Empty: everything is shown.");
         setValue(NM_L.MSG_NET_ENERGY_HINT, "An estimate: your daily energy (BMR, or TDEE when it is computed) and the logged exercise (unless the TDEE has it) less what you ate. About 7,700 kcal is a kilogram of body fat. Until the day is over it counts the whole day's energy.");
+        setValue(NM_L.MSG_LOG_FOOD_HINT, "Adds the food to the diary, on the day the diary is on (today, or the day you left it on).");
         setValue(NM_L.DESC_USERNAME, "Your name: the full name of your account, else the login.");
         setValue(NM_L.DESC_LANGUAGE, "The language of the interface, the one to answer in.");
         setValue(NM_L.DESC_TODAY, "Today's date.");

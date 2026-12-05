@@ -287,6 +287,7 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_TRACKING_START, "記録の開始日");
         setValue(NM_L.LABEL_DEFICIT, "不足分");
         setValue(NM_L.LABEL_SURPLUS, "超過分");
+        setValue(NM_L.LABEL_LOG_FOOD, "記録");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "アンインストール済み");
@@ -736,6 +737,7 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_HINT_WATER_ESTIMATED, "水分（100 gあたり %s g）はAIの推定です。値を入力すると置き換わります。");
         setValue(NM_L.MSG_TRACKING_START_HINT, "この日より前の日付のものは、どこにも表示されず(日記、測定、統計、アシスタント、スマートフォン)変更もできませんが、保存は続きます。空欄:すべて表示します。");
         setValue(NM_L.MSG_NET_ENERGY_HINT, "推定値:1日のエネルギー(基礎代謝、または計算している場合はTDEE)と記録した運動(TDEEに含まれない場合)から、食べた分を引いたものです。体脂肪1 kgは約7,700 kcalです。1日が終わるまでは、その日全体のエネルギーで計算します。");
+        setValue(NM_L.MSG_LOG_FOOD_HINT, "日記が表示している日(今日、または最後に開いていた日)にこの食品を追加します。");
         setValue(NM_L.DESC_USERNAME, "あなたの名前：アカウントの氏名。ない場合はログイン名。");
         setValue(NM_L.DESC_LANGUAGE, "インターフェースの言語。回答に使う言語です。");
         setValue(NM_L.DESC_TODAY, "今日の日付。");

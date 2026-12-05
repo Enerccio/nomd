@@ -1663,6 +1663,32 @@
     border-radius: var(--lumo-border-radius-s);
 }
 
+/* the picked piece's photo in the container field: small, a click shows it large */
+.kitchenware-thumbnail-zoom {
+    width: 1.75em;
+    height: 1.75em;
+    cursor: zoom-in;
+}
+
+.kitchenware-photo-large {
+    display: block;
+    max-width: min(80vw, 40em);
+    max-height: 70vh;
+    object-fit: contain;
+}
+
+/* a piece in the container's list: its photo beside its name */
+.recipe-container-item {
+    display: flex;
+    align-items: center;
+    gap: var(--lumo-space-s);
+}
+
+.recipe-container-item .kitchenware-thumbnail {
+    width: 2.5em;
+    height: 2.5em;
+}
+
 .recipe-container {
     flex: 0 1 16em;
 }

@@ -1,5 +1,9 @@
 package com.github.enerccio.nomd.ui.workspace.foods;
 
+import com.github.enerccio.nomd.ui.workspace.diary.DiaryEntryDialog;
+import com.github.enerccio.nomd.ui.workspace.diary.DiaryDayMemory;
+import java.time.LocalDateTime;
+import java.time.LocalDate;
 import com.github.enerccio.llm.commons.domain.security.model.User;
 import com.github.enerccio.llm.commons.domain.service.SettingService;
 import com.github.enerccio.llm.commons.domain.traits.*;
@@ -185,6 +189,7 @@ public class FoodItemView {
             locals = {@APILocals(name = "back", type = Button.class),
                     @APILocals(name = "duplicate", type = Button.class),
                     @APILocals(name = "header", type = Div.class),
+                    @APILocals(name = "log", type = Button.class),
                     @APILocals(name = "assistant", type = Button.class),
                     @APILocals(name = "estimate", type = Button.class),
                     @APILocals(name = "e", type = Exception.class)})
@@ -201,6 +206,12 @@ public class FoodItemView {
         duplicateButton = duplicate;
         Div header = new Div(back, title, duplicate);
         header.addClassName(NomdCssStyles.FOOD_ITEM_HEADER);
+        if (!food.isDeleted() && (food.getId() != null || food.isTransient())) {
+            // to the day the diary is on (today, or the day it was left on)
+            Button log = new Button(loc.getValue(NM_L.LABEL_LOG_FOOD), VaadinIcon.PLUS.create(), e -> leave(this::logFood));
+            log.setTooltipText(loc.getValue(NM_L.MSG_LOG_FOOD_HINT));
+            header.add(log);
+        }
         if (editable && food.isRecipe()) {
             Button assistant = new Button(loc.getValue(NM_L.LABEL_ASSISTANT), VaadinIcon.MAGIC.create(),
                     e -> openAssistant());
@@ -841,6 +852,25 @@ public class FoodItemView {
             Food copy = foodEditService.duplicate(food, name);
             Notification.success(loc.getValue(NM_L.MSG_FOOD_DUPLICATED));
             onOpen.accept(copy);
+        } catch (Exception e) {
+            UIUtils.internalServerError(loc, e);
+        }
+    }
+
+    /** Opens the diary's Add food with this food, on the day the diary is on. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            locals = {@APILocals(name = "fresh", type = UserSetting.class),
+                    @APILocals(name = "day", type = LocalDate.class),
+                    @APILocals(name = "dialog", type = DiaryEntryDialog.class),
+                    @APILocals(name = "e", type = Exception.class)})
+    private void logFood() {
+        try {
+            UserSetting fresh = settingService.getOrCreate(UserSetting.class);
+            LocalDate day = DiaryDayMemory.get(fresh.dayOf(LocalDateTime.now()));
+            DiaryEntryDialog dialog = new DiaryEntryDialog(day, null, null, fresh.isPortionsFirst(), () -> { });
+            dialog.withFood(food.getId() == null ? food : foodService.find(food.getId()));
+            dialog.open();
         } catch (Exception e) {
             UIUtils.internalServerError(loc, e);
         }

@@ -191,7 +191,7 @@ struct FoodDetailView: View {
                     Section("Where the values come from") { Text(provenance).font(.caption) }
                 }
                 Section {
-                    Button { logging = true } label: { Label("Log today", systemImage: "plus.circle") }
+                    Button { logging = true } label: { Label("Log", systemImage: "plus.circle") }
                     if food.own {
                         Button { editing = true } label: { Label("Change", systemImage: "pencil") }
                     }
@@ -228,7 +228,7 @@ struct FoodDetailView: View {
         }
         .sheet(isPresented: $logging) {
             if let food {
-                LogTodayView(food: food.summary) { logging = false }
+                LogOnDiaryDayView(food: food.summary) { logging = false }
             }
         }
     }
@@ -244,8 +244,8 @@ struct FoodDetailView: View {
     }
 }
 
-/// Logs a food on today's diary (from the food's page).
-private struct LogTodayView: View {
+/// Logs a food on the day the diary is on (from the food's page): today, or the day the diary was left on.
+private struct LogOnDiaryDayView: View {
     @Environment(AppModel.self) private var model
     let food: FoodSummary
     let done: () -> Void
@@ -259,7 +259,7 @@ private struct LogTodayView: View {
                 ProgressView()
             }
         }
-        .task { diary = try? await model.api.day(Days.local(Date())) }
+        .task { diary = try? await model.api.day(model.diaryDay(today: Days.local(Date()))) }
     }
 }
 

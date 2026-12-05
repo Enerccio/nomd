@@ -28,6 +28,9 @@ the best matches of all the databases at once, at most 200.
 | **Category** | the database's own category |
 | **kcal / 100 g** | the energy |
 
+The best matches come first. A click on a column's header sorts the list by it instead, and the table keeps that sort until you
+change it.
+
 Accents and case do not matter. The search reads the name and what goes with it (brand, other names). Several words must all
 be found. The more precise the words, the shorter and better the list: "milk" matches tens of thousands of products, "milk
 semi-skimmed 1.5" far fewer.

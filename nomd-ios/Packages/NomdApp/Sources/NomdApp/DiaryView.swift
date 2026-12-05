@@ -296,9 +296,11 @@ struct DiaryView: View {
         loading = true
         defer { loading = false }
         do {
-            let loaded = try await model.api.day(day ?? Days.local(Date()))
+            // the day the diary was left on (today when it was left on today)
+            let loaded = try await model.api.day(day ?? model.diaryDay(today: Days.local(Date())))
             diary = loaded
             if day == nil { day = loaded.day }
+            model.showDiary(day: loaded.day, today: loaded.today)
         } catch {
             model.report(error)
         }

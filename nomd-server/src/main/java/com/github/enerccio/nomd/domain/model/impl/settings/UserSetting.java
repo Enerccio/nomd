@@ -51,6 +51,14 @@ public class UserSetting extends BaseUserSetting {
     @Transient
     private String trackingStart;
 
+    /**
+     * The sort of each food table, {@code <table>=<column>:asc|desc} joined by {@code ;} (the table's id, the column's
+     * key); a table not in it is in its own order.
+     */
+    @ExtendedAttribute
+    @Transient
+    private String foodSorts;
+
     /** JSON array of the user's diary groups ({@link MealGroup}), {@code null} for the default ones. */
     @ExtendedAttribute
     @Transient
@@ -226,6 +234,37 @@ public class UserSetting extends BaseUserSetting {
 
     public void setDayStart(LocalTime dayStart) {
         this.dayStart = dayStart == null ? null : dayStart.toString();
+    }
+
+    /** The table's sort, {@code <column>:asc|desc}, {@code null} when it is in its own order. */
+    public String getFoodSort(String table) {
+        return foodSortMap().get(table);
+    }
+
+    /** Sets the table's sort ({@code null}: its own order). */
+    public void setFoodSort(String table, String sort) {
+        java.util.Map<String, String> sorts = foodSortMap();
+        if (sort == null || sort.isBlank()) {
+            sorts.remove(table);
+        } else {
+            sorts.put(table, sort);
+        }
+        StringBuilder text = new StringBuilder();
+        sorts.forEach((key, value) -> text.append(text.isEmpty() ? "" : ";").append(key).append('=').append(value));
+        foodSorts = text.isEmpty() ? null : text.toString();
+    }
+
+    private java.util.Map<String, String> foodSortMap() {
+        java.util.Map<String, String> sorts = new java.util.TreeMap<>();
+        if (foodSorts != null) {
+            for (String part : foodSorts.split(";")) {
+                int at = part.indexOf('=');
+                if (at > 0 && at < part.length() - 1) {
+                    sorts.put(part.substring(0, at), part.substring(at + 1));
+                }
+            }
+        }
+        return sorts;
     }
 
     /** The day the user's tracking starts, {@code null} when everything is shown. */

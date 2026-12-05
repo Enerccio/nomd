@@ -63,7 +63,8 @@ Cooking changes the weight: soup boils down, pasta and rice take water in. The d
 ingredients is counted as **water**, never below zero, and the values are those of 100 g of the **finished** dish, the totals divided by
 the final weight, never by the raw one. A recipe you did not weigh uses the raw weight.
 
-Weighed in a pot? Pick the pot in **Container** (your [kitchenware](../kitchenware.md)). The field is then called **Weight on the
+Weighed in a pot? Pick the pot in **Container** (your [kitchenware](../kitchenware.md)); the list shows each piece's photo, and
+the picked one's photo sits in the field: a click on it shows it large. The field is then called **Weight on the
 scale**: type what the scale shows, and nomd takes the pot's empty weight off, and the lid's too when you tick **With lid** (it appears
 for a pot with a lid weight). Under the field it says what it saved: *Food: 1,430 g (1,880 g on the scale, less the container).* The
 container is only a help for this one weighing, it is not saved with the recipe.

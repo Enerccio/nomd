@@ -91,7 +91,8 @@ foods**: a search of everything, the food databases too. The **+** menu makes a 
 package and its label, like [in the web](../foods/custom-foods.md#foods-from-photos)). Swipe a row to the left to delete the food: it goes to the [trash](../trash.md).
 
 A food opens to its page: the name, brand and category, the macronutrients, the **Ingredients** (of a recipe, each opening in turn) with the raw and **Final weight**, the **Portions**, the **Nutrients**
-(the main ones, then **All nutrients**), notes, barcodes and where the values come from. At the bottom: **Log today**, **Change** (a food of yours), **Duplicate** (**Copy as my own** for a food
+(the main ones, then **All nutrients**), notes, barcodes and where the values come from. At the bottom: **Log** (to the day the diary is on: today, or the day
+you left the diary on, so you can log tomorrow's meals ahead), **Change** (a food of yours), **Duplicate** (**Copy as my own** for a food
 of a database) and **Delete**.
 
 - **A food's editor** has **Name**, **Brand**, **Category**, **Unit** (supplements), **Barcodes**, a **Photo**, the **Portions** (a name and its grams, or a count for a dish; **Add a portion**; the default),
@@ -114,7 +115,7 @@ you pick with the average of the days logged (the energy with your limit drawn),
 |---|---|
 | **Supplements** | your [supplement stacks](../supplements.md): add a stack (a name, its supplements with doses, the days, the time, **Logs itself**), change or delete it |
 | **Kitchenware** | your [pots and boxes](../kitchenware.md) with their weights, **New piece**, **From a photo** |
-| **Weighing calculator** | what the food in a pot weighs: pick the **Pot**, type what **The scale shows**, tick **With the lid** |
+| **Weighing calculator** | what the food in a pot weighs: pick the **Pot** (the list shows their photos; the picked pot's photo opens large on a tap), type what **The scale shows**, tick **With the lid** |
 | **Body and energy** | your [body and daily energy](../settings.md#body-and-daily-energy): sex, age, height, target weight, the BMR equation, the activity level, the calorie limit (manual or from the target weight); **Record the weight**; the computed BMR, TDEE and limit |
 | **Nutrient targets** | your minimums, maximums and upper limits, read only: *Targets are set in the web* |
 | **Apple Health** | the sync with [Apple Health](apple-health.md), on iPhones that have Health |

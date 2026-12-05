@@ -268,7 +268,10 @@ public final class NomdCssStyles {
     public static final String FOOD_PHOTO_BUTTONS = "food-photo-buttons";
     public static final String FOOD_PHOTO_UPLOAD = "food-photo-upload";
     public static final String KITCHENWARE_THUMBNAIL = "kitchenware-thumbnail";
+    public static final String KITCHENWARE_THUMBNAIL_ZOOM = "kitchenware-thumbnail-zoom";
+    public static final String KITCHENWARE_PHOTO_LARGE = "kitchenware-photo-large";
     public static final String RECIPE_CONTAINER = "recipe-container";
+    public static final String RECIPE_CONTAINER_ITEM = "recipe-container-item";
     public static final String WEBHOOKS = "webhooks";
     public static final String WEBHOOK_HINT = "webhook-hint";
     public static final String WATER_ESTIMATE_DIALOG = "water-estimate-dialog";

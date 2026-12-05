@@ -30,7 +30,9 @@ words](photos.md). [The dashboard](../dashboard.md) has buttons that add to toda
 ## The day
 
 The header shows the date of the day, with an arrow to the previous and to the next day (**Previous day**, **Next day**) and
-**Today**, which brings you back. The calendar shows the month of the day shown; a click on a day shows it.
+**Today**, which brings you back. The calendar shows the month of the day shown; a click on a day shows it. The diary stays on
+the day you left it on while you are logged in: leave it on tomorrow, and a food's **Log** (on its page under Foods) goes to
+tomorrow, to plan the day ahead. Left on today, it follows today when the day turns.
 
 A day starts at 04:00: until then, nomd still calls it yesterday, so a snack at half past one at night belongs to the evening
 before. Change the time with **Day starts at** in [Settings → General](../settings.md#general).
@@ -74,8 +76,11 @@ logs from photos and descriptions instead: see [Logging from photos](photos.md).
 
 The window **Add food** has:
 
-- **Food**: type a name; the list shows your own foods and recipes first and then the foods of the databases, each with its brand
-  and where it comes from (a database's name, or **Recipe**). Every word you type has to start a word of the name, brand or aliases of
+- **Food**: type a name; the list shows your own foods and recipes (and the database foods you have logged) first and then the
+  foods of the databases, each with its brand and where it comes from (a database's name, or **Recipe**). Among yours, a name that
+  is what you typed comes first, then one that starts with it, then the rest; among matches as good, the one you used last comes
+  first: logged last, or made last (a recipe of a newer date in its name comes before the older ones). The same order is in
+  **Add an ingredient** of a recipe, in supplements and on the phone. Every word you type has to start a word of the name, brand or aliases of
   the food, so `sunk` finds `Šunka`, and accents do not matter. Names are searched in your language when the administrator translated the
   database.
 - **Amount** and **Unit**: grams, or one of the food's portions (`slice`, `cup`), or `tablet` for a supplement. A food is offered

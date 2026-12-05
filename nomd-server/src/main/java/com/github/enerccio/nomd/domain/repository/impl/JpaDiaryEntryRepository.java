@@ -67,6 +67,26 @@ public class JpaDiaryEntryRepository extends JpaExtendableRepository<DiaryEntry>
     }
 
     @Override
+    public Map<Long, Usage> findUsage(User user, Collection<Long> foods, LocalDate from) throws Exception {
+        Map<Long, Usage> usage = new java.util.HashMap<>();
+        if (foods.isEmpty()) {
+            return usage;
+        }
+        var query = entityManager.createQuery("SELECT e.food.id, MAX(e.day), COUNT(e) FROM DiaryEntry e"
+                        + " WHERE e.deleted = false AND e.owner.id = :owner AND e.food.id IN :foods"
+                        + (from == null ? "" : " AND e.day >= :from") + " GROUP BY e.food.id", Object[].class)
+                .setParameter("owner", user.getId())
+                .setParameter("foods", foods);
+        if (from != null) {
+            query.setParameter("from", DayKeys.of(from));
+        }
+        for (Object[] row : query.getResultList()) {
+            usage.put(((Number) row[0]).longValue(), new Usage(DayKeys.parse((String) row[1]), ((Number) row[2]).longValue()));
+        }
+        return usage;
+    }
+
+    @Override
     public List<DiaryEntry> findAllByFood(Food food) throws Exception {
         return hydrateAll(entityManager.createQuery("SELECT e FROM DiaryEntry e WHERE e.deleted = false"
                         + " AND e.food.id = :food ORDER BY e.id", DiaryEntry.class)

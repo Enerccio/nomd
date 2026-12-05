@@ -227,13 +227,19 @@ struct ServerPhoto: View {
 
     let source: Source
     var size: CGFloat = 44
+    /// The whole picture in the square (else it fills the square).
+    var fit = false
     @State private var data: Data?
 
     var body: some View {
         Group {
             #if canImport(UIKit)
             if let data, let image = UIImage(data: data) {
-                Image(uiImage: image).resizable().scaledToFill()
+                if fit {
+                    Image(uiImage: image).resizable().scaledToFit()
+                } else {
+                    Image(uiImage: image).resizable().scaledToFill()
+                }
             } else {
                 placeholder
             }
@@ -255,6 +261,30 @@ struct ServerPhoto: View {
     private var placeholder: some View {
         RoundedRectangle(cornerRadius: size / 6).fill(.quaternary)
             .overlay(Image(systemName: "photo").foregroundStyle(.secondary))
+    }
+}
+
+/// A small photo from the server; a tap shows it large.
+struct ZoomablePhoto: View {
+    let source: ServerPhoto.Source
+    var size: CGFloat = 44
+    @State private var large = false
+
+    var body: some View {
+        Button { large = true } label: { ServerPhoto(source: source, size: size) }
+            .buttonStyle(.plain)
+            .accessibilityLabel(Text("Photo"))
+            .sheet(isPresented: $large) {
+                NomdNavigation {
+                    GeometryReader { space in
+                        ServerPhoto(source: source, size: max(44, min(space.size.width, space.size.height) - 32), fit: true)
+                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    }
+                    .toolbar {
+                        ToolbarItem(placement: .confirmationAction) { Button("Close") { large = false } }
+                    }
+                }
+            }
     }
 }
 

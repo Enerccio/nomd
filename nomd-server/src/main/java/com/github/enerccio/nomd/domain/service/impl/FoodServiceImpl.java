@@ -16,12 +16,14 @@ import com.github.enerccio.nomd.domain.model.Portion;
 import com.github.enerccio.nomd.domain.model.impl.Food;
 import com.github.enerccio.nomd.domain.model.impl.FoodNutrient;
 import com.github.enerccio.nomd.domain.model.impl.RecipeIngredient;
+import com.github.enerccio.nomd.domain.repository.DiaryEntryRepository;
 import com.github.enerccio.nomd.domain.repository.FoodNutrientRepository;
 import com.github.enerccio.nomd.domain.repository.FoodRepository;
 import com.github.enerccio.nomd.domain.repository.FoodTextQuery;
 import com.github.enerccio.nomd.domain.reference.ReferenceStore;
 import com.github.enerccio.nomd.domain.repository.RecipeIngredientRepository;
 import com.github.enerccio.nomd.domain.service.FoodService;
+import com.github.enerccio.nomd.domain.service.TrackingStartService;
 import org.hibernate.Hibernate;
 import org.springframework.beans.factory.annotation.Autowired;
 
@@ -39,6 +41,12 @@ public class FoodServiceImpl extends ExtendableServiceImpl<Food, FoodRepository>
 
     @Autowired
     private AdminGuard adminGuard;
+
+    @Autowired
+    private DiaryEntryRepository diaryEntryRepository;
+
+    @Autowired
+    private TrackingStartService trackingStart;
 
     @Autowired
     private ResourceService resourceService;
@@ -62,12 +70,77 @@ public class FoodServiceImpl extends ExtendableServiceImpl<Food, FoodRepository>
     @CommonTxReadOnly
     public List<Food> search(String text, int limit) throws Exception {
         String query = FoodTextQuery.of(text, FoodTextQuery.Mode.ALL);
+        // the stored foods are read in a window of their own, so the latest used is found among all of them
+        int window = limit <= 0 ? limit : Math.max(limit, STORED_WINDOW);
         if (query == null) {
             // blank, or only punctuation: the stored foods, or what contains it
-            return getRepository().findVisible(currentUser, text, limit);
+            return merge(limit, byUse(text, getRepository().findVisible(currentUser, text, window)));
         }
         // the user's own and the stored shared foods (the used ones of the databases) first, then the databases'
-        return merge(limit, getRepository().findRanked(currentUser, query, false, limit), reference(referenceStore.search(query, limit)));
+        return merge(limit, byUse(text, getRepository().findRanked(currentUser, query, false, window)),
+                reference(referenceStore.search(query, limit)));
+    }
+
+    /** How many stored foods a search orders by their use before it is cut to its limit. */
+    private static final int STORED_WINDOW = 200;
+
+    /**
+     * The stored foods: the user's own and the database foods they logged, the best match first (the name is the
+     * text, then starts with it, then the rest), and among matches as good the latest used first: logged last (before the start of the tracking not counted), or made last
+     * when it is the user's own (a recipe of a newer date in its name comes before the older ones), then the most
+     * logged; then the database foods never logged, in the order found.
+     */
+    private List<Food> byUse(String text, List<Food> found) throws Exception {
+        if (found.size() < 2) {
+            return found;
+        }
+        List<Long> ids = new ArrayList<>();
+        for (Food food : found) {
+            if (food.getId() != null) {
+                ids.add(food.getId());
+            }
+        }
+        Map<Long, DiaryEntryRepository.Usage> usage = diaryEntryRepository.findUsage(currentUser, ids,
+                trackingStart.start());
+        String plain = plain(text);
+        Map<Food, Integer> tiers = new java.util.IdentityHashMap<>();
+        Map<Food, java.time.LocalDate> lastUse = new java.util.IdentityHashMap<>();
+        for (Food food : found) {
+            String name = plain(food.getName());
+            tiers.put(food, plain.isEmpty() || name.equals(plain) ? 0 : name.startsWith(plain) ? 1 : 2);
+            DiaryEntryRepository.Usage used = food.getId() == null ? null : usage.get(food.getId());
+            java.time.LocalDate last = used == null ? null : used.lastDay();
+            if (food.getOwner() != null && food.getCreation() != null) {
+                java.time.LocalDate made = food.getCreation().toInstant().atZone(java.time.ZoneId.systemDefault())
+                        .toLocalDate();
+                last = last == null || made.isAfter(last) ? made : last;
+            }
+            lastUse.put(food, last);
+        }
+        // the user's own and the database foods they logged first; a database food never logged after them
+        List<Food> ordered = new ArrayList<>();
+        List<Food> unused = new ArrayList<>();
+        for (Food food : found) {
+            (food.getOwner() != null || food.getId() != null && usage.containsKey(food.getId()) ? ordered : unused)
+                    .add(food);
+        }
+        ordered.sort(java.util.Comparator.<Food>comparingInt(tiers::get)
+                .thenComparing(lastUse::get, java.util.Comparator.nullsLast(java.util.Comparator.reverseOrder()))
+                .thenComparing(food -> {
+                    DiaryEntryRepository.Usage used = food.getId() == null ? null : usage.get(food.getId());
+                    return used == null ? 0L : used.count();
+                }, java.util.Comparator.reverseOrder()));
+        ordered.addAll(unused);
+        return ordered;
+    }
+
+    /** Lower case without diacritics and with single spaces, for comparing a name with the typed text. */
+    private static String plain(String text) {
+        if (text == null) {
+            return "";
+        }
+        return java.text.Normalizer.normalize(text, java.text.Normalizer.Form.NFD).replaceAll("\\p{M}+", "")
+                .toLowerCase(java.util.Locale.ROOT).trim().replaceAll("\\s+", " ");
     }
 
     @Override
