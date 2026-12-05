@@ -6,8 +6,10 @@ import Foundation
 
 /// A food to log.
 public struct EntryInput: Codable, Hashable, Sendable {
+    /// The food: its id (uuid), source:id of a food database, or the number the assistant's tools name it by.
     public var food: String
     public var amount: Double
+    /// One of the food's portions, by its key or its name; none: the amount is grams.
     public var portion: String?
     public var mealGroup: String?
     public var time: String?

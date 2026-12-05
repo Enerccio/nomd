@@ -51,6 +51,12 @@ public interface DiaryAssistantService {
         void toolCalled(String name, String arguments);
     }
 
+    /**
+     * The tools of the diary's model ({@link com.github.enerccio.nomd.domain.assistant.DiaryTools}) bound for a caller outside
+     * the web, an agent on the MCP endpoint: no rows are selected.
+     */
+    com.github.enerccio.llm.commons.domain.service.function.FunctionSet diaryTools();
+
     /** The model the diary asks: the user's default model, else their only one; {@code null} when there is none. */
     AI model() throws Exception;
 

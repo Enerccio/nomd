@@ -45,6 +45,8 @@
         <property name="defaultEveryone" value="true" />
     </bean>
     <bean class="com.github.enerccio.llm.commons.domain.security.service.impl.DeviceAuthorizationServiceImpl" />
+    <!-- the login of agents' apps (MCP clients): the authorization code grant with PKCE -->
+    <bean class="com.github.enerccio.llm.commons.domain.security.service.impl.AuthorizationCodeServiceImpl" />
 
     <bean class="com.github.enerccio.llm.commons.api.ApiDispatcher" />
 
@@ -57,6 +59,8 @@
     <bean class="com.github.enerccio.nomd.api.AssistantApi" />
     <bean class="com.github.enerccio.nomd.api.HealthApi" />
     <bean class="com.github.enerccio.nomd.api.NomdApi" />
+    <!-- the tools of the MCP endpoint (/api/v1/mcp) -->
+    <bean class="com.github.enerccio.nomd.api.NomdMcpTools" />
 
     <!-- the places of the UI where extensions put what they add, whatever application they run in: panels of the user's settings
          (shown in User Settings → Extensions) and buttons next to a run of a kind of inference (the prompt history's) -->

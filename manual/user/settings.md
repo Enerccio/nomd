@@ -141,6 +141,7 @@ Programs, scripts and the [phone app](phone/index.md) use nomd through its HTTP 
 - **Pair a device** logs the [iPhone app](phone/ios.md) in without typing: it shows a QR code that the phone's camera, or the app's own scanner, reads.
   Keep the window open until it says the device is connected.
 - **Connect a device** is the same for a device that shows a code (like `WDJB-MJHT`): type it and approve.
+- An AI agent's app that you [connect](agents.md) is listed here too, by its name.
 - The table lists your keys and devices with their **Name**, a start of the **Key**, the **Access**, and when each was **Created**, **Expires** and was **Last used**.
   The pencil changes a key, **Revoke** (the bin) takes access away from a key or a device.
 

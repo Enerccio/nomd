@@ -16,7 +16,7 @@ verified: d234179
 # HTTP API
 
 nomd's HTTP API is what the phone apps use, and what a script or another program can use. It covers everything a phone user does
-without the web. It is **not** an MCP server: no MCP endpoint is built yet (see the end of this page).
+without the web. An agent uses a part of it through the MCP endpoint (see the end of this page).
 
 ## The source of truth: nomd-protocol
 
@@ -93,6 +93,12 @@ The platform's, used unchanged (its manual has the details):
     opens it in the app, which sends the `offer` back as `pairing_offer`, and the screen that showed the code approves the device by
     itself.
 
+  - the **authorization code grant with PKCE** (`/oauth/authorize`, `/oauth/register`): what an MCP client (an agent's app) uses.
+    It finds the server from the `401` of `/api/v1/mcp` (`WWW-Authenticate: Bearer resource_metadata=...`,
+    `/.well-known/oauth-protected-resource`), registers itself, and sends the browser to `/?authorize=<request>`, where `Main`
+    opens the platform's `AuthorizationDialog` after the login. The bean is `AuthorizationCodeServiceImpl` in
+    `services-config.xml`.
+
   An access token is short-lived and is renewed with the refresh token (`NomdClient` does that, one refresh at a time).
 - Both the OAuth login and the API for every user are **on by default in nomd** (`ApiAccessServiceImpl` in `services-config.xml`:
   `defaultOauth`, `defaultEveryone`); an administrator changes that in Admin → API access. The address devices are sent to is
@@ -123,7 +129,24 @@ and removes. Rows of other origins (typed by the user, imported) are never touch
 Measurements are keyed by metric and time (origin `apple_health`), workouts by the health store's id (`apple_health:<id>`). See
 [iOS app](ios-app.md).
 
-## MCP: not built yet
+## MCP
 
-`DESIGN.md` plans an MCP server as a thin layer that exposes the same operations as tools, so the API and the MCP cannot drift apart.
-There is no MCP code in the repository yet.
+`POST /api/v1/mcp` is the platform's MCP endpoint (`McpServer`, JSON-RPC over Streamable HTTP without sessions; its manual has
+the protocol). nomd gives its tools with the bean `NomdMcpTools` (an `McpToolProvider` in the `api` package), with
+`instructions` for the agent:
+
+- **The diary model's tools** (`DiaryTools`, text answers): `search_foods`, `food`, `day`, `week`, `days`, `biometrics`,
+  `top_foods`, through `McpTool.functions` on `DiaryAssistantService.diaryTools()` (bound with no selection; `selected_items`
+  is left out, as the web's selection means nothing to an agent).
+- **Routes of the API** (`McpTool.route`, JSON answers), so a tool and its route can't drift apart: reading `day_entries`
+  (`GET /days/{day}`, the ids to change entries), `calendar`, `find_barcode`, `targets`, `catalog`, `find_activity`; logging
+  `log_food`, `change_entry`, `remove_entry`, `log_exercise`, `record_measurement`, `take_supplements`, `finish_day`. A key
+  with `READ` sees the reading ones, `WRITE` all.
+
+The tools name foods by a number (`DiaryAssistantService.foodId`) and the API by a uuid; `ApiViews.food` takes both, and
+`source:id` of a database. A portion is named by its key or its name (`DiaryApi.portionKey`).
+
+There is **no tool that creates or changes a food**: the model never invents nutrient values (DESIGN.md, Principles). A
+missing food is added in nomd, from its label by the photo assistant, whose values are read from the label and not made up.
+A new tool goes into `NomdMcpTools` (a route with its arguments' schema, or a function of `DiaryTools`) and into
+`NomdMcpToolsTest`; the user page `manual/user/agents.md` lists what an agent can do.

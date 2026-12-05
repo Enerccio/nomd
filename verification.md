@@ -74,3 +74,4 @@ is unverified, whatever wrote it.
 | `44b8ffd` |  | `claude-opus-5-5` | yes (auto) |
 | `d234179` |  | `claude-opus-5-5` (screenshots, setup); `claude-sonnet-5-5` (manual pages) | no |
 | `eacebb7` |  | `claude-opus-5-5` | yes (auto) |
+| `4c4f4ef` |  | `claude-opus-5-5` | yes (auto) |

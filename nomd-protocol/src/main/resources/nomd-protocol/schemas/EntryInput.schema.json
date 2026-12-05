@@ -10,13 +10,15 @@
   ],
   "properties": {
     "food": {
-      "type": "string"
+      "type": "string",
+      "description": "The food: its id (uuid), source:id of a food database, or the number the assistant's tools name it by."
     },
     "amount": {
       "type": "number"
     },
     "portion": {
-      "type": "string"
+      "type": "string",
+      "description": "One of the food's portions, by its key or its name; none: the amount is grams."
     },
     "mealGroup": {
       "type": "string"

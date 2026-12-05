@@ -9,7 +9,8 @@
       "type": "number"
     },
     "portion": {
-      "type": "string"
+      "type": "string",
+      "description": "One of the food's portions, by its key or its name; none: the amount is grams."
     },
     "time": {
       "type": "string",

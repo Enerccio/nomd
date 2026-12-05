@@ -7,6 +7,7 @@ import com.github.enerccio.llm.commons.api.ApiRoute;
 import com.github.enerccio.llm.commons.domain.service.SettingService;
 import com.github.enerccio.nomd.domain.collections.Nutrient;
 import com.github.enerccio.nomd.domain.model.MealGroup;
+import com.github.enerccio.nomd.domain.model.Portion;
 import com.github.enerccio.nomd.domain.model.impl.Biometric;
 import com.github.enerccio.nomd.domain.model.impl.DiaryDay;
 import com.github.enerccio.nomd.domain.model.impl.DiaryEntry;
@@ -187,11 +188,23 @@ public class DiaryApi implements NomdApi.Area {
         return group == null ? null : MealGroup.resolve(setting().getMealGroups(), group);
     }
 
+    /**
+     * The key of the food's portion a call names: its key, or its name in any case (what an agent reads in the food's
+     * description); anything else as it is, which the diary refuses.
+     */
+    static String portionKey(Food food, String portion) {
+        if (portion == null || food == null || food.getPortion(portion) != null) {
+            return portion;
+        }
+        return food.getPortions().stream().filter(p -> p.name() != null && p.name().strip().equalsIgnoreCase(portion.strip()))
+                .map(Portion::key).findFirst().orElse(portion);
+    }
+
     private ApiResponse addEntry(ApiCall call) throws Exception {
         JsonObject body = ApiJson.body(call);
         Food food = views.food(ApiJson.requiredString(body, "food"));
         DiaryEntry entry = diaryService.add(day(call), food, ApiJson.requiredNumber(body, "amount"),
-                ApiJson.string(body, "portion"), group(body), time(ApiJson.string(body, "time")));
+                portionKey(food, ApiJson.string(body, "portion")), group(body), time(ApiJson.string(body, "time")));
         return ApiJson.ok(views.entry(entry));
     }
 
@@ -231,7 +244,7 @@ public class DiaryApi implements NomdApi.Area {
         DiaryEntry entry = entry(call);
         JsonObject body = ApiJson.body(call);
         Double amount = ApiJson.number(body, "amount");
-        String portion = ApiJson.has(body, "amount") ? ApiJson.string(body, "portion") : entry.getPortion();
+        String portion = ApiJson.has(body, "amount") ? portionKey(entry.getFood(), ApiJson.string(body, "portion")) : entry.getPortion();
         String time = ApiJson.has(body, "time") ? time(ApiJson.string(body, "time")) : entry.getTime();
         entry = diaryService.change(entry, amount == null ? entry.getAmount() == null ? 0 : entry.getAmount() : amount,
                 portion, time);

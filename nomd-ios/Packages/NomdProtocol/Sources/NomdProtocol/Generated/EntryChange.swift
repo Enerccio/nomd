@@ -7,6 +7,7 @@ import Foundation
 /// A change of an entry: a field left out keeps its value (the portion goes with the amount).
 public struct EntryChange: Codable, Hashable, Sendable {
     public var amount: Double?
+    /// One of the food's portions, by its key or its name; none: the amount is grams.
     public var portion: String?
     public var time: String?
     public var mealGroup: String?

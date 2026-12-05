@@ -53,8 +53,9 @@ public class ApiViews {
         if (id != null && !id.isBlank()) {
             String text = id.strip();
             int colon = text.indexOf(':');
+            // source:id of a database, the uuid, or the number the assistant's tools name foods by (MCP clients get both)
             food = colon > 0 ? foodService.findReference(text.substring(0, colon), text.substring(colon + 1))
-                    : foodService.findVisible(text);
+                    : text.matches("\\d{1,18}") ? foodService.findVisible(Long.parseLong(text)) : foodService.findVisible(text);
         }
         if (food == null || food.isDeleted()) {
             throw new ApiException(404, "No food " + id);

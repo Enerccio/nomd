@@ -283,6 +283,12 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
         return converse(ai, payload, diaryTools(selection), progress, cancelled);
     }
 
+    @Override
+    @NoTx
+    public FunctionSet diaryTools() {
+        return diaryTools(List.of());
+    }
+
     private FunctionSet diaryTools(List<Selected> selection) {
         return inferenceServices.getFunctionRegistry().bind(DiaryTools.class, new Tools(selection));
     }

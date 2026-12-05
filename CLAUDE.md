@@ -10,7 +10,7 @@ decided, the data model, the Cronometer import, the roadmap and the open decisio
 
 Status: `nomd-server` boots on the platform (login, then a workspace with the diary, the food sections and the
 platform's parts); the entities, schema and services of foods, recipes, the diary, targets, biometrics, exercise,
-cookware and batches exist and are tested. The diary, foods and recipes have a UI; the HTTP API (`api` package, `/api/v1`) covers what the phone apps do, and the iOS app (`nomd-ios`) uses it.
+cookware and batches exist and are tested. The diary, foods and recipes have a UI; the HTTP API (`api` package, `/api/v1`) covers what the phone apps do, and the iOS app (`nomd-ios`) uses it. The MCP server is the platform's `/api/v1/mcp` with nomd's tools in `NomdMcpTools` (no tool creates foods).
 
 nomd is an application of the platform **llm-vaadin-commons** (git submodule `llm-vaadin-commons/`, package
 `com.github.enerccio.llm.commons`, its own `CLAUDE.md` and manual): users, permissions, settings, AIs and limits,
