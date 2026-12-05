@@ -1010,6 +1010,24 @@
     background: #d99100;
 }
 
+/* the water estimated by difference for foods without a water value: hatched, behind the known water of food */
+.diary-bar-water .diary-bar-fill-estimated:not(.diary-bar-warning) {
+    background: repeating-linear-gradient(135deg, #8fd3e0 0 4px, #c7e9f0 4px 8px);
+}
+
+.diary-bar-fill-known {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    border-radius: 4px;
+    background: #8fd3e0;
+}
+
+.diary-bar-warning .diary-bar-fill-known {
+    background: #f3c25a;
+}
+
 .diary-bar-actions {
     display: flex;
     align-items: center;
@@ -1645,5 +1663,37 @@
 
 .webhook-hint {
     color: var(--lumo-secondary-text-color);
+    font-size: var(--lumo-font-size-s);
+}
+
+/* estimating the water of foods without one */
+.water-estimate-dialog {
+    width: min(1100px, 95vw);
+}
+
+.water-estimate-intro {
+    color: var(--lumo-secondary-text-color);
+    font-size: var(--lumo-font-size-s);
+    margin-bottom: var(--lumo-space-s);
+    max-width: 70em;
+}
+
+.water-estimate-grid {
+    height: min(60vh, 560px);
+}
+
+.water-estimate-field {
+    width: 100%;
+}
+
+.water-estimate-reason {
+    white-space: normal;
+    font-size: var(--lumo-font-size-s);
+    color: var(--lumo-secondary-text-color);
+}
+
+.water-estimate-status {
+    display: block;
+    margin-top: var(--lumo-space-s);
     font-size: var(--lumo-font-size-s);
 }

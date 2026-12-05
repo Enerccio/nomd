@@ -278,6 +278,12 @@ public class NomdLocalizationBundleFR extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_DELIVERY_CODE, "Code");
         setValue(NM_L.LABEL_DELIVERY_ATTEMPTS, "Tentatives");
         setValue(NM_L.LABEL_DELIVERY_ERROR, "Problème");
+        setValue(NM_L.LABEL_ESTIMATE_WATER, "Estimer l'eau");
+        setValue(NM_L.LABEL_WATER_BY_DIFFERENCE, "Par différence");
+        setValue(NM_L.LABEL_WATER_PER_100_G, "Eau pour 100 g");
+        setValue(NM_L.LABEL_WATER_REASON, "Sur quoi repose l'estimation");
+        setValue(NM_L.LABEL_ASK_AI, "Demander à l'IA");
+        setValue(NM_L.LABEL_SAVE_CHECKED, "Enregistrer la sélection");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Désinstallé");
@@ -538,6 +544,7 @@ public class NomdLocalizationBundleFR extends TextBundleBase<NM_L> {
         setValue(NM_L.ERROR_TRANSLATION_FAILED, "La traduction s'est arrêtée : %s");
         setValue(NM_L.ERROR_SHARES_NOT_100, "Les parts des protéines, des glucides et des lipides doivent faire 100 % au total.");
         setValue(NM_L.ERROR_WEBHOOK_SAVE, "Le webhook n'a pas été enregistré : %s");
+        setValue(NM_L.ERROR_WATER_ESTIMATE_FAILED, "L'estimation de l'eau a échoué : %s");
 
         // --- MSG ---
         setValue(NM_L.MSG_EXTENSION_INSTALLED_SUCCESS, "Extension chargée.");
@@ -710,6 +717,19 @@ public class NomdLocalizationBundleFR extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_WATER_FOOD, "%s saisis + %s dans les aliments et boissons");
         setValue(NM_L.MSG_WATER_ADD_OTHER, "Ajouter une autre quantité…");
         setValue(NM_L.MSG_WATER_REMOVE_OTHER, "Retirer une autre quantité…");
+        setValue(NM_L.MSG_WATER_FOOD_ESTIMATED, "%s saisis + %s dans les aliments et boissons, dont %s estimés");
+        setValue(NM_L.MSG_WATER_FOOD_ESTIMATE_HINT, "Les aliments sans valeur d'eau sont comptés par différence : 100 g moins protéines, lipides, glucides, alcool et cendres. Estimez leur eau pour la remplacer.");
+        setValue(NM_L.MSG_WATER_ESTIMATE_INTRO, "Ces aliments n'ont pas de valeur d'eau, l'eau de vos aliments est donc sous-comptée. Demandez à l'IA de l'estimer à partir des valeurs de chaque aliment et d'aliments semblables des bases de données, vérifiez les chiffres (l'estimation par différence est à côté), puis enregistrez ceux que vous gardez. Les valeurs enregistrées sont marquées comme estimées par l'IA.");
+        setValue(NM_L.MSG_WATER_ESTIMATE_NONE, "Tous les aliments ici ont une valeur d'eau.");
+        setValue(NM_L.MSG_WATER_ESTIMATE_SHARED, "Un aliment d'une base de données : seul un administrateur le modifie.");
+        setValue(NM_L.MSG_WATER_ESTIMATE_PROGRESS, "%d aliments estimés sur %d…");
+        setValue(NM_L.MSG_WATER_ESTIMATE_DONE, "L'IA a proposé l'eau de %d aliments sur %d.");
+        setValue(NM_L.MSG_WATER_ESTIMATE_NO_GUESS, "L'IA n'a pas pu le dire.");
+        setValue(NM_L.MSG_WATER_ESTIMATE_SAVED, "Eau de %d aliments enregistrée ; %d recettes recalculées.");
+        setValue(NM_L.MSG_WATER_ESTIMATE_DAY, "Estimer l'eau des aliments du jour…");
+        setValue(NM_L.MSG_WATER_ESTIMATE_DIARY_HINT, "Estimer l'eau de tous les aliments saisis qui n'en ont pas");
+        setValue(NM_L.MSG_WATER_ESTIMATE_FOOD_HINT, "Estimer l'eau de cet aliment (d'une recette : de ses ingrédients) avec l'IA");
+        setValue(NM_L.MSG_HINT_WATER_ESTIMATED, "L'eau (%s g pour 100 g) est estimée par l'IA ; saisissez une valeur pour la remplacer.");
         setValue(NM_L.DESC_USERNAME, "Votre nom : le nom complet de votre compte, sinon l'identifiant.");
         setValue(NM_L.DESC_LANGUAGE, "La langue de l'interface, celle dans laquelle répondre.");
         setValue(NM_L.DESC_TODAY, "La date d'aujourd'hui.");

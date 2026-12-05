@@ -67,6 +67,15 @@ public interface FoodEditService {
     Saved saveRecipe(Food recipe, List<RecipeIngredient> ingredients) throws Exception;
 
     /**
+     * Sets one value of a food (not a recipe) with where it came from, then computes again the recipes using it (the
+     * user's; everyone's for a shared food, which only an administrator changes). Returns how many recipes were
+     * computed.
+     *
+     * @throws SecurityException when the food is neither the user's nor (for an administrator) shared
+     */
+    int setValue(Food food, Nutrient nutrient, Double amount, String valueSource) throws Exception;
+
+    /**
      * Copies a food (the user's own or a shared one) into a new food of the user's with the name: its portions,
      * barcodes, notes and values (keeping where the values came from); a recipe with its ingredients.
      */

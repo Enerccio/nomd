@@ -32,6 +32,8 @@ import com.github.enerccio.nomd.domain.service.DiaryEntryService;
 import com.github.enerccio.nomd.domain.service.EnergyProfileService;
 import com.github.enerccio.nomd.domain.service.ExerciseService;
 import com.github.enerccio.nomd.domain.service.SupplementStackService;
+import com.github.enerccio.nomd.domain.service.WaterEstimateService;
+import com.github.enerccio.nomd.ui.workspace.foods.WaterEstimateDialog;
 import com.github.enerccio.nomd.loc.NM_L;
 import com.github.enerccio.nomd.ui.DayTurn;
 import com.github.enerccio.nomd.ui.NomdCssStyles;
@@ -100,6 +102,9 @@ public class DiaryPart implements WorkspaceComponent {
 
     @Autowired
     private DiaryDayService diaryDayService;
+
+    @Autowired
+    private WaterEstimateService waterEstimateService;
 
     @Autowired
     private BiometricService biometricService;
@@ -178,6 +183,7 @@ public class DiaryPart implements WorkspaceComponent {
         table.setOnSelection(this::showSelection);
         info.setOnEvaluate(this::evaluate);
         info.setOnWater(this::addWater, this::editWater);
+        info.setOnWaterEstimate(this::estimateWater);
         calendar.create();
         calendar.setLoader((from, to) -> new DiaryCalendar.Marks(
                 new HashSet<>(diaryService.findLoggedDays(from, to)),
@@ -294,6 +300,18 @@ public class DiaryPart implements WorkspaceComponent {
         }
     }
 
+    /** The water bar's menu: the foods of the shown day without a water value, to estimate theirs. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            locals = {@APILocals(name = "e", type = Exception.class)})
+    private void estimateWater() {
+        try {
+            new WaterEstimateDialog(waterEstimateService.candidates(diaryService.findDay(day)), this::reload).open();
+        } catch (Exception e) {
+            UIUtils.internalServerError(loc, e);
+        }
+    }
+
     /** The water bar's edit button: the dialog to enter the shown day's water. */
     @PublicAPI(from = "0.1.0",
             returns = @APIReturn(type = void.class),
@@ -360,7 +378,8 @@ public class DiaryPart implements WorkspaceComponent {
         List<DiaryInfoPanel.Share> byCategory = categories.entrySet().stream()
                 .map(c -> new DiaryInfoPanel.Share(c.getKey(), c.getValue())).toList();
         info.show(new DiaryInfoPanel.DayInfo(burned, profile.limit(), profile.exerciseAddsToBudget(), dayTotals,
-                byGroup, byCategory, entries.size(), completed, setting, diaryDayService.water(day)));
+                byGroup, byCategory, entries.size(), completed, setting, diaryDayService.water(day),
+                waterEstimateService.missingWater(entries)));
         showHeader();
         showSelection(List.of());
         chat.refreshModel();

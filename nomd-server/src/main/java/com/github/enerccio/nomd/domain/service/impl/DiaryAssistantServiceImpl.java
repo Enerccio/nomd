@@ -23,6 +23,7 @@ import com.github.enerccio.nomd.domain.assistant.DiaryTools;
 import com.github.enerccio.nomd.domain.assistant.LabelTools;
 import com.github.enerccio.nomd.domain.assistant.PhotoTools;
 import com.github.enerccio.nomd.domain.assistant.RecipeTools;
+import com.github.enerccio.nomd.domain.assistant.WaterTools;
 import com.github.enerccio.nomd.domain.collections.MatchMethod;
 import com.github.enerccio.nomd.domain.collections.Provenance;
 import com.github.enerccio.nomd.domain.model.Amounts;
@@ -379,6 +380,74 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
             }
         }
         return images;
+    }
+
+    // --- the water of foods without one ---
+
+    @Override
+    @NoTx
+    public Map<Long, WaterGuess> estimateWater(AI ai, List<Food> foods, Progress progress, BooleanSupplier cancelled)
+            throws Exception {
+        if (ai == null) {
+            throw new IllegalArgumentException("Estimating water needs a model");
+        }
+        if (foods.size() > WATER_CHUNK) {
+            throw new IllegalArgumentException("At most " + WATER_CHUNK + " foods at once");
+        }
+        StringBuilder asked = new StringBuilder("Estimate the water of these foods:\n\n");
+        Set<Long> ids = new HashSet<>();
+        for (Food food : foods) {
+            ids.add(food.getId());
+            asked.append(details(food)).append('\n');
+        }
+        List<LLMChatMessage> payload = new ArrayList<>();
+        payload.add(LLMChatMessage.of(LLMRole.SYSTEM, DiaryPrompts.WATER.strip()));
+        payload.add(LLMChatMessage.of(LLMRole.USER, asked.toString().strip()));
+        WaterToolsImpl tools = new WaterToolsImpl(ids);
+        converse(ai, payload, inferenceServices.getFunctionRegistry().bind(WaterTools.class, tools), progress, cancelled);
+        return tools.guesses;
+    }
+
+    /** The water tools of one request: the lookups of the diary's tools, the proposals kept for the foods asked. */
+    private final class WaterToolsImpl implements WaterTools {
+
+        private final Set<Long> asked;
+        private final Map<Long, WaterGuess> guesses = new LinkedHashMap<>();
+        private final Tools lookups = new Tools(List.of());
+
+        WaterToolsImpl(Set<Long> asked) {
+            this.asked = asked;
+        }
+
+        @Override
+        public void searchFoods(FunctionContinuation continuation, String query, Integer limit) {
+            lookups.searchFoods(continuation, query, limit);
+        }
+
+        @Override
+        public void food(FunctionContinuation continuation, String id) {
+            lookups.food(continuation, id);
+        }
+
+        @Override
+        public void proposeWater(FunctionContinuation continuation, String food, Double grams, String reason) {
+            try {
+                Food found = lookUp(food);
+                if (found == null || !asked.contains(found.getId())) {
+                    continuation.complete("Food " + food + " is not one of the foods asked about.");
+                    return;
+                }
+                if (grams == null || grams.isNaN() || grams < 0 || grams > 100) {
+                    continuation.complete("The water must be between 0 and 100 g per 100 g.");
+                    return;
+                }
+                guesses.put(found.getId(), new WaterGuess(grams, reason == null ? "" : reason.strip()));
+                continuation.complete("Proposed " + num(grams) + " g of water per 100 g for " + found.getName() + ".");
+            } catch (Exception e) {
+                log.warn("propose_water failed", e);
+                continuation.fail(e);
+            }
+        }
     }
 
     // --- the recipe assistant ---

@@ -278,6 +278,12 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_DELIVERY_CODE, "코드");
         setValue(NM_L.LABEL_DELIVERY_ATTEMPTS, "시도");
         setValue(NM_L.LABEL_DELIVERY_ERROR, "문제");
+        setValue(NM_L.LABEL_ESTIMATE_WATER, "수분 추정");
+        setValue(NM_L.LABEL_WATER_BY_DIFFERENCE, "차감법");
+        setValue(NM_L.LABEL_WATER_PER_100_G, "100 g당 수분");
+        setValue(NM_L.LABEL_WATER_REASON, "추정의 근거");
+        setValue(NM_L.LABEL_ASK_AI, "AI에게 묻기");
+        setValue(NM_L.LABEL_SAVE_CHECKED, "선택한 항목 저장");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "설치 제거됨");
@@ -538,6 +544,7 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.ERROR_TRANSLATION_FAILED, "번역이 중단되었습니다: %s");
         setValue(NM_L.ERROR_SHARES_NOT_100, "단백질, 탄수화물, 지방의 비율을 합하면 100 %가 되어야 합니다.");
         setValue(NM_L.ERROR_WEBHOOK_SAVE, "웹훅을 저장하지 못했습니다: %s");
+        setValue(NM_L.ERROR_WATER_ESTIMATE_FAILED, "수분 추정에 실패했습니다: %s");
 
         // --- MSG ---
         setValue(NM_L.MSG_EXTENSION_INSTALLED_SUCCESS, "확장 기능을 불러왔습니다.");
@@ -710,6 +717,19 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_WATER_FOOD, "기록 %s + 음식과 음료 %s");
         setValue(NM_L.MSG_WATER_ADD_OTHER, "다른 양 추가…");
         setValue(NM_L.MSG_WATER_REMOVE_OTHER, "다른 양 빼기…");
+        setValue(NM_L.MSG_WATER_FOOD_ESTIMATED, "기록 %s + 음식과 음료 %s (그중 추정 %s)");
+        setValue(NM_L.MSG_WATER_FOOD_ESTIMATE_HINT, "수분 값이 없는 식품은 차감법으로 계산합니다: 100 g에서 단백질, 지방, 탄수화물, 알코올, 회분을 뺀 값입니다. 수분을 추정하면 대체됩니다.");
+        setValue(NM_L.MSG_WATER_ESTIMATE_INTRO, "이 식품들은 수분 값이 없어서 음식의 수분이 적게 계산됩니다. AI에게 각 식품의 값과 데이터베이스의 비슷한 식품으로 추정하게 하고, 숫자를 확인한 뒤(옆에 차감법 추정이 있습니다) 남길 것을 저장하세요. 저장한 값은 AI 추정으로 표시됩니다.");
+        setValue(NM_L.MSG_WATER_ESTIMATE_NONE, "여기 있는 식품은 모두 수분 값이 있습니다.");
+        setValue(NM_L.MSG_WATER_ESTIMATE_SHARED, "데이터베이스의 식품: 관리자만 변경할 수 있습니다.");
+        setValue(NM_L.MSG_WATER_ESTIMATE_PROGRESS, "%d / %d개 식품 추정함…");
+        setValue(NM_L.MSG_WATER_ESTIMATE_DONE, "AI가 %d / %d개 식품의 수분을 제안했습니다.");
+        setValue(NM_L.MSG_WATER_ESTIMATE_NO_GUESS, "AI가 판단하지 못했습니다.");
+        setValue(NM_L.MSG_WATER_ESTIMATE_SAVED, "%d개 식품의 수분을 저장했습니다. 레시피 %d개를 다시 계산했습니다.");
+        setValue(NM_L.MSG_WATER_ESTIMATE_DAY, "그날 식품의 수분 추정…");
+        setValue(NM_L.MSG_WATER_ESTIMATE_DIARY_HINT, "수분 값이 없는 기록된 모든 식품의 수분 추정");
+        setValue(NM_L.MSG_WATER_ESTIMATE_FOOD_HINT, "이 식품(레시피는 재료)의 수분을 AI로 추정");
+        setValue(NM_L.MSG_HINT_WATER_ESTIMATED, "수분(100 g당 %s g)은 AI 추정입니다. 값을 입력하면 대체됩니다.");
         setValue(NM_L.DESC_USERNAME, "사용자의 이름: 계정의 전체 이름이며, 없으면 로그인 이름.");
         setValue(NM_L.DESC_LANGUAGE, "인터페이스 언어이자 답변에 사용할 언어.");
         setValue(NM_L.DESC_TODAY, "오늘 날짜.");

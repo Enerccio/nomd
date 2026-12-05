@@ -183,6 +183,8 @@ public final class NomdCssStyles {
     public static final String DIARY_BAR_WATER = "diary-bar-water";
     public static final String DIARY_BAR_FILL_FOOD = "diary-bar-fill-food";
     public static final String DIARY_BAR_FILL_LOGGED = "diary-bar-fill-logged";
+    public static final String DIARY_BAR_FILL_KNOWN = "diary-bar-fill-known";
+    public static final String DIARY_BAR_FILL_ESTIMATED = "diary-bar-fill-estimated";
     public static final String DIARY_BAR_ACTIONS = "diary-bar-actions";
     public static final String DIARY_SUMMARY = "diary-summary";
     public static final String DIARY_NOTE = "diary-note";
@@ -268,4 +270,10 @@ public final class NomdCssStyles {
     public static final String RECIPE_CONTAINER = "recipe-container";
     public static final String WEBHOOKS = "webhooks";
     public static final String WEBHOOK_HINT = "webhook-hint";
+    public static final String WATER_ESTIMATE_DIALOG = "water-estimate-dialog";
+    public static final String WATER_ESTIMATE_INTRO = "water-estimate-intro";
+    public static final String WATER_ESTIMATE_GRID = "water-estimate-grid";
+    public static final String WATER_ESTIMATE_FIELD = "water-estimate-field";
+    public static final String WATER_ESTIMATE_REASON = "water-estimate-reason";
+    public static final String WATER_ESTIMATE_STATUS = "water-estimate-status";
 }

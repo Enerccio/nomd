@@ -64,10 +64,12 @@ public class DiaryInfoPanel extends Div {
      * @param byCategory   the energy of each food category
      * @param foods        how many entries the day has
      * @param water        the day's water against its goal, {@code null} for a panel without the water bar
+     * @param waterEstimated the grams of water the day's foods without a water value have by difference
+     *                       ({@code WaterEstimateService.missingWater}), shown as estimated in the water bar
      */
     public record DayInfo(double burned, Double limit, boolean exerciseAdds, Map<Nutrient, Double> totals,
                           List<Share> byGroup, List<Share> byCategory, int foods, boolean completed,
-                          UserSetting setting, DiaryDayService.Water water) {
+                          UserSetting setting, DiaryDayService.Water water, double waterEstimated) {
 
         public double eaten() {
             return totals.getOrDefault(Nutrient.ENERGY, 0.0);
@@ -96,6 +98,7 @@ public class DiaryInfoPanel extends Div {
     private Runnable onEvaluate = () -> { };
     private java.util.function.DoubleConsumer onWaterAdd = ml -> { };
     private Runnable onWaterEdit = () -> { };
+    private Runnable onWaterEstimate;
 
     public DiaryInfoPanel() {
         addClassName(NomdCssStyles.DIARY_INFO);
@@ -187,6 +190,14 @@ public class DiaryInfoPanel extends Div {
     public void setOnWater(java.util.function.DoubleConsumer onAdd, Runnable onEdit) {
         this.onWaterAdd = onAdd;
         this.onWaterEdit = onEdit;
+    }
+
+    /** What estimating the water of the day's foods without one does; {@code null} (the default): not offered. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "onEstimate", type = Runnable.class)})
+    public void setOnWaterEstimate(Runnable onEstimate) {
+        this.onWaterEstimate = onEstimate;
     }
 
     /**
@@ -290,7 +301,10 @@ public class DiaryInfoPanel extends Div {
                     @APILocals(name = "part", type = Component.class),
                     @APILocals(name = "fill", type = Component.class),
                     @APILocals(name = "segment", type = Div.class),
+                    @APILocals(name = "known", type = Div.class),
                     @APILocals(name = "logged", type = Div.class),
+                    @APILocals(name = "loggedText", type = String.class),
+                    @APILocals(name = "foodText", type = String.class),
                     @APILocals(name = "glass", type = String.class),
                     @APILocals(name = "less", type = Button.class),
                     @APILocals(name = "more", type = Button.class),
@@ -305,15 +319,25 @@ public class DiaryInfoPanel extends Div {
         // the water in the day's food and drinks (grams of the water nutrient, about as many ml) counts toward the goal
         // too: the bar's fill is the whole, its first part (the logged water) in the stronger color
         double food = Math.max(0, info.totals().getOrDefault(Nutrient.WATER, 0.0));
-        double total = water.amount() + food;
+        // foods without a water value add theirs by difference, shown as estimated
+        double estimated = Math.max(0, info.waterEstimated());
+        double total = water.amount() + food + estimated;
         Div bar = bar(loc.getValue(NM_L.LABEL_WATER), total, "ml", info.completed() ? goal : null, null, goal, 0, goal);
         bar.addClassName(NomdCssStyles.DIARY_BAR_WATER);
         Div caption = null;
-        if (food > 0) {
+        if (food + estimated > 0) {
             for (Component part : bar.getChildren().toList()) {
                 for (Component fill : part.getChildren().toList()) {
                     if (fill instanceof Div segment && segment.hasClassName(NomdCssStyles.DIARY_BAR_FILL)) {
                         segment.addClassName(NomdCssStyles.DIARY_BAR_FILL_FOOD);
+                        if (estimated > 0) {
+                            // the whole hatched, the known water (logged and in food) in front of it
+                            segment.addClassName(NomdCssStyles.DIARY_BAR_FILL_ESTIMATED);
+                            Div known = new Div();
+                            known.addClassName(NomdCssStyles.DIARY_BAR_FILL_KNOWN);
+                            known.setWidth(percent((water.amount() + food) / total));
+                            segment.add(known);
+                        }
                         Div logged = new Div();
                         logged.addClassName(NomdCssStyles.DIARY_BAR_FILL_LOGGED);
                         logged.setWidth(percent(water.amount() / total));
@@ -321,10 +345,16 @@ public class DiaryInfoPanel extends Div {
                     }
                 }
             }
-            caption = new Div(new Span(String.format(loc.getLocale(), loc.getValue(NM_L.MSG_WATER_FOOD),
-                    NutrientFormat.format((double) Math.round(water.amount()), "ml", loc.getLocale()),
-                    NutrientFormat.format((double) Math.round(food), "ml", loc.getLocale()))));
+            String loggedText = NutrientFormat.format((double) Math.round(water.amount()), "ml", loc.getLocale());
+            String foodText = NutrientFormat.format((double) Math.round(food + estimated), "ml", loc.getLocale());
+            caption = new Div(new Span(estimated > 0
+                    ? String.format(loc.getLocale(), loc.getValue(NM_L.MSG_WATER_FOOD_ESTIMATED), loggedText, foodText,
+                    NutrientFormat.format((double) Math.round(estimated), "ml", loc.getLocale()))
+                    : String.format(loc.getLocale(), loc.getValue(NM_L.MSG_WATER_FOOD), loggedText, foodText)));
             caption.addClassName(NomdCssStyles.DIARY_BAR_STATUS);
+            if (estimated > 0) {
+                caption.getElement().setAttribute("title", loc.getValue(NM_L.MSG_WATER_FOOD_ESTIMATE_HINT));
+            }
         }
         if (water.goal().automatic()) {
             bar.getElement().setAttribute("title", loc.getValue(NM_L.MSG_WATER_GOAL_AUTO));
@@ -349,6 +379,9 @@ public class DiaryInfoPanel extends Div {
                 e -> new WaterAddDialog(water.glass(), false, water.amount(), onWaterAdd).open());
         menu.addItem(loc.getValue(NM_L.MSG_WATER_REMOVE_OTHER),
                 e -> new WaterAddDialog(water.glass(), true, water.amount(), onWaterAdd).open()).setEnabled(water.amount() > 0);
+        if (onWaterEstimate != null) {
+            menu.addItem(loc.getValue(NM_L.MSG_WATER_ESTIMATE_DAY), e -> onWaterEstimate.run());
+        }
         sizes.setTooltipText(loc.getValue(NM_L.MSG_WATER_ADD_OTHER) + " / " + loc.getValue(NM_L.MSG_WATER_REMOVE_OTHER));
         Button edit = new Button(VaadinIcon.EDIT.create(), e -> onWaterEdit.run());
         edit.setTooltipText(loc.getValue(NM_L.MSG_WATER_EDIT));

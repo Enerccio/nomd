@@ -278,6 +278,12 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_DELIVERY_CODE, "コード");
         setValue(NM_L.LABEL_DELIVERY_ATTEMPTS, "試行");
         setValue(NM_L.LABEL_DELIVERY_ERROR, "問題");
+        setValue(NM_L.LABEL_ESTIMATE_WATER, "水分を推定");
+        setValue(NM_L.LABEL_WATER_BY_DIFFERENCE, "差し引き");
+        setValue(NM_L.LABEL_WATER_PER_100_G, "100 gあたりの水分");
+        setValue(NM_L.LABEL_WATER_REASON, "推定の根拠");
+        setValue(NM_L.LABEL_ASK_AI, "AIに聞く");
+        setValue(NM_L.LABEL_SAVE_CHECKED, "チェックしたものを保存");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "アンインストール済み");
@@ -538,6 +544,7 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.ERROR_TRANSLATION_FAILED, "翻訳が停止しました：%s");
         setValue(NM_L.ERROR_SHARES_NOT_100, "たんぱく質・炭水化物・脂質の割合の合計は 100 % にしてください。");
         setValue(NM_L.ERROR_WEBHOOK_SAVE, "Webhookを保存できませんでした: %s");
+        setValue(NM_L.ERROR_WATER_ESTIMATE_FAILED, "水分の推定に失敗しました: %s");
 
         // --- MSG ---
         setValue(NM_L.MSG_EXTENSION_INSTALLED_SUCCESS, "拡張機能を読み込みました。");
@@ -710,6 +717,19 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_WATER_FOOD, "記録した %s + 食品・飲料の %s");
         setValue(NM_L.MSG_WATER_ADD_OTHER, "別の量を追加…");
         setValue(NM_L.MSG_WATER_REMOVE_OTHER, "別の量を減らす…");
+        setValue(NM_L.MSG_WATER_FOOD_ESTIMATED, "記録した %s + 食品・飲料の %s（うち推定 %s）");
+        setValue(NM_L.MSG_WATER_FOOD_ESTIMATE_HINT, "水分の値がない食品は差し引きで数えます: 100 gからたんぱく質、脂質、炭水化物、アルコール、灰分を引いた値です。水分を推定すると置き換わります。");
+        setValue(NM_L.MSG_WATER_ESTIMATE_INTRO, "これらの食品には水分の値がないため、食事の水分が少なく数えられています。AIに各食品の値とデータベースの似た食品から推定させ、数値を確認し（横に差し引きの推定があります）、残すものを保存してください。保存した値はAIの推定として表示されます。");
+        setValue(NM_L.MSG_WATER_ESTIMATE_NONE, "ここの食品はすべて水分の値があります。");
+        setValue(NM_L.MSG_WATER_ESTIMATE_SHARED, "データベースの食品: 変更できるのは管理者だけです。");
+        setValue(NM_L.MSG_WATER_ESTIMATE_PROGRESS, "%d / %d 件の食品を推定しました…");
+        setValue(NM_L.MSG_WATER_ESTIMATE_DONE, "AIは %d / %d 件の食品の水分を提案しました。");
+        setValue(NM_L.MSG_WATER_ESTIMATE_NO_GUESS, "AIには判断できませんでした。");
+        setValue(NM_L.MSG_WATER_ESTIMATE_SAVED, "%d 件の食品の水分を保存しました。%d 件のレシピを再計算しました。");
+        setValue(NM_L.MSG_WATER_ESTIMATE_DAY, "その日の食品の水分を推定…");
+        setValue(NM_L.MSG_WATER_ESTIMATE_DIARY_HINT, "水分の値がない記録済みの食品すべての水分を推定");
+        setValue(NM_L.MSG_WATER_ESTIMATE_FOOD_HINT, "この食品（レシピなら材料）の水分をAIで推定");
+        setValue(NM_L.MSG_HINT_WATER_ESTIMATED, "水分（100 gあたり %s g）はAIの推定です。値を入力すると置き換わります。");
         setValue(NM_L.DESC_USERNAME, "あなたの名前：アカウントの氏名。ない場合はログイン名。");
         setValue(NM_L.DESC_LANGUAGE, "インターフェースの言語。回答に使う言語です。");
         setValue(NM_L.DESC_TODAY, "今日の日付。");

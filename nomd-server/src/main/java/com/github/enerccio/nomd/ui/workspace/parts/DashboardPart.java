@@ -11,12 +11,14 @@ import com.github.enerccio.nomd.domain.collections.Nutrient;
 import com.github.enerccio.nomd.domain.model.impl.Biometric;
 import com.github.enerccio.nomd.domain.model.impl.Exercise;
 import com.github.enerccio.nomd.domain.model.impl.settings.UserSetting;
+import com.github.enerccio.nomd.domain.model.impl.DiaryEntry;
 import com.github.enerccio.nomd.domain.service.DiaryDayService;
 import com.github.enerccio.nomd.domain.service.DiaryEntryService;
 import com.github.enerccio.nomd.domain.service.EnergyProfileService;
 import com.github.enerccio.nomd.domain.service.ExerciseService;
 import com.github.enerccio.nomd.domain.service.StatisticsService;
 import com.github.enerccio.nomd.domain.service.SupplementStackService;
+import com.github.enerccio.nomd.domain.service.WaterEstimateService;
 import com.github.enerccio.nomd.loc.NM_L;
 import com.github.enerccio.nomd.ui.NomdCssStyles;
 import com.github.enerccio.nomd.ui.components.food.NutrientFormat;
@@ -69,6 +71,9 @@ public class DashboardPart implements WorkspaceComponent {
 
     @Autowired
     private DiaryDayService diaryDayService;
+
+    @Autowired
+    private WaterEstimateService waterEstimateService;
 
     @Autowired
     private ExerciseService exerciseService;
@@ -217,7 +222,8 @@ public class DashboardPart implements WorkspaceComponent {
             parameters = {@APIParameter(name = "completed", type = boolean.class)},
             locals = {@APILocals(name = "totals", type = Map.class),
                     @APILocals(name = "exercise", type = Exercise.class),
-                    @APILocals(name = "profile", type = EnergyProfileService.Profile.class)})
+                    @APILocals(name = "profile", type = EnergyProfileService.Profile.class),
+                    @APILocals(name = "entries", type = List.class)})
     private void showToday(boolean completed) throws Exception {
         Map<Nutrient, Double> totals = diaryService.totals(today, today);
         double burned = 0;
@@ -225,8 +231,10 @@ public class DashboardPart implements WorkspaceComponent {
             burned += exercise.getEnergy();
         }
         EnergyProfileService.Profile profile = energyProfileService.profile();
+        List<DiaryEntry> entries = diaryService.findDay(today);
         info.show(new DiaryInfoPanel.DayInfo(burned, profile.limit(), profile.exerciseAddsToBudget(), totals, List.of(),
-                List.of(), diaryService.findDay(today).size(), completed, setting, diaryDayService.water(today)));
+                List.of(), entries.size(), completed, setting, diaryDayService.water(today),
+                waterEstimateService.missingWater(entries)));
     }
 
     @PublicAPI(from = "0.1.0",

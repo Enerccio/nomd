@@ -278,6 +278,12 @@ public class NomdLocalizationBundleSK extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_DELIVERY_CODE, "Kód");
         setValue(NM_L.LABEL_DELIVERY_ATTEMPTS, "Pokusy");
         setValue(NM_L.LABEL_DELIVERY_ERROR, "Problém");
+        setValue(NM_L.LABEL_ESTIMATE_WATER, "Odhadnúť vodu");
+        setValue(NM_L.LABEL_WATER_BY_DIFFERENCE, "Rozdielom");
+        setValue(NM_L.LABEL_WATER_PER_100_G, "Voda na 100 g");
+        setValue(NM_L.LABEL_WATER_REASON, "Na čom odhad stojí");
+        setValue(NM_L.LABEL_ASK_AI, "Opýtať sa AI");
+        setValue(NM_L.LABEL_SAVE_CHECKED, "Uložiť začiarknuté");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Odinštalované");
@@ -538,6 +544,7 @@ public class NomdLocalizationBundleSK extends TextBundleBase<NM_L> {
         setValue(NM_L.ERROR_TRANSLATION_FAILED, "Preklad sa zastavil: %s");
         setValue(NM_L.ERROR_SHARES_NOT_100, "Podiely bielkovín, sacharidov a tukov musia spolu dať 100 %.");
         setValue(NM_L.ERROR_WEBHOOK_SAVE, "Webhook nebol uložený: %s");
+        setValue(NM_L.ERROR_WATER_ESTIMATE_FAILED, "Odhad vody zlyhal: %s");
 
         // --- MSG ---
         setValue(NM_L.MSG_EXTENSION_INSTALLED_SUCCESS, "Rozšírenie bolo úspešne načítané.");
@@ -710,6 +717,19 @@ public class NomdLocalizationBundleSK extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_WATER_FOOD, "%s zapísaných + %s v jedle a nápojoch");
         setValue(NM_L.MSG_WATER_ADD_OTHER, "Pridať iné množstvo…");
         setValue(NM_L.MSG_WATER_REMOVE_OTHER, "Odobrať iné množstvo…");
+        setValue(NM_L.MSG_WATER_FOOD_ESTIMATED, "%s zapísaných + %s v jedle a nápojoch, z toho %s odhadom");
+        setValue(NM_L.MSG_WATER_FOOD_ESTIMATE_HINT, "Potraviny bez hodnoty vody sa počítajú rozdielom: 100 g mínus bielkoviny, tuky, sacharidy, alkohol a popoloviny. Odhadnite ich vodu, aby ste to nahradili.");
+        setValue(NM_L.MSG_WATER_ESTIMATE_INTRO, "Tieto potraviny nemajú hodnotu vody, takže voda vo vašom jedle sa počíta nízko. Požiadajte AI o odhad z hodnôt každej potraviny a podobných potravín z databáz, skontrolujte čísla (vedľa je odhad rozdielom) a uložte tie, ktoré ponecháte. Uložené hodnoty sú označené ako odhad AI.");
+        setValue(NM_L.MSG_WATER_ESTIMATE_NONE, "Všetky potraviny tu majú hodnotu vody.");
+        setValue(NM_L.MSG_WATER_ESTIMATE_SHARED, "Potravina z databázy: mení ju iba administrátor.");
+        setValue(NM_L.MSG_WATER_ESTIMATE_PROGRESS, "Odhadnutých %d z %d potravín…");
+        setValue(NM_L.MSG_WATER_ESTIMATE_DONE, "AI navrhla vodu %d z %d potravín.");
+        setValue(NM_L.MSG_WATER_ESTIMATE_NO_GUESS, "AI to nevedela určiť.");
+        setValue(NM_L.MSG_WATER_ESTIMATE_SAVED, "Uložená voda %d potravín; %d receptov prepočítaných.");
+        setValue(NM_L.MSG_WATER_ESTIMATE_DAY, "Odhadnúť vodu potravín dňa…");
+        setValue(NM_L.MSG_WATER_ESTIMATE_DIARY_HINT, "Odhadnúť vodu všetkých zapísaných potravín, ktoré ju nemajú");
+        setValue(NM_L.MSG_WATER_ESTIMATE_FOOD_HINT, "Odhadnúť vodu tejto potraviny (pri recepte jeho surovín) pomocou AI");
+        setValue(NM_L.MSG_HINT_WATER_ESTIMATED, "Voda (%s g na 100 g) je odhad AI; zadajte hodnotu, ktorá ho nahradí.");
         setValue(NM_L.DESC_USERNAME, "Vaše meno: celé meno vášho účtu, inak prihlasovacie meno.");
         setValue(NM_L.DESC_LANGUAGE, "Jazyk rozhrania, v ktorom sa má odpovedať.");
         setValue(NM_L.DESC_TODAY, "Dnešný dátum.");

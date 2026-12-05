@@ -29,9 +29,10 @@ The name is *nom* + *daemon*: it runs in the background and eats what you tell i
 ## Principles
 
 1. **The language model never invents a nutrient value.** It maps words and pictures to foods of the database and to
-   amounts; the numbers come from the database. The two exceptions are stated where they happen and shown as such:
-   transcribing a label photo (it reads numbers, it does not guess them) and estimating grams ("a handful of almonds"),
-   which is always shown as an editable amount.
+   amounts; the numbers come from the database. The three exceptions are stated where they happen and shown as such:
+   transcribing a label photo (it reads numbers, it does not guess them), estimating grams ("a handful of almonds"),
+   which is always shown as an editable amount, and estimating the water of a food without a water value (see Water),
+   each number confirmed by the user and kept marked as the model's estimate.
 2. **Every value has a source.** A nutrient value knows where it came from (USDA, Open Food Facts, a label, the user,
    the Cronometer import, derived from a recipe). A missing value is *unknown*, never zero.
 3. **Everything the model proposes is confirmed or corrected by the user**, and corrections are remembered: the next
@@ -743,6 +744,18 @@ Extensions) and nomd's Food databases; **Update** works with the update watcher 
   `Profile.waterGoal`, `waterRecommended`, `waterGlass`), in the MCP tool `log_water`, in the webhooks (`diary.day.finished` and
   `targets.short` carry `water`, `waterGoal`; `targets.short` also fires when only the water is short) and on the iPhone (a water
   card under the budget, the goal under Profile).
+  **Foods without a water value** (labels do not print it: most Cronometer and label foods) are counted **by difference**
+  (`WaterEstimateService`: 100 g − protein − fat − carbohydrates − alcohol − ash, salt where ash is unknown; unknown
+  without the three macros), down the recipes to their foods with a recipe's cooking water (final against raw weight) on
+  top, against the water the recipe has stored; the bar shows that part hatched and says it in words
+  (`DayInfo.waterEstimated`; the diary UI only, never stored). The language model replaces it with a better estimate
+  (`WaterEstimateDialog`: the water bar's menu for the day's foods, the Foods section's **Estimate water** for every
+  logged food, a food's or recipe's page for its own): `DiaryAssistantService.estimateWater` sends a few foods with their
+  values, the model looks up similar database foods (`search_foods`, `food`) and proposes grams per 100 g with a reason
+  (`propose_water`); the user corrects and saves the checked ones, kept as the food's water with the value source
+  `ai-estimate` (a hint on the food's page; an edit that leaves the value keeps its source, a new value is the user's),
+  and the recipes using the food are computed again. Shared foods are an administrator's to change. The export keeps
+  one value source per food, so an imported copy loses the mark.
 - Under the panel the nutrition label and the other tracked nutrients of the selected rows (a row under a selected one is not
   counted twice), or of the whole day when nothing is selected; a selected group counts its entries.
 - Settings → Diary: the groups (rename, move, add, remove), the warning thresholds and the prompts of the language

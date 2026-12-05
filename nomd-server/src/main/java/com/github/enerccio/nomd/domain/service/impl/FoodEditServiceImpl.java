@@ -146,6 +146,23 @@ public class FoodEditServiceImpl implements FoodEditService {
         return count;
     }
 
+    @Override
+    @CommonTx
+    public int setValue(Food food, Nutrient nutrient, Double amount, String valueSource) throws Exception {
+        Food stored = food == null || food.getId() == null ? null : foodService.find(food.getId());
+        if (stored == null || stored.isRecipe()) {
+            throw new IllegalArgumentException("Not a stored food");
+        }
+        if (!stored.isShared() && !ownedByUser(stored)) {
+            throw new SecurityException("Not a food of the user");
+        }
+        // a shared food is checked by the food service: administrators only
+        foodService.setNutrient(stored, nutrient, amount, valueSource);
+        int[] counts = {0, 0};
+        recomputeUsing(stored, Set.of(), stored.isShared(), new HashSet<>(), counts);
+        return counts[0];
+    }
+
     /**
      * Computes again the recipes (the user's, or everyone's) using the food that changed, then those using them: a
      * recipe's portions by count follow its new weight, and so do the diary entries logged in them.

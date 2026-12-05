@@ -118,12 +118,22 @@ public interface FoodService extends ExtendableService<Food, FoodRepository> {
     /** Where the food's values came from: the source all of them share, {@code null} when there are none or they differ. */
     String getValueSource(Food food) throws Exception;
 
+    /** Where one of the food's values came from, {@code null} for the food's own source (or when it is unknown). */
+    String getValueSource(Food food, Nutrient nutrient) throws Exception;
+
     /**
-     * Replaces the food's values. A nutrient not in the map becomes unknown.
+     * Replaces the food's values. A nutrient not in the map becomes unknown. With {@code valueSource} {@code null} (the
+     * user's edit) a value that did not change keeps where it came from.
      *
      * @param valueSource where the values came from, {@code null} for the food's own source
      */
     void setNutrients(Food food, Map<Nutrient, Double> values, String valueSource) throws Exception;
+
+    /**
+     * Sets one of the food's values and where it came from, the others as they are ({@code amount} {@code null}: it
+     * becomes unknown). The recipes using the food are not computed again ({@code FoodEditService.setValue} does it).
+     */
+    void setNutrient(Food food, Nutrient nutrient, Double amount, String valueSource) throws Exception;
 
     /** The recipe's ingredients, in their order. */
     List<RecipeIngredient> getIngredients(Food recipe) throws Exception;

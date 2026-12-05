@@ -197,6 +197,23 @@ the day is [finished](#finishing-a-day); a finished day takes no water until you
 [Diary assistant's](chat.md) picture of the day, so **Evaluate** and the chat tell you whether you drank enough, and it is on the
 dashboard's today panel too. You set the goal and the glass in **Settings → Diary → Water**.
 
+#### Foods without a water value
+
+Many foods have no water value: a product label does not print it, so foods made from labels (and most branded products
+imported from Cronometer) leave it out. Their water is not lost: the bar counts it **by difference**, 100 g minus the
+protein, fat, carbohydrates, alcohol and ash (or salt) of each 100 g, and shows that part hatched, with the words
+`2,000 ml logged + 430 ml in food and drinks, 400 ml of it estimated`. A recipe is followed down to its foods, and the
+water its cooking took in or boiled off counts too. A food with no values at all adds nothing.
+
+To replace the estimate with a better one, let the language model estimate the water. **Estimate the water of the day's
+foods…** in the menu of the arrow beside the glass button lists the day's foods without one (a recipe's ingredients, down
+to its foods); the Foods section's **Estimate water** button lists those of everything you ever logged, and a food's (or
+recipe's) page has one for itself. In the list, **Ask AI** sends the foods a few at a time; the model looks up similar
+foods of the databases, which have their water measured, and proposes a number with what it rests on, next to the
+estimate by difference. Correct a number if you like, uncheck one you do not want, and **Save checked**. The saved water
+is marked as **estimated by AI** on the food's page (until you type your own), and the recipes using the food are
+computed again. A food of a database is changed by an administrator only.
+
 !!!info Minimum and maximum targets
 The minimum and maximum of a nutrient that you set in **Settings → Nutrient targets** are not drawn in the diary. They go to the
 language model, which uses them when it evaluates your day or answers a question. Only the upper limit warns.

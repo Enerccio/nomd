@@ -56,6 +56,14 @@ public class JpaDiaryEntryRepository extends JpaExtendableRepository<DiaryEntry>
     }
 
     @Override
+    public List<Long> findLoggedFoodIds(User user) throws Exception {
+        return entityManager.createQuery("SELECT DISTINCT e.food.id FROM DiaryEntry e WHERE e.deleted = false"
+                        + " AND e.owner.id = :owner", Long.class)
+                .setParameter("owner", user.getId())
+                .getResultList();
+    }
+
+    @Override
     public List<DiaryEntry> findAllByFood(Food food) throws Exception {
         return hydrateAll(entityManager.createQuery("SELECT e FROM DiaryEntry e WHERE e.deleted = false"
                         + " AND e.food.id = :food ORDER BY e.id", DiaryEntry.class)

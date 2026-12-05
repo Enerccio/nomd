@@ -388,12 +388,59 @@ public class FoodServiceImpl extends ExtendableServiceImpl<Food, FoodRepository>
     }
 
     @Override
+    @CommonTxReadOnly
+    public String getValueSource(Food food, Nutrient nutrient) throws Exception {
+        if (food == null || food.getId() == null) {
+            return null;
+        }
+        for (FoodNutrient row : nutrientRepository.findByFood(food)) {
+            if (row.getNutrient() == nutrient) {
+                return row.getValueSource();
+            }
+        }
+        return null;
+    }
+
+    @Override
     @CommonTx
     public void setNutrients(Food food, Map<Nutrient, Double> values, String valueSource) throws Exception {
         Food current = find(food);
         checkSharedWrite(current);
         checkOwner(current);
         writeNutrients(current, values, valueSource);
+    }
+
+    @Override
+    @CommonTx
+    public void setNutrient(Food food, Nutrient nutrient, Double amount, String valueSource) throws Exception {
+        Food current = find(food);
+        if (current == null || nutrient == null) {
+            throw new IllegalArgumentException("No food or nutrient");
+        }
+        checkSharedWrite(current);
+        checkOwner(current);
+        FoodNutrient row = null;
+        for (FoodNutrient existing : nutrientRepository.findByFood(current)) {
+            if (existing.getNutrient() == nutrient) {
+                if (row == null && amount != null) {
+                    row = existing;
+                } else {
+                    nutrientRepository.delete(existing, true);
+                }
+            }
+        }
+        if (amount == null) {
+            return;
+        }
+        if (row == null) {
+            row = new FoodNutrient();
+            row.setFood(current);
+            row.setOwner(current.getOwner());
+            row.setNutrient(nutrient);
+        }
+        row.setAmount(amount);
+        row.setValueSource(valueSource);
+        nutrientRepository.save(row);
     }
 
     private void writeNutrients(Food food, Map<Nutrient, Double> values, String valueSource) throws Exception {
@@ -417,6 +464,9 @@ public class FoodServiceImpl extends ExtendableServiceImpl<Food, FoodRepository>
                 row.setFood(food);
                 row.setOwner(food.getOwner());
                 row.setNutrient(value.getKey());
+            } else if (valueSource == null && row.getAmount() == value.getValue()) {
+                // the user's edit: a value that did not change keeps where it came from (an estimate stays one)
+                continue;
             }
             row.setAmount(value.getValue());
             row.setValueSource(valueSource);

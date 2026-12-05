@@ -17,6 +17,7 @@ import com.github.enerccio.nomd.domain.model.impl.Food;
 import com.github.enerccio.nomd.domain.model.impl.settings.UserSetting;
 import com.github.enerccio.nomd.domain.service.FoodEditService;
 import com.github.enerccio.nomd.domain.service.RecipeChatService;
+import com.github.enerccio.nomd.domain.service.WaterEstimateService;
 import com.github.enerccio.nomd.domain.service.DiaryAssistantService;
 import com.github.enerccio.nomd.domain.service.FoodService;
 import com.github.enerccio.nomd.loc.NM_L;
@@ -84,6 +85,9 @@ public class FoodItemView {
     private RecipeChatService recipeChatService;
 
     @Autowired
+    private WaterEstimateService waterEstimateService;
+
+    @Autowired
     private SettingService settingService;
 
     @Autowired
@@ -125,6 +129,8 @@ public class FoodItemView {
     private RecipeIngredients ingredients;
     private Button duplicateButton;
     private boolean loading;
+    // whether the stored water is the language model's estimate
+    private boolean waterEstimated;
 
     /**
      * @param food   the food to show
@@ -179,7 +185,9 @@ public class FoodItemView {
             locals = {@APILocals(name = "back", type = Button.class),
                     @APILocals(name = "duplicate", type = Button.class),
                     @APILocals(name = "header", type = Div.class),
-                    @APILocals(name = "assistant", type = Button.class)})
+                    @APILocals(name = "assistant", type = Button.class),
+                    @APILocals(name = "estimate", type = Button.class),
+                    @APILocals(name = "e", type = Exception.class)})
     private Component createHeader() {
         Button back = new Button(VaadinIcon.ARROW_LEFT.create(), e -> leave(onBack));
         back.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
@@ -198,6 +206,18 @@ public class FoodItemView {
                     e -> openAssistant());
             assistant.setTooltipText(loc.getValue(NM_L.MSG_RECIPE_ASSISTANT_HINT));
             header.add(assistant);
+        }
+        try {
+            // the food (a recipe's ingredients, down to their foods) without a water value the user may set
+            if (food.getId() != null && waterEstimateService.candidates(food).stream()
+                    .anyMatch(WaterEstimateService.Candidate::writable)) {
+                Button estimate = new Button(loc.getValue(NM_L.LABEL_ESTIMATE_WATER), VaadinIcon.DROP.create(),
+                        e -> leave(this::estimateWater));
+                estimate.setTooltipText(loc.getValue(NM_L.MSG_WATER_ESTIMATE_FOOD_HINT));
+                header.add(estimate);
+            }
+        } catch (Exception e) {
+            UIUtils.internalServerError(loc, e);
         }
         if (editable) {
             saveButton = new Button(loc.getValue(L.LABEL_SAVE), e -> save(() -> { }));
@@ -387,6 +407,7 @@ public class FoodItemView {
         try {
             values.clear();
             values.putAll(foodService.getNutrients(food));
+            waterEstimated = food.getId() != null && waterEstimateService.isEstimated(food);
             savedValues = new EnumMap<>(Nutrient.class);
             savedValues.putAll(values);
             title.setText(food.displayName(loc.getCurrentLanguage().code()));
@@ -495,7 +516,8 @@ public class FoodItemView {
             locals = {@APILocals(name = "locale", type = Locale.class),
                     @APILocals(name = "hint", type = NutritionCheck.Hint.class),
                     @APILocals(name = "text", type = String.class),
-                    @APILocals(name = "line", type = Div.class)})
+                    @APILocals(name = "line", type = Div.class),
+                    @APILocals(name = "water", type = Double.class)})
     private void drawHints() {
         hints.removeAll();
         Locale locale = loc.getLocale();
@@ -512,6 +534,32 @@ public class FoodItemView {
             Div line = new Div(VaadinIcon.WARNING.create(), new Span(text));
             line.addClassName(NomdCssStyles.FOOD_ITEM_HINT);
             hints.add(line);
+        }
+        Double water = values.get(Nutrient.WATER);
+        if (waterEstimated && water != null && water.equals(savedValues.get(Nutrient.WATER))) {
+            Div line = new Div(VaadinIcon.MAGIC.create(), new Span(String.format(locale,
+                    loc.getValue(NM_L.MSG_HINT_WATER_ESTIMATED), NutrientFormat.format(water, locale))));
+            line.addClassName(NomdCssStyles.FOOD_ITEM_HINT);
+            hints.add(line);
+        }
+    }
+
+    /** The food's water, or its ingredients' down to their foods, estimated with the language model. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            locals = {@APILocals(name = "e", type = Exception.class)})
+    private void estimateWater() {
+        try {
+            new WaterEstimateDialog(waterEstimateService.candidates(food), () -> {
+                try {
+                    Food fresh = foodService.find(food.getId());
+                    onOpen.accept(fresh == null ? food : fresh);
+                } catch (Exception e) {
+                    UIUtils.internalServerError(loc, e);
+                }
+            }).open();
+        } catch (Exception e) {
+            UIUtils.internalServerError(loc, e);
         }
     }
 

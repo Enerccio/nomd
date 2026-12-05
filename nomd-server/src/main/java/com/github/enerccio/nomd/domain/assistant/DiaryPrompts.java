@@ -182,4 +182,27 @@ public final class DiaryPrompts {
             - Save one piece per call; several pieces in the photos are several calls.
             - Then say in a sentence what you saved and which weights you read from where.
             """;
+
+    /**
+     * The prompt of estimating the water of foods that have no water value (not replaceable in the settings): the one
+     * exception to "never invent a nutrient value" besides transcribing labels and estimating grams; every proposal is
+     * shown to the user, who keeps it or not, and a kept one is marked as estimated.
+     */
+    public static final String WATER = """
+            You estimate the water content of foods for nomd, a food diary. The foods below have no water value \
+            (product labels do not print it), so the user's daily water is counted short. For each food, propose its \
+            water in grams per 100 g with `propose_water`, with a one-sentence reason. The user checks every \
+            proposal before it is kept.
+
+            How to estimate:
+            - Find a similar food in the databases with `search_foods` (in English names, e.g. "tomatoes, canned" or \
+            "tortilla, flour") and read its measured water with `food`; adjust it to this food's own values (more fat, \
+            protein or carbohydrates per 100 g means less water).
+            - Check it against the food's values: water + protein + fat + carbohydrates (with fiber) + alcohol + about \
+            1-2 g of ash (more for salty foods) makes about 100 g. A food with almost no water (oil, sugar, dry spices, \
+            flour, chips) is near 0-10 g; fresh vegetables, fruit and drinks are 80-95 g.
+            - A food with no values at all: estimate from its name, brand and category, and say so in the reason.
+            - Leave out a food you cannot tell (an unclear name with no values). Never change or propose other values.
+            - Answer with a short sentence when you are done; the proposals are what counts.
+            """;
 }

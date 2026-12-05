@@ -136,10 +136,10 @@ class SupplementsUITest extends PlatformUITestBase {
         DiaryInfoPanel panel = new DiaryInfoPanel().create();
         UI.getCurrent().add(panel);
         panel.show(new DiaryInfoPanel.DayInfo(0, null, false, Map.of(Nutrient.ZINC, 30.0), List.of(), List.of(), 1,
-                false, setting, null));
+                false, setting, null, 0));
         assertThat(walk(panel).filter(c -> c instanceof HasStyle styled && styled.hasClassName(NomdCssStyles.DIARY_UPPER_WARNING))).isEmpty();
         panel.show(new DiaryInfoPanel.DayInfo(0, null, false, Map.of(Nutrient.ZINC, 50.0), List.of(), List.of(), 1,
-                false, setting, null));
+                false, setting, null, 0));
         assertThat(walk(panel).filter(c -> c instanceof HasStyle styled && styled.hasClassName(NomdCssStyles.DIARY_UPPER_WARNING))).hasSize(1);
 
         // cleared targets are removed
@@ -159,13 +159,13 @@ class SupplementsUITest extends PlatformUITestBase {
         UI.getCurrent().add(panel);
 
         // nothing but logged water: one plain fill
-        panel.show(new DiaryInfoPanel.DayInfo(0, null, false, Map.of(), List.of(), List.of(), 0, false, setting, water));
+        panel.show(new DiaryInfoPanel.DayInfo(0, null, false, Map.of(), List.of(), List.of(), 0, false, setting, water, 0));
         assertThat(walk(panel).filter(c -> c instanceof HasStyle styled
                 && styled.hasClassName(NomdCssStyles.DIARY_BAR_FILL_LOGGED))).isEmpty();
 
         // 1800 g of water in a drink: the bar holds 2300 ml, the logged 500 ml of it in front, said in words
         panel.show(new DiaryInfoPanel.DayInfo(0, null, false, Map.of(Nutrient.WATER, 1800.0), List.of(), List.of(), 1,
-                false, setting, water));
+                false, setting, water, 0));
         assertThat(walk(panel).filter(c -> c instanceof HasStyle styled
                 && styled.hasClassName(NomdCssStyles.DIARY_BAR_FILL_FOOD))).hasSize(1);
         assertThat(walk(panel).filter(c -> c instanceof HasStyle styled
@@ -175,5 +175,16 @@ class SupplementsUITest extends PlatformUITestBase {
                 && text.getText().contains("2,300") || c instanceof com.vaadin.flow.component.HasText other
                 && other.getText().contains("2 300") || c instanceof com.vaadin.flow.component.HasText third
                 && third.getText().contains("2300"))).isNotEmpty();
+
+        // 200 ml more by difference from foods without a water value: hatched behind the known water, said in words
+        panel.show(new DiaryInfoPanel.DayInfo(0, null, false, Map.of(Nutrient.WATER, 1300.0), List.of(), List.of(), 1,
+                false, setting, water, 200));
+        assertThat(walk(panel).filter(c -> c instanceof HasStyle styled
+                && styled.hasClassName(NomdCssStyles.DIARY_BAR_FILL_ESTIMATED))).hasSize(1);
+        assertThat(walk(panel).filter(c -> c instanceof HasStyle styled
+                && styled.hasClassName(NomdCssStyles.DIARY_BAR_FILL_KNOWN)).findFirst().orElseThrow()
+                .getElement().getStyle().get("width")).isEqualTo("90.0%");
+        assertThat(walk(panel).filter(c -> c instanceof com.vaadin.flow.component.HasText text
+                && text.getText().contains("200 ml"))).isNotEmpty();
     }
 }
