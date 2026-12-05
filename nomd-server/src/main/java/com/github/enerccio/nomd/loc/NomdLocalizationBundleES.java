@@ -249,6 +249,11 @@ public class NomdLocalizationBundleES extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_PRIVATE_PHOTO, "Privada");
         setValue(NM_L.LABEL_SHOW_PRIVATE_PHOTO, "Foto privada: ábrela para verla");
         setValue(NM_L.LABEL_DAY_STARTS, "El día empieza a las");
+        setValue(NM_L.LABEL_MACROS_AUTOMATIC, "Objetivos de macronutrientes según el presupuesto energético");
+        setValue(NM_L.LABEL_PROTEIN_SHARE, "Proteínas");
+        setValue(NM_L.LABEL_CARBS_SHARE, "Carbohidratos");
+        setValue(NM_L.LABEL_FAT_SHARE, "Grasas");
+        setValue(NM_L.LABEL_MACRO_TOLERANCE, "Tolerancia ±");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Desinstalado");
@@ -493,6 +498,7 @@ public class NomdLocalizationBundleES extends TextBundleBase<NM_L> {
         setValue(NM_L.ERROR_TRANSLATION_NO_MODEL, "Elige primero el modelo que traduce los nombres.");
         setValue(NM_L.ERROR_TRANSLATION_RUNNING, "Ya hay una traducción de nombres en curso.");
         setValue(NM_L.ERROR_TRANSLATION_FAILED, "La traducción se ha detenido: %s");
+        setValue(NM_L.ERROR_SHARES_NOT_100, "Las partes de proteínas, carbohidratos y grasas deben sumar 100 %.");
 
         // --- MSG ---
         setValue(NM_L.MSG_EXTENSION_INSTALLED_SUCCESS, "Extensión cargada correctamente.");
@@ -586,7 +592,7 @@ public class NomdLocalizationBundleES extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_SUMMARY_BUDGET, "%s de %s kcal consumidas (%d %%).");
         setValue(NM_L.MSG_SUMMARY_SPLIT, "Energía de proteínas %d %%, hidratos de carbono %d %%, grasa %d %%, alcohol %d %%.");
         setValue(NM_L.MSG_DIARY_GROUPS_HINT, "Los grupos del diario en su orden. Biometría va siempre primero y Otros siempre al final; las entradas de un grupo eliminado se muestran en Otros, y al renombrar un grupo se conservan sus entradas.");
-        setValue(NM_L.MSG_DIARY_WARNINGS_HINT, "Las barras del diario se vuelven una advertencia fuera de estos límites: la energía como porcentaje del presupuesto del día, los macronutrientes en gramos. Deja un campo vacío para no poner límite.");
+        setValue(NM_L.MSG_DIARY_WARNINGS_HINT, "Las barras del diario se vuelven una advertencia fuera de estos límites: la energía como porcentaje del presupuesto del día, los macronutrientes como partes del presupuesto o en gramos. Deja un campo vacío para no poner límite.");
         setValue(NM_L.MSG_EXERCISE_ESTIMATE, "≈ %s kcal por encima del reposo (MET %s, %s kg)");
         setValue(NM_L.MSG_EXERCISE_NO_WEIGHT, "Aún no hay peso: añade uno en Biometría o introduce las calorías.");
         setValue(NM_L.MSG_NO_ACTIVITIES, "Aún no hay actividades de ejercicio: un administrador importa el Compendio de actividades físicas en Administración → Bases de datos de alimentos.");
@@ -646,6 +652,9 @@ public class NomdLocalizationBundleES extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_PRIVATE_PHOTO_HINT, "Sin miniatura en el diario: la foto solo aparece cuando la abres.");
         setValue(NM_L.MSG_SHOW_PRIVATE_PHOTO, "Esta foto es privada. ¿Mostrarla ahora? Asegúrate de que nadie más vea tu pantalla.");
         setValue(NM_L.MSG_DAY_START_HINT, "Antes de esta hora sigue siendo el día anterior; a esta hora un diario abierto pasa al nuevo día.");
+        setValue(NM_L.MSG_MACROS_AUTOMATIC_HINT, "Cada parte es una porción del presupuesto energético del día, en gramos a 4 kcal por gramo de proteínas y carbohidratos y 9 de grasas; una barra avisa por encima de su parte más la tolerancia y, una vez terminado el día, por debajo de ella menos la tolerancia. Fibra: %s g por cada 1000 kcal.");
+        setValue(NM_L.MSG_SHARES_SUM, "En total %s %% del presupuesto.");
+        setValue(NM_L.MSG_SHARES_NOT_100, "En total %s %% del presupuesto: las partes deben sumar 100 %%.");
         setValue(NM_L.DESC_USERNAME, "Tu nombre: el nombre completo de tu cuenta o, si no, el nombre de usuario.");
         setValue(NM_L.DESC_LANGUAGE, "El idioma de la interfaz, el que se debe usar para responder.");
         setValue(NM_L.DESC_TODAY, "La fecha de hoy.");

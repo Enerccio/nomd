@@ -28,6 +28,13 @@
     },
     "left": {
       "type": "number"
+    },
+    "macros": {
+      "type": "array",
+      "description": "The targets of protein, carbohydrates, fat and fiber, in this order.",
+      "items": {
+        "$ref": "MacroTarget.schema.json"
+      }
     }
   }
 }

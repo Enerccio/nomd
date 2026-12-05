@@ -30,9 +30,7 @@ public interface BiometricService extends ExtendableService<Biometric, Biometric
      *
      * @throws IllegalArgumentException when the content is not a supported image or too large
      */
-    default Biometric recordPhoto(String filename, byte[] content, Date measuredAt) throws Exception {
-        return recordPhoto(filename, content, measuredAt, false);
-    }
+    Biometric recordPhoto(String filename, byte[] content, Date measuredAt) throws Exception;
 
     /**
      * Records a photo of the body, private or not ({@link Biometric#isPhotoPrivate()}).

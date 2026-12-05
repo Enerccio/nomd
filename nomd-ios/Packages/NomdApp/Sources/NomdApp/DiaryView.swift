@@ -421,9 +421,20 @@ struct BudgetView: View {
         .padding(.vertical, 4)
     }
 
+    /// A macronutrient's grams, with its target and a bar toward it when it has one; orange outside its limits.
     private func macro(_ name: LocalizedStringKey, _ code: String) -> some View {
-        VStack {
+        let amount = diary.totals.value(code) ?? 0
+        let target = diary.budget.macros?.first { $0.nutrient == code }
+        let high = target?.above.map { amount > $0 } ?? false
+        let low = target.map { $0.belowNow && ($0.below.map { amount < $0 } ?? false) } ?? false
+        return VStack(spacing: 3) {
             Text(Format.number(diary.totals.value(code), decimals: 0) + " g").font(.headline).monospacedDigit()
+                .foregroundStyle(high || low ? .orange : .primary)
+            if let goal = target?.target, goal > 0 {
+                Text("of \(Format.number(goal, decimals: 0)) g").font(.caption2).monospacedDigit().foregroundStyle(.secondary)
+                ProgressView(value: min(amount, goal), total: goal)
+                    .tint(high || low ? .orange : .accentColor)
+            }
             Text(name).font(.caption2).foregroundStyle(.secondary)
         }
         .frame(maxWidth: .infinity)

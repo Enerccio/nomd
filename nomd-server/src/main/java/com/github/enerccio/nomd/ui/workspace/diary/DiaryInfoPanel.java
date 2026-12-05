@@ -3,7 +3,7 @@ package com.github.enerccio.nomd.ui.workspace.diary;
 import com.github.enerccio.llm.commons.domain.traits.*;
 import com.github.enerccio.llm.commons.loc.Localization;
 import com.github.enerccio.nomd.domain.collections.Nutrient;
-import com.github.enerccio.nomd.domain.model.NutrientWarning;
+import com.github.enerccio.nomd.domain.model.MacroTargets;
 import com.github.enerccio.nomd.domain.service.NutrientTargetService;
 import com.github.enerccio.nomd.domain.model.impl.NutrientTarget;
 import com.github.enerccio.nomd.domain.model.impl.settings.UserSetting;
@@ -214,9 +214,10 @@ public class DiaryInfoPanel extends Div {
             parameters = {@APIParameter(name = "info", type = DiaryInfoPanel.DayInfo.class)},
             locals = {@APILocals(name = "budget", type = Double.class),
                     @APILocals(name = "setting", type = UserSetting.class),
-                    @APILocals(name = "warnings", type = List.class),
+                    @APILocals(name = "targets", type = Map.class),
+                    @APILocals(name = "target", type = MacroTargets.Target.class),
                     @APILocals(name = "nutrient", type = Nutrient.class),
-                    @APILocals(name = "warning", type = NutrientWarning.class)})
+                    @APILocals(name = "below", type = Double.class)})
     public void show(DayInfo info) {
         Double budget = info.budget();
         tiles.removeAll();
@@ -230,18 +231,22 @@ public class DiaryInfoPanel extends Div {
         bars.add(bar(loc.getValue(NM_L.LABEL_ENERGY), info.eaten(), "kcal",
                 budget == null || setting.getEnergyWarnBelow() == null ? null : budget * setting.getEnergyWarnBelow() / 100,
                 budget == null ? null : budget * setting.getEnergyWarnAbove() / 100, budget, 0));
-        List<NutrientWarning> warnings = setting.getNutrientWarnings();
-        // the macronutrients share one scale, so their bars compare
+        Map<Nutrient, MacroTargets.Target> targets = MacroTargets.of(setting, budget);
+        // targets of their own: each bar reads against its target; amounts only: one scale, so the bars compare
+        boolean ownScale = targets.values().stream().anyMatch(target -> target.target() != null);
         double scale = 0;
-        for (Nutrient nutrient : NutrientWarning.MACROS) {
-            NutrientWarning warning = NutrientWarning.of(warnings, nutrient);
-            scale = Math.max(scale, Math.max(info.totals().getOrDefault(nutrient, 0.0), Math.max(
-                    warning.below() == null ? 0 : warning.below(), warning.above() == null ? 0 : warning.above())));
+        if (!ownScale) {
+            for (MacroTargets.Target target : targets.values()) {
+                scale = Math.max(scale, Math.max(info.totals().getOrDefault(target.nutrient(), 0.0), Math.max(
+                        target.below() == null ? 0 : target.below(), target.above() == null ? 0 : target.above())));
+            }
         }
-        for (Nutrient nutrient : NutrientWarning.MACROS) {
-            NutrientWarning warning = NutrientWarning.of(warnings, nutrient);
+        for (MacroTargets.Target target : targets.values()) {
+            Nutrient nutrient = target.nutrient();
+            // a target from the budget is not missed before the day is finished: its lower line warns only then
+            Double below = target.target() != null && !info.completed() ? null : target.below();
             bars.add(bar(loc.getValue(nutrient.getLabel()), info.totals().getOrDefault(nutrient, 0.0),
-                    nutrient.getUnit().getSymbol(), warning.below(), warning.above(), null, scale));
+                    nutrient.getUnit().getSymbol(), below, target.above(), target.target(), scale, target.below()));
         }
         upperLimits(info.totals());
         showSummary(info);
@@ -319,7 +324,25 @@ public class DiaryInfoPanel extends Div {
                     @APIParameter(name = "below", type = Double.class),
                     @APIParameter(name = "above", type = Double.class),
                     @APIParameter(name = "target", type = Double.class),
-                    @APIParameter(name = "scale", type = double.class)},
+                    @APIParameter(name = "scale", type = double.class)})
+    private Div bar(String name, double amount, String unit, Double below, Double above, Double target, double scale) {
+        return bar(name, amount, unit, below, above, target, scale, below);
+    }
+
+    /**
+     * A bar whose lower line ({@code lowerMark}) is drawn while it does not warn yet ({@code below} null): a target from the
+     * budget before the day is finished.
+     */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = Div.class),
+            parameters = {@APIParameter(name = "name", type = String.class),
+                    @APIParameter(name = "amount", type = double.class),
+                    @APIParameter(name = "unit", type = String.class),
+                    @APIParameter(name = "below", type = Double.class),
+                    @APIParameter(name = "above", type = Double.class),
+                    @APIParameter(name = "target", type = Double.class),
+                    @APIParameter(name = "scale", type = double.class),
+                    @APIParameter(name = "lowerMark", type = Double.class)},
             locals = {@APILocals(name = "locale", type = Locale.class),
                     @APILocals(name = "label", type = Span.class),
                     @APILocals(name = "valueText", type = String.class),
@@ -333,9 +356,10 @@ public class DiaryInfoPanel extends Div {
                     @APILocals(name = "icon", type = Icon.class),
                     @APILocals(name = "status", type = Span.class),
                     @APILocals(name = "line", type = Div.class)})
-    private Div bar(String name, double amount, String unit, Double below, Double above, Double target, double scale) {
+    private Div bar(String name, double amount, String unit, Double below, Double above, Double target, double scale,
+                    Double lowerMark) {
         Locale locale = loc.getLocale();
-        scale = Math.max(scale, Math.max(amount, Math.max(below == null ? 0 : below, Math.max(above == null ? 0 : above,
+        scale = Math.max(scale, Math.max(amount, Math.max(lowerMark == null ? 0 : lowerMark, Math.max(above == null ? 0 : above,
                 target == null ? 0 : target))));
         scale = scale <= 0 ? 1 : scale * 1.05;
         boolean low = below != null && amount < below;
@@ -358,7 +382,7 @@ public class DiaryInfoPanel extends Div {
         fill.setWidth(percent(amount / scale));
         Div track = new Div(fill);
         track.addClassName(NomdCssStyles.DIARY_BAR_TRACK);
-        for (Double limit : new Double[]{below, above}) {
+        for (Double limit : new Double[]{lowerMark, above}) {
             if (limit != null) {
                 Div mark = new Div();
                 mark.addClassName(NomdCssStyles.DIARY_BAR_LIMIT);

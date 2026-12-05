@@ -614,7 +614,9 @@ where SQL must query, sort or sum; everything else is an `@ExtendedAttribute`. E
   are in the user's settings.
 - **UserSetting** (extended attributes): the diary's groups (`MealGroup`: a stable key and a name; none stored means
   Breakfast, Lunch, Dinner, Snacks), the energy warning below and above a percentage of the budget (default above
-  100 %), and per-macronutrient warnings below and above an amount (`NutrientWarning`).
+  100 %), and the macronutrients' targets (`MacroTargets`): by default shares of the day's budget (protein 20, carbohydrates 50,
+  fat 30 %, ± 5 points; fiber 14 g per 1000 kcal; the lower limit warns once the day is finished), or warnings below and above an
+  amount in grams (`NutrientWarning`); the API gives them in the day's `budget.macros`.
 
 Not built yet: lab results, household sharing of batches, aliases learned from use.
 

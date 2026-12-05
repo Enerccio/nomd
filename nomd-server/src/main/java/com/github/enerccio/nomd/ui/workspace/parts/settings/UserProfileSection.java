@@ -268,7 +268,8 @@ public class UserProfileSection {
             exerciseNotBudgeted.setValue(setting.isExerciseNotBudgeted());
             automatic.setValue(setting.isAutomaticCalories());
             change.setValue(setting.getCalorieChange() != null ? setting.getCalorieChange() : EnergyProfileService.DEFAULT_CHANGE);
-            limit.setValue(setting.isAutomaticCalories() ? null : saved.limit());
+            // the budget in force, also when it is computed: turning automatic off (or a body that no longer allows it) keeps it
+            limit.setValue(saved.limit() == null ? null : (double) Math.round(saved.limit()));
         } catch (Exception e) {
             UIUtils.internalServerError(loc, e);
         } finally {

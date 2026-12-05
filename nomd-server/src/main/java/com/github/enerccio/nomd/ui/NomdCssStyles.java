@@ -202,6 +202,7 @@ public final class NomdCssStyles {
     public static final String DIARY_SETTINGS_ROW = "diary-settings-row";
     public static final String DIARY_SETTINGS_NAME = "diary-settings-name";
     public static final String DIARY_SETTINGS_FIELD = "diary-settings-field";
+    public static final String DIARY_SETTINGS_ERROR = "diary-settings-error";
     public static final String DIARY_SETTINGS_PROMPT = "diary-settings-prompt";
     public static final String DIARY_PHOTO_UPLOAD = "diary-photo-upload";
     public static final String DIARY_PHOTO_THUMBNAIL = "diary-photo-thumbnail";

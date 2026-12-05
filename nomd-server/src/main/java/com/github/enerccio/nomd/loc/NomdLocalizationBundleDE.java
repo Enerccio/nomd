@@ -249,6 +249,11 @@ public class NomdLocalizationBundleDE extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_PRIVATE_PHOTO, "Privat");
         setValue(NM_L.LABEL_SHOW_PRIVATE_PHOTO, "Privates Foto: zum Ansehen öffnen");
         setValue(NM_L.LABEL_DAY_STARTS, "Der Tag beginnt um");
+        setValue(NM_L.LABEL_MACROS_AUTOMATIC, "Makronährstoff-Ziele aus dem Energiebudget");
+        setValue(NM_L.LABEL_PROTEIN_SHARE, "Eiweiß");
+        setValue(NM_L.LABEL_CARBS_SHARE, "Kohlenhydrate");
+        setValue(NM_L.LABEL_FAT_SHARE, "Fett");
+        setValue(NM_L.LABEL_MACRO_TOLERANCE, "Toleranz ±");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Deinstalliert");
@@ -493,6 +498,7 @@ public class NomdLocalizationBundleDE extends TextBundleBase<NM_L> {
         setValue(NM_L.ERROR_TRANSLATION_NO_MODEL, "Wähle zuerst das Modell, das die Namen übersetzt.");
         setValue(NM_L.ERROR_TRANSLATION_RUNNING, "Eine Übersetzung von Namen läuft bereits.");
         setValue(NM_L.ERROR_TRANSLATION_FAILED, "Die Übersetzung wurde gestoppt: %s");
+        setValue(NM_L.ERROR_SHARES_NOT_100, "Die Anteile von Eiweiß, Kohlenhydraten und Fett müssen zusammen 100 % ergeben.");
 
         // --- MSG ---
         setValue(NM_L.MSG_EXTENSION_INSTALLED_SUCCESS, "Erweiterung erfolgreich geladen.");
@@ -586,7 +592,7 @@ public class NomdLocalizationBundleDE extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_SUMMARY_BUDGET, "%s von %s kcal gegessen (%d %%).");
         setValue(NM_L.MSG_SUMMARY_SPLIT, "Energie aus Eiweiß %d %%, Kohlenhydraten %d %%, Fett %d %%, Alkohol %d %%.");
         setValue(NM_L.MSG_DIARY_GROUPS_HINT, "Die Gruppen des Tagebuchs in ihrer Reihenfolge. Körperdaten steht immer an erster und Sonstiges immer an letzter Stelle; die Einträge einer entfernten Gruppe erscheinen unter Sonstiges, und beim Umbenennen einer Gruppe bleiben ihre Einträge erhalten.");
-        setValue(NM_L.MSG_DIARY_WARNINGS_HINT, "Die Balken des Tagebuchs warnen außerhalb dieser Grenzen: die Energie als Prozentsatz des Tagesbudgets, die Makronährstoffe in Gramm. Leer lassen für keine Grenze.");
+        setValue(NM_L.MSG_DIARY_WARNINGS_HINT, "Die Balken des Tagebuchs warnen außerhalb dieser Grenzen: die Energie als Prozentsatz des Tagesbudgets, die Makronährstoffe als Anteile des Budgets oder in Gramm. Leer lassen für keine Grenze.");
         setValue(NM_L.MSG_EXERCISE_ESTIMATE, "≈ %s kcal über dem Ruheumsatz (MET %s, %s kg)");
         setValue(NM_L.MSG_EXERCISE_NO_WEIGHT, "Noch kein Gewicht: Trage eines unter Körperwerte ein oder gib die Kalorien an.");
         setValue(NM_L.MSG_NO_ACTIVITIES, "Es gibt noch keine Bewegungsaktivitäten: Ein Administrator importiert das Compendium of Physical Activities unter Admin → Lebensmitteldatenbanken.");
@@ -646,6 +652,9 @@ public class NomdLocalizationBundleDE extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_PRIVATE_PHOTO_HINT, "Keine Vorschau im Tagebuch: das Foto erscheint erst, wenn Sie es öffnen.");
         setValue(NM_L.MSG_SHOW_PRIVATE_PHOTO, "Dieses Foto ist privat. Jetzt anzeigen? Achten Sie darauf, dass niemand sonst Ihren Bildschirm sieht.");
         setValue(NM_L.MSG_DAY_START_HINT, "Vorher ist noch der Vortag; zu dieser Zeit wechselt ein offenes Tagebuch zum neuen Tag.");
+        setValue(NM_L.MSG_MACROS_AUTOMATIC_HINT, "Jeder Anteil ist ein Teil des Energiebudgets des Tages, in Gramm zu 4 kcal je Gramm Eiweiß und Kohlenhydrate und 9 für Fett; ein Balken warnt über seinem Anteil plus der Toleranz und, sobald der Tag abgeschlossen ist, darunter minus der Toleranz. Ballaststoffe: %s g je 1000 kcal.");
+        setValue(NM_L.MSG_SHARES_SUM, "Zusammen %s %% des Budgets.");
+        setValue(NM_L.MSG_SHARES_NOT_100, "Zusammen %s %% des Budgets: Die Anteile müssen 100 %% ergeben.");
         setValue(NM_L.DESC_USERNAME, "Dein Name: der vollständige Name deines Kontos, sonst der Login.");
         setValue(NM_L.DESC_LANGUAGE, "Die Sprache der Oberfläche, in der geantwortet werden soll.");
         setValue(NM_L.DESC_TODAY, "Das heutige Datum.");

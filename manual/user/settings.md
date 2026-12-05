@@ -101,8 +101,14 @@ Salt is a line of its own and is stored as sodium. Only the labels you changed o
 with the arrows, remove it with the bin, and **Add a group** adds a new one. **Biometrics** is always first and **Other** always last. The entries of a
 group you remove show in **Other**, and renaming a group keeps its entries.
 
-**Warnings** make the diary's bars warn: the **Energy** as a percentage of the day's budget, and **Protein**, **Carbs**, **Fat** and
-**Fiber** in grams. In **Warn below** and **Warn above** type a limit; leave a field empty for no limit.
+**Warnings** make the diary's bars warn: the **Energy** as a percentage of the day's budget, then the macronutrients. In **Warn below**
+and **Warn above** type a limit; leave a field empty for no limit.
+
+With **Macronutrient targets from the energy budget** ticked (the default), **Protein**, **Carbohydrates** and **Fat** are shares of
+the day's budget in percent (20, 50 and 30 to begin with); they must add up to 100 %, and the line under them says what they make.
+**Tolerance ±** (5 points) is how far a day may be off: with protein at 20 % a bar warns above 25 % of the budget, and below 15 %
+once the day is finished. Fiber is 14 g per 1000 kcal. Unticked, you set **Protein**, **Carbs**, **Fat** and **Fiber** in grams
+instead, without a target.
 
 **Language model** holds the prompts of the language model that works on your diary. Leave a field empty to use the built-in prompt,
 shown grey in the field:

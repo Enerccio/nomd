@@ -249,6 +249,11 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_PRIVATE_PHOTO, "비공개");
         setValue(NM_L.LABEL_SHOW_PRIVATE_PHOTO, "비공개 사진: 열어야 보입니다");
         setValue(NM_L.LABEL_DAY_STARTS, "하루 시작 시각");
+        setValue(NM_L.LABEL_MACROS_AUTOMATIC, "에너지 예산으로 다량 영양소 목표 정하기");
+        setValue(NM_L.LABEL_PROTEIN_SHARE, "단백질");
+        setValue(NM_L.LABEL_CARBS_SHARE, "탄수화물");
+        setValue(NM_L.LABEL_FAT_SHARE, "지방");
+        setValue(NM_L.LABEL_MACRO_TOLERANCE, "허용 범위 ±");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "설치 제거됨");
@@ -493,6 +498,7 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.ERROR_TRANSLATION_NO_MODEL, "먼저 이름을 번역할 모델을 선택하세요.");
         setValue(NM_L.ERROR_TRANSLATION_RUNNING, "이름 번역이 이미 실행 중입니다.");
         setValue(NM_L.ERROR_TRANSLATION_FAILED, "번역이 중단되었습니다: %s");
+        setValue(NM_L.ERROR_SHARES_NOT_100, "단백질, 탄수화물, 지방의 비율을 합하면 100 %가 되어야 합니다.");
 
         // --- MSG ---
         setValue(NM_L.MSG_EXTENSION_INSTALLED_SUCCESS, "확장 기능을 불러왔습니다.");
@@ -586,7 +592,7 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_SUMMARY_BUDGET, "%s / %s kcal 섭취 (%d %%).");
         setValue(NM_L.MSG_SUMMARY_SPLIT, "에너지 비율: 단백질 %d %%, 탄수화물 %d %%, 지방 %d %%, 알코올 %d %%.");
         setValue(NM_L.MSG_DIARY_GROUPS_HINT, "다이어리 그룹을 표시 순서대로 나열한 것입니다. 신체 지표는 항상 맨 처음, 기타는 항상 맨 끝입니다. 삭제한 그룹의 항목은 기타에 표시되며, 그룹 이름을 바꿔도 항목은 유지됩니다.");
-        setValue(NM_L.MSG_DIARY_WARNINGS_HINT, "다이어리의 막대는 이 한도를 벗어나면 경고로 바뀝니다. 에너지는 하루 예산 대비 백분율, 다량 영양소는 g 단위입니다. 한도를 두지 않으려면 비워 두세요.");
+        setValue(NM_L.MSG_DIARY_WARNINGS_HINT, "다이어리의 막대는 이 한도를 벗어나면 경고로 바뀝니다. 에너지는 하루 예산 대비 백분율, 다량 영양소는 예산 대비 비율 또는 g 단위입니다. 한도를 두지 않으려면 비워 두세요.");
         setValue(NM_L.MSG_EXERCISE_ESTIMATE, "휴식 시보다 약 %s kcal 더 소모 (MET %s, %s kg)");
         setValue(NM_L.MSG_EXERCISE_NO_WEIGHT, "체중이 아직 없습니다. 신체 지표에서 추가하거나 칼로리를 직접 입력하세요.");
         setValue(NM_L.MSG_NO_ACTIVITIES, "아직 운동 활동이 없습니다. 관리자가 관리자 → 식품 데이터베이스에서 신체 활동 총람(Compendium of Physical Activities)을 가져와야 합니다.");
@@ -646,6 +652,9 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_PRIVATE_PHOTO_HINT, "일기에 썸네일을 표시하지 않습니다. 열었을 때만 사진이 보입니다.");
         setValue(NM_L.MSG_SHOW_PRIVATE_PHOTO, "이 사진은 비공개입니다. 지금 표시할까요? 다른 사람이 화면을 볼 수 없는지 확인하세요.");
         setValue(NM_L.MSG_DAY_START_HINT, "이 시각 전에는 아직 전날입니다. 이 시각에 열려 있는 일기가 새 날로 넘어갑니다.");
+        setValue(NM_L.MSG_MACROS_AUTOMATIC_HINT, "각 비율은 하루 에너지 예산의 일부이며, 단백질과 탄수화물은 1 g당 4 kcal, 지방은 9 kcal로 그램으로 바꿉니다. 비율에 허용 범위를 더한 양을 넘으면 경고하고, 하루를 마친 뒤에는 비율에서 허용 범위를 뺀 양보다 적어도 경고합니다. 식이섬유: 1000 kcal당 %s g.");
+        setValue(NM_L.MSG_SHARES_SUM, "합계 예산의 %s %%.");
+        setValue(NM_L.MSG_SHARES_NOT_100, "합계 예산의 %s %%: 비율의 합은 100 %%가 되어야 합니다.");
         setValue(NM_L.DESC_USERNAME, "사용자의 이름: 계정의 전체 이름이며, 없으면 로그인 이름.");
         setValue(NM_L.DESC_LANGUAGE, "인터페이스 언어이자 답변에 사용할 언어.");
         setValue(NM_L.DESC_TODAY, "오늘 날짜.");

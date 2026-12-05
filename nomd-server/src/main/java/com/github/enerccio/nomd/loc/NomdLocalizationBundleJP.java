@@ -249,6 +249,11 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_PRIVATE_PHOTO, "非公開");
         setValue(NM_L.LABEL_SHOW_PRIVATE_PHOTO, "非公開の写真：開くと表示されます");
         setValue(NM_L.LABEL_DAY_STARTS, "1日の始まり");
+        setValue(NM_L.LABEL_MACROS_AUTOMATIC, "エネルギー予算から三大栄養素の目標を決める");
+        setValue(NM_L.LABEL_PROTEIN_SHARE, "たんぱく質");
+        setValue(NM_L.LABEL_CARBS_SHARE, "炭水化物");
+        setValue(NM_L.LABEL_FAT_SHARE, "脂質");
+        setValue(NM_L.LABEL_MACRO_TOLERANCE, "許容幅 ±");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "アンインストール済み");
@@ -493,6 +498,7 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.ERROR_TRANSLATION_NO_MODEL, "先に名前を翻訳するモデルを選択してください。");
         setValue(NM_L.ERROR_TRANSLATION_RUNNING, "名前の翻訳は既に実行中です。");
         setValue(NM_L.ERROR_TRANSLATION_FAILED, "翻訳が停止しました：%s");
+        setValue(NM_L.ERROR_SHARES_NOT_100, "たんぱく質・炭水化物・脂質の割合の合計は 100 % にしてください。");
 
         // --- MSG ---
         setValue(NM_L.MSG_EXTENSION_INSTALLED_SUCCESS, "拡張機能を読み込みました。");
@@ -586,7 +592,7 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_SUMMARY_BUDGET, "%s / %s kcal を摂取（%d %%）。");
         setValue(NM_L.MSG_SUMMARY_SPLIT, "エネルギー比：たんぱく質 %d %%、炭水化物 %d %%、脂質 %d %%、アルコール %d %%。");
         setValue(NM_L.MSG_DIARY_GROUPS_HINT, "日記のグループを表示順に並べます。身体測定は常に先頭、その他は常に最後です。削除したグループの記録はその他に表示され、グループ名を変更しても記録は保持されます。");
-        setValue(NM_L.MSG_DIARY_WARNINGS_HINT, "これらの範囲を外れると、日記のバーが警告表示になります。エネルギーは1日の予算に対する割合（%）、多量栄養素はグラム単位です。空欄にすると制限なしになります。");
+        setValue(NM_L.MSG_DIARY_WARNINGS_HINT, "これらの範囲を外れると、日記のバーが警告表示になります。エネルギーは1日の予算に対する割合（%）、多量栄養素は予算に対する割合またはグラム単位です。空欄にすると制限なしになります。");
         setValue(NM_L.MSG_EXERCISE_ESTIMATE, "安静時を上回る約 %s kcal（MET %s、%s kg）");
         setValue(NM_L.MSG_EXERCISE_NO_WEIGHT, "体重がまだありません。体組成で追加するか、カロリーを入力してください。");
         setValue(NM_L.MSG_NO_ACTIVITIES, "運動の種目がまだありません。管理者が「管理 → 食品データベース」で身体活動コンペンディウムをインポートします。");
@@ -646,6 +652,9 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_PRIVATE_PHOTO_HINT, "日記にはサムネイルを表示しません。開いたときだけ写真が表示されます。");
         setValue(NM_L.MSG_SHOW_PRIVATE_PHOTO, "この写真は非公開です。今表示しますか？ほかの人に画面が見えていないか確認してください。");
         setValue(NM_L.MSG_DAY_START_HINT, "この時刻より前は前日のままです。この時刻に、開いている日記が新しい日に移ります。");
+        setValue(NM_L.MSG_MACROS_AUTOMATIC_HINT, "各割合は一日のエネルギー予算の一部で、たんぱく質と炭水化物は 1 g あたり 4 kcal、脂質は 9 kcal としてグラムに換算します。割合に許容幅を足した量を超えると警告し、日を完了したあとは割合から許容幅を引いた量を下回っても警告します。食物繊維：1000 kcal あたり %s g。");
+        setValue(NM_L.MSG_SHARES_SUM, "合計で予算の %s %%。");
+        setValue(NM_L.MSG_SHARES_NOT_100, "合計で予算の %s %%：割合の合計は 100 %% にしてください。");
         setValue(NM_L.DESC_USERNAME, "あなたの名前：アカウントの氏名。ない場合はログイン名。");
         setValue(NM_L.DESC_LANGUAGE, "インターフェースの言語。回答に使う言語です。");
         setValue(NM_L.DESC_TODAY, "今日の日付。");

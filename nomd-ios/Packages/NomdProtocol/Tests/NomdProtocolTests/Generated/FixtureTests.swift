@@ -100,7 +100,7 @@ import Testing
 
     @Test func dayBudget() throws {
         let json = #"""
-{"eaten":1.5,"burned":1.5,"limit":1.5,"exerciseAdds":true,"budget":1.5,"left":1.5}
+{"eaten":1.5,"burned":1.5,"limit":1.5,"exerciseAdds":true,"budget":1.5,"left":1.5,"macros":[{"nutrient":"text","target":1.5,"below":1.5,"above":1.5,"belowNow":true}]}
 """#
         try roundTrip(DayBudget.self, json)
     }
@@ -121,7 +121,7 @@ import Testing
 
     @Test func diaryDay() throws {
         let json = #"""
-{"day":"2026-12-04","today":"2026-12-04","dayStart":"08:15","completed":true,"note":"text","aiNote":"text","entries":[{"id":"text","day":"2026-12-04","food":{"id":"text","name":"text","brand":"text","kind":"food","own":true,"perUnit":true,"unitName":"text","source":"text","energy":1.5,"protein":1.5,"carbs":1.5,"fat":1.5,"portions":[{"name":"text"}],"defaultPortion":"text","lastAmount":1.5,"lastPortion":"text","hasPhoto":true},"amount":1.5,"portion":"text","unitLabel":"text","grams":1.5,"mealGroup":"text","time":"08:15","fromStack":true,"energy":1.5,"protein":1.5,"carbs":1.5,"fat":1.5}],"exercises":[{"id":"text","day":"2026-12-04","activity":"text","name":"text","minutes":1.5,"energy":1.5,"time":"08:15"}],"biometrics":[{"id":"text","metric":"text","value":1.5,"unit":"text","time":"2026-12-04T08:15:00+01:00","hasPhoto":true,"private":true}],"stacks":[{"stack":"text","name":"text","time":"08:15","autoLog":true,"taken":true,"skipped":true}],"totals":[{"code":"text","value":1.5}],"budget":{"eaten":1.5,"burned":1.5,"limit":1.5,"exerciseAdds":true,"budget":1.5,"left":1.5},"mealGroups":[{"key":"text","name":"text"}]}
+{"day":"2026-12-04","today":"2026-12-04","dayStart":"08:15","completed":true,"note":"text","aiNote":"text","entries":[{"id":"text","day":"2026-12-04","food":{"id":"text","name":"text","brand":"text","kind":"food","own":true,"perUnit":true,"unitName":"text","source":"text","energy":1.5,"protein":1.5,"carbs":1.5,"fat":1.5,"portions":[{"name":"text"}],"defaultPortion":"text","lastAmount":1.5,"lastPortion":"text","hasPhoto":true},"amount":1.5,"portion":"text","unitLabel":"text","grams":1.5,"mealGroup":"text","time":"08:15","fromStack":true,"energy":1.5,"protein":1.5,"carbs":1.5,"fat":1.5}],"exercises":[{"id":"text","day":"2026-12-04","activity":"text","name":"text","minutes":1.5,"energy":1.5,"time":"08:15"}],"biometrics":[{"id":"text","metric":"text","value":1.5,"unit":"text","time":"2026-12-04T08:15:00+01:00","hasPhoto":true,"private":true}],"stacks":[{"stack":"text","name":"text","time":"08:15","autoLog":true,"taken":true,"skipped":true}],"totals":[{"code":"text","value":1.5}],"budget":{"eaten":1.5,"burned":1.5,"limit":1.5,"exerciseAdds":true,"budget":1.5,"left":1.5,"macros":[{"nutrient":"text","target":1.5,"below":1.5,"above":1.5,"belowNow":true}]},"mealGroups":[{"key":"text","name":"text"}]}
 """#
         try roundTrip(DiaryDay.self, json)
     }
@@ -285,6 +285,13 @@ import Testing
 {"day":"2026-12-04","mealGroup":"text","messages":[{"role":"text","text":"text","images":["bm9tZA=="]}],"proposal":[{"food":"text","amount":1.5,"portion":"text","amountText":"text","note":"text"}]}
 """#
         try roundTrip(LogRequest.self, json)
+    }
+
+    @Test func macroTarget() throws {
+        let json = #"""
+{"nutrient":"text","target":1.5,"below":1.5,"above":1.5,"belowNow":true}
+"""#
+        try roundTrip(MacroTarget.self, json)
     }
 
     @Test func mealGroup() throws {

@@ -249,6 +249,11 @@ public class NomdLocalizationBundleFR extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_PRIVATE_PHOTO, "Privée");
         setValue(NM_L.LABEL_SHOW_PRIVATE_PHOTO, "Photo privée : ouvrez-la pour la voir");
         setValue(NM_L.LABEL_DAY_STARTS, "La journée commence à");
+        setValue(NM_L.LABEL_MACROS_AUTOMATIC, "Objectifs de macronutriments selon le budget énergétique");
+        setValue(NM_L.LABEL_PROTEIN_SHARE, "Protéines");
+        setValue(NM_L.LABEL_CARBS_SHARE, "Glucides");
+        setValue(NM_L.LABEL_FAT_SHARE, "Lipides");
+        setValue(NM_L.LABEL_MACRO_TOLERANCE, "Tolérance ±");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Désinstallé");
@@ -493,6 +498,7 @@ public class NomdLocalizationBundleFR extends TextBundleBase<NM_L> {
         setValue(NM_L.ERROR_TRANSLATION_NO_MODEL, "Choisissez d'abord le modèle qui traduit les noms.");
         setValue(NM_L.ERROR_TRANSLATION_RUNNING, "Une traduction de noms est déjà en cours.");
         setValue(NM_L.ERROR_TRANSLATION_FAILED, "La traduction s'est arrêtée : %s");
+        setValue(NM_L.ERROR_SHARES_NOT_100, "Les parts des protéines, des glucides et des lipides doivent faire 100 % au total.");
 
         // --- MSG ---
         setValue(NM_L.MSG_EXTENSION_INSTALLED_SUCCESS, "Extension chargée.");
@@ -586,7 +592,7 @@ public class NomdLocalizationBundleFR extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_SUMMARY_BUDGET, "%s kcal mangées sur %s (%d %%).");
         setValue(NM_L.MSG_SUMMARY_SPLIT, "Énergie provenant des protéines %d %%, des glucides %d %%, des lipides %d %%, de l'alcool %d %%.");
         setValue(NM_L.MSG_DIARY_GROUPS_HINT, "Les groupes du journal dans leur ordre. Biométrie est toujours en premier et Autre toujours en dernier ; les entrées d'un groupe supprimé apparaissent dans Autre, et renommer un groupe conserve ses entrées.");
-        setValue(NM_L.MSG_DIARY_WARNINGS_HINT, "Les barres du journal passent en avertissement en dehors de ces limites : l'énergie en pourcentage du budget du jour, les macronutriments en grammes. Laissez un champ vide pour ne fixer aucune limite.");
+        setValue(NM_L.MSG_DIARY_WARNINGS_HINT, "Les barres du journal passent en avertissement en dehors de ces limites : l'énergie en pourcentage du budget du jour, les macronutriments en parts du budget ou en grammes. Laissez un champ vide pour ne fixer aucune limite.");
         setValue(NM_L.MSG_EXERCISE_ESTIMATE, "≈ %s kcal au-dessus du repos (MET %s, %s kg)");
         setValue(NM_L.MSG_EXERCISE_NO_WEIGHT, "Aucun poids pour l'instant : ajoutez-en un dans Biométrie, ou saisissez les calories.");
         setValue(NM_L.MSG_NO_ACTIVITIES, "Il n'y a pas encore d'activités physiques : un administrateur importe le Compendium des activités physiques dans Admin → Bases de données alimentaires.");
@@ -646,6 +652,9 @@ public class NomdLocalizationBundleFR extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_PRIVATE_PHOTO_HINT, "Pas de miniature dans le journal : la photo n'apparaît que lorsque vous l'ouvrez.");
         setValue(NM_L.MSG_SHOW_PRIVATE_PHOTO, "Cette photo est privée. L'afficher maintenant ? Assurez-vous que personne d'autre ne voit votre écran.");
         setValue(NM_L.MSG_DAY_START_HINT, "Avant cette heure, c'est encore la veille ; à cette heure, un journal ouvert passe au nouveau jour.");
+        setValue(NM_L.MSG_MACROS_AUTOMATIC_HINT, "Chaque part est une part du budget énergétique du jour, en grammes à 4 kcal par gramme de protéines et de glucides et 9 de lipides ; une barre avertit au-dessus de sa part plus la tolérance, et en dessous moins la tolérance une fois la journée terminée. Fibres : %s g par 1000 kcal.");
+        setValue(NM_L.MSG_SHARES_SUM, "Ensemble %s %% du budget.");
+        setValue(NM_L.MSG_SHARES_NOT_100, "Ensemble %s %% du budget : les parts doivent faire 100 %%.");
         setValue(NM_L.DESC_USERNAME, "Votre nom : le nom complet de votre compte, sinon l'identifiant.");
         setValue(NM_L.DESC_LANGUAGE, "La langue de l'interface, celle dans laquelle répondre.");
         setValue(NM_L.DESC_TODAY, "La date d'aujourd'hui.");

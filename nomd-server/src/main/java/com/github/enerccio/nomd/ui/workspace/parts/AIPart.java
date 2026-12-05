@@ -178,7 +178,7 @@ public class AIPart implements WorkspaceComponent {
 
             actions.add(infoButton, limitsButton, editButton, cloneButton, deleteButton);
             return actions;
-        }).setHeader("").setFlexGrow(0).setWidth(UIConstants.TOOL_COLUMN_SIZE_GIANT);
+        }).setHeader("").setFlexGrow(0).setWidth(UIConstants.TOOL_COLUMN_SIZE_FIVE); // info, limits, edit, clone, delete
 
         mainLayout.add(headerLayout, grid);
         mainLayout.setFlexGrow(1, grid);

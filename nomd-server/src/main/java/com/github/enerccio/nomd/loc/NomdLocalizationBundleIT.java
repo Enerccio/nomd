@@ -249,6 +249,11 @@ public class NomdLocalizationBundleIT extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_PRIVATE_PHOTO, "Privata");
         setValue(NM_L.LABEL_SHOW_PRIVATE_PHOTO, "Foto privata: aprila per vederla");
         setValue(NM_L.LABEL_DAY_STARTS, "La giornata inizia alle");
+        setValue(NM_L.LABEL_MACROS_AUTOMATIC, "Obiettivi dei macronutrienti dal budget energetico");
+        setValue(NM_L.LABEL_PROTEIN_SHARE, "Proteine");
+        setValue(NM_L.LABEL_CARBS_SHARE, "Carboidrati");
+        setValue(NM_L.LABEL_FAT_SHARE, "Grassi");
+        setValue(NM_L.LABEL_MACRO_TOLERANCE, "Tolleranza ±");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Disinstallato");
@@ -493,6 +498,7 @@ public class NomdLocalizationBundleIT extends TextBundleBase<NM_L> {
         setValue(NM_L.ERROR_TRANSLATION_NO_MODEL, "Scegli prima il modello che traduce i nomi.");
         setValue(NM_L.ERROR_TRANSLATION_RUNNING, "Una traduzione dei nomi è già in corso.");
         setValue(NM_L.ERROR_TRANSLATION_FAILED, "La traduzione si è interrotta: %s");
+        setValue(NM_L.ERROR_SHARES_NOT_100, "Le quote di proteine, carboidrati e grassi devono sommare al 100 %.");
 
         // --- MSG ---
         setValue(NM_L.MSG_EXTENSION_INSTALLED_SUCCESS, "Estensione caricata con successo.");
@@ -586,7 +592,7 @@ public class NomdLocalizationBundleIT extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_SUMMARY_BUDGET, "%s di %s kcal consumate (%d %%).");
         setValue(NM_L.MSG_SUMMARY_SPLIT, "Energia da proteine %d %%, carboidrati %d %%, grassi %d %%, alcol %d %%.");
         setValue(NM_L.MSG_DIARY_GROUPS_HINT, "I gruppi del diario nel loro ordine. Biometria è sempre il primo e Altro sempre l'ultimo; le voci di un gruppo rimosso compaiono in Altro, e rinominare un gruppo ne mantiene le voci.");
-        setValue(NM_L.MSG_DIARY_WARNINGS_HINT, "Le barre del diario diventano un avviso al di fuori di questi limiti: l'energia come percentuale del budget del giorno, i macronutrienti in grammi. Lascia un campo vuoto per non avere limiti.");
+        setValue(NM_L.MSG_DIARY_WARNINGS_HINT, "Le barre del diario diventano un avviso al di fuori di questi limiti: l'energia come percentuale del budget del giorno, i macronutrienti come quote del budget o in grammi. Lascia un campo vuoto per non avere limiti.");
         setValue(NM_L.MSG_EXERCISE_ESTIMATE, "≈ %s kcal sopra il metabolismo a riposo (MET %s, %s kg)");
         setValue(NM_L.MSG_EXERCISE_NO_WEIGHT, "Nessun peso ancora: aggiungine uno in Biometria o inserisci le calorie.");
         setValue(NM_L.MSG_NO_ACTIVITIES, "Non ci sono ancora attività di esercizio: un amministratore importa il Compendium of Physical Activities in Admin → Database alimentari.");
@@ -646,6 +652,9 @@ public class NomdLocalizationBundleIT extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_PRIVATE_PHOTO_HINT, "Nessuna miniatura nel diario: la foto appare solo quando la apri.");
         setValue(NM_L.MSG_SHOW_PRIVATE_PHOTO, "Questa foto è privata. Mostrarla ora? Assicurati che nessun altro veda il tuo schermo.");
         setValue(NM_L.MSG_DAY_START_HINT, "Prima di quest'ora è ancora il giorno precedente; a quest'ora un diario aperto passa al nuovo giorno.");
+        setValue(NM_L.MSG_MACROS_AUTOMATIC_HINT, "Ogni quota è una parte del budget energetico del giorno, in grammi a 4 kcal per grammo di proteine e carboidrati e 9 di grassi; una barra avvisa sopra la sua quota più la tolleranza e, a giornata conclusa, sotto di essa meno la tolleranza. Fibre: %s g ogni 1000 kcal.");
+        setValue(NM_L.MSG_SHARES_SUM, "In tutto %s %% del budget.");
+        setValue(NM_L.MSG_SHARES_NOT_100, "In tutto %s %% del budget: le quote devono sommare al 100 %%.");
         setValue(NM_L.DESC_USERNAME, "Il tuo nome: il nome completo del tuo account, altrimenti il nome di accesso.");
         setValue(NM_L.DESC_LANGUAGE, "La lingua dell'interfaccia, quella in cui rispondere.");
         setValue(NM_L.DESC_TODAY, "La data di oggi.");

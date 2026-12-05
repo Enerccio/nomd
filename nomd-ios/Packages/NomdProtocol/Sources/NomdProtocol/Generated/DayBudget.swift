@@ -13,13 +13,16 @@ public struct DayBudget: Codable, Hashable, Sendable {
     public var exerciseAdds: Bool
     public var budget: Double?
     public var left: Double?
+    /// The targets of protein, carbohydrates, fat and fiber, in this order.
+    public var macros: [MacroTarget]?
 
-    public init(eaten: Double, burned: Double, limit: Double? = nil, exerciseAdds: Bool, budget: Double? = nil, left: Double? = nil) {
+    public init(eaten: Double, burned: Double, limit: Double? = nil, exerciseAdds: Bool, budget: Double? = nil, left: Double? = nil, macros: [MacroTarget]? = nil) {
         self.eaten = eaten
         self.burned = burned
         self.limit = limit
         self.exerciseAdds = exerciseAdds
         self.budget = budget
         self.left = left
+        self.macros = macros
     }
 }

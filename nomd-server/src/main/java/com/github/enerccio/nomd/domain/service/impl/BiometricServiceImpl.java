@@ -47,6 +47,13 @@ public class BiometricServiceImpl extends ExtendableServiceImpl<Biometric, Biome
 
     @Override
     @CommonTx
+    public Biometric recordPhoto(String filename, byte[] content, Date measuredAt) throws Exception {
+        // a method of its own, not a default of the interface: a default would call the other one past the transaction's proxy
+        return recordPhoto(filename, content, measuredAt, false);
+    }
+
+    @Override
+    @CommonTx
     public Biometric recordPhoto(String filename, byte[] content, Date measuredAt, boolean photoPrivate) throws Exception {
         Resource image = resourceService.uploadImage(filename, content);
         Biometric biometric = new Biometric();

@@ -77,3 +77,4 @@ is unverified, whatever wrote it.
 | `4c4f4ef` |  | `claude-opus-5-5` | yes (auto) |
 | `8a8ae82` |  | `claude-opus-5-5` | yes (auto) |
 | `5fe2a1c` |  | `claude-opus-5-5` | yes (auto) |
+| `33da01a` |  | `claude-opus-5-5` | yes (auto) |

@@ -371,6 +371,10 @@ public class UserPart implements WorkspaceComponent {
                 Notification.error(loc.getValue(NM_L.ERROR_PROMPTS_INVALID));
                 return;
             }
+            if (!diarySection.validateMacros()) {
+                Notification.error(loc.getValue(NM_L.ERROR_SHARES_NOT_100));
+                return;
+            }
             AI selectedModel = defaultModelCombo.getValue();
             userSetting.setDefaultModel(selectedModel != null ? selectedModel.getId() : null);
 

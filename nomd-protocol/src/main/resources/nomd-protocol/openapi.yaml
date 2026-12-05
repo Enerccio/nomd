@@ -1096,6 +1096,8 @@ components:
       $ref: "schemas/LogAnswer.schema.json"
     LogRequest:
       $ref: "schemas/LogRequest.schema.json"
+    MacroTarget:
+      $ref: "schemas/MacroTarget.schema.json"
     MealGroup:
       $ref: "schemas/MealGroup.schema.json"
     Metric:

@@ -10,14 +10,17 @@ import com.github.enerccio.llm.commons.ui.widgets.TextAreaPopoverComponent;
 import com.github.enerccio.nomd.domain.assistant.DiaryPrompts;
 import com.github.enerccio.nomd.domain.assistant.DiaryTemplateData;
 import com.github.enerccio.nomd.domain.collections.Nutrient;
+import com.github.enerccio.nomd.domain.model.MacroTargets;
 import com.github.enerccio.nomd.domain.model.MealGroup;
 import com.github.enerccio.nomd.domain.model.NutrientWarning;
 import com.github.enerccio.nomd.domain.model.impl.settings.UserSetting;
 import com.github.enerccio.nomd.loc.NM_L;
 import com.github.enerccio.nomd.ui.NomdCssStyles;
+import com.github.enerccio.nomd.ui.components.food.NutrientFormat;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
+import com.vaadin.flow.component.checkbox.Checkbox;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.VaadinIcon;
@@ -54,6 +57,14 @@ public class DiarySettingsSection {
     private final NumberField energyAbove = new NumberField();
     private final Map<Nutrient, NumberField> belowFields = new EnumMap<>(Nutrient.class);
     private final Map<Nutrient, NumberField> aboveFields = new EnumMap<>(Nutrient.class);
+    private final Checkbox macrosAutomatic = new Checkbox();
+    private final NumberField proteinPercent = new NumberField();
+    private final NumberField carbsPercent = new NumberField();
+    private final NumberField fatPercent = new NumberField();
+    private final NumberField macroTolerance = new NumberField();
+    private final Span sharesSum = new Span();
+    private final Div sharesRows = new Div();
+    private final Div gramRows = new Div();
     private TextAreaPopoverComponent systemPrompt;
     private TextAreaPopoverComponent evaluationPrompt;
     private TextAreaPopoverComponent photoPrompt;
@@ -69,6 +80,8 @@ public class DiarySettingsSection {
                     @APILocals(name = "warningsHint", type = Span.class),
                     @APILocals(name = "energyRow", type = Div.class),
                     @APILocals(name = "layout", type = Div.class),
+                    @APILocals(name = "sharesRow", type = Div.class),
+                    @APILocals(name = "fiberHint", type = Span.class),
                     @APILocals(name = "nutrient", type = Nutrient.class),
                     @APILocals(name = "below", type = NumberField.class),
                     @APILocals(name = "above", type = NumberField.class),
@@ -95,6 +108,22 @@ public class DiarySettingsSection {
         limitField(energyAbove, NM_L.LABEL_WARN_ABOVE, "%");
         Div energyRow = warningRow(loc.getValue(NM_L.LABEL_ENERGY), energyBelow, energyAbove);
         Div layout = new Div(groupsTitle, groupsHint, groupRows, addGroup, warningsTitle, warningsHint, energyRow);
+
+        macrosAutomatic.setLabel(loc.getValue(NM_L.LABEL_MACROS_AUTOMATIC));
+        macrosAutomatic.addValueChangeListener(e -> showMacros());
+        shareField(proteinPercent, NM_L.LABEL_PROTEIN_SHARE);
+        shareField(carbsPercent, NM_L.LABEL_CARBS_SHARE);
+        shareField(fatPercent, NM_L.LABEL_FAT_SHARE);
+        shareField(macroTolerance, NM_L.LABEL_MACRO_TOLERANCE);
+        macroTolerance.setMax(50);
+        sharesSum.addClassName(NomdCssStyles.PROFILE_HINT);
+        Div sharesRow = new Div(proteinPercent, carbsPercent, fatPercent, macroTolerance);
+        sharesRow.addClassName(NomdCssStyles.DIARY_SETTINGS_ROW);
+        Span fiberHint = new Span(loc.getValue(NM_L.MSG_MACROS_AUTOMATIC_HINT).formatted(
+                Math.round(MacroTargets.FIBER_PER_1000_KCAL)));
+        fiberHint.addClassName(NomdCssStyles.PROFILE_HINT);
+        sharesRows.add(sharesRow, new Div(sharesSum), new Div(fiberHint));
+        layout.add(macrosAutomatic, sharesRows, gramRows);
         for (Nutrient nutrient : NutrientWarning.MACROS) {
             NumberField below = new NumberField();
             NumberField above = new NumberField();
@@ -103,7 +132,7 @@ public class DiarySettingsSection {
             belowFields.put(nutrient, below);
             aboveFields.put(nutrient, above);
             Div row = warningRow(loc.getValue(nutrient.getLabel()), below, above);
-            layout.add(row);
+            gramRows.add(row);
         }
         Span promptsTitle = new Span(loc.getValue(NM_L.LABEL_DIARY_ASSISTANT));
         promptsTitle.addClassName(NomdCssStyles.DIARY_SECTION_TITLE);
@@ -123,6 +152,62 @@ public class DiarySettingsSection {
             parameters = {@APIParameter(name = "onChange", type = Runnable.class)})
     public void setOnChange(Runnable onChange) {
         this.onChange = onChange;
+    }
+
+    /** A share of the energy budget, in percent. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "field", type = NumberField.class),
+                    @APIParameter(name = "label", type = NM_L.class)})
+    private void shareField(NumberField field, NM_L label) {
+        field.setLabel(loc.getValue(label));
+        field.setMin(0);
+        field.setMax(100);
+        field.setStep(1);
+        field.setSuffixComponent(new Span("%"));
+        field.setValueChangeMode(ValueChangeMode.EAGER);
+        field.addValueChangeListener(e -> showMacros());
+        field.addClassName(NomdCssStyles.DIARY_SETTINGS_FIELD);
+    }
+
+    /** Shows the shares or the grams, and what the shares add up to. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class))
+    private void showMacros() {
+        boolean automatic = Boolean.TRUE.equals(macrosAutomatic.getValue());
+        sharesRows.setVisible(automatic);
+        gramRows.setVisible(!automatic);
+        double sum = value(proteinPercent) + value(carbsPercent) + value(fatPercent);
+        boolean complete = MacroTargets.sharesComplete(value(proteinPercent), value(carbsPercent), value(fatPercent));
+        sharesSum.setText(loc.getValue(complete ? NM_L.MSG_SHARES_SUM : NM_L.MSG_SHARES_NOT_100)
+                .formatted(NutrientFormat.format(sum, loc.getLocale())));
+        sharesSum.getElement().getClassList().set(NomdCssStyles.DIARY_SETTINGS_ERROR, !complete);
+        if (complete || !automatic) {
+            proteinPercent.setInvalid(false);
+            carbsPercent.setInvalid(false);
+            fatPercent.setInvalid(false);
+        }
+    }
+
+    private static double value(NumberField field) {
+        return field.getValue() == null ? 0 : field.getValue();
+    }
+
+    /**
+     * Checks the shares of the macronutrients: with targets from the budget they must add up to 100 %.
+     *
+     * @return whether they can be saved
+     */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = boolean.class))
+    public boolean validateMacros() {
+        boolean complete = !Boolean.TRUE.equals(macrosAutomatic.getValue())
+                || MacroTargets.sharesComplete(value(proteinPercent), value(carbsPercent), value(fatPercent));
+        proteinPercent.setInvalid(!complete);
+        carbsPercent.setInvalid(!complete);
+        fatPercent.setInvalid(!complete);
+        showMacros();
+        return complete;
     }
 
     /** A prompt's field: empty for the built-in prompt, which it shows as placeholder and its hints fill in. */
@@ -199,6 +284,12 @@ public class DiarySettingsSection {
             belowFields.get(nutrient).setValue(warning.below());
             aboveFields.get(nutrient).setValue(warning.above());
         }
+        macrosAutomatic.setValue(setting.isMacrosAutomatic());
+        proteinPercent.setValue(setting.getProteinPercent());
+        carbsPercent.setValue(setting.getCarbsPercent());
+        fatPercent.setValue(setting.getFatPercent());
+        macroTolerance.setValue(setting.getMacroTolerance());
+        showMacros();
         systemPrompt.setValue(setting.getDiarySystemPrompt() == null ? "" : setting.getDiarySystemPrompt());
         evaluationPrompt.setValue(setting.getDiaryEvaluationPrompt() == null ? "" : setting.getDiaryEvaluationPrompt());
         photoPrompt.setValue(setting.getDiaryPhotoPrompt() == null ? "" : setting.getDiaryPhotoPrompt());
@@ -233,6 +324,11 @@ public class DiarySettingsSection {
             }
         }
         setting.setNutrientWarnings(warnings);
+        setting.setMacrosAutomatic(Boolean.TRUE.equals(macrosAutomatic.getValue()));
+        setting.setProteinPercent(proteinPercent.getValue());
+        setting.setCarbsPercent(carbsPercent.getValue());
+        setting.setFatPercent(fatPercent.getValue());
+        setting.setMacroTolerance(macroTolerance.getValue());
         setting.setDiarySystemPrompt(prompt(systemPrompt, DiaryPrompts.SYSTEM));
         setting.setDiaryEvaluationPrompt(prompt(evaluationPrompt, DiaryPrompts.EVALUATION));
         setting.setDiaryPhotoPrompt(prompt(photoPrompt, DiaryPrompts.PHOTO));

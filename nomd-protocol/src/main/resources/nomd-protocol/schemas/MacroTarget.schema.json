@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/MacroTarget.schema.json",
+  "title": "MacroTarget",
+  "description": "A macronutrient's target of the day: from the energy budget (shares of protein, carbohydrates and fat, fiber per 1000 kcal) or the user's warnings in grams. A target from the budget warns below only once the day is finished; belowNow says whether the lower limit warns now.",
+  "type": "object",
+  "required": [
+    "nutrient",
+    "belowNow"
+  ],
+  "properties": {
+    "nutrient": {
+      "type": "string",
+      "description": "The nutrient's code: protein, carbs, fat or fiber."
+    },
+    "target": {
+      "type": "number",
+      "description": "The grams aimed at, missing when none."
+    },
+    "below": {
+      "type": "number",
+      "description": "Fewer grams warn (once belowNow)."
+    },
+    "above": {
+      "type": "number",
+      "description": "More grams warn."
+    },
+    "belowNow": {
+      "type": "boolean",
+      "description": "Whether the lower limit warns now: always for warnings in grams, once the day is finished for a target from the budget."
+    }
+  }
+}

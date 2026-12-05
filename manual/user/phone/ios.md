@@ -54,6 +54,7 @@ The diary of a day, as a list. The arrows at the top move a day back and forward
 **Log by words or photos**, **Add exercise** and **Add a measurement**. Pull the list down to reload it.
 
 - The first block is the **budget**: **Eaten**, **Burned** and **Budget**, with bars, as in the web's [diary](../diary/index.md), and *Finished* when the day is finished.
+  Each macronutrient shows its grams, and with a target (from the budget, see [Settings](../settings.md)) `of 100 g` and a bar toward it; orange outside its limits.
 - Then each **meal group** of the day with its entries and its **Add food** row. Tap an entry to change it: its amount (grams or a portion), the meal group and the time. The same
   screen has **Copy to another day** and **Delete**; swiping an entry to the left deletes it too.
 - **Supplements** has a switch for each supplement stack planned that day. Turn it on to log the stack, off to take it out. Stacks that log themselves show *logs itself*.

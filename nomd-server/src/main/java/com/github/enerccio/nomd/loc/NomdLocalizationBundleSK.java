@@ -249,6 +249,11 @@ public class NomdLocalizationBundleSK extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_PRIVATE_PHOTO, "Súkromná");
         setValue(NM_L.LABEL_SHOW_PRIVATE_PHOTO, "Súkromná fotka: otvorte ju, aby ste ju videli");
         setValue(NM_L.LABEL_DAY_STARTS, "Deň začína o");
+        setValue(NM_L.LABEL_MACROS_AUTOMATIC, "Ciele makroživín z energetického rozpočtu");
+        setValue(NM_L.LABEL_PROTEIN_SHARE, "Bielkoviny");
+        setValue(NM_L.LABEL_CARBS_SHARE, "Sacharidy");
+        setValue(NM_L.LABEL_FAT_SHARE, "Tuky");
+        setValue(NM_L.LABEL_MACRO_TOLERANCE, "Tolerancia ±");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Odinštalované");
@@ -493,6 +498,7 @@ public class NomdLocalizationBundleSK extends TextBundleBase<NM_L> {
         setValue(NM_L.ERROR_TRANSLATION_NO_MODEL, "Najprv vyberte model, ktorý prekladá názvy.");
         setValue(NM_L.ERROR_TRANSLATION_RUNNING, "Preklad názvov už beží.");
         setValue(NM_L.ERROR_TRANSLATION_FAILED, "Preklad sa zastavil: %s");
+        setValue(NM_L.ERROR_SHARES_NOT_100, "Podiely bielkovín, sacharidov a tukov musia spolu dať 100 %.");
 
         // --- MSG ---
         setValue(NM_L.MSG_EXTENSION_INSTALLED_SUCCESS, "Rozšírenie bolo úspešne načítané.");
@@ -586,7 +592,7 @@ public class NomdLocalizationBundleSK extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_SUMMARY_BUDGET, "Zjedené: %s z %s kcal (%d %%).");
         setValue(NM_L.MSG_SUMMARY_SPLIT, "Energia z bielkovín %d %%, sacharidov %d %%, tukov %d %%, alkoholu %d %%.");
         setValue(NM_L.MSG_DIARY_GROUPS_HINT, "Skupiny denníka v ich poradí. Biometria je vždy prvá a Iné vždy posledné; záznamy odstránenej skupiny sa zobrazia v Iné a premenovaním skupiny jej záznamy zostanú zachované.");
-        setValue(NM_L.MSG_DIARY_WARNINGS_HINT, "Ukazovatele denníka upozorňujú, keď sú mimo týchto limitov: energia ako percento denného rozpočtu, makroživiny v gramoch. Ak pole nechcete obmedziť, nechajte ho prázdne.");
+        setValue(NM_L.MSG_DIARY_WARNINGS_HINT, "Ukazovatele denníka upozorňujú, keď sú mimo týchto limitov: energia ako percento denného rozpočtu, makroživiny ako podiely rozpočtu alebo v gramoch. Ak pole nechcete obmedziť, nechajte ho prázdne.");
         setValue(NM_L.MSG_EXERCISE_ESTIMATE, "≈ %s kcal nad pokojový výdaj (MET %s, %s kg)");
         setValue(NM_L.MSG_EXERCISE_NO_WEIGHT, "Zatiaľ chýba hmotnosť: pridajte ju v Biometrii alebo zadajte kalórie.");
         setValue(NM_L.MSG_NO_ACTIVITIES, "Zatiaľ nie sú žiadne cvičebné aktivity: správca importuje Compendium of Physical Activities v časti Admin → Databázy potravín.");
@@ -646,6 +652,9 @@ public class NomdLocalizationBundleSK extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_PRIVATE_PHOTO_HINT, "Bez náhľadu v denníku: fotka sa ukáže, až keď ju otvoríte.");
         setValue(NM_L.MSG_SHOW_PRIVATE_PHOTO, "Táto fotka je súkromná. Zobraziť ju teraz? Uistite sa, že vašu obrazovku nikto iný nevidí.");
         setValue(NM_L.MSG_DAY_START_HINT, "Pred týmto časom je stále predchádzajúci deň; v tento čas sa otvorený denník presunie na nový deň.");
+        setValue(NM_L.MSG_MACROS_AUTOMATIC_HINT, "Každý podiel je časť energetického rozpočtu dňa, v gramoch po 4 kcal na gram bielkovín a sacharidov a 9 tukov; pruh varuje nad svojím podielom plus tolerancia a po dokončení dňa pod ním mínus tolerancia. Vláknina: %s g na 1000 kcal.");
+        setValue(NM_L.MSG_SHARES_SUM, "Spolu %s %% rozpočtu.");
+        setValue(NM_L.MSG_SHARES_NOT_100, "Spolu %s %% rozpočtu: podiely musia dať 100 %%.");
         setValue(NM_L.DESC_USERNAME, "Vaše meno: celé meno vášho účtu, inak prihlasovacie meno.");
         setValue(NM_L.DESC_LANGUAGE, "Jazyk rozhrania, v ktorom sa má odpovedať.");
         setValue(NM_L.DESC_TODAY, "Dnešný dátum.");

@@ -174,11 +174,15 @@ The panel under the table is for the whole day.
 
 Your limit, and whether exercise adds to the budget, are in **Settings → General Settings**, see [Settings](../settings.md).
 
-**Bars** compare an amount with its limits. **Energy** has a bar against the day's budget; **Protein**, **Carbs**, **Fat** and **Fiber**
-(grams) share one scale, so they compare with each other. A line marks each limit you set; outside the limits the bar changes to
-a warning colour, with a warning icon and `below 1,500 kcal` or `above 90 g`. You set the limits in **Settings → Diary**,
-under **Warnings**: the energy as a percentage of the day's budget (it warns above 100 % unless you change it), the
-macronutrients in grams. Under the bars a line `Above the upper limit: ...` names every nutrient where food and supplements
+**Bars** compare an amount with its limits. **Energy** has a bar against the day's budget. **Protein**, **Carbs**, **Fat** and **Fiber**
+have targets from the budget unless you change that: protein 20 %, carbohydrates 50 % and fat 30 % of the day's energy, in grams
+(4 kcal a gram of protein and carbohydrates, 9 of fat), and 14 g of fiber per 1000 kcal. So with a budget of 2,000 kcal protein
+shows `0 g / 100 g`. A line marks each limit (the share ± 5 points); outside the limits the bar changes to a warning colour, with a
+warning icon and `below 1,500 kcal` or `above 125 g`. The lower limit of a target from the budget warns only once the day is
+[finished](#finishing-a-day): in the morning everything is still below. Without a budget there are no targets. You set all of it in
+**Settings → Diary**, under **Warnings**: the energy as a percentage of the day's budget (it warns above 100 % unless you change it),
+and the macronutrients as shares of the budget or, with **Macronutrient targets from the energy budget** unticked, as limits in
+grams (those bars share one scale, so they compare with each other). Under the bars a line `Above the upper limit: ...` names every nutrient where food and supplements
 together passed its upper limit, with the amount and the limit; those limits are in **Settings → Nutrient targets**.
 
 !!!info Minimum and maximum targets

@@ -8,6 +8,7 @@ import com.github.enerccio.llm.commons.domain.model.impl.Resource;
 import com.github.enerccio.llm.commons.domain.service.ResourceService;
 import com.github.enerccio.llm.commons.domain.service.SettingService;
 import com.github.enerccio.nomd.domain.collections.Nutrient;
+import com.github.enerccio.nomd.domain.model.MacroTargets;
 import com.github.enerccio.nomd.domain.model.MealGroup;
 import com.github.enerccio.nomd.domain.model.Portion;
 import com.github.enerccio.nomd.domain.model.impl.Biometric;
@@ -147,6 +148,19 @@ public class DiaryApi implements NomdApi.Area {
         Double total = profile.limit() == null ? null : profile.limit() + (profile.exerciseAddsToBudget() ? burned : 0);
         ApiJson.put(budget, "budget", total);
         ApiJson.put(budget, "left", total == null ? null : total - eaten);
+        boolean completed = row != null && row.isCompleted();
+        JsonArray macros = new JsonArray();
+        for (MacroTargets.Target target : MacroTargets.of(setting, total).values()) {
+            JsonObject macro = new JsonObject();
+            macro.addProperty("nutrient", target.nutrient().getCode());
+            ApiJson.put(macro, "target", target.target() == null ? null : ApiJson.round(target.target()));
+            ApiJson.put(macro, "below", target.below() == null ? null : ApiJson.round(target.below()));
+            ApiJson.put(macro, "above", target.above() == null ? null : ApiJson.round(target.above()));
+            // a target from the budget is not missed before the day is finished (as the web's bars)
+            macro.addProperty("belowNow", target.target() == null || completed);
+            macros.add(macro);
+        }
+        budget.add("macros", macros);
         json.add("budget", budget);
         json.add("mealGroups", mealGroups(setting));
         return json;

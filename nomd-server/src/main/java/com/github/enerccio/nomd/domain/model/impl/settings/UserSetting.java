@@ -10,6 +10,7 @@ import com.github.enerccio.nomd.domain.collections.WeightUnit;
 import com.github.enerccio.nomd.domain.label.LabelTemplate;
 import com.github.enerccio.nomd.domain.label.LabelTemplates;
 import com.github.enerccio.nomd.domain.model.JsonLists;
+import com.github.enerccio.nomd.domain.model.MacroTargets;
 import com.github.enerccio.nomd.domain.model.MealGroup;
 import com.github.enerccio.nomd.domain.model.NutrientWarning;
 import jakarta.persistence.DiscriminatorValue;
@@ -61,6 +62,29 @@ public class UserSetting extends BaseUserSetting {
     @ExtendedAttribute
     @Transient
     private String nutrientWarnings;
+
+    /** Whether the macronutrients' targets come from the energy budget ({@link MacroTargets}); {@code null}: when no warning in grams is set. */
+    @ExtendedAttribute
+    @Transient
+    private Boolean macrosAutomatic;
+
+    /** The shares of the energy budget, percent; {@code null}: the defaults of {@link MacroTargets}. */
+    @ExtendedAttribute
+    @Transient
+    private Double proteinPercent;
+
+    @ExtendedAttribute
+    @Transient
+    private Double carbsPercent;
+
+    @ExtendedAttribute
+    @Transient
+    private Double fatPercent;
+
+    /** How many percentage points a share may be off before its bar warns; {@code null}: {@link MacroTargets#DEFAULT_TOLERANCE}. */
+    @ExtendedAttribute
+    @Transient
+    private Double macroTolerance;
 
     // --- the body and the energy (EnergyProfileService) ---
 
@@ -226,6 +250,51 @@ public class UserSetting extends BaseUserSetting {
 
     public void setNutrientWarnings(List<NutrientWarning> warnings) {
         this.nutrientWarnings = warnings == null || warnings.isEmpty() ? null : JsonLists.write(warnings);
+    }
+
+    /** Whether the macronutrients' targets are shares of the budget; by default when no warning in grams is set. */
+    public boolean isMacrosAutomatic() {
+        return macrosAutomatic != null ? macrosAutomatic : nutrientWarnings == null;
+    }
+
+    public void setMacrosAutomatic(boolean macrosAutomatic) {
+        this.macrosAutomatic = macrosAutomatic;
+    }
+
+    /** Protein's share of the energy budget, percent. */
+    public double getProteinPercent() {
+        return proteinPercent == null ? MacroTargets.DEFAULT_PROTEIN : proteinPercent;
+    }
+
+    public void setProteinPercent(Double proteinPercent) {
+        this.proteinPercent = proteinPercent;
+    }
+
+    /** The carbohydrates' share of the energy budget, percent. */
+    public double getCarbsPercent() {
+        return carbsPercent == null ? MacroTargets.DEFAULT_CARBS : carbsPercent;
+    }
+
+    public void setCarbsPercent(Double carbsPercent) {
+        this.carbsPercent = carbsPercent;
+    }
+
+    /** Fat's share of the energy budget, percent. */
+    public double getFatPercent() {
+        return fatPercent == null ? MacroTargets.DEFAULT_FAT : fatPercent;
+    }
+
+    public void setFatPercent(Double fatPercent) {
+        this.fatPercent = fatPercent;
+    }
+
+    /** Percentage points a share may be off before its bar warns. */
+    public double getMacroTolerance() {
+        return macroTolerance == null ? MacroTargets.DEFAULT_TOLERANCE : macroTolerance;
+    }
+
+    public void setMacroTolerance(Double macroTolerance) {
+        this.macroTolerance = macroTolerance;
     }
 
     /** The age today: the age entered plus the full years since, {@code null} when none was entered. */

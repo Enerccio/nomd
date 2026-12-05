@@ -1201,6 +1201,10 @@
     width: 10em;
 }
 
+.diary-settings-error {
+    color: var(--lumo-error-text-color);
+}
+
 .diary-settings-prompt {
     width: 100%;
 }
