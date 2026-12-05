@@ -839,6 +839,15 @@ diary (matched as `LLM`) or discards them. Nothing is logged before that.
   weight) and `set_recipe_name`. Each tool answers with the recipe as it is now; the system prompt has the recipe and
   the user's containers. The weights come from the scale, the user's words or the food's portions, never estimated.
   The user saves the recipe; nothing is saved by the assistant except the foods it creates.
+- **The conversation is kept** (`RecipeChat`, table `recipe_chats` from V2, `RecipeChatService`): `recipeTurn` stores the
+  conversation with the answer under the recipe's uuid (`new` for a recipe not saved yet, one per user, forgotten after 24
+  hours), so closing the page or the app does not lose it. Text only (a photo only as a count), at most 200 messages. The
+  web dialog and the iPhone editor show it again when the recipe is opened (`GET /assistant/recipe/chat/{recipe}`) and
+  clear it with Clear (`DELETE`); saving a new recipe gives it the conversation held for `new` (the web, `POST /recipes?chat=adopt`
+  from the phone). Saving the recipe does not end the conversation. The recipe in the editor is not kept: an unsaved
+  change is still lost with the page.
+- The assistant gives a container only when a photo shows it on the scale or the user names it; the list of the user's
+  containers in the prompt says it is not a default (a user with one saved container found it assumed for every weight).
 - The model must be marked Multimodal (Inference Providers); the dialog says so otherwise.
 - The development proxy to the `claude` command line tool (the platform's `tools/ClaudeProxy.java`) passes images on
   and repairs the unbalanced brackets models sometimes write in emulated function calls.

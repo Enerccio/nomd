@@ -38,7 +38,7 @@ entry are the food's own for the amount.
 | the diary's **chat** and the **evaluation** of a day | `DiaryChat`, the Evaluate box of `DiaryInfoPanel`; the API's `/assistant/chat` and `/days/{day}/evaluate` | `DiaryAssistantService.evaluate`, and the chat's own call |
 | **logging from photos** (meal, package, label) | `PhotoLogDialog`; `/assistant/log` | `logFromPhotos`, `logProposal` |
 | **foods from label photos** (Foods section) | `PhotoLogDialog` without a day; `/assistant/foods` | `foodsFromPhotos` |
-| the **recipe assistant** | `RecipeAssistantDialog`; `/assistant/recipe` | `recipeTurn` |
+| the **recipe assistant** | `RecipeAssistantDialog`; `/assistant/recipe`, `/assistant/recipe/chat/{recipe}` (kept conversation) | `recipeTurn` (stores the conversation through `RecipeChatService`) |
 | **cookware from photos** | `KitchenwarePhotoDialog`; `/assistant/cookware` | `cookwareFromPhotos` |
 | translating names of food databases and activities | Admin → Food databases | `NameTranslationService` (see [Food databases](food-databases.md)) |
 

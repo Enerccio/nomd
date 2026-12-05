@@ -91,7 +91,9 @@ again, and the ones that use them in turn.
 
 **Assistant** (in the header of a recipe of yours) opens a chat beside the recipe. It does not block the page, so you see the recipe
 change while you talk; drag it by its title and resize it where it suits you. It needs a [language model](../language-models.md).
-It goes away with the recipe and starts over when you open another one.
+Each recipe has its own conversation, and it is kept: close the page (or the app on the iPhone) and open the recipe again, and the
+conversation is there to go on with. **Clear** starts it over. Saving the recipe does not end it. Only the words are kept, the photos
+only as a count. What the assistant changed in the editor is not kept until you save the recipe.
 
 ![The recipe assistant beside a recipe](../../images/recipe-assistant.png)
 
@@ -102,5 +104,6 @@ final weight, divides the dish into portions and renames the recipe. For example
 split it into 6 portions.* **Stop** ends an answer that takes too long.
 
 Weights come from the scale (when you send a photo of it), from your words or from the food's portions, never from a guess. You can
-also say that the weight is in a pot of yours, and it takes the pot off. Every change is only a change in the editor: **you** save the
+also say that the weight is in a pot of yours (or show the pot on the scale), and it takes the pot off; it does not assume a pot when
+neither the photo nor you mention one, even if you have only one saved. Every change is only a change in the editor: **you** save the
 recipe. Nothing is saved by the assistant except the foods it makes.

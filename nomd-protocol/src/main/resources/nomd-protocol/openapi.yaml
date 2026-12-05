@@ -143,6 +143,35 @@ paths:
           content:
             application/json: {schema: {$ref: "#/components/schemas/RecipeAnswer"}}
         default: {$ref: "#/components/responses/Error"}
+  /assistant/recipe/chat/{recipe}:
+    get:
+      tags: [Assistant]
+      summary: "The kept conversation with the recipe assistant about a recipe (recipe: its id, or new for a recipe not saved yet)"
+      security: [{bearer: [read]}]
+      parameters:
+        - name: recipe
+          in: path
+          required: true
+          schema: {type: string}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/RecipeChat"}}
+        default: {$ref: "#/components/responses/Error"}
+    delete:
+      tags: [Assistant]
+      summary: "Forgets the kept conversation about a recipe"
+      security: [{bearer: [write]}]
+      parameters:
+        - name: recipe
+          in: path
+          required: true
+          schema: {type: string}
+      responses:
+        "200":
+          description: OK
+        default: {$ref: "#/components/responses/Error"}
   /biometrics/{biometric}/photo:
     get:
       tags: [Diary]
@@ -809,8 +838,13 @@ paths:
   /recipes:
     post:
       tags: [Foods]
-      summary: "Creates a recipe of the user's"
+      summary: "Creates a recipe of the user's (chat=adopt: the kept conversation of the recipe not saved yet becomes this recipe's)"
       security: [{bearer: [write]}]
+      parameters:
+        - name: chat
+          in: query
+          required: false
+          schema: {type: string}
       requestBody:
         required: true
         content:
@@ -1272,6 +1306,10 @@ components:
       $ref: "schemas/ProposedInput.schema.json"
     RecipeAnswer:
       $ref: "schemas/RecipeAnswer.schema.json"
+    RecipeChat:
+      $ref: "schemas/RecipeChat.schema.json"
+    RecipeChatMessage:
+      $ref: "schemas/RecipeChatMessage.schema.json"
     RecipeDraft:
       $ref: "schemas/RecipeDraft.schema.json"
     RecipeDraftInput:

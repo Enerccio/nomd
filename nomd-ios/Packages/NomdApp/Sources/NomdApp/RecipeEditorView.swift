@@ -123,6 +123,7 @@ struct RecipeEditorView: View {
                     Button { assistant = true } label: { Label("Assistant", systemImage: "sparkles") }
                 }
             }
+            .task { await restoreConversation() }
             .task(id: previewKey) {
                 try? await Task.sleep(for: .milliseconds(400))
                 guard !Task.isCancelled else { return }
@@ -159,7 +160,13 @@ struct RecipeEditorView: View {
                     }
                     .navigationTitle("Recipe assistant")
                     .navigationBarTitleDisplayMode(.inline)
-                    .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { assistant = false } } }
+                    .toolbar {
+                        ToolbarItem(placement: .cancellationAction) {
+                            Button("Clear") { Task { await clearConversation() } }
+                                .disabled(conversation.messages.isEmpty)
+                        }
+                        ToolbarItem(placement: .confirmationAction) { Button("Done") { assistant = false } }
+                    }
                 }
             }
         }
@@ -185,10 +192,30 @@ struct RecipeEditorView: View {
             if let recipe {
                 _ = try await model.api.changeRecipe(recipe.id, input)
             } else {
-                _ = try await model.api.createRecipe(input)
+                // the conversation held while the recipe was not saved becomes the recipe's
+                _ = try await model.api.createRecipe(input, adoptChat: !conversation.messages.isEmpty)
             }
         }
         if ok { dismiss() }
+    }
+
+    /// The conversation the server kept (the assistant may have been open before the app was closed).
+    private func restoreConversation() async {
+        guard conversation.messages.isEmpty, let kept = try? await model.api.recipeChat(recipe?.id) else { return }
+        guard conversation.messages.isEmpty else { return }
+        conversation.messages = kept.messages.map { message in
+            var text = message.text
+            if message.role == "user", message.photos > 0 {
+                text += (text.isEmpty ? "" : "\n\n") + String(localized: "(photos sent earlier)")
+            }
+            return ChatMessage(role: message.role, text: text)
+        }
+    }
+
+    private func clearConversation() async {
+        if await model.attempt({ try await model.api.clearRecipeChat(recipe?.id) }) {
+            conversation = Conversation()
+        }
     }
 
     private func askAssistant(_ text: String, _ photos: [Data]) async {

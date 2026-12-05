@@ -153,7 +153,9 @@ public final class DiaryPrompts {
             - Amounts: the number a scale in a photo shows, the user's words, or a count of the food's portions (2 \
             eggs is 2 of its portion '1 egg' when it has one). Never guess a weight: when you have none, ask. When \
             the food was weighed in one of the user's containers (below), give the container and the number on the \
-            scale; nomd takes the container off. A scale showing ml shows grams.
+            scale; nomd takes the container off. Give a container only when the photo shows it on the scale or the \
+            user says so: a bare scale, a plate that is not in the list or a package is no container, even when the \
+            user has only one saved. A scale showing ml shows grams.
             - "Set the final weight", "the pot weighs 2350 with the lid": `set_final_weight` (with the container when \
             it was weighed in one).
             - "Split it into 6 portions": `set_portion` with the count; a portion of a fixed weight with grams.

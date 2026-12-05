@@ -17,11 +17,13 @@ import com.github.enerccio.nomd.domain.model.impl.Cookware;
 import com.github.enerccio.nomd.domain.model.impl.DiaryDay;
 import com.github.enerccio.nomd.domain.model.impl.DiaryEntry;
 import com.github.enerccio.nomd.domain.model.impl.Food;
+import com.github.enerccio.nomd.domain.model.impl.RecipeChat;
 import com.github.enerccio.nomd.domain.model.impl.RecipeIngredient;
 import com.github.enerccio.nomd.domain.model.impl.settings.UserSetting;
 import com.github.enerccio.nomd.domain.service.DiaryAssistantService;
 import com.github.enerccio.nomd.domain.service.DiaryDayService;
 import com.github.enerccio.nomd.domain.service.FoodService;
+import com.github.enerccio.nomd.domain.service.RecipeChatService;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -60,6 +62,9 @@ public class AssistantApi implements NomdApi.Area {
     private FoodService foodService;
 
     @Autowired
+    private RecipeChatService recipeChatService;
+
+    @Autowired
     private SettingService settingService;
 
     @Override
@@ -71,6 +76,10 @@ public class AssistantApi implements NomdApi.Area {
                 .post("/assistant/foods", "Foods from label photos: the model finds or creates them", this::foods)
                 .post("/assistant/recipe", "A turn of the recipe assistant: the recipe as the model changed it",
                         this::recipe)
+                .get("/assistant/recipe/chat/{recipe}", "The kept conversation with the recipe assistant about a recipe "
+                        + "(recipe: its id, or new for a recipe not saved yet)", this::recipeChat)
+                .delete("/assistant/recipe/chat/{recipe}", "Forgets the kept conversation about a recipe",
+                        this::clearRecipeChat)
                 .post("/assistant/cookware", "A piece of kitchenware from a photo and its weights in words",
                         this::cookware)
                 .post("/assistant/chat", "A question about the diary of a day", this::chat)
@@ -236,6 +245,26 @@ public class AssistantApi implements NomdApi.Area {
         json.add("draft", draft(answer.draft()));
         json.add("created", created(answer.created()));
         return ApiJson.ok(json);
+    }
+
+    private ApiResponse recipeChat(ApiCall call) throws Exception {
+        JsonArray messages = new JsonArray();
+        for (RecipeChat.Message kept : recipeChatService.load(call.parameter("recipe"))) {
+            JsonObject json = new JsonObject();
+            json.addProperty("role", kept.role());
+            json.addProperty("text", kept.text() == null ? "" : kept.text());
+            json.addProperty("photos", kept.photos());
+            json.addProperty("at", kept.at());
+            messages.add(json);
+        }
+        JsonObject json = new JsonObject();
+        json.add("messages", messages);
+        return ApiJson.ok(json);
+    }
+
+    private ApiResponse clearRecipeChat(ApiCall call) throws Exception {
+        recipeChatService.clear(call.parameter("recipe"));
+        return ApiJson.done();
     }
 
     private JsonObject draft(DiaryAssistantService.RecipeDraft draft) throws Exception {

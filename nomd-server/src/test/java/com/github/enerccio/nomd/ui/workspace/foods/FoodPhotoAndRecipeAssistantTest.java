@@ -15,6 +15,7 @@ import com.github.enerccio.nomd.domain.model.impl.RecipeIngredient;
 import com.github.enerccio.nomd.domain.service.CookwareService;
 import com.github.enerccio.nomd.domain.service.DiaryAssistantService;
 import com.github.enerccio.nomd.domain.service.FoodService;
+import com.github.enerccio.nomd.domain.service.RecipeChatService;
 import com.github.mvysny.kaributesting.v10.MockVaadin;
 import com.vaadin.flow.component.UI;
 import org.junit.jupiter.api.Test;
@@ -47,6 +48,9 @@ class FoodPhotoAndRecipeAssistantTest extends PlatformUITestBase {
 
     @Autowired
     private AIService aiService;
+
+    @Autowired
+    private RecipeChatService recipeChatService;
 
     private static byte[] png() throws Exception {
         ByteArrayOutputStream out = new ByteArrayOutputStream();
@@ -189,5 +193,69 @@ class FoodPhotoAndRecipeAssistantTest extends PlatformUITestBase {
         assertThat(view.recipeDraft().ingredients()).extracting(ingredient -> ingredient.getFood().getId())
                 .containsExactly(cabbage.getId(), water.getId(), eggs.getId());
         assertThat(llm.getCompletionRequests().get(5).getLastMessage().content()).startsWith("Nothing changed");
+    }
+
+    @Test
+    void theConversationIsKeptWithTheRecipeUntilCleared() throws Exception {
+        login();
+        AI ai = createAI();
+        ai.setMultimodal(true);
+        aiService.save(ai);
+        Food cabbage = food("cabbage", 25);
+        Food recipe = new Food();
+        recipe.setKind(FoodKind.RECIPE);
+        recipe.setSource(com.github.enerccio.nomd.domain.collections.FoodSources.RECIPE);
+        recipe.setName(uniqueName("stew"));
+        recipe = foodService.save(recipe);
+
+        FoodItemView view = new FoodItemView(recipe, () -> { }, f -> { });
+        UI.getCurrent().add(view.create());
+        llm.enqueue(MockLLMResponse.toolCall("add_ingredient", "{\"food\": \"" + cabbage.getId() + "\", \"amount\": 500}"),
+                MockLLMResponse.text("Added the cabbage."));
+        RecipeAssistantDialog assistant = view.assistantForTest();
+        assistant.sendForTest(Map.of("scale.png", png()), "Add this cabbage");
+        waitFor(assistant::isWorking);
+
+        // the page is gone, the recipe is opened again: its conversation is there, the photos only as a count
+        FoodItemView again = new FoodItemView(foodService.find(recipe.getId()), () -> { }, f -> { });
+        UI.getCurrent().add(again.create());
+        RecipeAssistantDialog reopened = again.assistantForTest();
+        assertThat(reopened.conversationForTest()).extracting(LLMChatMessage::getRole, LLMChatMessage::getContent)
+                .containsExactly(org.assertj.core.groups.Tuple.tuple(LLMRole.USER, "Add this cabbage"),
+                        org.assertj.core.groups.Tuple.tuple(LLMRole.ASSISTANT, "Added the cabbage."));
+        assertThat(recipeChatService.load(recipe.getUuid())).extracting(com.github.enerccio.nomd.domain.model.impl.RecipeChat.Message::photos)
+                .containsExactly(1, 0);
+
+        // the next turn goes on from it
+        llm.enqueue(MockLLMResponse.text("Anything else?"));
+        reopened.sendForTest(Map.of(), "no");
+        waitFor(reopened::isWorking);
+        assertThat(llm.getCompletionRequests().getLast().getLastMessage().content()).isEqualTo("no");
+        assertThat(recipeChatService.load(recipe.getUuid())).hasSize(4);
+
+        recipeChatService.clear(recipe.getUuid());
+        assertThat(recipeChatService.load(recipe.getUuid())).isEmpty();
+    }
+
+    @Test
+    void theConversationAboutANewRecipeBecomesTheSavedRecipes() throws Exception {
+        login();
+        createAI();
+        Food recipe = new Food();
+        recipe.setKind(FoodKind.RECIPE);
+        FoodItemView view = new FoodItemView(recipe, () -> { }, f -> { });
+        UI.getCurrent().add(view.create());
+        llm.enqueue(MockLLMResponse.toolCall("set_recipe_name", "{\"name\": \"Rice\"}"), MockLLMResponse.text("Named it."));
+        RecipeAssistantDialog assistant = view.assistantForTest();
+        assistant.sendForTest(Map.of(), "Call it Rice");
+        waitFor(assistant::isWorking);
+        assertThat(recipeChatService.load(com.github.enerccio.nomd.domain.model.impl.RecipeChat.NEW)).hasSize(2);
+
+        view.saveForTest();
+        Food saved = view.foodForTest();
+        assertThat(saved.getUuid()).isNotNull();
+        assertThat(recipeChatService.load(com.github.enerccio.nomd.domain.model.impl.RecipeChat.NEW)).isEmpty();
+        assertThat(recipeChatService.load(saved.getUuid())).extracting(com.github.enerccio.nomd.domain.model.impl.RecipeChat.Message::text)
+                .containsExactly("Call it Rice", "Named it.");
     }
 }

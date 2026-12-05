@@ -16,6 +16,7 @@ import com.github.enerccio.nomd.domain.model.Portion;
 import com.github.enerccio.nomd.domain.model.impl.Food;
 import com.github.enerccio.nomd.domain.model.impl.settings.UserSetting;
 import com.github.enerccio.nomd.domain.service.FoodEditService;
+import com.github.enerccio.nomd.domain.service.RecipeChatService;
 import com.github.enerccio.nomd.domain.service.DiaryAssistantService;
 import com.github.enerccio.nomd.domain.service.FoodService;
 import com.github.enerccio.nomd.loc.NM_L;
@@ -78,6 +79,9 @@ public class FoodItemView {
 
     @Autowired
     private FoodEditService foodEditService;
+
+    @Autowired
+    private RecipeChatService recipeChatService;
 
     @Autowired
     private SettingService settingService;
@@ -744,6 +748,7 @@ public class FoodItemView {
             food.setNotes(blankToNull(notes.getValue()));
             food.setPortions(cleanPortions());
             food.setDefaultPortion(chosenDefaultPortion());
+            boolean wasNew = food.getId() == null;
             FoodEditService.Saved saved;
             if (ingredients != null) {
                 food.setCookedWeight(ingredients.getCookedWeight());
@@ -752,6 +757,10 @@ public class FoodItemView {
                 saved = foodEditService.save(food, valuesChanged ? new EnumMap<>(values) : null);
             }
             food = saved.food();
+            if (wasNew && ingredients != null) {
+                // the conversation with the assistant held while the recipe was not saved
+                recipeChatService.adopt(food.getUuid());
+            }
             if (photoView.isChanged()) {
                 food = foodService.setPhoto(food, photoView.getPhotoName(), photoView.getPhoto());
             }

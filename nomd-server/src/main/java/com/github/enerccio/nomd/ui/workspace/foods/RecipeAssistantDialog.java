@@ -14,7 +14,9 @@ import com.github.enerccio.llm.commons.ui.UIPushGuard;
 import com.github.enerccio.llm.commons.ui.widgets.Notification;
 import com.github.enerccio.llm.commons.utils.UIUtils;
 import com.github.enerccio.nomd.domain.model.impl.Food;
+import com.github.enerccio.nomd.domain.model.impl.RecipeChat;
 import com.github.enerccio.nomd.domain.service.DiaryAssistantService;
+import com.github.enerccio.nomd.domain.service.RecipeChatService;
 import com.github.enerccio.nomd.loc.NM_L;
 import com.github.enerccio.nomd.ui.NomdCssStyles;
 import com.github.enerccio.nomd.ui.workspace.diary.PhotoLogDialog;
@@ -53,7 +55,8 @@ import java.util.function.Supplier;
  * The recipe assistant beside a recipe being edited: the user tells it what goes in (with photos of the scale, a package
  * or the pot) and the language model changes the recipe in the editor: ingredients, final weight, portions and name.
  * The dialog does not block the page, so the recipe is seen changing; the user saves it as any change. The
- * conversation stays while the recipe is open.
+ * conversation is kept with the recipe (RecipeChatService), so it is there when the recipe is opened again, until the
+ * user clears it.
  */
 @Configurable(preConstruction = true)
 public class RecipeAssistantDialog extends Dialog {
@@ -68,6 +71,9 @@ public class RecipeAssistantDialog extends Dialog {
 
     @Autowired
     private DiaryAssistantService assistantService;
+
+    @Autowired
+    private RecipeChatService recipeChatService;
 
     @Autowired
     private User currentUser;
@@ -134,7 +140,62 @@ public class RecipeAssistantDialog extends Dialog {
         Div content = new Div(hint, messages, upload, thumbnails, send);
         content.addClassName(NomdCssStyles.RECIPE_ASSISTANT_CONTENT);
         add(content);
-        getFooter().add(new Button(loc.getValue(L.LABEL_CLOSE), e -> close()));
+        Button clear = new Button(loc.getValue(L.LABEL_CLEAR), e -> clear());
+        clear.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
+        getFooter().add(clear, new Button(loc.getValue(L.LABEL_CLOSE), e -> close()));
+        restore();
+    }
+
+    /** The conversation kept for the recipe, shown again and sent with the next turn. */
+    private void restore() {
+        try {
+            List<MessageListItem> items = new ArrayList<>();
+            for (RecipeChat.Message kept : recipeChatService.load(RecipeChatService.keyOf(recipe.get()))) {
+                boolean user = "user".equals(kept.role());
+                String said = kept.text() == null ? "" : kept.text();
+                Instant at = parse(kept.at());
+                if (user) {
+                    conversation.add(LLMChatMessage.of(LLMRole.USER, said.isEmpty() && kept.photos() > 0
+                            ? "(Photos only: add what they show.)" : said));
+                    MessageListItem item = userItem(said + (kept.photos() == 0 ? "" : (said.isEmpty() ? "" : "\n\n")
+                            + "*" + String.format(loc.getLocale(), loc.getValue(NM_L.MSG_RECIPE_PHOTOS_SENT),
+                            kept.photos()) + "*"));
+                    item.setTime(at);
+                    items.add(item);
+                } else {
+                    conversation.add(LLMChatMessage.of(LLMRole.ASSISTANT, said));
+                    MessageListItem item = assistantItem(said.isBlank() ? "–" : said);
+                    item.setTime(at);
+                    items.add(item);
+                }
+            }
+            messages.setItems(items);
+        } catch (Exception e) {
+            log.warn("The recipe assistant's conversation was not read", e);
+        }
+    }
+
+    private static Instant parse(String at) {
+        try {
+            return at == null ? Instant.now() : Instant.parse(at);
+        } catch (RuntimeException e) {
+            return Instant.now();
+        }
+    }
+
+    /** Starts the conversation over: it is forgotten here and in what is kept. */
+    private void clear() {
+        if (working) {
+            return;
+        }
+        try {
+            recipeChatService.clear(RecipeChatService.keyOf(recipe.get()));
+        } catch (Exception e) {
+            UIUtils.internalServerError(loc, e);
+            return;
+        }
+        conversation.clear();
+        messages.setItems(List.of());
     }
 
     private void addPhoto(String name, byte[] data) {

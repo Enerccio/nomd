@@ -98,7 +98,8 @@ of a database) and **Delete**.
   and the **Values per 100 g** (per unit for a supplement), with **All nutrients** for the rest. Write the label's values; an empty field is not known, which is not 0.
 - **A recipe's editor** has the **Name**, **Category**, the **Ingredients** (**Add an ingredient**), the **Final weight**, the computed **Values** and **Notes**. **Weighed in a pot** takes
   a weight from the [calculator](../kitchenware.md#in-the-iphone-app) and puts it in the final weight. **Assistant** (the sparkles in the corner) opens the
-  [recipe assistant](../foods/recipes.md#the-recipe-assistant): tell it what goes in, or send a photo of the scale; it changes the recipe, and you press **Save**.
+  [recipe assistant](../foods/recipes.md#the-recipe-assistant): tell it what goes in, or send a photo of the scale; it changes the recipe, and you press **Save**. The conversation is kept
+  on the server with the recipe (**Clear** in the assistant starts it over), so it is there after the app was closed.
 
 ## Statistics
 

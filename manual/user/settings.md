@@ -15,7 +15,7 @@ drawn by, your nutrient targets and the keys for programs and devices. It has th
 | **Nutrition labels** | [the labels foods are shown and entered by](#nutrition-labels) |
 | **Diary** | [the diary's groups, its warnings and the prompts of its language model](#diary) |
 | **Nutrient targets** | [the minimum, the maximum and the upper limit of each nutrient](#nutrient-targets) |
-| **Extension Settings** | what the installed extensions let you set, a folded panel each. Empty when none has settings |
+| **Extension Settings** | what the installed extensions let you set, a folded panel each (the [prompt history](../developer/extensions.md) extension adds **Prompt history** here, with the button **Show prompt history**: the last 20 requests sent to the models in your session, with the answers). Empty when none has settings |
 | **API keys** | [keys for programs and devices](#api-keys-and-pairing-a-device) |
 | **Webhooks** | [addresses told about your diary as it happens](#webhooks) |
 

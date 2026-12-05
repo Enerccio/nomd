@@ -40,6 +40,7 @@ import com.github.enerccio.nomd.domain.model.impl.RecipeIngredient;
 import com.github.enerccio.nomd.domain.model.impl.settings.UserSetting;
 import com.github.enerccio.nomd.domain.service.BiometricService;
 import com.github.enerccio.nomd.domain.service.CookwareService;
+import com.github.enerccio.nomd.domain.service.RecipeChatService;
 import com.github.enerccio.nomd.domain.service.DiaryAssistantService;
 import com.github.enerccio.nomd.domain.service.DiaryDayService;
 import com.github.enerccio.nomd.domain.service.DiaryEntryService;
@@ -137,6 +138,9 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
 
     @Autowired
     private CookwareService cookwareService;
+
+    @Autowired
+    private RecipeChatService recipeChatService;
 
     @Autowired
     private AIService aiService;
@@ -394,6 +398,12 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
         payload.addAll(turns);
         String text = converse(ai, payload, inferenceServices.getFunctionRegistry().bind(RecipeTools.class, tools),
                 progress, cancelled);
+        try {
+            // kept for the next time the assistant is opened (the page or the app may be gone by then)
+            recipeChatService.store(RecipeChatService.keyOf(recipe), conversation, text);
+        } catch (Exception e) {
+            log.warn("The recipe assistant's conversation was not kept", e);
+        }
         return new RecipeAnswer(text, tools.draft(), tools.photos.created);
     }
 
@@ -403,7 +413,8 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
         if (pieces.isEmpty()) {
             return "## The user's containers\nNone saved (Kitchenware).";
         }
-        StringBuilder text = new StringBuilder("## The user's containers\n");
+        StringBuilder text = new StringBuilder("## The user's containers (only for what a photo shows on the scale"
+                + " or the user names; not a default)\n");
         for (Cookware piece : pieces) {
             text.append("- ").append(piece.getName()).append(": empty ").append(unit(piece.getEmptyWeight(), "g"));
             if (piece.getLidWeight() != null) {

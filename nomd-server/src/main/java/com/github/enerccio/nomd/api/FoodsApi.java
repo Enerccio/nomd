@@ -15,6 +15,7 @@ import com.github.enerccio.nomd.domain.model.impl.RecipeIngredient;
 import com.github.enerccio.nomd.domain.service.FoodEditService;
 import com.github.enerccio.nomd.domain.service.FoodService;
 import com.google.gson.JsonObject;
+import com.github.enerccio.nomd.domain.service.RecipeChatService;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import java.util.ArrayList;
@@ -39,6 +40,9 @@ public class FoodsApi implements NomdApi.Area {
 
     @Autowired
     private FoodEditService foodEditService;
+
+    @Autowired
+    private RecipeChatService recipeChatService;
 
     @Autowired
     private ResourceService resourceService;
@@ -250,6 +254,10 @@ public class FoodsApi implements NomdApi.Area {
         recipe.setSource(FoodSources.RECIPE);
         recipeDetails(recipe, body);
         recipe = foodEditService.saveRecipe(recipe, ingredients(body)).food();
+        if ("adopt".equals(call.request().query("chat"))) {
+            // the conversation with the assistant about this recipe, held while it was not saved
+            recipeChatService.adopt(recipe.getUuid());
+        }
         return ApiJson.ok(views.food(recipe));
     }
 

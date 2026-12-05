@@ -18,6 +18,7 @@ import com.github.enerccio.llm.commons.domain.traits.*;
 import com.github.enerccio.llm.commons.loc.L;
 import com.github.enerccio.llm.commons.loc.Localization;
 import com.github.enerccio.llm.commons.ui.widgets.Notification;
+import com.github.enerccio.llm.commons.ui.widgets.UserExtensionAccordion;
 import com.github.enerccio.nomd.ui.workspace.Workspace;
 import com.github.enerccio.nomd.ui.workspace.WorkspaceComponent;
 import com.github.enerccio.llm.commons.utils.UIUtils;
@@ -162,7 +163,8 @@ public class UserPart implements WorkspaceComponent {
         });
         tabSheet.add(loc.getValue(NM_L.LABEL_TARGETS), targetsLayout);
 
-        extensionSettings = new Accordion();
+        // the panels the extensions add (the prompt history, ...)
+        extensionSettings = new UserExtensionAccordion();
         extensionSettings.setSizeFull();
         tabSheet.add(loc.getValue(NM_L.LABEL_EXTENSION_SETTINGS), extensionSettings);
 

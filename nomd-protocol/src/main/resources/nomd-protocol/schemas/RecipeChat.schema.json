@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/RecipeChat.schema.json",
+  "title": "RecipeChat",
+  "description": "The conversation with the recipe assistant about a recipe, kept by the server (oldest first, at most 200 messages) so it survives the app being closed.",
+  "type": "object",
+  "required": [
+    "messages"
+  ],
+  "properties": {
+    "messages": {
+      "type": "array",
+      "items": {
+        "$ref": "RecipeChatMessage.schema.json"
+      }
+    }
+  }
+}

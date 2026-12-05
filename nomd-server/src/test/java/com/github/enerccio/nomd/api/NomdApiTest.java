@@ -148,6 +148,9 @@ class NomdApiTest extends NomdTestBase {
         if (path.equals("/assistant/log")) {
             return "LogAnswer";
         }
+        if (path.startsWith("/assistant/recipe/chat/")) {
+            return method.equals("DELETE") ? "Done" : "RecipeChat";
+        }
         if (path.equals("/health/sync")) {
             return "HealthSyncResult";
         }
@@ -370,6 +373,34 @@ class NomdApiTest extends NomdTestBase {
         JsonArray entries = ok("POST", "/assistant/log/accept", ApiJson.GSON.toJson(accept)).array();
         assertThat(entries).hasSize(1);
         assertThat(entries.get(0).getAsJsonObject().get("mealGroup").getAsString()).isEqualTo("Snacks");
+    }
+
+    @Test
+    void theRecipeAssistantsConversationIsKeptAndGoesWithTheRecipeWhenItIsSaved() throws Exception {
+        AI ai = createAI();
+        ai.setMultimodal(true);
+        aiService.save(ai);
+        llm.enqueue(MockLLMResponse.toolCall("set_recipe_name", "{\"name\": \"Rice\"}"), MockLLMResponse.text("Named it."));
+        ok("POST", "/assistant/recipe", """
+                {"draft": {"ingredients": []}, "messages": [{"role": "user", "text": "Call it Rice"}]}
+                """);
+
+        JsonArray kept = ok("GET", "/assistant/recipe/chat/new", null).object().getAsJsonArray("messages");
+        assertThat(kept).hasSize(2);
+        assertThat(kept.get(0).getAsJsonObject().get("text").getAsString()).isEqualTo("Call it Rice");
+        assertThat(kept.get(1).getAsJsonObject().get("role").getAsString()).isEqualTo("assistant");
+
+        String apple = food(uniqueName("rice"), 130, 2.7);
+        Answer created = call("POST", "/recipes", Map.of("chat", "adopt"), """
+                {"name": "%s", "ingredients": [{"food": "%s", "amount": 100}]}
+                """.formatted(uniqueName("Rice"), apple));
+        assertThat(created.status()).isEqualTo(200);
+        String recipe = created.object().get("id").getAsString();
+        assertThat(ok("GET", "/assistant/recipe/chat/new", null).object().getAsJsonArray("messages")).isEmpty();
+        assertThat(ok("GET", "/assistant/recipe/chat/" + recipe, null).object().getAsJsonArray("messages")).hasSize(2);
+
+        ok("DELETE", "/assistant/recipe/chat/" + recipe, null);
+        assertThat(ok("GET", "/assistant/recipe/chat/" + recipe, null).object().getAsJsonArray("messages")).isEmpty();
     }
 
     @Test

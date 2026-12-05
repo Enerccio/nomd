@@ -22,8 +22,9 @@ public interface RecipeTools extends LabelTools {
                        Double amount,
                        @LLMParam(description = "The name of one of the food's portions when the amount counts "
                                + "portions; leave it out for grams", required = false) String portion,
-                       @LLMParam(description = "The name of the user's container the food was weighed in, when the "
-                               + "scale's number includes it", required = false) String container,
+                       @LLMParam(description = "The name of the user's container the food was weighed in, only "
+                               + "when a photo shows it on the scale or the user says so; leave it out otherwise "
+                               + "(a bare scale or a package is no container)", required = false) String container,
                        @LLMParam(description = "Whether the container's lid was on the scale too", required = false)
                        Boolean withLid);
 
@@ -56,7 +57,8 @@ public interface RecipeTools extends LabelTools {
     void setFinalWeight(FunctionContinuation continuation,
                         @LLMParam(description = "Grams on the scale; leave it out to clear the final weight",
                                 required = false) Double grams,
-                        @LLMParam(description = "The name of the user's container the dish was weighed in",
+                        @LLMParam(description = "The name of the user's container the dish was weighed in, only "
+                                + "when a photo shows it or the user says so; leave it out otherwise",
                                 required = false) String container,
                         @LLMParam(description = "Whether the container's lid was on the scale too", required = false)
                         Boolean withLid);

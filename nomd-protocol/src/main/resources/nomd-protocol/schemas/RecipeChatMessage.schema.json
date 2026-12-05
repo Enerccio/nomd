@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/RecipeChatMessage.schema.json",
+  "title": "RecipeChatMessage",
+  "description": "A message of the kept conversation with the recipe assistant: the text, and how many photos went with it (the photos are not kept).",
+  "type": "object",
+  "required": [
+    "role",
+    "text",
+    "photos",
+    "at"
+  ],
+  "properties": {
+    "role": {
+      "type": "string",
+      "description": "user or assistant"
+    },
+    "text": {
+      "type": "string"
+    },
+    "photos": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

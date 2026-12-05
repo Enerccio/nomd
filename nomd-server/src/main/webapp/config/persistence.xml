@@ -35,6 +35,7 @@
         <class>com.github.enerccio.nomd.domain.model.impl.FoodNutrient</class>
         <class>com.github.enerccio.nomd.domain.model.impl.RecipeIngredient</class>
         <class>com.github.enerccio.nomd.domain.model.impl.Cookware</class>
+        <class>com.github.enerccio.nomd.domain.model.impl.RecipeChat</class>
         <class>com.github.enerccio.nomd.domain.model.impl.SupplementStack</class>
         <class>com.github.enerccio.nomd.domain.model.impl.Batch</class>
         <class>com.github.enerccio.nomd.domain.model.impl.DiaryEntry</class>

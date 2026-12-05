@@ -399,6 +399,20 @@ import Testing
         try roundTrip(RecipeAnswer.self, json)
     }
 
+    @Test func recipeChat() throws {
+        let json = #"""
+{"messages":[{"role":"text","text":"text","photos":1,"at":"2026-12-04T08:15:00+01:00"}]}
+"""#
+        try roundTrip(RecipeChat.self, json)
+    }
+
+    @Test func recipeChatMessage() throws {
+        let json = #"""
+{"role":"text","text":"text","photos":1,"at":"2026-12-04T08:15:00+01:00"}
+"""#
+        try roundTrip(RecipeChatMessage.self, json)
+    }
+
     @Test func recipeDraft() throws {
         let json = #"""
 {"name":"text","ingredients":[{"food":{"id":"text","name":"text","brand":"text","kind":"food","own":true,"perUnit":true,"unitName":"text","source":"text","energy":1.5,"protein":1.5,"carbs":1.5,"fat":1.5,"portions":[{"name":"text"}],"defaultPortion":"text","lastAmount":1.5,"lastPortion":"text","hasPhoto":true},"amount":1.5,"portion":"text","grams":1.5}],"finalWeight":1.5,"portions":[{"key":"text","name":"text","grams":1.5,"servings":1.5}],"rawWeight":1.5}

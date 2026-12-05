@@ -153,8 +153,9 @@ public actor NomdClient {
         let _: Done = try await call("PUT", "/foods/" + escaped(id) + "/photo", body: PhotoInput(photo: photo), timeout: 120)
     }
 
-    public func createRecipe(_ recipe: RecipeInput) async throws -> Food {
-        try await call("POST", "/recipes", body: recipe)
+    /// Creates a recipe; `adoptChat` gives it the conversation with the assistant held while it was not saved.
+    public func createRecipe(_ recipe: RecipeInput, adoptChat: Bool = false) async throws -> Food {
+        try await call("POST", "/recipes" + (adoptChat ? "?chat=adopt" : ""), body: recipe)
     }
 
     public func changeRecipe(_ id: String, _ recipe: RecipeInput) async throws -> Food {
@@ -281,6 +282,16 @@ public actor NomdClient {
     /// A turn of the recipe assistant: the recipe as the model changed it (not saved).
     public func assistantRecipe(_ request: RecipeRequest) async throws -> RecipeAnswer {
         try await call("POST", "/assistant/recipe", body: request, timeout: Self.assistantTimeout)
+    }
+
+    /// The conversation with the recipe assistant the server kept about a recipe (nil: a recipe not saved yet).
+    public func recipeChat(_ recipe: String?) async throws -> RecipeChat {
+        try await call("GET", "/assistant/recipe/chat/" + escaped(recipe ?? "new"), body: EmptyBody?.none)
+    }
+
+    /// Forgets that conversation.
+    public func clearRecipeChat(_ recipe: String?) async throws {
+        let _: Done = try await call("DELETE", "/assistant/recipe/chat/" + escaped(recipe ?? "new"), body: EmptyBody?.none)
     }
 
     /// A piece of kitchenware from a photo and its weights in words (saved by the model).
