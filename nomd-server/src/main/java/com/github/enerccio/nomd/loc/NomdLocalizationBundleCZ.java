@@ -264,6 +264,9 @@ public class NomdLocalizationBundleCZ extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_WATER_GLASS, "Velikost sklenice (ml)");
         setValue(NM_L.LABEL_ADD_WATER, "Přidat vodu");
         setValue(NM_L.LABEL_WATER_DRUNK, "Vypitá voda (ml)");
+        setValue(NM_L.LABEL_WATER_TO_ADD, "Voda k přidání (ml)");
+        setValue(NM_L.LABEL_REMOVE_WATER, "Odebrat vodu");
+        setValue(NM_L.LABEL_WATER_TO_REMOVE, "Voda k odebrání (ml)");
         setValue(NM_L.LABEL_SEND_TEST, "Odeslat test");
         setValue(NM_L.LABEL_NEW_SECRET, "Nový tajný klíč");
         setValue(NM_L.LABEL_WEBHOOK_SECRET, "Tajný klíč");
@@ -704,6 +707,9 @@ public class NomdLocalizationBundleCZ extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_WATER_ADD_GLASS, "Přidat sklenici (%s ml)");
         setValue(NM_L.MSG_WATER_REMOVE_GLASS, "Odebrat sklenici (%s ml)");
         setValue(NM_L.MSG_WATER_EDIT, "Nastavit vypité množství");
+        setValue(NM_L.MSG_WATER_FOOD, "%s zapsáno + %s v jídle a nápojích");
+        setValue(NM_L.MSG_WATER_ADD_OTHER, "Přidat jiné množství…");
+        setValue(NM_L.MSG_WATER_REMOVE_OTHER, "Odebrat jiné množství…");
         setValue(NM_L.DESC_USERNAME, "Vaše jméno: celé jméno účtu, jinak přihlašovací jméno.");
         setValue(NM_L.DESC_LANGUAGE, "Jazyk rozhraní, ve kterém se má odpovídat.");
         setValue(NM_L.DESC_TODAY, "Dnešní datum.");

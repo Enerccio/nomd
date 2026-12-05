@@ -988,6 +988,28 @@
     background: #1ea7c5;
 }
 
+/* the water bar with water in food and drinks: the whole fill light, the logged water in front of it in the full color */
+.diary-bar-water .diary-bar-fill-food {
+    position: relative;
+}
+
+.diary-bar-water .diary-bar-fill-food:not(.diary-bar-warning) {
+    background: #8fd3e0;
+}
+
+.diary-bar-fill-logged {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    border-radius: 4px;
+    background: #1ea7c5;
+}
+
+.diary-bar-warning .diary-bar-fill-logged {
+    background: #d99100;
+}
+
 .diary-bar-actions {
     display: flex;
     align-items: center;

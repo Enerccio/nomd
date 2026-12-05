@@ -253,6 +253,9 @@ public enum NM_L implements LocalizationKey {
     LABEL_WATER_GLASS,
     LABEL_ADD_WATER,
     LABEL_WATER_DRUNK,
+    LABEL_WATER_TO_ADD,
+    LABEL_REMOVE_WATER,
+    LABEL_WATER_TO_REMOVE,
     LABEL_SEND_TEST,
     LABEL_NEW_SECRET,
     LABEL_WEBHOOK_SECRET,
@@ -693,6 +696,9 @@ public enum NM_L implements LocalizationKey {
     MSG_WATER_ADD_GLASS,
     MSG_WATER_REMOVE_GLASS,
     MSG_WATER_EDIT,
+    MSG_WATER_FOOD,
+    MSG_WATER_ADD_OTHER,
+    MSG_WATER_REMOVE_OTHER,
 
     // --- template variables ---
     DESC_USERNAME,

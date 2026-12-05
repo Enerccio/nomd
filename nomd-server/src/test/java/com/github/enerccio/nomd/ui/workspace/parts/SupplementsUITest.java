@@ -147,4 +147,33 @@ class SupplementsUITest extends PlatformUITestBase {
         section.apply();
         assertThat(targetService.findTarget(Nutrient.ZINC)).isNull();
     }
+
+    @Test
+    void theWaterBarCountsTheWaterOfFoodAndDrinksBehindTheLoggedWater() throws Exception {
+        login();
+        UserSetting setting = settingService.getOrCreate(UserSetting.class);
+        var water = new com.github.enerccio.nomd.domain.service.DiaryDayService.Water(500,
+                new com.github.enerccio.nomd.domain.model.WaterTargets.Goal(2000,
+                        com.github.enerccio.nomd.domain.model.WaterTargets.Source.MANUAL), 250);
+        DiaryInfoPanel panel = new DiaryInfoPanel().create();
+        UI.getCurrent().add(panel);
+
+        // nothing but logged water: one plain fill
+        panel.show(new DiaryInfoPanel.DayInfo(0, null, false, Map.of(), List.of(), List.of(), 0, false, setting, water));
+        assertThat(walk(panel).filter(c -> c instanceof HasStyle styled
+                && styled.hasClassName(NomdCssStyles.DIARY_BAR_FILL_LOGGED))).isEmpty();
+
+        // 1800 g of water in a drink: the bar holds 2300 ml, the logged 500 ml of it in front, said in words
+        panel.show(new DiaryInfoPanel.DayInfo(0, null, false, Map.of(Nutrient.WATER, 1800.0), List.of(), List.of(), 1,
+                false, setting, water));
+        assertThat(walk(panel).filter(c -> c instanceof HasStyle styled
+                && styled.hasClassName(NomdCssStyles.DIARY_BAR_FILL_FOOD))).hasSize(1);
+        assertThat(walk(panel).filter(c -> c instanceof HasStyle styled
+                && styled.hasClassName(NomdCssStyles.DIARY_BAR_FILL_LOGGED)).findFirst().orElseThrow()
+                .getElement().getStyle().get("width")).isEqualTo("21.7%");
+        assertThat(walk(panel).filter(c -> c instanceof com.vaadin.flow.component.HasText text
+                && text.getText().contains("2,300") || c instanceof com.vaadin.flow.component.HasText other
+                && other.getText().contains("2 300") || c instanceof com.vaadin.flow.component.HasText third
+                && third.getText().contains("2300"))).isNotEmpty();
+    }
 }

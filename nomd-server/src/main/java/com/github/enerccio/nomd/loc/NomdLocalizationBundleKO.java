@@ -264,6 +264,9 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_WATER_GLASS, "한 잔의 양 (ml)");
         setValue(NM_L.LABEL_ADD_WATER, "물 추가");
         setValue(NM_L.LABEL_WATER_DRUNK, "마신 물 (ml)");
+        setValue(NM_L.LABEL_WATER_TO_ADD, "추가할 물의 양 (ml)");
+        setValue(NM_L.LABEL_REMOVE_WATER, "물 빼기");
+        setValue(NM_L.LABEL_WATER_TO_REMOVE, "뺄 물의 양 (ml)");
         setValue(NM_L.LABEL_SEND_TEST, "테스트 보내기");
         setValue(NM_L.LABEL_NEW_SECRET, "새 비밀 키");
         setValue(NM_L.LABEL_WEBHOOK_SECRET, "비밀 키");
@@ -704,6 +707,9 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_WATER_ADD_GLASS, "한 잔 추가 (%s ml)");
         setValue(NM_L.MSG_WATER_REMOVE_GLASS, "한 잔 빼기 (%s ml)");
         setValue(NM_L.MSG_WATER_EDIT, "마신 양 설정");
+        setValue(NM_L.MSG_WATER_FOOD, "기록 %s + 음식과 음료 %s");
+        setValue(NM_L.MSG_WATER_ADD_OTHER, "다른 양 추가…");
+        setValue(NM_L.MSG_WATER_REMOVE_OTHER, "다른 양 빼기…");
         setValue(NM_L.DESC_USERNAME, "사용자의 이름: 계정의 전체 이름이며, 없으면 로그인 이름.");
         setValue(NM_L.DESC_LANGUAGE, "인터페이스 언어이자 답변에 사용할 언어.");
         setValue(NM_L.DESC_TODAY, "오늘 날짜.");

@@ -12,6 +12,8 @@ import com.github.enerccio.nomd.loc.NM_L;
 import com.github.enerccio.nomd.ui.NomdCssStyles;
 import com.github.enerccio.nomd.ui.components.food.NutrientFormat;
 import com.github.enerccio.nomd.ui.components.food.RingChart;
+import com.vaadin.flow.component.Component;
+import com.vaadin.flow.component.contextmenu.ContextMenu;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.html.Div;
@@ -40,6 +42,9 @@ import java.util.Map;
 @Configurable
 @Extendable
 public class DiaryInfoPanel extends Div {
+
+    /** The ml the water bar's drop-down adds besides the glass. */
+    private static final double[] WATER_PRESETS = {100, 200, 330, 500, 750, 1000};
 
     /** The categories a ring shows on their own; the rest are folded together. */
     static final int MAX_SLICES = 7;
@@ -281,18 +286,46 @@ public class DiaryInfoPanel extends Div {
             parameters = {@APIParameter(name = "info", type = DiaryInfoPanel.DayInfo.class)},
             locals = {@APILocals(name = "water", type = DiaryDayService.Water.class),
                     @APILocals(name = "bar", type = Div.class),
+                    @APILocals(name = "caption", type = Div.class),
+                    @APILocals(name = "part", type = Component.class),
+                    @APILocals(name = "fill", type = Component.class),
+                    @APILocals(name = "segment", type = Div.class),
+                    @APILocals(name = "logged", type = Div.class),
                     @APILocals(name = "glass", type = String.class),
                     @APILocals(name = "less", type = Button.class),
                     @APILocals(name = "more", type = Button.class),
+                    @APILocals(name = "sizes", type = Button.class),
+                    @APILocals(name = "menu", type = ContextMenu.class),
                     @APILocals(name = "edit", type = Button.class),
                     @APILocals(name = "button", type = Button.class),
                     @APILocals(name = "actions", type = Div.class)})
     private Div waterBar(DayInfo info) {
         DiaryDayService.Water water = info.water();
         double goal = water.goal().amount();
-        Div bar = bar(loc.getValue(NM_L.LABEL_WATER), water.amount(), "ml", info.completed() ? goal : null, null, goal, 0,
-                goal);
+        // the water in the day's food and drinks (grams of the water nutrient, about as many ml) counts toward the goal
+        // too: the bar's fill is the whole, its first part (the logged water) in the stronger color
+        double food = Math.max(0, info.totals().getOrDefault(Nutrient.WATER, 0.0));
+        double total = water.amount() + food;
+        Div bar = bar(loc.getValue(NM_L.LABEL_WATER), total, "ml", info.completed() ? goal : null, null, goal, 0, goal);
         bar.addClassName(NomdCssStyles.DIARY_BAR_WATER);
+        Div caption = null;
+        if (food > 0) {
+            for (Component part : bar.getChildren().toList()) {
+                for (Component fill : part.getChildren().toList()) {
+                    if (fill instanceof Div segment && segment.hasClassName(NomdCssStyles.DIARY_BAR_FILL)) {
+                        segment.addClassName(NomdCssStyles.DIARY_BAR_FILL_FOOD);
+                        Div logged = new Div();
+                        logged.addClassName(NomdCssStyles.DIARY_BAR_FILL_LOGGED);
+                        logged.setWidth(percent(water.amount() / total));
+                        segment.add(logged);
+                    }
+                }
+            }
+            caption = new Div(new Span(String.format(loc.getLocale(), loc.getValue(NM_L.MSG_WATER_FOOD),
+                    NutrientFormat.format((double) Math.round(water.amount()), "ml", loc.getLocale()),
+                    NutrientFormat.format((double) Math.round(food), "ml", loc.getLocale()))));
+            caption.addClassName(NomdCssStyles.DIARY_BAR_STATUS);
+        }
         if (water.goal().automatic()) {
             bar.getElement().setAttribute("title", loc.getValue(NM_L.MSG_WATER_GOAL_AUTO));
         }
@@ -303,15 +336,32 @@ public class DiaryInfoPanel extends Div {
         Button more = new Button("+" + glass + " ml", VaadinIcon.DROP.create(), e -> onWaterAdd.accept(water.glass()));
         more.setTooltipText(String.format(loc.getValue(NM_L.MSG_WATER_ADD_GLASS), glass));
         more.setEnabled(!info.completed());
+        Button sizes = new Button(VaadinIcon.ANGLE_DOWN.create());
+        sizes.setEnabled(!info.completed());
+        ContextMenu menu = new ContextMenu(sizes);
+        menu.setOpenOnClick(true);
+        for (double preset : WATER_PRESETS) {
+            if (Math.abs(preset - water.glass()) >= 1) {
+                menu.addItem("+" + NutrientFormat.format(preset, loc.getLocale()) + " ml", e -> onWaterAdd.accept(preset));
+            }
+        }
+        menu.addItem(loc.getValue(NM_L.MSG_WATER_ADD_OTHER),
+                e -> new WaterAddDialog(water.glass(), false, water.amount(), onWaterAdd).open());
+        menu.addItem(loc.getValue(NM_L.MSG_WATER_REMOVE_OTHER),
+                e -> new WaterAddDialog(water.glass(), true, water.amount(), onWaterAdd).open()).setEnabled(water.amount() > 0);
+        sizes.setTooltipText(loc.getValue(NM_L.MSG_WATER_ADD_OTHER) + " / " + loc.getValue(NM_L.MSG_WATER_REMOVE_OTHER));
         Button edit = new Button(VaadinIcon.EDIT.create(), e -> onWaterEdit.run());
         edit.setTooltipText(loc.getValue(NM_L.MSG_WATER_EDIT));
         edit.setEnabled(!info.completed());
-        for (Button button : List.of(less, more, edit)) {
+        for (Button button : List.of(less, more, sizes, edit)) {
             button.addThemeVariants(ButtonVariant.LUMO_SMALL, ButtonVariant.LUMO_TERTIARY);
             button.getElement().setAttribute("aria-label", button.getTooltip() == null ? "" : button.getTooltip().getText());
         }
-        Div actions = new Div(less, more, edit);
+        Div actions = new Div(less, more, sizes, edit);
         actions.addClassName(NomdCssStyles.DIARY_BAR_ACTIONS);
+        if (caption != null) {
+            bar.add(caption);
+        }
         bar.add(actions);
         return bar;
     }

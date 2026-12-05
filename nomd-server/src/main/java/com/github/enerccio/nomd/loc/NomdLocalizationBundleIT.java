@@ -264,6 +264,9 @@ public class NomdLocalizationBundleIT extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_WATER_GLASS, "Dimensione di un bicchiere (ml)");
         setValue(NM_L.LABEL_ADD_WATER, "Aggiungi acqua");
         setValue(NM_L.LABEL_WATER_DRUNK, "Acqua bevuta (ml)");
+        setValue(NM_L.LABEL_WATER_TO_ADD, "Acqua da aggiungere (ml)");
+        setValue(NM_L.LABEL_REMOVE_WATER, "Rimuovi acqua");
+        setValue(NM_L.LABEL_WATER_TO_REMOVE, "Acqua da rimuovere (ml)");
         setValue(NM_L.LABEL_SEND_TEST, "Invia prova");
         setValue(NM_L.LABEL_NEW_SECRET, "Nuovo segreto");
         setValue(NM_L.LABEL_WEBHOOK_SECRET, "Segreto");
@@ -704,6 +707,9 @@ public class NomdLocalizationBundleIT extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_WATER_ADD_GLASS, "Aggiungi un bicchiere (%s ml)");
         setValue(NM_L.MSG_WATER_REMOVE_GLASS, "Togli un bicchiere (%s ml)");
         setValue(NM_L.MSG_WATER_EDIT, "Imposta la quantità bevuta");
+        setValue(NM_L.MSG_WATER_FOOD, "%s registrati + %s in cibi e bevande");
+        setValue(NM_L.MSG_WATER_ADD_OTHER, "Aggiungi un'altra quantità…");
+        setValue(NM_L.MSG_WATER_REMOVE_OTHER, "Rimuovi un'altra quantità…");
         setValue(NM_L.DESC_USERNAME, "Il tuo nome: il nome completo del tuo account, altrimenti il nome di accesso.");
         setValue(NM_L.DESC_LANGUAGE, "La lingua dell'interfaccia, quella in cui rispondere.");
         setValue(NM_L.DESC_TODAY, "La data di oggi.");

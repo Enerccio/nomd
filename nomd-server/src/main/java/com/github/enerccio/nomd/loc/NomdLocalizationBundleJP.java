@@ -264,6 +264,9 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_WATER_GLASS, "コップ1杯の量 (ml)");
         setValue(NM_L.LABEL_ADD_WATER, "水分を追加");
         setValue(NM_L.LABEL_WATER_DRUNK, "飲んだ水分 (ml)");
+        setValue(NM_L.LABEL_WATER_TO_ADD, "追加する水の量 (ml)");
+        setValue(NM_L.LABEL_REMOVE_WATER, "水を減らす");
+        setValue(NM_L.LABEL_WATER_TO_REMOVE, "減らす水の量 (ml)");
         setValue(NM_L.LABEL_SEND_TEST, "テスト送信");
         setValue(NM_L.LABEL_NEW_SECRET, "新しいシークレット");
         setValue(NM_L.LABEL_WEBHOOK_SECRET, "シークレット");
@@ -704,6 +707,9 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_WATER_ADD_GLASS, "コップ1杯を追加 (%s ml)");
         setValue(NM_L.MSG_WATER_REMOVE_GLASS, "コップ1杯を減らす (%s ml)");
         setValue(NM_L.MSG_WATER_EDIT, "飲んだ量を設定");
+        setValue(NM_L.MSG_WATER_FOOD, "記録した %s + 食品・飲料の %s");
+        setValue(NM_L.MSG_WATER_ADD_OTHER, "別の量を追加…");
+        setValue(NM_L.MSG_WATER_REMOVE_OTHER, "別の量を減らす…");
         setValue(NM_L.DESC_USERNAME, "あなたの名前：アカウントの氏名。ない場合はログイン名。");
         setValue(NM_L.DESC_LANGUAGE, "インターフェースの言語。回答に使う言語です。");
         setValue(NM_L.DESC_TODAY, "今日の日付。");

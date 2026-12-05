@@ -188,8 +188,8 @@ together passed its upper limit, with the amount and the limit; those limits are
 ### Water
 
 Under the macronutrients' bars is a **Water** bar: the millilitres you drank on the day against the day's **water goal**. The three buttons
-under it add a glass (`+250 ml`, the size is yours to set), take a glass off, and **Set the amount drunk** to type the total of the day.
-Water is the water and the drinks you log here; the water in food is not counted. The goal is **recommended from your body** unless you set
+under it add a glass (`+250 ml`, the size is yours to set), take a glass off, open more sizes and **Set the amount drunk** to type the total of the day.
+The bar also counts the **water in the food and drinks** you log: a litre of cola is about a litre of water. The bar holds both, the water you logged in the full color and the water of the food lightened behind it, with a line in words under it (`500 ml logged + 1,800 ml in food and drinks`), so you see how much was plain water. The arrow next to the glass button opens more sizes (100, 200, 330, 500, 750 and 1,000 ml), **Add another amount…** to type one, and **Remove another amount…** to take off a wrong one (up to what you logged). The goal is **recommended from your body** unless you set
 your own: 33 ml for each kilogram of your latest weight (rounded to 50 ml, between 1,500 and 4,500 ml), from your height at a body mass index
 of 22 when you have no weight, and from your sex only (2,500 ml for men, 2,000 ml for women, else 2,000 ml) when there is no height either.
 Hover over the bar to see whether the goal is the recommended one. As with the macronutrients' targets, a goal not reached warns only once
