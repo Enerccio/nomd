@@ -133,7 +133,7 @@ public class DiaryDayServiceImpl extends ExtendableServiceImpl<DiaryDay, DiaryDa
     }
 
     private Water waterOf(double amount, LocalDate day) throws Exception {
-        UserSetting setting = settingService.getOrCreate(UserSetting.class);
+        UserSetting setting = settingService.findOrBlank(UserSetting.class, currentUser);
         return new Water(amount, WaterTargets.of(setting, biometricService.weightOn(day)), setting.getWaterGlass());
     }
 

@@ -84,6 +84,8 @@ public class RecipeChatServiceImpl extends ExtendableServiceImpl<RecipeChat, Rec
             return;
         }
         if (getRepository().findByKey(currentUser, recipeUuid) != null) {
+            // the recipe has its own: the unsaved one would come back with the next new recipe
+            delete(unsaved, true);
             return;
         }
         unsaved.setRecipeKey(recipeUuid);

@@ -192,6 +192,11 @@ public class DiaryApi implements NomdApi.Area {
     private ApiResponse changeDay(ApiCall call) throws Exception {
         LocalDate day = day(call);
         JsonObject body = ApiJson.body(call);
+        Boolean completed = ApiJson.bool(body, "completed");
+        if (Boolean.FALSE.equals(completed)) {
+            // reopened first, so the water of the same call may change the day
+            dayService.setCompleted(day, false);
+        }
         if (ApiJson.has(body, "note")) {
             dayService.setNote(day, ApiJson.string(body, "note"));
         }
@@ -201,9 +206,9 @@ public class DiaryApi implements NomdApi.Area {
         if (ApiJson.has(body, "waterAdd") && ApiJson.number(body, "waterAdd") != null) {
             dayService.addWater(day, ApiJson.number(body, "waterAdd"));
         }
-        Boolean completed = ApiJson.bool(body, "completed");
-        if (completed != null) {
-            dayService.setCompleted(day, completed);
+        if (Boolean.TRUE.equals(completed)) {
+            // finished last, after the water of the same call
+            dayService.setCompleted(day, true);
         }
         return ApiJson.ok(day(day));
     }

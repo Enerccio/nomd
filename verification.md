@@ -7,7 +7,6 @@ who verified the code. The scheme is the one of the sibling projects Joi and vte
 existed, with no row under Written by), so the first verification goes over the whole code. Any later commit with no row
 under Written by is unverified too.
 
-Also unverified (written by another model): child of `7da6f1d`, child of `870c5f5`, child of `ac2c39e`, child of `0e80b19`, child of `d46ef0e`.
 Also unverified: child of `d234179` (the manual: its user and developer pages were written by `claude-sonnet-5-5` subagents).
 
 **Verifier (top choice):** `claude-opus-5-5` at `medium` reasoning. Verify with it unless the user picks another. A
@@ -26,6 +25,7 @@ here would point at nothing.
 
 | Date | Verified by | Reasoning | Commits | Notes |
 |------|-------------|-----------|---------|-------|
+| 2026-12-05 | `claude-opus-5-5` | `medium` | `870c5f5` `ac2c39e` `0e80b19` `d46ef0e` `e1aa5cb` (the children of `7da6f1d`, `870c5f5`, `ac2c39e`, `0e80b19`, `d46ef0e`) | Read each diff and the code around it (the webhook actor and its scope; the water of the day in the service, the API, the UI and the targets; the pasted pictures; the kept recipe-assistant conversation, its entity, migration, service and dialogs; the water bar with the food water and WaterAddDialog). Fixed: the water of a day read in a read-only transaction created the user's settings (`findOrBlank` now); `PUT /days/{day}` with `completed:false` and water was refused on a finished day (it reopens first and finishes last, tested); the WaterTargets javadoc still said the food's water is not counted; WaterAddDialog's step of 50 from a minimum of 1 marked amounts such as 330 ml invalid (no step now); a recipe that already had its own conversation left the unsaved one to come back with the next new recipe (deleted now). Noted, not changed: the API, webhooks and the iPhone show the logged water only (DESIGN says so). Full suite run: 373 tests pass. The manual (child of `d234179`) is not part of this verification. |
 
 ## Written by
 
@@ -88,3 +88,4 @@ is unverified, whatever wrote it.
 | `d46ef0e` |  | `claude-sonnet-5-5` | no |
 | `e1aa5cb` |  | `claude-opus-5-5` | yes (auto) |
 | `2d8cd98` |  | `claude-opus-5-5` | yes (auto) |
+| `2e76917` |  | `claude-opus-5-5` | yes (auto) |

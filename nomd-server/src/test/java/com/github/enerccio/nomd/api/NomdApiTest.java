@@ -241,6 +241,13 @@ class NomdApiTest extends NomdTestBase {
 
         ok("PUT", "/days/" + DAY, "{\"completed\": true}");
         assertThat(call("PUT", "/days/" + DAY, "{\"waterAdd\": 250}").status()).as("a finished day takes no water").isEqualTo(409);
+        // one call reopens the day before the water, another finishes it after
+        JsonObject day = ok("PUT", "/days/" + DAY, "{\"completed\": false, \"water\": 400}").object();
+        assertThat(day.get("completed").getAsBoolean()).isFalse();
+        assertThat(day.getAsJsonObject("water").get("amount").getAsDouble()).isEqualTo(400);
+        day = ok("PUT", "/days/" + DAY, "{\"waterAdd\": 100, \"completed\": true}").object();
+        assertThat(day.get("completed").getAsBoolean()).isTrue();
+        assertThat(day.getAsJsonObject("water").get("amount").getAsDouble()).isEqualTo(500);
     }
 
     @Test

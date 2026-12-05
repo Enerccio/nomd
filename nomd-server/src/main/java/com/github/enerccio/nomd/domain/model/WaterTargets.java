@@ -10,7 +10,8 @@ import com.github.enerccio.nomd.domain.model.impl.settings.UserSetting;
  * {@value #ML_PER_KG} ml for each kilogram of body weight (the usual 30–35 ml/kg), rounded to {@value #ROUND_TO} ml and
  * kept between {@value #MIN} and {@value #MAX} ml. Without a weight the weight is taken from the height at a BMI of 22;
  * without a height too, from the adequate intakes of drinking water of the EFSA's total water (2.5 l for men, 2.0 l for
- * women), else 2 l. Tracked water is what the user logs as water (and other drinks), not the water in the food.
+ * women), else 2 l. The goal is for all the water of the day: the diary's water bar counts what the user logs as water
+ * and the water in the food and drinks against it.
  */
 public final class WaterTargets {
 

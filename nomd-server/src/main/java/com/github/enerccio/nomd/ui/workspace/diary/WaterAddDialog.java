@@ -43,8 +43,6 @@ public class WaterAddDialog extends Dialog {
         amount.setLabel(loc.getValue(remove ? NM_L.LABEL_WATER_TO_REMOVE : NM_L.LABEL_WATER_TO_ADD));
         amount.setMin(1);
         amount.setMax(max);
-        amount.setStep(50);
-        amount.setStepButtonsVisible(true);
         amount.setValue(Math.min(initial, max));
         amount.setWidthFull();
         add(amount);
