@@ -9,6 +9,8 @@ public struct DiaryDay: Codable, Hashable, Sendable {
     public var day: String
     /// The user's today.
     public var today: String
+    /// When the user's day starts (their setting, 04:00 by default): before it, today is still the day before.
+    public var dayStart: String?
     public var completed: Bool
     public var note: String?
     public var aiNote: String?
@@ -20,9 +22,10 @@ public struct DiaryDay: Codable, Hashable, Sendable {
     public var budget: DayBudget
     public var mealGroups: [MealGroup]
 
-    public init(day: String, today: String, completed: Bool, note: String? = nil, aiNote: String? = nil, entries: [DiaryEntry], exercises: [Exercise], biometrics: [Biometric], stacks: [StackOnDay], totals: [NutrientValue], budget: DayBudget, mealGroups: [MealGroup]) {
+    public init(day: String, today: String, dayStart: String? = nil, completed: Bool, note: String? = nil, aiNote: String? = nil, entries: [DiaryEntry], exercises: [Exercise], biometrics: [Biometric], stacks: [StackOnDay], totals: [NutrientValue], budget: DayBudget, mealGroups: [MealGroup]) {
         self.day = day
         self.today = today
+        self.dayStart = dayStart
         self.completed = completed
         self.note = note
         self.aiNote = aiNote

@@ -246,6 +246,9 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_TRANSLATED_NAMES, "翻訳された名前");
         setValue(NM_L.LABEL_TRANSLATE_NAMES, "名前を翻訳");
         setValue(NM_L.LABEL_CLONE_PROVIDER, "推論プロバイダーを複製");
+        setValue(NM_L.LABEL_PRIVATE_PHOTO, "非公開");
+        setValue(NM_L.LABEL_SHOW_PRIVATE_PHOTO, "非公開の写真：開くと表示されます");
+        setValue(NM_L.LABEL_DAY_STARTS, "1日の始まり");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "アンインストール済み");
@@ -640,6 +643,9 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_TRANSLATION_PROGRESS, "翻訳中：%d / %d");
         setValue(NM_L.MSG_TRANSLATION_DONE, "%d 件の名前を翻訳しました。%d 件は翻訳されませんでした（次回の実行で再試行されます）。");
         setValue(NM_L.MSG_TRANSLATION_STOPPED, "停止しました。ここまでに翻訳された名前は保持されます。");
+        setValue(NM_L.MSG_PRIVATE_PHOTO_HINT, "日記にはサムネイルを表示しません。開いたときだけ写真が表示されます。");
+        setValue(NM_L.MSG_SHOW_PRIVATE_PHOTO, "この写真は非公開です。今表示しますか？ほかの人に画面が見えていないか確認してください。");
+        setValue(NM_L.MSG_DAY_START_HINT, "この時刻より前は前日のままです。この時刻に、開いている日記が新しい日に移ります。");
         setValue(NM_L.DESC_USERNAME, "あなたの名前：アカウントの氏名。ない場合はログイン名。");
         setValue(NM_L.DESC_LANGUAGE, "インターフェースの言語。回答に使う言語です。");
         setValue(NM_L.DESC_TODAY, "今日の日付。");

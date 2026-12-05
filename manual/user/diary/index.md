@@ -33,7 +33,10 @@ The header shows the date of the day, with an arrow to the previous and to the n
 **Today**, which brings you back. The calendar shows the month of the day shown; a click on a day shows it.
 
 A day starts at 04:00: until then, nomd still calls it yesterday, so a snack at half past one at night belongs to the evening
-before. The start cannot be changed in the settings yet.
+before. Change the time with **Day starts at** in [Settings → General](../settings.md#general).
+
+When the day starts, a diary left open on today moves on to the new day by itself; one that shows another day stays there
+(**Today** then leads to the new one).
 
 ### The calendar
 

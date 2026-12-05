@@ -165,6 +165,10 @@ public final class AppModel {
         await cachedPhoto("cookware/" + id) { try await $0.cookwarePhoto(id) }
     }
 
+    public func photo(biometric id: String) async -> Data? {
+        await cachedPhoto("biometric/" + id) { try await $0.biometricPhoto(id) }
+    }
+
     /// Forgets a photo that changed.
     public func forgetPhoto(food id: String) {
         photos["food/" + id] = nil

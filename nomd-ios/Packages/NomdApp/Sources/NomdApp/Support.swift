@@ -74,6 +74,14 @@ enum Days {
         return Foundation.Calendar.current.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2], hour: 12)) ?? Date()
     }
 
+    /// The next moment after the date when the phone's clock shows the time of day ("04:00"), nil for a time that is not one.
+    static func nextStart(_ time: String, after date: Date) -> Date? {
+        let parts = time.split(separator: ":").compactMap { Int($0) }
+        guard parts.count == 2 else { return nil }
+        return Foundation.Calendar.current.nextDate(after: date, matching: DateComponents(hour: parts[0], minute: parts[1]),
+                                                    matchingPolicy: .nextTime)
+    }
+
     static func adding(_ days: Int, to day: String) -> String {
         guard let date = date(day), let moved = calendar.date(byAdding: .day, value: days, to: date) else { return day }
         return self.day(moved)
@@ -214,6 +222,7 @@ struct ServerPhoto: View {
     enum Source: Equatable {
         case food(String)
         case cookware(String)
+        case biometric(String)
     }
 
     let source: Source
@@ -238,6 +247,7 @@ struct ServerPhoto: View {
             switch source {
             case .food(let id): data = await model.photo(food: id)
             case .cookware(let id): data = await model.photo(cookware: id)
+            case .biometric(let id): data = await model.photo(biometric: id)
             }
         }
     }

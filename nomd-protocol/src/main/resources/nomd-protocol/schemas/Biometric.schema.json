@@ -30,6 +30,10 @@
     },
     "hasPhoto": {
       "type": "boolean"
+    },
+    "private": {
+      "type": "boolean",
+      "description": "A private body photo: shown only when the user opens it, after a warning; no thumbnail."
     }
   }
 }

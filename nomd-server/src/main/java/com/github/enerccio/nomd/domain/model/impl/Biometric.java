@@ -103,6 +103,22 @@ public class Biometric extends ExtendableEntity {
         this.photo = photo;
     }
 
+    /**
+     * Whether the body photo is private: the diary shows no thumbnail of it, and opening it asks first (someone may be looking at
+     * the screen).
+     */
+    @ExtendedAttribute
+    @Transient
+    private Boolean photoPrivate;
+
+    public boolean isPhotoPrivate() {
+        return Boolean.TRUE.equals(photoPrivate);
+    }
+
+    public void setPhotoPrivate(boolean photoPrivate) {
+        this.photoPrivate = photoPrivate ? Boolean.TRUE : null;
+    }
+
     public String getOrigin() {
         return origin;
     }

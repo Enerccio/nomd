@@ -48,7 +48,7 @@ Every entity is an `ExtendableEntity`: owner (`userId`), `uuid`, `creation`, `mo
 | `DiaryEntry` (`diary_entries`) | `day`, `food_id`, `grams`, `factor`, `batch_id` | time, meal group, position, amount and portion as entered, the portion's name then, the phrase, how it was matched (`MatchMethod`), origin name and id, the supplement stack |
 | `DiaryDay` (`diary_days`) | `day`, `completed` | note, `aiNote`, `aiNoteAt`, skipped stacks |
 | `NutrientTarget` (`nutrient_targets`) | `nutrient` | minimum, maximum, upper limit |
-| `Biometric` (`biometrics`) | `metric`, `measuredAt`, `value` | unit, origin, photo (a body photo is metric `body_photo` with a resource) |
+| `Biometric` (`biometrics`) | `metric`, `measuredAt`, `value` | unit, origin, photo (a body photo is metric `body_photo` with a resource), whether the photo is private (no thumbnail) |
 | `Exercise` (`exercises`) | `day`, `energy` | name, minutes, the activity code and MET, the weight used, origin, start time, position |
 | `SupplementStack` (`supplement_stacks`) | name | items, days of the week, time, active from and to, whether it logs itself, position |
 | `Cookware` (`cookware`) | name | empty weight, lid weight, photo; `netWeight(gross, withLid)` |

@@ -33,11 +33,13 @@ import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.select.Select;
+import com.vaadin.flow.component.timepicker.TimePicker;
 import com.vaadin.flow.component.tabs.TabSheet;
 import com.github.enerccio.llm.commons.ui.components.ApiKeysView;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Configurable;
 
+import java.time.Duration;
 import java.util.List;
 
 /**
@@ -71,6 +73,7 @@ public class UserPart implements WorkspaceComponent {
 
     private ComboBox<AI> defaultModelCombo;
     private Select<Boolean> portionsFirstSelect;
+    private TimePicker dayStartPicker;
 
     // age, sex, height, weight and the daily energy
     private final UserProfileSection profileSection = new UserProfileSection();
@@ -128,7 +131,7 @@ public class UserPart implements WorkspaceComponent {
 
         FormLayout defaultsFormLayout = new FormLayout();
         defaultsFormLayout.setWidthFull();
-        defaultsFormLayout.add(defaultModelCombo, portionsFirstSelect);
+        defaultsFormLayout.add(defaultModelCombo, portionsFirstSelect, dayStartPicker);
 
         Div generalLayout = new Div(defaultsFormLayout, profileSection.create());
         generalLayout.addClassName(NomdCssStyles.SETTINGS_GENERAL);
@@ -248,6 +251,9 @@ public class UserPart implements WorkspaceComponent {
         portionsFirstSelect.setItemLabelGenerator(first -> loc.getValue(first ? NM_L.LABEL_FIRST_PORTION
                 : NM_L.LABEL_GRAMS));
         portionsFirstSelect.setHelperText(loc.getValue(NM_L.MSG_DEFAULT_UNIT_HINT));
+        dayStartPicker = new TimePicker(loc.getValue(NM_L.LABEL_DAY_STARTS));
+        dayStartPicker.setStep(Duration.ofMinutes(15));
+        dayStartPicker.setHelperText(loc.getValue(NM_L.MSG_DAY_START_HINT));
     }
 
     @PublicAPI(from = "0.1.0",
@@ -277,6 +283,7 @@ public class UserPart implements WorkspaceComponent {
                 defaultModelCombo.setValue(null);
             }
             portionsFirstSelect.setValue(userSetting.isPortionsFirst());
+            dayStartPicker.setValue(userSetting.getDayStart());
             profileSection.load(userSetting);
             labelsSection.load(userSetting);
             diarySection.load(userSetting);
@@ -368,6 +375,8 @@ public class UserPart implements WorkspaceComponent {
             userSetting.setDefaultModel(selectedModel != null ? selectedModel.getId() : null);
 
             userSetting.setPortionsFirst(Boolean.TRUE.equals(portionsFirstSelect.getValue()));
+            userSetting.setDayStart(dayStartPicker.getValue() == null ? UserSetting.DEFAULT_DAY_START
+                    : dayStartPicker.getValue().withSecond(0).withNano(0));
             labelsSection.apply(userSetting);
             diarySection.apply(userSetting);
             targetsSection.apply();

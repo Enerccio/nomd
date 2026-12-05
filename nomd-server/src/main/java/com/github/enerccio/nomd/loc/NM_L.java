@@ -235,6 +235,9 @@ public enum NM_L implements LocalizationKey {
     LABEL_TRANSLATED_NAMES,
     LABEL_TRANSLATE_NAMES,
     LABEL_CLONE_PROVIDER,
+    LABEL_PRIVATE_PHOTO,
+    LABEL_SHOW_PRIVATE_PHOTO,
+    LABEL_DAY_STARTS,
 
     // --- ENUM ---
     ENUM_BUNDLE_STATE_UNINSTALLED,
@@ -629,6 +632,9 @@ public enum NM_L implements LocalizationKey {
     MSG_TRANSLATION_PROGRESS,
     MSG_TRANSLATION_DONE,
     MSG_TRANSLATION_STOPPED,
+    MSG_PRIVATE_PHOTO_HINT,
+    MSG_SHOW_PRIVATE_PHOTO,
+    MSG_DAY_START_HINT,
 
     // --- template variables ---
     DESC_USERNAME,

@@ -604,7 +604,8 @@ where SQL must query, sort or sum; everything else is an `@ExtendedAttribute`. E
   multiplied by (grams / 100, or units), so a day's totals are one `SUM(n.amount * e.factor)`.
 - **DiaryDay**: day and completed (columns), note. **NutrientTarget**: nutrient; minimum, maximum, upper limit
   (defaults from the DRIs come later). **Biometric**: metric, time, value (columns), unit, origin, the photo's
-  resource (a body photo: metric `body_photo`, value 0, the image a resource linked to it). **Exercise**: day,
+  resource (a body photo: metric `body_photo`, value 0, the image a resource linked to it; `photoPrivate` hides its
+  thumbnail). **Exercise**: day,
   energy (columns), name, minutes, the activity's code and MET value, the weight it was computed with (none when the
   energy was entered), the start time, the place in the day's list.
 - **Cookware**: name, empty weight, lid weight, photo; `netWeight(gross, withLid)`. **Batch**: recipe, cookware,
@@ -720,7 +721,9 @@ Extensions) and nomd's Food databases; **Update** works with the update watcher 
 
 - **Biometrics** entered by hand (its **+**, double-click edits): weight, body photos, body fat and waist; the other
   metrics (heart rate, sleep, SpO2...) come from devices and imports and are only shown (and edited). Body photos are
-  uploaded several at once, each a measurement of its own, shown as a small picture in the row that opens large.
+  uploaded several at once, each a measurement of its own, shown as a small picture in the row that opens large. A
+  **private** photo shows a closed eye instead and asks before it opens (web and iPhone; the API's `private`, the image
+  at `GET /biometrics/{id}/photo`).
 - **Exercise** (its **+**, double-click edits, deleted from the menu): an activity of the
   [Compendium](#exercise-activities-compendium-of-physical-activities) picked by any word, its effort (the family's
   variants with their MET values), the minutes and the start time. The calories are the net energy
@@ -1163,8 +1166,10 @@ are long (years), so the trend view needs ranges from a month to all of it.
 
 - A day can be marked **completed**, as in Cronometer (the import keeps the flag). Analysis, the energy estimate and the
   nutrient gaps use completed days only; an incomplete day is shown as such, not as a day of fasting.
-- **Day boundary**: the day starts at a time the user sets (default 04:00), so a snack at 01:30 belongs to the evening
-  before.
+- **Day boundary**: the day starts at a time the user sets (default 04:00, **Day starts at** in Settings → General), so
+  a snack at 01:30 belongs to the evening before. At that time an open diary on today moves to the new day: the web
+  checks the user's day every 30 seconds off the page (`ui.DayTurn`) and pushes only a change; the iPhone app waits for
+  the next start from the day's `dayStart` and checks again when it comes to the foreground (no server push).
 
 ### Buying: receipts in, foods out
 

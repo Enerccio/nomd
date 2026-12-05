@@ -42,6 +42,7 @@ import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Image;
 import com.vaadin.flow.server.StreamResource;
 import com.vaadin.flow.component.html.Span;
+import com.vaadin.flow.component.icon.Icon;
 import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.component.treegrid.TreeGrid;
 import com.vaadin.flow.data.provider.hierarchy.TreeData;
@@ -602,6 +603,7 @@ public class DiaryTable extends Div {
             parameters = {@APIParameter(name = "row", type = DiaryTable.Row.class)},
             locals = {@APILocals(name = "name", type = Span.class),
                     @APILocals(name = "cell", type = Div.class),
+                    @APILocals(name = "hidden", type = Icon.class),
                     @APILocals(name = "thumbnail", type = Image.class),
                     @APILocals(name = "amount", type = Span.class)})
     private Component nameCell(Row row) {
@@ -609,7 +611,14 @@ public class DiaryTable extends Div {
         name.addClassName(NomdCssStyles.DIARY_ROW_NAME);
         Div cell = new Div(name);
         cell.addClassName(NomdCssStyles.DIARY_NAME_CELL);
-        if (row.kind == Kind.BIOMETRIC && row.biometric.getPhoto() != null) {
+        if (row.kind == Kind.BIOMETRIC && row.biometric.getPhoto() != null && row.biometric.isPhotoPrivate()) {
+            // no thumbnail: someone may be looking at the screen; the photo shows after a warning
+            Icon hidden = VaadinIcon.EYE_SLASH.create();
+            hidden.addClassName(NomdCssStyles.DIARY_PHOTO_PRIVATE);
+            hidden.setTooltipText(loc.getValue(NM_L.LABEL_SHOW_PRIVATE_PHOTO));
+            hidden.addClickListener(e -> ConfirmDialog.show(loc.getValue(NM_L.MSG_SHOW_PRIVATE_PHOTO), () -> showPhoto(row.biometric)));
+            cell.add(hidden);
+        } else if (row.kind == Kind.BIOMETRIC && row.biometric.getPhoto() != null) {
             Image thumbnail = photo(row.biometric);
             if (thumbnail != null) {
                 thumbnail.addClassName(NomdCssStyles.DIARY_PHOTO_THUMBNAIL);

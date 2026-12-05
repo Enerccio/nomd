@@ -11,6 +11,7 @@ import com.github.enerccio.nomd.domain.service.DiaryEntryService;
 import com.github.enerccio.nomd.loc.NM_L;
 import com.github.enerccio.nomd.ui.NomdCssStyles;
 import com.vaadin.flow.component.button.Button;
+import com.vaadin.flow.component.checkbox.Checkbox;
 import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Span;
@@ -60,6 +61,7 @@ public class BiometricDialog extends Dialog {
     private final Upload upload = new Upload();
     private final Span picked = new Span();
     private final List<Photo> photos = new ArrayList<>();
+    private final Checkbox photoPrivate = new Checkbox();
 
     /**
      * @param biometric the measurement to change, {@code null} for a new one
@@ -102,7 +104,9 @@ public class BiometricDialog extends Dialog {
         upload.setAcceptedFileExtensions(".jpg", ".jpeg", ".png", ".webp", ".gif");
         upload.setUploadButton(new Button(loc.getValue(NM_L.LABEL_ADD_PHOTOS), VaadinIcon.CAMERA.create()));
         upload.addClassName(NomdCssStyles.DIARY_PHOTO_UPLOAD);
-        Div photoRow = new Div(upload, picked);
+        photoPrivate.setLabel(loc.getValue(NM_L.LABEL_PRIVATE_PHOTO));
+        photoPrivate.setHelperText(loc.getValue(NM_L.MSG_PRIVATE_PHOTO_HINT));
+        Div photoRow = new Div(upload, picked, photoPrivate);
         photoRow.addClassName(NomdCssStyles.DIARY_DIALOG_ROW);
 
         metric.addValueChangeListener(e -> {
@@ -120,6 +124,7 @@ public class BiometricDialog extends Dialog {
             metric.setValue(biometric.getMetric());
             metric.setReadOnly(true);
             value.setValue(biometric.getValue());
+            photoPrivate.setValue(biometric.isPhotoPrivate());
             // a photo is replaced by deleting it and adding another
             upload.setVisible(false);
         }
@@ -136,6 +141,7 @@ public class BiometricDialog extends Dialog {
     @PublicAPI(from = "0.1.0",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "at", type = Date.class),
+                    @APILocals(name = "changed", type = Biometric.class),
                     @APILocals(name = "photo", type = BiometricDialog.Photo.class),
                     @APILocals(name = "e", type = BiometricDialog.MissingValue.class),
                     @APILocals(name = "e", type = IllegalArgumentException.class),
@@ -149,14 +155,17 @@ public class BiometricDialog extends Dialog {
                 .atZone(ZoneId.systemDefault()).toInstant());
         try {
             if (biometric != null) {
-                biometricService.change(biometric, isPhoto ? 0 : requireValue(), at);
+                Biometric changed = biometricService.change(biometric, isPhoto ? 0 : requireValue(), at);
+                if (isPhoto && changed.isPhotoPrivate() != photoPrivate.getValue()) {
+                    biometricService.setPhotoPrivate(changed, photoPrivate.getValue());
+                }
             } else if (isPhoto) {
                 if (photos.isEmpty()) {
                     Notification.warning(loc.getValue(NM_L.ERROR_NO_PHOTO));
                     return;
                 }
                 for (Photo photo : photos) {
-                    biometricService.recordPhoto(photo.name(), photo.content(), at);
+                    biometricService.recordPhoto(photo.name(), photo.content(), at, photoPrivate.getValue());
                 }
             } else {
                 biometricService.record(metric.getValue(), requireValue(), BiometricNames.unit(metric.getValue()), at);

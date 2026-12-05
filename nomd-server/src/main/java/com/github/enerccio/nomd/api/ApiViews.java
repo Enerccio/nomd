@@ -191,6 +191,7 @@ public class ApiViews {
         json.addProperty("time", DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(
                 biometric.getMeasuredAt().toInstant().atZone(ZoneId.systemDefault())));
         json.addProperty("hasPhoto", biometric.getPhoto() != null);
+        json.addProperty("private", biometric.isPhotoPrivate());
         return json;
     }
 

@@ -246,6 +246,9 @@ public class NomdLocalizationBundleSK extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_TRANSLATED_NAMES, "Preložené názvy");
         setValue(NM_L.LABEL_TRANSLATE_NAMES, "Preložiť názvy");
         setValue(NM_L.LABEL_CLONE_PROVIDER, "Klonovať poskytovateľa inferencie");
+        setValue(NM_L.LABEL_PRIVATE_PHOTO, "Súkromná");
+        setValue(NM_L.LABEL_SHOW_PRIVATE_PHOTO, "Súkromná fotka: otvorte ju, aby ste ju videli");
+        setValue(NM_L.LABEL_DAY_STARTS, "Deň začína o");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Odinštalované");
@@ -640,6 +643,9 @@ public class NomdLocalizationBundleSK extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_TRANSLATION_PROGRESS, "Prekladá sa: %d z %d");
         setValue(NM_L.MSG_TRANSLATION_DONE, "Preložených názvov: %d; %d bez prekladu (pri ďalšom spustení sa skúsi znova).");
         setValue(NM_L.MSG_TRANSLATION_STOPPED, "Zastavené; doteraz preložené názvy sa ponechajú.");
+        setValue(NM_L.MSG_PRIVATE_PHOTO_HINT, "Bez náhľadu v denníku: fotka sa ukáže, až keď ju otvoríte.");
+        setValue(NM_L.MSG_SHOW_PRIVATE_PHOTO, "Táto fotka je súkromná. Zobraziť ju teraz? Uistite sa, že vašu obrazovku nikto iný nevidí.");
+        setValue(NM_L.MSG_DAY_START_HINT, "Pred týmto časom je stále predchádzajúci deň; v tento čas sa otvorený denník presunie na nový deň.");
         setValue(NM_L.DESC_USERNAME, "Vaše meno: celé meno vášho účtu, inak prihlasovacie meno.");
         setValue(NM_L.DESC_LANGUAGE, "Jazyk rozhrania, v ktorom sa má odpovedať.");
         setValue(NM_L.DESC_TODAY, "Dnešný dátum.");

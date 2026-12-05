@@ -88,6 +88,11 @@ public actor NomdClient {
         try await call("PUT", "/biometrics/" + escaped(id), body: biometric)
     }
 
+    /// The photo of a body photo's measurement (an image file), nil when it has none.
+    public func biometricPhoto(_ id: String) async throws -> Data? {
+        try await image("/biometrics/" + escaped(id) + "/photo")
+    }
+
     public func removeBiometric(_ id: String) async throws {
         let _: Done = try await call("DELETE", "/biometrics/" + escaped(id), body: EmptyBody?.none)
     }

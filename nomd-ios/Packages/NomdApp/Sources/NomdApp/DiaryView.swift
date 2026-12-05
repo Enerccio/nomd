@@ -11,6 +11,7 @@ struct DiaryView: View {
     @State private var sheet: Sheet?
     @State private var picking = false
     @State private var pickedDate = Date()
+    @Environment(\.scenePhase) private var scenePhase
 
     enum Sheet: Identifiable {
         case add(group: String?)
@@ -49,6 +50,11 @@ struct DiaryView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { toolbar }
             .task(id: "\(day ?? "")-\(model.diaryVersion)") { await load() }
+            // at the day start of the user's settings a diary on today moves on to the new day
+            .task(id: "\(diary?.today ?? "")-\(diary?.dayStart ?? "")") { await waitForDayTurn() }
+            .onChange(of: scenePhase) { _, phase in
+                if phase == .active { Task { await followToday() } }
+            }
             .sheet(item: $sheet, onDismiss: { Task { await load() } }) { sheet in
                 sheetView(sheet)
             }
@@ -160,8 +166,12 @@ struct DiaryView: View {
                     HStack {
                         Text(model.metric(biometric.metric)?.name ?? biometric.metric)
                         Spacer()
-                        Text(biometric.metric == "body_photo" ? String(localized: "photo") : Format.number(biometric.value) + " " + (biometric.unit ?? ""))
-                            .monospacedDigit().foregroundStyle(.secondary)
+                        if biometric.hasPhoto {
+                            BodyPhotoThumbnail(biometric: biometric)
+                        } else {
+                            Text(Format.number(biometric.value) + " " + (biometric.unit ?? ""))
+                                .monospacedDigit().foregroundStyle(.secondary)
+                        }
                     }
                 }
                 .buttonStyle(.plain)
@@ -287,6 +297,33 @@ struct DiaryView: View {
         } catch {
             model.report(error)
         }
+    }
+
+    /// Sleeps until the next day start (by this device's clock), then follows the server's today; when the server's day has not
+    /// turned yet (another time zone), asks again every quarter of an hour.
+    private func waitForDayTurn() async {
+        guard let start = diary?.dayStart, let next = Days.nextStart(start, after: Date()) else { return }
+        var wait = next.timeIntervalSinceNow + 5
+        while !Task.isCancelled {
+            try? await Task.sleep(for: .seconds(max(wait, 1)))
+            if Task.isCancelled { return }
+            if await followToday() { return }
+            wait = 15 * 60
+        }
+    }
+
+    /// When the server's today changed: a diary on the old today goes to the new one, another day only learns it.
+    /// - Returns: whether today changed
+    @discardableResult
+    private func followToday() async -> Bool {
+        guard model.signedIn, let shown = diary else { return false }
+        guard let fresh = try? await model.api.day(shown.day), fresh.today != shown.today else { return false }
+        if shown.day == shown.today {
+            day = fresh.today
+        } else {
+            diary = fresh
+        }
+        return true
     }
 
     private func change(_ work: () async throws -> Void) async {
@@ -671,12 +708,16 @@ struct BiometricEditView: View {
     @State private var metric: String
     @State private var value: Double?
     @State private var photo: [Data] = []
+    @State private var isPrivate: Bool
+    @State private var revealed = false
+    @State private var askingToReveal = false
 
     init(day: String, biometric: Biometric?) {
         self.day = day
         self.biometric = biometric
         _metric = State(initialValue: biometric?.metric ?? "weight")
         _value = State(initialValue: biometric?.value)
+        _isPrivate = State(initialValue: biometric?.private ?? false)
     }
 
     var body: some View {
@@ -690,17 +731,36 @@ struct BiometricEditView: View {
                     }
                     .disabled(biometric != nil)
                     if metric == "body_photo" {
-                        #if canImport(UIKit)
-                        PhotoStrip(photos: $photo)
-                        PhotoButton(multiple: false, add: { photo = $0 }) { Label("Photo", systemImage: "camera") }
-                        #endif
+                        if let biometric, biometric.hasPhoto {
+                            if biometric.private == true && !revealed {
+                                Button { askingToReveal = true } label: { Label("Show the photo", systemImage: "eye") }
+                            } else {
+                                BodyPhotoView(id: biometric.id)
+                            }
+                        } else {
+                            #if canImport(UIKit)
+                            PhotoStrip(photos: $photo)
+                            PhotoButton(multiple: false, add: { photo = $0 }) { Label("Photo", systemImage: "camera") }
+                            #endif
+                        }
                     } else {
                         NumberField(title: "Value", value: $value, unit: model.metric(metric)?.unit)
+                    }
+                }
+                if metric == "body_photo" {
+                    Section {
+                        Toggle("Private", isOn: $isPrivate)
+                    } footer: {
+                        Text("No thumbnail in the diary: the photo shows only when you open it.")
                     }
                 }
             }
             .navigationTitle("Measurement")
             .navigationBarTitleDisplayMode(.inline)
+            .alert("This photo is private. Show it now? Make sure nobody else can see your screen.", isPresented: $askingToReveal) {
+                Button("Show") { revealed = true }
+                Button("Cancel", role: .cancel) {}
+            }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
@@ -712,7 +772,8 @@ struct BiometricEditView: View {
     }
 
     private func save() async {
-        let input = BiometricInput(metric: metric, value: metric == "body_photo" ? nil : value, photo: photo.first)
+        let isPhoto = metric == "body_photo"
+        let input = BiometricInput(metric: metric, value: isPhoto ? nil : value, photo: photo.first, private: isPhoto ? isPrivate : nil)
         let ok = await model.attempt {
             if let biometric {
                 _ = try await model.api.changeBiometric(biometric.id, input)
@@ -721,5 +782,45 @@ struct BiometricEditView: View {
             }
         }
         if ok { dismiss() }
+    }
+}
+
+/// A body photo in the diary's row: its thumbnail, or a closed eye when it is private.
+struct BodyPhotoThumbnail: View {
+    let biometric: Biometric
+
+    var body: some View {
+        if biometric.private == true {
+            RoundedRectangle(cornerRadius: 6).fill(.quaternary)
+                .overlay(Image(systemName: "eye.slash").foregroundStyle(.secondary))
+                .frame(width: 36, height: 36)
+                .accessibilityLabel("Private photo")
+        } else {
+            ServerPhoto(source: .biometric(biometric.id), size: 36)
+        }
+    }
+}
+
+/// A body photo whole, as large as the form allows.
+struct BodyPhotoView: View {
+    @Environment(AppModel.self) private var model
+    let id: String
+    @State private var data: Data?
+
+    var body: some View {
+        Group {
+            #if canImport(UIKit)
+            if let data, let image = UIImage(data: data) {
+                Image(uiImage: image).resizable().scaledToFit()
+                    .clipShape(RoundedRectangle(cornerRadius: 8))
+            } else {
+                ProgressView().frame(maxWidth: .infinity, minHeight: 120)
+            }
+            #else
+            EmptyView()
+            #endif
+        }
+        .frame(maxWidth: .infinity, maxHeight: 420)
+        .task(id: id) { data = await model.photo(biometric: id) }
     }
 }

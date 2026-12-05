@@ -246,6 +246,9 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_TRANSLATED_NAMES, "번역된 이름");
         setValue(NM_L.LABEL_TRANSLATE_NAMES, "이름 번역");
         setValue(NM_L.LABEL_CLONE_PROVIDER, "추론 제공자 복제");
+        setValue(NM_L.LABEL_PRIVATE_PHOTO, "비공개");
+        setValue(NM_L.LABEL_SHOW_PRIVATE_PHOTO, "비공개 사진: 열어야 보입니다");
+        setValue(NM_L.LABEL_DAY_STARTS, "하루 시작 시각");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "설치 제거됨");
@@ -640,6 +643,9 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_TRANSLATION_PROGRESS, "번역 중: %d / %d");
         setValue(NM_L.MSG_TRANSLATION_DONE, "이름 %d개를 번역했으며, %d개는 번역되지 않았습니다(다음 실행 때 다시 시도합니다).");
         setValue(NM_L.MSG_TRANSLATION_STOPPED, "중지되었습니다. 지금까지 번역된 이름은 유지됩니다.");
+        setValue(NM_L.MSG_PRIVATE_PHOTO_HINT, "일기에 썸네일을 표시하지 않습니다. 열었을 때만 사진이 보입니다.");
+        setValue(NM_L.MSG_SHOW_PRIVATE_PHOTO, "이 사진은 비공개입니다. 지금 표시할까요? 다른 사람이 화면을 볼 수 없는지 확인하세요.");
+        setValue(NM_L.MSG_DAY_START_HINT, "이 시각 전에는 아직 전날입니다. 이 시각에 열려 있는 일기가 새 날로 넘어갑니다.");
         setValue(NM_L.DESC_USERNAME, "사용자의 이름: 계정의 전체 이름이며, 없으면 로그인 이름.");
         setValue(NM_L.DESC_LANGUAGE, "인터페이스 언어이자 답변에 사용할 언어.");
         setValue(NM_L.DESC_TODAY, "오늘 날짜.");

@@ -246,6 +246,9 @@ public class NomdLocalizationBundleES extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_TRANSLATED_NAMES, "Nombres traducidos");
         setValue(NM_L.LABEL_TRANSLATE_NAMES, "Traducir los nombres");
         setValue(NM_L.LABEL_CLONE_PROVIDER, "Clonar proveedor de inferencia");
+        setValue(NM_L.LABEL_PRIVATE_PHOTO, "Privada");
+        setValue(NM_L.LABEL_SHOW_PRIVATE_PHOTO, "Foto privada: ábrela para verla");
+        setValue(NM_L.LABEL_DAY_STARTS, "El día empieza a las");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Desinstalado");
@@ -640,6 +643,9 @@ public class NomdLocalizationBundleES extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_TRANSLATION_PROGRESS, "Traduciendo: %d de %d");
         setValue(NM_L.MSG_TRANSLATION_DONE, "Se tradujeron %d nombres; %d no obtuvieron traducción (se reintentará en la próxima ejecución).");
         setValue(NM_L.MSG_TRANSLATION_STOPPED, "Detenido; se conservan los nombres traducidos hasta ahora.");
+        setValue(NM_L.MSG_PRIVATE_PHOTO_HINT, "Sin miniatura en el diario: la foto solo aparece cuando la abres.");
+        setValue(NM_L.MSG_SHOW_PRIVATE_PHOTO, "Esta foto es privada. ¿Mostrarla ahora? Asegúrate de que nadie más vea tu pantalla.");
+        setValue(NM_L.MSG_DAY_START_HINT, "Antes de esta hora sigue siendo el día anterior; a esta hora un diario abierto pasa al nuevo día.");
         setValue(NM_L.DESC_USERNAME, "Tu nombre: el nombre completo de tu cuenta o, si no, el nombre de usuario.");
         setValue(NM_L.DESC_LANGUAGE, "El idioma de la interfaz, el que se debe usar para responder.");
         setValue(NM_L.DESC_TODAY, "La fecha de hoy.");

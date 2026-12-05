@@ -47,17 +47,29 @@ public class BiometricServiceImpl extends ExtendableServiceImpl<Biometric, Biome
 
     @Override
     @CommonTx
-    public Biometric recordPhoto(String filename, byte[] content, Date measuredAt) throws Exception {
+    public Biometric recordPhoto(String filename, byte[] content, Date measuredAt, boolean photoPrivate) throws Exception {
         Resource image = resourceService.uploadImage(filename, content);
         Biometric biometric = new Biometric();
         biometric.setMetric(Biometric.BODY_PHOTO);
         biometric.setValue(0);
         biometric.setMeasuredAt(measuredAt);
         biometric.setPhoto(image.getUuid());
+        biometric.setPhotoPrivate(photoPrivate);
         biometric.setOrigin(EnergyProfileServiceImpl.MANUAL_ORIGIN);
         Biometric saved = save(biometric);
         resourceService.link(image, Biometric.class, saved.getId());
         return saved;
+    }
+
+    @Override
+    @CommonTx
+    public Biometric setPhotoPrivate(Biometric biometric, boolean photoPrivate) throws Exception {
+        Biometric own = findForUser(biometric.getUuid());
+        if (own == null || own.getPhoto() == null) {
+            throw new IllegalArgumentException("Not a body photo of the user");
+        }
+        own.setPhotoPrivate(photoPrivate);
+        return save(own);
     }
 
     @Override

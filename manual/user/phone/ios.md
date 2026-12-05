@@ -59,7 +59,11 @@ The diary of a day, as a list. The arrows at the top move a day back and forward
 - **Supplements** has a switch for each supplement stack planned that day. Turn it on to log the stack, off to take it out. Stacks that log themselves show *logs itself*.
 - **Exercise** and **Measurements** list the day's, each with **Add exercise** and **Add a measurement**. An exercise is an activity you search for (*running, cycling...*), the
   **Minutes**, an optional **Energy** (leave it empty to have it counted from the activity, the minutes and your weight) and the time. A measurement is picked by name, with
-  its value; a body photo is a measurement too, taken with the camera.
+  its value; a body photo is a measurement too, taken with the camera. A body photo shows as a small picture in the list and opens
+  large; a **Private** one shows a closed eye and asks before it shows the photo.
+
+When the day starts (**Day starts at** in the web's [settings](../settings.md#general)), a diary on today moves on to the new day,
+also when you come back to the app after the night.
 - **Notes**: **Write a note** for the day, **Evaluate the day** (and **Evaluate again**) for the language model's evaluation, and **Ask about the diary**, a chat about your diary.
 - **Finish the day** (and **Reopen the day**) at the end. A finished day cannot be changed until it is reopened, and the **+** menu is off.
 

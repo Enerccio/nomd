@@ -21,6 +21,10 @@
       "type": "string",
       "contentEncoding": "base64",
       "description": "A body photo (metric body_photo)."
+    },
+    "private": {
+      "type": "boolean",
+      "description": "A body photo is private (no thumbnail, a warning before it is shown); none: as it is (not private for a new one)."
     }
   }
 }

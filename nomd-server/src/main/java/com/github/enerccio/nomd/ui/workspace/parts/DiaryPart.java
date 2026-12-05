@@ -33,6 +33,7 @@ import com.github.enerccio.nomd.domain.service.EnergyProfileService;
 import com.github.enerccio.nomd.domain.service.ExerciseService;
 import com.github.enerccio.nomd.domain.service.SupplementStackService;
 import com.github.enerccio.nomd.loc.NM_L;
+import com.github.enerccio.nomd.ui.DayTurn;
 import com.github.enerccio.nomd.ui.NomdCssStyles;
 import com.github.enerccio.nomd.ui.components.food.NutrientDetails;
 import com.github.enerccio.nomd.ui.components.food.NutritionLabel;
@@ -43,6 +44,7 @@ import com.github.enerccio.nomd.ui.workspace.diary.DiaryChat;
 import com.github.enerccio.nomd.ui.workspace.diary.DiaryInfoPanel;
 import com.github.enerccio.nomd.ui.workspace.diary.DiaryTable;
 import com.vaadin.flow.component.Component;
+import com.vaadin.flow.shared.Registration;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.details.Details;
@@ -135,6 +137,8 @@ public class DiaryPart implements WorkspaceComponent {
     private LocalDate today;
     private boolean completed;
     private UserSetting setting;
+    // moves the diary from the day before to the new day when the day start passes, while the diary is on the page
+    private Registration dayTurn;
     private Map<Nutrient, Double> dayTotals = new EnumMap<>(Nutrient.class);
     private List<DiaryTable.Row> selectedRows = List.of();
     // the day being evaluated, null when no evaluation runs
@@ -155,6 +159,19 @@ public class DiaryPart implements WorkspaceComponent {
     public Component create() throws Exception {
         Div layout = new Div();
         layout.addClassNames(NomdCssStyles.DIARY_PART, CssStyles.OVERFLOW_AUTO);
+        layout.addAttachListener(e -> {
+            if (dayTurn != null) {
+                dayTurn.remove();
+            }
+            dayTurn = DayTurn.watch(e.getUI(), () -> setting == null ? LocalDate.now() : setting.dayOf(LocalDateTime.now()),
+                    this::dayTurned);
+        });
+        layout.addDetachListener(e -> {
+            if (dayTurn != null) {
+                dayTurn.remove();
+                dayTurn = null;
+            }
+        });
         table.create();
         table.setOnChanged(this::reload);
         table.setOnSelection(this::showSelection);
@@ -236,6 +253,18 @@ public class DiaryPart implements WorkspaceComponent {
         Details section = new Details(loc.getValue(NM_L.LABEL_YOUR_DATA), content);
         section.addClassName(NomdCssStyles.DIARY_DATA);
         return section;
+    }
+
+    /** The day start passed: a diary on the day that was today goes to the new one; any other day only learns the new today. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "before", type = LocalDate.class),
+                    @APIParameter(name = "now", type = LocalDate.class)})
+    private void dayTurned(LocalDate before, LocalDate now) {
+        if (before.equals(day)) {
+            day = now;
+        }
+        reload();
     }
 
     @PublicAPI(from = "0.1.0",

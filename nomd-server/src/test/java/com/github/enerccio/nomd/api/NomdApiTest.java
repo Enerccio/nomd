@@ -133,6 +133,9 @@ class NomdApiTest extends NomdTestBase {
         if (path.startsWith("/stacks")) {
             return "Stack";
         }
+        if ((path.matches("/days/[^/]+/biometrics") || path.matches("/biometrics/[^/]+")) && !method.equals("DELETE")) {
+            return "Biometric";
+        }
         if (path.startsWith("/cookware")) {
             return "Cookware";
         }
@@ -329,6 +332,29 @@ class NomdApiTest extends NomdTestBase {
         JsonArray entries = ok("POST", "/assistant/log/accept", ApiJson.GSON.toJson(accept)).array();
         assertThat(entries).hasSize(1);
         assertThat(entries.get(0).getAsJsonObject().get("mealGroup").getAsString()).isEqualTo("Snacks");
+    }
+
+    @Test
+    void aBodyPhotoIsFetchedAndCanBePrivate() throws Exception {
+        JsonObject photo = ok("POST", "/days/" + DAY + "/biometrics", """
+                {"metric": "body_photo", "photo": "%s", "private": true}
+                """.formatted(png())).object();
+        assertThat(photo.get("hasPhoto").getAsBoolean()).isTrue();
+        assertThat(photo.get("private").getAsBoolean()).isTrue();
+        String id = photo.get("id").getAsString();
+
+        ApiResponse image = dispatcher.handle(new ApiRequest("GET", ApiDispatcher.PREFIX + "/biometrics/" + id + "/photo", Map.of(),
+                "Bearer " + token, null));
+        assertThat(image.status()).isEqualTo(200);
+        assertThat(image.contentType()).startsWith("image/");
+        assertThat(image.body()).isNotEmpty();
+
+        JsonObject shown = ok("PUT", "/biometrics/" + id, "{\"private\": false}").object();
+        assertThat(shown.get("private").getAsBoolean()).isFalse();
+
+        JsonObject weight = ok("POST", "/days/" + DAY + "/biometrics", "{\"metric\": \"weight\", \"value\": 70}").object();
+        assertThat(weight.get("private").getAsBoolean()).isFalse();
+        assertThat(call("GET", "/biometrics/" + weight.get("id").getAsString() + "/photo", null).status()).isEqualTo(404);
     }
 
     @Test

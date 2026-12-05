@@ -4,6 +4,8 @@ import com.github.enerccio.llm.commons.api.ApiCall;
 import com.github.enerccio.llm.commons.api.ApiException;
 import com.github.enerccio.llm.commons.api.ApiResponse;
 import com.github.enerccio.llm.commons.api.ApiRoute;
+import com.github.enerccio.llm.commons.domain.model.impl.Resource;
+import com.github.enerccio.llm.commons.domain.service.ResourceService;
 import com.github.enerccio.llm.commons.domain.service.SettingService;
 import com.github.enerccio.nomd.domain.collections.Nutrient;
 import com.github.enerccio.nomd.domain.model.MealGroup;
@@ -62,6 +64,9 @@ public class DiaryApi implements NomdApi.Area {
     private BiometricService biometricService;
 
     @Autowired
+    private ResourceService resourceService;
+
+    @Autowired
     private SupplementStackService stackService;
 
     @Autowired
@@ -84,6 +89,7 @@ public class DiaryApi implements NomdApi.Area {
                 .post("/days/{day}/biometrics", "Records a measurement on the day", this::addBiometric)
                 .put("/biometrics/{biometric}", "Changes a measurement", this::changeBiometric)
                 .delete("/biometrics/{biometric}", "Removes a measurement", this::removeBiometric)
+                .get("/biometrics/{biometric}/photo", "The photo of a body photo's measurement (the image)", this::biometricPhoto)
                 .put("/days/{day}/stacks/{stack}", "Ticks (taken) or unticks a supplement stack on the day",
                         this::takeStack)
                 .list();
@@ -108,6 +114,7 @@ public class DiaryApi implements NomdApi.Area {
         JsonObject json = new JsonObject();
         json.addProperty("day", day.toString());
         json.addProperty("today", today.toString());
+        json.addProperty("dayStart", setting.getDayStart().toString());
         json.addProperty("completed", row != null && row.isCompleted());
         ApiJson.put(json, "note", row == null ? null : row.getNote());
         ApiJson.put(json, "aiNote", row == null ? null : row.getAiNote());
@@ -348,7 +355,7 @@ public class DiaryApi implements NomdApi.Area {
             if (photo == null) {
                 throw new IllegalArgumentException("photo is missing");
             }
-            biometric = biometricService.recordPhoto("body.jpg", photo, at);
+            biometric = biometricService.recordPhoto("body.jpg", photo, at, Boolean.TRUE.equals(ApiJson.bool(body, "private")));
         } else {
             if (!BiometricNames.METRICS.containsKey(metric)) {
                 throw new IllegalArgumentException("No metric " + metric);
@@ -377,7 +384,20 @@ public class DiaryApi implements NomdApi.Area {
             at = at(day, time);
         }
         biometric = biometricService.change(biometric, value == null ? biometric.getValue() : value, at);
+        Boolean photoPrivate = ApiJson.bool(body, "private");
+        if (photoPrivate != null && biometric.getPhoto() != null) {
+            biometric = biometricService.setPhotoPrivate(biometric, photoPrivate);
+        }
         return ApiJson.ok(ApiViews.biometric(biometric));
+    }
+
+    private ApiResponse biometricPhoto(ApiCall call) throws Exception {
+        Biometric biometric = biometric(call);
+        Resource resource = biometric.getPhoto() == null ? null : resourceService.findImage(biometric.getPhoto());
+        if (resource == null) {
+            throw new ApiException(404, "The measurement has no photo");
+        }
+        return FoodsApi.image(resource, resourceService.getResourceData(resource));
     }
 
     private ApiResponse removeBiometric(ApiCall call) throws Exception {

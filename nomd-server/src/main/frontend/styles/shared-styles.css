@@ -1109,6 +1109,20 @@
     vertical-align: middle;
 }
 
+/* a private body photo: a closed eye in place of its thumbnail */
+.diary-photo-private {
+    height: 2em;
+    width: 2em;
+    padding: 0.45em;
+    box-sizing: border-box;
+    border-radius: var(--lumo-border-radius-s);
+    background: var(--lumo-contrast-10pct);
+    color: var(--lumo-secondary-text-color);
+    cursor: pointer;
+    margin-left: var(--lumo-space-s);
+    vertical-align: middle;
+}
+
 .diary-photo-large {
     display: block;
     max-width: min(80vw, 60em);

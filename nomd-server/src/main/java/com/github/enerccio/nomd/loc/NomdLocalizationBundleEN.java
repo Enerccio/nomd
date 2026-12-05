@@ -245,6 +245,9 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_TRANSLATED_NAMES, "Translated names");
         setValue(NM_L.LABEL_TRANSLATE_NAMES, "Translate names");
         setValue(NM_L.LABEL_CLONE_PROVIDER, "Clone Inference Provider");
+        setValue(NM_L.LABEL_PRIVATE_PHOTO, "Private");
+        setValue(NM_L.LABEL_SHOW_PRIVATE_PHOTO, "Private photo: open it to see it");
+        setValue(NM_L.LABEL_DAY_STARTS, "Day starts at");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Uninstalled");
@@ -639,6 +642,9 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_TRANSLATION_PROGRESS, "Translating: %d of %d");
         setValue(NM_L.MSG_TRANSLATION_DONE, "Translated %d names; %d got no translation (tried again on the next run).");
         setValue(NM_L.MSG_TRANSLATION_STOPPED, "Stopped; the names translated so far are kept.");
+        setValue(NM_L.MSG_PRIVATE_PHOTO_HINT, "No thumbnail in the diary: the photo shows only when you open it.");
+        setValue(NM_L.MSG_SHOW_PRIVATE_PHOTO, "This photo is private. Show it now? Make sure nobody else can see your screen.");
+        setValue(NM_L.MSG_DAY_START_HINT, "Before this time it is still the day before; at this time an open diary moves on to the new day.");
         setValue(NM_L.DESC_USERNAME, "Your name: the full name of your account, else the login.");
         setValue(NM_L.DESC_LANGUAGE, "The language of the interface, the one to answer in.");
         setValue(NM_L.DESC_TODAY, "Today's date.");

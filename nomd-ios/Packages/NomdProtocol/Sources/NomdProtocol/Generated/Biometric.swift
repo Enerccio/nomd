@@ -12,13 +12,16 @@ public struct Biometric: Codable, Hashable, Sendable {
     public var unit: String?
     public var time: String
     public var hasPhoto: Bool
+    /// A private body photo: shown only when the user opens it, after a warning; no thumbnail.
+    public var `private`: Bool?
 
-    public init(id: String, metric: String, value: Double, unit: String? = nil, time: String, hasPhoto: Bool) {
+    public init(id: String, metric: String, value: Double, unit: String? = nil, time: String, hasPhoto: Bool, `private`: Bool? = nil) {
         self.id = id
         self.metric = metric
         self.value = value
         self.unit = unit
         self.time = time
         self.hasPhoto = hasPhoto
+        self.`private` = `private`
     }
 }

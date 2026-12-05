@@ -134,6 +134,22 @@ paths:
           content:
             application/json: {schema: {$ref: "#/components/schemas/RecipeAnswer"}}
         default: {$ref: "#/components/responses/Error"}
+  /biometrics/{biometric}/photo:
+    get:
+      tags: [Diary]
+      summary: "The photo of a body photo's measurement (the image)"
+      security: [{bearer: [read]}]
+      parameters:
+        - name: biometric
+          in: path
+          required: true
+          schema: {type: string}
+      responses:
+        "200":
+          description: OK
+          content:
+            image/*: {schema: {type: string, format: binary}}
+        default: {$ref: "#/components/responses/Error"}
   /biometrics/{biometric}:
     put:
       tags: [Diary]

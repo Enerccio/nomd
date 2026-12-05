@@ -26,6 +26,11 @@
       "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
       "description": "The user's today."
     },
+    "dayStart": {
+      "type": "string",
+      "pattern": "^\\d{2}:\\d{2}$",
+      "description": "When the user's day starts (their setting, 04:00 by default): before it, today is still the day before."
+    },
     "completed": {
       "type": "boolean"
     },

@@ -13,11 +13,14 @@ public struct BiometricInput: Codable, Hashable, Sendable {
     public var time: String?
     /// A body photo (metric body_photo).
     public var photo: Data?
+    /// A body photo is private (no thumbnail, a warning before it is shown); none: as it is (not private for a new one).
+    public var `private`: Bool?
 
-    public init(metric: String? = nil, value: Double? = nil, time: String? = nil, photo: Data? = nil) {
+    public init(metric: String? = nil, value: Double? = nil, time: String? = nil, photo: Data? = nil, `private`: Bool? = nil) {
         self.metric = metric
         self.value = value
         self.time = time
         self.photo = photo
+        self.`private` = `private`
     }
 }

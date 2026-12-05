@@ -35,6 +35,10 @@ you gave. In the table a photo is a small picture in its row; a click opens it l
 
 A photo cannot be changed: delete it and add another.
 
+**Private** (under the photos, and in the window of a photo you open) keeps a photo out of sight: the table shows a closed eye
+instead of the picture, and a click on it asks *This photo is private. Show it now?* before the photo opens. Untick it to
+have the thumbnail back. The [iPhone app](../phone/ios.md) does the same.
+
 ## What comes from devices
 
 The other measurements are not entered by hand: **Muscle mass**, **Body water**, **Height**, **Blood pressure** (systolic and

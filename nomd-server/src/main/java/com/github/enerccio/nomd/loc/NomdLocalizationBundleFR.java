@@ -246,6 +246,9 @@ public class NomdLocalizationBundleFR extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_TRANSLATED_NAMES, "Noms traduits");
         setValue(NM_L.LABEL_TRANSLATE_NAMES, "Traduire les noms");
         setValue(NM_L.LABEL_CLONE_PROVIDER, "Cloner le fournisseur d'inférence");
+        setValue(NM_L.LABEL_PRIVATE_PHOTO, "Privée");
+        setValue(NM_L.LABEL_SHOW_PRIVATE_PHOTO, "Photo privée : ouvrez-la pour la voir");
+        setValue(NM_L.LABEL_DAY_STARTS, "La journée commence à");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Désinstallé");
@@ -640,6 +643,9 @@ public class NomdLocalizationBundleFR extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_TRANSLATION_PROGRESS, "Traduction : %d sur %d");
         setValue(NM_L.MSG_TRANSLATION_DONE, "%d noms traduits ; %d sans traduction (nouvel essai à la prochaine exécution).");
         setValue(NM_L.MSG_TRANSLATION_STOPPED, "Arrêté ; les noms traduits jusqu'ici sont conservés.");
+        setValue(NM_L.MSG_PRIVATE_PHOTO_HINT, "Pas de miniature dans le journal : la photo n'apparaît que lorsque vous l'ouvrez.");
+        setValue(NM_L.MSG_SHOW_PRIVATE_PHOTO, "Cette photo est privée. L'afficher maintenant ? Assurez-vous que personne d'autre ne voit votre écran.");
+        setValue(NM_L.MSG_DAY_START_HINT, "Avant cette heure, c'est encore la veille ; à cette heure, un journal ouvert passe au nouveau jour.");
         setValue(NM_L.DESC_USERNAME, "Votre nom : le nom complet de votre compte, sinon l'identifiant.");
         setValue(NM_L.DESC_LANGUAGE, "La langue de l'interface, celle dans laquelle répondre.");
         setValue(NM_L.DESC_TODAY, "La date d'aujourd'hui.");
