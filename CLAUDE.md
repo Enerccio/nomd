@@ -96,9 +96,10 @@ First build is slow (Vaadin downloads Node.js and npm packages).
   transactional.
 - **Ownership:** every user entity is an `OwnedEntity`; use `findAllForUser()` / `findForUser(uuid)`, never trust raw
   ids. Deletes are soft; Cleanup purges following `@CleanupReference`.
-- **Schema:** one Flyway migration `V1__initial.sql`: the platform's tables first (copied from the platform), then
-  nomd's. Hibernate only validates, so an entity change without the SQL breaks startup. Until the first release V1 is
-  edited instead of adding `V2__*.sql`. Prefer `@ExtendedAttribute` fields (JSON in `extendedContent`) over columns,
+- **Schema:** Flyway migrations in `src/main/resources/migration`: `V1__initial.sql` has the platform's tables first
+  (copied from the platform), then nomd's. Hibernate only validates, so an entity change without the SQL breaks startup.
+  **V1 is frozen** (a server is deployed: it ends as in `a77a4f8`): never edit an applied migration (its checksum
+  stops the server); every schema change is a new `V<n>__<what>.sql`. Prefer `@ExtendedAttribute` fields (JSON in `extendedContent`) over columns,
   except where SQL must query, sort, sum or join (nutrient values and diary entries are columns: day totals are sums).
 - **Domain:** the nutrient catalog is the enum `domain.collections.Nutrient` (its codes are stored and in the API:
   never rename one). A food without an owner is shared (admins only change it, `FoodService.saveShared`). Days are ISO
