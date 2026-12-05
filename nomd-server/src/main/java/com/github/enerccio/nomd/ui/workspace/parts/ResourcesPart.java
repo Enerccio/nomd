@@ -16,6 +16,7 @@ import com.github.enerccio.llm.commons.ui.widgets.Notification;
 import com.github.enerccio.nomd.ui.workspace.Workspace;
 import com.github.enerccio.nomd.ui.workspace.WorkspaceComponent;
 import com.github.enerccio.llm.commons.utils.UIUtils;
+import com.github.enerccio.llm.commons.ui.JavascriptLibrary;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.dialog.Dialog;
@@ -304,6 +305,9 @@ public class ResourcesPart implements WorkspaceComponent {
             upload.setMaxFileSize(ResourceService.MAX_IMAGE_BYTES);
         }
         upload.setUploadButton(new Button(loc.getValue(NM_L.LABEL_REPLACE_CONTENT), Solid.UPLOAD.create()));
+        if (image) {
+            JavascriptLibrary.forwardPastedImages(dialog.getElement(), upload.getElement());
+        }
 
         VerticalLayout content = new VerticalLayout(upload);
         content.setPadding(false);

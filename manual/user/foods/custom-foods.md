@@ -135,7 +135,7 @@ After saving you are told *Food saved.*, and how many diary entries follow the n
 **Foods from photos** (in the list) makes the foods of packages you have at hand by looking at them. It needs a
 [language model](../language-models.md) that is marked **Multimodal**.
 
-1. Press **Add photos** and pick the photos: the front of the package, its nutrition table, the barcode. Several products can
+1. Press **Add photos** and pick the photos (or paste copied pictures with Ctrl+V / Cmd+V): the front of the package, its nutrition table, the barcode. Several products can
    be on the photos.
 2. Write in **Description** what helps: *the label is on the second photo*.
 3. Press **Find the foods**. The model finds each product among your foods and the databases, by its name, brand or barcode,

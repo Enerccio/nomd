@@ -95,7 +95,7 @@ It goes away with the recipe and starts over when you open another one.
 
 ![The recipe assistant beside a recipe](../../images/recipe-assistant.png)
 
-Tell it what goes into the recipe, in words, and press **Send**, or add photos with **Add photos**: an ingredient on the scale, a
+Tell it what goes into the recipe, in words, and press **Send**, or add photos with **Add photos** (or paste a copied picture with Ctrl+V / Cmd+V): an ingredient on the scale, a
 package, the pot. Photos need a model marked **Multimodal**. The model finds the foods among yours and the databases (and makes
 one from a label photo when it is missing), and then puts it all into the editor: it adds, changes and removes ingredients, sets the
 final weight, divides the dish into portions and renames the recipe. For example: *add 500 g of cabbage, set the final weight to 1800 g,

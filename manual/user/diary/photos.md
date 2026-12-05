@@ -39,7 +39,7 @@ The window **Add from photos** starts with:
 
 | Part | What to do |
 |---|---|
-| **Add photos** | pick one or several pictures: JPEG, PNG, WebP or GIF, up to 30 MB each. Each shows as a small thumbnail; remove one from the list of files. A phone photo that is stored sideways is turned upright, and a large picture is scaled down to 1568 pixels on its longest side before it is sent (more would only cost more) |
+| **Add photos** | pick one or several pictures: JPEG, PNG, WebP or GIF, up to 30 MB each. A picture copied to the clipboard (a screenshot, *Copy image* in a browser) can be pasted with Ctrl+V (Cmd+V) anywhere in the dialog. Each shows as a small thumbnail; remove one from the list of files. A phone photo that is stored sideways is turned upright, and a large picture is scaled down to 1568 pixels on its longest side before it is sent (more would only cost more) |
 | **Description** | optional words: what and how much it was. `half a pizza margherita and a can of cola` |
 | **Propose entries** | asks the model. It needs at least one photo or a description |
 

@@ -10,6 +10,7 @@ import com.github.enerccio.nomd.domain.service.BiometricService;
 import com.github.enerccio.nomd.domain.service.DiaryEntryService;
 import com.github.enerccio.nomd.loc.NM_L;
 import com.github.enerccio.nomd.ui.NomdCssStyles;
+import com.github.enerccio.llm.commons.ui.JavascriptLibrary;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.checkbox.Checkbox;
 import com.vaadin.flow.component.dialog.Dialog;
@@ -104,6 +105,7 @@ public class BiometricDialog extends Dialog {
         upload.setAcceptedFileExtensions(".jpg", ".jpeg", ".png", ".webp", ".gif");
         upload.setUploadButton(new Button(loc.getValue(NM_L.LABEL_ADD_PHOTOS), VaadinIcon.CAMERA.create()));
         upload.addClassName(NomdCssStyles.DIARY_PHOTO_UPLOAD);
+        JavascriptLibrary.forwardPastedImages(getElement(), upload.getElement());
         photoPrivate.setLabel(loc.getValue(NM_L.LABEL_PRIVATE_PHOTO));
         photoPrivate.setHelperText(loc.getValue(NM_L.MSG_PRIVATE_PHOTO_HINT));
         Div photoRow = new Div(upload, picked, photoPrivate);

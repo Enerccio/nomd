@@ -205,6 +205,7 @@ public class PhotoLogDialog extends Dialog {
         upload.setUploadButton(new Button(loc.getValue(NM_L.LABEL_ADD_PHOTOS), VaadinIcon.CAMERA.create()));
         upload.addFileRemovedListener(e -> removePhoto(e.getFileName()));
         upload.addClassName(NomdCssStyles.PHOTO_UPLOAD);
+        JavascriptLibrary.forwardPastedImages(getElement(), upload.getElement());
         thumbnails.addClassName(NomdCssStyles.PHOTO_THUMBNAILS);
         description.setLabel(loc.getValue(L.LABEL_DESCRIPTION));
         description.setPlaceholder(loc.getValue(foods ? NM_L.MSG_FOOD_PHOTO_DESCRIPTION_PLACEHOLDER

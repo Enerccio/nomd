@@ -165,6 +165,7 @@ public class FoodItemView {
             root.add(ingredients);
         }
         root.add(createTop(), createLabelRow(), createNotes(), createDetails());
+        photoView.pasteInto(root);
         load();
         return root;
     }

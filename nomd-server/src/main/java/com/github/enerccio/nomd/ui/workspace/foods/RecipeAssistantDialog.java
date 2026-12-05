@@ -119,6 +119,7 @@ public class RecipeAssistantDialog extends Dialog {
             showThumbnails();
         });
         upload.addClassName(NomdCssStyles.PHOTO_UPLOAD);
+        JavascriptLibrary.forwardPastedImages(getElement(), upload.getElement());
         thumbnails.addClassName(NomdCssStyles.PHOTO_THUMBNAILS);
         input.setTooltipText(loc.getValue(NM_L.MSG_RECIPE_ASSISTANT_PLACEHOLDER));
         input.addSubmitListener(e -> send(e.getValue()));

@@ -28,7 +28,7 @@ The **+** (**Add a measurement**) at the end of the **Biometrics** row opens the
 
 ### Body photos
 
-Choose **Body photo** and the value field gives way to **Add photos**: pick one or several pictures (JPEG, PNG, WebP or GIF); the
+Choose **Body photo** and the value field gives way to **Add photos**: pick one or several pictures (JPEG, PNG, WebP or GIF) or paste a copied one with Ctrl+V / Cmd+V; the
 window says how many are waiting (`3 × Body photo`). **Save** records **each picture as a measurement of its own**, with the time
 you gave. In the table a photo is a small picture in its row; a click opens it large. Without a picture the window says
 `Add a photo first.`

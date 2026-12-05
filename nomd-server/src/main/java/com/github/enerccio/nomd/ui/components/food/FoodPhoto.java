@@ -4,12 +4,14 @@ import com.github.enerccio.llm.commons.domain.model.impl.Resource;
 import com.github.enerccio.llm.commons.domain.service.ResourceService;
 import com.github.enerccio.llm.commons.loc.L;
 import com.github.enerccio.llm.commons.loc.Localization;
+import com.github.enerccio.llm.commons.ui.JavascriptLibrary;
 import com.github.enerccio.llm.commons.ui.widgets.Notification;
 import com.github.enerccio.nomd.domain.model.impl.Food;
 import com.github.enerccio.nomd.domain.service.FoodService;
 import com.github.enerccio.nomd.loc.NM_L;
 import com.github.enerccio.nomd.ui.NomdCssStyles;
 import com.github.enerccio.nomd.ui.workspace.diary.PhotoLogDialog;
+import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.html.Div;
@@ -71,6 +73,16 @@ public class FoodPhoto extends Div {
             Div buttons = new Div(upload, remove);
             buttons.addClassName(NomdCssStyles.FOOD_PHOTO_BUTTONS);
             add(buttons);
+        }
+    }
+
+    /**
+     * Lets the user paste a picture (Ctrl+V) anywhere in the component, such as the food's page: it replaces the photo
+     * as a picked one does. Nothing happens for a photo that cannot be changed.
+     */
+    public void pasteInto(Component area) {
+        if (editable) {
+            JavascriptLibrary.forwardPastedImages(area.getElement(), upload.getElement(), true);
         }
     }
 

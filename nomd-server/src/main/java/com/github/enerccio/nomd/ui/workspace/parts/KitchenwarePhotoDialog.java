@@ -16,6 +16,7 @@ import com.github.enerccio.nomd.domain.service.DiaryAssistantService;
 import com.github.enerccio.nomd.loc.NM_L;
 import com.github.enerccio.nomd.ui.NomdCssStyles;
 import com.github.enerccio.nomd.ui.workspace.diary.PhotoLogDialog;
+import com.github.enerccio.llm.commons.ui.JavascriptLibrary;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.UIDetachedException;
 import com.vaadin.flow.component.button.Button;
@@ -87,6 +88,7 @@ public class KitchenwarePhotoDialog extends Dialog {
         upload.setAcceptedFileExtensions(".jpg", ".jpeg", ".png", ".webp", ".gif");
         upload.setUploadButton(new Button(loc.getValue(NM_L.LABEL_ADD_PHOTOS), VaadinIcon.CAMERA.create()));
         upload.addClassName(NomdCssStyles.DIARY_PHOTO_UPLOAD);
+        JavascriptLibrary.forwardPastedImages(getElement(), upload.getElement());
         description.setLabel(loc.getValue(L.LABEL_DESCRIPTION));
         description.setWidthFull();
         status.addClassName(NomdCssStyles.DASHBOARD_HINT);

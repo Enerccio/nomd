@@ -38,7 +38,7 @@ lid, you can give both (see [From photos](#from-photos)) and nomd works out the 
 **From photos** reads a piece from pictures, with a [language model](language-models.md) that is marked **Multimodal**. The
 best picture is one of the empty piece on the kitchen scale, with its display in the picture.
 
-1. Press **Add photos** and pick the photos.
+1. Press **Add photos** and pick the photos, or paste a copied picture with Ctrl+V (Cmd+V).
 2. In **Description**, write the weights when the pictures do not show them: *with the lid 1450 g, without 1120 g*. A scale's
    millilitres are taken as grams.
 3. Press **Read the photos**.

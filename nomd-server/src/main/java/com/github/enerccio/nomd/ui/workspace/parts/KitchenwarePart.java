@@ -16,6 +16,7 @@ import com.github.enerccio.nomd.ui.components.food.NutrientFormat;
 import com.github.enerccio.nomd.ui.workspace.Workspace;
 import com.github.enerccio.nomd.ui.workspace.WorkspaceComponent;
 import com.github.enerccio.nomd.ui.workspace.diary.PhotoLogDialog;
+import com.github.enerccio.llm.commons.ui.JavascriptLibrary;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
@@ -131,6 +132,7 @@ public class KitchenwarePart implements WorkspaceComponent {
         upload.setAcceptedFileExtensions(".jpg", ".jpeg", ".png", ".webp", ".gif");
         upload.setUploadButton(new Button(loc.getValue(NM_L.LABEL_CHANGE_PHOTO), VaadinIcon.CAMERA.create()));
         upload.addClassName(NomdCssStyles.DIARY_PHOTO_UPLOAD);
+        JavascriptLibrary.forwardPastedImages(editor.getElement(), upload.getElement(), true);
         name.setLabel(loc.getValue(L.LABEL_NAME));
         name.setRequired(true);
         name.setWidthFull();
