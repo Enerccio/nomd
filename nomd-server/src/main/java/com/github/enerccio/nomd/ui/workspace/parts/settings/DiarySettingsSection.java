@@ -11,6 +11,7 @@ import com.github.enerccio.nomd.domain.assistant.DiaryPrompts;
 import com.github.enerccio.nomd.domain.assistant.DiaryTemplateData;
 import com.github.enerccio.nomd.domain.collections.Nutrient;
 import com.github.enerccio.nomd.domain.model.MacroTargets;
+import com.github.enerccio.nomd.domain.model.WaterTargets;
 import com.github.enerccio.nomd.domain.model.MealGroup;
 import com.github.enerccio.nomd.domain.model.NutrientWarning;
 import com.github.enerccio.nomd.domain.model.impl.settings.UserSetting;
@@ -51,6 +52,9 @@ public class DiarySettingsSection {
     @Autowired
     private TemplateService templateService;
 
+    @Autowired
+    private com.github.enerccio.nomd.domain.service.BiometricService biometricService;
+
     private final List<MealGroup> groups = new ArrayList<>();
     private final Div groupRows = new Div();
     private final NumberField energyBelow = new NumberField();
@@ -62,6 +66,8 @@ public class DiarySettingsSection {
     private final NumberField carbsPercent = new NumberField();
     private final NumberField fatPercent = new NumberField();
     private final NumberField macroTolerance = new NumberField();
+    private final NumberField waterGoal = new NumberField();
+    private final NumberField waterGlass = new NumberField();
     private final Span sharesSum = new Span();
     private final Div sharesRows = new Div();
     private final Div gramRows = new Div();
@@ -86,6 +92,9 @@ public class DiarySettingsSection {
                     @APILocals(name = "below", type = NumberField.class),
                     @APILocals(name = "above", type = NumberField.class),
                     @APILocals(name = "row", type = Div.class),
+                    @APILocals(name = "waterTitle", type = Span.class),
+                    @APILocals(name = "waterHint", type = Span.class),
+                    @APILocals(name = "waterRow", type = Div.class),
                     @APILocals(name = "promptsTitle", type = Span.class),
                     @APILocals(name = "promptsHint", type = Span.class)})
     public Component create() {
@@ -134,6 +143,19 @@ public class DiarySettingsSection {
             Div row = warningRow(loc.getValue(nutrient.getLabel()), below, above);
             gramRows.add(row);
         }
+        Span waterTitle = new Span(loc.getValue(NM_L.LABEL_WATER));
+        waterTitle.addClassName(NomdCssStyles.DIARY_SECTION_TITLE);
+        Span waterHint = new Span(loc.getValue(NM_L.MSG_WATER_GOAL_HINT).formatted(
+                Math.round(WaterTargets.ML_PER_KG)));
+        waterHint.addClassName(NomdCssStyles.PROFILE_HINT);
+        limitField(waterGoal, NM_L.LABEL_WATER_GOAL, "ml");
+        limitField(waterGlass, NM_L.LABEL_WATER_GLASS, "ml");
+        waterGoal.setMax(WaterTargets.LIMIT);
+        waterGlass.setMax(WaterTargets.LIMIT);
+        waterGlass.setPlaceholder(String.valueOf(Math.round(WaterTargets.DEFAULT_GLASS)));
+        Div waterRow = new Div(waterGoal, waterGlass);
+        waterRow.addClassName(NomdCssStyles.DIARY_SETTINGS_ROW);
+        layout.add(waterTitle, waterHint, waterRow);
         Span promptsTitle = new Span(loc.getValue(NM_L.LABEL_DIARY_ASSISTANT));
         promptsTitle.addClassName(NomdCssStyles.DIARY_SECTION_TITLE);
         Span promptsHint = new Span(loc.getValue(NM_L.MSG_DIARY_PROMPTS_HINT));
@@ -266,6 +288,21 @@ public class DiarySettingsSection {
         return row;
     }
 
+    /** The water the body is recommended (what an empty goal field means). */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = double.class),
+            parameters = {@APIParameter(name = "setting", type = UserSetting.class)},
+            locals = {@APILocals(name = "weight", type = Double.class)})
+    private double recommendedWater(UserSetting setting) {
+        Double weight = null;
+        try {
+            weight = biometricService.weightOn(java.time.LocalDate.now());
+        } catch (Exception e) {
+            // no weight: the recommendation comes from the height
+        }
+        return WaterTargets.recommended(weight, setting.getHeight(), setting.getSex()).amount();
+    }
+
     @PublicAPI(from = "0.1.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "setting", type = UserSetting.class)},
@@ -290,6 +327,9 @@ public class DiarySettingsSection {
         fatPercent.setValue(setting.getFatPercent());
         macroTolerance.setValue(setting.getMacroTolerance());
         showMacros();
+        waterGoal.setValue(setting.getWaterGoal());
+        waterGlass.setValue(setting.getWaterGlass() == WaterTargets.DEFAULT_GLASS ? null : setting.getWaterGlass());
+        waterGoal.setPlaceholder(String.valueOf(Math.round(recommendedWater(setting))));
         systemPrompt.setValue(setting.getDiarySystemPrompt() == null ? "" : setting.getDiarySystemPrompt());
         evaluationPrompt.setValue(setting.getDiaryEvaluationPrompt() == null ? "" : setting.getDiaryEvaluationPrompt());
         photoPrompt.setValue(setting.getDiaryPhotoPrompt() == null ? "" : setting.getDiaryPhotoPrompt());
@@ -329,6 +369,8 @@ public class DiarySettingsSection {
         setting.setCarbsPercent(carbsPercent.getValue());
         setting.setFatPercent(fatPercent.getValue());
         setting.setMacroTolerance(macroTolerance.getValue());
+        setting.setWaterGoal(waterGoal.getValue());
+        setting.setWaterGlass(waterGlass.getValue());
         setting.setDiarySystemPrompt(prompt(systemPrompt, DiaryPrompts.SYSTEM));
         setting.setDiaryEvaluationPrompt(prompt(evaluationPrompt, DiaryPrompts.EVALUATION));
         setting.setDiaryPhotoPrompt(prompt(photoPrompt, DiaryPrompts.PHOTO));

@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/DayWater.schema.json",
+  "title": "DayWater",
+  "description": "The water of a day against its goal, in millilitres. The goal is the user's own amount (Profile.waterGoal), else recommended from the body: 33 ml for each kilogram of the latest weight, from the height without a weight, else from the sex only.",
+  "type": "object",
+  "required": [
+    "amount",
+    "goal",
+    "goalAutomatic",
+    "glass"
+  ],
+  "properties": {
+    "amount": {
+      "type": "number",
+      "description": "Millilitres drunk on the day."
+    },
+    "goal": {
+      "type": "number",
+      "description": "Millilitres aimed at."
+    },
+    "goalAutomatic": {
+      "type": "boolean",
+      "description": "Whether the goal is recommended from the body, not set by the user."
+    },
+    "goalSource": {
+      "type": "string",
+      "enum": [
+        "manual",
+        "weight",
+        "height",
+        "default"
+      ],
+      "description": "What the goal comes from: the user's amount, the weight, the height or nothing about the body."
+    },
+    "glass": {
+      "type": "number",
+      "description": "Millilitres the quick button adds."
+    }
+  }
+}

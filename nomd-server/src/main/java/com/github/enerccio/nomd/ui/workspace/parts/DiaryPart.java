@@ -43,6 +43,7 @@ import com.github.enerccio.nomd.ui.workspace.diary.DiaryCalendar;
 import com.github.enerccio.nomd.ui.workspace.diary.DiaryChat;
 import com.github.enerccio.nomd.ui.workspace.diary.DiaryInfoPanel;
 import com.github.enerccio.nomd.ui.workspace.diary.DiaryTable;
+import com.github.enerccio.nomd.ui.workspace.diary.WaterDialog;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.shared.Registration;
 import com.vaadin.flow.component.button.Button;
@@ -176,6 +177,7 @@ public class DiaryPart implements WorkspaceComponent {
         table.setOnChanged(this::reload);
         table.setOnSelection(this::showSelection);
         info.setOnEvaluate(this::evaluate);
+        info.setOnWater(this::addWater, this::editWater);
         calendar.create();
         calendar.setLoader((from, to) -> new DiaryCalendar.Marks(
                 new HashSet<>(diaryService.findLoggedDays(from, to)),
@@ -275,6 +277,35 @@ public class DiaryPart implements WorkspaceComponent {
         reload();
     }
 
+    /** The water bar's glass buttons: adds (or takes off) millilitres of the shown day's water. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "ml", type = double.class)},
+            locals = {@APILocals(name = "e", type = DiaryEntryService.DayCompletedException.class),
+                    @APILocals(name = "e", type = Exception.class)})
+    private void addWater(double ml) {
+        try {
+            diaryDayService.addWater(day, ml);
+            reload();
+        } catch (DiaryEntryService.DayCompletedException e) {
+            Notification.warning(e.getMessage());
+        } catch (Exception e) {
+            UIUtils.internalServerError(loc, e);
+        }
+    }
+
+    /** The water bar's edit button: the dialog to enter the shown day's water. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            locals = {@APILocals(name = "e", type = Exception.class)})
+    private void editWater() {
+        try {
+            new WaterDialog(day, diaryDayService.water(day).amount(), this::reload).open();
+        } catch (Exception e) {
+            UIUtils.internalServerError(loc, e);
+        }
+    }
+
     @PublicAPI(from = "0.1.0",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "e", type = Exception.class)})
@@ -329,7 +360,7 @@ public class DiaryPart implements WorkspaceComponent {
         List<DiaryInfoPanel.Share> byCategory = categories.entrySet().stream()
                 .map(c -> new DiaryInfoPanel.Share(c.getKey(), c.getValue())).toList();
         info.show(new DiaryInfoPanel.DayInfo(burned, profile.limit(), profile.exerciseAddsToBudget(), dayTotals,
-                byGroup, byCategory, entries.size(), completed, setting));
+                byGroup, byCategory, entries.size(), completed, setting, diaryDayService.water(day)));
         showHeader();
         showSelection(List.of());
         chat.refreshModel();

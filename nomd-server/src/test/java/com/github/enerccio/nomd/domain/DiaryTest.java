@@ -20,6 +20,7 @@ import java.util.List;
 import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.within;
 
 class DiaryTest extends NomdTestBase {
@@ -34,6 +35,9 @@ class DiaryTest extends NomdTestBase {
 
     @Autowired
     private DiaryDayService dayService;
+
+    @Autowired
+    private com.github.enerccio.nomd.domain.service.BiometricService biometricService;
 
     private Food food(FoodKind kind, Map<Nutrient, Double> values, Portion... portions) throws Exception {
         Food food = new Food();
@@ -100,6 +104,44 @@ class DiaryTest extends NomdTestBase {
         assertThat(dayService.findCompletedDays(DAY.minusDays(3), DAY.plusDays(3))).containsExactly(DAY);
         assertThat(dayService.findDay(DAY.plusDays(1)).getNote()).isEqualTo("travel");
         assertThat(dayService.findDay(DAY.plusDays(1)).isCompleted()).isFalse();
+    }
+
+    @Test
+    void waterIsKeptByDayAgainstARecommendedGoal() throws Exception {
+        login();
+        DiaryDayService.Water empty = dayService.water(DAY);
+        assertThat(empty.amount()).isZero();
+        assertThat(empty.goal().automatic()).isTrue();
+        assertThat(empty.glass()).isEqualTo(250);
+
+        dayService.addWater(DAY, 250);
+        dayService.addWater(DAY, 250);
+        assertThat(dayService.water(DAY).amount()).isEqualTo(500);
+        // taking off never goes below nothing
+        assertThat(dayService.addWater(DAY, -2000).amount()).isZero();
+        assertThat(dayService.setWater(DAY, 1800).amount()).isEqualTo(1800);
+        dayService.setWater(DAY.plusDays(2), 700);
+        assertThat(dayService.findWater(DAY.minusDays(1), DAY.plusDays(3))).containsOnly(
+                java.util.Map.entry(DAY, 1800.0), java.util.Map.entry(DAY.plusDays(2), 700.0));
+        assertThatThrownBy(() -> dayService.setWater(DAY, -1)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> dayService.setWater(DAY, 1e6)).isInstanceOf(IllegalArgumentException.class);
+
+        // water is a day's own; a note or finishing keeps it, and the goal follows a weight measured
+        dayService.setNote(DAY, "hot day");
+        assertThat(dayService.water(DAY).amount()).isEqualTo(1800);
+        biometricService.record(com.github.enerccio.nomd.domain.model.impl.Biometric.WEIGHT, 80, "kg",
+                java.util.Date.from(DAY.atTime(8, 0).atZone(java.time.ZoneId.systemDefault()).toInstant()));
+        assertThat(dayService.water(DAY).goal().amount()).isEqualTo(2650);
+        assertThat(dayService.water(DAY).goal().source()).isEqualTo(com.github.enerccio.nomd.domain.model.WaterTargets.Source.WEIGHT);
+
+        // a finished day refuses it, a reopened day takes it again; another user has none
+        dayService.setCompleted(DAY, true);
+        assertThatThrownBy(() -> dayService.addWater(DAY, 250)).isInstanceOf(DiaryEntryService.DayCompletedException.class);
+        assertThat(dayService.water(DAY).amount()).isEqualTo(1800);
+        dayService.setCompleted(DAY, false);
+        assertThat(dayService.addWater(DAY, 250).amount()).isEqualTo(2050);
+        login();
+        assertThat(dayService.water(DAY).amount()).isZero();
     }
 
     @Test

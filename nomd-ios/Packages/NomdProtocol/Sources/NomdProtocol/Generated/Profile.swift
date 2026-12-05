@@ -36,9 +36,15 @@ public struct Profile: Codable, Hashable, Sendable {
     public var targetUnreachable: Bool
     public var automaticPossible: Bool
     public var exerciseAdds: Bool
+    /// ml, the water goal the user set; missing when the goal is recommended from the body
+    public var waterGoal: Double?
+    /// ml, the water goal recommended from the body (the weight, else the height)
+    public var waterRecommended: Double?
+    /// ml, what the quick button of the water bar adds
+    public var waterGlass: Double?
     public var equations: [Equation]
 
-    public init(sex: String? = nil, age: Int? = nil, height: Double? = nil, heightUnit: String? = nil, weightUnit: String? = nil, weight: Double? = nil, bodyFat: Double? = nil, targetWeight: Double? = nil, bmrFormula: String? = nil, customBmr: Double? = nil, computeTdee: Bool, activityLevel: String? = nil, exerciseNotBudgeted: Bool, automaticCalories: Bool, calorieChange: Double? = nil, bmr: Double? = nil, tdee: Double? = nil, dailyEnergy: Double? = nil, limit: Double? = nil, balance: Double? = nil, daysToTarget: Int? = nil, targetDay: String? = nil, targetUnreachable: Bool, automaticPossible: Bool, exerciseAdds: Bool, equations: [Equation]) {
+    public init(sex: String? = nil, age: Int? = nil, height: Double? = nil, heightUnit: String? = nil, weightUnit: String? = nil, weight: Double? = nil, bodyFat: Double? = nil, targetWeight: Double? = nil, bmrFormula: String? = nil, customBmr: Double? = nil, computeTdee: Bool, activityLevel: String? = nil, exerciseNotBudgeted: Bool, automaticCalories: Bool, calorieChange: Double? = nil, bmr: Double? = nil, tdee: Double? = nil, dailyEnergy: Double? = nil, limit: Double? = nil, balance: Double? = nil, daysToTarget: Int? = nil, targetDay: String? = nil, targetUnreachable: Bool, automaticPossible: Bool, exerciseAdds: Bool, waterGoal: Double? = nil, waterRecommended: Double? = nil, waterGlass: Double? = nil, equations: [Equation]) {
         self.sex = sex
         self.age = age
         self.height = height
@@ -64,6 +70,9 @@ public struct Profile: Codable, Hashable, Sendable {
         self.targetUnreachable = targetUnreachable
         self.automaticPossible = automaticPossible
         self.exerciseAdds = exerciseAdds
+        self.waterGoal = waterGoal
+        self.waterRecommended = waterRecommended
+        self.waterGlass = waterGlass
         self.equations = equations
     }
 }

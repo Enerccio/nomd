@@ -259,6 +259,11 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_WEBHOOK_URL, "주소 (URL)");
         setValue(NM_L.LABEL_WEBHOOK_ENABLED, "사용");
         setValue(NM_L.LABEL_WEBHOOK_EVENTS, "이벤트");
+        setValue(NM_L.LABEL_WATER, "물");
+        setValue(NM_L.LABEL_WATER_GOAL, "물 목표 (ml)");
+        setValue(NM_L.LABEL_WATER_GLASS, "한 잔의 양 (ml)");
+        setValue(NM_L.LABEL_ADD_WATER, "물 추가");
+        setValue(NM_L.LABEL_WATER_DRUNK, "마신 물 (ml)");
         setValue(NM_L.LABEL_SEND_TEST, "테스트 보내기");
         setValue(NM_L.LABEL_NEW_SECRET, "새 비밀 키");
         setValue(NM_L.LABEL_WEBHOOK_SECRET, "비밀 키");
@@ -694,6 +699,11 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_DELETE_WEBHOOK, "웹훅 %s을(를) 삭제할까요? 대기 중인 이벤트는 보내지 않습니다.");
         setValue(NM_L.MSG_NEW_SECRET_CONFIRM, "%s에 새 비밀 키를 줄까요? 이전 키는 즉시 서명에 쓰이지 않습니다.");
         setValue(NM_L.MSG_WEBHOOK_HOURS_HINT, "두 가지 확인을 하루 한 번 하는 내 하루의 시각(설정 → 일반 → 하루 시작 시각).");
+        setValue(NM_L.MSG_WATER_GOAL_HINT, "하루 물 섭취량(밀리리터). 비워 두면 몸에 맞춰 목표가 권장됩니다: 체중 1kg당 %s ml (체중을 측정하지 않았으면 키로, 그것도 없으면 성별로).");
+        setValue(NM_L.MSG_WATER_GOAL_AUTO, "목표는 몸에 맞춰 권장된 값입니다. 직접 정하려면 설정 → 일기에서 지정하세요.");
+        setValue(NM_L.MSG_WATER_ADD_GLASS, "한 잔 추가 (%s ml)");
+        setValue(NM_L.MSG_WATER_REMOVE_GLASS, "한 잔 빼기 (%s ml)");
+        setValue(NM_L.MSG_WATER_EDIT, "마신 양 설정");
         setValue(NM_L.DESC_USERNAME, "사용자의 이름: 계정의 전체 이름이며, 없으면 로그인 이름.");
         setValue(NM_L.DESC_LANGUAGE, "인터페이스 언어이자 답변에 사용할 언어.");
         setValue(NM_L.DESC_TODAY, "오늘 날짜.");
@@ -724,5 +734,6 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.DESC_SELECTION, "다이어리에서 선택한 행과 그 칼로리 및 다량 영양소. 선택한 것이 없으면 없다는 내용.");
         setValue(NM_L.DESC_NUTRIENTS, "추적 중인 모든 영양소의 하루 합계와 사용자의 목표.");
         setValue(NM_L.DESC_MAX_TOOL_CALLS, "모델이 답변하기 전에 도구 호출을 몇 번까지 반복할 수 있는지.");
+        setValue(NM_L.DESC_WATER, "그날 마신 물의 양과 목표 비교.");
     }
 }

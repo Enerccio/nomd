@@ -45,6 +45,14 @@
       "type": "number",
       "description": "kcal a day below the daily energy (towards a lower target weight) or above it (towards a higher one); positive"
     },
+    "waterGoal": {
+      "type": "number",
+      "description": "ml; 0 or null: recommended from the body"
+    },
+    "waterGlass": {
+      "type": "number",
+      "description": "ml; 0 or null: 250"
+    },
     "manualLimit": {
       "type": "number",
       "description": "kcal, without automatic calories"

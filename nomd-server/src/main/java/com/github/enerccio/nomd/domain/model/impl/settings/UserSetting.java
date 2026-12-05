@@ -86,6 +86,16 @@ public class UserSetting extends BaseUserSetting {
     @Transient
     private Double macroTolerance;
 
+    /** The water a day aims at, ml; {@code null}: recommended from the body ({@link com.github.enerccio.nomd.domain.model.WaterTargets}). */
+    @ExtendedAttribute
+    @Transient
+    private Double waterGoal;
+
+    /** What the quick button of the water bar adds, ml; {@code null}: {@link com.github.enerccio.nomd.domain.model.WaterTargets#DEFAULT_GLASS}. */
+    @ExtendedAttribute
+    @Transient
+    private Double waterGlass;
+
     // --- the body and the energy (EnergyProfileService) ---
 
     /** The age the user entered, in years, on {@link #ageSetOn}; it grows with the time since. */
@@ -295,6 +305,25 @@ public class UserSetting extends BaseUserSetting {
 
     public void setMacroTolerance(Double macroTolerance) {
         this.macroTolerance = macroTolerance;
+    }
+
+    /** The water goal the user set, ml; {@code null} when the goal is recommended from the body. */
+    public Double getWaterGoal() {
+        return waterGoal;
+    }
+
+    public void setWaterGoal(Double waterGoal) {
+        this.waterGoal = waterGoal == null || waterGoal <= 0 ? null : waterGoal;
+    }
+
+    /** The size of a glass, ml. */
+    public double getWaterGlass() {
+        return waterGlass == null || waterGlass <= 0
+                ? com.github.enerccio.nomd.domain.model.WaterTargets.DEFAULT_GLASS : waterGlass;
+    }
+
+    public void setWaterGlass(Double waterGlass) {
+        this.waterGlass = waterGlass == null || waterGlass <= 0 ? null : waterGlass;
     }
 
     /** The age today: the age entered plus the full years since, {@code null} when none was entered. */

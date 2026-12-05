@@ -5,11 +5,13 @@ import com.github.enerccio.llm.commons.domain.service.SettingService;
 import com.github.enerccio.llm.commons.domain.traits.*;
 import com.github.enerccio.llm.commons.loc.Localization;
 import com.github.enerccio.llm.commons.ui.widgets.ChartJs;
+import com.github.enerccio.llm.commons.ui.widgets.Notification;
 import com.github.enerccio.llm.commons.utils.UIUtils;
 import com.github.enerccio.nomd.domain.collections.Nutrient;
 import com.github.enerccio.nomd.domain.model.impl.Biometric;
 import com.github.enerccio.nomd.domain.model.impl.Exercise;
 import com.github.enerccio.nomd.domain.model.impl.settings.UserSetting;
+import com.github.enerccio.nomd.domain.service.DiaryDayService;
 import com.github.enerccio.nomd.domain.service.DiaryEntryService;
 import com.github.enerccio.nomd.domain.service.EnergyProfileService;
 import com.github.enerccio.nomd.domain.service.ExerciseService;
@@ -30,6 +32,7 @@ import com.github.enerccio.nomd.ui.workspace.diary.DiaryEntryDialog;
 import com.github.enerccio.nomd.ui.workspace.diary.DiaryInfoPanel;
 import com.github.enerccio.nomd.ui.workspace.diary.ExerciseDialog;
 import com.github.enerccio.nomd.ui.workspace.diary.PhotoLogDialog;
+import com.github.enerccio.nomd.ui.workspace.diary.WaterDialog;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
@@ -63,6 +66,9 @@ public class DashboardPart implements WorkspaceComponent {
 
     @Autowired
     private DiaryEntryService diaryService;
+
+    @Autowired
+    private DiaryDayService diaryDayService;
 
     @Autowired
     private ExerciseService exerciseService;
@@ -109,6 +115,7 @@ public class DashboardPart implements WorkspaceComponent {
         Span hint = new Span(loc.getValue(NM_L.MSG_QUICK_ADD_HINT));
         hint.addClassName(NomdCssStyles.DASHBOARD_HINT);
         info.createCompact();
+        info.setOnWater(this::addWater, this::editWater);
         Div grid = new Div(card(null, actions, hint, info), weightCard(), streaksCard());
         grid.addClassName(NomdCssStyles.DASHBOARD_GRID);
         layout.add(header, grid);
@@ -219,7 +226,7 @@ public class DashboardPart implements WorkspaceComponent {
         }
         EnergyProfileService.Profile profile = energyProfileService.profile();
         info.show(new DiaryInfoPanel.DayInfo(burned, profile.limit(), profile.exerciseAddsToBudget(), totals, List.of(),
-                List.of(), diaryService.findDay(today).size(), completed, setting));
+                List.of(), diaryService.findDay(today).size(), completed, setting, diaryDayService.water(today)));
     }
 
     @PublicAPI(from = "0.1.0",
@@ -268,6 +275,35 @@ public class DashboardPart implements WorkspaceComponent {
         Div tile = new Div(value, name);
         tile.addClassName(NomdCssStyles.DIARY_TILE);
         return tile;
+    }
+
+    /** The water bar's glass buttons: adds (or takes off) millilitres of today's water. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "ml", type = double.class)},
+            locals = {@APILocals(name = "e", type = DiaryEntryService.DayCompletedException.class),
+                    @APILocals(name = "e", type = Exception.class)})
+    private void addWater(double ml) {
+        try {
+            diaryDayService.addWater(today, ml);
+            load();
+        } catch (DiaryEntryService.DayCompletedException e) {
+            Notification.warning(e.getMessage());
+        } catch (Exception e) {
+            UIUtils.internalServerError(loc, e);
+        }
+    }
+
+    /** The water bar's edit button: the dialog to enter today's water. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            locals = {@APILocals(name = "e", type = Exception.class)})
+    private void editWater() {
+        try {
+            new WaterDialog(today, diaryDayService.water(today).amount(), this::reload).open();
+        } catch (Exception e) {
+            UIUtils.internalServerError(loc, e);
+        }
     }
 
     @PublicAPI(from = "0.1.0",

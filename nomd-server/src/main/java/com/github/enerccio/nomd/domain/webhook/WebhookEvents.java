@@ -160,6 +160,9 @@ public class WebhookEvents {
                 macros.add(macro);
             }
             data.add("macros", macros);
+            DiaryDayService.Water water = dayService.water(day);
+            put(data, "water", water.amount());
+            put(data, "waterGoal", water.goal().amount());
             return data;
         });
     }
@@ -202,7 +205,7 @@ public class WebhookEvents {
     // --- scheduled ---
 
     /**
-     * The scheduled events of the current user's webhooks that are due at the time: {@code targets.short} and
+     * The scheduled events of the current user's webhooks that are due at the time: {@code targets.short} (the macronutrients and the water) and
      * {@code diary.nothing_logged} at their hour of the user's day, {@code summary.weekly} once the week has started
      * (the first day of the week of the user's language). Each goes once a day (a week) to a webhook.
      */
@@ -213,9 +216,15 @@ public class WebhookEvents {
             List<Webhook> targets = due(WebhookEvent.TARGETS_SHORT, today, w -> !now.isBefore(at(setting, today, w.getTargetsHour())));
             if (!targets.isEmpty()) {
                 JsonArray shortOf = shortMacros(today, setting);
-                if (!shortOf.isEmpty()) {
+                DiaryDayService.Water water = dayService.water(today);
+                boolean waterShort = water.amount() < water.goal().amount();
+                if (!shortOf.isEmpty() || waterShort) {
                     JsonObject data = new JsonObject();
                     data.add("macros", shortOf);
+                    if (waterShort) {
+                        put(data, "water", water.amount());
+                        put(data, "waterGoal", water.goal().amount());
+                    }
                     webhookService.publish(WebhookEvent.TARGETS_SHORT, today, data, targets);
                 }
                 mark(targets, WebhookEvent.TARGETS_SHORT, today);

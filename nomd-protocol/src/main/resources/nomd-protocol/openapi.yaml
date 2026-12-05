@@ -323,7 +323,7 @@ paths:
         default: {$ref: "#/components/responses/Error"}
     put:
       tags: [Diary]
-      summary: "Finishes or reopens a day, sets its note"
+      summary: "Finishes or reopens a day, sets its note and its water"
       security: [{bearer: [write]}]
       parameters:
         - name: day
@@ -1184,6 +1184,8 @@ components:
       $ref: "schemas/CookwareRequest.schema.json"
     DayBudget:
       $ref: "schemas/DayBudget.schema.json"
+    DayWater:
+      $ref: "schemas/DayWater.schema.json"
     DayChange:
       $ref: "schemas/DayChange.schema.json"
     DiaryCalendar:

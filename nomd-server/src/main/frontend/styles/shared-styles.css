@@ -984,6 +984,17 @@
     color: var(--lumo-secondary-text-color);
 }
 
+.diary-bar-water .diary-bar-fill:not(.diary-bar-warning) {
+    background: #1ea7c5;
+}
+
+.diary-bar-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--lumo-space-xs);
+}
+
 .diary-bar-icon {
     width: 0.9em;
     height: 0.9em;

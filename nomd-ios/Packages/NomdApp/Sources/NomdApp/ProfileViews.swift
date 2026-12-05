@@ -51,6 +51,16 @@ struct ProfileView: View {
                         Text("The automatic limit needs the weight, the target weight and a weekly change.")
                     }
                 }
+                Section {
+                    NumberField(title: "Water goal", value: $input.waterGoal, unit: "ml")
+                    NumberField(title: "Size of a glass", value: $input.waterGlass, unit: "ml")
+                } header: {
+                    Text("Water")
+                } footer: {
+                    if input.waterGoal == nil, let recommended = profile.waterRecommended {
+                        Text("Recommended for your body: \(Format.number(recommended, decimals: 0)) ml a day. Leave the goal empty to use it.")
+                    }
+                }
                 Section("Computed") {
                     ValueRow(title: "BMR", value: Format.kcal(profile.bmr))
                     ValueRow(title: "TDEE", value: Format.kcal(profile.tdee))
@@ -94,6 +104,9 @@ struct ProfileView: View {
     private var sent: ProfileInput {
         var sent = input
         sent.manualLimit = input.automaticCalories == true ? nil : manualLimit
+        // an empty field clears the setting: the server reads 0 as "none" (a field left out keeps its value)
+        sent.waterGoal = input.waterGoal ?? 0
+        sent.waterGlass = input.waterGlass ?? 0
         return sent
     }
 
@@ -127,7 +140,8 @@ struct ProfileView: View {
                              weightUnit: profile.weightUnit, targetWeight: profile.targetWeight, bmrFormula: profile.bmrFormula,
                              customBmr: profile.customBmr, computeTdee: profile.computeTdee, activityLevel: profile.activityLevel,
                              exerciseNotBudgeted: profile.exerciseNotBudgeted, automaticCalories: profile.automaticCalories,
-                             calorieChange: profile.calorieChange)
+                             calorieChange: profile.calorieChange, waterGoal: profile.waterGoal,
+                             waterGlass: profile.waterGlass == 250 ? nil : profile.waterGlass)
         manualLimit = profile.automaticCalories ? nil : profile.limit
         changed = false
     }

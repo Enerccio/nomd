@@ -123,6 +123,10 @@ public class NomdMcpTools implements McpToolProvider {
         tools.add(tool("PUT", "/days/{day}", "finish_day", "Marks a day finished (or reopens it) and sets its note.",
                 schema().string("day", DAY).bool("completed", "Finished").string("note", "The day's note")
                         .required("day")));
+        tools.add(tool("PUT", "/days/{day}", "log_water", "Adds water to a day (millilitres; a glass is about 250), or sets the "
+                        + "day's total. day_entries has the day's water against its goal. A finished day refuses it.",
+                schema().string("day", DAY).number("waterAdd", "Millilitres to add (negative: take off)")
+                        .number("water", "Sets the day's water to this many millilitres instead").required("day")));
         return tools;
     }
 

@@ -55,6 +55,8 @@ The diary of a day, as a list. The arrows at the top move a day back and forward
 
 - The first block is the **budget**: **Eaten**, **Burned** and **Budget**, with bars, as in the web's [diary](../diary/index.md), and *Finished* when the day is finished.
   Each macronutrient shows its grams, and with a target (from the budget, see [Settings](../settings.md)) `of 100 g` and a bar toward it; orange outside its limits.
+- Under it the **water**: the millilitres drunk against the day's goal with a bar, a button for a glass more (`+250 ml`), one to take a glass off and a pencil to type the
+  amount. The goal is recommended from your body unless you set your own under **More → Body and daily energy → Water** (leave it empty for the recommended one, which is shown there); a finished day takes no water.
 - Then each **meal group** of the day with its entries and its **Add food** row. Tap an entry to change it: its amount (grams or a portion), the meal group and the time. The same
   screen has **Copy to another day** and **Delete**; swiping an entry to the left deletes it too.
 - **Supplements** has a switch for each supplement stack planned that day. Turn it on to log the stack, off to take it out. Stacks that log themselves show *logs itself*.

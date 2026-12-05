@@ -11,6 +11,9 @@ public interface DiaryDayRepository extends ExtendableRepository<DiaryDay> {
     /** The user's row of the day, {@code null} when there is none. */
     DiaryDay findByDay(User user, LocalDate day) throws Exception;
 
+    /** The user's rows of the days from and to (both included), oldest first. */
+    List<DiaryDay> findDays(User user, LocalDate from, LocalDate to) throws Exception;
+
     /** The user's completed days from and to (both included). */
     List<LocalDate> findCompletedDays(User user, LocalDate from, LocalDate to) throws Exception;
 

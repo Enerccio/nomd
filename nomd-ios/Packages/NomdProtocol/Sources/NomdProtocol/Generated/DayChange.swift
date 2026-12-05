@@ -4,13 +4,19 @@
 
 import Foundation
 
-/// A change of a day.
+/// A change of a day: finishing or reopening it, its note, its water.
 public struct DayChange: Codable, Hashable, Sendable {
     public var completed: Bool?
     public var note: String?
+    /// Sets the day's water, millilitres (0 clears it). A finished day refuses it.
+    public var water: Double?
+    /// Adds millilitres to the day's water (a negative amount takes some off, to 0 at least); applied after water. A finished day refuses it.
+    public var waterAdd: Double?
 
-    public init(completed: Bool? = nil, note: String? = nil) {
+    public init(completed: Bool? = nil, note: String? = nil, water: Double? = nil, waterAdd: Double? = nil) {
         self.completed = completed
         self.note = note
+        self.water = water
+        self.waterAdd = waterAdd
     }
 }

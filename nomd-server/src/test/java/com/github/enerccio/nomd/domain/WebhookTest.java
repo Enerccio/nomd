@@ -326,6 +326,7 @@ class WebhookTest extends NomdTestBase {
         diaryService.log(today, bread, 10, null, null);
         diaryService.remove(List.of(big));
         dayService.setAiNote(today, "A fine day.");
+        dayService.addWater(today, 750);
         dayService.setCompleted(today, true);
         biometricService.record(Biometric.WEIGHT, 80.5, "kg", new Date());
         biometricService.recordPhoto("me.png", png(), new Date(), true);
@@ -364,6 +365,8 @@ class WebhookTest extends NomdTestBase {
         assertThat(finished.get("eaten").getAsDouble()).isEqualTo(325);
         assertThat(finished.get("budget").getAsDouble()).isEqualTo(1000);
         assertThat(finished.getAsJsonArray("macros")).isNotEmpty();
+        assertThat(finished.get("water").getAsDouble()).isEqualTo(750);
+        assertThat(finished.get("waterGoal").getAsDouble()).isEqualTo(2000);
         // finishing a finished day again is no event
         dayService.setCompleted(today, true);
 
@@ -413,6 +416,10 @@ class WebhookTest extends NomdTestBase {
         assertThat(protein.get("amount").getAsDouble()).isEqualTo(5);
         // 20 % of 2000 kcal at 4 kcal a gram
         assertThat(protein.get("target").getAsDouble()).isEqualTo(100);
+        // no water was drunk: the water is short of its goal (recommended: 2000 ml without a body) as well
+        JsonObject shortData = shortOf.getFirst().json().getAsJsonObject("data");
+        assertThat(shortData.get("water").getAsDouble()).isZero();
+        assertThat(shortData.get("waterGoal").getAsDouble()).isEqualTo(2000);
 
         // the next day: again; a webhook that is off: nothing
         webhookService.update(created.webhook(), created.webhook().getName(), url(), false,

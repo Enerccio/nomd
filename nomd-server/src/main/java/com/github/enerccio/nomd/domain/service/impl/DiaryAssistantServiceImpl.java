@@ -230,6 +230,7 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
         data.setFat(unit(totals.getOrDefault(Nutrient.FAT, 0.0), "g"));
         data.setFiber(unit(totals.getOrDefault(Nutrient.FIBER, 0.0), "g"));
         data.setMacroSplit(split(totals));
+        data.setWater(waterText(diaryDayService.water(day)));
         data.setBiometrics(biometrics(day));
         data.setExercise(exercises(exercises));
         data.setNutrients(nutrients(totals));
@@ -1265,11 +1266,19 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
                 + data.getBurned() + "; left: " + data.getLeft() + "\n"
                 + "- Protein " + data.getProtein() + ", carbohydrates " + data.getCarbs() + ", fat " + data.getFat()
                 + ", fiber " + data.getFiber() + "\n"
-                + "- Energy split: " + data.getMacroSplit() + "\n\n"
+                + "- Energy split: " + data.getMacroSplit() + "\n"
+                + "- Water: " + data.getWater() + "\n\n"
                 + "## Food\n" + data.getDayOverview() + "\n\n"
                 + "## Biometrics\n" + data.getBiometrics() + "\n\n"
                 + "## Exercise\n" + data.getExercise() + "\n\n"
                 + "## Nutrients (with the targets)\n" + data.getNutrients();
+    }
+
+    /** The day's water against its goal, for the prompts: "1,500 ml of a goal of 2,400 ml (62 %, goal recommended from the body)". */
+    private static String waterText(DiaryDayService.Water water) {
+        return String.format(Locale.ROOT, "%,.0f ml drunk of a goal of %,.0f ml (%d %%, the goal is %s)", water.amount(),
+                water.goal().amount(), Math.round(water.share() * 100),
+                water.goal().automatic() ? "recommended from the user's body" : "the user's own");
     }
 
     /** The nutrients eaten on each day of the range, and the entries' foods with what each gave. */
@@ -1315,6 +1324,7 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
                     weight.getValue());
         }
         Set<LocalDate> finished = new HashSet<>(diaryDayService.findCompletedDays(from, to));
+        Map<LocalDate, Double> water = diaryDayService.findWater(from, to);
         EnergyProfileService.Profile profile = energyProfileService.profile();
         StringBuilder text = new StringBuilder("# ").append(from).append(" to ").append(to).append('\n');
         text.append("Daily calorie limit now: ").append(kcal(profile.limit())).append('\n');
@@ -1336,6 +1346,9 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
             }
             if (weights.containsKey(day)) {
                 text.append("; weight ").append(unit(weights.get(day), "kg"));
+            }
+            if (water.containsKey(day)) {
+                text.append("; water ").append(String.format(Locale.ROOT, "%,.0f ml", water.get(day)));
             }
             if (finished.contains(day)) {
                 text.append("; finished");

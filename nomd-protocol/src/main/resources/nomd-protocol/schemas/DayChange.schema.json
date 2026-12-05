@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://enerccio.github.io/nomd/protocol/DayChange.schema.json",
   "title": "DayChange",
-  "description": "A change of a day.",
+  "description": "A change of a day: finishing or reopening it, its note, its water.",
   "type": "object",
   "properties": {
     "completed": {
@@ -10,6 +10,15 @@
     },
     "note": {
       "type": "string"
+    },
+    "water": {
+      "type": "number",
+      "minimum": 0,
+      "description": "Sets the day's water, millilitres (0 clears it). A finished day refuses it."
+    },
+    "waterAdd": {
+      "type": "number",
+      "description": "Adds millilitres to the day's water (a negative amount takes some off, to 0 at least); applied after water. A finished day refuses it."
     }
   }
 }

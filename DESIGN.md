@@ -730,7 +730,18 @@ Extensions) and nomd's Food databases; **Update** works with the update watcher 
   and left; bars of energy and the macronutrients that warn below or above the user's thresholds (Settings → Diary),
   and a warning when the day passes a nutrient's upper limit (Settings → Nutrient targets); a summary; the **AI evaluation** box (see [The diary's language model](#the-diarys-language-model)); rings of the
   energy by group and by food category (recipes counted by their ingredients' categories).
-- Under it the nutrition label and the other tracked nutrients of the selected rows (a row under a selected one is not
+- **Water** (`WaterTargets`, `DiaryDayService.water`/`addWater`/`setWater`): a bar under the macronutrients' bars with the millilitres
+  drunk on the day against its goal; buttons for a glass more or less and a dialog for the total (`WaterDialog`); on the dashboard's
+  today panel too. Stored per day as an extended attribute of `DiaryDay` (`water`, ml: no column, no migration), only what the user
+  logs (the water in food is not counted); a finished day refuses it (`DayCompletedException`). The goal is the user's own
+  (`UserSetting.waterGoal`, Settings → Diary → Water) or **recommended from the body**: 33 ml per kg of the latest weight (rounded
+  to 50 ml, kept within 1500–4500 ml), else from the height at BMI 22, else from the sex (2500 / 2000 ml), else 2000 ml. Its lower
+  line warns once the day is finished, as the macros' targets. It is in the language model's day (`{{water}}`, `day`, `week`, `days`
+  tools, the evaluation asks about it), in the API (`DiaryDay.water` = `DayWater`; `PUT /days/{day}` takes `water` and `waterAdd`;
+  `Profile.waterGoal`, `waterRecommended`, `waterGlass`), in the MCP tool `log_water`, in the webhooks (`diary.day.finished` and
+  `targets.short` carry `water`, `waterGoal`; `targets.short` also fires when only the water is short) and on the iPhone (a water
+  card under the budget, the goal under Profile).
+- Under the panel the nutrition label and the other tracked nutrients of the selected rows (a row under a selected one is not
   counted twice), or of the whole day when nothing is selected; a selected group counts its entries.
 - Settings → Diary: the groups (rename, move, add, remove), the warning thresholds and the prompts of the language
   model.

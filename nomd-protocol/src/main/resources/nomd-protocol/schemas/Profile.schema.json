@@ -95,6 +95,18 @@
     "exerciseAdds": {
       "type": "boolean"
     },
+    "waterGoal": {
+      "type": "number",
+      "description": "ml, the water goal the user set; missing when the goal is recommended from the body"
+    },
+    "waterRecommended": {
+      "type": "number",
+      "description": "ml, the water goal recommended from the body (the weight, else the height)"
+    },
+    "waterGlass": {
+      "type": "number",
+      "description": "ml, what the quick button of the water bar adds"
+    },
     "equations": {
       "type": "array",
       "items": {

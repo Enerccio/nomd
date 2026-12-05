@@ -259,6 +259,11 @@ public class NomdLocalizationBundleES extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_WEBHOOK_URL, "Dirección (URL)");
         setValue(NM_L.LABEL_WEBHOOK_ENABLED, "Activo");
         setValue(NM_L.LABEL_WEBHOOK_EVENTS, "Eventos");
+        setValue(NM_L.LABEL_WATER, "Agua");
+        setValue(NM_L.LABEL_WATER_GOAL, "Objetivo de agua (ml)");
+        setValue(NM_L.LABEL_WATER_GLASS, "Tamaño de un vaso (ml)");
+        setValue(NM_L.LABEL_ADD_WATER, "Añadir agua");
+        setValue(NM_L.LABEL_WATER_DRUNK, "Agua bebida (ml)");
         setValue(NM_L.LABEL_SEND_TEST, "Enviar prueba");
         setValue(NM_L.LABEL_NEW_SECRET, "Nuevo secreto");
         setValue(NM_L.LABEL_WEBHOOK_SECRET, "Secreto");
@@ -694,6 +699,11 @@ public class NomdLocalizationBundleES extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_DELETE_WEBHOOK, "¿Eliminar el webhook %s? Sus eventos pendientes no se envían.");
         setValue(NM_L.MSG_NEW_SECRET_CONFIRM, "¿Dar a %s un nuevo secreto? El anterior deja de firmar al instante.");
         setValue(NM_L.MSG_WEBHOOK_HOURS_HINT, "Las horas de tu día (Ajustes → General → El día empieza a las) en que se hacen las dos comprobaciones, una vez al día.");
+        setValue(NM_L.MSG_WATER_GOAL_HINT, "Mililitros de agua al día. Si se deja vacío, el objetivo se recomienda según su cuerpo: %s ml por cada kilogramo de peso (según su altura si no hay peso medido; si no, según su sexo).");
+        setValue(NM_L.MSG_WATER_GOAL_AUTO, "El objetivo se recomienda según su cuerpo. Defina el suyo en Ajustes → Diario.");
+        setValue(NM_L.MSG_WATER_ADD_GLASS, "Añadir un vaso (%s ml)");
+        setValue(NM_L.MSG_WATER_REMOVE_GLASS, "Quitar un vaso (%s ml)");
+        setValue(NM_L.MSG_WATER_EDIT, "Fijar la cantidad bebida");
         setValue(NM_L.DESC_USERNAME, "Tu nombre: el nombre completo de tu cuenta o, si no, el nombre de usuario.");
         setValue(NM_L.DESC_LANGUAGE, "El idioma de la interfaz, el que se debe usar para responder.");
         setValue(NM_L.DESC_TODAY, "La fecha de hoy.");
@@ -724,5 +734,6 @@ public class NomdLocalizationBundleES extends TextBundleBase<NM_L> {
         setValue(NM_L.DESC_SELECTION, "Las filas seleccionadas en el diario con sus calorías y macronutrientes, o que no hay ninguna.");
         setValue(NM_L.DESC_NUTRIENTS, "Los totales del día de cada nutriente seguido, con tus objetivos.");
         setValue(NM_L.DESC_MAX_TOOL_CALLS, "Cuántas rondas de llamadas a herramientas puede hacer el modelo antes de tener que responder.");
+        setValue(NM_L.DESC_WATER, "El agua bebida ese día frente al objetivo.");
     }
 }

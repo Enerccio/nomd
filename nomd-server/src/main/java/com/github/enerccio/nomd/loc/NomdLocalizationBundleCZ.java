@@ -259,6 +259,11 @@ public class NomdLocalizationBundleCZ extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_WEBHOOK_URL, "Adresa (URL)");
         setValue(NM_L.LABEL_WEBHOOK_ENABLED, "Zapnutý");
         setValue(NM_L.LABEL_WEBHOOK_EVENTS, "Události");
+        setValue(NM_L.LABEL_WATER, "Voda");
+        setValue(NM_L.LABEL_WATER_GOAL, "Cíl pitného režimu (ml)");
+        setValue(NM_L.LABEL_WATER_GLASS, "Velikost sklenice (ml)");
+        setValue(NM_L.LABEL_ADD_WATER, "Přidat vodu");
+        setValue(NM_L.LABEL_WATER_DRUNK, "Vypitá voda (ml)");
         setValue(NM_L.LABEL_SEND_TEST, "Odeslat test");
         setValue(NM_L.LABEL_NEW_SECRET, "Nový tajný klíč");
         setValue(NM_L.LABEL_WEBHOOK_SECRET, "Tajný klíč");
@@ -694,6 +699,11 @@ public class NomdLocalizationBundleCZ extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_DELETE_WEBHOOK, "Smazat webhook %s? Jeho čekající události se neodešlou.");
         setValue(NM_L.MSG_NEW_SECRET_CONFIRM, "Dát %s nový tajný klíč? Starý okamžitě přestane podepisovat.");
         setValue(NM_L.MSG_WEBHOOK_HOURS_HINT, "Hodiny vašeho dne (Nastavení → Obecné → Den začíná v), kdy se jednou denně provedou obě kontroly.");
+        setValue(NM_L.MSG_WATER_GOAL_HINT, "Mililitry vody za den. Zůstane-li pole prázdné, cíl se doporučí podle vašeho těla: %s ml na každý kilogram hmotnosti (z výšky, když není změřená hmotnost, jinak z pohlaví).");
+        setValue(NM_L.MSG_WATER_GOAL_AUTO, "Cíl je doporučen podle vašeho těla. Vlastní nastavíte v Nastavení → Deník.");
+        setValue(NM_L.MSG_WATER_ADD_GLASS, "Přidat sklenici (%s ml)");
+        setValue(NM_L.MSG_WATER_REMOVE_GLASS, "Odebrat sklenici (%s ml)");
+        setValue(NM_L.MSG_WATER_EDIT, "Nastavit vypité množství");
         setValue(NM_L.DESC_USERNAME, "Vaše jméno: celé jméno účtu, jinak přihlašovací jméno.");
         setValue(NM_L.DESC_LANGUAGE, "Jazyk rozhraní, ve kterém se má odpovídat.");
         setValue(NM_L.DESC_TODAY, "Dnešní datum.");
@@ -724,5 +734,6 @@ public class NomdLocalizationBundleCZ extends TextBundleBase<NM_L> {
         setValue(NM_L.DESC_SELECTION, "Řádky vybrané v deníku s jejich kaloriemi a makroživinami, nebo informace, že není vybráno nic.");
         setValue(NM_L.DESC_NUTRIENTS, "Denní součty všech sledovaných živin spolu s vašimi cíli.");
         setValue(NM_L.DESC_MAX_TOOL_CALLS, "Kolik kol volání nástrojů smí model provést, než musí odpovědět.");
+        setValue(NM_L.DESC_WATER, "Voda vypitá v ten den ve srovnání s cílem.");
     }
 }

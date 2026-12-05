@@ -16,7 +16,7 @@ The page has two columns. On the left, from the top:
 
 1. the **header**: the day, the arrows to the days around it, **Today**, and **Finish the day**;
 2. the **table** of the day: measurements, exercise and your meal groups with what you ate;
-3. the **information panel**: energy eaten, burned, the budget and what is left, bars of the energy and the macronutrients, a
+3. the **information panel**: energy eaten, burned, the budget and what is left, bars of the energy, the macronutrients and the water, a
    summary, the language model's evaluation, and rings of where the energy came from;
 4. the **nutrition label** and the other nutrients of what you selected in the table, or of the whole day;
 5. **Your data**, folded away: export and import of your diary, see [Your data](import-export.md).
@@ -184,6 +184,18 @@ warning icon and `below 1,500 kcal` or `above 125 g`. The lower limit of a targe
 and the macronutrients as shares of the budget or, with **Macronutrient targets from the energy budget** unticked, as limits in
 grams (those bars share one scale, so they compare with each other). Under the bars a line `Above the upper limit: ...` names every nutrient where food and supplements
 together passed its upper limit, with the amount and the limit; those limits are in **Settings → Nutrient targets**.
+
+### Water
+
+Under the macronutrients' bars is a **Water** bar: the millilitres you drank on the day against the day's **water goal**. The three buttons
+under it add a glass (`+250 ml`, the size is yours to set), take a glass off, and **Set the amount drunk** to type the total of the day.
+Water is the water and the drinks you log here; the water in food is not counted. The goal is **recommended from your body** unless you set
+your own: 33 ml for each kilogram of your latest weight (rounded to 50 ml, between 1,500 and 4,500 ml), from your height at a body mass index
+of 22 when you have no weight, and from your sex only (2,500 ml for men, 2,000 ml for women, else 2,000 ml) when there is no height either.
+Hover over the bar to see whether the goal is the recommended one. As with the macronutrients' targets, a goal not reached warns only once
+the day is [finished](#finishing-a-day); a finished day takes no water until you open it again. The water is part of the
+[Diary assistant's](chat.md) picture of the day, so **Evaluate** and the chat tell you whether you drank enough, and it is on the
+dashboard's today panel too. You set the goal and the glass in **Settings → Diary → Water**.
 
 !!!info Minimum and maximum targets
 The minimum and maximum of a nutrient that you set in **Settings → Nutrient targets** are not drawn in the diary. They go to the

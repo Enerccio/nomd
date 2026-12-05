@@ -27,6 +27,16 @@ public class JpaDiaryDayRepository extends JpaExtendableRepository<DiaryDay> imp
     }
 
     @Override
+    public List<DiaryDay> findDays(User user, LocalDate from, LocalDate to) throws Exception {
+        return hydrateAll(entityManager.createQuery("SELECT e FROM DiaryDay e WHERE e.deleted = false"
+                        + " AND e.owner.id = :owner AND e.day >= :from AND e.day <= :to ORDER BY e.day", DiaryDay.class)
+                .setParameter("owner", user.getId())
+                .setParameter("from", DayKeys.of(from))
+                .setParameter("to", DayKeys.of(to))
+                .getResultList());
+    }
+
+    @Override
     public List<LocalDate> findCompletedDays(User user, LocalDate from, LocalDate to) throws Exception {
         List<String> days = entityManager.createQuery("SELECT e.day FROM DiaryDay e WHERE e.deleted = false"
                         + " AND e.completed = true AND e.owner.id = :owner AND e.day >= :from AND e.day <= :to"

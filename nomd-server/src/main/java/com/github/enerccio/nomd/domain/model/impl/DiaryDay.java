@@ -37,6 +37,11 @@ public class DiaryDay extends ExtendableEntity {
     @Transient
     private String aiNoteAt;
 
+    /** The water the user drank on the day, ml; {@code null}: none logged. */
+    @ExtendedAttribute
+    @Transient
+    private Double water;
+
     /**
      * The ids of the supplement stacks the user unticked on the day (comma separated): one that logs itself does not log
      * itself again.
@@ -61,6 +66,15 @@ public class DiaryDay extends ExtendableEntity {
     public void setSkippedStacks(java.util.Set<Long> ids) {
         this.skippedStacks = ids == null || ids.isEmpty() ? null
                 : String.join(",", ids.stream().map(String::valueOf).toList());
+    }
+
+    /** The water drunk on the day, ml (0 when none was logged). */
+    public double getWater() {
+        return water == null ? 0 : water;
+    }
+
+    public void setWater(double water) {
+        this.water = water <= 0 ? null : water;
     }
 
     public LocalDate getDay() {

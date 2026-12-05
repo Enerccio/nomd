@@ -29,6 +29,38 @@ public interface DiaryDayService extends ExtendableService<DiaryDay, DiaryDayRep
     /** Marks the stack unticked (skipped) on the day, or not. */
     void setStackSkipped(LocalDate day, long stack, boolean skipped) throws Exception;
 
+    /**
+     * The day's water.
+     *
+     * @param amount the ml drunk
+     * @param goal   the ml aimed at: the user's own, else recommended from the body
+     * @param glass  the ml the quick button adds
+     */
+    record Water(double amount, com.github.enerccio.nomd.domain.model.WaterTargets.Goal goal, double glass) {
+
+        /** The share of the goal reached, 0 to beyond 1. */
+        public double share() {
+            return goal.amount() <= 0 ? 0 : amount / goal.amount();
+        }
+    }
+
+    /** The water of the day against the goal. */
+    Water water(LocalDate day) throws Exception;
+
+    /** The ml of water of each day from and to that has some (both included). */
+    java.util.Map<LocalDate, Double> findWater(LocalDate from, LocalDate to) throws Exception;
+
+    /**
+     * Sets the day's water (ml, 0 clears it), creating its row when needed.
+     *
+     * @throws DiaryEntryService.DayCompletedException when the day is completed
+     * @throws IllegalArgumentException                for a negative amount or one past {@link com.github.enerccio.nomd.domain.model.WaterTargets#LIMIT}
+     */
+    Water setWater(LocalDate day, double ml) throws Exception;
+
+    /** Adds ml to the day's water (a negative amount takes some off, to 0 at least); same refusals as {@link #setWater}. */
+    Water addWater(LocalDate day, double ml) throws Exception;
+
     /** The user's completed days from and to (both included). */
     List<LocalDate> findCompletedDays(LocalDate from, LocalDate to) throws Exception;
 

@@ -53,7 +53,7 @@ starts:
 
 | Class | What it covers |
 |---|---|
-| `DiaryApi` | a day (entries, exercise, measurements, supplement ticks, the budget, finishing, the note, the evaluation), the calendar, entries (edit, copy), biometrics, exercises |
+| `DiaryApi` | a day (entries, exercise, measurements, supplement ticks, the budget, the water, finishing, the note, the evaluation), the calendar, entries (edit, copy), biometrics, exercises |
 | `FoodsApi` | food search, barcode lookup, own foods with their photos, duplicating, recipes with a preview |
 | `SupplementsApi` | supplement stacks, kitchenware (cookware) |
 | `ProfileApi` | the profile (body and daily energy), targets (read only), statistics, the catalog of nutrients, metrics and activities |
@@ -159,7 +159,7 @@ schemas `WebhookEvent` (the envelope), `WebhookActor`, `WebhookEventType` and `W
   `actor`. A device's access token is a new credential every time it is refreshed (`kind` `oauth`, `local` for a client on the
   server's machine), so only a key the user made (`kind` `key`) is a stable identity: give such a receiver a key of its own.
 - **Events** (`WebhookEvent` enum, `WebhookEvents` makes their data): `diary.entry.added` / `changed` / `deleted`,
-  `diary.day.finished`, `diary.evaluation.ready`, `budget.exceeded` (today only, once a day), `targets.short` and
+  `diary.day.finished`, `diary.evaluation.ready`, `budget.exceeded` (today only, once a day), `targets.short` (macronutrients and water) and
   `diary.nothing_logged` (at the webhook's hours of the user's day), `biometric.recorded` (manual measurements and a phone's weight
   and body measurements; never a private body photo or a picture), `summary.weekly` (once the week of the user's language has
   started, about the week before), `ping` (Send test). They are made in the services (`DiaryEntryServiceImpl`,
@@ -187,7 +187,7 @@ the protocol). nomd gives its tools with the bean `NomdMcpTools` (an `McpToolPro
   is left out, as the web's selection means nothing to an agent).
 - **Routes of the API** (`McpTool.route`, JSON answers), so a tool and its route can't drift apart: reading `day_entries`
   (`GET /days/{day}`, the ids to change entries), `calendar`, `find_barcode`, `targets`, `catalog`, `find_activity`; logging
-  `log_food`, `change_entry`, `remove_entry`, `log_exercise`, `record_measurement`, `take_supplements`, `finish_day`. A key
+  `log_food`, `change_entry`, `remove_entry`, `log_exercise`, `record_measurement`, `take_supplements`, `log_water`, `finish_day`. A key
   with `READ` sees the reading ones, `WRITE` all.
 
 The tools name foods by a number (`DiaryAssistantService.foodId`) and the API by a uuid; `ApiViews.food` takes both, and

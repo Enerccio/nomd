@@ -180,6 +180,8 @@ public final class NomdCssStyles {
     public static final String DIARY_BAR_LIMIT = "diary-bar-limit";
     public static final String DIARY_BAR_STATUS = "diary-bar-status";
     public static final String DIARY_BAR_ICON = "diary-bar-icon";
+    public static final String DIARY_BAR_WATER = "diary-bar-water";
+    public static final String DIARY_BAR_ACTIONS = "diary-bar-actions";
     public static final String DIARY_SUMMARY = "diary-summary";
     public static final String DIARY_NOTE = "diary-note";
     public static final String DIARY_NOTE_HEADER = "diary-note-header";

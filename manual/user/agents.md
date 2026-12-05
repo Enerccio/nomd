@@ -42,7 +42,7 @@ claude mcp add --transport http nomd https://nomd.example.com/api/v1/mcp --heade
 | | Tools |
 |---|---|
 | Look up | search foods, a food with its nutrients and portions, a barcode, a day, a week or any range of days against your targets, a day's entries with their ids, the calendar, the history of a measurement, the foods that gave the most of a nutrient, your targets, the activities of exercise, the names of nutrients, measurements and meal groups |
-| Log (a key with **Write**) | log a food, change or remove an entry, log exercise, record a measurement, tick a supplement stack, finish a day and set its note |
+| Log (a key with **Write**) | log a food, change or remove an entry, log exercise, record a measurement, tick a supplement stack, add water, finish a day and set its note |
 
 An agent **can't create foods**: nomd never takes nutrient values that a language model made up. When a food is missing, add it in
 nomd, for example from a photo of its label ([Foods from photos](foods/custom-foods.md#foods-from-photos)), and the agent will find it.

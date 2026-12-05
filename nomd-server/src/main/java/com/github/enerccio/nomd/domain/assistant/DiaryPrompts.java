@@ -37,6 +37,7 @@ public final class DiaryPrompts {
             - Eaten: {{eaten}} of a budget of {{budget}}; burned by exercise: {{burned}}; left: {{left}}
             - Protein {{protein}}, carbohydrates {{carbs}}, fat {{fat}}, fiber {{fiber}}
             - Energy split: {{macroSplit}}
+            - Water: {{water}}
 
             ### Food
             {{dayOverview}}
@@ -57,7 +58,7 @@ public final class DiaryPrompts {
     /** The user message the Evaluate button sends. */
     public static final String EVALUATION = """
             Evaluate my day {{day}}. How do the calories and the macronutrients look against my budget and my target \
-            weight? Which nutrients are low or over their targets, and which foods of the day gave the most of them (look \
+            weight? Did I drink enough water? Which nutrients are low or over their targets, and which foods of the day gave the most of them (look \
             into the recipes when it matters)? If the day is not finished, what would round it off? End with two or three \
             concrete suggestions. Keep it under 250 words.
             """;

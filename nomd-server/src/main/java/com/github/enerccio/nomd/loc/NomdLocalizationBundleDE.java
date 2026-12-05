@@ -259,6 +259,11 @@ public class NomdLocalizationBundleDE extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_WEBHOOK_URL, "Adresse (URL)");
         setValue(NM_L.LABEL_WEBHOOK_ENABLED, "Aktiv");
         setValue(NM_L.LABEL_WEBHOOK_EVENTS, "Ereignisse");
+        setValue(NM_L.LABEL_WATER, "Wasser");
+        setValue(NM_L.LABEL_WATER_GOAL, "Wasserziel (ml)");
+        setValue(NM_L.LABEL_WATER_GLASS, "Größe eines Glases (ml)");
+        setValue(NM_L.LABEL_ADD_WATER, "Wasser hinzufügen");
+        setValue(NM_L.LABEL_WATER_DRUNK, "Getrunkenes Wasser (ml)");
         setValue(NM_L.LABEL_SEND_TEST, "Test senden");
         setValue(NM_L.LABEL_NEW_SECRET, "Neues Geheimnis");
         setValue(NM_L.LABEL_WEBHOOK_SECRET, "Geheimnis");
@@ -694,6 +699,11 @@ public class NomdLocalizationBundleDE extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_DELETE_WEBHOOK, "Den Webhook %s löschen? Seine wartenden Ereignisse werden nicht gesendet.");
         setValue(NM_L.MSG_NEW_SECRET_CONFIRM, "%s ein neues Geheimnis geben? Das alte signiert sofort nicht mehr.");
         setValue(NM_L.MSG_WEBHOOK_HOURS_HINT, "Die Stunden Ihres Tages (Einstellungen → Allgemein → Tag beginnt um), zu denen die beiden Prüfungen einmal täglich erfolgen.");
+        setValue(NM_L.MSG_WATER_GOAL_HINT, "Milliliter Wasser pro Tag. Bleibt das Feld leer, wird das Ziel aus Ihrem Körper empfohlen: %s ml je Kilogramm Gewicht (aus der Körpergröße, wenn kein Gewicht gemessen wurde, sonst aus dem Geschlecht).");
+        setValue(NM_L.MSG_WATER_GOAL_AUTO, "Das Ziel wird aus Ihrem Körper empfohlen. Ein eigenes legen Sie unter Einstellungen → Tagebuch fest.");
+        setValue(NM_L.MSG_WATER_ADD_GLASS, "Ein Glas hinzufügen (%s ml)");
+        setValue(NM_L.MSG_WATER_REMOVE_GLASS, "Ein Glas abziehen (%s ml)");
+        setValue(NM_L.MSG_WATER_EDIT, "Getrunkene Menge festlegen");
         setValue(NM_L.DESC_USERNAME, "Dein Name: der vollständige Name deines Kontos, sonst der Login.");
         setValue(NM_L.DESC_LANGUAGE, "Die Sprache der Oberfläche, in der geantwortet werden soll.");
         setValue(NM_L.DESC_TODAY, "Das heutige Datum.");
@@ -724,5 +734,6 @@ public class NomdLocalizationBundleDE extends TextBundleBase<NM_L> {
         setValue(NM_L.DESC_SELECTION, "Die im Tagebuch ausgewählten Zeilen mit ihren Kalorien und Makronährstoffen, oder dass nichts ausgewählt ist.");
         setValue(NM_L.DESC_NUTRIENTS, "Die Tagessummen aller erfassten Nährstoffe, mit deinen Zielen.");
         setValue(NM_L.DESC_MAX_TOOL_CALLS, "Wie viele Runden von Tool-Aufrufen das Modell machen darf, bevor es antworten muss.");
+        setValue(NM_L.DESC_WATER, "Das an dem Tag getrunkene Wasser im Vergleich zum Ziel.");
     }
 }

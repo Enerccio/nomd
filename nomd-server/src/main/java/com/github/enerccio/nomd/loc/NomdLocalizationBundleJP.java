@@ -259,6 +259,11 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_WEBHOOK_URL, "アドレス (URL)");
         setValue(NM_L.LABEL_WEBHOOK_ENABLED, "有効");
         setValue(NM_L.LABEL_WEBHOOK_EVENTS, "イベント");
+        setValue(NM_L.LABEL_WATER, "水分");
+        setValue(NM_L.LABEL_WATER_GOAL, "水分の目標 (ml)");
+        setValue(NM_L.LABEL_WATER_GLASS, "コップ1杯の量 (ml)");
+        setValue(NM_L.LABEL_ADD_WATER, "水分を追加");
+        setValue(NM_L.LABEL_WATER_DRUNK, "飲んだ水分 (ml)");
         setValue(NM_L.LABEL_SEND_TEST, "テスト送信");
         setValue(NM_L.LABEL_NEW_SECRET, "新しいシークレット");
         setValue(NM_L.LABEL_WEBHOOK_SECRET, "シークレット");
@@ -694,6 +699,11 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_DELETE_WEBHOOK, "Webhook %s を削除しますか？待機中のイベントは送信されません。");
         setValue(NM_L.MSG_NEW_SECRET_CONFIRM, "%s に新しいシークレットを発行しますか？古いものはすぐに署名に使われなくなります。");
         setValue(NM_L.MSG_WEBHOOK_HOURS_HINT, "2つのチェックを1日1回行う、あなたの1日の時刻（設定 → 一般 → 1日の開始）。");
+        setValue(NM_L.MSG_WATER_GOAL_HINT, "1日の水分量(ミリリットル)。空欄の場合、目標は体に合わせて推奨されます:体重1kgあたり%s ml(体重が未測定なら身長から、それもなければ性別から)。");
+        setValue(NM_L.MSG_WATER_GOAL_AUTO, "目標は体に合わせて推奨されたものです。独自の目標は 設定 → 日記 で指定できます。");
+        setValue(NM_L.MSG_WATER_ADD_GLASS, "コップ1杯を追加 (%s ml)");
+        setValue(NM_L.MSG_WATER_REMOVE_GLASS, "コップ1杯を減らす (%s ml)");
+        setValue(NM_L.MSG_WATER_EDIT, "飲んだ量を設定");
         setValue(NM_L.DESC_USERNAME, "あなたの名前：アカウントの氏名。ない場合はログイン名。");
         setValue(NM_L.DESC_LANGUAGE, "インターフェースの言語。回答に使う言語です。");
         setValue(NM_L.DESC_TODAY, "今日の日付。");
@@ -724,5 +734,6 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.DESC_SELECTION, "日記で選択された行とそのカロリー・多量栄養素。何も選択されていない場合はその旨。");
         setValue(NM_L.DESC_NUTRIENTS, "その日の、追跡中のすべての栄養素の合計と、あなたの目標。");
         setValue(NM_L.DESC_MAX_TOOL_CALLS, "モデルが回答するまでに行えるツール呼び出しの最大ラウンド数。");
+        setValue(NM_L.DESC_WATER, "その日に飲んだ水分量と目標の比較。");
     }
 }

@@ -7,7 +7,7 @@ who verified the code. The scheme is the one of the sibling projects Joi and vte
 existed, with no row under Written by), so the first verification goes over the whole code. Any later commit with no row
 under Written by is unverified too.
 
-Also unverified (written by another model): child of `7da6f1d`.
+Also unverified (written by another model): child of `7da6f1d`, child of `870c5f5`.
 Also unverified: child of `d234179` (the manual: its user and developer pages were written by `claude-sonnet-5-5` subagents).
 
 **Verifier (top choice):** `claude-opus-5-5` at `medium` reasoning. Verify with it unless the user picks another. A
@@ -82,3 +82,4 @@ is unverified, whatever wrote it.
 | `33da01a` |  | `claude-opus-5-5` | yes (auto) |
 | `61ea3e6` |  | `claude-opus-5-5` | yes (auto) |
 | `7da6f1d` |  | `claude-sonnet-5-5` | no |
+| `870c5f5` |  | `claude-sonnet-5-5` | no |

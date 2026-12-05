@@ -3,7 +3,12 @@ package com.github.enerccio.nomd.domain.service.impl;
 import com.github.enerccio.llm.commons.domain.service.impl.ExtendableServiceImpl;
 import com.github.enerccio.llm.commons.domain.traits.CommonTx;
 import com.github.enerccio.llm.commons.domain.traits.CommonTxReadOnly;
+import com.github.enerccio.llm.commons.domain.service.SettingService;
+import com.github.enerccio.nomd.domain.model.WaterTargets;
 import com.github.enerccio.nomd.domain.model.impl.DiaryDay;
+import com.github.enerccio.nomd.domain.model.impl.settings.UserSetting;
+import com.github.enerccio.nomd.domain.service.BiometricService;
+import com.github.enerccio.nomd.domain.service.DiaryEntryService;
 import com.github.enerccio.nomd.domain.repository.DiaryDayRepository;
 import com.github.enerccio.nomd.domain.service.DiaryDayService;
 import com.github.enerccio.nomd.domain.webhook.WebhookEvents;
@@ -14,6 +19,14 @@ import java.time.LocalDate;
 import java.util.List;
 
 public class DiaryDayServiceImpl extends ExtendableServiceImpl<DiaryDay, DiaryDayRepository> implements DiaryDayService {
+
+    @Autowired
+    @Lazy
+    private SettingService settingService;
+
+    @Autowired
+    @Lazy
+    private BiometricService biometricService;
 
     // the webhooks' events: a day finished, an evaluation written
     @Autowired
@@ -75,6 +88,53 @@ public class DiaryDayServiceImpl extends ExtendableServiceImpl<DiaryDay, DiaryDa
             row.setSkippedStacks(ids);
             save(row);
         }
+    }
+
+    @Override
+    @CommonTxReadOnly
+    public Water water(LocalDate day) throws Exception {
+        DiaryDay row = getRepository().findByDay(currentUser, day);
+        return waterOf(row == null ? 0 : row.getWater(), day);
+    }
+
+    @Override
+    @CommonTxReadOnly
+    public java.util.Map<LocalDate, Double> findWater(LocalDate from, LocalDate to) throws Exception {
+        java.util.Map<LocalDate, Double> water = new java.util.TreeMap<>();
+        for (DiaryDay row : getRepository().findDays(currentUser, from, to)) {
+            if (row.getWater() > 0) {
+                water.put(row.getDay(), row.getWater());
+            }
+        }
+        return water;
+    }
+
+    @Override
+    @CommonTx
+    public Water setWater(LocalDate day, double ml) throws Exception {
+        if (Double.isNaN(ml) || ml < 0 || ml > WaterTargets.LIMIT) {
+            throw new IllegalArgumentException("The water is between 0 and " + (long) WaterTargets.LIMIT + " ml");
+        }
+        DiaryDay row = dayRow(day);
+        if (row.isCompleted()) {
+            throw new DiaryEntryService.DayCompletedException(day);
+        }
+        row.setWater(Math.round(ml));
+        save(row);
+        return waterOf(row.getWater(), day);
+    }
+
+    @Override
+    @CommonTx
+    public Water addWater(LocalDate day, double ml) throws Exception {
+        DiaryDay row = getRepository().findByDay(currentUser, day);
+        double current = row == null ? 0 : row.getWater();
+        return setWater(day, Math.max(0, current + ml));
+    }
+
+    private Water waterOf(double amount, LocalDate day) throws Exception {
+        UserSetting setting = settingService.getOrCreate(UserSetting.class);
+        return new Water(amount, WaterTargets.of(setting, biometricService.weightOn(day)), setting.getWaterGlass());
     }
 
     @Override

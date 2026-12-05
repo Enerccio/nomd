@@ -248,6 +248,11 @@ public enum NM_L implements LocalizationKey {
     LABEL_WEBHOOK_URL,
     LABEL_WEBHOOK_ENABLED,
     LABEL_WEBHOOK_EVENTS,
+    LABEL_WATER,
+    LABEL_WATER_GOAL,
+    LABEL_WATER_GLASS,
+    LABEL_ADD_WATER,
+    LABEL_WATER_DRUNK,
     LABEL_SEND_TEST,
     LABEL_NEW_SECRET,
     LABEL_WEBHOOK_SECRET,
@@ -683,6 +688,11 @@ public enum NM_L implements LocalizationKey {
     MSG_DELETE_WEBHOOK,
     MSG_NEW_SECRET_CONFIRM,
     MSG_WEBHOOK_HOURS_HINT,
+    MSG_WATER_GOAL_HINT,
+    MSG_WATER_GOAL_AUTO,
+    MSG_WATER_ADD_GLASS,
+    MSG_WATER_REMOVE_GLASS,
+    MSG_WATER_EDIT,
 
     // --- template variables ---
     DESC_USERNAME,
@@ -715,5 +725,6 @@ public enum NM_L implements LocalizationKey {
     DESC_SELECTION,
     DESC_NUTRIENTS,
     DESC_MAX_TOOL_CALLS,
+    DESC_WATER,
     ;
 }

@@ -13,6 +13,7 @@ import com.github.enerccio.nomd.domain.collections.Sex;
 import com.github.enerccio.nomd.domain.collections.WeightUnit;
 import com.github.enerccio.nomd.domain.exercise.Activity;
 import com.github.enerccio.nomd.domain.exercise.ActivityCatalog;
+import com.github.enerccio.nomd.domain.model.WaterTargets;
 import com.github.enerccio.nomd.domain.model.impl.NutrientTarget;
 import com.github.enerccio.nomd.domain.model.impl.settings.UserSetting;
 import com.github.enerccio.nomd.domain.service.EnergyProfileService;
@@ -108,6 +109,10 @@ public class ProfileApi implements NomdApi.Area {
         json.addProperty("exerciseNotBudgeted", setting.isExerciseNotBudgeted());
         json.addProperty("automaticCalories", setting.isAutomaticCalories());
         ApiJson.put(json, "calorieChange", setting.getCalorieChange());
+        ApiJson.put(json, "waterGoal", setting.getWaterGoal());
+        ApiJson.put(json, "waterRecommended", WaterTargets.recommended(
+                profile.weight() == null ? null : profile.weight().getValue(), setting.getHeight(), setting.getSex()).amount());
+        json.addProperty("waterGlass", ApiJson.round(setting.getWaterGlass()));
         ApiJson.put(json, "bmr", profile.bmr());
         ApiJson.put(json, "tdee", profile.tdee());
         ApiJson.put(json, "dailyEnergy", profile.dailyEnergy());
@@ -177,12 +182,28 @@ public class ProfileApi implements NomdApi.Area {
         if (body.has("calorieChange")) {
             setting.setCalorieChange(ApiJson.number(body, "calorieChange"));
         }
+        if (body.has("waterGoal")) {
+            Double goal = ApiJson.number(body, "waterGoal");
+            checkWater(goal);
+            setting.setWaterGoal(goal);
+        }
+        if (body.has("waterGlass")) {
+            Double glass = ApiJson.number(body, "waterGlass");
+            checkWater(glass);
+            setting.setWaterGlass(glass);
+        }
         Double manual = ApiJson.number(body, "manualLimit");
         if (manual == null && !setting.isAutomaticCalories()) {
             // a manual limit not sent stays what it is
             manual = energyProfileService.profile().limit();
         }
         return new Applied(setting, manual);
+    }
+
+    private static void checkWater(Double ml) {
+        if (ml != null && (ml < 0 || ml > WaterTargets.LIMIT)) {
+            throw new IllegalArgumentException("water is in ml, 0 to " + (long) WaterTargets.LIMIT);
+        }
     }
 
     private ApiResponse saveProfile(ApiCall call) throws Exception {

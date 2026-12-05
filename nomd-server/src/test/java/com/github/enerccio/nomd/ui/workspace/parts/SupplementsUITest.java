@@ -136,10 +136,10 @@ class SupplementsUITest extends PlatformUITestBase {
         DiaryInfoPanel panel = new DiaryInfoPanel().create();
         UI.getCurrent().add(panel);
         panel.show(new DiaryInfoPanel.DayInfo(0, null, false, Map.of(Nutrient.ZINC, 30.0), List.of(), List.of(), 1,
-                false, setting));
+                false, setting, null));
         assertThat(walk(panel).filter(c -> c instanceof HasStyle styled && styled.hasClassName(NomdCssStyles.DIARY_UPPER_WARNING))).isEmpty();
         panel.show(new DiaryInfoPanel.DayInfo(0, null, false, Map.of(Nutrient.ZINC, 50.0), List.of(), List.of(), 1,
-                false, setting));
+                false, setting, null));
         assertThat(walk(panel).filter(c -> c instanceof HasStyle styled && styled.hasClassName(NomdCssStyles.DIARY_UPPER_WARNING))).hasSize(1);
 
         // cleared targets are removed

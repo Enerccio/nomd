@@ -259,6 +259,11 @@ public class NomdLocalizationBundleSK extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_WEBHOOK_URL, "Adresa (URL)");
         setValue(NM_L.LABEL_WEBHOOK_ENABLED, "Zapnutý");
         setValue(NM_L.LABEL_WEBHOOK_EVENTS, "Udalosti");
+        setValue(NM_L.LABEL_WATER, "Voda");
+        setValue(NM_L.LABEL_WATER_GOAL, "Cieľ pitného režimu (ml)");
+        setValue(NM_L.LABEL_WATER_GLASS, "Veľkosť pohára (ml)");
+        setValue(NM_L.LABEL_ADD_WATER, "Pridať vodu");
+        setValue(NM_L.LABEL_WATER_DRUNK, "Vypitá voda (ml)");
         setValue(NM_L.LABEL_SEND_TEST, "Odoslať test");
         setValue(NM_L.LABEL_NEW_SECRET, "Nový tajný kľúč");
         setValue(NM_L.LABEL_WEBHOOK_SECRET, "Tajný kľúč");
@@ -694,6 +699,11 @@ public class NomdLocalizationBundleSK extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_DELETE_WEBHOOK, "Zmazať webhook %s? Jeho čakajúce udalosti sa neodošlú.");
         setValue(NM_L.MSG_NEW_SECRET_CONFIRM, "Dať %s nový tajný kľúč? Starý okamžite prestane podpisovať.");
         setValue(NM_L.MSG_WEBHOOK_HOURS_HINT, "Hodiny vášho dňa (Nastavenia → Všeobecné → Deň začína o), kedy sa raz denne vykonajú obe kontroly.");
+        setValue(NM_L.MSG_WATER_GOAL_HINT, "Mililitre vody za deň. Ak pole zostane prázdne, cieľ sa odporučí podľa vášho tela: %s ml na každý kilogram hmotnosti (z výšky, keď nie je nameraná hmotnosť, inak z pohlavia).");
+        setValue(NM_L.MSG_WATER_GOAL_AUTO, "Cieľ je odporúčaný podľa vášho tela. Vlastný nastavíte v Nastaveniach → Denník.");
+        setValue(NM_L.MSG_WATER_ADD_GLASS, "Pridať pohár (%s ml)");
+        setValue(NM_L.MSG_WATER_REMOVE_GLASS, "Odobrať pohár (%s ml)");
+        setValue(NM_L.MSG_WATER_EDIT, "Nastaviť vypité množstvo");
         setValue(NM_L.DESC_USERNAME, "Vaše meno: celé meno vášho účtu, inak prihlasovacie meno.");
         setValue(NM_L.DESC_LANGUAGE, "Jazyk rozhrania, v ktorom sa má odpovedať.");
         setValue(NM_L.DESC_TODAY, "Dnešný dátum.");
@@ -724,5 +734,6 @@ public class NomdLocalizationBundleSK extends TextBundleBase<NM_L> {
         setValue(NM_L.DESC_SELECTION, "Riadky vybrané v denníku s ich kalóriami a makroživinami, alebo informácia, že nie je vybraté nič.");
         setValue(NM_L.DESC_NUTRIENTS, "Denné súčty každej sledovanej živiny spolu s vašimi cieľmi.");
         setValue(NM_L.DESC_MAX_TOOL_CALLS, "Koľko kôl volaní nástrojov môže model vykonať, kým musí odpovedať.");
+        setValue(NM_L.DESC_WATER, "Voda vypitá v ten deň v porovnaní s cieľom.");
     }
 }

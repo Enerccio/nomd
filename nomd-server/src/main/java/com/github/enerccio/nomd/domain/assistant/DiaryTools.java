@@ -31,19 +31,19 @@ public interface DiaryTools {
               @LLMParam(description = "The food's id: a number like 260411, or source:id for a database food") String id);
 
     @LLMFunction(name = "day", description = "Shows another day of the diary as the system prompt shows the current one: "
-            + "calories eaten, burned, budget and left, macronutrients, the food by group with ids, amounts and "
+            + "calories eaten, burned, budget and left, macronutrients, water against its goal, the food by group with ids, amounts and "
             + "calories, biometrics, exercise and the day's nutrients against the targets.")
     void day(FunctionContinuation continuation,
              @LLMParam(description = "The day, an ISO date like 2026-11-17") String date);
 
     @LLMFunction(name = "week", description = "The week (Monday to Sunday) that holds the date: each day's calories, "
-            + "macronutrients, exercise burned, weight and whether it is finished, then the averages of the days logged "
+            + "macronutrients, exercise burned, weight, water drunk and whether it is finished, then the averages of the days logged "
             + "and their average nutrients against the targets. Use `day` for one day's food.")
     void week(FunctionContinuation continuation,
               @LLMParam(description = "Any day of the week, an ISO date like 2026-11-17") String date);
 
     @LLMFunction(name = "days", description = "As `week`, for any range of days (at most 92): each day's calories, "
-            + "macronutrients, burned and weight, then the averages and the average nutrients against the targets.")
+            + "macronutrients, burned, weight and water, then the averages and the average nutrients against the targets.")
     void days(FunctionContinuation continuation,
               @LLMParam(description = "The first day, an ISO date") String from,
               @LLMParam(description = "The last day (included), an ISO date") String to);

@@ -20,10 +20,14 @@ public struct ProfileInput: Codable, Hashable, Sendable {
     public var automaticCalories: Bool?
     /// kcal a day below the daily energy (towards a lower target weight) or above it (towards a higher one); positive
     public var calorieChange: Double?
+    /// ml; 0 or null: recommended from the body
+    public var waterGoal: Double?
+    /// ml; 0 or null: 250
+    public var waterGlass: Double?
     /// kcal, without automatic calories
     public var manualLimit: Double?
 
-    public init(sex: String? = nil, age: Int? = nil, height: Double? = nil, heightUnit: String? = nil, weightUnit: String? = nil, targetWeight: Double? = nil, bmrFormula: String? = nil, customBmr: Double? = nil, computeTdee: Bool? = nil, activityLevel: String? = nil, exerciseNotBudgeted: Bool? = nil, automaticCalories: Bool? = nil, calorieChange: Double? = nil, manualLimit: Double? = nil) {
+    public init(sex: String? = nil, age: Int? = nil, height: Double? = nil, heightUnit: String? = nil, weightUnit: String? = nil, targetWeight: Double? = nil, bmrFormula: String? = nil, customBmr: Double? = nil, computeTdee: Bool? = nil, activityLevel: String? = nil, exerciseNotBudgeted: Bool? = nil, automaticCalories: Bool? = nil, calorieChange: Double? = nil, waterGoal: Double? = nil, waterGlass: Double? = nil, manualLimit: Double? = nil) {
         self.sex = sex
         self.age = age
         self.height = height
@@ -37,6 +41,8 @@ public struct ProfileInput: Codable, Hashable, Sendable {
         self.exerciseNotBudgeted = exerciseNotBudgeted
         self.automaticCalories = automaticCalories
         self.calorieChange = calorieChange
+        self.waterGoal = waterGoal
+        self.waterGlass = waterGlass
         self.manualLimit = manualLimit
     }
 }

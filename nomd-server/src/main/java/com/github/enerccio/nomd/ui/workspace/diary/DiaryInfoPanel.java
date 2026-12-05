@@ -4,6 +4,7 @@ import com.github.enerccio.llm.commons.domain.traits.*;
 import com.github.enerccio.llm.commons.loc.Localization;
 import com.github.enerccio.nomd.domain.collections.Nutrient;
 import com.github.enerccio.nomd.domain.model.MacroTargets;
+import com.github.enerccio.nomd.domain.service.DiaryDayService;
 import com.github.enerccio.nomd.domain.service.NutrientTargetService;
 import com.github.enerccio.nomd.domain.model.impl.NutrientTarget;
 import com.github.enerccio.nomd.domain.model.impl.settings.UserSetting;
@@ -57,10 +58,11 @@ public class DiaryInfoPanel extends Div {
      * @param byGroup      the energy of each group in the table's order (empty ones too)
      * @param byCategory   the energy of each food category
      * @param foods        how many entries the day has
+     * @param water        the day's water against its goal, {@code null} for a panel without the water bar
      */
     public record DayInfo(double burned, Double limit, boolean exerciseAdds, Map<Nutrient, Double> totals,
                           List<Share> byGroup, List<Share> byCategory, int foods, boolean completed,
-                          UserSetting setting) {
+                          UserSetting setting, DiaryDayService.Water water) {
 
         public double eaten() {
             return totals.getOrDefault(Nutrient.ENERGY, 0.0);
@@ -87,6 +89,8 @@ public class DiaryInfoPanel extends Div {
     private final Span noteStatus = new Span();
     private final Markdown noteText = new Markdown();
     private Runnable onEvaluate = () -> { };
+    private java.util.function.DoubleConsumer onWaterAdd = ml -> { };
+    private Runnable onWaterEdit = () -> { };
 
     public DiaryInfoPanel() {
         addClassName(NomdCssStyles.DIARY_INFO);
@@ -170,6 +174,16 @@ public class DiaryInfoPanel extends Div {
         this.onEvaluate = onEvaluate;
     }
 
+    /** What the water bar's buttons do: add (a negative amount takes off) millilitres, or ask for the day's amount. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "onAdd", type = java.util.function.DoubleConsumer.class),
+                    @APIParameter(name = "onEdit", type = Runnable.class)})
+    public void setOnWater(java.util.function.DoubleConsumer onAdd, Runnable onEdit) {
+        this.onWaterAdd = onAdd;
+        this.onWaterEdit = onEdit;
+    }
+
     /**
      * Shows the note on the day (Markdown) and when it was made (ISO date-time), or that there is none yet; the button
      * can be used again.
@@ -248,10 +262,58 @@ public class DiaryInfoPanel extends Div {
             bars.add(bar(loc.getValue(nutrient.getLabel()), info.totals().getOrDefault(nutrient, 0.0),
                     nutrient.getUnit().getSymbol(), below, target.above(), target.target(), scale, target.below()));
         }
+        if (info.water() != null) {
+            bars.add(waterBar(info));
+        }
         upperLimits(info.totals());
         showSummary(info);
         showRing(groupRing, info.byGroup(), info.eaten(), false);
         showRing(categoryRing, info.byCategory(), info.eaten(), true);
+    }
+
+    /**
+     * The water bar: the day's water against its goal (the lower line warns once the day is finished, as the macros'
+     * targets), with a button for a glass more, one for a glass less and one to enter the amount; none of them on a
+     * finished day.
+     */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = Div.class),
+            parameters = {@APIParameter(name = "info", type = DiaryInfoPanel.DayInfo.class)},
+            locals = {@APILocals(name = "water", type = DiaryDayService.Water.class),
+                    @APILocals(name = "bar", type = Div.class),
+                    @APILocals(name = "glass", type = String.class),
+                    @APILocals(name = "less", type = Button.class),
+                    @APILocals(name = "more", type = Button.class),
+                    @APILocals(name = "edit", type = Button.class),
+                    @APILocals(name = "button", type = Button.class),
+                    @APILocals(name = "actions", type = Div.class)})
+    private Div waterBar(DayInfo info) {
+        DiaryDayService.Water water = info.water();
+        double goal = water.goal().amount();
+        Div bar = bar(loc.getValue(NM_L.LABEL_WATER), water.amount(), "ml", info.completed() ? goal : null, null, goal, 0,
+                goal);
+        bar.addClassName(NomdCssStyles.DIARY_BAR_WATER);
+        if (water.goal().automatic()) {
+            bar.getElement().setAttribute("title", loc.getValue(NM_L.MSG_WATER_GOAL_AUTO));
+        }
+        String glass = NutrientFormat.format((double) Math.round(water.glass()), loc.getLocale());
+        Button less = new Button(VaadinIcon.MINUS.create(), e -> onWaterAdd.accept(-water.glass()));
+        less.setTooltipText(String.format(loc.getValue(NM_L.MSG_WATER_REMOVE_GLASS), glass));
+        less.setEnabled(!info.completed() && water.amount() > 0);
+        Button more = new Button("+" + glass + " ml", VaadinIcon.DROP.create(), e -> onWaterAdd.accept(water.glass()));
+        more.setTooltipText(String.format(loc.getValue(NM_L.MSG_WATER_ADD_GLASS), glass));
+        more.setEnabled(!info.completed());
+        Button edit = new Button(VaadinIcon.EDIT.create(), e -> onWaterEdit.run());
+        edit.setTooltipText(loc.getValue(NM_L.MSG_WATER_EDIT));
+        edit.setEnabled(!info.completed());
+        for (Button button : List.of(less, more, edit)) {
+            button.addThemeVariants(ButtonVariant.LUMO_SMALL, ButtonVariant.LUMO_TERTIARY);
+            button.getElement().setAttribute("aria-label", button.getTooltip() == null ? "" : button.getTooltip().getText());
+        }
+        Div actions = new Div(less, more, edit);
+        actions.addClassName(NomdCssStyles.DIARY_BAR_ACTIONS);
+        bar.add(actions);
+        return bar;
     }
 
     /** A warning under the bars when the day's food and supplements pass a nutrient's tolerable upper intake level. */

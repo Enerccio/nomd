@@ -58,6 +58,8 @@ public class DiaryTemplateData extends TemplateData {
 
     private String macroSplit = "";
 
+    private String water = "";
+
     private String dayOverview = "";
 
     private String biometrics = "";
@@ -284,6 +286,15 @@ public class DiaryTemplateData extends TemplateData {
 
     public void setMacroSplit(String macroSplit) {
         this.macroSplit = macroSplit;
+    }
+
+    @NomdTemplateDescription(loc = NM_L.DESC_WATER)
+    public String getWater() {
+        return water;
+    }
+
+    public void setWater(String water) {
+        this.water = water;
     }
 
     @NomdTemplateDescription(loc = NM_L.DESC_DAY_OVERVIEW)

@@ -78,7 +78,7 @@ public class DiaryApi implements NomdApi.Area {
         return new Routes("Diary")
                 .get("/days/{day}", "A day of the diary: entries, exercise, measurements, supplements, totals, budget",
                         call -> ApiJson.ok(day(day(call))))
-                .put("/days/{day}", "Finishes or reopens a day, sets its note", this::changeDay)
+                .put("/days/{day}", "Finishes or reopens a day, sets its note and its water", this::changeDay)
                 .get("/calendar", "The days logged and finished between from and to", this::calendar)
                 .post("/days/{day}/entries", "Logs a food on the day", this::addEntry)
                 .put("/entries/{entry}", "Changes an entry's amount, portion, time or group", this::changeEntry)
@@ -162,7 +162,19 @@ public class DiaryApi implements NomdApi.Area {
         }
         budget.add("macros", macros);
         json.add("budget", budget);
+        json.add("water", water(dayService.water(day)));
         json.add("mealGroups", mealGroups(setting));
+        return json;
+    }
+
+    /** The day's water against its goal, ml. */
+    static JsonObject water(DiaryDayService.Water water) {
+        JsonObject json = new JsonObject();
+        json.addProperty("amount", ApiJson.round(water.amount()));
+        json.addProperty("goal", ApiJson.round(water.goal().amount()));
+        json.addProperty("goalAutomatic", water.goal().automatic());
+        json.addProperty("goalSource", water.goal().source().name().toLowerCase(java.util.Locale.ROOT));
+        json.addProperty("glass", ApiJson.round(water.glass()));
         return json;
     }
 
@@ -182,6 +194,12 @@ public class DiaryApi implements NomdApi.Area {
         JsonObject body = ApiJson.body(call);
         if (ApiJson.has(body, "note")) {
             dayService.setNote(day, ApiJson.string(body, "note"));
+        }
+        if (ApiJson.has(body, "water") && ApiJson.number(body, "water") != null) {
+            dayService.setWater(day, ApiJson.number(body, "water"));
+        }
+        if (ApiJson.has(body, "waterAdd") && ApiJson.number(body, "waterAdd") != null) {
+            dayService.addWater(day, ApiJson.number(body, "waterAdd"));
         }
         Boolean completed = ApiJson.bool(body, "completed");
         if (completed != null) {

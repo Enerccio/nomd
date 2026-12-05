@@ -258,6 +258,11 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_WEBHOOK_URL, "Address (URL)");
         setValue(NM_L.LABEL_WEBHOOK_ENABLED, "On");
         setValue(NM_L.LABEL_WEBHOOK_EVENTS, "Events");
+        setValue(NM_L.LABEL_WATER, "Water");
+        setValue(NM_L.LABEL_WATER_GOAL, "Water goal (ml)");
+        setValue(NM_L.LABEL_WATER_GLASS, "Size of a glass (ml)");
+        setValue(NM_L.LABEL_ADD_WATER, "Add water");
+        setValue(NM_L.LABEL_WATER_DRUNK, "Water drunk (ml)");
         setValue(NM_L.LABEL_SEND_TEST, "Send test");
         setValue(NM_L.LABEL_NEW_SECRET, "New secret");
         setValue(NM_L.LABEL_WEBHOOK_SECRET, "Secret");
@@ -693,6 +698,11 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_DELETE_WEBHOOK, "Delete the webhook %s? Its waiting events are not sent.");
         setValue(NM_L.MSG_NEW_SECRET_CONFIRM, "Give %s a new secret? The old one stops signing at once.");
         setValue(NM_L.MSG_WEBHOOK_HOURS_HINT, "The hours of your day (Settings → General → Day starts at) at which the two checks are made, once a day.");
+        setValue(NM_L.MSG_WATER_GOAL_HINT, "Millilitres of water a day. Left empty, the goal is recommended from your body: %s ml for each kilogram of weight (from your height when no weight is measured, else from your sex).");
+        setValue(NM_L.MSG_WATER_GOAL_AUTO, "The goal is recommended from your body. Set your own in Settings → Diary.");
+        setValue(NM_L.MSG_WATER_ADD_GLASS, "Add a glass (%s ml)");
+        setValue(NM_L.MSG_WATER_REMOVE_GLASS, "Take off a glass (%s ml)");
+        setValue(NM_L.MSG_WATER_EDIT, "Set the amount drunk");
         setValue(NM_L.DESC_USERNAME, "Your name: the full name of your account, else the login.");
         setValue(NM_L.DESC_LANGUAGE, "The language of the interface, the one to answer in.");
         setValue(NM_L.DESC_TODAY, "Today's date.");
@@ -723,5 +733,6 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.DESC_SELECTION, "The rows selected in the diary with their calories and macronutrients, or that nothing is.");
         setValue(NM_L.DESC_NUTRIENTS, "The day's totals of every tracked nutrient, with your targets.");
         setValue(NM_L.DESC_MAX_TOOL_CALLS, "How many rounds of tool calls the model may make before it has to answer.");
+        setValue(NM_L.DESC_WATER, "The water drunk on the day against its goal.");
     }
 }

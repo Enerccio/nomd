@@ -203,6 +203,44 @@ class NomdApiTest extends NomdTestBase {
     }
 
     @Test
+    void waterIsLoggedOnTheDayAndTheGoalComesFromTheBody() {
+        JsonObject water = ok("GET", "/days/" + DAY, null).object().getAsJsonObject("water");
+        assertThat(water.get("amount").getAsDouble()).isZero();
+        assertThat(water.get("goalAutomatic").getAsBoolean()).isTrue();
+        assertThat(water.get("goal").getAsDouble()).isEqualTo(2000);
+        assertThat(water.get("glass").getAsDouble()).isEqualTo(250);
+
+        ok("PUT", "/days/" + DAY, "{\"waterAdd\": 250}");
+        water = ok("PUT", "/days/" + DAY, "{\"waterAdd\": 330}").object().getAsJsonObject("water");
+        assertThat(water.get("amount").getAsDouble()).isEqualTo(580);
+        water = ok("PUT", "/days/" + DAY, "{\"water\": 1200, \"waterAdd\": 300}").object().getAsJsonObject("water");
+        assertThat(water.get("amount").getAsDouble()).as("the total is set, then the amount added").isEqualTo(1500);
+        assertThat(call("PUT", "/days/" + DAY, "{\"water\": -5}").status()).isEqualTo(400);
+
+        // the weight sets the recommended goal; the profile has the goal of the user's own and the glass
+        ok("POST", "/profile/weight", "{\"weight\": 70}");
+        JsonObject profile = ok("GET", "/profile", null).object();
+        assertThat(profile.get("waterRecommended").getAsDouble()).isEqualTo(2300);
+        assertThat(profile.has("waterGoal")).isFalse();
+        assertThat(ok("GET", "/days/" + DAY, null).object().getAsJsonObject("water").get("goal").getAsDouble()).isEqualTo(2300);
+        profile = ok("PUT", "/profile", "{\"waterGoal\": 3000, \"waterGlass\": 330}").object();
+        assertThat(profile.get("waterGoal").getAsDouble()).isEqualTo(3000);
+        assertThat(profile.get("waterGlass").getAsDouble()).isEqualTo(330);
+        water = ok("GET", "/days/" + DAY, null).object().getAsJsonObject("water");
+        assertThat(water.get("goal").getAsDouble()).isEqualTo(3000);
+        assertThat(water.get("goalAutomatic").getAsBoolean()).isFalse();
+        assertThat(water.get("glass").getAsDouble()).isEqualTo(330);
+        // 0 goes back to the recommendation
+        ok("PUT", "/profile", "{\"waterGoal\": 0, \"waterGlass\": 0}");
+        water = ok("GET", "/days/" + DAY, null).object().getAsJsonObject("water");
+        assertThat(water.get("goalAutomatic").getAsBoolean()).isTrue();
+        assertThat(water.get("glass").getAsDouble()).isEqualTo(250);
+
+        ok("PUT", "/days/" + DAY, "{\"completed\": true}");
+        assertThat(call("PUT", "/days/" + DAY, "{\"waterAdd\": 250}").status()).as("a finished day takes no water").isEqualTo(409);
+    }
+
+    @Test
     void anotherUsersFoodCannotBeChanged() throws Exception {
         String apple = food(uniqueName("apple"), 52, 0.3);
         login();

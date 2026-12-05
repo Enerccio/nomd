@@ -111,6 +111,10 @@ the day's budget in percent (20, 50 and 30 to begin with); they must add up to 1
 once the day is finished. Fiber is 14 g per 1000 kcal. Unticked, you set **Protein**, **Carbs**, **Fat** and **Fiber** in grams
 instead, without a target.
 
+**Water** has the **Water goal** in millilitres a day and the **Size of a glass** the diary's water button adds (250 ml if empty). Leave the goal
+empty and it is recommended from your body, as the grey number in the field shows: 33 ml for each kilogram of your latest weight, from your height when
+you have no weight, else from your sex. Type a number to set your own. See [Water](diary/index.md#water).
+
 **Language model** holds the prompts of the language model that works on your diary. Leave a field empty to use the built-in prompt,
 shown grey in the field:
 
@@ -121,7 +125,7 @@ shown grey in the field:
 | **Prompt of logging from photos** | for [logging from photos](diary/photos.md) |
 | **Prompt of foods from photos** | for [foods from photos](foods/custom-foods.md#foods-from-photos) |
 
-A prompt is a template with `{{variables}}` that are filled in from your day, for example `{{weight}}` or `{{dayOverview}}`. The hint of each field lists the variables and
+A prompt is a template with `{{variables}}` that are filled in from your day, for example `{{weight}}`, `{{water}}` or `{{dayOverview}}`. The hint of each field lists the variables and
 can write the built-in text into the field for you to change. A prompt that is not a valid template is not saved: *A prompt of the diary's language model is
 not a valid template: see Diary.*
 
@@ -172,7 +176,7 @@ agent.
   wants. The secret is shown **once** after saving: copy it into the receiving program, which uses it to check that a message
   really comes from your nomd.
 - The events: a food logged, an entry changed or deleted, the day finished, the evaluation of the day written, the calorie budget
-  passed (once a day), the macronutrients still below their targets at an hour you set (20:00 unless you change it), nothing logged
+  passed (once a day), the macronutrients and the water still below their targets at an hour you set (20:00 unless you change it), nothing logged
   yet at an hour you set (14:00), a measurement recorded (a private body photo never, and never a photo itself), and a summary of
   the week before once your week starts.
 - In the table, the paper plane is **Send test** (a test message, sent at once, and you are told whether it arrived), the pencil

@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://enerccio.github.io/nomd/protocol/WebhookData.schema.json",
   "title": "WebhookData",
-  "description": "The data of a webhook's event; which fields come depends on the type (numbers are rounded to one decimal place, kcal and grams). diary.entry.added / changed / deleted: entryId, mealGroup, food, grams, portion (when logged in one), time (when set), energy, protein, carbs, fat (missing when the food has no value). diary.day.finished: eaten, burned, limit, budget, left, macros. diary.evaluation.ready: text. budget.exceeded (once a day, today only): eaten, budget. targets.short (at the hour the user set, only when one is short): macros (nutrient, amount, target). diary.nothing_logged (at the hour the user set, when the day has no food): no fields. biometric.recorded: id, metric, value, unit, measuredAt, origin (a body photo: no value, never its picture; a private one is no event). summary.weekly (once the week has started): from, to, daysLogged, daysFinished, average, weightStart, weightEnd, weightChange. ping: webhook, message.",
+  "description": "The data of a webhook's event; which fields come depends on the type (numbers are rounded to one decimal place, kcal and grams). diary.entry.added / changed / deleted: entryId, mealGroup, food, grams, portion (when logged in one), time (when set), energy, protein, carbs, fat (missing when the food has no value). diary.day.finished: eaten, burned, limit, budget, left, macros, water, waterGoal. diary.evaluation.ready: text. budget.exceeded (once a day, today only): eaten, budget. targets.short (at the hour the user set, only when one is short): macros (nutrient, amount, target; empty when only the water is short), and water, waterGoal when the water is short of the goal. diary.nothing_logged (at the hour the user set, when the day has no food): no fields. biometric.recorded: id, metric, value, unit, measuredAt, origin (a body photo: no value, never its picture; a private one is no event). summary.weekly (once the week has started): from, to, daysLogged, daysFinished, average, weightStart, weightEnd, weightChange. ping: webhook, message.",
   "type": "object",
   "properties": {
     "entryId": {
@@ -68,6 +68,14 @@
         "$ref": "WebhookMacro.schema.json"
       },
       "description": "The macronutrients against their targets."
+    },
+    "water": {
+      "type": "number",
+      "description": "Millilitres of water drunk on the day (diary.day.finished; targets.short only when short of the goal)."
+    },
+    "waterGoal": {
+      "type": "number",
+      "description": "The day's water goal, millilitres."
     },
     "text": {
       "type": "string",

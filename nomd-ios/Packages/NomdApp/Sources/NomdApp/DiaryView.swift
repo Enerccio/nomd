@@ -89,6 +89,11 @@ struct DiaryView: View {
         Section {
             BudgetView(diary: diary)
         }
+        Section {
+            WaterView(diary: diary,
+                      add: { ml in Task { await changeWater(DayChange(waterAdd: ml)) } },
+                      set: { ml in Task { await changeWater(DayChange(water: ml)) } })
+        }
         ForEach(groups(diary), id: \.key) { group in
             let entries = diary.entries.filter { ($0.mealGroup ?? "") == group.key && $0.fromStack != true }
             Section {
@@ -332,6 +337,14 @@ struct DiaryView: View {
         }
     }
 
+    /// The day's water: a glass more or less, or the amount typed. The answer is the day, as for the supplements.
+    private func changeWater(_ change: DayChange) async {
+        guard let diary else { return }
+        await model.attempt {
+            self.diary = try await model.api.changeDay(diary.day, change)
+        }
+    }
+
     private func remove(_ entry: DiaryEntry) async {
         await change { try await model.api.removeEntry(entry.id) }
     }
@@ -438,6 +451,72 @@ struct BudgetView: View {
             Text(name).font(.caption2).foregroundStyle(.secondary)
         }
         .frame(maxWidth: .infinity)
+    }
+}
+
+/// The day's water against its goal: a bar, a glass more or less, and the amount typed. The goal is the user's own (Profile)
+/// or recommended from the body; a finished day can't be changed.
+struct WaterView: View {
+    let diary: DiaryDay
+    let add: (Double) -> Void
+    let set: (Double) -> Void
+    @State private var entering = false
+    @State private var text = ""
+
+    var body: some View {
+        let water = diary.water
+        let short = diary.completed && water.amount < water.goal
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .firstTextBaseline) {
+                Label("Water", systemImage: "drop.fill").foregroundStyle(short ? .orange : .teal)
+                Spacer()
+                Text("\(Format.number(water.amount, decimals: 0)) of \(Format.number(water.goal, decimals: 0)) ml")
+                    .monospacedDigit().foregroundStyle(.secondary)
+            }
+            ProgressView(value: min(water.amount, water.goal), total: max(water.goal, 1))
+                .tint(short ? .orange : .teal)
+            if water.goalAutomatic {
+                Text("The goal is recommended from your body. Set your own under Body and daily energy.")
+                    .font(.caption2).foregroundStyle(.secondary)
+            }
+            HStack {
+                Button {
+                    add(-water.glass)
+                } label: {
+                    Image(systemName: "minus")
+                }
+                .accessibilityLabel(Text("Take off a glass"))
+                .disabled(diary.completed || water.amount <= 0)
+                Spacer()
+                Button {
+                    add(water.glass)
+                } label: {
+                    Label("+\(Format.number(water.glass, decimals: 0)) ml", systemImage: "drop")
+                }
+                .accessibilityLabel(Text("Add a glass"))
+                .disabled(diary.completed)
+                Spacer()
+                Button {
+                    text = water.amount > 0 ? Format.number(water.amount, decimals: 0) : ""
+                    entering = true
+                } label: {
+                    Image(systemName: "pencil")
+                }
+                .accessibilityLabel(Text("Set the amount drunk"))
+                .disabled(diary.completed)
+            }
+            .buttonStyle(.bordered)
+        }
+        .padding(.vertical, 4)
+        .alert("Water drunk", isPresented: $entering) {
+            TextField("ml", text: $text).keyboardType(.numberPad)
+            Button("Save") {
+                if let ml = Double(text.trimmingCharacters(in: .whitespaces)), ml >= 0 { set(ml) }
+            }
+            Button("Cancel", role: .cancel) { }
+        } message: {
+            Text("Millilitres drunk on this day.")
+        }
     }
 }
 
