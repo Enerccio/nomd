@@ -63,10 +63,11 @@ is that sum.
 Exercise is not counted as eaten. Whether it also raises your budget depends on your profile in **Settings → General Settings**
 (see [Settings](../settings.md)):
 
-- With **Compute TDEE**, your daily energy is your resting energy times an activity level, which already counts your usual
-  exercise. **Logged exercise is not added**: the activity level already counts it. It is still logged, and shown as what you
-  burned.
-- Without it, the daily energy is your resting energy and **logged exercise is added to the day's budget**, so you may eat it back.
+- With **Compute TDEE** and an activity level above *Sedentary*, your daily energy is your resting energy times a factor that
+  already counts your usual exercise. **Logged exercise is not added**: the activity level already counts it. It is still
+  logged, and shown as what you burned.
+- Without it, or with an activity level of *Sedentary* or below (next to no exercise), the exercise you log is extra on top of
+  your daily energy: **logged exercise is added to the day's budget**, so you may eat it back.
 - With **Exercise does not count for the calorie budget** ticked, exercise is extra burn: **it adds to the deficit, not to what you
   may eat**. The budget stays the same.
 

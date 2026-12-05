@@ -123,9 +123,13 @@ class EnergyProfileTest extends NomdTestBase {
         // extra burn: it adds to the deficit, not to what may be eaten
         setting.setExerciseNotBudgeted(true);
         assertThat(energyProfileService.preview(setting, null).exerciseAddsToBudget()).isFalse();
-        // the TDEE already counts exercise, whatever the box says
+        // a sedentary TDEE has next to no exercise: the logged one is extra, as on top of the BMR
         setting.setExerciseNotBudgeted(false);
         setting.setComputeTdee(true);
+        setting.setActivityLevel(ActivityLevel.SEDENTARY);
+        assertThat(energyProfileService.preview(setting, null).exerciseAddsToBudget()).isTrue();
+        // a TDEE above sedentary already counts exercise, whatever the box says
+        setting.setActivityLevel(ActivityLevel.LIGHTLY_ACTIVE);
         assertThat(energyProfileService.preview(setting, null).exerciseAddsToBudget()).isFalse();
     }
 

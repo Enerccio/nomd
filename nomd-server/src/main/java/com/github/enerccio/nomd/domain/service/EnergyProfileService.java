@@ -1,5 +1,6 @@
 package com.github.enerccio.nomd.domain.service;
 
+import com.github.enerccio.nomd.domain.collections.ActivityLevel;
 import com.github.enerccio.nomd.domain.collections.BmrFormula;
 import com.github.enerccio.nomd.domain.energy.EnergyCalculator;
 import com.github.enerccio.nomd.domain.model.impl.Biometric;
@@ -31,12 +32,12 @@ public interface EnergyProfileService {
                    Double change, boolean gaining, Double balance, Long daysToTarget, LocalDate targetDay) {
 
         /**
-         * Whether the diary adds the day's logged exercise to the limit: only when the daily energy is the BMR (the
-         * TDEE already counts exercise) and the user eats it back (not when it is extra burn). With the TDEE the
-         * logged exercise is still shown in the diary, apart, as an unofficial value outside the limit.
+         * Whether the diary adds the day's logged exercise to the limit: only when the daily energy does not count it
+         * already ({@link EnergyProfileService#exerciseInDailyEnergy}) and the user eats it back (not when it is extra
+         * burn). Otherwise the logged exercise is still shown in the diary, apart, outside the limit.
          */
         public boolean exerciseAddsToBudget() {
-            return !setting.isComputeTdee() && !setting.isExerciseNotBudgeted();
+            return !exerciseInDailyEnergy(setting) && !setting.isExerciseNotBudgeted();
         }
 
         /** Whether the limit can be computed: the daily energy is known. */
@@ -48,6 +49,14 @@ public interface EnergyProfileService {
         public boolean targetUnreachable() {
             return setting.getTargetWeight() != null && weight != null && balance != null && daysToTarget == null;
         }
+    }
+
+    /**
+     * Whether the daily energy already counts the logged exercise: a TDEE whose activity level is above sedentary. The
+     * BMR, and a TDEE at sedentary or below (next to no exercise), don't: logged exercise is extra on top of them.
+     */
+    static boolean exerciseInDailyEnergy(UserSetting setting) {
+        return setting.isComputeTdee() && setting.getActivityLevel().getFactor() > ActivityLevel.SEDENTARY.getFactor();
     }
 
     /** The user's profile as it is now. */

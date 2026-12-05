@@ -354,8 +354,10 @@ public class UserProfileSection {
             formula.setItemLabelGenerator(this::formulaLabel);
             customBmr.setVisible(selected == BmrFormula.CUSTOM);
             activityLevel.setVisible(computeTdee.getValue());
-            exerciseNotBudgeted.setVisible(!computeTdee.getValue());
-            exerciseHint.setText(loc.getValue(computeTdee.getValue() ? NM_L.MSG_EXERCISE_IN_TDEE
+            // a TDEE above sedentary counts the exercise; on top of the BMR or a sedentary TDEE it is extra
+            exerciseNotBudgeted.setVisible(!EnergyProfileService.exerciseInDailyEnergy(profile.setting()));
+            exerciseHint.setText(loc.getValue(EnergyProfileService.exerciseInDailyEnergy(profile.setting())
+                    ? NM_L.MSG_EXERCISE_IN_TDEE
                     : exerciseNotBudgeted.getValue() ? NM_L.MSG_EXERCISE_EXTRA : NM_L.MSG_EXERCISE_ADDED));
 
             automatic.setEnabled(profile.automaticPossible());

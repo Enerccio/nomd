@@ -56,14 +56,14 @@ The **Energy** section sets the calories:
 | **BMR equation** | how the basal metabolic rate (what you burn at rest) is estimated: **Mifflin-St Jeor** (the default), the original and the revised **Harris-Benedict**, **Katch-McArdle**, its **hybrid** and **Cunningham**, **Average of the equations**, or **Enter your own**. The three that work from lean body mass say *needs body fat* until you have a body fat measurement |
 | **Your BMR** | your own number in kcal, for **Enter your own** |
 | **Compute TDEE** | tick it to get the total daily energy expenditure: the BMR times an **Activity level**. The list goes from *Completely immobile* (×1.0) through *Sedentary* (×1.2) and *Moderately active* (×1.55) to *Extremely active* (×1.9) |
-| **Activity level** | how active you are, with the factor in brackets. It already counts your usual exercise |
-| **Exercise does not count for the calorie budget** | shown while **Compute TDEE** is off: logged exercise then does not add to what you may eat, it only adds to the deficit |
+| **Activity level** | how active you are, with the factor in brackets. Above *Sedentary* it already counts your usual exercise; at *Sedentary* or below it assumes next to none, so the exercise you log is extra |
+| **Exercise does not count for the calorie budget** | shown while logged exercise is extra (**Compute TDEE** off, or an activity level of *Sedentary* or below): logged exercise then does not add to what you may eat, it only adds to the deficit |
 | **Automatic** | tick it to have the daily limit worked out from the target weight, see below |
 | **Daily calorie limit** | the most you aim to eat, in kcal, when you set it by hand |
 | **Desired deficit** or **Desired surplus** | with **Automatic**: how many kcal a day below (or above, when the target is higher than your weight) your daily energy the limit is, from 100 kcal up |
 
-A line under the fields says what logged exercise does to your day. With **Compute TDEE** it is *not added: the activity level already counts it*. Without
-it, exercise *is added to the day's energy*, or is *extra burn* when you ticked the box above.
+A line under the fields says what logged exercise does to your day. With **Compute TDEE** and an activity level above *Sedentary* it is *not added: the activity level already counts it*.
+Otherwise exercise *is added to the day's energy*, or is *extra burn* when you ticked the box above.
 
 The numbers are computed while you edit and nothing computed is stored, so an automatic limit always follows your latest weight:
 

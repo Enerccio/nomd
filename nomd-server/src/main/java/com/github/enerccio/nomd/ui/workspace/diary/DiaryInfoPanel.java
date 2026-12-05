@@ -5,6 +5,7 @@ import com.github.enerccio.llm.commons.loc.Localization;
 import com.github.enerccio.nomd.domain.collections.Nutrient;
 import com.github.enerccio.nomd.domain.model.MacroTargets;
 import com.github.enerccio.nomd.domain.service.DiaryDayService;
+import com.github.enerccio.nomd.domain.service.EnergyProfileService;
 import com.github.enerccio.nomd.domain.service.NutrientTargetService;
 import com.github.enerccio.nomd.domain.model.impl.NutrientTarget;
 import com.github.enerccio.nomd.domain.model.impl.settings.UserSetting;
@@ -78,14 +79,15 @@ public class DiaryInfoPanel extends Div {
 
         /**
          * The day's energy balance when the exercise does not add to the budget, kcal (positive: a deficit): the daily
-         * energy (BMR, or TDEE) and the logged exercise (unless the TDEE has it) less what was eaten. An estimate;
-         * {@code null} without the daily energy or when the exercise adds to the budget (Left says it then).
+         * energy (BMR, or TDEE) and the logged exercise (unless the TDEE's activity level counts it) less what was
+         * eaten. An estimate; {@code null} without the daily energy or when the exercise adds to the budget (Left says
+         * it then).
          */
         public Double net() {
             if (dailyEnergy == null || exerciseAdds) {
                 return null;
             }
-            return dailyEnergy + (setting.isComputeTdee() ? 0 : burned) - eaten();
+            return dailyEnergy + (EnergyProfileService.exerciseInDailyEnergy(setting) ? 0 : burned) - eaten();
         }
 
         /** The kcal the day may have, {@code null} without a limit. */

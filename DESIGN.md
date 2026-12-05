@@ -1200,11 +1200,13 @@ basal metabolic rate equation and the daily calorie limit. Weight and body fat a
 - **Equations** (the set of sailrabbit.com/bmr): Mifflin-St Jeor (the default), Harris-Benedict original and revised
   (Roza-Shizgal), Katch-McArdle, its hybrid and Cunningham (these three need a body fat measurement), the average of
   all that can be computed, or a BMR the user enters. The age entered grows with the years since.
-- **Compute TDEE**: the daily energy is the BMR times an activity level (the common 1.0 to 1.9 list), which already
-  counts the usual exercise, so logged exercise is not added to the day's budget. It is still logged, and the diary
-  shows it separately, as an unofficial value next to the day (what was burned, not counted in the limit). Without it the daily energy is the BMR and
-  logged exercise adds to the day, unless **Exercise does not count for the calorie budget** is checked: then it is
-  extra burn that only adds to the deficit (`Profile.exerciseAddsToBudget()`, for the diary to apply).
+- **Compute TDEE**: the daily energy is the BMR times an activity level (the common 1.0 to 1.9 list). Above sedentary
+  the level already counts the usual exercise, so logged exercise is not added to the day's budget nor to its deficit;
+  it is still logged, and the diary shows it separately (what was burned, not counted in the limit). At sedentary or
+  below (next to no exercise), and without the TDEE (the daily energy is the BMR), logged exercise is extra on top of
+  the daily energy (`EnergyProfileService.exerciseInDailyEnergy`): it adds to the day, unless **Exercise does not count
+  for the calorie budget** is checked: then it is extra burn that only adds to the deficit (`Profile.exerciseAddsToBudget()`,
+  for the diary to apply).
 - **Units** are picked at the end of the target weight and height fields themselves; switching converts the value.
 - **Daily calorie limit**: manual, the maximum of the energy target; or automatic, the daily energy minus a desired
   deficit (towards a lower target weight) or plus a surplus (towards a higher one), from 100 kcal to the daily energy.

@@ -2,6 +2,7 @@ package com.github.enerccio.nomd.ui.workspace.parts;
 
 import com.github.enerccio.llm.commons.domain.service.SettingService;
 import com.github.enerccio.llm.commons.test.PlatformUITestBase;
+import com.github.enerccio.nomd.domain.collections.ActivityLevel;
 import com.github.enerccio.nomd.domain.collections.FoodKind;
 import com.github.enerccio.nomd.domain.collections.Nutrient;
 import com.github.enerccio.nomd.domain.model.impl.Food;
@@ -207,6 +208,21 @@ class SupplementsUITest extends PlatformUITestBase {
                 1, false, setting, null, 0, 2000.0));
         assertThat(walk(panel).filter(c -> c instanceof HasStyle styled && styled.hasClassName(NomdCssStyles.DIARY_TILE_NET)))
                 .singleElement().satisfies(tile -> assertThat(text(tile)).contains("600").contains("Surplus"));
+
+        // a sedentary TDEE of 2000: the logged exercise is extra on top of it, about 800 kcal again
+        setting.setComputeTdee(true);
+        setting.setActivityLevel(ActivityLevel.SEDENTARY);
+        panel.show(new DiaryInfoPanel.DayInfo(300, 1500.0, false, Map.of(Nutrient.ENERGY, 1500.0), List.of(), List.of(),
+                1, false, setting, null, 0, 2000.0));
+        assertThat(walk(panel).filter(c -> c instanceof HasStyle styled && styled.hasClassName(NomdCssStyles.DIARY_TILE_NET)))
+                .singleElement().satisfies(tile -> assertThat(text(tile)).contains("800"));
+
+        // a moderately active TDEE counts the exercise already: about 500 kcal
+        setting.setActivityLevel(ActivityLevel.MODERATELY_ACTIVE);
+        panel.show(new DiaryInfoPanel.DayInfo(300, 1500.0, false, Map.of(Nutrient.ENERGY, 1500.0), List.of(), List.of(),
+                1, false, setting, null, 0, 2000.0));
+        assertThat(walk(panel).filter(c -> c instanceof HasStyle styled && styled.hasClassName(NomdCssStyles.DIARY_TILE_NET)))
+                .singleElement().satisfies(tile -> assertThat(text(tile)).contains("500").doesNotContain("800"));
 
         // the exercise adds to the budget: Left says it, no deficit
         panel.show(new DiaryInfoPanel.DayInfo(300, 1500.0, true, Map.of(Nutrient.ENERGY, 1500.0), List.of(), List.of(),
