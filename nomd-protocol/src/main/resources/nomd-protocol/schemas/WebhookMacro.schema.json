@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/WebhookMacro.schema.json",
+  "title": "WebhookMacro",
+  "description": "A macronutrient against its target of the day (MacroTargets): grams.",
+  "type": "object",
+  "required": [
+    "nutrient"
+  ],
+  "properties": {
+    "nutrient": {
+      "type": "string",
+      "description": "protein, carbs, fat or fiber."
+    },
+    "amount": {
+      "type": "number",
+      "description": "Grams eaten."
+    },
+    "target": {
+      "type": "number",
+      "description": "Grams aimed at (targets.short: the target, or the lower warning in grams)."
+    },
+    "below": {
+      "type": "number",
+      "description": "Fewer grams warn."
+    },
+    "above": {
+      "type": "number",
+      "description": "More grams warn."
+    }
+  }
+}

@@ -10,6 +10,9 @@ covers:
   - nomd-server/src/main/java/com/github/enerccio/nomd/domain/service/DataTransferService.java
   - nomd-server/src/main/java/com/github/enerccio/nomd/domain/service/HealthSyncService.java
   - nomd-server/src/test/java/com/github/enerccio/nomd/api
+  - nomd-server/src/main/java/com/github/enerccio/nomd/domain/webhook
+  - nomd-server/src/main/java/com/github/enerccio/nomd/domain/service/WebhookService.java
+  - nomd-server/src/main/java/com/github/enerccio/nomd/domain/service/impl/WebhookServiceImpl.java
 verified: d234179
 ---
 
@@ -128,6 +131,42 @@ A converter from another program writes the same file.
 and removes. Rows of other origins (typed by the user, imported) are never touched; a finished day's workouts are left as they are.
 Measurements are keyed by metric and time (origin `apple_health`), workouts by the health store's id (`apple_health:<id>`). See
 [iOS app](ios-app.md).
+
+## Webhooks
+
+nomd tells other programs about a user's diary as it happens: the user's webhooks (Settings → Webhooks, `WebhooksView`) get a
+`POST` of each event. The format is in `nomd-protocol`: the `webhooks` section of `openapi.yaml` (one entry per event) and the
+schemas `WebhookEvent` (the envelope), `WebhookEventType` and `WebhookData` (the fields of every event, with which event has which).
+
+```json
+{"id": "6f1c…", "type": "diary.entry.added", "version": 1, "createdAt": "2026-12-05T08:31:02.114Z", "user": "alex",
+ "day": "2026-12-05",
+ "data": {"entryId": "…", "mealGroup": {"key": "breakfast", "name": "Breakfast"}, "food": {"id": "…", "name": "Rye bread"},
+          "grams": 80, "portion": {"name": "1 slice", "count": 2}, "time": "08:30",
+          "energy": 200, "protein": 6.4, "carbs": 38, "fat": 1.2}}
+```
+
+- **Headers:** `Content-Type: application/json`, `X-Nomd-Event` (the type), `X-Nomd-Delivery` (the event's `id`),
+  `X-Nomd-Timestamp` (unix seconds), `X-Nomd-Signature: sha256=<hex HMAC-SHA256(secret, timestamp + "." + raw body)>`; the key is
+  the UTF-8 bytes of the secret as shown. A receiver checks the signature over the raw body, refuses an old timestamp, ignores an
+  `id` it has seen (a retry after a lost answer) and a type it does not know.
+- **Events** (`WebhookEvent` enum, `WebhookEvents` makes their data): `diary.entry.added` / `changed` / `deleted`,
+  `diary.day.finished`, `diary.evaluation.ready`, `budget.exceeded` (today only, once a day), `targets.short` and
+  `diary.nothing_logged` (at the webhook's hours of the user's day), `biometric.recorded` (manual measurements and a phone's weight
+  and body measurements; never a private body photo or a picture), `summary.weekly` (once the week of the user's language has
+  started, about the week before), `ping` (Send test). They are made in the services (`DiaryEntryServiceImpl`,
+  `DiaryDayServiceImpl`, `BiometricServiceImpl`, `HealthSyncServiceImpl`), so the web, the API, MCP and the phone all fire them; an
+  import of the data file does not.
+- **Delivery:** `WebhookService.publish` stores a `WebhookDelivery` per webhook in the transaction of the change; after it commits
+  `WebhookWorker` (one daemon thread) sends it with `WebhookSender`. A 2xx answer delivers it; otherwise it is tried again with the
+  same id after 1, 5 and 30 minutes, 2 and 12 hours (`RETRY_MINUTES`), then marked failed. The thread also looks every 20 seconds
+  (retries, deliveries a restart left), makes the scheduled events every minute as each user (`ApiRequestAttributes`), and deletes
+  deliveries older than 30 days. The HTTP call is never inside a transaction.
+- **Who and where:** only an administrator or a user with the platform's permission `NOTIFICATIONS` has webhooks; the address is
+  checked with the platform's `OutboundAddressGuard` (public addresses only, connected to the address that was checked) unless the
+  permission's `notificationsAllowLocal` allows local ones. The permission is checked again at every attempt. The secret is stored
+  encrypted (`EncryptedStringConverter`); redirects are not followed; the URL is never logged.
+- **Tests:** `WebhookTest` (a receiver on the loopback: signature, retries, the guard, every event, each body against the schema).
 
 ## MCP
 

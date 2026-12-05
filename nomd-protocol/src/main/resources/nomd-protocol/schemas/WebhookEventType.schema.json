@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/WebhookEventType.schema.json",
+  "title": "WebhookEventType",
+  "description": "The type of a webhook's event (the envelope's type and the X-Nomd-Event header).",
+  "type": "string",
+  "enum": [
+    "diary.entry.added",
+    "diary.entry.changed",
+    "diary.entry.deleted",
+    "diary.day.finished",
+    "diary.evaluation.ready",
+    "budget.exceeded",
+    "targets.short",
+    "diary.nothing_logged",
+    "biometric.recorded",
+    "summary.weekly",
+    "ping"
+  ]
+}

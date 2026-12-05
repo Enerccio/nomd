@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/WebhookAverages.schema.json",
+  "title": "WebhookAverages",
+  "description": "Average per logged day in summary.weekly.",
+  "type": "object",
+  "properties": {
+    "energy": {
+      "type": "number",
+      "description": "kcal."
+    },
+    "protein": {
+      "type": "number",
+      "description": "Grams."
+    },
+    "carbs": {
+      "type": "number",
+      "description": "Grams."
+    },
+    "fat": {
+      "type": "number",
+      "description": "Grams."
+    }
+  }
+}

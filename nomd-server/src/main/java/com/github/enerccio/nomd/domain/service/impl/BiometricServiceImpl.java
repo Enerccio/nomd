@@ -8,7 +8,9 @@ import com.github.enerccio.nomd.domain.repository.BiometricRepository;
 import com.github.enerccio.nomd.domain.service.BiometricService;
 import com.github.enerccio.llm.commons.domain.model.impl.Resource;
 import com.github.enerccio.llm.commons.domain.service.ResourceService;
+import com.github.enerccio.nomd.domain.webhook.WebhookEvents;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Lazy;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.Date;
@@ -18,6 +20,11 @@ public class BiometricServiceImpl extends ExtendableServiceImpl<Biometric, Biome
 
     @Autowired
     private ResourceService resourceService;
+
+    // the webhooks' event of a new measurement
+    @Autowired
+    @Lazy
+    private WebhookEvents webhookEvents;
 
     @Override
     @CommonTxReadOnly
@@ -65,6 +72,7 @@ public class BiometricServiceImpl extends ExtendableServiceImpl<Biometric, Biome
         biometric.setOrigin(EnergyProfileServiceImpl.MANUAL_ORIGIN);
         Biometric saved = save(biometric);
         resourceService.link(image, Biometric.class, saved.getId());
+        webhookEvents.biometricRecorded(saved);
         return saved;
     }
 
@@ -108,6 +116,8 @@ public class BiometricServiceImpl extends ExtendableServiceImpl<Biometric, Biome
         biometric.setUnit(unit);
         biometric.setMeasuredAt(measuredAt);
         biometric.setOrigin(EnergyProfileServiceImpl.MANUAL_ORIGIN);
-        return save(biometric);
+        Biometric saved = save(biometric);
+        webhookEvents.biometricRecorded(saved);
+        return saved;
     }
 }

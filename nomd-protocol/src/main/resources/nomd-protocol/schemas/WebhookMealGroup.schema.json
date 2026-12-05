@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/WebhookMealGroup.schema.json",
+  "title": "WebhookMealGroup",
+  "description": "The diary group of an entry in a webhook's event: key null and the name of Other for an entry in no group.",
+  "type": "object",
+  "required": [
+    "name"
+  ],
+  "properties": {
+    "key": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "The group's stable key, null for Other."
+    },
+    "name": {
+      "type": "string",
+      "description": "The group's name."
+    }
+  }
+}

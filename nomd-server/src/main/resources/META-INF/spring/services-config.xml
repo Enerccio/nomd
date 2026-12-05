@@ -284,6 +284,23 @@
         <property name="repository" ref="exerciseRepository" />
     </bean>
 
+    <!-- outgoing webhooks: the user's addresses told about diary events (signed JSON), the deliveries kept and retried by
+         the worker's thread, the scheduled events made by it -->
+    <bean id="webhookRepository" class="com.github.enerccio.nomd.domain.repository.impl.JpaWebhookRepository">
+        <property name="entityManager" ref="em"/>
+    </bean>
+
+    <bean id="webhookDeliveryRepository" class="com.github.enerccio.nomd.domain.repository.impl.JpaWebhookDeliveryRepository">
+        <property name="entityManager" ref="em"/>
+    </bean>
+
+    <bean class="com.github.enerccio.nomd.domain.service.impl.WebhookServiceImpl">
+        <property name="repository" ref="webhookRepository" />
+    </bean>
+    <bean class="com.github.enerccio.nomd.domain.webhook.WebhookSender" />
+    <bean class="com.github.enerccio.nomd.domain.webhook.WebhookEvents" />
+    <bean id="webhookWorker" class="com.github.enerccio.nomd.domain.webhook.WebhookWorker" />
+
     <!-- measurements and workouts from the phone's health store (the iOS app's Apple Health sync) -->
     <bean class="com.github.enerccio.nomd.domain.service.impl.HealthSyncServiceImpl" />
 </beans>

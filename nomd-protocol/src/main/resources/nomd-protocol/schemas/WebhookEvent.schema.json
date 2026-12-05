@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/WebhookEvent.schema.json",
+  "title": "WebhookEvent",
+  "description": "What nomd POSTs to a user's webhook: one event. Headers: Content-Type application/json, X-Nomd-Event (the type), X-Nomd-Delivery (the id, the same at every retry), X-Nomd-Timestamp (unix seconds) and X-Nomd-Signature: sha256=<hex HMAC-SHA256 with the webhook's secret (its UTF-8 bytes) of timestamp + \".\" + the raw body>. A 2xx answer delivers it; otherwise it is sent again after 1, 5 and 30 minutes, 2 and 12 hours, then given up. Receivers should ignore an id they have seen and types they do not know.",
+  "type": "object",
+  "required": [
+    "id",
+    "type",
+    "version",
+    "createdAt",
+    "user",
+    "data"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "The event's id (a uuid): the same at every attempt."
+    },
+    "type": {
+      "$ref": "WebhookEventType.schema.json"
+    },
+    "version": {
+      "type": "integer",
+      "description": "The version of the envelope, 1."
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the event happened, ISO-8601 UTC."
+    },
+    "user": {
+      "type": "string",
+      "description": "The user's login name."
+    },
+    "day": {
+      "type": "string",
+      "format": "date",
+      "description": "The diary day the event is about (yyyy-MM-dd, in the user's day boundary); for summary.weekly the week's first day; missing for ping."
+    },
+    "data": {
+      "$ref": "WebhookData.schema.json"
+    }
+  }
+}

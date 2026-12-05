@@ -17,10 +17,11 @@ drawn by, your nutrient targets and the keys for programs and devices. It has th
 | **Nutrient targets** | [the minimum, the maximum and the upper limit of each nutrient](#nutrient-targets) |
 | **Extension Settings** | what the installed extensions let you set, a folded panel each. Empty when none has settings |
 | **API keys** | [keys for programs and devices](#api-keys-and-pairing-a-device) |
+| **Webhooks** | [addresses told about your diary as it happens](#webhooks) |
 
 The title has **Discard Changes** and **Save**. Nothing is stored until you press **Save**, and while you have unsaved changes the rest of
 the workspace waits: *Unsaved changes - save or discard them to leave the tab.* **Discard Changes** loads what is saved again. The
-**API keys** tab is the exception: its changes happen at once.
+**API keys** and **Webhooks** tabs are the exception: their changes happen at once.
 
 ## General
 
@@ -159,3 +160,28 @@ In **Pair a device**, the field **Address of this server for the device** is wha
 
 An administrator decides whether keys and the device login are offered at all, and who may use the API (see [Administration](administration/index.md#api-access)); when they
 are not, this tab says it instead of the buttons.
+
+## Webhooks
+
+A webhook tells another program what happens in your diary as it happens, instead of that program asking nomd again and again: an
+assistant such as Joi, a notification service, a script of yours. nomd sends each event to the webhook's address as a short JSON
+message, signed with the webhook's secret, whether you logged the food on the web, on the phone, through the API or through an
+agent.
+
+- **Add webhook** asks for a **Name**, the **Address (URL)** (`http://` or `https://`), whether it is **On**, and the **Events** it
+  wants. The secret is shown **once** after saving: copy it into the receiving program, which uses it to check that a message
+  really comes from your nomd.
+- The events: a food logged, an entry changed or deleted, the day finished, the evaluation of the day written, the calorie budget
+  passed (once a day), the macronutrients still below their targets at an hour you set (20:00 unless you change it), nothing logged
+  yet at an hour you set (14:00), a measurement recorded (a private body photo never, and never a photo itself), and a summary of
+  the week before once your week starts.
+- In the table, the paper plane is **Send test** (a test message, sent at once, and you are told whether it arrived), the pencil
+  changes a webhook, the key gives it a **New secret** (the old one stops working at once) and the bin deletes it.
+- **Recent deliveries** shows the selected webhook's last messages: when, which event, whether it was **Delivered**, is still
+  **Waiting** or **Failed**, the answer's code, the attempts and the problem. A receiver that is down gets the message again after
+  1 minute, 5 and 30 minutes, 2 and 12 hours; after that it is given up.
+
+Webhooks need the administrator's permission for messages to your addresses (see [Administration](administration/index.md)); without
+it the tab says so. Addresses on the server's own machine or your home network (`192.168.…`, `localhost`) are called only when that
+permission allows local addresses; otherwise only addresses on the internet are. The message format is in the
+[developer guide](../developer/api.md#webhooks).

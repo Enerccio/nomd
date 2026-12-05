@@ -254,6 +254,22 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_CARBS_SHARE, "炭水化物");
         setValue(NM_L.LABEL_FAT_SHARE, "脂質");
         setValue(NM_L.LABEL_MACRO_TOLERANCE, "許容幅 ±");
+        setValue(NM_L.LABEL_WEBHOOKS, "Webhook");
+        setValue(NM_L.LABEL_ADD_WEBHOOK, "Webhookを追加");
+        setValue(NM_L.LABEL_WEBHOOK_URL, "アドレス (URL)");
+        setValue(NM_L.LABEL_WEBHOOK_ENABLED, "有効");
+        setValue(NM_L.LABEL_WEBHOOK_EVENTS, "イベント");
+        setValue(NM_L.LABEL_SEND_TEST, "テスト送信");
+        setValue(NM_L.LABEL_NEW_SECRET, "新しいシークレット");
+        setValue(NM_L.LABEL_WEBHOOK_SECRET, "シークレット");
+        setValue(NM_L.LABEL_TARGETS_HOUR, "マクロ不足の通知 (時)");
+        setValue(NM_L.LABEL_NOTHING_LOGGED_HOUR, "未記録の通知 (時)");
+        setValue(NM_L.LABEL_RECENT_DELIVERIES, "最近の配信");
+        setValue(NM_L.LABEL_DELIVERY_TIME, "時刻");
+        setValue(NM_L.LABEL_DELIVERY_EVENT, "イベント");
+        setValue(NM_L.LABEL_DELIVERY_CODE, "コード");
+        setValue(NM_L.LABEL_DELIVERY_ATTEMPTS, "試行");
+        setValue(NM_L.LABEL_DELIVERY_ERROR, "問題");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "アンインストール済み");
@@ -464,6 +480,20 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.ENUM_RANGE_LAST_MONTH, "先月");
         setValue(NM_L.ENUM_RANGE_LAST_TWO_MONTHS, "過去2か月");
         setValue(NM_L.ENUM_RANGE_CUSTOM, "カスタム");
+        setValue(NM_L.ENUM_WEBHOOK_EVENT_ENTRY_ADDED, "食品の記録");
+        setValue(NM_L.ENUM_WEBHOOK_EVENT_ENTRY_CHANGED, "記録の変更");
+        setValue(NM_L.ENUM_WEBHOOK_EVENT_ENTRY_DELETED, "記録の削除");
+        setValue(NM_L.ENUM_WEBHOOK_EVENT_DAY_FINISHED, "1日の完了");
+        setValue(NM_L.ENUM_WEBHOOK_EVENT_EVALUATION_READY, "評価の完成");
+        setValue(NM_L.ENUM_WEBHOOK_EVENT_BUDGET_EXCEEDED, "カロリー予算の超過");
+        setValue(NM_L.ENUM_WEBHOOK_EVENT_TARGETS_SHORT, "マクロが目標未満");
+        setValue(NM_L.ENUM_WEBHOOK_EVENT_NOTHING_LOGGED, "未記録");
+        setValue(NM_L.ENUM_WEBHOOK_EVENT_BIOMETRIC_RECORDED, "測定の記録");
+        setValue(NM_L.ENUM_WEBHOOK_EVENT_WEEKLY_SUMMARY, "週間サマリー");
+        setValue(NM_L.ENUM_WEBHOOK_EVENT_PING, "テスト");
+        setValue(NM_L.ENUM_DELIVERY_STATUS_PENDING, "待機中");
+        setValue(NM_L.ENUM_DELIVERY_STATUS_DELIVERED, "配信済み");
+        setValue(NM_L.ENUM_DELIVERY_STATUS_FAILED, "失敗");
 
         // --- ERROR ---
         setValue(NM_L.ERROR_EXTENSION_INSTALL_FAILED, "拡張機能の読み込みに失敗しました：%s");
@@ -499,6 +529,7 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.ERROR_TRANSLATION_RUNNING, "名前の翻訳は既に実行中です。");
         setValue(NM_L.ERROR_TRANSLATION_FAILED, "翻訳が停止しました：%s");
         setValue(NM_L.ERROR_SHARES_NOT_100, "たんぱく質・炭水化物・脂質の割合の合計は 100 % にしてください。");
+        setValue(NM_L.ERROR_WEBHOOK_SAVE, "Webhookを保存できませんでした: %s");
 
         // --- MSG ---
         setValue(NM_L.MSG_EXTENSION_INSTALLED_SUCCESS, "拡張機能を読み込みました。");
@@ -655,6 +686,14 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_MACROS_AUTOMATIC_HINT, "各割合は一日のエネルギー予算の一部で、たんぱく質と炭水化物は 1 g あたり 4 kcal、脂質は 9 kcal としてグラムに換算します。割合に許容幅を足した量を超えると警告し、日を完了したあとは割合から許容幅を引いた量を下回っても警告します。食物繊維：1000 kcal あたり %s g。");
         setValue(NM_L.MSG_SHARES_SUM, "合計で予算の %s %%。");
         setValue(NM_L.MSG_SHARES_NOT_100, "合計で予算の %s %%：割合の合計は 100 %% にしてください。");
+        setValue(NM_L.MSG_WEBHOOKS_HINT, "他のプログラム（Joiのようなアシスタントや通知サービス）に日記の出来事を知らせることができます。nomdは各イベントを署名付きJSONとしてアドレスに送信します。成功で応答しない受信側には、1分、5分、30分、2時間、12時間後に再送します。");
+        setValue(NM_L.MSG_WEBHOOKS_NOT_ALLOWED, "Webhookは使えません。管理者が許可できます（あなたのアドレスへのメッセージの権限）。");
+        setValue(NM_L.MSG_WEBHOOK_SECRET_ONCE, "シークレットはすべてのイベントに署名します（X-Nomd-Signature）。今すぐ受信側にコピーしてください。再表示されません。");
+        setValue(NM_L.MSG_WEBHOOK_TEST_DELIVERED, "テストが配信されました (%s)。");
+        setValue(NM_L.MSG_WEBHOOK_TEST_FAILED, "テストは配信されませんでした: %s");
+        setValue(NM_L.MSG_DELETE_WEBHOOK, "Webhook %s を削除しますか？待機中のイベントは送信されません。");
+        setValue(NM_L.MSG_NEW_SECRET_CONFIRM, "%s に新しいシークレットを発行しますか？古いものはすぐに署名に使われなくなります。");
+        setValue(NM_L.MSG_WEBHOOK_HOURS_HINT, "2つのチェックを1日1回行う、あなたの1日の時刻（設定 → 一般 → 1日の開始）。");
         setValue(NM_L.DESC_USERNAME, "あなたの名前：アカウントの氏名。ない場合はログイン名。");
         setValue(NM_L.DESC_LANGUAGE, "インターフェースの言語。回答に使う言語です。");
         setValue(NM_L.DESC_TODAY, "今日の日付。");

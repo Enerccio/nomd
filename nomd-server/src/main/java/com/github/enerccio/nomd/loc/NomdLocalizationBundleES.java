@@ -254,6 +254,22 @@ public class NomdLocalizationBundleES extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_CARBS_SHARE, "Carbohidratos");
         setValue(NM_L.LABEL_FAT_SHARE, "Grasas");
         setValue(NM_L.LABEL_MACRO_TOLERANCE, "Tolerancia ±");
+        setValue(NM_L.LABEL_WEBHOOKS, "Webhooks");
+        setValue(NM_L.LABEL_ADD_WEBHOOK, "Añadir webhook");
+        setValue(NM_L.LABEL_WEBHOOK_URL, "Dirección (URL)");
+        setValue(NM_L.LABEL_WEBHOOK_ENABLED, "Activo");
+        setValue(NM_L.LABEL_WEBHOOK_EVENTS, "Eventos");
+        setValue(NM_L.LABEL_SEND_TEST, "Enviar prueba");
+        setValue(NM_L.LABEL_NEW_SECRET, "Nuevo secreto");
+        setValue(NM_L.LABEL_WEBHOOK_SECRET, "Secreto");
+        setValue(NM_L.LABEL_TARGETS_HOUR, "Macros por debajo a las (hora)");
+        setValue(NM_L.LABEL_NOTHING_LOGGED_HOUR, "Nada registrado a las (hora)");
+        setValue(NM_L.LABEL_RECENT_DELIVERIES, "Envíos recientes");
+        setValue(NM_L.LABEL_DELIVERY_TIME, "Hora");
+        setValue(NM_L.LABEL_DELIVERY_EVENT, "Evento");
+        setValue(NM_L.LABEL_DELIVERY_CODE, "Código");
+        setValue(NM_L.LABEL_DELIVERY_ATTEMPTS, "Intentos");
+        setValue(NM_L.LABEL_DELIVERY_ERROR, "Problema");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Desinstalado");
@@ -464,6 +480,20 @@ public class NomdLocalizationBundleES extends TextBundleBase<NM_L> {
         setValue(NM_L.ENUM_RANGE_LAST_MONTH, "Mes pasado");
         setValue(NM_L.ENUM_RANGE_LAST_TWO_MONTHS, "Últimos dos meses");
         setValue(NM_L.ENUM_RANGE_CUSTOM, "Personalizado");
+        setValue(NM_L.ENUM_WEBHOOK_EVENT_ENTRY_ADDED, "Alimento registrado");
+        setValue(NM_L.ENUM_WEBHOOK_EVENT_ENTRY_CHANGED, "Entrada cambiada");
+        setValue(NM_L.ENUM_WEBHOOK_EVENT_ENTRY_DELETED, "Entrada eliminada");
+        setValue(NM_L.ENUM_WEBHOOK_EVENT_DAY_FINISHED, "Día terminado");
+        setValue(NM_L.ENUM_WEBHOOK_EVENT_EVALUATION_READY, "Evaluación lista");
+        setValue(NM_L.ENUM_WEBHOOK_EVENT_BUDGET_EXCEEDED, "Presupuesto calórico superado");
+        setValue(NM_L.ENUM_WEBHOOK_EVENT_TARGETS_SHORT, "Macros por debajo del objetivo");
+        setValue(NM_L.ENUM_WEBHOOK_EVENT_NOTHING_LOGGED, "Nada registrado");
+        setValue(NM_L.ENUM_WEBHOOK_EVENT_BIOMETRIC_RECORDED, "Medición registrada");
+        setValue(NM_L.ENUM_WEBHOOK_EVENT_WEEKLY_SUMMARY, "Resumen semanal");
+        setValue(NM_L.ENUM_WEBHOOK_EVENT_PING, "Prueba");
+        setValue(NM_L.ENUM_DELIVERY_STATUS_PENDING, "Pendiente");
+        setValue(NM_L.ENUM_DELIVERY_STATUS_DELIVERED, "Entregado");
+        setValue(NM_L.ENUM_DELIVERY_STATUS_FAILED, "Fallido");
 
         // --- ERROR ---
         setValue(NM_L.ERROR_EXTENSION_INSTALL_FAILED, "No se pudo cargar la extensión: %s");
@@ -499,6 +529,7 @@ public class NomdLocalizationBundleES extends TextBundleBase<NM_L> {
         setValue(NM_L.ERROR_TRANSLATION_RUNNING, "Ya hay una traducción de nombres en curso.");
         setValue(NM_L.ERROR_TRANSLATION_FAILED, "La traducción se ha detenido: %s");
         setValue(NM_L.ERROR_SHARES_NOT_100, "Las partes de proteínas, carbohidratos y grasas deben sumar 100 %.");
+        setValue(NM_L.ERROR_WEBHOOK_SAVE, "El webhook no se guardó: %s");
 
         // --- MSG ---
         setValue(NM_L.MSG_EXTENSION_INSTALLED_SUCCESS, "Extensión cargada correctamente.");
@@ -655,6 +686,14 @@ public class NomdLocalizationBundleES extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_MACROS_AUTOMATIC_HINT, "Cada parte es una porción del presupuesto energético del día, en gramos a 4 kcal por gramo de proteínas y carbohidratos y 9 de grasas; una barra avisa por encima de su parte más la tolerancia y, una vez terminado el día, por debajo de ella menos la tolerancia. Fibra: %s g por cada 1000 kcal.");
         setValue(NM_L.MSG_SHARES_SUM, "En total %s %% del presupuesto.");
         setValue(NM_L.MSG_SHARES_NOT_100, "En total %s %% del presupuesto: las partes deben sumar 100 %%.");
+        setValue(NM_L.MSG_WEBHOOKS_HINT, "Otros programas (un asistente como Joi, un servicio de notificaciones) pueden saber lo que pasa en tu diario: nomd envía cada evento como JSON firmado a la dirección. Un receptor que no responde con éxito lo recibe de nuevo tras 1 minuto, 5 y 30 minutos, 2 y 12 horas.");
+        setValue(NM_L.MSG_WEBHOOKS_NOT_ALLOWED, "No puedes tener webhooks: un administrador puede permitirlos (el permiso de mensajes a tus direcciones).");
+        setValue(NM_L.MSG_WEBHOOK_SECRET_ONCE, "El secreto firma cada evento (X-Nomd-Signature). Cópialo ahora en el receptor: no se vuelve a mostrar.");
+        setValue(NM_L.MSG_WEBHOOK_TEST_DELIVERED, "La prueba se entregó (%s).");
+        setValue(NM_L.MSG_WEBHOOK_TEST_FAILED, "La prueba no se entregó: %s");
+        setValue(NM_L.MSG_DELETE_WEBHOOK, "¿Eliminar el webhook %s? Sus eventos pendientes no se envían.");
+        setValue(NM_L.MSG_NEW_SECRET_CONFIRM, "¿Dar a %s un nuevo secreto? El anterior deja de firmar al instante.");
+        setValue(NM_L.MSG_WEBHOOK_HOURS_HINT, "Las horas de tu día (Ajustes → General → El día empieza a las) en que se hacen las dos comprobaciones, una vez al día.");
         setValue(NM_L.DESC_USERNAME, "Tu nombre: el nombre completo de tu cuenta o, si no, el nombre de usuario.");
         setValue(NM_L.DESC_LANGUAGE, "El idioma de la interfaz, el que se debe usar para responder.");
         setValue(NM_L.DESC_TODAY, "La fecha de hoy.");

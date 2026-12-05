@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/WebhookFood.schema.json",
+  "title": "WebhookFood",
+  "description": "The food of a diary entry in a webhook's event.",
+  "type": "object",
+  "required": [
+    "id",
+    "name"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "The food's id in the API (a uuid)."
+    },
+    "name": {
+      "type": "string",
+      "description": "The food's name in the user's language."
+    }
+  }
+}

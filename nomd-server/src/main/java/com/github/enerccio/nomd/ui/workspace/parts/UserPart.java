@@ -11,6 +11,7 @@ import com.github.enerccio.nomd.ui.workspace.parts.settings.DiarySettingsSection
 import com.github.enerccio.nomd.ui.workspace.parts.settings.LabelTemplatesSection;
 import com.github.enerccio.nomd.ui.workspace.parts.settings.TargetsSection;
 import com.github.enerccio.nomd.ui.workspace.parts.settings.UserProfileSection;
+import com.github.enerccio.nomd.ui.workspace.parts.settings.WebhooksView;
 import com.github.enerccio.llm.commons.domain.service.AIService;
 import com.github.enerccio.llm.commons.domain.service.SettingService;
 import com.github.enerccio.llm.commons.domain.traits.*;
@@ -166,6 +167,7 @@ public class UserPart implements WorkspaceComponent {
         tabSheet.add(loc.getValue(NM_L.LABEL_EXTENSION_SETTINGS), extensionSettings);
 
         tabSheet.add(loc.getValue(L.LABEL_API_KEYS), new ApiKeysView());
+        tabSheet.add(loc.getValue(NM_L.LABEL_WEBHOOKS), new WebhooksView());
 
         mainLayout.add(headerLayout, tabSheet);
         mainLayout.setFlexGrow(1, tabSheet);

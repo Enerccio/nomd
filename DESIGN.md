@@ -1,6 +1,6 @@
 # nomd — design notes
 
-The state of the discussion about nomd as of 2026-12-04: what it is meant to be, what is decided, what the Cronometer
+The state of the discussion about nomd as of 2026-12-05: what it is meant to be, what is decided, what the Cronometer
 data looks like, and what is still open.
 
 Status: the Maven skeleton exists (`nomd-protocol`, `nomd-server` on llm-vaadin-commons, ported from LingoLLM): it
@@ -8,7 +8,7 @@ boots to the login and a workspace with the diary and the food sections (see [Wo
 services, tests; see [Data model](#data-model)). A food opens in its section with its label, portions and values, editable when it is the user's own; a recipe is edited there by its ingredients (a tree that opens recipes in recipes), final weight (the difference counted as water) and portions by count or weight (see [Workspace](#workspace)). The settings have the user's body and daily energy (BMR, TDEE, the daily calorie limit, see [Body and daily energy](#body-and-daily-energy-settings--general)). nomd's own data file (export and import of a user's foods, recipes, diary, biometrics, exercise and targets, an
 upload in the Diary part, see [Data file](#data-file)) and the shared foods: reference databases (one read-only SQLite file each; the foods in use are cached in the main database, see [Reference databases](#reference-databases-and-the-cache-of-used-foods-decided)): imports for USDA FoodData Central (with Branded Foods), the German BLS 4.0, the Czech NutriDatabáze, the Canadian Nutrient File, the Swiss Food Composition Database, the Swedish Food Agency's database, the Japanese standard tables, Ciqual, CoFID, Fineli and Open Food Facts (Admin
 → Food databases, see [USDA import](#usda-import), [BLS import](#bls-import) and
-[NutriDatabáze import](#nutridatabáze-import), [CNF import](#cnf-import), [Swiss import](#swiss-import), [Swedish import](#swedish-import), [Japanese import](#japanese-import), [Ciqual import](#ciqual-import), [CoFID import](#cofid-import), [Fineli import](#fineli-import), [Open Food Facts import](#open-food-facts-import)). The diary is built, with its AI evaluation of the day (see [The diary](#the-diary) and [The diary's language model](#the-diarys-language-model)), and so are the Dashboard and the Statistics (see [Dashboard and statistics](#dashboard-and-statistics)), logging and creating foods from photos, foods' photos and the recipe assistant (see [Logging from photos](#logging-from-photos)), and supplement stacks with nutrient targets and their upper limits (see [Supplements](#supplements)); the HTTP API for the phone apps and the MCP server for agents (see [API and MCP](#api-and-mcp)), and the iOS app on the API, with the sync with Apple Health (see [Phone apps](#phone-apps)); matching and language logging are not yet. The manual (user and developer guide, Retype, English) is in `manual/`, its pictures taken by `screenshots/`. Personal data
+[NutriDatabáze import](#nutridatabáze-import), [CNF import](#cnf-import), [Swiss import](#swiss-import), [Swedish import](#swedish-import), [Japanese import](#japanese-import), [Ciqual import](#ciqual-import), [CoFID import](#cofid-import), [Fineli import](#fineli-import), [Open Food Facts import](#open-food-facts-import)). The diary is built, with its AI evaluation of the day (see [The diary](#the-diary) and [The diary's language model](#the-diarys-language-model)), and so are the Dashboard and the Statistics (see [Dashboard and statistics](#dashboard-and-statistics)), logging and creating foods from photos, foods' photos and the recipe assistant (see [Logging from photos](#logging-from-photos)), and supplement stacks with nutrient targets and their upper limits (see [Supplements](#supplements)); the HTTP API for the phone apps, the MCP server for agents and outgoing webhooks (see [API and MCP](#api-and-mcp)), and the iOS app on the API, with the sync with Apple Health (see [Phone apps](#phone-apps)); matching and language logging are not yet. The manual (user and developer guide, Retype, English) is in `manual/`, its pictures taken by `screenshots/`. Personal data
 used during development (Cronometer exports, foods and recipes read from Cronometer) lives in `private/`, never in
 git.
 
@@ -99,6 +99,19 @@ route tool calls its route, so the API and MCP cannot drift apart. A key with re
 missing food is added in nomd (from its label). An agent's app logs in with the platform's authorization code grant
 with PKCE (dynamic registration of the client; the user allows it in the web, and it is then one of the user's clients
 in Settings → API keys), or an agent on the user's computer is given a key.
+
+Built (outgoing webhooks): a user's webhooks (Settings → Webhooks) are told about the diary as it happens, so another program
+(Joi's nomd extension first) need not poll the API. Each event is a signed `POST` of the envelope `WebhookEvent`
+(`id, type, version 1, createdAt, user, day, data`; headers `X-Nomd-Event`, `X-Nomd-Delivery`, `X-Nomd-Timestamp`,
+`X-Nomd-Signature: sha256=<hex HMAC-SHA256(secret, timestamp + "." + body)>`), described in `openapi.yaml`'s `webhooks` and
+the `Webhook*` schemas. Events: entries added, changed and deleted, a day finished, the evaluation written, the budget
+passed (today, once a day), macronutrients short of their `MacroTargets` and nothing logged (at hours the user sets), a
+measurement recorded (never a private body photo or a picture), the week's summary, and `ping`. They are made in the
+services, so the web, the API, MCP and the phone all fire them. A delivery is stored with the change and sent after the
+commit by one background thread (`WebhookWorker`), retried with the same id after 1, 5, 30 minutes, 2 and 12 hours,
+then failed. Only an administrator or a user with the platform's `NOTIFICATIONS` permission has webhooks, and only
+public addresses are called (`OutboundAddressGuard`) unless that permission allows local ones; the secret is stored
+encrypted and shown once.
 
 ## Food database
 
@@ -1269,7 +1282,7 @@ The rules are in `CLAUDE.md`. The model id is not written into commit messages, 
    custom foods, recipes (diary done: table, groups, finished days, calendar, information panel; dashboard and
    statistics graphs done).
 3. **Language logging**: text logging, label OCR (done: foods from label photos, logging from photos, the recipe assistant), recipe import.
-4. **API and MCP**: routes, `nomd-protocol` (done: the HTTP API and its schemas), the MCP endpoint (done: `NomdMcpTools` on the platform's endpoint, the authorization code grant for agents' apps).
+4. **API and MCP**: routes, `nomd-protocol` (done: the HTTP API and its schemas), the MCP endpoint (done: `NomdMcpTools` on the platform's endpoint, the authorization code grant for agents' apps), outgoing webhooks (done: signed events of the diary, retried, Settings → Webhooks).
 5. **Kitchen**: cookware (done: the kitchenware section, reading a piece from photos, a recipe weighed in a container), the weighing calculator, batches and their expiry.
 6. **Phone apps**: logging, scanner, calculator (done on iOS: every feature but the advanced settings), HealthKit (done: Apple Health read and nutrition written), Android.
 7. **Supplements and labs**: stacks with upper limits (done), lab PDFs.

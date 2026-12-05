@@ -1,0 +1,143 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/WebhookData.schema.json",
+  "title": "WebhookData",
+  "description": "The data of a webhook's event; which fields come depends on the type (numbers are rounded to one decimal place, kcal and grams). diary.entry.added / changed / deleted: entryId, mealGroup, food, grams, portion (when logged in one), time (when set), energy, protein, carbs, fat (missing when the food has no value). diary.day.finished: eaten, burned, limit, budget, left, macros. diary.evaluation.ready: text. budget.exceeded (once a day, today only): eaten, budget. targets.short (at the hour the user set, only when one is short): macros (nutrient, amount, target). diary.nothing_logged (at the hour the user set, when the day has no food): no fields. biometric.recorded: id, metric, value, unit, measuredAt, origin (a body photo: no value, never its picture; a private one is no event). summary.weekly (once the week has started): from, to, daysLogged, daysFinished, average, weightStart, weightEnd, weightChange. ping: webhook, message.",
+  "type": "object",
+  "properties": {
+    "entryId": {
+      "type": "string",
+      "description": "The diary entry's id."
+    },
+    "mealGroup": {
+      "$ref": "WebhookMealGroup.schema.json"
+    },
+    "food": {
+      "$ref": "WebhookFood.schema.json"
+    },
+    "grams": {
+      "type": "number",
+      "description": "Grams eaten (missing for a supplement's units)."
+    },
+    "portion": {
+      "$ref": "WebhookPortion.schema.json"
+    },
+    "time": {
+      "type": "string",
+      "description": "The entry's time, HH:mm."
+    },
+    "energy": {
+      "type": "number",
+      "description": "kcal."
+    },
+    "protein": {
+      "type": "number",
+      "description": "Grams."
+    },
+    "carbs": {
+      "type": "number",
+      "description": "Grams."
+    },
+    "fat": {
+      "type": "number",
+      "description": "Grams."
+    },
+    "eaten": {
+      "type": "number",
+      "description": "kcal eaten on the day."
+    },
+    "burned": {
+      "type": "number",
+      "description": "kcal of exercise."
+    },
+    "limit": {
+      "type": "number",
+      "description": "The daily calorie limit."
+    },
+    "budget": {
+      "type": "number",
+      "description": "The day's budget: the limit, plus exercise when it adds."
+    },
+    "left": {
+      "type": "number",
+      "description": "Budget minus eaten."
+    },
+    "macros": {
+      "type": "array",
+      "items": {
+        "$ref": "WebhookMacro.schema.json"
+      },
+      "description": "The macronutrients against their targets."
+    },
+    "text": {
+      "type": "string",
+      "description": "The language model's evaluation of the day (Markdown)."
+    },
+    "id": {
+      "type": "string",
+      "description": "The measurement's id."
+    },
+    "metric": {
+      "type": "string",
+      "description": "The measurement's metric code (weight, body_fat, waist, body_photo, ...)."
+    },
+    "value": {
+      "type": "number",
+      "description": "The measured value."
+    },
+    "unit": {
+      "type": "string",
+      "description": "The unit as recorded (kg, %, cm)."
+    },
+    "measuredAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When it was measured."
+    },
+    "origin": {
+      "type": "string",
+      "description": "Where it came from: manual, or a health store."
+    },
+    "from": {
+      "type": "string",
+      "format": "date",
+      "description": "The week's first day."
+    },
+    "to": {
+      "type": "string",
+      "format": "date",
+      "description": "The week's last day."
+    },
+    "daysLogged": {
+      "type": "integer",
+      "description": "Days of the week with food logged."
+    },
+    "daysFinished": {
+      "type": "integer",
+      "description": "Days of the week finished."
+    },
+    "average": {
+      "$ref": "WebhookAverages.schema.json"
+    },
+    "weightStart": {
+      "type": "number",
+      "description": "The latest weight before the week, kg."
+    },
+    "weightEnd": {
+      "type": "number",
+      "description": "The latest weight by the week's end, kg."
+    },
+    "weightChange": {
+      "type": "number",
+      "description": "weightEnd minus weightStart, when weighed during the week."
+    },
+    "webhook": {
+      "type": "string",
+      "description": "ping: the webhook's name."
+    },
+    "message": {
+      "type": "string",
+      "description": "ping: a text."
+    }
+  }
+}

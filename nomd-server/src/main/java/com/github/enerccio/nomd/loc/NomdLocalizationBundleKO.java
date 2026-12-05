@@ -254,6 +254,22 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_CARBS_SHARE, "탄수화물");
         setValue(NM_L.LABEL_FAT_SHARE, "지방");
         setValue(NM_L.LABEL_MACRO_TOLERANCE, "허용 범위 ±");
+        setValue(NM_L.LABEL_WEBHOOKS, "웹훅");
+        setValue(NM_L.LABEL_ADD_WEBHOOK, "웹훅 추가");
+        setValue(NM_L.LABEL_WEBHOOK_URL, "주소 (URL)");
+        setValue(NM_L.LABEL_WEBHOOK_ENABLED, "사용");
+        setValue(NM_L.LABEL_WEBHOOK_EVENTS, "이벤트");
+        setValue(NM_L.LABEL_SEND_TEST, "테스트 보내기");
+        setValue(NM_L.LABEL_NEW_SECRET, "새 비밀 키");
+        setValue(NM_L.LABEL_WEBHOOK_SECRET, "비밀 키");
+        setValue(NM_L.LABEL_TARGETS_HOUR, "매크로 부족 알림 (시)");
+        setValue(NM_L.LABEL_NOTHING_LOGGED_HOUR, "기록 없음 알림 (시)");
+        setValue(NM_L.LABEL_RECENT_DELIVERIES, "최근 전송");
+        setValue(NM_L.LABEL_DELIVERY_TIME, "시간");
+        setValue(NM_L.LABEL_DELIVERY_EVENT, "이벤트");
+        setValue(NM_L.LABEL_DELIVERY_CODE, "코드");
+        setValue(NM_L.LABEL_DELIVERY_ATTEMPTS, "시도");
+        setValue(NM_L.LABEL_DELIVERY_ERROR, "문제");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "설치 제거됨");
@@ -464,6 +480,20 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.ENUM_RANGE_LAST_MONTH, "지난달");
         setValue(NM_L.ENUM_RANGE_LAST_TWO_MONTHS, "최근 두 달");
         setValue(NM_L.ENUM_RANGE_CUSTOM, "직접 지정");
+        setValue(NM_L.ENUM_WEBHOOK_EVENT_ENTRY_ADDED, "음식 기록");
+        setValue(NM_L.ENUM_WEBHOOK_EVENT_ENTRY_CHANGED, "기록 변경");
+        setValue(NM_L.ENUM_WEBHOOK_EVENT_ENTRY_DELETED, "기록 삭제");
+        setValue(NM_L.ENUM_WEBHOOK_EVENT_DAY_FINISHED, "하루 완료");
+        setValue(NM_L.ENUM_WEBHOOK_EVENT_EVALUATION_READY, "평가 완료");
+        setValue(NM_L.ENUM_WEBHOOK_EVENT_BUDGET_EXCEEDED, "칼로리 예산 초과");
+        setValue(NM_L.ENUM_WEBHOOK_EVENT_TARGETS_SHORT, "매크로 목표 미달");
+        setValue(NM_L.ENUM_WEBHOOK_EVENT_NOTHING_LOGGED, "기록 없음");
+        setValue(NM_L.ENUM_WEBHOOK_EVENT_BIOMETRIC_RECORDED, "측정 기록");
+        setValue(NM_L.ENUM_WEBHOOK_EVENT_WEEKLY_SUMMARY, "주간 요약");
+        setValue(NM_L.ENUM_WEBHOOK_EVENT_PING, "테스트");
+        setValue(NM_L.ENUM_DELIVERY_STATUS_PENDING, "대기 중");
+        setValue(NM_L.ENUM_DELIVERY_STATUS_DELIVERED, "전송됨");
+        setValue(NM_L.ENUM_DELIVERY_STATUS_FAILED, "실패");
 
         // --- ERROR ---
         setValue(NM_L.ERROR_EXTENSION_INSTALL_FAILED, "확장 기능을 불러오지 못했습니다: %s");
@@ -499,6 +529,7 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.ERROR_TRANSLATION_RUNNING, "이름 번역이 이미 실행 중입니다.");
         setValue(NM_L.ERROR_TRANSLATION_FAILED, "번역이 중단되었습니다: %s");
         setValue(NM_L.ERROR_SHARES_NOT_100, "단백질, 탄수화물, 지방의 비율을 합하면 100 %가 되어야 합니다.");
+        setValue(NM_L.ERROR_WEBHOOK_SAVE, "웹훅을 저장하지 못했습니다: %s");
 
         // --- MSG ---
         setValue(NM_L.MSG_EXTENSION_INSTALLED_SUCCESS, "확장 기능을 불러왔습니다.");
@@ -655,6 +686,14 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_MACROS_AUTOMATIC_HINT, "각 비율은 하루 에너지 예산의 일부이며, 단백질과 탄수화물은 1 g당 4 kcal, 지방은 9 kcal로 그램으로 바꿉니다. 비율에 허용 범위를 더한 양을 넘으면 경고하고, 하루를 마친 뒤에는 비율에서 허용 범위를 뺀 양보다 적어도 경고합니다. 식이섬유: 1000 kcal당 %s g.");
         setValue(NM_L.MSG_SHARES_SUM, "합계 예산의 %s %%.");
         setValue(NM_L.MSG_SHARES_NOT_100, "합계 예산의 %s %%: 비율의 합은 100 %%가 되어야 합니다.");
+        setValue(NM_L.MSG_WEBHOOKS_HINT, "다른 프로그램(Joi 같은 어시스턴트, 알림 서비스)에 일기에서 일어나는 일을 알릴 수 있습니다. nomd는 각 이벤트를 서명된 JSON으로 주소에 보냅니다. 성공으로 응답하지 않는 수신자에게는 1분, 5분, 30분, 2시간, 12시간 후에 다시 보냅니다.");
+        setValue(NM_L.MSG_WEBHOOKS_NOT_ALLOWED, "웹훅을 사용할 수 없습니다. 관리자가 허용할 수 있습니다(내 주소로 보내는 메시지 권한).");
+        setValue(NM_L.MSG_WEBHOOK_SECRET_ONCE, "비밀 키는 모든 이벤트에 서명합니다(X-Nomd-Signature). 지금 수신자에 복사하세요. 다시 표시되지 않습니다.");
+        setValue(NM_L.MSG_WEBHOOK_TEST_DELIVERED, "테스트가 전송되었습니다 (%s).");
+        setValue(NM_L.MSG_WEBHOOK_TEST_FAILED, "테스트가 전송되지 않았습니다: %s");
+        setValue(NM_L.MSG_DELETE_WEBHOOK, "웹훅 %s을(를) 삭제할까요? 대기 중인 이벤트는 보내지 않습니다.");
+        setValue(NM_L.MSG_NEW_SECRET_CONFIRM, "%s에 새 비밀 키를 줄까요? 이전 키는 즉시 서명에 쓰이지 않습니다.");
+        setValue(NM_L.MSG_WEBHOOK_HOURS_HINT, "두 가지 확인을 하루 한 번 하는 내 하루의 시각(설정 → 일반 → 하루 시작 시각).");
         setValue(NM_L.DESC_USERNAME, "사용자의 이름: 계정의 전체 이름이며, 없으면 로그인 이름.");
         setValue(NM_L.DESC_LANGUAGE, "인터페이스 언어이자 답변에 사용할 언어.");
         setValue(NM_L.DESC_TODAY, "오늘 날짜.");

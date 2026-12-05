@@ -19,6 +19,13 @@ info:
     **Paths** are under `/api/v1`. The platform's own calls (`GET /api/v1`, the commands) and its login of devices
     (OAuth: the device code, the pairing QR `nomd://pair?server=...&offer=...`, login and password) are documented by
     the server itself (`GET /api/v1`, `/.well-known/oauth-authorization-server`).
+
+    **Webhooks.** A user with the permission for messages to their addresses adds webhooks in Settings → Webhooks (an
+    address, the events, a secret shown once). nomd POSTs each event as `WebhookEvent` (`webhooks` below), signed:
+    `X-Nomd-Signature: sha256=<hex HMAC-SHA256(secret, X-Nomd-Timestamp + "." + raw body)>`, with `X-Nomd-Event`,
+    `X-Nomd-Delivery` (the event's id) and `X-Nomd-Timestamp` (unix seconds). A 2xx answer delivers it; otherwise it
+    is sent again with the same id after 1, 5 and 30 minutes, 2 and 12 hours, then given up. Check the signature, refuse
+    an old timestamp, and ignore an id seen before and a type not known.
 servers:
   - url: http://localhost:8080/api/v1
 paths:
@@ -1003,6 +1010,139 @@ paths:
           content:
             application/json: {schema: {type: array, items: {$ref: "#/components/schemas/Target"}}}
         default: {$ref: "#/components/responses/Error"}
+webhooks:
+  diary.entry.added:
+    post:
+      tags: [Webhooks]
+      summary: "A food was logged (the API, the web, MCP, the phone, a supplement stack that logs itself)"
+      description: The envelope `WebhookEvent` with `type` diary.entry.added; the fields of `data` are listed in `WebhookData`.
+      requestBody:
+        required: true
+        content:
+          application/json: {schema: {$ref: "#/components/schemas/WebhookEvent"}}
+      responses:
+        "2XX":
+          description: Delivered; any other answer (or none) is tried again with the same id.
+  diary.entry.changed:
+    post:
+      tags: [Webhooks]
+      summary: "An entry's amount, portion, time or group changed"
+      description: The envelope `WebhookEvent` with `type` diary.entry.changed; the fields of `data` are listed in `WebhookData`.
+      requestBody:
+        required: true
+        content:
+          application/json: {schema: {$ref: "#/components/schemas/WebhookEvent"}}
+      responses:
+        "2XX":
+          description: Delivered; any other answer (or none) is tried again with the same id.
+  diary.entry.deleted:
+    post:
+      tags: [Webhooks]
+      summary: "An entry was deleted (its data as it was)"
+      description: The envelope `WebhookEvent` with `type` diary.entry.deleted; the fields of `data` are listed in `WebhookData`.
+      requestBody:
+        required: true
+        content:
+          application/json: {schema: {$ref: "#/components/schemas/WebhookEvent"}}
+      responses:
+        "2XX":
+          description: Delivered; any other answer (or none) is tried again with the same id.
+  diary.day.finished:
+    post:
+      tags: [Webhooks]
+      summary: "The user finished the day: the day's energy against the budget and the macronutrients against their targets"
+      description: The envelope `WebhookEvent` with `type` diary.day.finished; the fields of `data` are listed in `WebhookData`.
+      requestBody:
+        required: true
+        content:
+          application/json: {schema: {$ref: "#/components/schemas/WebhookEvent"}}
+      responses:
+        "2XX":
+          description: Delivered; any other answer (or none) is tried again with the same id.
+  diary.evaluation.ready:
+    post:
+      tags: [Webhooks]
+      summary: "The language model's evaluation of the day was written"
+      description: The envelope `WebhookEvent` with `type` diary.evaluation.ready; the fields of `data` are listed in `WebhookData`.
+      requestBody:
+        required: true
+        content:
+          application/json: {schema: {$ref: "#/components/schemas/WebhookEvent"}}
+      responses:
+        "2XX":
+          description: Delivered; any other answer (or none) is tried again with the same id.
+  budget.exceeded:
+    post:
+      tags: [Webhooks]
+      summary: "Today's eaten energy passed the budget (once a day)"
+      description: The envelope `WebhookEvent` with `type` budget.exceeded; the fields of `data` are listed in `WebhookData`.
+      requestBody:
+        required: true
+        content:
+          application/json: {schema: {$ref: "#/components/schemas/WebhookEvent"}}
+      responses:
+        "2XX":
+          description: Delivered; any other answer (or none) is tried again with the same id.
+  targets.short:
+    post:
+      tags: [Webhooks]
+      summary: "At the hour the user set: the macronutrients still below their targets (only when one is)"
+      description: The envelope `WebhookEvent` with `type` targets.short; the fields of `data` are listed in `WebhookData`.
+      requestBody:
+        required: true
+        content:
+          application/json: {schema: {$ref: "#/components/schemas/WebhookEvent"}}
+      responses:
+        "2XX":
+          description: Delivered; any other answer (or none) is tried again with the same id.
+  diary.nothing_logged:
+    post:
+      tags: [Webhooks]
+      summary: "At the hour the user set: today has no food logged"
+      description: The envelope `WebhookEvent` with `type` diary.nothing_logged; the fields of `data` are listed in `WebhookData`.
+      requestBody:
+        required: true
+        content:
+          application/json: {schema: {$ref: "#/components/schemas/WebhookEvent"}}
+      responses:
+        "2XX":
+          description: Delivered; any other answer (or none) is tried again with the same id.
+  biometric.recorded:
+    post:
+      tags: [Webhooks]
+      summary: "A measurement was recorded (by hand, or a weight or body measurement from the phone's health store; never a private body photo, never a photo's picture)"
+      description: The envelope `WebhookEvent` with `type` biometric.recorded; the fields of `data` are listed in `WebhookData`.
+      requestBody:
+        required: true
+        content:
+          application/json: {schema: {$ref: "#/components/schemas/WebhookEvent"}}
+      responses:
+        "2XX":
+          description: Delivered; any other answer (or none) is tried again with the same id.
+  summary.weekly:
+    post:
+      tags: [Webhooks]
+      summary: "Once the user's week has started (the first day of the week of the user's language): the week before"
+      description: The envelope `WebhookEvent` with `type` summary.weekly; the fields of `data` are listed in `WebhookData`.
+      requestBody:
+        required: true
+        content:
+          application/json: {schema: {$ref: "#/components/schemas/WebhookEvent"}}
+      responses:
+        "2XX":
+          description: Delivered; any other answer (or none) is tried again with the same id.
+  ping:
+    post:
+      tags: [Webhooks]
+      summary: "The test of Settings → Webhooks → Send test"
+      description: The envelope `WebhookEvent` with `type` ping; the fields of `data` are listed in `WebhookData`.
+      requestBody:
+        required: true
+        content:
+          application/json: {schema: {$ref: "#/components/schemas/WebhookEvent"}}
+      responses:
+        "2XX":
+          description: Delivered; any other answer (or none) is tried again with the same id.
 components:
   securitySchemes:
     bearer:
@@ -1160,5 +1300,21 @@ components:
       $ref: "schemas/Target.schema.json"
     TextAnswer:
       $ref: "schemas/TextAnswer.schema.json"
+    WebhookAverages:
+      $ref: "schemas/WebhookAverages.schema.json"
+    WebhookData:
+      $ref: "schemas/WebhookData.schema.json"
+    WebhookEvent:
+      $ref: "schemas/WebhookEvent.schema.json"
+    WebhookEventType:
+      $ref: "schemas/WebhookEventType.schema.json"
+    WebhookFood:
+      $ref: "schemas/WebhookFood.schema.json"
+    WebhookMacro:
+      $ref: "schemas/WebhookMacro.schema.json"
+    WebhookMealGroup:
+      $ref: "schemas/WebhookMealGroup.schema.json"
+    WebhookPortion:
+      $ref: "schemas/WebhookPortion.schema.json"
     WeightInput:
       $ref: "schemas/WeightInput.schema.json"

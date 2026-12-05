@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/WebhookPortion.schema.json",
+  "title": "WebhookPortion",
+  "description": "The portion an entry was logged in.",
+  "type": "object",
+  "required": [
+    "name"
+  ],
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "The portion's name as it was then (\"1 slice\")."
+    },
+    "count": {
+      "type": "number",
+      "description": "How many portions."
+    }
+  }
+}

@@ -9,7 +9,9 @@ import com.github.enerccio.nomd.domain.service.ExerciseService;
 import com.github.enerccio.nomd.domain.service.HealthSyncService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import com.github.enerccio.nomd.domain.webhook.WebhookEvents;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Lazy;
 
 import java.time.LocalDate;
 import java.util.Collection;
@@ -35,6 +37,11 @@ public class HealthSyncServiceImpl implements HealthSyncService {
 
     @Autowired
     private DiaryEntryService diaryEntryService;
+
+    // a new weight or body measurement from the phone is an event of the webhooks
+    @Autowired
+    @Lazy
+    private WebhookEvents webhookEvents;
 
     @Override
     @CommonTx
@@ -89,7 +96,10 @@ public class HealthSyncServiceImpl implements HealthSyncService {
             biometric.setValue(sample.value());
             biometric.setUnit(unit(sample));
             biometric.setOrigin(source);
-            biometricService.save(biometric);
+            Biometric saved = biometricService.save(biometric);
+            if (WebhookEvents.SYNCED_METRICS.contains(saved.getMetric())) {
+                webhookEvents.biometricRecorded(saved);
+            }
             added++;
         }
         log.debug("Synced measurements of {} ({} to {}): {} added, {} changed, {} removed", source, from, to, added,

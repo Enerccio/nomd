@@ -18,8 +18,10 @@ import com.github.enerccio.nomd.domain.repository.DiaryEntryRepository;
 import com.github.enerccio.nomd.domain.service.DiaryDayService;
 import com.github.enerccio.nomd.domain.service.DiaryEntryService;
 import com.github.enerccio.nomd.domain.service.FoodService;
+import com.github.enerccio.nomd.domain.webhook.WebhookEvents;
 import org.hibernate.Hibernate;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Lazy;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -38,6 +40,11 @@ public class DiaryEntryServiceImpl extends ExtendableServiceImpl<DiaryEntry, Dia
 
     @Autowired
     private SettingService settingService;
+
+    // the webhooks' events: added, changed and deleted entries, the budget passed
+    @Autowired
+    @Lazy
+    private WebhookEvents webhookEvents;
 
     @Override
     @CommonTx
@@ -81,6 +88,7 @@ public class DiaryEntryServiceImpl extends ExtendableServiceImpl<DiaryEntry, Dia
             current.setLastPortion(portionKey);
             foodService.saveWithoutModification(current);
         }
+        webhookEvents.entryAdded(saved);
         return saved;
     }
 
@@ -96,7 +104,9 @@ public class DiaryEntryServiceImpl extends ExtendableServiceImpl<DiaryEntry, Dia
         current.setGrams(resolved.grams());
         current.setFactor(resolved.factor());
         current.setTime(time == null || time.isBlank() ? null : time);
-        return save(current);
+        DiaryEntry saved = save(current);
+        webhookEvents.entryChanged(saved);
+        return saved;
     }
 
     @Override
@@ -110,6 +120,7 @@ public class DiaryEntryServiceImpl extends ExtendableServiceImpl<DiaryEntry, Dia
         }
         for (DiaryEntry entry : current) {
             delete(entry, false);
+            webhookEvents.entryDeleted(entry);
         }
     }
 
@@ -123,9 +134,13 @@ public class DiaryEntryServiceImpl extends ExtendableServiceImpl<DiaryEntry, Dia
             if (!current.getDay().equals(day)) {
                 throw new IllegalArgumentException("Not an entry of " + day);
             }
+            boolean moved = !Objects.equals(current.getMealGroup(), mealGroup);
             current.setMealGroup(mealGroup);
             current.setPosition(position++);
-            save(current);
+            DiaryEntry saved = save(current);
+            if (moved) {
+                webhookEvents.entryChanged(saved);
+            }
         }
     }
 
@@ -149,7 +164,9 @@ public class DiaryEntryServiceImpl extends ExtendableServiceImpl<DiaryEntry, Dia
             copy.setMealGroup(mealGroup);
             copy.setPosition(position++);
             copy.setMatchMethod(MatchMethod.MANUAL);
-            copies.add(save(copy));
+            DiaryEntry saved = save(copy);
+            copies.add(saved);
+            webhookEvents.entryAdded(saved);
         }
         return copies;
     }
@@ -200,6 +217,10 @@ public class DiaryEntryServiceImpl extends ExtendableServiceImpl<DiaryEntry, Dia
             }
         }
         delete(entry, false);
+        webhookEvents.entryDeleted(entry);
+        for (DiaryEntry part : parts) {
+            webhookEvents.entryAdded(part);
+        }
         int position = 0;
         for (DiaryEntry other : ordered) {
             other.setMealGroup(group);

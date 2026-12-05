@@ -78,3 +78,4 @@ is unverified, whatever wrote it.
 | `8a8ae82` |  | `claude-opus-5-5` | yes (auto) |
 | `5fe2a1c` |  | `claude-opus-5-5` | yes (auto) |
 | `33da01a` |  | `claude-opus-5-5` | yes (auto) |
+| `61ea3e6` |  | `claude-opus-5-5` | yes (auto) |

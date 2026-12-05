@@ -254,6 +254,22 @@ public class NomdLocalizationBundleSK extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_CARBS_SHARE, "Sacharidy");
         setValue(NM_L.LABEL_FAT_SHARE, "Tuky");
         setValue(NM_L.LABEL_MACRO_TOLERANCE, "Tolerancia ±");
+        setValue(NM_L.LABEL_WEBHOOKS, "Webhooky");
+        setValue(NM_L.LABEL_ADD_WEBHOOK, "Pridať webhook");
+        setValue(NM_L.LABEL_WEBHOOK_URL, "Adresa (URL)");
+        setValue(NM_L.LABEL_WEBHOOK_ENABLED, "Zapnutý");
+        setValue(NM_L.LABEL_WEBHOOK_EVENTS, "Udalosti");
+        setValue(NM_L.LABEL_SEND_TEST, "Odoslať test");
+        setValue(NM_L.LABEL_NEW_SECRET, "Nový tajný kľúč");
+        setValue(NM_L.LABEL_WEBHOOK_SECRET, "Tajný kľúč");
+        setValue(NM_L.LABEL_TARGETS_HOUR, "Chýbajúce makrá o (hodina)");
+        setValue(NM_L.LABEL_NOTHING_LOGGED_HOUR, "Nič nezapísané o (hodina)");
+        setValue(NM_L.LABEL_RECENT_DELIVERIES, "Posledné doručenia");
+        setValue(NM_L.LABEL_DELIVERY_TIME, "Čas");
+        setValue(NM_L.LABEL_DELIVERY_EVENT, "Udalosť");
+        setValue(NM_L.LABEL_DELIVERY_CODE, "Kód");
+        setValue(NM_L.LABEL_DELIVERY_ATTEMPTS, "Pokusy");
+        setValue(NM_L.LABEL_DELIVERY_ERROR, "Problém");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Odinštalované");
@@ -464,6 +480,20 @@ public class NomdLocalizationBundleSK extends TextBundleBase<NM_L> {
         setValue(NM_L.ENUM_RANGE_LAST_MONTH, "Minulý mesiac");
         setValue(NM_L.ENUM_RANGE_LAST_TWO_MONTHS, "Posledné dva mesiace");
         setValue(NM_L.ENUM_RANGE_CUSTOM, "Vlastné");
+        setValue(NM_L.ENUM_WEBHOOK_EVENT_ENTRY_ADDED, "Zapísané jedlo");
+        setValue(NM_L.ENUM_WEBHOOK_EVENT_ENTRY_CHANGED, "Zmenený záznam");
+        setValue(NM_L.ENUM_WEBHOOK_EVENT_ENTRY_DELETED, "Zmazaný záznam");
+        setValue(NM_L.ENUM_WEBHOOK_EVENT_DAY_FINISHED, "Dokončený deň");
+        setValue(NM_L.ENUM_WEBHOOK_EVENT_EVALUATION_READY, "Hotové hodnotenie");
+        setValue(NM_L.ENUM_WEBHOOK_EVENT_BUDGET_EXCEEDED, "Prekročený kalorický rozpočet");
+        setValue(NM_L.ENUM_WEBHOOK_EVENT_TARGETS_SHORT, "Makrá pod cieľom");
+        setValue(NM_L.ENUM_WEBHOOK_EVENT_NOTHING_LOGGED, "Nič nezapísané");
+        setValue(NM_L.ENUM_WEBHOOK_EVENT_BIOMETRIC_RECORDED, "Zapísané meranie");
+        setValue(NM_L.ENUM_WEBHOOK_EVENT_WEEKLY_SUMMARY, "Týždenný súhrn");
+        setValue(NM_L.ENUM_WEBHOOK_EVENT_PING, "Test");
+        setValue(NM_L.ENUM_DELIVERY_STATUS_PENDING, "Čaká");
+        setValue(NM_L.ENUM_DELIVERY_STATUS_DELIVERED, "Doručené");
+        setValue(NM_L.ENUM_DELIVERY_STATUS_FAILED, "Zlyhalo");
 
         // --- ERROR ---
         setValue(NM_L.ERROR_EXTENSION_INSTALL_FAILED, "Rozšírenie sa nepodarilo načítať: %s");
@@ -499,6 +529,7 @@ public class NomdLocalizationBundleSK extends TextBundleBase<NM_L> {
         setValue(NM_L.ERROR_TRANSLATION_RUNNING, "Preklad názvov už beží.");
         setValue(NM_L.ERROR_TRANSLATION_FAILED, "Preklad sa zastavil: %s");
         setValue(NM_L.ERROR_SHARES_NOT_100, "Podiely bielkovín, sacharidov a tukov musia spolu dať 100 %.");
+        setValue(NM_L.ERROR_WEBHOOK_SAVE, "Webhook nebol uložený: %s");
 
         // --- MSG ---
         setValue(NM_L.MSG_EXTENSION_INSTALLED_SUCCESS, "Rozšírenie bolo úspešne načítané.");
@@ -655,6 +686,14 @@ public class NomdLocalizationBundleSK extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_MACROS_AUTOMATIC_HINT, "Každý podiel je časť energetického rozpočtu dňa, v gramoch po 4 kcal na gram bielkovín a sacharidov a 9 tukov; pruh varuje nad svojím podielom plus tolerancia a po dokončení dňa pod ním mínus tolerancia. Vláknina: %s g na 1000 kcal.");
         setValue(NM_L.MSG_SHARES_SUM, "Spolu %s %% rozpočtu.");
         setValue(NM_L.MSG_SHARES_NOT_100, "Spolu %s %% rozpočtu: podiely musia dať 100 %%.");
+        setValue(NM_L.MSG_WEBHOOKS_HINT, "Iné programy (asistent ako Joi, služba oznámení) sa môžu dozvedieť, čo sa deje vo vašom denníku: nomd posiela každú udalosť ako podpísaný JSON na adresu. Príjemca, ktorý neodpovie úspechom, ju dostane znova po 1 minúte, 5 a 30 minútach, 2 a 12 hodinách.");
+        setValue(NM_L.MSG_WEBHOOKS_NOT_ALLOWED, "Webhooky mať nemôžete: povoliť ich môže správca (oprávnenie na správy na vaše adresy).");
+        setValue(NM_L.MSG_WEBHOOK_SECRET_ONCE, "Tajný kľúč podpisuje každú udalosť (X-Nomd-Signature). Skopírujte ho teraz do príjemcu: znova sa nezobrazí.");
+        setValue(NM_L.MSG_WEBHOOK_TEST_DELIVERED, "Test bol doručený (%s).");
+        setValue(NM_L.MSG_WEBHOOK_TEST_FAILED, "Test nebol doručený: %s");
+        setValue(NM_L.MSG_DELETE_WEBHOOK, "Zmazať webhook %s? Jeho čakajúce udalosti sa neodošlú.");
+        setValue(NM_L.MSG_NEW_SECRET_CONFIRM, "Dať %s nový tajný kľúč? Starý okamžite prestane podpisovať.");
+        setValue(NM_L.MSG_WEBHOOK_HOURS_HINT, "Hodiny vášho dňa (Nastavenia → Všeobecné → Deň začína o), kedy sa raz denne vykonajú obe kontroly.");
         setValue(NM_L.DESC_USERNAME, "Vaše meno: celé meno vášho účtu, inak prihlasovacie meno.");
         setValue(NM_L.DESC_LANGUAGE, "Jazyk rozhrania, v ktorom sa má odpovedať.");
         setValue(NM_L.DESC_TODAY, "Dnešný dátum.");

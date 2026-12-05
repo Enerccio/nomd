@@ -53,6 +53,8 @@ Every entity is an `ExtendableEntity`: owner (`userId`), `uuid`, `creation`, `mo
 | `SupplementStack` (`supplement_stacks`) | name | items, days of the week, time, active from and to, whether it logs itself, position |
 | `Cookware` (`cookware`) | name | empty weight, lid weight, photo; `netWeight(gross, withLid)` |
 | `Batch` (`batches`) | recipe, cookware, status (`BatchStatus`: open, finished, discarded) | remaining grams, cooked-on day, keep-for days, closed-on day |
+| `Webhook` (`webhooks`) | name, `enabled`, `secret` (encrypted, `EncryptedStringConverter`) | URL, events (codes of `WebhookEvent`), the hours of `targets.short` and `diary.nothing_logged`, the day each scheduled event was last sent for |
+| `WebhookDelivery` (`webhook_deliveries`) | `webhook_id`, `eventId`, `type`, `status` (`DeliveryStatus`), `attempts`, `nextAttempt` (epoch ms) | the body as signed, the last status code, error and attempt time; see [HTTP API](api.md#webhooks) |
 
 `UserSetting` (per user) and `NomdAppSettings` (per installation, one row; the AI that translates names and the language it
 was last translated into) are `Setting` subclasses with extended attributes only. The user's diary groups (`MealGroup`), the

@@ -6,10 +6,19 @@ import com.github.enerccio.llm.commons.domain.traits.CommonTxReadOnly;
 import com.github.enerccio.nomd.domain.model.impl.DiaryDay;
 import com.github.enerccio.nomd.domain.repository.DiaryDayRepository;
 import com.github.enerccio.nomd.domain.service.DiaryDayService;
+import com.github.enerccio.nomd.domain.webhook.WebhookEvents;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Lazy;
+
 import java.time.LocalDate;
 import java.util.List;
 
 public class DiaryDayServiceImpl extends ExtendableServiceImpl<DiaryDay, DiaryDayRepository> implements DiaryDayService {
+
+    // the webhooks' events: a day finished, an evaluation written
+    @Autowired
+    @Lazy
+    private WebhookEvents webhookEvents;
 
     @Override
     @CommonTxReadOnly
@@ -21,8 +30,13 @@ public class DiaryDayServiceImpl extends ExtendableServiceImpl<DiaryDay, DiaryDa
     @CommonTx
     public DiaryDay setCompleted(LocalDate day, boolean completed) throws Exception {
         DiaryDay row = dayRow(day);
+        boolean finishing = completed && !row.isCompleted();
         row.setCompleted(completed);
-        return save(row);
+        DiaryDay saved = save(row);
+        if (finishing) {
+            webhookEvents.dayFinished(day);
+        }
+        return saved;
     }
 
     @Override
@@ -32,7 +46,9 @@ public class DiaryDayServiceImpl extends ExtendableServiceImpl<DiaryDay, DiaryDa
         row.setAiNote(note == null || note.isBlank() ? null : note);
         row.setAiNoteAt(note == null || note.isBlank() ? null
                 : java.time.LocalDateTime.now().withNano(0).toString());
-        return save(row);
+        DiaryDay saved = save(row);
+        webhookEvents.evaluationReady(day, note);
+        return saved;
     }
 
     @Override
