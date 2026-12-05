@@ -43,6 +43,7 @@ import org.springframework.beans.factory.annotation.Configurable;
 
 import java.time.Duration;
 import java.util.List;
+import java.util.Objects;
 
 /**
  * The settings of the user: the general ones and a panel for every extension that has settings (extensions fill the
@@ -363,7 +364,8 @@ public class UserPart implements WorkspaceComponent {
 
     @PublicAPI(from = "0.1.0",
             returns = @APIReturn(type = void.class),
-            locals = {@APILocals(name = "selectedModel", type = AI.class),
+            locals = {@APILocals(name = "stored", type = UserSetting.class),
+                    @APILocals(name = "selectedModel", type = AI.class),
                     @APILocals(name = "e", type = Exception.class)})
     private void save() {
         if (userSetting == null) {
@@ -371,6 +373,14 @@ public class UserPart implements WorkspaceComponent {
         }
 
         try {
+            UserSetting stored = settingService.getOrCreate(UserSetting.class);
+            if (!Objects.equals(time(stored), time(userSetting))) {
+                // saved elsewhere since this page read them (another window, the phone, a food's page): saving the
+                // page's copy would put back what it holds of every other setting
+                Notification.error(loc.getValue(NM_L.ERROR_SETTINGS_CHANGED_ELSEWHERE));
+                refresh();
+                return;
+            }
             if (!diarySection.validatePrompts()) {
                 Notification.error(loc.getValue(NM_L.ERROR_PROMPTS_INVALID));
                 return;
@@ -395,6 +405,11 @@ public class UserPart implements WorkspaceComponent {
         } catch (Exception e) {
             UIUtils.internalServerError(loc, e);
         }
+    }
+
+    /** When the settings were saved last (a Timestamp read from the database is not equal to a Date of the same time). */
+    private static Long time(UserSetting setting) {
+        return setting.getModification() == null ? null : setting.getModification().getTime();
     }
 
     @PublicAPI(from = "0.1.0",

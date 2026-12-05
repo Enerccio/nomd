@@ -14,7 +14,8 @@ import java.util.Map;
  * biometrics, the basal rate by the chosen equation, the daily energy, the daily energy limit and when the target
  * weight is reached. Nothing of it is stored: it is computed whenever it is read, so an automatic limit always follows
  * the latest weight. A manual limit is the maximum of the user's energy target; an automatic one is
- * {@link Profile#limit()} and leaves the target as it is.
+ * {@link Profile#limit()} and leaves the target as it is. Automatic stays chosen while the daily energy is unknown (no
+ * weight, age, ...); the manual limit holds meanwhile.
  */
 public interface EnergyProfileService {
 

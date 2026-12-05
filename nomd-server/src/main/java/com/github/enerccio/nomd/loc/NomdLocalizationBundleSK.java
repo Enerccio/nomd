@@ -545,6 +545,7 @@ public class NomdLocalizationBundleSK extends TextBundleBase<NM_L> {
         setValue(NM_L.ERROR_SHARES_NOT_100, "Podiely bielkovín, sacharidov a tukov musia spolu dať 100 %.");
         setValue(NM_L.ERROR_WEBHOOK_SAVE, "Webhook nebol uložený: %s");
         setValue(NM_L.ERROR_WATER_ESTIMATE_FAILED, "Odhad vody zlyhal: %s");
+        setValue(NM_L.ERROR_SETTINGS_CHANGED_ELSEWHERE, "Nastavenia sa od otvorenia tejto stránky zmenili inde (v inom okne, v telefóne alebo na stránke potraviny). Znova sa zobrazujú tak, ako sú teraz: urobte zmenu ešte raz.");
 
         // --- MSG ---
         setValue(NM_L.MSG_EXTENSION_INSTALLED_SUCCESS, "Rozšírenie bolo úspešne načítané.");

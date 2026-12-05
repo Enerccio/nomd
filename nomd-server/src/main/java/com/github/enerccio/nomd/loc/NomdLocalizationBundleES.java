@@ -545,6 +545,7 @@ public class NomdLocalizationBundleES extends TextBundleBase<NM_L> {
         setValue(NM_L.ERROR_SHARES_NOT_100, "Las partes de proteínas, carbohidratos y grasas deben sumar 100 %.");
         setValue(NM_L.ERROR_WEBHOOK_SAVE, "El webhook no se guardó: %s");
         setValue(NM_L.ERROR_WATER_ESTIMATE_FAILED, "La estimación del agua falló: %s");
+        setValue(NM_L.ERROR_SETTINGS_CHANGED_ELSEWHERE, "Los ajustes se cambiaron en otro lugar desde que se abrió esta página (otra ventana, el teléfono o la página de un alimento). Se muestran de nuevo tal como están ahora: vuelva a hacer su cambio.");
 
         // --- MSG ---
         setValue(NM_L.MSG_EXTENSION_INSTALLED_SUCCESS, "Extensión cargada correctamente.");

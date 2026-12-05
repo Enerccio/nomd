@@ -545,6 +545,7 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.ERROR_SHARES_NOT_100, "たんぱく質・炭水化物・脂質の割合の合計は 100 % にしてください。");
         setValue(NM_L.ERROR_WEBHOOK_SAVE, "Webhookを保存できませんでした: %s");
         setValue(NM_L.ERROR_WATER_ESTIMATE_FAILED, "水分の推定に失敗しました: %s");
+        setValue(NM_L.ERROR_SETTINGS_CHANGED_ELSEWHERE, "このページを開いた後に、設定が別の場所(別のウィンドウ、スマートフォン、食品のページ)で変更されました。現在の設定を表示し直しました。もう一度変更してください。");
 
         // --- MSG ---
         setValue(NM_L.MSG_EXTENSION_INSTALLED_SUCCESS, "拡張機能を読み込みました。");

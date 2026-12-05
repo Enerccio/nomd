@@ -54,7 +54,9 @@ public class EnergyProfileServiceImpl implements EnergyProfileService {
     @CommonTx
     public Profile save(UserSetting setting, Double manualLimit) throws Exception {
         settingService.save(setting);
-        if (!setting.isAutomaticCalories()) {
+        // automatic stays chosen while the daily energy is unknown (no weight, ...): the limit typed in holds meanwhile
+        boolean computed = setting.isAutomaticCalories() && compute(setting, null, false).automaticPossible();
+        if (!computed && (!setting.isAutomaticCalories() || manualLimit != null)) {
             setLimit(manualLimit);
         }
         return compute(setting, null, false);
@@ -128,12 +130,9 @@ public class EnergyProfileServiceImpl implements EnergyProfileService {
         boolean gaining = target != null && weight != null && target > weight.getValue();
         Double change = null;
         Double limit;
-        if (setting.isAutomaticCalories()) {
-            limit = null;
-            if (dailyEnergy != null) {
-                change = clampChange(setting.getCalorieChange(), dailyEnergy);
-                limit = gaining ? dailyEnergy + change : dailyEnergy - change;
-            }
+        if (setting.isAutomaticCalories() && dailyEnergy != null) {
+            change = clampChange(setting.getCalorieChange(), dailyEnergy);
+            limit = gaining ? dailyEnergy + change : dailyEnergy - change;
         } else if (preview) {
             limit = manualLimit;
         } else {

@@ -75,6 +75,10 @@ The numbers are computed while you edit and nothing computed is stored, so an au
 ![The energy section with its charts](../images/settings-energy.png)
 
 An automatic limit needs your age, sex, height and weight, or a BMR of your own, and says so when it does not have them.
+It stays ticked meanwhile, and the **Daily calorie limit** you type in holds until they are there again.
+
+Settings changed elsewhere since the page was opened (in another window, on the phone, on a food's page) are not
+overwritten: **Save** says so and shows the settings as they are now, and you make your change once more.
 
 ## Nutrition labels
 

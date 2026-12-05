@@ -544,6 +544,7 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.ERROR_SHARES_NOT_100, "The shares of protein, carbohydrates and fat must add up to 100 %.");
         setValue(NM_L.ERROR_WEBHOOK_SAVE, "The webhook was not saved: %s");
         setValue(NM_L.ERROR_WATER_ESTIMATE_FAILED, "Estimating water failed: %s");
+        setValue(NM_L.ERROR_SETTINGS_CHANGED_ELSEWHERE, "The settings were changed elsewhere since this page was opened (another window, the phone or a food's page). They are shown again as they are now: make your change once more.");
 
         // --- MSG ---
         setValue(NM_L.MSG_EXTENSION_INSTALLED_SUCCESS, "Extension loaded successfully.");

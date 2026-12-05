@@ -545,6 +545,7 @@ public class NomdLocalizationBundleDE extends TextBundleBase<NM_L> {
         setValue(NM_L.ERROR_SHARES_NOT_100, "Die Anteile von Eiweiß, Kohlenhydraten und Fett müssen zusammen 100 % ergeben.");
         setValue(NM_L.ERROR_WEBHOOK_SAVE, "Der Webhook wurde nicht gespeichert: %s");
         setValue(NM_L.ERROR_WATER_ESTIMATE_FAILED, "Die Wasserschätzung ist fehlgeschlagen: %s");
+        setValue(NM_L.ERROR_SETTINGS_CHANGED_ELSEWHERE, "Die Einstellungen wurden seit dem Öffnen dieser Seite anderswo geändert (in einem anderen Fenster, auf dem Telefon oder auf der Seite eines Lebensmittels). Sie werden so angezeigt, wie sie jetzt sind: Nehmen Sie Ihre Änderung noch einmal vor.");
 
         // --- MSG ---
         setValue(NM_L.MSG_EXTENSION_INSTALLED_SUCCESS, "Erweiterung erfolgreich geladen.");

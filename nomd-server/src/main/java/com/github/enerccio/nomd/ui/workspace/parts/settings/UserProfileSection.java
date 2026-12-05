@@ -302,7 +302,8 @@ public class UserProfileSection {
         setting.setComputeTdee(computeTdee.getValue());
         setting.setActivityLevel(activityLevel.getValue());
         setting.setExerciseNotBudgeted(exerciseNotBudgeted.getValue());
-        setting.setAutomaticCalories(automatic.getValue() && automatic.isEnabled());
+        // kept while the daily energy is unknown (the box is disabled then): the limit typed in holds meanwhile
+        setting.setAutomaticCalories(automatic.getValue());
         setting.setCalorieChange(change.getValue());
     }
 

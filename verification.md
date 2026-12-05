@@ -89,3 +89,4 @@ is unverified, whatever wrote it.
 | `e1aa5cb` |  | `claude-opus-5-5` | yes (auto) |
 | `2d8cd98` |  | `claude-opus-5-5` | yes (auto) |
 | `2e76917` |  | `claude-opus-5-5` | yes (auto) |
+| `93e400e` |  | `claude-opus-5-5` | yes (auto) |

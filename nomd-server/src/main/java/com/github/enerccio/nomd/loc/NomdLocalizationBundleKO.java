@@ -545,6 +545,7 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.ERROR_SHARES_NOT_100, "단백질, 탄수화물, 지방의 비율을 합하면 100 %가 되어야 합니다.");
         setValue(NM_L.ERROR_WEBHOOK_SAVE, "웹훅을 저장하지 못했습니다: %s");
         setValue(NM_L.ERROR_WATER_ESTIMATE_FAILED, "수분 추정에 실패했습니다: %s");
+        setValue(NM_L.ERROR_SETTINGS_CHANGED_ELSEWHERE, "이 페이지를 연 뒤 설정이 다른 곳(다른 창, 휴대폰 또는 식품 페이지)에서 변경되었습니다. 현재 설정을 다시 표시했습니다. 변경을 한 번 더 해 주세요.");
 
         // --- MSG ---
         setValue(NM_L.MSG_EXTENSION_INSTALLED_SUCCESS, "확장 기능을 불러왔습니다.");

@@ -366,8 +366,7 @@ public class FoodItemView {
                 changed();
             });
             entry.setOnBasisChange(perPortion -> {
-                setting.setLabelEntryPerPortion(perPortion);
-                saveSetting();
+                saveSetting(fresh -> fresh.setLabelEntryPerPortion(perPortion));
                 refresh(true);
             });
             row.add(entry);
@@ -853,16 +852,23 @@ public class FoodItemView {
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "template", type = LabelTemplate.class)})
     private void rememberTemplate(LabelTemplate template) {
-        setting.setLabelTemplate(template.key());
-        saveSetting();
+        saveSetting(fresh -> fresh.setLabelTemplate(template.key()));
     }
 
+    /**
+     * Changes one setting on the settings as they are stored now: the copy read when the page opened may be older than a
+     * save elsewhere (the settings page, the phone), which saving it would undo.
+     */
     @PublicAPI(from = "0.1.0",
             returns = @APIReturn(type = void.class),
-            locals = {@APILocals(name = "e", type = Exception.class)})
-    private void saveSetting() {
+            parameters = {@APIParameter(name = "change", type = Consumer.class)},
+            locals = {@APILocals(name = "fresh", type = UserSetting.class),
+                    @APILocals(name = "e", type = Exception.class)})
+    private void saveSetting(Consumer<UserSetting> change) {
         try {
-            setting = (UserSetting) settingService.save(setting);
+            UserSetting fresh = settingService.getOrCreate(UserSetting.class);
+            change.accept(fresh);
+            setting = (UserSetting) settingService.save(fresh);
         } catch (Exception e) {
             UIUtils.internalServerError(loc, e);
         }
