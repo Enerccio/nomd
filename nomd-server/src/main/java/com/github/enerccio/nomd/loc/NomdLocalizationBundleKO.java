@@ -245,6 +245,7 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_RECIPE_ASSISTANT, "레시피 어시스턴트");
         setValue(NM_L.LABEL_TRANSLATED_NAMES, "번역된 이름");
         setValue(NM_L.LABEL_TRANSLATE_NAMES, "이름 번역");
+        setValue(NM_L.LABEL_CLONE_PROVIDER, "추론 제공자 복제");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "설치 제거됨");

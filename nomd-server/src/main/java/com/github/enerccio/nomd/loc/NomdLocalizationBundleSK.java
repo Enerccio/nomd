@@ -245,6 +245,7 @@ public class NomdLocalizationBundleSK extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_RECIPE_ASSISTANT, "Asistent receptov");
         setValue(NM_L.LABEL_TRANSLATED_NAMES, "Preložené názvy");
         setValue(NM_L.LABEL_TRANSLATE_NAMES, "Preložiť názvy");
+        setValue(NM_L.LABEL_CLONE_PROVIDER, "Klonovať poskytovateľa inferencie");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Odinštalované");

@@ -245,6 +245,7 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_RECIPE_ASSISTANT, "レシピアシスタント");
         setValue(NM_L.LABEL_TRANSLATED_NAMES, "翻訳された名前");
         setValue(NM_L.LABEL_TRANSLATE_NAMES, "名前を翻訳");
+        setValue(NM_L.LABEL_CLONE_PROVIDER, "推論プロバイダーを複製");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "アンインストール済み");

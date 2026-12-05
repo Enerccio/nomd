@@ -15,6 +15,7 @@ import com.github.enerccio.llm.commons.ui.dialogs.AIDialog;
 import com.github.enerccio.llm.commons.ui.dialogs.AILimitInfoDialog;
 import com.github.enerccio.llm.commons.ui.dialogs.AILimitsDialog;
 import com.github.enerccio.llm.commons.ui.dialogs.ConfirmDialog;
+import com.github.enerccio.llm.commons.ui.dialogs.TextInputDialog;
 import com.github.enerccio.nomd.ui.workspace.Workspace;
 import com.github.enerccio.nomd.ui.workspace.WorkspaceComponent;
 import com.github.enerccio.llm.commons.utils.UIUtils;
@@ -57,6 +58,7 @@ public class PhoneAIPart implements WorkspaceComponent {
     private Button addModelButton;
     private final Map<Long, Usage> usages = new HashMap<>();
     private boolean administrator;
+    private boolean canCreate;
 
     public PhoneAIPart(Workspace workspace) {
         this.workspace = workspace;
@@ -139,6 +141,7 @@ public class PhoneAIPart implements WorkspaceComponent {
             returns = @APIReturn(type = Component.class),
             parameters = {@APIParameter(name = "ai", type = AI.class)},
             locals = {@APILocals(name = "editButton", type = Button.class),
+                    @APILocals(name = "cloneButton", type = Button.class),
                     @APILocals(name = "deleteButton", type = Button.class),
                     @APILocals(name = "infoButton", type = Button.class),
                     @APILocals(name = "limitsButton", type = Button.class),
@@ -150,6 +153,9 @@ public class PhoneAIPart implements WorkspaceComponent {
             dialog.create();
             dialog.open();
         });
+
+        Button cloneButton = new Button(Solid.CLONE.create(), event -> cloneProvider(ai));
+        cloneButton.setTooltipText(loc.getValue(NM_L.LABEL_CLONE_PROVIDER));
 
         Button deleteButton = new Button(Solid.TRASH.create(), event ->
                 ConfirmDialog.show(loc.getValue(L.MSG_CONFIRM_DELETE), () -> {
@@ -175,9 +181,10 @@ public class PhoneAIPart implements WorkspaceComponent {
         boolean own = aiService.isOwnedByCurrentUser(ai);
         editButton.setVisible(own);
         deleteButton.setVisible(own);
+        cloneButton.setVisible(own && canCreate);
         limitsButton.setVisible(own && ai.isShared() && administrator);
 
-        HorizontalLayout actions = new HorizontalLayout(infoButton, limitsButton, editButton, deleteButton);
+        HorizontalLayout actions = new HorizontalLayout(infoButton, limitsButton, editButton, cloneButton, deleteButton);
         actions.setSpacing(false);
         actions.setAlignItems(FlexComponent.Alignment.CENTER);
         actions.addClassName(CssStyles.FLEX_SHRINK_0);
@@ -205,7 +212,8 @@ public class PhoneAIPart implements WorkspaceComponent {
             administrator = aiService.isAdministrator();
             usages.clear();
             usageService.findAllForUser().forEach(usage -> usages.put(usage.getAi().getId(), usage));
-            addModelButton.setVisible(aiService.canCreate());
+            canCreate = aiService.canCreate();
+            addModelButton.setVisible(canCreate);
             grid.setItems(connections);
         } catch (Exception e) {
             UIUtils.internalServerError(loc, e);
@@ -228,5 +236,26 @@ public class PhoneAIPart implements WorkspaceComponent {
 
     private static String formatTokens(long tokens) {
         return NumberFormat.getIntegerInstance().format(tokens);
+    }
+
+    /** A copy of the provider under a new name: its API key too, which the provider's site often won't show a second time. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "ai", type = AI.class)})
+    private void cloneProvider(AI ai) {
+        new TextInputDialog.Builder(loc.getValue(NM_L.LABEL_CLONE_PROVIDER), name -> {
+            try {
+                aiService.cloneAI(ai, name);
+                refreshGrid();
+            } catch (Exception e) {
+                UIUtils.internalServerError(loc, e);
+            }
+        })
+                .showCancel(true)
+                .messageRequired()
+                .inputMessageLabel(loc.getValue(L.LABEL_NAME))
+                .initialValue(ai.getName() + " (" + loc.getValue(L.LABEL_COPY) + ")")
+                .build()
+                .open();
     }
 }

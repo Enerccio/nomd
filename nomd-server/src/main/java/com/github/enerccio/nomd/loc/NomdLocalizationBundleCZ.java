@@ -245,6 +245,7 @@ public class NomdLocalizationBundleCZ extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_RECIPE_ASSISTANT, "Asistent receptů");
         setValue(NM_L.LABEL_TRANSLATED_NAMES, "Přeložené názvy");
         setValue(NM_L.LABEL_TRANSLATE_NAMES, "Přeložit názvy");
+        setValue(NM_L.LABEL_CLONE_PROVIDER, "Klonovat poskytovatele inference");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Odinstalováno");

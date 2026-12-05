@@ -74,6 +74,10 @@ The tab **General Settings** holds the limits and what the model can do:
 Press **OK** to save. The pencil of a model in the list edits it, the bin deletes it (to the [trash](trash.md)); the list also shows how many tokens
 each model got and generated for you.
 
+The **clone** button (two sheets, next to the pencil) makes a copy of one of your models under a new name, with its API key and every setting
+(not its sharing, its limits or its usage). That is the way to a second model on the same service: many services show a key only once, so you
+could not type it into a new provider. Change the copy's **Model** and save. The button is there when you may make models of your own.
+
 ## Which model nomd asks
 
 Your requests go to the **Default Model** of [Settings → General Settings](settings.md#general). When you have not chosen one and have only one model, that

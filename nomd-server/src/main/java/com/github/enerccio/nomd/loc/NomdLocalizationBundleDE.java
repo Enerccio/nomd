@@ -245,6 +245,7 @@ public class NomdLocalizationBundleDE extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_RECIPE_ASSISTANT, "Rezeptassistent");
         setValue(NM_L.LABEL_TRANSLATED_NAMES, "Übersetzte Namen");
         setValue(NM_L.LABEL_TRANSLATE_NAMES, "Namen übersetzen");
+        setValue(NM_L.LABEL_CLONE_PROVIDER, "Inferenzanbieter klonen");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Deinstalliert");

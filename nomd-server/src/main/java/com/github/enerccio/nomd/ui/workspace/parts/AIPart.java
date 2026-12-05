@@ -11,6 +11,7 @@ import com.github.enerccio.llm.commons.domain.security.model.User;
 import com.github.enerccio.llm.commons.domain.service.AIService;
 import com.github.enerccio.llm.commons.domain.service.UsageService;
 import com.github.enerccio.llm.commons.domain.traits.APILocals;
+import com.github.enerccio.llm.commons.domain.traits.APIParameter;
 import com.github.enerccio.llm.commons.domain.traits.APIReturn;
 import com.github.enerccio.llm.commons.domain.traits.Extendable;
 import com.github.enerccio.llm.commons.domain.traits.PublicAPI;
@@ -57,6 +58,7 @@ public class AIPart implements WorkspaceComponent {
     private Button addModelButton;
     private final Map<Long, Usage> usages = new HashMap<>();
     private boolean administrator;
+    private boolean canCreate;
     private VerticalLayout mainLayout;
 
     public AIPart(Workspace workspace) {
@@ -144,6 +146,9 @@ public class AIPart implements WorkspaceComponent {
                 dialog.open();
             });
 
+            Button cloneButton = new Button(Solid.CLONE.create(), event -> cloneProvider(ai));
+            cloneButton.setTooltipText(loc.getValue(NM_L.LABEL_CLONE_PROVIDER));
+
             Button deleteButton = new Button(Solid.TRASH.create(), event ->
                     ConfirmDialog.show(loc.getValue(L.MSG_CONFIRM_DELETE), () -> {
                         try {
@@ -168,9 +173,10 @@ public class AIPart implements WorkspaceComponent {
             boolean own = aiService.isOwnedByCurrentUser(ai);
             editButton.setVisible(own);
             deleteButton.setVisible(own);
+            cloneButton.setVisible(own && canCreate);
             limitsButton.setVisible(own && ai.isShared() && administrator);
 
-            actions.add(infoButton, limitsButton, editButton, deleteButton);
+            actions.add(infoButton, limitsButton, editButton, cloneButton, deleteButton);
             return actions;
         }).setHeader("").setFlexGrow(0).setWidth(UIConstants.TOOL_COLUMN_SIZE_GIANT);
 
@@ -203,7 +209,8 @@ public class AIPart implements WorkspaceComponent {
             administrator = aiService.isAdministrator();
             usages.clear();
             usageService.findAllForUser().forEach(usage -> usages.put(usage.getAi().getId(), usage));
-            addModelButton.setVisible(aiService.canCreate());
+            canCreate = aiService.canCreate();
+            addModelButton.setVisible(canCreate);
             grid.setItems(connections);
         } catch (Exception e) {
             UIUtils.internalServerError(loc, e);
@@ -226,5 +233,26 @@ public class AIPart implements WorkspaceComponent {
 
     private static String formatTokens(long tokens) {
         return NumberFormat.getIntegerInstance().format(tokens);
+    }
+
+    /** A copy of the provider under a new name: its API key too, which the provider's site often won't show a second time. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "ai", type = AI.class)})
+    private void cloneProvider(AI ai) {
+        new TextInputDialog.Builder(loc.getValue(NM_L.LABEL_CLONE_PROVIDER), name -> {
+            try {
+                aiService.cloneAI(ai, name);
+                refreshGrid();
+            } catch (Exception e) {
+                UIUtils.internalServerError(loc, e);
+            }
+        })
+                .showCancel(true)
+                .messageRequired()
+                .inputMessageLabel(loc.getValue(L.LABEL_NAME))
+                .initialValue(ai.getName() + " (" + loc.getValue(L.LABEL_COPY) + ")")
+                .build()
+                .open();
     }
 }
