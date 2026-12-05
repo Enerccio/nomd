@@ -8,6 +8,7 @@ import com.github.enerccio.nomd.domain.model.impl.DiaryEntry;
 import com.github.enerccio.nomd.domain.model.impl.Food;
 import com.github.enerccio.nomd.domain.model.impl.SupplementStack;
 import com.github.enerccio.nomd.domain.repository.SupplementStackRepository;
+import com.github.enerccio.nomd.domain.service.TrackingStartService;
 import com.github.enerccio.nomd.domain.service.DiaryDayService;
 import com.github.enerccio.nomd.domain.service.DiaryEntryService;
 import com.github.enerccio.nomd.domain.service.FoodService;
@@ -23,6 +24,9 @@ import java.util.Set;
 
 public class SupplementStackServiceImpl extends ExtendableServiceImpl<SupplementStack, SupplementStackRepository>
         implements SupplementStackService {
+
+    @Autowired
+    private TrackingStartService trackingStart;
 
     @Autowired
     private FoodService foodService;
@@ -91,6 +95,7 @@ public class SupplementStackServiceImpl extends ExtendableServiceImpl<Supplement
     @Override
     @CommonTx
     public List<DiaryEntry> take(SupplementStack stack, LocalDate day) throws Exception {
+        trackingStart.checkOpen(day);
         List<DiaryEntry> taken = entries(stack, day);
         if (!taken.isEmpty()) {
             return taken;
@@ -118,7 +123,7 @@ public class SupplementStackServiceImpl extends ExtendableServiceImpl<Supplement
     @Override
     @CommonTx
     public int logAutomatic(LocalDate day, LocalDate today) throws Exception {
-        if (day.isAfter(today) || diaryEntryService.isCompleted(day)) {
+        if (day.isAfter(today) || trackingStart.isHidden(day) || diaryEntryService.isCompleted(day)) {
             return 0;
         }
         Set<Long> skipped = diaryDayService.findSkippedStacks(day);

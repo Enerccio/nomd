@@ -3,6 +3,7 @@ package com.github.enerccio.nomd.domain.service.impl;
 import com.github.enerccio.llm.commons.domain.traits.CommonTx;
 import com.github.enerccio.nomd.domain.model.impl.Biometric;
 import com.github.enerccio.nomd.domain.model.impl.Exercise;
+import com.github.enerccio.nomd.domain.service.TrackingStartService;
 import com.github.enerccio.nomd.domain.service.BiometricService;
 import com.github.enerccio.nomd.domain.service.DiaryEntryService;
 import com.github.enerccio.nomd.domain.service.ExerciseService;
@@ -30,6 +31,9 @@ public class HealthSyncServiceImpl implements HealthSyncService {
     private static final String CODE = "[a-z0-9_]{1,32}";
 
     @Autowired
+    private TrackingStartService trackingStart;
+
+    @Autowired
     private BiometricService biometricService;
 
     @Autowired
@@ -46,6 +50,12 @@ public class HealthSyncServiceImpl implements HealthSyncService {
     @Override
     @CommonTx
     public Result syncBiometrics(String source, Date from, Date to, Collection<String> metrics, List<Sample> samples)
+            throws Exception {
+        // what the phone has is kept also before the start of the tracking (hidden there), and not twice
+        return trackingStart.everything(() -> biometrics(source, from, to, metrics, samples));
+    }
+
+    private Result biometrics(String source, Date from, Date to, Collection<String> metrics, List<Sample> samples)
             throws Exception {
         code(source, "source");
         if (from == null || to == null || !from.before(to)) {
@@ -110,6 +120,10 @@ public class HealthSyncServiceImpl implements HealthSyncService {
     @Override
     @CommonTx
     public Result syncWorkouts(String source, LocalDate from, LocalDate to, List<Workout> workouts) throws Exception {
+        return trackingStart.everything(() -> workouts(source, from, to, workouts));
+    }
+
+    private Result workouts(String source, LocalDate from, LocalDate to, List<Workout> workouts) throws Exception {
         code(source, "source");
         if (from == null || to == null || to.isBefore(from)) {
             throw new IllegalArgumentException("The days must not end before they start");

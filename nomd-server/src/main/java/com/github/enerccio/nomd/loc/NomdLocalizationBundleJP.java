@@ -284,6 +284,7 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_WATER_REASON, "推定の根拠");
         setValue(NM_L.LABEL_ASK_AI, "AIに聞く");
         setValue(NM_L.LABEL_SAVE_CHECKED, "チェックしたものを保存");
+        setValue(NM_L.LABEL_TRACKING_START, "記録の開始日");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "アンインストール済み");
@@ -731,6 +732,7 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_WATER_ESTIMATE_DIARY_HINT, "水分の値がない記録済みの食品すべての水分を推定");
         setValue(NM_L.MSG_WATER_ESTIMATE_FOOD_HINT, "この食品（レシピなら材料）の水分をAIで推定");
         setValue(NM_L.MSG_HINT_WATER_ESTIMATED, "水分（100 gあたり %s g）はAIの推定です。値を入力すると置き換わります。");
+        setValue(NM_L.MSG_TRACKING_START_HINT, "この日より前の日付のものは、どこにも表示されず(日記、測定、統計、アシスタント、スマートフォン)変更もできませんが、保存は続きます。空欄:すべて表示します。");
         setValue(NM_L.DESC_USERNAME, "あなたの名前：アカウントの氏名。ない場合はログイン名。");
         setValue(NM_L.DESC_LANGUAGE, "インターフェースの言語。回答に使う言語です。");
         setValue(NM_L.DESC_TODAY, "今日の日付。");

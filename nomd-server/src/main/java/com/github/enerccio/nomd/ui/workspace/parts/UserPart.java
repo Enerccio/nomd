@@ -35,6 +35,7 @@ import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.select.Select;
+import com.vaadin.flow.component.datepicker.DatePicker;
 import com.vaadin.flow.component.timepicker.TimePicker;
 import com.vaadin.flow.component.tabs.TabSheet;
 import com.github.enerccio.llm.commons.ui.components.ApiKeysView;
@@ -42,6 +43,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Configurable;
 
 import java.time.Duration;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Objects;
 
@@ -77,6 +80,7 @@ public class UserPart implements WorkspaceComponent {
     private ComboBox<AI> defaultModelCombo;
     private Select<Boolean> portionsFirstSelect;
     private TimePicker dayStartPicker;
+    private DatePicker trackingStartPicker;
 
     // age, sex, height, weight and the daily energy
     private final UserProfileSection profileSection = new UserProfileSection();
@@ -134,7 +138,7 @@ public class UserPart implements WorkspaceComponent {
 
         FormLayout defaultsFormLayout = new FormLayout();
         defaultsFormLayout.setWidthFull();
-        defaultsFormLayout.add(defaultModelCombo, portionsFirstSelect, dayStartPicker);
+        defaultsFormLayout.add(defaultModelCombo, portionsFirstSelect, dayStartPicker, trackingStartPicker);
 
         Div generalLayout = new Div(defaultsFormLayout, profileSection.create());
         generalLayout.addClassName(NomdCssStyles.SETTINGS_GENERAL);
@@ -259,6 +263,10 @@ public class UserPart implements WorkspaceComponent {
         dayStartPicker = new TimePicker(loc.getValue(NM_L.LABEL_DAY_STARTS));
         dayStartPicker.setStep(Duration.ofMinutes(15));
         dayStartPicker.setHelperText(loc.getValue(NM_L.MSG_DAY_START_HINT));
+        trackingStartPicker = new DatePicker(loc.getValue(NM_L.LABEL_TRACKING_START));
+        trackingStartPicker.setLocale(loc.getLocale());
+        trackingStartPicker.setClearButtonVisible(true);
+        trackingStartPicker.setHelperText(loc.getValue(NM_L.MSG_TRACKING_START_HINT));
     }
 
     @PublicAPI(from = "0.1.0",
@@ -289,6 +297,8 @@ public class UserPart implements WorkspaceComponent {
             }
             portionsFirstSelect.setValue(userSetting.isPortionsFirst());
             dayStartPicker.setValue(userSetting.getDayStart());
+            trackingStartPicker.setMax(userSetting.dayOf(LocalDateTime.now()));
+            trackingStartPicker.setValue(userSetting.getTrackingStart());
             profileSection.load(userSetting);
             labelsSection.load(userSetting);
             diarySection.load(userSetting);
@@ -366,6 +376,7 @@ public class UserPart implements WorkspaceComponent {
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "stored", type = UserSetting.class),
                     @APILocals(name = "selectedModel", type = AI.class),
+                    @APILocals(name = "trackingStart", type = LocalDate.class),
                     @APILocals(name = "e", type = Exception.class)})
     private void save() {
         if (userSetting == null) {
@@ -395,6 +406,9 @@ public class UserPart implements WorkspaceComponent {
             userSetting.setPortionsFirst(Boolean.TRUE.equals(portionsFirstSelect.getValue()));
             userSetting.setDayStart(dayStartPicker.getValue() == null ? UserSetting.DEFAULT_DAY_START
                     : dayStartPicker.getValue().withSecond(0).withNano(0));
+            LocalDate trackingStart = trackingStartPicker.getValue();
+            userSetting.setTrackingStart(trackingStart == null || trackingStart.isAfter(userSetting.dayOf(LocalDateTime.now()))
+                    ? null : trackingStart);
             labelsSection.apply(userSetting);
             diarySection.apply(userSetting);
             targetsSection.apply();

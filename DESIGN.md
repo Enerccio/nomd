@@ -1223,6 +1223,19 @@ are long (years), so the trend view needs ranges from a month to all of it.
   checks the user's day every 30 seconds off the page (`ui.DayTurn`) and pushes only a change; the iPhone app waits for
   the next start from the day's `dayStart` and checks again when it comes to the foreground (no server push).
 
+### Start of the tracking (decided, built)
+
+- One date in Settings → General, **Tracking starts on** (`UserSetting.trackingStart`), for starting over: nothing dated
+  before it is shown anywhere (the diary, water, notes, the day's evaluations, exercise, measurements and body photos,
+  statistics and streaks, the language model's data and tools, the HTTP API and so the phone, the lists of logged foods),
+  and the user changes nothing there (`TrackingStartService.BeforeStartException`, a `DayCompletedException`: the
+  same refusal as a finished day, 409 in the API). It is kept: clearing the date shows everything again.
+- The services clamp what they read (`TrackingStartService.clamp`, `isHidden`), so every reader follows; the
+  repositories stay unfiltered. What the program follows up itself still reaches the old entries (a portion's new
+  weight, a recipe computed again). The data file's export and import and the health sync run in
+  `TrackingStartService.everything`: they see and keep all the data (an old import is kept, hidden).
+- Foods, recipes, kitchenware, targets and settings are not dated and stay. The date cannot be in the future.
+
 ### Buying: receipts in, foods out
 
 Czech shops have digital receipts (Lidl Plus, Albert, Billa, Kaufland). A receipt (photo, PDF or the app's export)

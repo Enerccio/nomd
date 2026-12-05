@@ -136,6 +136,9 @@ The desktop workspace is a vertical tab sheet. Each tab is a **part**, a class t
 - `FoodService`: foods, their values, recipes (`computeRecipe`, `computeValues`), the cache of reference foods (`cache`), search.
 - `FoodEditService`: the saves that cascade (see above).
 - `DiaryEntryService`, `DiaryDayService`: entries (a finished day refuses user changes with `DayCompletedException`) and days.
+- `TrackingStartService`: the user's start of the tracking. The services clamp their dated reads with it and refuse
+  user changes before it (`BeforeStartException`, a `DayCompletedException`); `everything(work)` reads and writes
+  without it (the data file, the health sync).
 - `FoodDatabaseImportService`, `NameTranslationService`: see [Food databases](food-databases.md).
 - `DiaryAssistantService`: see [Language model](language-model.md).
 - `EnergyProfileService` (with `EnergyCalculator`): BMR, TDEE, the daily limit and the budget.

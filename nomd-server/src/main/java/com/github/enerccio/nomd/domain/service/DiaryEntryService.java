@@ -22,7 +22,11 @@ public interface DiaryEntryService extends ExtendableService<DiaryEntry, DiaryEn
     /** A change of a day the user has marked completed. */
     class DayCompletedException extends IllegalStateException {
         public DayCompletedException(LocalDate day) {
-            super("The day " + day + " is completed");
+            this(day, "The day " + day + " is completed");
+        }
+
+        protected DayCompletedException(LocalDate day, String message) {
+            super(message);
         }
     }
 

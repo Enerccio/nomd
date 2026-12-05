@@ -7,6 +7,7 @@ import com.github.enerccio.nomd.domain.exercise.Activity;
 import com.github.enerccio.nomd.domain.exercise.ActivityCatalog;
 import com.github.enerccio.nomd.domain.model.impl.Exercise;
 import com.github.enerccio.nomd.domain.repository.ExerciseRepository;
+import com.github.enerccio.nomd.domain.service.TrackingStartService;
 import com.github.enerccio.nomd.domain.service.BiometricService;
 import com.github.enerccio.nomd.domain.service.DiaryEntryService;
 import com.github.enerccio.nomd.domain.service.ExerciseService;
@@ -16,6 +17,9 @@ import java.time.LocalDate;
 import java.util.List;
 
 public class ExerciseServiceImpl extends ExtendableServiceImpl<Exercise, ExerciseRepository> implements ExerciseService {
+
+    @Autowired
+    private TrackingStartService trackingStart;
 
     @Autowired
     private com.github.enerccio.nomd.loc.UserLanguage userLanguage;
@@ -32,7 +36,7 @@ public class ExerciseServiceImpl extends ExtendableServiceImpl<Exercise, Exercis
     @Override
     @CommonTxReadOnly
     public List<Exercise> findDays(LocalDate from, LocalDate to) throws Exception {
-        return getRepository().findByDays(currentUser, from, to);
+        return getRepository().findByDays(currentUser, trackingStart.clamp(from), to);
     }
 
     @Override
@@ -114,6 +118,7 @@ public class ExerciseServiceImpl extends ExtendableServiceImpl<Exercise, Exercis
     }
 
     private void checkOpen(LocalDate day) throws Exception {
+        trackingStart.checkOpen(day);
         if (diaryEntryService.isCompleted(day)) {
             throw new DiaryEntryService.DayCompletedException(day);
         }

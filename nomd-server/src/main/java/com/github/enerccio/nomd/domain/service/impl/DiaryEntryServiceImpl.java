@@ -15,6 +15,7 @@ import com.github.enerccio.nomd.domain.model.impl.Food;
 import com.github.enerccio.nomd.domain.model.impl.RecipeIngredient;
 import com.github.enerccio.nomd.domain.model.impl.settings.UserSetting;
 import com.github.enerccio.nomd.domain.repository.DiaryEntryRepository;
+import com.github.enerccio.nomd.domain.service.TrackingStartService;
 import com.github.enerccio.nomd.domain.service.DiaryDayService;
 import com.github.enerccio.nomd.domain.service.DiaryEntryService;
 import com.github.enerccio.nomd.domain.service.FoodService;
@@ -31,6 +32,9 @@ import java.util.Map;
 import java.util.Objects;
 
 public class DiaryEntryServiceImpl extends ExtendableServiceImpl<DiaryEntry, DiaryEntryRepository> implements DiaryEntryService {
+
+    @Autowired
+    private TrackingStartService trackingStart;
 
     @Autowired
     private FoodService foodService;
@@ -246,7 +250,7 @@ public class DiaryEntryServiceImpl extends ExtendableServiceImpl<DiaryEntry, Dia
     @Override
     @CommonTxReadOnly
     public List<DiaryEntry> findDays(LocalDate from, LocalDate to) throws Exception {
-        List<DiaryEntry> entries = getRepository().findByDays(currentUser, from, to);
+        List<DiaryEntry> entries = getRepository().findByDays(currentUser, trackingStart.clamp(from), to);
         for (DiaryEntry entry : entries) {
             // the diary shows the food after the session is gone
             entry.setFood((Food) Hibernate.unproxy(entry.getFood()));
@@ -257,14 +261,14 @@ public class DiaryEntryServiceImpl extends ExtendableServiceImpl<DiaryEntry, Dia
     @Override
     @CommonTxReadOnly
     public List<LocalDate> findLoggedDays(LocalDate from, LocalDate to) throws Exception {
-        return getRepository().findLoggedDays(currentUser, from, to);
+        return getRepository().findLoggedDays(currentUser, trackingStart.clamp(from), to);
     }
 
     @Override
     @CommonTxReadOnly
     public Map<Nutrient, Double> totals(LocalDate from, LocalDate to) throws Exception {
         Map<Nutrient, Double> totals = new EnumMap<>(Nutrient.class);
-        for (Map.Entry<String, Double> sum : getRepository().sumNutrients(currentUser, from, to).entrySet()) {
+        for (Map.Entry<String, Double> sum : getRepository().sumNutrients(currentUser, trackingStart.clamp(from), to).entrySet()) {
             Nutrient nutrient = Nutrient.ofCode(sum.getKey());
             if (nutrient != null) {
                 totals.put(nutrient, sum.getValue());
@@ -283,6 +287,7 @@ public class DiaryEntryServiceImpl extends ExtendableServiceImpl<DiaryEntry, Dia
     }
 
     private void checkOpen(LocalDate day) throws Exception {
+        trackingStart.checkOpen(day);
         if (isCompleted(day)) {
             throw new DayCompletedException(day);
         }

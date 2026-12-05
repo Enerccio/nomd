@@ -284,6 +284,7 @@ public class NomdLocalizationBundleCZ extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_WATER_REASON, "Na čem odhad stojí");
         setValue(NM_L.LABEL_ASK_AI, "Zeptat se AI");
         setValue(NM_L.LABEL_SAVE_CHECKED, "Uložit zaškrtnuté");
+        setValue(NM_L.LABEL_TRACKING_START, "Sledování začíná dne");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Odinstalováno");
@@ -731,6 +732,7 @@ public class NomdLocalizationBundleCZ extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_WATER_ESTIMATE_DIARY_HINT, "Odhadnout vodu všech zapsaných potravin, které ji nemají");
         setValue(NM_L.MSG_WATER_ESTIMATE_FOOD_HINT, "Odhadnout vodu této potraviny (u receptu jeho surovin) pomocí AI");
         setValue(NM_L.MSG_HINT_WATER_ESTIMATED, "Voda (%s g na 100 g) je odhad AI; zadejte hodnotu, která ho nahradí.");
+        setValue(NM_L.MSG_TRACKING_START_HINT, "Nic s datem před tímto dnem se nikde nezobrazuje (deník, měření, statistiky, asistent, telefon) a nelze to měnit, ale zůstává uloženo. Prázdné: zobrazuje se vše.");
         setValue(NM_L.DESC_USERNAME, "Vaše jméno: celé jméno účtu, jinak přihlašovací jméno.");
         setValue(NM_L.DESC_LANGUAGE, "Jazyk rozhraní, ve kterém se má odpovídat.");
         setValue(NM_L.DESC_TODAY, "Dnešní datum.");

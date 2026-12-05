@@ -43,6 +43,14 @@ public class UserSetting extends BaseUserSetting {
     @Transient
     private String dayStart;
 
+    /**
+     * {@code yyyy-MM-dd}: the day the user's tracking starts (again); nothing dated before it is shown anywhere, but it
+     * stays stored. {@code null}: everything is shown.
+     */
+    @ExtendedAttribute
+    @Transient
+    private String trackingStart;
+
     /** JSON array of the user's diary groups ({@link MealGroup}), {@code null} for the default ones. */
     @ExtendedAttribute
     @Transient
@@ -218,6 +226,15 @@ public class UserSetting extends BaseUserSetting {
 
     public void setDayStart(LocalTime dayStart) {
         this.dayStart = dayStart == null ? null : dayStart.toString();
+    }
+
+    /** The day the user's tracking starts, {@code null} when everything is shown. */
+    public LocalDate getTrackingStart() {
+        return trackingStart == null || trackingStart.isBlank() ? null : LocalDate.parse(trackingStart);
+    }
+
+    public void setTrackingStart(LocalDate trackingStart) {
+        this.trackingStart = trackingStart == null ? null : trackingStart.toString();
     }
 
     /** The user's day of the moment: before the day start it is still the day before. */

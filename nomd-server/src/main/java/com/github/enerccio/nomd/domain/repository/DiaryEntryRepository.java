@@ -20,8 +20,8 @@ public interface DiaryEntryRepository extends ExtendableRepository<DiaryEntry> {
     /** The user's entries of the food (not deleted). */
     List<DiaryEntry> findByFood(User user, Food food) throws Exception;
 
-    /** The ids of the foods (and recipes) the user logged, each once, not deleted entries. */
-    List<Long> findLoggedFoodIds(User user) throws Exception;
+    /** The ids of the foods (and recipes) the user logged from the day on ({@code null}: ever), each once, not deleted entries. */
+    List<Long> findLoggedFoodIds(User user, LocalDate from) throws Exception;
 
     /** Every user's entries of the food, not deleted (a shared food's, when its database is imported again). */
     List<DiaryEntry> findAllByFood(Food food) throws Exception;

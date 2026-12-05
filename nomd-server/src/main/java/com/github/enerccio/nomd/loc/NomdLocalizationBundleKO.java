@@ -284,6 +284,7 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_WATER_REASON, "추정의 근거");
         setValue(NM_L.LABEL_ASK_AI, "AI에게 묻기");
         setValue(NM_L.LABEL_SAVE_CHECKED, "선택한 항목 저장");
+        setValue(NM_L.LABEL_TRACKING_START, "기록 시작일");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "설치 제거됨");
@@ -731,6 +732,7 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_WATER_ESTIMATE_DIARY_HINT, "수분 값이 없는 기록된 모든 식품의 수분 추정");
         setValue(NM_L.MSG_WATER_ESTIMATE_FOOD_HINT, "이 식품(레시피는 재료)의 수분을 AI로 추정");
         setValue(NM_L.MSG_HINT_WATER_ESTIMATED, "수분(100 g당 %s g)은 AI 추정입니다. 값을 입력하면 대체됩니다.");
+        setValue(NM_L.MSG_TRACKING_START_HINT, "이 날짜 이전의 기록은 어디에도 표시되지 않고(일기, 측정, 통계, 어시스턴트, 휴대폰) 변경할 수도 없지만 저장은 유지됩니다. 비워 두면 모두 표시합니다.");
         setValue(NM_L.DESC_USERNAME, "사용자의 이름: 계정의 전체 이름이며, 없으면 로그인 이름.");
         setValue(NM_L.DESC_LANGUAGE, "인터페이스 언어이자 답변에 사용할 언어.");
         setValue(NM_L.DESC_TODAY, "오늘 날짜.");

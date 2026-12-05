@@ -10,6 +10,7 @@ import com.github.enerccio.nomd.domain.model.impl.DiaryEntry;
 import com.github.enerccio.nomd.domain.model.impl.Food;
 import com.github.enerccio.nomd.domain.model.impl.RecipeIngredient;
 import com.github.enerccio.nomd.domain.repository.DiaryEntryRepository;
+import com.github.enerccio.nomd.domain.service.TrackingStartService;
 import com.github.enerccio.nomd.domain.service.FoodEditService;
 import com.github.enerccio.nomd.domain.service.FoodService;
 import com.github.enerccio.nomd.domain.service.WaterEstimateService;
@@ -28,6 +29,9 @@ import java.util.TreeMap;
 import java.time.LocalDate;
 
 public class WaterEstimateServiceImpl implements WaterEstimateService {
+
+    @Autowired
+    private TrackingStartService trackingStart;
 
     @Autowired
     private FoodService foodService;
@@ -103,7 +107,7 @@ public class WaterEstimateServiceImpl implements WaterEstimateService {
     @CommonTxReadOnly
     public List<Candidate> diaryCandidates() throws Exception {
         List<Food> foods = new ArrayList<>();
-        for (Long id : diaryEntryRepository.findLoggedFoodIds(currentUser)) {
+        for (Long id : diaryEntryRepository.findLoggedFoodIds(currentUser, trackingStart.start())) {
             Food food = foodService.find(id);
             if (food != null && !food.isDeleted()) {
                 foods.add(food);

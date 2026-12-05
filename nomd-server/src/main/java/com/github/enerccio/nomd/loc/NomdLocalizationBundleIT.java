@@ -284,6 +284,7 @@ public class NomdLocalizationBundleIT extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_WATER_REASON, "Su cosa si basa la stima");
         setValue(NM_L.LABEL_ASK_AI, "Chiedi all'IA");
         setValue(NM_L.LABEL_SAVE_CHECKED, "Salva i selezionati");
+        setValue(NM_L.LABEL_TRACKING_START, "Il monitoraggio inizia il");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Disinstallato");
@@ -731,6 +732,7 @@ public class NomdLocalizationBundleIT extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_WATER_ESTIMATE_DIARY_HINT, "Stima l'acqua di tutti i cibi registrati che non ce l'hanno");
         setValue(NM_L.MSG_WATER_ESTIMATE_FOOD_HINT, "Stima con l'IA l'acqua di questo cibo (di una ricetta: dei suoi ingredienti)");
         setValue(NM_L.MSG_HINT_WATER_ESTIMATED, "L'acqua (%s g per 100 g) è stimata dall'IA; inserisci un valore per sostituirla.");
+        setValue(NM_L.MSG_TRACKING_START_HINT, "Niente di datato prima di questo giorno viene mostrato da nessuna parte (il diario, le misurazioni, le statistiche, l'assistente, il telefono) né può essere modificato, ma resta conservato. Vuoto: viene mostrato tutto.");
         setValue(NM_L.DESC_USERNAME, "Il tuo nome: il nome completo del tuo account, altrimenti il nome di accesso.");
         setValue(NM_L.DESC_LANGUAGE, "La lingua dell'interfaccia, quella in cui rispondere.");
         setValue(NM_L.DESC_TODAY, "La data di oggi.");

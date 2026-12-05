@@ -246,6 +246,7 @@
     <bean class="com.github.enerccio.nomd.domain.service.impl.FoodEditServiceImpl" />
     <bean class="com.github.enerccio.nomd.domain.service.impl.DiaryAssistantServiceImpl" />
     <bean class="com.github.enerccio.nomd.domain.service.impl.WaterEstimateServiceImpl" />
+    <bean class="com.github.enerccio.nomd.domain.service.impl.TrackingStartServiceImpl" />
     <bean class="com.github.enerccio.nomd.domain.service.impl.StatisticsServiceImpl" />
     <bean id="referenceStore" class="com.github.enerccio.nomd.domain.reference.ReferenceStore" />
     <bean id="activityCatalog" class="com.github.enerccio.nomd.domain.exercise.ActivityCatalog" />

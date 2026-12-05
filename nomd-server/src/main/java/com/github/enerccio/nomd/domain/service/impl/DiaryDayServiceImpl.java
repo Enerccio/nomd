@@ -9,6 +9,7 @@ import com.github.enerccio.nomd.domain.model.impl.DiaryDay;
 import com.github.enerccio.nomd.domain.model.impl.settings.UserSetting;
 import com.github.enerccio.nomd.domain.service.BiometricService;
 import com.github.enerccio.nomd.domain.service.DiaryEntryService;
+import com.github.enerccio.nomd.domain.service.TrackingStartService;
 import com.github.enerccio.nomd.domain.repository.DiaryDayRepository;
 import com.github.enerccio.nomd.domain.service.DiaryDayService;
 import com.github.enerccio.nomd.domain.webhook.WebhookEvents;
@@ -33,10 +34,13 @@ public class DiaryDayServiceImpl extends ExtendableServiceImpl<DiaryDay, DiaryDa
     @Lazy
     private WebhookEvents webhookEvents;
 
+    @Autowired
+    private TrackingStartService trackingStart;
+
     @Override
     @CommonTxReadOnly
     public DiaryDay findDay(LocalDate day) throws Exception {
-        return getRepository().findByDay(currentUser, day);
+        return trackingStart.isHidden(day) ? null : getRepository().findByDay(currentUser, day);
     }
 
     @Override
@@ -75,7 +79,7 @@ public class DiaryDayServiceImpl extends ExtendableServiceImpl<DiaryDay, DiaryDa
     @Override
     @CommonTxReadOnly
     public java.util.Set<Long> findSkippedStacks(LocalDate day) throws Exception {
-        DiaryDay row = getRepository().findByDay(currentUser, day);
+        DiaryDay row = findDay(day);
         return row == null ? java.util.Set.of() : row.getSkippedStacks();
     }
 
@@ -93,7 +97,7 @@ public class DiaryDayServiceImpl extends ExtendableServiceImpl<DiaryDay, DiaryDa
     @Override
     @CommonTxReadOnly
     public Water water(LocalDate day) throws Exception {
-        DiaryDay row = getRepository().findByDay(currentUser, day);
+        DiaryDay row = findDay(day);
         return waterOf(row == null ? 0 : row.getWater(), day);
     }
 
@@ -101,7 +105,7 @@ public class DiaryDayServiceImpl extends ExtendableServiceImpl<DiaryDay, DiaryDa
     @CommonTxReadOnly
     public java.util.Map<LocalDate, Double> findWater(LocalDate from, LocalDate to) throws Exception {
         java.util.Map<LocalDate, Double> water = new java.util.TreeMap<>();
-        for (DiaryDay row : getRepository().findDays(currentUser, from, to)) {
+        for (DiaryDay row : getRepository().findDays(currentUser, trackingStart.clamp(from), to)) {
             if (row.getWater() > 0) {
                 water.put(row.getDay(), row.getWater());
             }
@@ -140,10 +144,12 @@ public class DiaryDayServiceImpl extends ExtendableServiceImpl<DiaryDay, DiaryDa
     @Override
     @CommonTxReadOnly
     public List<LocalDate> findCompletedDays(LocalDate from, LocalDate to) throws Exception {
-        return getRepository().findCompletedDays(currentUser, from, to);
+        return getRepository().findCompletedDays(currentUser, trackingStart.clamp(from), to);
     }
 
+    /** The day's row to change, made when missing; a day before the start of the tracking is not changed. */
     private DiaryDay dayRow(LocalDate day) throws Exception {
+        trackingStart.checkOpen(day);
         DiaryDay row = getRepository().findByDay(currentUser, day);
         if (row == null) {
             row = new DiaryDay();

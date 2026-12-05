@@ -16,6 +16,7 @@ import com.github.enerccio.nomd.domain.model.impl.Exercise;
 import com.github.enerccio.nomd.domain.model.impl.Food;
 import com.github.enerccio.nomd.domain.model.impl.NutrientTarget;
 import com.github.enerccio.nomd.domain.model.impl.RecipeIngredient;
+import com.github.enerccio.nomd.domain.service.TrackingStartService;
 import com.github.enerccio.nomd.domain.service.BiometricService;
 import com.github.enerccio.nomd.domain.service.DiaryDayService;
 import com.github.enerccio.nomd.domain.service.DiaryEntryService;
@@ -69,6 +70,9 @@ public class DataTransferServiceImpl implements DataTransferService {
     }
 
     @Autowired
+    private TrackingStartService trackingStart;
+
+    @Autowired
     private FoodService foodService;
 
     @Autowired
@@ -92,6 +96,11 @@ public class DataTransferServiceImpl implements DataTransferService {
     @Override
     @CommonTxReadOnly
     public String exportData() throws Exception {
+        // the whole diary, also before the start of the tracking
+        return trackingStart.everything(this::exportAll);
+    }
+
+    private String exportAll() throws Exception {
         List<Food> foods = new ArrayList<>();
         for (Food food : foodService.findAllForUser()) {
             if (!food.isDeleted()) {
@@ -243,6 +252,11 @@ public class DataTransferServiceImpl implements DataTransferService {
     @Override
     @NoTx
     public Result importData(String json) throws Exception {
+        // kept also before the start of the tracking (hidden there)
+        return trackingStart.everything(() -> importAll(json));
+    }
+
+    private Result importAll(String json) throws Exception {
         NomdFile.File file;
         try {
             file = GSON.fromJson(json, NomdFile.File.class);

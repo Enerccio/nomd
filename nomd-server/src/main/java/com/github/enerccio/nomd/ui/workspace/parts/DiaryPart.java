@@ -337,7 +337,8 @@ public class DiaryPart implements WorkspaceComponent {
 
     @PublicAPI(from = "0.1.0",
             returns = @APIReturn(type = void.class),
-            locals = {@APILocals(name = "entries", type = List.class),
+            locals = {@APILocals(name = "start", type = LocalDate.class),
+                    @APILocals(name = "entries", type = List.class),
                     @APILocals(name = "biometrics", type = List.class),
                     @APILocals(name = "exercises", type = List.class),
                     @APILocals(name = "exercise", type = Exercise.class),
@@ -350,6 +351,11 @@ public class DiaryPart implements WorkspaceComponent {
     private void load() throws Exception {
         setting = settingService.getOrCreate(UserSetting.class);
         today = setting.dayOf(LocalDateTime.now());
+        LocalDate start = setting.getTrackingStart();
+        if (start != null && day.isBefore(start)) {
+            // nothing before the start of the tracking is shown: the diary begins there
+            day = start;
+        }
         completed = diaryService.isCompleted(day);
         // the stacks that log themselves are logged when their day is opened (not before it comes)
         stackService.logAutomatic(day, today);
