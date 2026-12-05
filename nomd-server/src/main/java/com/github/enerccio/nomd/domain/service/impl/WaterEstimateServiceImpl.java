@@ -24,6 +24,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
+import java.time.LocalDate;
 
 public class WaterEstimateServiceImpl implements WaterEstimateService {
 
@@ -48,18 +50,35 @@ public class WaterEstimateServiceImpl implements WaterEstimateService {
         Walk walk = new Walk();
         double missing = 0;
         for (DiaryEntry entry : entries) {
-            Food food = entry.getFood();
-            if (food == null || food.isPerUnit()) {
-                continue;
-            }
-            Double estimated = walk.water(food, new HashSet<>());
-            Double stored = walk.values(food).get(Nutrient.WATER);
-            double gap = (estimated == null ? 0 : estimated) - (stored == null ? 0 : stored);
-            if (gap > 0) {
-                missing += gap * entry.getFactor();
-            }
+            missing += missing(walk, entry);
         }
         return missing;
+    }
+
+    @Override
+    @CommonTxReadOnly
+    public Map<LocalDate, Double> missingWaterByDay(List<DiaryEntry> entries) throws Exception {
+        Walk walk = new Walk();
+        Map<LocalDate, Double> byDay = new TreeMap<>();
+        for (DiaryEntry entry : entries) {
+            double missing = missing(walk, entry);
+            if (missing > 0) {
+                byDay.merge(entry.getDay(), missing, Double::sum);
+            }
+        }
+        return byDay;
+    }
+
+    /** The grams of water the entry's stored values lack. */
+    private static double missing(Walk walk, DiaryEntry entry) throws Exception {
+        Food food = entry.getFood();
+        if (food == null || food.isPerUnit()) {
+            return 0;
+        }
+        Double estimated = walk.water(food, new HashSet<>());
+        Double stored = walk.values(food).get(Nutrient.WATER);
+        double gap = (estimated == null ? 0 : estimated) - (stored == null ? 0 : stored);
+        return gap > 0 ? gap * entry.getFactor() : 0;
     }
 
     @Override

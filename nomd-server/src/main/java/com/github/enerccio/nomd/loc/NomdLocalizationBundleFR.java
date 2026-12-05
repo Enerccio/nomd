@@ -760,6 +760,6 @@ public class NomdLocalizationBundleFR extends TextBundleBase<NM_L> {
         setValue(NM_L.DESC_SELECTION, "Les lignes sélectionnées dans le journal avec leurs calories et macronutriments, ou l'indication qu'aucune n'est sélectionnée.");
         setValue(NM_L.DESC_NUTRIENTS, "Les totaux du jour de chaque nutriment suivi, avec vos objectifs.");
         setValue(NM_L.DESC_MAX_TOOL_CALLS, "Le nombre de tours d'appels d'outils que le modèle peut effectuer avant de devoir répondre.");
-        setValue(NM_L.DESC_WATER, "L'eau bue ce jour-là, face à l'objectif.");
+        setValue(NM_L.DESC_WATER, "L'eau du jour face à l'objectif : bue comme eau, et dans les aliments et boissons (estimée pour les aliments sans valeur d'eau).");
     }
 }

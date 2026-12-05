@@ -87,3 +87,4 @@ is unverified, whatever wrote it.
 | `0e80b19` |  | `claude-sonnet-5-5` | no |
 | `d46ef0e` |  | `claude-sonnet-5-5` | no |
 | `e1aa5cb` |  | `claude-opus-5-5` | yes (auto) |
+| `2d8cd98` |  | `claude-opus-5-5` | yes (auto) |

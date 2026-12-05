@@ -760,6 +760,6 @@ public class NomdLocalizationBundleES extends TextBundleBase<NM_L> {
         setValue(NM_L.DESC_SELECTION, "Las filas seleccionadas en el diario con sus calorías y macronutrientes, o que no hay ninguna.");
         setValue(NM_L.DESC_NUTRIENTS, "Los totales del día de cada nutriente seguido, con tus objetivos.");
         setValue(NM_L.DESC_MAX_TOOL_CALLS, "Cuántas rondas de llamadas a herramientas puede hacer el modelo antes de tener que responder.");
-        setValue(NM_L.DESC_WATER, "El agua bebida ese día frente al objetivo.");
+        setValue(NM_L.DESC_WATER, "El agua del día frente al objetivo: la bebida como agua y la de alimentos y bebidas (estimada en los alimentos sin valor de agua).");
     }
 }

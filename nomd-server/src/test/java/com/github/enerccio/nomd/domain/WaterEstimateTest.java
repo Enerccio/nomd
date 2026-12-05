@@ -8,6 +8,7 @@ import com.github.enerccio.nomd.domain.model.impl.DiaryEntry;
 import com.github.enerccio.nomd.domain.model.impl.Food;
 import com.github.enerccio.nomd.domain.model.impl.RecipeIngredient;
 import com.github.enerccio.nomd.domain.service.DiaryAssistantService;
+import com.github.enerccio.nomd.domain.service.DiaryDayService;
 import com.github.enerccio.nomd.domain.service.DiaryEntryService;
 import com.github.enerccio.nomd.domain.service.FoodEditService;
 import com.github.enerccio.nomd.domain.service.FoodService;
@@ -46,6 +47,9 @@ class WaterEstimateTest extends NomdTestBase {
 
     @Autowired
     private DiaryEntryService diaryService;
+
+    @Autowired
+    private DiaryDayService diaryDayService;
 
     /** A food with protein, fat and carbs (and water when given). */
     private Food food(String name, double protein, double fat, double carbs, Double water) throws Exception {
@@ -127,6 +131,21 @@ class WaterEstimateTest extends NomdTestBase {
         // a recipe in a recipe is walked down too
         Food bigger = recipe("chilli with rice", null, ingredient(chilli, 300), ingredient(beans, 100));
         assertThat(waterEstimateService.candidates(bigger)).hasSize(2);
+    }
+
+    @Test
+    void theLanguageModelSeesTheWaterAsTheBarCountsIt() throws Exception {
+        login();
+        Food tomatoes = food("canned tomatoes", 1.5, 0.5, 6.0, null);
+        Food beans = food("beans", 6.0, 0.5, 15.0, 77.0);
+        diaryService.log(DAY, tomatoes, 100, null, null);
+        diaryService.log(DAY, beans, 100, null, null);
+        diaryDayService.setWater(DAY, 500);
+
+        // 500 ml drunk + 77 ml of the beans + 92 ml of the tomatoes by difference
+        assertThat(assistantService.data(DAY, List.of()).getWater())
+                .contains("669 ml in all", "500 ml drunk as water", "169 ml in food and drinks",
+                        "92 ml of it estimated by difference");
     }
 
     @Test

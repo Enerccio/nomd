@@ -760,6 +760,6 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.DESC_SELECTION, "다이어리에서 선택한 행과 그 칼로리 및 다량 영양소. 선택한 것이 없으면 없다는 내용.");
         setValue(NM_L.DESC_NUTRIENTS, "추적 중인 모든 영양소의 하루 합계와 사용자의 목표.");
         setValue(NM_L.DESC_MAX_TOOL_CALLS, "모델이 답변하기 전에 도구 호출을 몇 번까지 반복할 수 있는지.");
-        setValue(NM_L.DESC_WATER, "그날 마신 물의 양과 목표 비교.");
+        setValue(NM_L.DESC_WATER, "그날의 수분과 목표 비교: 물로 마신 양과 음식과 음료의 수분(수분 값이 없는 식품은 추정).");
     }
 }

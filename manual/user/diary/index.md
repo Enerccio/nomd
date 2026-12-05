@@ -194,7 +194,7 @@ your own: 33 ml for each kilogram of your latest weight (rounded to 50 ml, betwe
 of 22 when you have no weight, and from your sex only (2,500 ml for men, 2,000 ml for women, else 2,000 ml) when there is no height either.
 Hover over the bar to see whether the goal is the recommended one. As with the macronutrients' targets, a goal not reached warns only once
 the day is [finished](#finishing-a-day); a finished day takes no water until you open it again. The water is part of the
-[Diary assistant's](chat.md) picture of the day, so **Evaluate** and the chat tell you whether you drank enough, and it is on the
+[Diary assistant's](chat.md) picture of the day, so **Evaluate** and the chat tell you whether you drank enough (counting, as the bar does, the water in your food and drinks and the estimated part), and it is on the
 dashboard's today panel too. You set the goal and the glass in **Settings → Diary → Water**.
 
 #### Foods without a water value

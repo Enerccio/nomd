@@ -760,6 +760,6 @@ public class NomdLocalizationBundleCZ extends TextBundleBase<NM_L> {
         setValue(NM_L.DESC_SELECTION, "Řádky vybrané v deníku s jejich kaloriemi a makroživinami, nebo informace, že není vybráno nic.");
         setValue(NM_L.DESC_NUTRIENTS, "Denní součty všech sledovaných živin spolu s vašimi cíli.");
         setValue(NM_L.DESC_MAX_TOOL_CALLS, "Kolik kol volání nástrojů smí model provést, než musí odpovědět.");
-        setValue(NM_L.DESC_WATER, "Voda vypitá v ten den ve srovnání s cílem.");
+        setValue(NM_L.DESC_WATER, "Voda dne ve srovnání s cílem: vypitá jako voda a v jídle a nápojích (u potravin bez hodnoty vody odhadem).");
     }
 }

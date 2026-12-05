@@ -759,6 +759,6 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.DESC_SELECTION, "The rows selected in the diary with their calories and macronutrients, or that nothing is.");
         setValue(NM_L.DESC_NUTRIENTS, "The day's totals of every tracked nutrient, with your targets.");
         setValue(NM_L.DESC_MAX_TOOL_CALLS, "How many rounds of tool calls the model may make before it has to answer.");
-        setValue(NM_L.DESC_WATER, "The water drunk on the day against its goal.");
+        setValue(NM_L.DESC_WATER, "The day's water against its goal: drunk as water, and in food and drinks (estimated for foods without a water value).");
     }
 }

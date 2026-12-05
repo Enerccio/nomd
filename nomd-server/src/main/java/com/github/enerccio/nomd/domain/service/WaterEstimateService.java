@@ -60,6 +60,9 @@ public interface WaterEstimateService {
      */
     double missingWater(List<DiaryEntry> entries) throws Exception;
 
+    /** As {@link #missingWater}, for the entries of several days: day → grams (days with none missing are left out). */
+    Map<java.time.LocalDate, Double> missingWaterByDay(List<DiaryEntry> entries) throws Exception;
+
     /** The foods without water the entries reach (down the recipes), each once, by name. */
     List<Candidate> candidates(List<DiaryEntry> entries) throws Exception;
 

@@ -735,8 +735,9 @@ Extensions) and nomd's Food databases; **Update** works with the update watcher 
   drunk on the day against its goal; buttons for a glass more or less and a dialog for the total (`WaterDialog`); on the dashboard's
   today panel too. Stored per day as an extended attribute of `DiaryDay` (`water`, ml: no column, no migration), what the user
   logs; the bar shows it with the water in the day's food and drinks (the `WATER` nutrient total, g taken as ml) behind it, lighter, and
-  the whole counts toward the goal and its warning in the diary UI (the API, webhooks and the language model still read the logged water
-  only); the arrow beside the glass button adds fixed sizes or any amount and removes any amount up to the logged one (`WaterAddDialog`); a finished day refuses it (`DayCompletedException`). The goal is the user's own
+  the whole counts toward the goal and its warning in the diary UI and in the language model's day (`{{water}}`: drunk, in food and
+  drinks, how much of it estimated, the whole against the goal; the `day`, `week` and `days` tools likewise; the API and webhooks
+  still read the logged water only); the arrow beside the glass button adds fixed sizes or any amount and removes any amount up to the logged one (`WaterAddDialog`); a finished day refuses it (`DayCompletedException`). The goal is the user's own
   (`UserSetting.waterGoal`, Settings → Diary → Water) or **recommended from the body**: 33 ml per kg of the latest weight (rounded
   to 50 ml, kept within 1500–4500 ml), else from the height at BMI 22, else from the sex (2500 / 2000 ml), else 2000 ml. Its lower
   line warns once the day is finished, as the macros' targets. It is in the language model's day (`{{water}}`, `day`, `week`, `days`

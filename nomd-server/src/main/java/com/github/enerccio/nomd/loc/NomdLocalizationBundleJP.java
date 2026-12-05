@@ -760,6 +760,6 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.DESC_SELECTION, "日記で選択された行とそのカロリー・多量栄養素。何も選択されていない場合はその旨。");
         setValue(NM_L.DESC_NUTRIENTS, "その日の、追跡中のすべての栄養素の合計と、あなたの目標。");
         setValue(NM_L.DESC_MAX_TOOL_CALLS, "モデルが回答するまでに行えるツール呼び出しの最大ラウンド数。");
-        setValue(NM_L.DESC_WATER, "その日に飲んだ水分量と目標の比較。");
+        setValue(NM_L.DESC_WATER, "その日の水分と目標の比較: 水として飲んだ量と食品・飲料の水分（水分の値がない食品は推定）。");
     }
 }
