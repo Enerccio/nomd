@@ -25,7 +25,9 @@ info:
     `X-Nomd-Signature: sha256=<hex HMAC-SHA256(secret, X-Nomd-Timestamp + "." + raw body)>`, with `X-Nomd-Event`,
     `X-Nomd-Delivery` (the event's id) and `X-Nomd-Timestamp` (unix seconds). A 2xx answer delivers it; otherwise it
     is sent again with the same id after 1, 5 and 30 minutes, 2 and 12 hours, then given up. Check the signature, refuse
-    an old timestamp, and ignore an id seen before and a type not known.
+    an old timestamp, and ignore an id seen before and a type not known. A change made by a call of this API or of the
+    MCP server has the key that made it as `actor` (`WebhookActor`); a receiver that changes things with its own key
+    reads that key's uuid from `GET /me` and ignores the events that carry it.
 servers:
   - url: http://localhost:8080/api/v1
 paths:
@@ -1302,6 +1304,8 @@ components:
       $ref: "schemas/TextAnswer.schema.json"
     WebhookAverages:
       $ref: "schemas/WebhookAverages.schema.json"
+    WebhookActor:
+      $ref: "schemas/WebhookActor.schema.json"
     WebhookData:
       $ref: "schemas/WebhookData.schema.json"
     WebhookEvent:

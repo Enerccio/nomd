@@ -136,7 +136,7 @@ Measurements are keyed by metric and time (origin `apple_health`), workouts by t
 
 nomd tells other programs about a user's diary as it happens: the user's webhooks (Settings → Webhooks, `WebhooksView`) get a
 `POST` of each event. The format is in `nomd-protocol`: the `webhooks` section of `openapi.yaml` (one entry per event) and the
-schemas `WebhookEvent` (the envelope), `WebhookEventType` and `WebhookData` (the fields of every event, with which event has which).
+schemas `WebhookEvent` (the envelope), `WebhookActor`, `WebhookEventType` and `WebhookData` (the fields of every event, with which event has which).
 
 ```json
 {"id": "6f1c…", "type": "diary.entry.added", "version": 1, "createdAt": "2026-12-05T08:31:02.114Z", "user": "alex",
@@ -150,6 +150,14 @@ schemas `WebhookEvent` (the envelope), `WebhookEventType` and `WebhookData` (the
   `X-Nomd-Timestamp` (unix seconds), `X-Nomd-Signature: sha256=<hex HMAC-SHA256(secret, timestamp + "." + raw body)>`; the key is
   the UTF-8 bytes of the secret as shown. A receiver checks the signature over the raw body, refuses an old timestamp, ignores an
   `id` it has seen (a retry after a lost answer) and a type it does not know.
+- **Actor** (`WebhookActor`, the schema `WebhookActor`): an event of a change made by a call of this API or of the MCP server has
+  `actor` (`key`, `name`, `kind`: the credential that made it), so a receiver that changes things itself, with its own key, can
+  tell its own changes from the others' and not hear of them: it reads its key's uuid once from `GET /me` (`key.uuid`) and ignores
+  the events with that `actor.key` (Joi's nomd extension does). `Routes` sets the actor for the time of a route's call on the
+  thread that runs it (the MCP tools of routes go through the same routes) and `WebhookServiceImpl.queue` writes it into the
+  envelope, on the request's thread, before the delivery is stored. A change in the web app, by a schedule or by nomd itself has no
+  `actor`. A device's access token is a new credential every time it is refreshed (`kind` `oauth`, `local` for a client on the
+  server's machine), so only a key the user made (`kind` `key`) is a stable identity: give such a receiver a key of its own.
 - **Events** (`WebhookEvent` enum, `WebhookEvents` makes their data): `diary.entry.added` / `changed` / `deleted`,
   `diary.day.finished`, `diary.evaluation.ready`, `budget.exceeded` (today only, once a day), `targets.short` and
   `diary.nothing_logged` (at the webhook's hours of the user's day), `biometric.recorded` (manual measurements and a phone's weight
@@ -166,7 +174,7 @@ schemas `WebhookEvent` (the envelope), `WebhookEventType` and `WebhookData` (the
   checked with the platform's `OutboundAddressGuard` (public addresses only, connected to the address that was checked) unless the
   permission's `notificationsAllowLocal` allows local ones. The permission is checked again at every attempt. The secret is stored
   encrypted (`EncryptedStringConverter`); redirects are not followed; the URL is never logged.
-- **Tests:** `WebhookTest` (a receiver on the loopback: signature, retries, the guard, every event, each body against the schema).
+- **Tests:** `WebhookTest` (a receiver on the loopback: signature, retries, the guard, every event, the actor of an API call, each body against the schema).
 
 ## MCP
 

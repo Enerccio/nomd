@@ -1,6 +1,15 @@
 package com.github.enerccio.nomd.domain;
 
+import com.github.enerccio.llm.commons.api.ApiCall;
+import com.github.enerccio.llm.commons.api.ApiRequest;
+import com.github.enerccio.llm.commons.api.ApiResponse;
+import com.github.enerccio.llm.commons.domain.security.model.ApiKey;
+import com.github.enerccio.llm.commons.domain.security.model.ApiKeyKind;
+import com.github.enerccio.llm.commons.domain.security.model.ApiScope;
 import com.github.enerccio.llm.commons.domain.security.model.User;
+import com.github.enerccio.llm.commons.domain.security.service.ApiKeyService;
+import com.github.enerccio.nomd.api.Routes;
+import com.github.enerccio.nomd.domain.webhook.WebhookActor;
 import com.github.enerccio.llm.commons.domain.security.permissions.PermissionType;
 import com.github.enerccio.llm.commons.domain.service.SettingService;
 import com.github.enerccio.nomd.domain.collections.DeliveryStatus;
@@ -190,6 +199,43 @@ class WebhookTest extends NomdTestBase {
         assertThat(second.headers().get("X-Nomd-Signature")).isEqualTo(WebhookSender.sign(renewed,
                 Long.parseLong(second.headers().get("X-Nomd-Timestamp")), second.body()));
         assertThat(webhookService.recentDeliveries(created.webhook(), 10)).hasSize(2);
+    }
+
+    @Test
+    void aChangeOfAnApiKeyCarriesTheKeyAsItsActor() throws Exception {
+        User user = localUser();
+        hook(Set.of(WebhookEvent.ENTRY_ADDED, WebhookEvent.ENTRY_DELETED));
+        Food food = food(100, 5);
+
+        ApiKey key = new ApiKey();
+        key.setUuid("0b4f4f56-0000-4000-8000-00000000a001");
+        key.setName("Joi");
+        key.setKind(ApiKeyKind.KEY);
+        ApiKeyService.Principal principal = new ApiKeyService.Principal(key, user, Set.of(ApiScope.READ, ApiScope.WRITE));
+
+        // a change in the web app: no actor
+        diaryService.log(LocalDate.of(2026, 3, 1), food, 10, null, null);
+        // a call of the API, as its routes run: the key that made it
+        Routes routes = new Routes("Test").post("/log", "Logs", call -> {
+            diaryService.log(LocalDate.of(2026, 3, 1), food, 20, null, null);
+            assertThat(WebhookActor.current()).isNotNull();
+            return ApiResponse.json(200, new JsonObject());
+        });
+        ApiRequest request = new ApiRequest("POST", "/api/v1/log", Map.of(), null, new byte[0]);
+        routes.list().getFirst().handle(new ApiCall(request, Map.of(), principal));
+        // the actor ends with the call
+        assertThat(WebhookActor.current()).isNull();
+        diaryService.log(LocalDate.of(2026, 3, 1), food, 30, null, null);
+
+        assertThat(worker.deliverDue(System.currentTimeMillis() + 1000)).isEqualTo(3);
+        List<Received> added = of(WebhookEvent.ENTRY_ADDED);
+        assertThat(added).hasSize(3);
+        assertThat(added.stream().map(r -> r.json().get("actor")).toList()).filteredOn(Objects::nonNull).hasSize(1);
+        JsonObject actor = added.stream().map(r -> r.json()).filter(j -> j.has("actor")).findFirst().orElseThrow()
+                .getAsJsonObject("actor");
+        assertThat(actor.get("key").getAsString()).isEqualTo("0b4f4f56-0000-4000-8000-00000000a001");
+        assertThat(actor.get("name").getAsString()).isEqualTo("Joi");
+        assertThat(actor.get("kind").getAsString()).isEqualTo("key");
     }
 
     @Test

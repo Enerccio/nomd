@@ -102,7 +102,8 @@ in Settings → API keys), or an agent on the user's computer is given a key.
 
 Built (outgoing webhooks): a user's webhooks (Settings → Webhooks) are told about the diary as it happens, so another program
 (Joi's nomd extension first) need not poll the API. Each event is a signed `POST` of the envelope `WebhookEvent`
-(`id, type, version 1, createdAt, user, day, data`; headers `X-Nomd-Event`, `X-Nomd-Delivery`, `X-Nomd-Timestamp`,
+(`id, type, version 1, createdAt, user, actor, day, data`; `actor` is the key (`key` uuid, `name`, `kind`) of an API or MCP call that made the change,
+missing for the web app, a schedule or nomd itself: a receiver with its own key ignores the events of its own changes (`GET /me` → `key.uuid`); headers `X-Nomd-Event`, `X-Nomd-Delivery`, `X-Nomd-Timestamp`,
 `X-Nomd-Signature: sha256=<hex HMAC-SHA256(secret, timestamp + "." + body)>`), described in `openapi.yaml`'s `webhooks` and
 the `Webhook*` schemas. Events: entries added, changed and deleted, a day finished, the evaluation written, the budget
 passed (today, once a day), macronutrients short of their `MacroTargets` and nothing logged (at hours the user sets), a

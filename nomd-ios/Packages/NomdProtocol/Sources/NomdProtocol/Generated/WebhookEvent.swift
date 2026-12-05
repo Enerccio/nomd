@@ -15,16 +15,18 @@ public struct WebhookEvent: Codable, Hashable, Sendable {
     public var createdAt: String
     /// The user's login name.
     public var user: String
+    public var actor: WebhookActor?
     /// The diary day the event is about (yyyy-MM-dd, in the user's day boundary); for summary.weekly the week's first day; missing for ping.
     public var day: String?
     public var data: WebhookData
 
-    public init(id: String, type: WebhookEventType, version: Int, createdAt: String, user: String, day: String? = nil, data: WebhookData) {
+    public init(id: String, type: WebhookEventType, version: Int, createdAt: String, user: String, actor: WebhookActor? = nil, day: String? = nil, data: WebhookData) {
         self.id = id
         self.type = type
         self.version = version
         self.createdAt = createdAt
         self.user = user
+        self.actor = actor
         self.day = day
         self.data = data
     }

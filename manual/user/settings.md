@@ -181,6 +181,10 @@ agent.
   **Waiting** or **Failed**, the answer's code, the attempts and the problem. A receiver that is down gets the message again after
   1 minute, 5 and 30 minutes, 2 and 12 hours; after that it is given up.
 
+A message about a change made through the API or by an agent says which key made it. A program that logs food with its own key
+(Joi does) can use that to ignore its own changes and hear only of the others'. Give such a program a key of its own in **API keys**:
+a device's login changes its key every time it is renewed.
+
 Webhooks need the administrator's permission for messages to your addresses (see [Administration](administration/index.md)); without
 it the tab says so. Addresses on the server's own machine or your home network (`192.168.…`, `localhost`) are called only when that
 permission allows local addresses; otherwise only addresses on the internet are. The message format is in the

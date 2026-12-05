@@ -15,6 +15,7 @@ import com.github.enerccio.nomd.domain.model.impl.WebhookDelivery;
 import com.github.enerccio.nomd.domain.repository.WebhookDeliveryRepository;
 import com.github.enerccio.nomd.domain.repository.WebhookRepository;
 import com.github.enerccio.nomd.domain.service.WebhookService;
+import com.github.enerccio.nomd.domain.webhook.WebhookActor;
 import com.github.enerccio.nomd.domain.webhook.WebhookSender;
 import com.github.enerccio.nomd.domain.webhook.WebhookWorker;
 import com.google.gson.Gson;
@@ -228,6 +229,10 @@ public class WebhookServiceImpl extends ExtendableServiceImpl<Webhook, WebhookRe
         envelope.addProperty("version", VERSION);
         envelope.addProperty("createdAt", Instant.now().truncatedTo(ChronoUnit.MILLIS).toString());
         envelope.addProperty("user", currentUser.getLogin());
+        WebhookActor actor = WebhookActor.current();
+        if (actor != null) {
+            envelope.add("actor", actor.json());
+        }
         if (day != null) {
             envelope.addProperty("day", day.toString());
         }

@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/WebhookActor.schema.json",
+  "title": "WebhookActor",
+  "description": "Who made the change an event is about, present only when it was a call of the HTTP API or of the MCP server: the credential it came with. A receiver that makes changes itself (an assistant with its own key) reads its own key's uuid from GET /me (key.uuid) and ignores the events that carry it. A change made in the web app, by a schedule or by nomd itself has no actor. A device's access token is a new credential each time it is refreshed, so only a key the user made keeps its uuid.",
+  "type": "object",
+  "required": [
+    "key",
+    "name",
+    "kind"
+  ],
+  "properties": {
+    "key": {
+      "type": "string",
+      "description": "The uuid of the credential."
+    },
+    "name": {
+      "type": "string",
+      "description": "The name of the credential."
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "key",
+        "oauth",
+        "local"
+      ],
+      "description": "key: a key the user made in Settings; oauth: a device's access token; local: a client on the server's machine."
+    }
+  }
+}

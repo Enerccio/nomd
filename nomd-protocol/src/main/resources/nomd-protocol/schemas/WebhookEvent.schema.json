@@ -33,6 +33,9 @@
       "type": "string",
       "description": "The user's login name."
     },
+    "actor": {
+      "$ref": "WebhookActor.schema.json"
+    },
     "day": {
       "type": "string",
       "format": "date",

@@ -504,6 +504,13 @@ import Testing
         try roundTrip(TextAnswer.self, json)
     }
 
+    @Test func webhookActor() throws {
+        let json = #"""
+{"key":"text","name":"text","kind":"key"}
+"""#
+        try roundTrip(WebhookActor.self, json)
+    }
+
     @Test func webhookAverages() throws {
         let json = #"""
 {"energy":1.5,"protein":1.5,"carbs":1.5,"fat":1.5}
@@ -520,7 +527,7 @@ import Testing
 
     @Test func webhookEvent() throws {
         let json = #"""
-{"id":"text","type":"diary.entry.added","version":1,"createdAt":"2026-12-04T08:15:00+01:00","user":"text","day":"2026-12-04","data":{"entryId":"text","mealGroup":{"key":"text","name":"text"},"food":{"id":"text","name":"text"},"grams":1.5,"portion":{"name":"text","count":1.5},"time":"text","energy":1.5,"protein":1.5,"carbs":1.5,"fat":1.5,"eaten":1.5,"burned":1.5,"limit":1.5,"budget":1.5,"left":1.5,"macros":[{"nutrient":"text","amount":1.5,"target":1.5,"below":1.5,"above":1.5}],"text":"text","id":"text","metric":"text","value":1.5,"unit":"text","measuredAt":"2026-12-04T08:15:00+01:00","origin":"text","from":"2026-12-04","to":"2026-12-04","daysLogged":1,"daysFinished":1,"average":{"energy":1.5,"protein":1.5,"carbs":1.5,"fat":1.5},"weightStart":1.5,"weightEnd":1.5,"weightChange":1.5,"webhook":"text","message":"text"}}
+{"id":"text","type":"diary.entry.added","version":1,"createdAt":"2026-12-04T08:15:00+01:00","user":"text","actor":{"key":"text","name":"text","kind":"key"},"day":"2026-12-04","data":{"entryId":"text","mealGroup":{"key":"text","name":"text"},"food":{"id":"text","name":"text"},"grams":1.5,"portion":{"name":"text","count":1.5},"time":"text","energy":1.5,"protein":1.5,"carbs":1.5,"fat":1.5,"eaten":1.5,"burned":1.5,"limit":1.5,"budget":1.5,"left":1.5,"macros":[{"nutrient":"text","amount":1.5,"target":1.5,"below":1.5,"above":1.5}],"text":"text","id":"text","metric":"text","value":1.5,"unit":"text","measuredAt":"2026-12-04T08:15:00+01:00","origin":"text","from":"2026-12-04","to":"2026-12-04","daysLogged":1,"daysFinished":1,"average":{"energy":1.5,"protein":1.5,"carbs":1.5,"fat":1.5},"weightStart":1.5,"weightEnd":1.5,"weightChange":1.5,"webhook":"text","message":"text"}}
 """#
         try roundTrip(WebhookEvent.self, json)
     }
