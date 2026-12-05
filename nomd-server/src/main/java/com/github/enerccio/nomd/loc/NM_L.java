@@ -274,6 +274,8 @@ public enum NM_L implements LocalizationKey {
     LABEL_ASK_AI,
     LABEL_SAVE_CHECKED,
     LABEL_TRACKING_START,
+    LABEL_DEFICIT,
+    LABEL_SURPLUS,
 
     // --- ENUM ---
     ENUM_BUNDLE_STATE_UNINSTALLED,
@@ -722,6 +724,7 @@ public enum NM_L implements LocalizationKey {
     MSG_WATER_ESTIMATE_FOOD_HINT,
     MSG_HINT_WATER_ESTIMATED,
     MSG_TRACKING_START_HINT,
+    MSG_NET_ENERGY_HINT,
 
     // --- template variables ---
     DESC_USERNAME,

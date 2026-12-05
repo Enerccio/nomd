@@ -69,10 +69,23 @@ public class DiaryInfoPanel extends Div {
      */
     public record DayInfo(double burned, Double limit, boolean exerciseAdds, Map<Nutrient, Double> totals,
                           List<Share> byGroup, List<Share> byCategory, int foods, boolean completed,
-                          UserSetting setting, DiaryDayService.Water water, double waterEstimated) {
+                          UserSetting setting, DiaryDayService.Water water, double waterEstimated,
+                          Double dailyEnergy) {
 
         public double eaten() {
             return totals.getOrDefault(Nutrient.ENERGY, 0.0);
+        }
+
+        /**
+         * The day's energy balance when the exercise does not add to the budget, kcal (positive: a deficit): the daily
+         * energy (BMR, or TDEE) and the logged exercise (unless the TDEE has it) less what was eaten. An estimate;
+         * {@code null} without the daily energy or when the exercise adds to the budget (Left says it then).
+         */
+        public Double net() {
+            if (dailyEnergy == null || exerciseAdds) {
+                return null;
+            }
+            return dailyEnergy + (setting.isComputeTdee() ? 0 : burned) - eaten();
         }
 
         /** The kcal the day may have, {@code null} without a limit. */
@@ -256,6 +269,9 @@ public class DiaryInfoPanel extends Div {
                 tile(NM_L.LABEL_BUDGET, budget, null),
                 tile(NM_L.LABEL_LEFT, budget == null ? null : budget - info.eaten(),
                         budget != null && info.eaten() > budget ? NomdCssStyles.DIARY_TILE_OVER : null));
+        if (info.net() != null) {
+            tiles.add(netTile(info.net()));
+        }
         bars.removeAll();
         UserSetting setting = info.setting();
         bars.add(bar(loc.getValue(NM_L.LABEL_ENERGY), info.eaten(), "kcal",
@@ -453,6 +469,17 @@ public class DiaryInfoPanel extends Div {
         if (label == NM_L.LABEL_BUDGET && kcal == null) {
             tile.getElement().setAttribute("title", loc.getValue(NM_L.MSG_NO_DAILY_LIMIT));
         }
+        return tile;
+    }
+
+    /** The day's deficit (or surplus) when the exercise does not add to the budget, approximate. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = Div.class),
+            parameters = {@APIParameter(name = "net", type = double.class)},
+            locals = {@APILocals(name = "tile", type = Div.class)})
+    private Div netTile(double net) {
+        Div tile = tile(net >= 0 ? NM_L.LABEL_DEFICIT : NM_L.LABEL_SURPLUS, Math.abs(net), NomdCssStyles.DIARY_TILE_NET);
+        tile.getElement().setAttribute("title", loc.getValue(NM_L.MSG_NET_ENERGY_HINT));
         return tile;
     }
 

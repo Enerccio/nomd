@@ -36,7 +36,7 @@ When today is [finished](diary/index.md#finishing-a-day), the buttons are off. O
 
 Under the buttons the card shows the diary's [information panel](diary/index.md#the-information-panel) in a shorter form:
 
-- the tiles **Eaten**, **Burned**, **Budget** and **Left** in kcal;
+- the tiles **Eaten**, **Burned**, **Budget** and **Left** in kcal, and **Deficit** (or **Surplus**) when exercise does not add to your budget;
 - the bars of **Energy**, **Protein**, **Carbs**, **Fat** and **Fiber**, with the warnings of your limits, and the line of nutrients
   that passed their upper limit;
 - the summary in words.

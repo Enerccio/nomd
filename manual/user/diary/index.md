@@ -171,6 +171,7 @@ The panel under the table is for the whole day.
 | **Burned** | the energy of the day's exercise |
 | **Budget** | the day's allowance: your daily calorie limit, plus the exercise when your profile says exercise is eaten back. `–` (hover: **no daily limit**) when you have set no limit |
 | **Left** | the budget minus what you ate; negative and in a warning colour when you are over |
+| **Deficit** or **Surplus** | only when exercise does not add to your budget: about how much less (or more) you ate than you spent, marked `≈`. What you spent is your daily energy (BMR, or TDEE when it is computed) plus the logged exercise, unless the TDEE already counts it. About 7,700 kcal is a kilogram of body fat. Until the day is over it counts the whole day's energy |
 
 Your limit, and whether exercise adds to the budget, are in **Settings → General Settings**, see [Settings](../settings.md).
 

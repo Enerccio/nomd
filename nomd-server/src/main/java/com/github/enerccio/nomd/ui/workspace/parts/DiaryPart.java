@@ -385,7 +385,7 @@ public class DiaryPart implements WorkspaceComponent {
                 .map(c -> new DiaryInfoPanel.Share(c.getKey(), c.getValue())).toList();
         info.show(new DiaryInfoPanel.DayInfo(burned, profile.limit(), profile.exerciseAddsToBudget(), dayTotals,
                 byGroup, byCategory, entries.size(), completed, setting, diaryDayService.water(day),
-                waterEstimateService.missingWater(entries)));
+                waterEstimateService.missingWater(entries), profile.dailyEnergy()));
         showHeader();
         showSelection(List.of());
         chat.refreshModel();

@@ -285,6 +285,8 @@ public class NomdLocalizationBundleES extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_ASK_AI, "Preguntar a la IA");
         setValue(NM_L.LABEL_SAVE_CHECKED, "Guardar marcados");
         setValue(NM_L.LABEL_TRACKING_START, "El seguimiento empieza el");
+        setValue(NM_L.LABEL_DEFICIT, "Déficit");
+        setValue(NM_L.LABEL_SURPLUS, "Superávit");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Desinstalado");
@@ -733,6 +735,7 @@ public class NomdLocalizationBundleES extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_WATER_ESTIMATE_FOOD_HINT, "Estimar con IA el agua de este alimento (de una receta: de sus ingredientes)");
         setValue(NM_L.MSG_HINT_WATER_ESTIMATED, "El agua (%s g por 100 g) es una estimación de la IA; introduzca un valor para sustituirla.");
         setValue(NM_L.MSG_TRACKING_START_HINT, "Nada fechado antes de este día se muestra en ningún sitio (el diario, las mediciones, las estadísticas, el asistente, el teléfono) ni se puede cambiar, pero se conserva. Vacío: se muestra todo.");
+        setValue(NM_L.MSG_NET_ENERGY_HINT, "Una estimación: su energía diaria (metabolismo basal, o TDEE si se calcula) y el ejercicio registrado (salvo que el TDEE ya lo incluya) menos lo que ha comido. Unas 7700 kcal son un kilogramo de grasa corporal. Hasta que el día termina, cuenta la energía del día entero.");
         setValue(NM_L.DESC_USERNAME, "Tu nombre: el nombre completo de tu cuenta o, si no, el nombre de usuario.");
         setValue(NM_L.DESC_LANGUAGE, "El idioma de la interfaz, el que se debe usar para responder.");
         setValue(NM_L.DESC_TODAY, "La fecha de hoy.");

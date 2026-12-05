@@ -285,6 +285,8 @@ public class NomdLocalizationBundleSK extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_ASK_AI, "Opýtať sa AI");
         setValue(NM_L.LABEL_SAVE_CHECKED, "Uložiť začiarknuté");
         setValue(NM_L.LABEL_TRACKING_START, "Sledovanie začína dňa");
+        setValue(NM_L.LABEL_DEFICIT, "Deficit");
+        setValue(NM_L.LABEL_SURPLUS, "Prebytok");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Odinštalované");
@@ -733,6 +735,7 @@ public class NomdLocalizationBundleSK extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_WATER_ESTIMATE_FOOD_HINT, "Odhadnúť vodu tejto potraviny (pri recepte jeho surovín) pomocou AI");
         setValue(NM_L.MSG_HINT_WATER_ESTIMATED, "Voda (%s g na 100 g) je odhad AI; zadajte hodnotu, ktorá ho nahradí.");
         setValue(NM_L.MSG_TRACKING_START_HINT, "Nič s dátumom pred týmto dňom sa nikde nezobrazuje (denník, merania, štatistiky, asistent, telefón) a nedá sa to meniť, ale zostáva uložené. Prázdne: zobrazuje sa všetko.");
+        setValue(NM_L.MSG_NET_ENERGY_HINT, "Odhad: vaša denná energia (BMR, alebo TDEE, ak sa počíta) a zapísaný pohyb (ak ho TDEE nezahŕňa) mínus to, čo ste zjedli. Asi 7 700 kcal je kilogram telesného tuku. Kým sa deň neskončí, počíta s energiou celého dňa.");
         setValue(NM_L.DESC_USERNAME, "Vaše meno: celé meno vášho účtu, inak prihlasovacie meno.");
         setValue(NM_L.DESC_LANGUAGE, "Jazyk rozhrania, v ktorom sa má odpovedať.");
         setValue(NM_L.DESC_TODAY, "Dnešný dátum.");

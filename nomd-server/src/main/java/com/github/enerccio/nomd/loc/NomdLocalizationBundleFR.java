@@ -285,6 +285,8 @@ public class NomdLocalizationBundleFR extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_ASK_AI, "Demander à l'IA");
         setValue(NM_L.LABEL_SAVE_CHECKED, "Enregistrer la sélection");
         setValue(NM_L.LABEL_TRACKING_START, "Le suivi commence le");
+        setValue(NM_L.LABEL_DEFICIT, "Déficit");
+        setValue(NM_L.LABEL_SURPLUS, "Excédent");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Désinstallé");
@@ -733,6 +735,7 @@ public class NomdLocalizationBundleFR extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_WATER_ESTIMATE_FOOD_HINT, "Estimer l'eau de cet aliment (d'une recette : de ses ingrédients) avec l'IA");
         setValue(NM_L.MSG_HINT_WATER_ESTIMATED, "L'eau (%s g pour 100 g) est estimée par l'IA ; saisissez une valeur pour la remplacer.");
         setValue(NM_L.MSG_TRACKING_START_HINT, "Rien de daté avant ce jour n'est affiché nulle part (le journal, les mesures, les statistiques, l'assistant, le téléphone) ni modifiable, mais tout est conservé. Vide : tout est affiché.");
+        setValue(NM_L.MSG_NET_ENERGY_HINT, "Une estimation : votre énergie quotidienne (métabolisme de base, ou TDEE s'il est calculé) et l'activité enregistrée (sauf si le TDEE la contient) moins ce que vous avez mangé. Environ 7 700 kcal font un kilogramme de graisse corporelle. Tant que la journée n'est pas finie, elle compte l'énergie de toute la journée.");
         setValue(NM_L.DESC_USERNAME, "Votre nom : le nom complet de votre compte, sinon l'identifiant.");
         setValue(NM_L.DESC_LANGUAGE, "La langue de l'interface, celle dans laquelle répondre.");
         setValue(NM_L.DESC_TODAY, "La date d'aujourd'hui.");

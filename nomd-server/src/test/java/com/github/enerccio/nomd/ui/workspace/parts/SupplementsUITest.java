@@ -136,10 +136,10 @@ class SupplementsUITest extends PlatformUITestBase {
         DiaryInfoPanel panel = new DiaryInfoPanel().create();
         UI.getCurrent().add(panel);
         panel.show(new DiaryInfoPanel.DayInfo(0, null, false, Map.of(Nutrient.ZINC, 30.0), List.of(), List.of(), 1,
-                false, setting, null, 0));
+                false, setting, null, 0, null));
         assertThat(walk(panel).filter(c -> c instanceof HasStyle styled && styled.hasClassName(NomdCssStyles.DIARY_UPPER_WARNING))).isEmpty();
         panel.show(new DiaryInfoPanel.DayInfo(0, null, false, Map.of(Nutrient.ZINC, 50.0), List.of(), List.of(), 1,
-                false, setting, null, 0));
+                false, setting, null, 0, null));
         assertThat(walk(panel).filter(c -> c instanceof HasStyle styled && styled.hasClassName(NomdCssStyles.DIARY_UPPER_WARNING))).hasSize(1);
 
         // cleared targets are removed
@@ -159,13 +159,13 @@ class SupplementsUITest extends PlatformUITestBase {
         UI.getCurrent().add(panel);
 
         // nothing but logged water: one plain fill
-        panel.show(new DiaryInfoPanel.DayInfo(0, null, false, Map.of(), List.of(), List.of(), 0, false, setting, water, 0));
+        panel.show(new DiaryInfoPanel.DayInfo(0, null, false, Map.of(), List.of(), List.of(), 0, false, setting, water, 0, null));
         assertThat(walk(panel).filter(c -> c instanceof HasStyle styled
                 && styled.hasClassName(NomdCssStyles.DIARY_BAR_FILL_LOGGED))).isEmpty();
 
         // 1800 g of water in a drink: the bar holds 2300 ml, the logged 500 ml of it in front, said in words
         panel.show(new DiaryInfoPanel.DayInfo(0, null, false, Map.of(Nutrient.WATER, 1800.0), List.of(), List.of(), 1,
-                false, setting, water, 0));
+                false, setting, water, 0, null));
         assertThat(walk(panel).filter(c -> c instanceof HasStyle styled
                 && styled.hasClassName(NomdCssStyles.DIARY_BAR_FILL_FOOD))).hasSize(1);
         assertThat(walk(panel).filter(c -> c instanceof HasStyle styled
@@ -178,7 +178,7 @@ class SupplementsUITest extends PlatformUITestBase {
 
         // 200 ml more by difference from foods without a water value: hatched behind the known water, said in words
         panel.show(new DiaryInfoPanel.DayInfo(0, null, false, Map.of(Nutrient.WATER, 1300.0), List.of(), List.of(), 1,
-                false, setting, water, 200));
+                false, setting, water, 200, null));
         assertThat(walk(panel).filter(c -> c instanceof HasStyle styled
                 && styled.hasClassName(NomdCssStyles.DIARY_BAR_FILL_ESTIMATED))).hasSize(1);
         assertThat(walk(panel).filter(c -> c instanceof HasStyle styled
@@ -186,5 +186,42 @@ class SupplementsUITest extends PlatformUITestBase {
                 .getElement().getStyle().get("width")).isEqualTo("90.0%");
         assertThat(walk(panel).filter(c -> c instanceof com.vaadin.flow.component.HasText text
                 && text.getText().contains("200 ml"))).isNotEmpty();
+    }
+
+    @Test
+    void theDeficitIsShownWhenTheExerciseDoesNotAddToTheBudget() throws Exception {
+        login();
+        UserSetting setting = settingService.getOrCreate(UserSetting.class);
+        DiaryInfoPanel panel = new DiaryInfoPanel().create();
+        UI.getCurrent().add(panel);
+
+        // BMR 2000 and 300 kcal of exercise as extra burn, 1500 eaten: about 800 kcal less than spent
+        panel.show(new DiaryInfoPanel.DayInfo(300, 1500.0, false, Map.of(Nutrient.ENERGY, 1500.0), List.of(), List.of(),
+                1, false, setting, null, 0, 2000.0));
+        assertThat(walk(panel).filter(c -> c instanceof HasStyle styled && styled.hasClassName(NomdCssStyles.DIARY_TILE_NET)))
+                .singleElement().satisfies(tile -> assertThat(tile.getElement().getText() + text(tile))
+                        .contains("800").contains("Deficit"));
+
+        // eaten more than spent: a surplus
+        panel.show(new DiaryInfoPanel.DayInfo(0, 1500.0, false, Map.of(Nutrient.ENERGY, 2600.0), List.of(), List.of(),
+                1, false, setting, null, 0, 2000.0));
+        assertThat(walk(panel).filter(c -> c instanceof HasStyle styled && styled.hasClassName(NomdCssStyles.DIARY_TILE_NET)))
+                .singleElement().satisfies(tile -> assertThat(text(tile)).contains("600").contains("Surplus"));
+
+        // the exercise adds to the budget: Left says it, no deficit
+        panel.show(new DiaryInfoPanel.DayInfo(300, 1500.0, true, Map.of(Nutrient.ENERGY, 1500.0), List.of(), List.of(),
+                1, false, setting, null, 0, 2000.0));
+        assertThat(walk(panel).filter(c -> c instanceof HasStyle styled && styled.hasClassName(NomdCssStyles.DIARY_TILE_NET)))
+                .isEmpty();
+    }
+
+    private static String text(Component component) {
+        StringBuilder text = new StringBuilder();
+        walk(component).forEach(c -> {
+            if (c instanceof com.vaadin.flow.component.html.Span span) {
+                text.append(span.getText()).append(' ');
+            }
+        });
+        return text.toString();
     }
 }

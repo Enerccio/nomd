@@ -933,6 +933,13 @@
     color: var(--lumo-error-text-color);
 }
 
+/* the deficit is an estimate: shown with "≈" before it */
+.diary-tile-net .diary-tile-value::before {
+    content: "≈ ";
+    color: var(--lumo-secondary-text-color);
+    font-weight: 400;
+}
+
 .diary-bars {
     display: flex;
     flex-direction: column;

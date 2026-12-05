@@ -234,7 +234,7 @@ public class DashboardPart implements WorkspaceComponent {
         List<DiaryEntry> entries = diaryService.findDay(today);
         info.show(new DiaryInfoPanel.DayInfo(burned, profile.limit(), profile.exerciseAddsToBudget(), totals, List.of(),
                 List.of(), entries.size(), completed, setting, diaryDayService.water(today),
-                waterEstimateService.missingWater(entries)));
+                waterEstimateService.missingWater(entries), profile.dailyEnergy()));
     }
 
     @PublicAPI(from = "0.1.0",
