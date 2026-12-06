@@ -102,6 +102,7 @@ public class ProfileApi implements NomdApi.Area {
         ApiJson.put(json, "weight", profile.weight() == null ? null : profile.weight().getValue());
         ApiJson.put(json, "bodyFat", profile.bodyFat() == null ? null : profile.bodyFat().getValue());
         ApiJson.put(json, "targetWeight", setting.getTargetWeight());
+        ApiJson.put(json, "leanMass", setting.getLeanMass());
         json.addProperty("bmrFormula", ApiJson.enumName(setting.getBmrFormula()));
         ApiJson.put(json, "customBmr", setting.getCustomBmr());
         json.addProperty("computeTdee", setting.isComputeTdee());
@@ -157,6 +158,9 @@ public class ProfileApi implements NomdApi.Area {
         }
         if (body.has("weightUnit")) {
             setting.setWeightUnit(ApiJson.enumOf(WeightUnit.class, ApiJson.string(body, "weightUnit")));
+        }
+        if (body.has("leanMass")) {
+            setting.setLeanMass(ApiJson.number(body, "leanMass"));
         }
         if (body.has("targetWeight")) {
             setting.setTargetWeight(ApiJson.number(body, "targetWeight"));

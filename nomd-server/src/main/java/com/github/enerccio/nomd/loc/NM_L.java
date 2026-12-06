@@ -277,6 +277,7 @@ public enum NM_L implements LocalizationKey {
     LABEL_LOG_FOOD,
     LABEL_OPEN_FOOD,
     LABEL_ADD_PHOTOS_OR_PDF,
+    LABEL_LEAN_BODY_MASS,
 
     // --- ENUM ---
     ENUM_BUNDLE_STATE_UNINSTALLED,
@@ -736,6 +737,7 @@ public enum NM_L implements LocalizationKey {
     MSG_ESTIMATE_PER_100_G,
     MSG_ESTIMATED_SHARE,
     MSG_HINT_CARBS_WITHOUT_FIBER,
+    MSG_HINT_LEAN_BODY_MASS,
 
     // --- template variables ---
     DESC_USERNAME,

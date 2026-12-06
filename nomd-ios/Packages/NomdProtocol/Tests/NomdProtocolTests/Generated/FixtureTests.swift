@@ -380,14 +380,14 @@ import Testing
 
     @Test func profile() throws {
         let json = #"""
-{"sex":"text","age":1,"height":1.5,"heightUnit":"text","weightUnit":"text","weight":1.5,"bodyFat":1.5,"targetWeight":1.5,"bmrFormula":"text","customBmr":1.5,"computeTdee":true,"activityLevel":"text","exerciseNotBudgeted":true,"automaticCalories":true,"calorieChange":1.5,"bmr":1.5,"tdee":1.5,"dailyEnergy":1.5,"limit":1.5,"balance":1.5,"daysToTarget":1,"targetDay":"2026-12-04","targetUnreachable":true,"automaticPossible":true,"exerciseAdds":true,"waterGoal":1.5,"waterRecommended":1.5,"waterGlass":1.5,"equations":[{"formula":"text","kcal":1.5}]}
+{"sex":"text","age":1,"height":1.5,"heightUnit":"text","weightUnit":"text","weight":1.5,"bodyFat":1.5,"targetWeight":1.5,"leanMass":1.5,"bmrFormula":"text","customBmr":1.5,"computeTdee":true,"activityLevel":"text","exerciseNotBudgeted":true,"automaticCalories":true,"calorieChange":1.5,"bmr":1.5,"tdee":1.5,"dailyEnergy":1.5,"limit":1.5,"balance":1.5,"daysToTarget":1,"targetDay":"2026-12-04","targetUnreachable":true,"automaticPossible":true,"exerciseAdds":true,"waterGoal":1.5,"waterRecommended":1.5,"waterGlass":1.5,"equations":[{"formula":"text","kcal":1.5}]}
 """#
         try roundTrip(Profile.self, json)
     }
 
     @Test func profileInput() throws {
         let json = #"""
-{"sex":"text","age":1,"height":1.5,"heightUnit":"text","weightUnit":"text","targetWeight":1.5,"bmrFormula":"text","customBmr":1.5,"computeTdee":true,"activityLevel":"text","exerciseNotBudgeted":true,"automaticCalories":true,"calorieChange":1.5,"waterGoal":1.5,"waterGlass":1.5,"manualLimit":1.5}
+{"sex":"text","age":1,"height":1.5,"heightUnit":"text","weightUnit":"text","targetWeight":1.5,"leanMass":1.5,"bmrFormula":"text","customBmr":1.5,"computeTdee":true,"activityLevel":"text","exerciseNotBudgeted":true,"automaticCalories":true,"calorieChange":1.5,"waterGoal":1.5,"waterGlass":1.5,"manualLimit":1.5}
 """#
         try roundTrip(ProfileInput.self, json)
     }

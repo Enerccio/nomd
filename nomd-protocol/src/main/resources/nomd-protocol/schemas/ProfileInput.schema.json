@@ -23,6 +23,10 @@
     "targetWeight": {
       "type": "number"
     },
+    "leanMass": {
+      "description": "kg, the user's own lean body mass; 0 or null takes it away",
+      "type": "number"
+    },
     "bmrFormula": {
       "type": "string"
     },

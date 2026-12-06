@@ -73,14 +73,17 @@ class EnergyCalculatorTest {
         assertThat(MAN.leanMassOrEstimate()).isCloseTo(64, within(1e-9));
         assertThat(MAN.obese()).isFalse();
         assertThat(MAN.referenceWeight()).isEqualTo(80.0);
-        // Boer without body fat: 0.252 * 60 + 0.473 * 165 - 48.3
-        assertThat(WOMAN.leanMassOrEstimate()).isCloseTo(44.865, within(1e-9));
+        // Janmahasatian without body fat: BMI 60 / 1.65² = 22.04, 9270 * 60 / (8780 + 244 * 22.04)
+        assertThat(WOMAN.leanMassOrEstimate()).isCloseTo(39.29, within(0.01));
 
-        // 175 cm, 130 kg (BMI 42.4), no body fat: lean 0.407 * 130 + 0.267 * 175 - 19.2 = 80.4, at 20 % fat 100.5 kg
-        EnergyCalculator.Body heavy = new EnergyCalculator.Body(Sex.MALE, 40, 175.0, 130.0, null);
+        // 185 cm, 150 kg (BMI 43.8), no body fat: lean 9270 * 150 / (6680 + 216 * 43.83) = 86.1, at 20 % fat 107.6 kg
+        EnergyCalculator.Body heavy = new EnergyCalculator.Body(Sex.MALE, 40, 185.0, 150.0, null);
         assertThat(heavy.obese()).isTrue();
-        assertThat(heavy.leanMassOrEstimate()).isCloseTo(80.435, within(1e-9));
-        assertThat(heavy.referenceWeight()).isCloseTo(100.54375, within(1e-9));
+        assertThat(heavy.leanMassOrEstimate()).isCloseTo(86.12, within(0.01));
+        assertThat(heavy.referenceWeight()).isCloseTo(107.65, within(0.01));
+        // the same equation on a man of normal weight: 180 cm, 80 kg (BMI 24.7), lean 61.7 kg (23 % fat)
+        assertThat(new EnergyCalculator.Body(Sex.MALE, 30, 180.0, 80.0, null).leanMassOrEstimate())
+                .isCloseTo(61.73, within(0.01));
         // a measured body fat wins: 40 % of 130 kg leaves 78 kg lean, 97.5 kg at 20 %
         EnergyCalculator.Body measured = new EnergyCalculator.Body(Sex.MALE, 40, 175.0, 130.0, 40.0);
         assertThat(measured.referenceWeight()).isCloseTo(97.5, within(1e-9));
@@ -89,5 +92,10 @@ class EnergyCalculatorTest {
         assertThat(fat.obese()).isTrue();
         assertThat(fat.referenceWeight()).isCloseTo(56.571, within(1e-3));
         assertThat(new EnergyCalculator.Body(null, null, null, null, null).referenceWeight()).isNull();
+        // the user's own lean mass instead of the estimate: 90 kg at 20 % fat is 112.5 kg
+        assertThat(heavy.referenceWeight(90.0)).isCloseTo(112.5, within(1e-9));
+        // an own lean mass that leaves 30 % fat makes a man of BMI 24.7 count as obese: 56 kg at 20 % is 70 kg
+        assertThat(new EnergyCalculator.Body(Sex.MALE, 30, 180.0, 80.0, null).referenceWeight(56.0))
+                .isCloseTo(70, within(1e-9));
     }
 }

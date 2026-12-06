@@ -48,6 +48,7 @@ The **User** section tells nomd who you are, so that it can work out how much yo
 | **Weight** | read only: your latest weight and the day it was measured. The weight is not a setting but a [measurement](diary/biometrics.md), so **Enter weight** opens a small dialog (**Weight**, **Body fat**, **Save**) that records a new one |
 | **Body fat** | read only, your latest measurement, if you have one |
 | **Target weight** | the weight you aim for, in kg or lb (pick at the end of the field) |
+| **Lean body mass** | your own, from a DEXA scan for example; leave it empty to have it from your latest body fat or estimated. The [diary assistant](diary/chat.md#what-the-model-knows-and-what-it-never-makes-up) counts protein per kg on it when you are obese |
 
 The **Energy** section sets the calories:
 

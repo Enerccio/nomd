@@ -42,6 +42,10 @@
       "type": "number",
       "description": "kg"
     },
+    "leanMass": {
+      "type": "number",
+      "description": "kg, the user's own lean body mass; none: from the body fat or estimated"
+    },
     "bmrFormula": {
       "type": "string"
     },

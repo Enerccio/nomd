@@ -288,6 +288,7 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_LOG_FOOD, "기록");
         setValue(NM_L.LABEL_OPEN_FOOD, "%s 열기");
         setValue(NM_L.LABEL_ADD_PHOTOS_OR_PDF, "사진 또는 PDF 추가");
+        setValue(NM_L.LABEL_LEAN_BODY_MASS, "제지방량");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "설치 제거됨");
@@ -747,6 +748,7 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_ESTIMATE_PER_100_G, "100\u00a0g당 %s");
         setValue(NM_L.MSG_ESTIMATED_SHARE, "AI 추정: %s");
         setValue(NM_L.MSG_HINT_CARBS_WITHOUT_FIBER, "탄수화물이 유럽식 표시(식이섬유 제외) 값이고 식이섬유를 모르므로 총량보다 식이섬유만큼 적습니다. 식이섬유를 입력하거나 AI로 추정하면 탄수화물에 더해집니다.");
+        setValue(NM_L.MSG_HINT_LEAN_BODY_MASS, "DEXA 검사 등으로 얻은 본인 값. 비워 두면 최근 체지방률로 계산하거나 추정합니다. 비만이면 일기 도우미가 이를 기준으로 kg당 단백질을 계산합니다.");
         setValue(NM_L.DESC_USERNAME, "사용자의 이름: 계정의 전체 이름이며, 없으면 로그인 이름.");
         setValue(NM_L.DESC_LANGUAGE, "인터페이스 언어이자 답변에 사용할 언어.");
         setValue(NM_L.DESC_TODAY, "오늘 날짜.");
@@ -778,7 +780,7 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.DESC_NUTRIENTS, "추적 중인 모든 영양소의 하루 합계와 사용자의 목표.");
         setValue(NM_L.DESC_MAX_TOOL_CALLS, "모델이 답변하기 전에 도구 호출을 몇 번까지 반복할 수 있는지.");
         setValue(NM_L.DESC_WATER, "그날의 수분과 목표 비교: 물로 마신 양과 음식과 음료의 수분(수분 값이 없는 식품은 추정).");
-        setValue(NM_L.DESC_LEAN_MASS, "제지방량(kg): 최근 체지방률로 계산하거나, 없으면 성별·키·체중으로 추정.");
+        setValue(NM_L.DESC_LEAN_MASS, "제지방량(kg): 설정의 본인 값, 최근 체지방률로 계산, 또는 성별·키·체중으로 추정.");
         setValue(NM_L.DESC_REFERENCE_WEIGHT, "kg당 권장량(단백질)에 쓰는 체중: 체중, 비만이면 제지방량이 건강한 체지방 비율일 때의 체중.");
     }
 }

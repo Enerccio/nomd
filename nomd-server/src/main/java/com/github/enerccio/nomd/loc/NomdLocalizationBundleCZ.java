@@ -288,6 +288,7 @@ public class NomdLocalizationBundleCZ extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_LOG_FOOD, "Zapsat");
         setValue(NM_L.LABEL_OPEN_FOOD, "Otevřít %s");
         setValue(NM_L.LABEL_ADD_PHOTOS_OR_PDF, "Přidat fotky nebo PDF");
+        setValue(NM_L.LABEL_LEAN_BODY_MASS, "Tukuprostá hmota");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Odinstalováno");
@@ -747,6 +748,7 @@ public class NomdLocalizationBundleCZ extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_ESTIMATE_PER_100_G, "%s na 100\u00a0g");
         setValue(NM_L.MSG_ESTIMATED_SHARE, "Odhad AI: %s");
         setValue(NM_L.MSG_HINT_CARBS_WITHOUT_FIBER, "Sacharidy jsou z evropské etikety, bez vlákniny, a vláknina není známa, takže jim do celku chybí. Zadejte vlákninu nebo ji odhadněte pomocí AI: přičte se k nim.");
+        setValue(NM_L.MSG_HINT_LEAN_BODY_MASS, "Vaše vlastní, například z vyšetření DEXA. Prázdné: z vašeho posledního tělesného tuku, nebo odhadnutá. Při obezitě z ní asistent deníku počítá bílkoviny na kg.");
         setValue(NM_L.DESC_USERNAME, "Vaše jméno: celé jméno účtu, jinak přihlašovací jméno.");
         setValue(NM_L.DESC_LANGUAGE, "Jazyk rozhraní, ve kterém se má odpovídat.");
         setValue(NM_L.DESC_TODAY, "Dnešní datum.");
@@ -778,7 +780,7 @@ public class NomdLocalizationBundleCZ extends TextBundleBase<NM_L> {
         setValue(NM_L.DESC_NUTRIENTS, "Denní součty všech sledovaných živin spolu s vašimi cíli.");
         setValue(NM_L.DESC_MAX_TOOL_CALLS, "Kolik kol volání nástrojů smí model provést, než musí odpovědět.");
         setValue(NM_L.DESC_WATER, "Voda dne ve srovnání s cílem: vypitá jako voda a v jídle a nápojích (u potravin bez hodnoty vody odhadem).");
-        setValue(NM_L.DESC_LEAN_MASS, "Vaše tukuprostá hmota, v kg: z vašeho posledního tělesného tuku, nebo odhadnutá z pohlaví, výšky a hmotnosti.");
+        setValue(NM_L.DESC_LEAN_MASS, "Vaše tukuprostá hmota, v kg: vaše vlastní z nastavení, z vašeho posledního tělesného tuku, nebo odhadnutá z pohlaví, výšky a hmotnosti.");
         setValue(NM_L.DESC_REFERENCE_WEIGHT, "Hmotnost, na kterou se vztahují doporučení na kg (bílkoviny): vaše hmotnost, nebo při obezitě hmotnost, kterou by vaše tukuprostá hmota měla při zdravém podílu tuku.");
     }
 }

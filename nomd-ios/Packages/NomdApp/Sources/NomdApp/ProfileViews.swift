@@ -17,7 +17,7 @@ struct ProfileView: View {
     var body: some View {
         Form {
             if let profile {
-                Section("Body") {
+                Section {
                     choice("Sex", model.catalog?.sexes ?? [], $input.sex)
                     NumberField(title: "Age", value: intBinding($input.age), unit: String(localized: "years"))
                     NumberField(title: "Height", value: $input.height, unit: input.heightUnit == "in" ? "in" : "cm")
@@ -25,6 +25,11 @@ struct ProfileView: View {
                     if let fat = profile.bodyFat { ValueRow(title: "Body fat", value: Format.number(fat) + " %") }
                     Button("Record the weight") { weighing = true }
                     NumberField(title: "Target weight", value: $input.targetWeight, unit: "kg")
+                    NumberField(title: "Lean body mass", value: $input.leanMass, unit: "kg")
+                } header: {
+                    Text("Body")
+                } footer: {
+                    Text("Lean body mass: your own, from a DEXA scan for example. Empty: from your latest body fat, or estimated. The diary assistant counts protein per kg on it when you are obese.")
                 }
                 Section("Energy") {
                     choice("BMR formula", model.catalog?.bmrFormulas ?? [], $input.bmrFormula)
@@ -137,7 +142,7 @@ struct ProfileView: View {
     private func set(_ profile: Profile) {
         self.profile = profile
         input = ProfileInput(sex: profile.sex, age: profile.age, height: profile.height, heightUnit: profile.heightUnit,
-                             weightUnit: profile.weightUnit, targetWeight: profile.targetWeight, bmrFormula: profile.bmrFormula,
+                             weightUnit: profile.weightUnit, targetWeight: profile.targetWeight, leanMass: profile.leanMass, bmrFormula: profile.bmrFormula,
                              customBmr: profile.customBmr, computeTdee: profile.computeTdee, activityLevel: profile.activityLevel,
                              exerciseNotBudgeted: profile.exerciseNotBudgeted, automaticCalories: profile.automaticCalories,
                              calorieChange: profile.calorieChange, waterGoal: profile.waterGoal,

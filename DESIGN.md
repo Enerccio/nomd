@@ -810,7 +810,7 @@ Not yet: the day boundary applied to logging, weight entered in pounds.
 **Built** (`DiaryAssistantService`, `domain.assistant`):
 
 - **The system prompt** describes the day as it stands: the user (name, sex, age, height, the day's weight, body fat,
-  target weight, the lean body mass (from the body fat, else Boer's estimate from sex, height and weight) and the weight
+  target weight, the lean body mass (the user's own in the settings, `UserSetting.leanMass`, else from the body fat, else Janmahasatian's estimate from sex, weight and BMI, which holds up to a BMI near 70 where Boer's gives far too much) and the weight
   for per-kilogram advice (the weight; with obesity, BMI 30+ or body fat over 25 % men / 32 % women, the lean mass at a
   healthy 20 % / 30 % fat; the rules tell the model to use it, so protein per kg is not counted on an obese body's whole
   weight), BMR, TDEE, the daily limit), the day (eaten, budget, burned, left, the macronutrients and their energy

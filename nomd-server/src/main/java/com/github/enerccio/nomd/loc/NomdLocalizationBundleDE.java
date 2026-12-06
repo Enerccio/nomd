@@ -288,6 +288,7 @@ public class NomdLocalizationBundleDE extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_LOG_FOOD, "Erfassen");
         setValue(NM_L.LABEL_OPEN_FOOD, "%s öffnen");
         setValue(NM_L.LABEL_ADD_PHOTOS_OR_PDF, "Fotos oder PDF hinzufügen");
+        setValue(NM_L.LABEL_LEAN_BODY_MASS, "Fettfreie Masse");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Deinstalliert");
@@ -747,6 +748,7 @@ public class NomdLocalizationBundleDE extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_ESTIMATE_PER_100_G, "%s pro 100\u00a0g");
         setValue(NM_L.MSG_ESTIMATED_SHARE, "Von der KI geschätzt: %s");
         setValue(NM_L.MSG_HINT_CARBS_WITHOUT_FIBER, "Die Kohlenhydrate stammen von einem europäischen Etikett, ohne Ballaststoffe, und die Ballaststoffe sind unbekannt; daher fehlen sie zur Gesamtmenge. Geben Sie die Ballaststoffe ein oder lassen Sie sie von der KI schätzen: Sie werden hinzugerechnet.");
+        setValue(NM_L.MSG_HINT_LEAN_BODY_MASS, "Deine eigene, zum Beispiel aus einem DEXA-Scan. Leer: aus deinem letzten Körperfettanteil oder geschätzt. Der Tagebuch-Assistent rechnet Protein pro kg bei Adipositas damit.");
         setValue(NM_L.DESC_USERNAME, "Dein Name: der vollständige Name deines Kontos, sonst der Login.");
         setValue(NM_L.DESC_LANGUAGE, "Die Sprache der Oberfläche, in der geantwortet werden soll.");
         setValue(NM_L.DESC_TODAY, "Das heutige Datum.");
@@ -778,7 +780,7 @@ public class NomdLocalizationBundleDE extends TextBundleBase<NM_L> {
         setValue(NM_L.DESC_NUTRIENTS, "Die Tagessummen aller erfassten Nährstoffe, mit deinen Zielen.");
         setValue(NM_L.DESC_MAX_TOOL_CALLS, "Wie viele Runden von Tool-Aufrufen das Modell machen darf, bevor es antworten muss.");
         setValue(NM_L.DESC_WATER, "Das Wasser des Tages im Vergleich zum Ziel: als Wasser getrunken und in Speisen und Getränken (geschätzt bei Lebensmitteln ohne Wasserwert).");
-        setValue(NM_L.DESC_LEAN_MASS, "Deine fettfreie Masse, in kg: aus deinem letzten Körperfettanteil oder geschätzt aus Geschlecht, Größe und Gewicht.");
+        setValue(NM_L.DESC_LEAN_MASS, "Deine fettfreie Masse, in kg: deine eigene aus den Einstellungen, aus deinem letzten Körperfettanteil oder geschätzt aus Geschlecht, Größe und Gewicht.");
         setValue(NM_L.DESC_REFERENCE_WEIGHT, "Das Gewicht, auf das sich Empfehlungen pro kg beziehen (Protein): dein Gewicht oder bei Adipositas das Gewicht deiner fettfreien Masse bei einem gesunden Fettanteil.");
     }
 }

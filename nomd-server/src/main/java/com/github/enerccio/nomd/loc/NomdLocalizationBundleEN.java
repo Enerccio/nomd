@@ -287,6 +287,7 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_LOG_FOOD, "Log");
         setValue(NM_L.LABEL_OPEN_FOOD, "Open %s");
         setValue(NM_L.LABEL_ADD_PHOTOS_OR_PDF, "Add photos or PDF");
+        setValue(NM_L.LABEL_LEAN_BODY_MASS, "Lean body mass");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Uninstalled");
@@ -746,6 +747,7 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_ESTIMATE_PER_100_G, "%s per 100\u00a0g");
         setValue(NM_L.MSG_ESTIMATED_SHARE, "Estimated by AI: %s");
         setValue(NM_L.MSG_HINT_CARBS_WITHOUT_FIBER, "The carbohydrates are a European label's, without fiber, and the fiber is unknown, so they fall short of the total by it. Enter the fiber or estimate it with AI: it is added to them.");
+        setValue(NM_L.MSG_HINT_LEAN_BODY_MASS, "Your own, from a DEXA scan for example. Empty: from your latest body fat, or estimated. The diary assistant counts protein per kg on it when you are obese.");
         setValue(NM_L.DESC_USERNAME, "Your name: the full name of your account, else the login.");
         setValue(NM_L.DESC_LANGUAGE, "The language of the interface, the one to answer in.");
         setValue(NM_L.DESC_TODAY, "Today's date.");
@@ -777,7 +779,7 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.DESC_NUTRIENTS, "The day's totals of every tracked nutrient, with your targets.");
         setValue(NM_L.DESC_MAX_TOOL_CALLS, "How many rounds of tool calls the model may make before it has to answer.");
         setValue(NM_L.DESC_WATER, "The day's water against its goal: drunk as water, and in food and drinks (estimated for foods without a water value).");
-        setValue(NM_L.DESC_LEAN_MASS, "Your lean body mass, in kg: from your latest body fat, or estimated from sex, height and weight.");
+        setValue(NM_L.DESC_LEAN_MASS, "Your lean body mass, in kg: your own from the settings, from your latest body fat, or estimated from sex, height and weight.");
         setValue(NM_L.DESC_REFERENCE_WEIGHT, "The weight recommendations per kg apply to (protein): your weight, or with obesity the weight your lean body mass would have at a healthy share of fat.");
     }
 }

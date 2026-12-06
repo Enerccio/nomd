@@ -41,18 +41,18 @@ public final class EnergyCalculator {
         }
 
         /**
-         * The lean body mass in kilograms: from the body fat, without it estimated by Boer (1984) from sex, height and
-         * weight (men 0.407 W + 0.267 H − 19.2, women 0.252 W + 0.473 H − 48.3), never more than the weight;
-         * {@code null} when neither can be computed.
+         * The lean body mass in kilograms: from the body fat, without it estimated by Janmahasatian (2005) from sex,
+         * weight and the body mass index (men 9270 W / (6680 + 216 BMI), women 9270 W / (8780 + 244 BMI)), fitted on
+         * bodies up to a BMI near 70, where older equations such as Boer's give far too much; {@code null} when neither
+         * can be computed.
          */
         public Double leanMassOrEstimate() {
             Double lean = leanMass();
-            if (lean != null || sex == null || heightCm == null || weightKg == null) {
+            Double bmi = bmi();
+            if (lean != null || sex == null || bmi == null) {
                 return lean;
             }
-            double boer = sex == Sex.MALE ? 0.407 * weightKg + 0.267 * heightCm - 19.2
-                    : 0.252 * weightKg + 0.473 * heightCm - 48.3;
-            return boer > 0 ? Math.min(boer, weightKg) : null;
+            return sex == Sex.MALE ? 9270 * weightKg / (6680 + 216 * bmi) : 9270 * weightKg / (8780 + 244 * bmi);
         }
 
         /** The body mass index, {@code null} without height or weight. */
@@ -74,8 +74,19 @@ public final class EnergyCalculator {
          * unknown), never more than the weight. {@code null} without weight.
          */
         public Double referenceWeight() {
-            Double lean = leanMassOrEstimate();
-            if (weightKg == null || !obese() || lean == null) {
+            return referenceWeight(leanMassOrEstimate());
+        }
+
+        /**
+         * As {@link #referenceWeight()} with a lean body mass given (the user's own); the fat it leaves counts for
+         * obesity too.
+         */
+        public Double referenceWeight(Double lean) {
+            if (weightKg == null || lean == null) {
+                return weightKg;
+            }
+            boolean obese = obese() || 100 * (1 - lean / weightKg) > (sex == Sex.MALE ? 25 : 32);
+            if (!obese) {
                 return weightKg;
             }
             double fat = sex == Sex.MALE ? 0.20 : sex == Sex.FEMALE ? 0.30 : 0.25;

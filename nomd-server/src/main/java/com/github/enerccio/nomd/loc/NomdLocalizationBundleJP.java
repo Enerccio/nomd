@@ -288,6 +288,7 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_LOG_FOOD, "記録");
         setValue(NM_L.LABEL_OPEN_FOOD, "%sを開く");
         setValue(NM_L.LABEL_ADD_PHOTOS_OR_PDF, "写真またはPDFを追加");
+        setValue(NM_L.LABEL_LEAN_BODY_MASS, "除脂肪体重");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "アンインストール済み");
@@ -747,6 +748,7 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_ESTIMATE_PER_100_G, "100\u00a0gあたりの%s");
         setValue(NM_L.MSG_ESTIMATED_SHARE, "AIの推定: %s");
         setValue(NM_L.MSG_HINT_CARBS_WITHOUT_FIBER, "炭水化物は欧州表示のもの（食物繊維を含まない）で、食物繊維が不明なため、総量より食物繊維の分だけ少なくなっています。食物繊維を入力するか AI で推定すると、炭水化物に加算されます。");
+        setValue(NM_L.MSG_HINT_LEAN_BODY_MASS, "DEXA検査などによるご自身の値。空欄なら最新の体脂肪率から、または推定。肥満の場合、日記アシスタントはこれを基に1kgあたりのたんぱく質を計算します。");
         setValue(NM_L.DESC_USERNAME, "あなたの名前：アカウントの氏名。ない場合はログイン名。");
         setValue(NM_L.DESC_LANGUAGE, "インターフェースの言語。回答に使う言語です。");
         setValue(NM_L.DESC_TODAY, "今日の日付。");
@@ -778,7 +780,7 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.DESC_NUTRIENTS, "その日の、追跡中のすべての栄養素の合計と、あなたの目標。");
         setValue(NM_L.DESC_MAX_TOOL_CALLS, "モデルが回答するまでに行えるツール呼び出しの最大ラウンド数。");
         setValue(NM_L.DESC_WATER, "その日の水分と目標の比較: 水として飲んだ量と食品・飲料の水分（水分の値がない食品は推定）。");
-        setValue(NM_L.DESC_LEAN_MASS, "除脂肪体重（kg）。最新の体脂肪率から、なければ性別・身長・体重から推定。");
+        setValue(NM_L.DESC_LEAN_MASS, "除脂肪体重（kg）。設定の値、最新の体脂肪率から、なければ性別・身長・体重から推定。");
         setValue(NM_L.DESC_REFERENCE_WEIGHT, "1kgあたりの推奨量（たんぱく質）に使う体重。通常は体重、肥満の場合は除脂肪体重が健康的な体脂肪率で持つ体重。");
     }
 }

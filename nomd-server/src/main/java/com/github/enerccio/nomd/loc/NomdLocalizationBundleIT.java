@@ -288,6 +288,7 @@ public class NomdLocalizationBundleIT extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_LOG_FOOD, "Registra");
         setValue(NM_L.LABEL_OPEN_FOOD, "Apri %s");
         setValue(NM_L.LABEL_ADD_PHOTOS_OR_PDF, "Aggiungi foto o PDF");
+        setValue(NM_L.LABEL_LEAN_BODY_MASS, "Massa magra");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Disinstallato");
@@ -747,6 +748,7 @@ public class NomdLocalizationBundleIT extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_ESTIMATE_PER_100_G, "%s per 100\u00a0g");
         setValue(NM_L.MSG_ESTIMATED_SHARE, "Stimato dall'IA: %s");
         setValue(NM_L.MSG_HINT_CARBS_WITHOUT_FIBER, "I carboidrati sono quelli di un'etichetta europea, senza fibre, e le fibre sono sconosciute: mancano quindi al totale. Inserisci le fibre o stimale con l'IA: vengono aggiunte.");
+        setValue(NM_L.MSG_HINT_LEAN_BODY_MASS, "La tua, per esempio da una DEXA. Vuota: dalla tua ultima massa grassa, o stimata. Con l'obesità l'assistente del diario calcola le proteine per kg su di essa.");
         setValue(NM_L.DESC_USERNAME, "Il tuo nome: il nome completo del tuo account, altrimenti il nome di accesso.");
         setValue(NM_L.DESC_LANGUAGE, "La lingua dell'interfaccia, quella in cui rispondere.");
         setValue(NM_L.DESC_TODAY, "La data di oggi.");
@@ -778,7 +780,7 @@ public class NomdLocalizationBundleIT extends TextBundleBase<NM_L> {
         setValue(NM_L.DESC_NUTRIENTS, "I totali del giorno di ogni nutriente monitorato, con i tuoi obiettivi.");
         setValue(NM_L.DESC_MAX_TOOL_CALLS, "Quanti cicli di chiamate agli strumenti può fare il modello prima di dover rispondere.");
         setValue(NM_L.DESC_WATER, "L'acqua del giorno rispetto all'obiettivo: bevuta come acqua e in cibi e bevande (stimata per i cibi senza valore dell'acqua).");
-        setValue(NM_L.DESC_LEAN_MASS, "La tua massa magra, in kg: dalla tua ultima massa grassa, o stimata da sesso, altezza e peso.");
+        setValue(NM_L.DESC_LEAN_MASS, "La tua massa magra, in kg: la tua dalle impostazioni, dalla tua ultima massa grassa, o stimata da sesso, altezza e peso.");
         setValue(NM_L.DESC_REFERENCE_WEIGHT, "Il peso a cui si applicano le raccomandazioni per kg (proteine): il tuo peso o, con l'obesità, il peso che la tua massa magra avrebbe con una quota di grasso sana.");
     }
 }

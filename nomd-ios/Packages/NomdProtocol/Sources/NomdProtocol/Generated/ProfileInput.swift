@@ -12,6 +12,8 @@ public struct ProfileInput: Codable, Hashable, Sendable {
     public var heightUnit: String?
     public var weightUnit: String?
     public var targetWeight: Double?
+    /// kg, the user's own lean body mass; 0 or null takes it away
+    public var leanMass: Double?
     public var bmrFormula: String?
     public var customBmr: Double?
     public var computeTdee: Bool?
@@ -27,13 +29,14 @@ public struct ProfileInput: Codable, Hashable, Sendable {
     /// kcal, without automatic calories
     public var manualLimit: Double?
 
-    public init(sex: String? = nil, age: Int? = nil, height: Double? = nil, heightUnit: String? = nil, weightUnit: String? = nil, targetWeight: Double? = nil, bmrFormula: String? = nil, customBmr: Double? = nil, computeTdee: Bool? = nil, activityLevel: String? = nil, exerciseNotBudgeted: Bool? = nil, automaticCalories: Bool? = nil, calorieChange: Double? = nil, waterGoal: Double? = nil, waterGlass: Double? = nil, manualLimit: Double? = nil) {
+    public init(sex: String? = nil, age: Int? = nil, height: Double? = nil, heightUnit: String? = nil, weightUnit: String? = nil, targetWeight: Double? = nil, leanMass: Double? = nil, bmrFormula: String? = nil, customBmr: Double? = nil, computeTdee: Bool? = nil, activityLevel: String? = nil, exerciseNotBudgeted: Bool? = nil, automaticCalories: Bool? = nil, calorieChange: Double? = nil, waterGoal: Double? = nil, waterGlass: Double? = nil, manualLimit: Double? = nil) {
         self.sex = sex
         self.age = age
         self.height = height
         self.heightUnit = heightUnit
         self.weightUnit = weightUnit
         self.targetWeight = targetWeight
+        self.leanMass = leanMass
         self.bmrFormula = bmrFormula
         self.customBmr = customBmr
         self.computeTdee = computeTdee

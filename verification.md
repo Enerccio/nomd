@@ -101,3 +101,4 @@ is unverified, whatever wrote it.
 | `c1868cf` |  | `claude-opus-5-5` | yes (auto) |
 | `f85c1a8` |  | `claude-opus-5-5` | yes (auto) |
 | `37578b2` |  | `claude-opus-5-5` | yes (auto) |
+| `f441a55` |  | `claude-opus-5-5` | yes (auto) |

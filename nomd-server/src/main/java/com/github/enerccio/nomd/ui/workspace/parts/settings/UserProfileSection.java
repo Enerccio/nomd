@@ -81,6 +81,7 @@ public class UserProfileSection {
     private Span weightValue;
     private Span bodyFatValue;
     private WeightField targetWeight;
+    private WeightField leanMass;
     private Select<BmrFormula> formula;
     private NumberField customBmr;
     private Checkbox computeTdee;
@@ -138,9 +139,14 @@ public class UserProfileSection {
         targetWeight = new WeightField(loc.getValue(NM_L.LABEL_TARGET_WEIGHT), unit -> loc.getValue(unit.getLabel()));
         targetWeight.addValueChangeListener(e -> changed());
         targetWeight.setUnitListener(unit -> weightUnitChanged());
+        leanMass = new WeightField(loc.getValue(NM_L.LABEL_LEAN_BODY_MASS), unit -> loc.getValue(unit.getLabel()));
+        leanMass.setHelperText(loc.getValue(NM_L.MSG_HINT_LEAN_BODY_MASS));
+        leanMass.addValueChangeListener(e -> changed());
+        // one weight unit: the two fields show the same
+        leanMass.setUnitListener(unit -> targetWeight.setUnit(unit));
 
         FormLayout body = compactForm();
-        body.add(age, sex, height, weightRow, bodyFatRow, targetWeight);
+        body.add(age, sex, height, weightRow, bodyFatRow, targetWeight, leanMass);
 
         formula = new Select<>();
         formula.setLabel(loc.getValue(NM_L.LABEL_BMR_FORMULA));
@@ -261,6 +267,8 @@ public class UserProfileSection {
             height.setValue(setting.getHeight());
             targetWeight.setUnit(setting.getWeightUnit());
             targetWeight.setValue(setting.getTargetWeight());
+            leanMass.setUnit(setting.getWeightUnit());
+            leanMass.setValue(setting.getLeanMass());
             formula.setValue(setting.getBmrFormula());
             customBmr.setValue(setting.getCustomBmr());
             computeTdee.setValue(setting.isComputeTdee());
@@ -297,6 +305,7 @@ public class UserProfileSection {
         setting.setWeightUnit(targetWeight.getUnit());
         setting.setHeightUnit(height.getUnit());
         setting.setTargetWeight(targetWeight.getValue());
+        setting.setLeanMass(leanMass.getValue());
         setting.setBmrFormula(formula.getValue());
         setting.setCustomBmr(customBmr.getValue());
         setting.setComputeTdee(computeTdee.getValue());
@@ -655,6 +664,9 @@ public class UserProfileSection {
             return;
         }
         shownWeightUnit = targetWeight.getUnit();
+        if (leanMass.getUnit() != shownWeightUnit) {
+            leanMass.setUnit(shownWeightUnit);
+        }
         changed();
     }
 

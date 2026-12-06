@@ -186,6 +186,11 @@ public class UserSetting extends BaseUserSetting {
     @Transient
     private Double targetWeight;
 
+    /** The user's own lean body mass in kilograms (a DEXA scan...), {@code null}: from the body fat or estimated. */
+    @ExtendedAttribute
+    @Transient
+    private Double leanMass;
+
     /** The user's own system prompt of the diary's language model, {@code null} for the built-in one. */
     @ExtendedAttribute
     @Transient
@@ -491,6 +496,14 @@ public class UserSetting extends BaseUserSetting {
 
     public void setTargetWeight(Double targetWeight) {
         this.targetWeight = targetWeight;
+    }
+
+    public Double getLeanMass() {
+        return leanMass;
+    }
+
+    public void setLeanMass(Double leanMass) {
+        this.leanMass = leanMass == null || leanMass <= 0 ? null : leanMass;
     }
 
     public String getDiarySystemPrompt() {

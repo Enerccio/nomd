@@ -126,7 +126,7 @@ you pick with the average of the days logged (the energy with your limit drawn),
 | **Supplements** | your [supplement stacks](../supplements.md): add a stack (a name, its supplements with doses, the days, the time, **Logs itself**), change or delete it |
 | **Kitchenware** | your [pots and boxes](../kitchenware.md) with their weights, **New piece**, **From a photo** |
 | **Weighing calculator** | what the food in a pot weighs: pick the **Pot** (the list shows their photos; the picked pot's photo opens large on a tap), type what **The scale shows**, tick **With the lid** |
-| **Body and energy** | your [body and daily energy](../settings.md#body-and-daily-energy): sex, age, height, target weight, the BMR equation, the activity level, the calorie limit (manual or from the target weight); **Record the weight**; the computed BMR, TDEE and limit |
+| **Body and energy** | your [body and daily energy](../settings.md#body-and-daily-energy): sex, age, height, target weight, lean body mass, the BMR equation, the activity level, the calorie limit (manual or from the target weight); **Record the weight**; the computed BMR, TDEE and limit |
 | **Nutrient targets** | your minimums, maximums and upper limits, read only: *Targets are set in the web* |
 | **Apple Health** | the sync with [Apple Health](apple-health.md), on iPhones that have Health |
 | **Server** | the server you are logged in to |

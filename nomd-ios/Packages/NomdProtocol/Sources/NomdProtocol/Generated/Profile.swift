@@ -18,6 +18,8 @@ public struct Profile: Codable, Hashable, Sendable {
     public var bodyFat: Double?
     /// kg
     public var targetWeight: Double?
+    /// kg, the user's own lean body mass; none: from the body fat or estimated
+    public var leanMass: Double?
     public var bmrFormula: String?
     public var customBmr: Double?
     public var computeTdee: Bool
@@ -44,7 +46,7 @@ public struct Profile: Codable, Hashable, Sendable {
     public var waterGlass: Double?
     public var equations: [Equation]
 
-    public init(sex: String? = nil, age: Int? = nil, height: Double? = nil, heightUnit: String? = nil, weightUnit: String? = nil, weight: Double? = nil, bodyFat: Double? = nil, targetWeight: Double? = nil, bmrFormula: String? = nil, customBmr: Double? = nil, computeTdee: Bool, activityLevel: String? = nil, exerciseNotBudgeted: Bool, automaticCalories: Bool, calorieChange: Double? = nil, bmr: Double? = nil, tdee: Double? = nil, dailyEnergy: Double? = nil, limit: Double? = nil, balance: Double? = nil, daysToTarget: Int? = nil, targetDay: String? = nil, targetUnreachable: Bool, automaticPossible: Bool, exerciseAdds: Bool, waterGoal: Double? = nil, waterRecommended: Double? = nil, waterGlass: Double? = nil, equations: [Equation]) {
+    public init(sex: String? = nil, age: Int? = nil, height: Double? = nil, heightUnit: String? = nil, weightUnit: String? = nil, weight: Double? = nil, bodyFat: Double? = nil, targetWeight: Double? = nil, leanMass: Double? = nil, bmrFormula: String? = nil, customBmr: Double? = nil, computeTdee: Bool, activityLevel: String? = nil, exerciseNotBudgeted: Bool, automaticCalories: Bool, calorieChange: Double? = nil, bmr: Double? = nil, tdee: Double? = nil, dailyEnergy: Double? = nil, limit: Double? = nil, balance: Double? = nil, daysToTarget: Int? = nil, targetDay: String? = nil, targetUnreachable: Bool, automaticPossible: Bool, exerciseAdds: Bool, waterGoal: Double? = nil, waterRecommended: Double? = nil, waterGlass: Double? = nil, equations: [Equation]) {
         self.sex = sex
         self.age = age
         self.height = height
@@ -53,6 +55,7 @@ public struct Profile: Codable, Hashable, Sendable {
         self.weight = weight
         self.bodyFat = bodyFat
         self.targetWeight = targetWeight
+        self.leanMass = leanMass
         self.bmrFormula = bmrFormula
         self.customBmr = customBmr
         self.computeTdee = computeTdee

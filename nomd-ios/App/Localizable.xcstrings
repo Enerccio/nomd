@@ -6932,6 +6932,110 @@
         }
       }
     },
+    "Lean body mass" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tukuprostá hmota"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fettfreie Masse"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Masa magra"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Masse maigre"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Massa magra"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "除脂肪体重"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "제지방량"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beztuková hmota"
+          }
+        }
+      }
+    },
+    "Lean body mass: your own, from a DEXA scan for example. Empty: from your latest body fat, or estimated. The diary assistant counts protein per kg on it when you are obese." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tukuprostá hmota: vaše vlastní, například z vyšetření DEXA. Prázdné: z vašeho posledního tělesného tuku, nebo odhadnutá. Při obezitě z ní asistent deníku počítá bílkoviny na kg."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fettfreie Masse: deine eigene, zum Beispiel aus einem DEXA-Scan. Leer: aus deinem letzten Körperfettanteil oder geschätzt. Der Tagebuch-Assistent rechnet Protein pro kg bei Adipositas damit."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Masa magra: la tuya, por ejemplo de un escáner DEXA. Vacía: a partir de tu última grasa corporal, o estimada. Con obesidad, el asistente del diario calcula la proteína por kg con ella."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Masse maigre : la vôtre, d’un examen DEXA par exemple. Vide : d’après votre dernier taux de masse grasse, ou estimée. En cas d’obésité, l’assistant du journal compte les protéines par kg sur elle."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Massa magra: la tua, per esempio da una DEXA. Vuota: dalla tua ultima massa grassa, o stimata. Con l’obesità l’assistente del diario calcola le proteine per kg su di essa."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "除脂肪体重：DEXA検査などによるご自身の値。空欄なら最新の体脂肪率から、または推定。肥満の場合、日記アシスタントはこれを基に1kgあたりのたんぱく質を計算します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "제지방량: DEXA 검사 등으로 얻은 본인 값. 비워 두면 최근 체지방률로 계산하거나 추정합니다. 비만이면 일기 도우미가 이를 기준으로 kg당 단백질을 계산합니다."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beztuková hmota: vaša vlastná, napríklad z vyšetrenia DEXA. Prázdne: z vášho posledného podielu telesného tuku, alebo odhadnutá. Pri obezite z nej asistent denníka počíta bielkoviny na kg."
+          }
+        }
+      }
+    },
     "Leave the energy empty to have it counted from the activity, the minutes and your weight." : {
       "localizations" : {
         "cs" : {

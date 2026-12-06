@@ -288,6 +288,7 @@ public class NomdLocalizationBundleFR extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_LOG_FOOD, "Enregistrer");
         setValue(NM_L.LABEL_OPEN_FOOD, "Ouvrir %s");
         setValue(NM_L.LABEL_ADD_PHOTOS_OR_PDF, "Ajouter des photos ou un PDF");
+        setValue(NM_L.LABEL_LEAN_BODY_MASS, "Masse maigre");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Désinstallé");
@@ -747,6 +748,7 @@ public class NomdLocalizationBundleFR extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_ESTIMATE_PER_100_G, "%s pour 100\u00a0g");
         setValue(NM_L.MSG_ESTIMATED_SHARE, "Estimé par l'IA : %s");
         setValue(NM_L.MSG_HINT_CARBS_WITHOUT_FIBER, "Les glucides sont ceux d'une étiquette européenne, sans fibres, et les fibres sont inconnues : il leur manque donc les fibres pour faire le total. Saisissez les fibres ou faites-les estimer par l'IA : elles y sont ajoutées.");
+        setValue(NM_L.MSG_HINT_LEAN_BODY_MASS, "La vôtre, d'un examen DEXA par exemple. Vide : d'après votre dernier taux de masse grasse, ou estimée. En cas d'obésité, l'assistant du journal compte les protéines par kg sur elle.");
         setValue(NM_L.DESC_USERNAME, "Votre nom : le nom complet de votre compte, sinon l'identifiant.");
         setValue(NM_L.DESC_LANGUAGE, "La langue de l'interface, celle dans laquelle répondre.");
         setValue(NM_L.DESC_TODAY, "La date d'aujourd'hui.");
@@ -778,7 +780,7 @@ public class NomdLocalizationBundleFR extends TextBundleBase<NM_L> {
         setValue(NM_L.DESC_NUTRIENTS, "Les totaux du jour de chaque nutriment suivi, avec vos objectifs.");
         setValue(NM_L.DESC_MAX_TOOL_CALLS, "Le nombre de tours d'appels d'outils que le modèle peut effectuer avant de devoir répondre.");
         setValue(NM_L.DESC_WATER, "L'eau du jour face à l'objectif : bue comme eau, et dans les aliments et boissons (estimée pour les aliments sans valeur d'eau).");
-        setValue(NM_L.DESC_LEAN_MASS, "Votre masse maigre, en kg : d'après votre dernier taux de masse grasse, ou estimée d'après le sexe, la taille et le poids.");
+        setValue(NM_L.DESC_LEAN_MASS, "Votre masse maigre, en kg : la vôtre des réglages, d'après votre dernier taux de masse grasse, ou estimée d'après le sexe, la taille et le poids.");
         setValue(NM_L.DESC_REFERENCE_WEIGHT, "Le poids auquel s'appliquent les recommandations par kg (protéines) : votre poids, ou en cas d'obésité le poids qu'aurait votre masse maigre avec une part de graisse saine.");
     }
 }

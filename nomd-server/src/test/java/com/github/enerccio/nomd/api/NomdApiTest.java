@@ -357,6 +357,9 @@ class NomdApiTest extends NomdTestBase {
         JsonObject weighed = ok("POST", "/profile/weight", "{\"weight\": 65}").object();
         assertThat(weighed.get("weight").getAsDouble()).isEqualTo(65);
         assertThat(weighed.get("bmr").getAsDouble()).isGreaterThan(1000);
+        // the user's own lean body mass, and taken away again
+        assertThat(ok("PUT", "/profile", "{\"leanMass\": 48.5}").object().get("leanMass").getAsDouble()).isEqualTo(48.5);
+        assertThat(ok("PUT", "/profile", "{\"leanMass\": 0}").object().has("leanMass")).isFalse();
 
         JsonObject catalog = ok("GET", "/catalog", null).object();
         assertThat(catalog.getAsJsonArray("nutrients").size()).isGreaterThan(50);
