@@ -778,5 +778,7 @@ public class NomdLocalizationBundleDE extends TextBundleBase<NM_L> {
         setValue(NM_L.DESC_NUTRIENTS, "Die Tagessummen aller erfassten Nährstoffe, mit deinen Zielen.");
         setValue(NM_L.DESC_MAX_TOOL_CALLS, "Wie viele Runden von Tool-Aufrufen das Modell machen darf, bevor es antworten muss.");
         setValue(NM_L.DESC_WATER, "Das Wasser des Tages im Vergleich zum Ziel: als Wasser getrunken und in Speisen und Getränken (geschätzt bei Lebensmitteln ohne Wasserwert).");
+        setValue(NM_L.DESC_LEAN_MASS, "Deine fettfreie Masse, in kg: aus deinem letzten Körperfettanteil oder geschätzt aus Geschlecht, Größe und Gewicht.");
+        setValue(NM_L.DESC_REFERENCE_WEIGHT, "Das Gewicht, auf das sich Empfehlungen pro kg beziehen (Protein): dein Gewicht oder bei Adipositas das Gewicht deiner fettfreien Masse bei einem gesunden Fettanteil.");
     }
 }

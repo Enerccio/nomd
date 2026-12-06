@@ -109,7 +109,8 @@ delete the entry and add another.
 
 - The **arrows** at the end of an entry's row move it one place **up** or **down** in its group.
 - **Drag** an entry by its row and drop it on another group's row (it goes to the group's end) or between two entries, in the same
-  group or another one. Several selected entries move together.
+  group or another one. Dropped onto an entry, it takes that entry's place: in the same group an entry dragged up goes before
+  it and one dragged down after it. Several selected entries move together.
 - The entries of a supplement stack are not dragged or moved: see [Supplements](../supplements.md).
 
 ### Selecting

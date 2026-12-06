@@ -68,6 +68,11 @@ public actor NomdClient {
         try await call("POST", "/entries/copy", body: copy)
     }
 
+    /// Puts entries of the day into a group in this order (they may come from other groups); the answer is the day.
+    public func arrangeEntries(_ day: String, _ arrange: EntryArrange) async throws -> DiaryDay {
+        try await call("POST", "/days/" + escaped(day) + "/arrange", body: arrange)
+    }
+
     public func addExercise(_ day: String, _ exercise: ExerciseInput) async throws -> Exercise {
         try await call("POST", "/days/" + escaped(day) + "/exercises", body: exercise)
     }

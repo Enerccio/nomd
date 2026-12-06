@@ -84,6 +84,7 @@ public class DiaryApi implements NomdApi.Area {
                 .put("/entries/{entry}", "Changes an entry's amount, portion, time or group", this::changeEntry)
                 .delete("/entries/{entry}", "Removes an entry", this::removeEntry)
                 .post("/entries/copy", "Copies entries to a day and group", this::copyEntries)
+                .post("/days/{day}/arrange", "Puts entries of the day into a group in this order", this::arrange)
                 .post("/days/{day}/exercises", "Logs exercise on the day", this::addExercise)
                 .put("/exercises/{exercise}", "Changes exercise", this::changeExercise)
                 .delete("/exercises/{exercise}", "Removes exercise", this::removeExercise)
@@ -110,7 +111,8 @@ public class DiaryApi implements NomdApi.Area {
         LocalDate today = setting.dayOf(LocalDateTime.now());
         stackService.logAutomatic(day, today);
         DiaryDay row = dayService.findDay(day);
-        List<DiaryEntry> entries = diaryService.findDay(day);
+        // each group in the order the user gave it
+        List<DiaryEntry> entries = com.github.enerccio.nomd.domain.model.DiaryOrder.sort(diaryService.findDay(day));
         List<Exercise> exercises = exerciseService.findDays(day, day);
         JsonObject json = new JsonObject();
         json.addProperty("day", day.toString());
@@ -319,6 +321,25 @@ public class DiaryApi implements NomdApi.Area {
         }
         List<DiaryEntry> copies = diaryService.copy(entries, ApiJson.day(ApiJson.requiredString(body, "day")), group(body));
         return ApiJson.ok(ApiJson.array(reload(copies), views::entry));
+    }
+
+    /** Entries of the day into a group (none is Other) in the order of the list; the answer is the day. */
+    private ApiResponse arrange(ApiCall call) throws Exception {
+        LocalDate day = day(call);
+        JsonObject body = ApiJson.body(call);
+        List<DiaryEntry> entries = new ArrayList<>();
+        for (String id : ApiJson.strings(body, "entries")) {
+            DiaryEntry entry = entry(id);
+            if (!entry.getDay().equals(day)) {
+                throw new IllegalArgumentException("Not an entry of " + day + ": " + id);
+            }
+            entries.add(entry);
+        }
+        if (entries.isEmpty()) {
+            throw new IllegalArgumentException("entries is empty");
+        }
+        diaryService.arrange(day, group(body), entries);
+        return ApiJson.ok(day(day));
     }
 
     /** "HH:mm", or null. */

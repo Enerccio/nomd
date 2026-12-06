@@ -63,7 +63,11 @@ struct ChatPanel<Extra: View>: View {
                         PhotoButton(add: { attached += $0 }, addDocuments: { documents += $0 }) {
                             Image(systemName: "camera").font(.title3).padding(6)
                         }
-                        .accessibilityLabel("Add photos or PDF")
+                        .accessibilityLabel("Add photos")
+                        DocumentButton(add: { documents += $0 }) {
+                            Image(systemName: "doc.badge.plus").font(.title3).padding(6)
+                        }
+                        .accessibilityLabel("Add PDFs")
                     }
                     #endif
                     #if canImport(UIKit)

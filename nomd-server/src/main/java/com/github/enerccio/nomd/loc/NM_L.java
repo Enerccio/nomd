@@ -769,5 +769,7 @@ public enum NM_L implements LocalizationKey {
     DESC_NUTRIENTS,
     DESC_MAX_TOOL_CALLS,
     DESC_WATER,
+    DESC_LEAN_MASS,
+    DESC_REFERENCE_WEIGHT,
     ;
 }

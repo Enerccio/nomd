@@ -415,6 +415,28 @@ paths:
           content:
             application/json: {schema: {$ref: "#/components/schemas/DiaryEntry"}}
         default: {$ref: "#/components/responses/Error"}
+  /days/{day}/arrange:
+    post:
+      tags: [Diary]
+      summary: "Puts entries of the day into a group in this order"
+      security: [{bearer: [write]}]
+      parameters:
+        - name: day
+          in: path
+          required: true
+          schema: {type: string}
+          description: "A day, ISO (2026-12-04)"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/EntryArrange"}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/DiaryDay"}}
+        default: {$ref: "#/components/responses/Error"}
   /days/{day}/evaluate:
     post:
       tags: [Assistant]
@@ -1234,6 +1256,8 @@ components:
       $ref: "schemas/DuplicateInput.schema.json"
     EntryChange:
       $ref: "schemas/EntryChange.schema.json"
+    EntryArrange:
+      $ref: "schemas/EntryArrange.schema.json"
     EntryCopy:
       $ref: "schemas/EntryCopy.schema.json"
     EntryInput:

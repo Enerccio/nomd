@@ -1107,8 +1107,9 @@ public class DiaryTable extends Div {
     }
 
     /**
-     * The dragged entries dropped on a row: on a group they go to its end (just under its row: to its start), on an
-     * entry before or after it, on an ingredient after its recipe's entry.
+     * The dragged entries dropped on a row: on a group they go to its end (just under its row: to its start), above or
+     * below an entry before or after it, onto an entry in its place (an entry of the same group dragged down after it,
+     * else before it), on an ingredient after its recipe's entry.
      */
     @PublicAPI(from = "0.1.0",
             returns = @APIReturn(type = void.class),
@@ -1118,7 +1119,8 @@ public class DiaryTable extends Div {
                     @APILocals(name = "anchor", type = DiaryTable.Row.class),
                     @APILocals(name = "groupRow", type = DiaryTable.Row.class),
                     @APILocals(name = "order", type = List.class),
-                    @APILocals(name = "child", type = DiaryTable.Row.class)})
+                    @APILocals(name = "child", type = DiaryTable.Row.class),
+                    @APILocals(name = "current", type = List.class)})
     private void drop(Row target, GridDropLocation location) {
         List<DiaryEntry> moving = dragged.stream().map(row -> row.entry).toList();
         dragged = List.of();
@@ -1144,6 +1146,11 @@ public class DiaryTable extends Div {
             index = location == GridDropLocation.BELOW ? 0 : order.size();
         } else if (moving.contains(anchor.entry)) {
             return;
+        } else if (location == GridDropLocation.ON_TOP && target == anchor) {
+            // on an entry: its place, so in its own group an entry dragged up goes before it and one dragged down after
+            List<DiaryEntry> current = groupRow.children.stream().map(child -> child.entry).toList();
+            int from = current.indexOf(moving.getFirst());
+            index = order.indexOf(anchor.entry) + (from >= 0 && from < current.indexOf(anchor.entry) ? 1 : 0);
         } else {
             index = order.indexOf(anchor.entry) + (location == GridDropLocation.ABOVE ? 0 : 1);
         }

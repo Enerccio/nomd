@@ -778,5 +778,7 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.DESC_NUTRIENTS, "추적 중인 모든 영양소의 하루 합계와 사용자의 목표.");
         setValue(NM_L.DESC_MAX_TOOL_CALLS, "모델이 답변하기 전에 도구 호출을 몇 번까지 반복할 수 있는지.");
         setValue(NM_L.DESC_WATER, "그날의 수분과 목표 비교: 물로 마신 양과 음식과 음료의 수분(수분 값이 없는 식품은 추정).");
+        setValue(NM_L.DESC_LEAN_MASS, "제지방량(kg): 최근 체지방률로 계산하거나, 없으면 성별·키·체중으로 추정.");
+        setValue(NM_L.DESC_REFERENCE_WEIGHT, "kg당 권장량(단백질)에 쓰는 체중: 체중, 비만이면 제지방량이 건강한 체지방 비율일 때의 체중.");
     }
 }

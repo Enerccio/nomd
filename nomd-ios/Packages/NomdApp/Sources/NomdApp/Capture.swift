@@ -8,8 +8,8 @@ import Vision
 import VisionKit
 
 /// Adds photos: the camera (where the phone has one), the library or the clipboard (the system's Paste).
-/// Gives the photos ready to send (JPEG, scaled). With `addDocuments` it also picks PDFs from Files (a restaurant's
-/// nutrition table) and pastes a copied PDF.
+/// Gives the photos ready to send (JPEG, scaled). With `addDocuments` its Paste also takes a copied PDF; PDFs from
+/// Files are picked with `DocumentButton`.
 struct PhotoButton<Label: View>: View {
     var multiple = true
     let add: ([Data]) -> Void
@@ -17,7 +17,6 @@ struct PhotoButton<Label: View>: View {
     @ViewBuilder let label: () -> Label
     @State private var camera = false
     @State private var library = false
-    @State private var files = false
     @State private var picked: [PhotosPickerItem] = []
 
     var body: some View {
@@ -26,9 +25,6 @@ struct PhotoButton<Label: View>: View {
                 Button { camera = true } label: { SwiftUI.Label("Take a photo", systemImage: "camera") }
             }
             Button { library = true } label: { SwiftUI.Label(multiple ? "Choose photos" : "Choose a photo", systemImage: "photo.on.rectangle") }
-            if addDocuments != nil {
-                Button { files = true } label: { SwiftUI.Label("Choose PDFs", systemImage: "doc.text") }
-            }
             // the system's paste button: it reads the clipboard without iOS asking to allow pasting, and is off
             // while the clipboard holds nothing it takes
             PasteButton(supportedContentTypes: addDocuments == nil ? [.image] : [.image, .pdf]) { providers in
@@ -50,11 +46,6 @@ struct PhotoButton<Label: View>: View {
                 }
                 if !photos.isEmpty { add(photos) }
             }
-        }
-        .fileImporter(isPresented: $files, allowedContentTypes: [.pdf], allowsMultipleSelection: true) { result in
-            guard let urls = try? result.get() else { return }
-            let documents = urls.compactMap(Documents.read)
-            if !documents.isEmpty { addDocuments?(documents) }
         }
         .fullScreenCover(isPresented: $camera) {
             CameraView { image in
@@ -92,6 +83,22 @@ struct PhotoButton<Label: View>: View {
         await withCheckedContinuation { continuation in
             _ = provider.loadDataRepresentation(for: type) { data, _ in continuation.resume(returning: data) }
         }
+    }
+}
+
+/// Picks PDFs from Files (a restaurant's nutrition table), ready to send.
+struct DocumentButton<Label: View>: View {
+    let add: ([DocumentInput]) -> Void
+    @ViewBuilder let label: () -> Label
+    @State private var files = false
+
+    var body: some View {
+        Button { files = true } label: { label() }
+            .fileImporter(isPresented: $files, allowedContentTypes: [.pdf], allowsMultipleSelection: true) { result in
+                guard let urls = try? result.get() else { return }
+                let documents = urls.compactMap(Documents.read)
+                if !documents.isEmpty { add(documents) }
+            }
     }
 }
 

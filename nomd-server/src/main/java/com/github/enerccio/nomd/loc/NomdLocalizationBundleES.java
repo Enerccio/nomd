@@ -778,5 +778,7 @@ public class NomdLocalizationBundleES extends TextBundleBase<NM_L> {
         setValue(NM_L.DESC_NUTRIENTS, "Los totales del día de cada nutriente seguido, con tus objetivos.");
         setValue(NM_L.DESC_MAX_TOOL_CALLS, "Cuántas rondas de llamadas a herramientas puede hacer el modelo antes de tener que responder.");
         setValue(NM_L.DESC_WATER, "El agua del día frente al objetivo: la bebida como agua y la de alimentos y bebidas (estimada en los alimentos sin valor de agua).");
+        setValue(NM_L.DESC_LEAN_MASS, "Tu masa magra, en kg: a partir de tu última grasa corporal o estimada por sexo, altura y peso.");
+        setValue(NM_L.DESC_REFERENCE_WEIGHT, "El peso al que se aplican las recomendaciones por kg (proteína): tu peso o, con obesidad, el peso que tendría tu masa magra con una proporción de grasa saludable.");
     }
 }

@@ -21,6 +21,7 @@ struct DiaryView: View {
         case biometric(Biometric?)
         case note
         case chat
+        case copy(entries: [String], group: String)
 
         var id: String {
             switch self {
@@ -31,6 +32,7 @@ struct DiaryView: View {
             case .biometric(let biometric): "biometric-" + (biometric?.id ?? "")
             case .note: "note"
             case .chat: "chat"
+            case .copy(let entries, _): "copy-" + entries.joined(separator: ",")
             }
         }
     }
@@ -94,8 +96,9 @@ struct DiaryView: View {
                       add: { ml in Task { await changeWater(DayChange(waterAdd: ml)) } },
                       set: { ml in Task { await changeWater(DayChange(water: ml)) } })
         }
-        ForEach(groups(diary), id: \.key) { group in
-            let entries = diary.entries.filter { ($0.mealGroup ?? "") == group.key && $0.fromStack != true }
+        let allGroups = groups(diary)
+        ForEach(allGroups, id: \.key) { group in
+            let entries = groupEntries(diary, group.key)
             Section {
                 ForEach(entries, id: \.id) { entry in
                     Button { sheet = .edit(entry) } label: { EntryRow(entry: entry) }
@@ -103,6 +106,19 @@ struct DiaryView: View {
                         .swipeActions {
                             Button("Delete", role: .destructive) { Task { await remove(entry) } }
                         }
+                        .swipeActions(edge: .leading) {
+                            if !diary.completed {
+                                Button { sheet = .copy(entries: [entry.id], group: group.key) } label: {
+                                    Label("Copy", systemImage: "doc.on.doc")
+                                }
+                                .tint(.accentColor)
+                            }
+                        }
+                        // held, the entry lifts and moves within its meal or into another (no menu: it would take the hold)
+                        .draggable(EntryDrag.text(entry.id)) { EntryRow(entry: entry).padding().frame(width: 300) }
+                }
+                .dropDestination(for: String.self) { items, offset in
+                    Task { await arrange(EntryDrag.ids(items), into: group.key, at: offset) }
                 }
                 if !diary.completed {
                     Button {
@@ -110,9 +126,18 @@ struct DiaryView: View {
                     } label: {
                         Label("Add food", systemImage: "plus")
                     }
+                    // an empty meal takes entries here
+                    .dropDestination(for: String.self) { items, _ in
+                        Task { await arrange(EntryDrag.ids(items), into: group.key, at: entries.count) }
+                        return true
+                    }
                 }
             } header: {
-                GroupHeader(name: group.name, entries: entries)
+                GroupHeader(name: group.name, entries: entries) {
+                    if !entries.isEmpty {
+                        groupMenu(entries, group: group.key, groups: allGroups)
+                    }
+                }
             }
         }
         if !diary.stacks.isEmpty || diary.entries.contains(where: { $0.fromStack == true }) {
@@ -220,6 +245,40 @@ struct DiaryView: View {
         }
     }
 
+    /// The entries of a meal group (not the supplements' own), in their order.
+    private func groupEntries(_ diary: DiaryDay, _ group: String) -> [DiaryEntry] {
+        diary.entries.filter { ($0.mealGroup ?? "") == group && $0.fromStack != true }
+    }
+
+    /// A meal's menu (beside its name): copy all of it.
+    @ViewBuilder
+    private func groupMenu(_ entries: [DiaryEntry], group: String, groups: [MealGroup]) -> some View {
+        Menu {
+            copyMenu(entries.map(\.id), group: group, groups: groups)
+        } label: {
+            Image(systemName: "ellipsis.circle")
+        }
+        .accessibilityLabel("The meal")
+        .textCase(nil)
+    }
+
+    /// Copying a meal's entries: into a meal of this day (its own too), or to another day.
+    @ViewBuilder
+    private func copyMenu(_ ids: [String], group: String, groups: [MealGroup]) -> some View {
+        Menu {
+            Section("This day") {
+                ForEach(groups, id: \.key) { target in
+                    Button(target.name) { Task { await copy(ids, day: nil, group: target.key) } }
+                }
+            }
+            Button { sheet = .copy(entries: ids, group: group) } label: {
+                Label("Another day…", systemImage: "calendar")
+            }
+        } label: {
+            Label("Copy the meal to", systemImage: "doc.on.doc")
+        }
+    }
+
     /// The meal groups of the day, then Other (entries of no group).
     private func groups(_ diary: DiaryDay) -> [MealGroup] {
         var groups = diary.mealGroups
@@ -281,6 +340,8 @@ struct DiaryView: View {
             NoteEditView(day: day, note: diary?.note ?? "")
         case .chat:
             DayChatView(day: day)
+        case .copy(let entries, let group):
+            CopyEntriesView(entries: entries, day: day, group: group, groups: groups)
         }
     }
 
@@ -347,6 +408,30 @@ struct DiaryView: View {
         }
     }
 
+    /// Puts entries into a group at a place (its end when none); the rest of the group keeps its order. Entries of other
+    /// groups leave theirs.
+    private func arrange(_ ids: [String], into group: String, at offset: Int?) async {
+        guard let diary, !diary.completed else { return }
+        let moving = ids.filter { id in diary.entries.contains { $0.id == id && $0.fromStack != true } }
+        guard !moving.isEmpty else { return }
+        let current = groupEntries(diary, group).map(\.id)
+        // the place counts the entries before it, the moving ones of this group among them
+        let place = min(offset ?? current.count, current.count)
+        let before = current[..<place].filter { moving.contains($0) }.count
+        var ordered = current.filter { !moving.contains($0) }
+        ordered.insert(contentsOf: moving, at: place - before)
+        guard ordered != current else { return }
+        await model.attempt {
+            self.diary = try await model.api.arrangeEntries(diary.day, EntryArrange(entries: ordered, mealGroup: group))
+        }
+    }
+
+    /// Copies entries into a group of a day (this one when none), at its end.
+    private func copy(_ ids: [String], day: String?, group: String) async {
+        guard let diary else { return }
+        await change { _ = try await model.api.copyEntries(EntryCopy(entries: ids, day: day ?? diary.day, mealGroup: group)) }
+    }
+
     private func remove(_ entry: DiaryEntry) async {
         await change { try await model.api.removeEntry(entry.id) }
     }
@@ -378,9 +463,16 @@ struct EntryRow: View {
     }
 }
 
-private struct GroupHeader: View {
+private struct GroupHeader<Trailing: View>: View {
     let name: String
     let entries: [DiaryEntry]
+    @ViewBuilder var trailing: Trailing
+
+    init(name: String, entries: [DiaryEntry], @ViewBuilder trailing: () -> Trailing = { EmptyView() }) {
+        self.name = name
+        self.entries = entries
+        self.trailing = trailing()
+    }
 
     var body: some View {
         HStack {
@@ -388,6 +480,61 @@ private struct GroupHeader: View {
             Spacer()
             if !entries.isEmpty {
                 Text(Format.kcal(entries.compactMap(\.energy).reduce(0, +))).monospacedDigit()
+            }
+            trailing
+        }
+    }
+}
+
+/// A diary entry dragged in the list: its id as text, marked so that other text dropped there is not taken for one.
+enum EntryDrag {
+    private static let prefix = "nomd-entry:"
+
+    static func text(_ id: String) -> String { prefix + id }
+
+    static func ids(_ items: [String]) -> [String] {
+        items.filter { $0.hasPrefix(prefix) }.map { String($0.dropFirst(prefix.count)) }
+    }
+}
+
+/// Copies entries to a meal of another day (or this one): the day and the meal, the entries' own at first.
+struct CopyEntriesView: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.dismiss) private var dismiss
+    let entries: [String]
+    let groups: [MealGroup]
+    /// After the copy (the sheet closes itself first).
+    var copied: () -> Void = {}
+    @State private var date: Date
+    @State private var group: String
+
+    init(entries: [String], day: String, group: String, groups: [MealGroup], copied: @escaping () -> Void = {}) {
+        self.entries = entries
+        self.groups = groups
+        self.copied = copied
+        _date = State(initialValue: Days.picker(day))
+        _group = State(initialValue: group)
+    }
+
+    var body: some View {
+        NomdNavigation {
+            Form {
+                DatePicker("Day", selection: $date, displayedComponents: .date).datePickerStyle(.graphical)
+                GroupPicker(groups: groups, group: $group)
+            }
+            .navigationTitle(entries.count == 1 ? "Copy the entry" : "Copy the meal")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) {
+                    AsyncButton("Copy") {
+                        let copy = EntryCopy(entries: entries, day: Days.local(date), mealGroup: group)
+                        if await model.attempt({ _ = try await model.api.copyEntries(copy) }) {
+                            dismiss()
+                            copied()
+                        }
+                    }
+                }
             }
         }
     }
@@ -534,7 +681,6 @@ struct EntryEditView: View {
     @State private var group: String
     @State private var time: String
     @State private var copying = false
-    @State private var copyDate = Date()
 
     init(entry: DiaryEntry, groups: [MealGroup]) {
         self.entry = entry
@@ -561,10 +707,7 @@ struct EntryEditView: View {
                 }
                 Section {
                     NavigationLink("The food") { FoodDetailView(id: entry.food.id) }
-                    Button("Copy to another day") {
-                        copyDate = Days.picker(entry.day)
-                        copying = true
-                    }
+                    Button("Copy to another day or meal") { copying = true }
                     AsyncButton {
                         if await model.attempt({ try await model.api.removeEntry(entry.id) }) { dismiss() }
                     } label: {
@@ -581,23 +724,9 @@ struct EntryEditView: View {
                 }
             }
             .sheet(isPresented: $copying) {
-                NomdNavigation {
-                    DatePicker("Day", selection: $copyDate, displayedComponents: .date)
-                        .datePickerStyle(.graphical).padding()
-                        .toolbar {
-                            ToolbarItem(placement: .cancellationAction) { Button("Cancel") { copying = false } }
-                            ToolbarItem(placement: .confirmationAction) {
-                                AsyncButton("Copy") {
-                                    let day = Days.local(copyDate)
-                                    if await model.attempt({ _ = try await model.api.copyEntries(EntryCopy(entries: [entry.id], day: day)) }) {
-                                        copying = false
-                                        dismiss()
-                                    }
-                                }
-                            }
-                        }
+                CopyEntriesView(entries: [entry.id], day: entry.day, group: entry.mealGroup ?? "", groups: groups) {
+                    dismiss()
                 }
-                .presentationDetents([.medium, .large])
             }
         }
     }

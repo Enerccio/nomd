@@ -222,6 +222,12 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
 
         EnergyProfileService.Profile profile = energyProfileService.profile();
         data.setBodyFat(profile.bodyFat() == null ? UNKNOWN : unit(profile.bodyFat().getValue(), "%"));
+        Double lean = profile.body().leanMassOrEstimate();
+        data.setLeanMass(lean == null ? UNKNOWN : unit(lean, "kg") + (profile.body().leanMass() != null
+                ? " (from the body fat)" : " (estimated from sex, height and weight)"));
+        Double reference = profile.body().referenceWeight();
+        data.setReferenceWeight(reference == null ? UNKNOWN : unit(reference, "kg") + (profile.body().obese()
+                ? " (obesity: the lean body mass at a healthy share of fat)" : " (the weight)"));
         data.setBmr(kcal(profile.bmr()));
         data.setTdee(kcal(profile.tdee()));
         data.setDailyLimit(kcal(profile.limit()));

@@ -39,6 +39,48 @@ public final class EnergyCalculator {
         public Double leanMass() {
             return weightKg == null || bodyFatPercent == null ? null : weightKg * (1 - bodyFatPercent / 100);
         }
+
+        /**
+         * The lean body mass in kilograms: from the body fat, without it estimated by Boer (1984) from sex, height and
+         * weight (men 0.407 W + 0.267 H − 19.2, women 0.252 W + 0.473 H − 48.3), never more than the weight;
+         * {@code null} when neither can be computed.
+         */
+        public Double leanMassOrEstimate() {
+            Double lean = leanMass();
+            if (lean != null || sex == null || heightCm == null || weightKg == null) {
+                return lean;
+            }
+            double boer = sex == Sex.MALE ? 0.407 * weightKg + 0.267 * heightCm - 19.2
+                    : 0.252 * weightKg + 0.473 * heightCm - 48.3;
+            return boer > 0 ? Math.min(boer, weightKg) : null;
+        }
+
+        /** The body mass index, {@code null} without height or weight. */
+        public Double bmi() {
+            return heightCm == null || weightKg == null || heightCm <= 0 ? null
+                    : weightKg / (heightCm / 100 * heightCm / 100);
+        }
+
+        /** Obesity: a body mass index of 30 or more, or body fat over 25 % (men) or 32 % (women, and sex unknown). */
+        public boolean obese() {
+            Double bmi = bmi();
+            return bmi != null && bmi >= 30
+                    || bodyFatPercent != null && bodyFatPercent > (sex == Sex.MALE ? 25 : 32);
+        }
+
+        /**
+         * The weight that recommendations per kilogram of body weight (protein) apply to: the weight itself; with
+         * obesity the weight the lean body mass would have at a healthy share of fat (20 % men, 30 % women, 25 % sex
+         * unknown), never more than the weight. {@code null} without weight.
+         */
+        public Double referenceWeight() {
+            Double lean = leanMassOrEstimate();
+            if (weightKg == null || !obese() || lean == null) {
+                return weightKg;
+            }
+            double fat = sex == Sex.MALE ? 0.20 : sex == Sex.FEMALE ? 0.30 : 0.25;
+            return Math.min(weightKg, lean / (1 - fat));
+        }
     }
 
     /**

@@ -31,6 +31,8 @@ public class DiaryTemplateData extends TemplateData {
     private String weight = "";
 
     private String bodyFat = "";
+    private String leanMass = "";
+    private String referenceWeight = "";
 
     private String targetWeight = "";
 
@@ -169,6 +171,24 @@ public class DiaryTemplateData extends TemplateData {
 
     public void setBodyFat(String bodyFat) {
         this.bodyFat = bodyFat;
+    }
+
+    @NomdTemplateDescription(loc = NM_L.DESC_LEAN_MASS)
+    public String getLeanMass() {
+        return leanMass;
+    }
+
+    public void setLeanMass(String leanMass) {
+        this.leanMass = leanMass;
+    }
+
+    @NomdTemplateDescription(loc = NM_L.DESC_REFERENCE_WEIGHT)
+    public String getReferenceWeight() {
+        return referenceWeight;
+    }
+
+    public void setReferenceWeight(String referenceWeight) {
+        this.referenceWeight = referenceWeight;
     }
 
     @NomdTemplateDescription(loc = NM_L.DESC_TARGET_WEIGHT)

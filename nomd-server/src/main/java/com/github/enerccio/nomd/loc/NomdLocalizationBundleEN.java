@@ -777,5 +777,7 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.DESC_NUTRIENTS, "The day's totals of every tracked nutrient, with your targets.");
         setValue(NM_L.DESC_MAX_TOOL_CALLS, "How many rounds of tool calls the model may make before it has to answer.");
         setValue(NM_L.DESC_WATER, "The day's water against its goal: drunk as water, and in food and drinks (estimated for foods without a water value).");
+        setValue(NM_L.DESC_LEAN_MASS, "Your lean body mass, in kg: from your latest body fat, or estimated from sex, height and weight.");
+        setValue(NM_L.DESC_REFERENCE_WEIGHT, "The weight recommendations per kg apply to (protein): your weight, or with obesity the weight your lean body mass would have at a healthy share of fat.");
     }
 }

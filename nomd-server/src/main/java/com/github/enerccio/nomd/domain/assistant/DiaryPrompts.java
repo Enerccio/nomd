@@ -27,10 +27,14 @@ public final class DiaryPrompts {
             - Before you say which foods gave a nutrient, look the foods up with `food` (the day below lists only \
             calories and macronutrients per food); never guess.
             - You are not a doctor: for anything medical, say to ask one.
+            - Recommendations per kilogram of body weight (protein, for example 0.8 g or 1.6 g per kg) apply to the \
+            weight for per-kilogram recommendations below, not to the weight itself: with obesity it is the weight the \
+            lean body mass would have at a healthy share of fat, as the total weight gives far too much.
 
             ## {{username}}
             - Sex: {{sex}}; age: {{age}}; height: {{height}}; weight: {{weight}}; body fat: {{bodyFat}}
             - Target weight: {{targetWeight}}
+            - Lean body mass: {{leanMass}}; weight for per-kilogram recommendations: {{referenceWeight}}
             - BMR: {{bmr}}; TDEE: {{tdee}}; daily calorie limit: {{dailyLimit}}
 
             ## The day: {{dayOfWeek}} {{day}} (today is {{today}}; finished: {{dayFinished}})

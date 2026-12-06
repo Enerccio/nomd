@@ -66,4 +66,28 @@ class EnergyCalculatorTest {
         assertThat(EnergyCalculator.daysToTarget(80, 75, 0)).isNull();
         assertThat(EnergyCalculator.daysToTarget(75.05, 75, -200)).isZero();
     }
+
+    @Test
+    void perKilogramRecommendationsUseALeanWeightWithObesity() {
+        // lean from the body fat; 24.7 BMI and 20 %: no obesity, the weight itself
+        assertThat(MAN.leanMassOrEstimate()).isCloseTo(64, within(1e-9));
+        assertThat(MAN.obese()).isFalse();
+        assertThat(MAN.referenceWeight()).isEqualTo(80.0);
+        // Boer without body fat: 0.252 * 60 + 0.473 * 165 - 48.3
+        assertThat(WOMAN.leanMassOrEstimate()).isCloseTo(44.865, within(1e-9));
+
+        // 175 cm, 130 kg (BMI 42.4), no body fat: lean 0.407 * 130 + 0.267 * 175 - 19.2 = 80.4, at 20 % fat 100.5 kg
+        EnergyCalculator.Body heavy = new EnergyCalculator.Body(Sex.MALE, 40, 175.0, 130.0, null);
+        assertThat(heavy.obese()).isTrue();
+        assertThat(heavy.leanMassOrEstimate()).isCloseTo(80.435, within(1e-9));
+        assertThat(heavy.referenceWeight()).isCloseTo(100.54375, within(1e-9));
+        // a measured body fat wins: 40 % of 130 kg leaves 78 kg lean, 97.5 kg at 20 %
+        EnergyCalculator.Body measured = new EnergyCalculator.Body(Sex.MALE, 40, 175.0, 130.0, 40.0);
+        assertThat(measured.referenceWeight()).isCloseTo(97.5, within(1e-9));
+        // obese by body fat alone (34 % for a woman of BMI 22)
+        EnergyCalculator.Body fat = new EnergyCalculator.Body(Sex.FEMALE, 40, 165.0, 60.0, 34.0);
+        assertThat(fat.obese()).isTrue();
+        assertThat(fat.referenceWeight()).isCloseTo(56.571, within(1e-3));
+        assertThat(new EnergyCalculator.Body(null, null, null, null, null).referenceWeight()).isNull();
+    }
 }

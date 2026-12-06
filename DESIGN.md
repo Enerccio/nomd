@@ -810,7 +810,10 @@ Not yet: the day boundary applied to logging, weight entered in pounds.
 **Built** (`DiaryAssistantService`, `domain.assistant`):
 
 - **The system prompt** describes the day as it stands: the user (name, sex, age, height, the day's weight, body fat,
-  target weight, BMR, TDEE, the daily limit), the day (eaten, budget, burned, left, the macronutrients and their energy
+  target weight, the lean body mass (from the body fat, else Boer's estimate from sex, height and weight) and the weight
+  for per-kilogram advice (the weight; with obesity, BMI 30+ or body fat over 25 % men / 32 % women, the lean mass at a
+  healthy 20 % / 30 % fat; the rules tell the model to use it, so protein per kg is not counted on an obese body's whole
+  weight), BMR, TDEE, the daily limit), the day (eaten, budget, burned, left, the macronutrients and their energy
   split), the food by group with each entry's time, food id, amount, calories and macronutrients, the biometrics, the
   exercise, the day's nutrients against the user's targets, and the rows selected in the table. Each is a template
   variable (`DiaryTemplateData`: `{{username}}`, `{{weight}}`, `{{height}}`, `{{dayOverview}}`, `{{selection}}`...),
@@ -1118,7 +1121,7 @@ tests, `mvn -Pswift`), `NomdClient` (the HTTP client, an actor; the session in t
 - **Login**: the server and a password (the OAuth password grant), an API key, or the pairing QR code of the web
   (Settings → API keys → Pair a device), which logs in by itself after the scan; the camera app opens the code too.
 - **Diary**: the day by meal groups with its totals and budget, the calendar, adding foods (search, barcode scanner,
-  recent), editing entries (amount, meal group, time; copying to another day), exercise, measurements (with body photos), supplement stacks ticked as taken,
+  recent), editing entries (amount, meal group, time; held, an entry drags within its meal or into another (no menu on the hold, it would take it); a swipe copies it to a meal of a day, a meal's menu copies it whole), exercise, measurements (with body photos), supplement stacks ticked as taken,
   the note, finishing the day, the AI evaluation and the chat about the diary.
 - **Assistant**: logging by words and photos (the model proposes, the user changes amounts and logs), foods from
   label photos, the recipe assistant beside the recipe editor; each takes PDFs from Files too (sent as their text).
@@ -1257,7 +1260,7 @@ basal metabolic rate equation and the daily calorie limit. Weight and body fat a
 Daily weigh-ins are noisy (water, salt, time of day). nomd shows a **smoothed trend** (an exponentially weighted moving
 average) next to the readings, and uses the trend, not the last reading, for: the rate of change per week, the
 **adaptive energy estimate** (intake minus the change of stored energy implied by the trend, over the last weeks of
-completed days), and targets set per kilogram (protein per kg of goal or current weight, as the user chooses). Histories
+completed days), and targets set per kilogram (protein per kg of goal or current weight, as the user chooses; with obesity the weight for per-kilogram advice, from the lean mass). Histories
 are long (years), so the trend view needs ranges from a month to all of it.
 
 ### Completed days and the day boundary

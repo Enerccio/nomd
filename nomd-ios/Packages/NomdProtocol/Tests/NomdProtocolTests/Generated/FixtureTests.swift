@@ -161,6 +161,13 @@ import Testing
         try roundTrip(DuplicateInput.self, json)
     }
 
+    @Test func entryArrange() throws {
+        let json = #"""
+{"entries":["text"],"mealGroup":"text"}
+"""#
+        try roundTrip(EntryArrange.self, json)
+    }
+
     @Test func entryChange() throws {
         let json = #"""
 {"amount":1.5,"portion":"text","time":"08:15","mealGroup":"text"}

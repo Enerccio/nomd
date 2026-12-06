@@ -778,5 +778,7 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.DESC_NUTRIENTS, "その日の、追跡中のすべての栄養素の合計と、あなたの目標。");
         setValue(NM_L.DESC_MAX_TOOL_CALLS, "モデルが回答するまでに行えるツール呼び出しの最大ラウンド数。");
         setValue(NM_L.DESC_WATER, "その日の水分と目標の比較: 水として飲んだ量と食品・飲料の水分（水分の値がない食品は推定）。");
+        setValue(NM_L.DESC_LEAN_MASS, "除脂肪体重（kg）。最新の体脂肪率から、なければ性別・身長・体重から推定。");
+        setValue(NM_L.DESC_REFERENCE_WEIGHT, "1kgあたりの推奨量（たんぱく質）に使う体重。通常は体重、肥満の場合は除脂肪体重が健康的な体脂肪率で持つ体重。");
     }
 }

@@ -778,5 +778,7 @@ public class NomdLocalizationBundleSK extends TextBundleBase<NM_L> {
         setValue(NM_L.DESC_NUTRIENTS, "Denné súčty každej sledovanej živiny spolu s vašimi cieľmi.");
         setValue(NM_L.DESC_MAX_TOOL_CALLS, "Koľko kôl volaní nástrojov môže model vykonať, kým musí odpovedať.");
         setValue(NM_L.DESC_WATER, "Voda dňa v porovnaní s cieľom: vypitá ako voda a v jedle a nápojoch (pri potravinách bez hodnoty vody odhadom).");
+        setValue(NM_L.DESC_LEAN_MASS, "Vaša beztuková hmota, v kg: z vášho posledného podielu telesného tuku alebo odhadnutá z pohlavia, výšky a hmotnosti.");
+        setValue(NM_L.DESC_REFERENCE_WEIGHT, "Hmotnosť, na ktorú sa vzťahujú odporúčania na kg (bielkoviny): vaša hmotnosť, alebo pri obezite hmotnosť, ktorú by vaša beztuková hmota mala pri zdravom podiele tuku.");
     }
 }

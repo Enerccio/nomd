@@ -121,7 +121,7 @@ class NomdApiTest extends NomdTestBase {
         if (path.equals("/recipes/preview")) {
             return "RecipePreview";
         }
-        if (path.matches("/days/[^/]+") || path.matches("/days/[^/]+/stacks/.+")) {
+        if (path.matches("/days/[^/]+") || path.matches("/days/[^/]+/stacks/.+") || path.matches("/days/[^/]+/arrange")) {
             return "DiaryDay";
         }
         if (path.matches("/days/[^/]+/entries") || path.startsWith("/entries/copy") || path.equals("/assistant/log/accept")) {
@@ -234,6 +234,20 @@ class NomdApiTest extends NomdTestBase {
         JsonArray copies = ok("POST", "/entries/copy", "{\"entries\": [\"" + changed.get("id").getAsString()
                 + "\"], \"day\": \"2026-07-03\"}").array();
         assertThat(copies).hasSize(1);
+
+        // copied into another group of the same day, then arranged: the copy first, then the entry, in Breakfast
+        String copy = ok("POST", "/entries/copy", "{\"entries\": [\"" + changed.get("id").getAsString()
+                + "\"], \"day\": \"" + DAY + "\", \"mealGroup\": \"Dinner\"}").array().get(0).getAsJsonObject()
+                .get("id").getAsString();
+        JsonObject arranged = ok("POST", "/days/" + DAY + "/arrange", "{\"entries\": [\"" + copy + "\", \""
+                + changed.get("id").getAsString() + "\"], \"mealGroup\": \"Breakfast\"}").object();
+        JsonArray arrangedEntries = arranged.getAsJsonArray("entries");
+        assertThat(arrangedEntries).hasSize(2);
+        assertThat(arrangedEntries.get(0).getAsJsonObject().get("id").getAsString()).isEqualTo(copy);
+        assertThat(arrangedEntries.get(1).getAsJsonObject().get("mealGroup").getAsString()).isEqualTo("Breakfast");
+        assertThat(call("POST", "/days/2026-07-03/arrange", "{\"entries\": [\"" + copy + "\"]}").status())
+                .as("only the day's entries").isEqualTo(400);
+        ok("DELETE", "/entries/" + copy, null);
         ok("DELETE", "/entries/" + changed.get("id").getAsString(), null);
         assertThat(ok("GET", "/days/" + DAY, null).object().getAsJsonArray("entries")).isEmpty();
 

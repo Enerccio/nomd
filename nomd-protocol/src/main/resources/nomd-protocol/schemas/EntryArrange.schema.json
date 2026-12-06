@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/EntryArrange.schema.json",
+  "title": "EntryArrange",
+  "description": "Entries of a day put into a group in this order: the group's order is the list's. They may come from other groups of the day.",
+  "type": "object",
+  "required": [
+    "entries"
+  ],
+  "properties": {
+    "entries": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "mealGroup": {
+      "description": "The group's key or name; none (or empty) is Other.",
+      "type": "string"
+    }
+  }
+}

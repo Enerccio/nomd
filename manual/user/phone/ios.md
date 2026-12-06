@@ -58,7 +58,10 @@ The diary of a day, as a list. The arrows at the top move a day back and forward
 - Under it the **water**: the millilitres drunk against the day's goal with a bar, a button for a glass more (`+250 ml`), one to take a glass off and a pencil to type the
   amount. The goal is recommended from your body unless you set your own under **More → Body and daily energy → Water** (leave it empty for the recommended one, which is shown there); a finished day takes no water.
 - Then each **meal group** of the day with its entries and its **Add food** row. Tap an entry to change it: its amount (grams or a portion), the meal group and the time. The same
-  screen has **Copy to another day** and **Delete**; swiping an entry to the left deletes it too.
+  screen has **Copy to another day or meal** and **Delete**; swiping an entry to the left deletes it too.
+  Hold an entry and drag it to put it elsewhere in its meal or into another meal (an empty meal takes it on its **Add food** row).
+  Swiping an entry to the right shows **Copy**: pick a day (this one at first) and a meal (its own at first, for a second helping).
+  The **…** button beside a meal's name copies the whole meal into a meal of the same day, or to **Another day…** (a day and a meal).
 - **Supplements** has a switch for each supplement stack planned that day. Turn it on to log the stack, off to take it out. Stacks that log themselves show *logs itself*.
 - **Exercise** and **Measurements** list the day's, each with **Add exercise** and **Add a measurement**. An exercise is an activity you search for (*running, cycling...*), the
   **Minutes**, an optional **Energy** (leave it empty to have it counted from the activity, the minutes and your weight) and the time. A measurement is picked by name, with
@@ -81,9 +84,9 @@ or search by its name.*). Pick the food, then the **Amount** in grams or in one 
 **Log by words or photos** opens a chat with the language model. Write what you ate (*2 eggs, a coffee with milk...*), or add photos of the plate, the package or the kitchen scale, then send. The model
 finds the foods (it can make one from a label photo) and replies with a **Proposal**: the entries with their amounts and calories. Tap a row to **Change the amount** or **Remove** it, write to the
 model to fix something, and press **Log N on the diary** when it is right. **Nothing is logged before that.** It needs a [language model](../language-models.md); photos need one marked **Multimodal**.
-The camera button's menu also has **Choose PDFs**, which picks PDFs from Files (a restaurant's nutrition table): the model
+The document button beside the camera picks PDFs from Files (a restaurant's nutrition table): the model
 gets their text, in this chat, in **Foods from label photos** and in the recipe assistant alike (see
-[Foods from a PDF](../foods/custom-foods.md#foods-from-a-pdf)). **Paste** in the same menu adds a picture or a PDF you copied
+[Foods from a PDF](../foods/custom-foods.md#foods-from-a-pdf)). **Paste** in the camera button's menu adds a picture or a PDF you copied
 (from Safari, Photos, Files or a screenshot), and is grey while the clipboard holds neither; every photo button of the app has it (a food's or a pot's photo takes the
 first picture). In a chat with the model, **Paste** in the text field (touch and hold it, or ⌘V) does the same: a copied
 picture or PDF joins the message instead of going into the text. iOS asks once whether nomd may paste from the other app.
