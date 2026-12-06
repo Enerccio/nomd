@@ -5060,6 +5060,58 @@
         }
       }
     },
+    "Europe" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Evropa"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Europa"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Europa"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Europe"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Europa"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "欧州"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "유럽"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Európa"
+          }
+        }
+      }
+    },
     "Evaluate again" : {
       "localizations" : {
         "cs" : {
@@ -6616,6 +6668,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kuchynské náčinie"
+          }
+        }
+      }
+    },
+    "Label" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Etiketa"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Etikett"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Etiqueta"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Étiquette"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Etichetta"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "表示"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "표시"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Etiketa"
           }
         }
       }
@@ -12756,6 +12860,58 @@
         }
       }
     },
+    "The carbohydrates are a European label's, without fiber, and the fiber is unknown, so they fall short of the total by it. Enter the fiber: it is added to them." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sacharidy jsou z evropské etikety, bez vlákniny, a vláknina není známa, takže jim do celku chybí. Zadejte vlákninu: přičte se k nim."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Kohlenhydrate stammen von einem europäischen Etikett, ohne Ballaststoffe, und die Ballaststoffe sind unbekannt; daher fehlen sie zur Gesamtmenge. Gib die Ballaststoffe ein: Sie werden hinzugerechnet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los hidratos de carbono son los de una etiqueta europea, sin fibra, y la fibra es desconocida, así que les falta para el total. Introduce la fibra: se les suma."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les glucides sont ceux d'une étiquette européenne, sans fibres, et les fibres sont inconnues : il leur manque donc les fibres pour faire le total. Saisissez les fibres : elles y sont ajoutées."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I carboidrati sono quelli di un'etichetta europea, senza fibre, e le fibre sono sconosciute: mancano quindi al totale. Inserisci le fibre: vengono aggiunte."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "炭水化物は欧州表示のもの（食物繊維を含まない）で、食物繊維が不明なため、総量より食物繊維の分だけ少なくなっています。食物繊維を入力すると加算されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "탄수화물이 유럽식 표시(식이섬유 제외) 값이고 식이섬유를 모르므로 총량보다 식이섬유만큼 적습니다. 식이섬유를 입력하면 더해집니다."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sacharidy sú z európskej etikety, bez vlákniny, a vláknina nie je známa, takže im do celku chýba. Zadajte vlákninu: pripočíta sa k nim."
+          }
+        }
+      }
+    },
     "The day after" : {
       "localizations" : {
         "cs" : {
@@ -13792,6 +13948,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Jednotky"
+          }
+        }
+      }
+    },
+    "USA" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "USA"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "USA"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "EE. UU."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "États-Unis"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "USA"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "米国"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "미국"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "USA"
           }
         }
       }
@@ -14988,6 +15196,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Zapíšte hodnoty z etikety; prázdne pole znamená neznáme (nie 0)."
+          }
+        }
+      }
+    },
+    "Write the values of the label; an empty field is not known (not 0). A European label's carbohydrates are without fiber: nomd adds the fiber to them." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zapište hodnoty z etikety; prázdné pole znamená neznámé (ne 0). Sacharidy na evropské etiketě jsou bez vlákniny: nomd k nim vlákninu přičte."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trage die Werte des Etiketts ein; ein leeres Feld ist unbekannt (nicht 0). Die Kohlenhydrate eines europäischen Etiketts sind ohne Ballaststoffe: nomd rechnet die Ballaststoffe hinzu."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escribe los valores de la etiqueta; un campo vacío es desconocido (no 0). Los hidratos de carbono de una etiqueta europea no incluyen la fibra: nomd se la suma."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saisissez les valeurs de l'étiquette ; un champ vide est inconnu (et non 0). Les glucides d'une étiquette européenne sont sans fibres : nomd y ajoute les fibres."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scrivi i valori dell'etichetta; un campo vuoto è sconosciuto (non 0). I carboidrati di un'etichetta europea sono senza fibre: nomd vi aggiunge le fibre."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "表示の値を入力してください。空欄は不明（0ではない）です。欧州表示の炭水化物は食物繊維を含まないため、nomd が食物繊維を加算します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "표시된 값을 입력하세요. 빈 칸은 모름(0이 아님)입니다. 유럽식 표시의 탄수화물은 식이섬유를 제외한 값이므로 nomd가 식이섬유를 더합니다."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zapíšte hodnoty z etikety; prázdne pole znamená neznáme (nie 0). Sacharidy na európskej etikete sú bez vlákniny: nomd k nim vlákninu pripočíta."
           }
         }
       }

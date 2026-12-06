@@ -35,6 +35,10 @@ public interface LabelTools {
             @JsonPropertyDescription("How many grams the values are given for: 100 for a 'per 100 g' table (default), "
                     + "or the serving's grams when the label gives values per serving only") Double perGrams,
             @JsonPropertyDescription("The label's values, each as printed") List<LabelValue> values,
+            @JsonPropertyDescription("Whether the label's carbohydrates include the fiber: true for a US 'Total "
+                    + "Carbohydrate' with dietary fiber under it; false or left out for a European label, whose "
+                    + "carbohydrates are without fiber (fiber is its own line). nomd stores the total, so it adds the "
+                    + "fiber to a European label's carbohydrates") Boolean carbsIncludeFiber,
             @JsonPropertyDescription("Portions: the package weight as '1 package', a piece or serving the label names")
             List<PortionRequest> portions,
             @JsonPropertyDescription("Which photo shows the product best (its front or package), kept as the food's "

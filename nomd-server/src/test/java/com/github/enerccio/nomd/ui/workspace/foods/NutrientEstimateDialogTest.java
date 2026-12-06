@@ -8,7 +8,7 @@ import com.github.enerccio.nomd.domain.model.impl.Food;
 import com.github.enerccio.nomd.domain.model.impl.RecipeIngredient;
 import com.github.enerccio.nomd.domain.service.FoodEditService;
 import com.github.enerccio.nomd.domain.service.FoodService;
-import com.github.enerccio.nomd.domain.service.WaterEstimateService;
+import com.github.enerccio.nomd.domain.service.NutrientEstimateService;
 import com.github.mvysny.kaributesting.v10.MockVaadin;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,8 +18,8 @@ import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** The list of foods without water: the model fills in the numbers, the user saves the checked ones. */
-class WaterEstimateDialogTest extends PlatformUITestBase {
+/** The list of foods lacking water, fiber or sugars: the model fills in the numbers, the user saves the checked ones. */
+class NutrientEstimateDialogTest extends PlatformUITestBase {
 
     @Autowired
     private FoodService foodService;
@@ -28,7 +28,7 @@ class WaterEstimateDialogTest extends PlatformUITestBase {
     private FoodEditService foodEditService;
 
     @Autowired
-    private WaterEstimateService waterEstimateService;
+    private NutrientEstimateService estimateService;
 
     private Food food(String name) throws Exception {
         Food food = new Food();
@@ -48,7 +48,7 @@ class WaterEstimateDialogTest extends PlatformUITestBase {
     }
 
     @Test
-    void theModelFillsInTheWaterOfARecipesIngredientsAndTheCheckedOnesAreSaved() throws Exception {
+    void theModelFillsInTheMissingValuesOfARecipesIngredientsAndTheCheckedOnesAreSaved() throws Exception {
         login();
         createAI();
         Food tomatoes = food("canned tomatoes");
@@ -64,22 +64,36 @@ class WaterEstimateDialogTest extends PlatformUITestBase {
         sauce.setKind(FoodKind.RECIPE);
         sauce = foodEditService.saveRecipe(sauce, List.of(first, second)).food();
 
-        WaterEstimateDialog dialog = new WaterEstimateDialog(waterEstimateService.candidates(sauce), () -> { });
+        NutrientEstimateDialog dialog = new NutrientEstimateDialog(estimateService.candidates(sauce), () -> { });
         dialog.open();
         assertThat(dialog.foodsForTest()).extracting(Food::getId).containsExactlyInAnyOrder(tomatoes.getId(), onion.getId());
 
-        llm.enqueue(MockLLMResponse.toolCall("propose_water", "{\"food\": \"" + tomatoes.getId()
-                        + "\", \"grams\": 92.4, \"reason\": \"canned tomatoes\"}"),
+        llm.enqueue(MockLLMResponse.toolCall("propose_value", "{\"food\": \"" + tomatoes.getId()
+                        + "\", \"nutrient\": \"water\", \"grams\": 92.4, \"reason\": \"canned tomatoes\"}"),
+                MockLLMResponse.toolCall("propose_value", "{\"food\": \"" + tomatoes.getId()
+                        + "\", \"nutrient\": \"fiber\", \"grams\": 1.3, \"reason\": \"canned tomatoes\"}"),
                 MockLLMResponse.text("Done; the onion I can't tell."));
         dialog.askForTest();
         waitFor(dialog::isWorking);
 
-        assertThat(dialog.waterForTest(tomatoes)).isEqualTo(92.4);
-        assertThat(dialog.waterForTest(onion)).isNull();
+        assertThat(dialog.valueForTest(tomatoes, Nutrient.WATER)).isEqualTo(92.4);
+        assertThat(dialog.valueForTest(tomatoes, Nutrient.FIBER)).isEqualTo(1.3);
+        assertThat(dialog.valueForTest(tomatoes, Nutrient.SUGARS)).isNull();
+        assertThat(dialog.valueForTest(onion, Nutrient.WATER)).isNull();
+        // more sugars than the 6 g of carbohydrates: refused, and the status says how much fits
+        dialog.setValueForTest(tomatoes, Nutrient.SUGARS, 7.0);
+        dialog.saveForTest();
+        assertThat(estimateService.estimated(tomatoes)).isEmpty();
+        assertThat(dialog.statusForTest()).contains(tomatoes.getName()).contains("6 g");
+        // the user fills in the sugars of the tomatoes themselves
+        dialog.setValueForTest(tomatoes, Nutrient.SUGARS, 3.5);
         dialog.saveForTest();
 
-        assertThat(foodService.getNutrients(foodService.find(tomatoes.getId())).get(Nutrient.WATER)).isEqualTo(92.4);
-        assertThat(waterEstimateService.isEstimated(tomatoes)).isTrue();
+        Map<Nutrient, Double> saved = foodService.getNutrients(foodService.find(tomatoes.getId()));
+        assertThat(saved).containsEntry(Nutrient.WATER, 92.4).containsEntry(Nutrient.FIBER, 1.3)
+                .containsEntry(Nutrient.SUGARS, 3.5);
+        assertThat(estimateService.estimated(tomatoes)).containsExactlyInAnyOrder(Nutrient.WATER, Nutrient.FIBER,
+                Nutrient.SUGARS);
         assertThat(foodService.getNutrients(foodService.find(onion.getId()))).doesNotContainKey(Nutrient.WATER);
         // the recipe follows: 400 g of its 500 g at 92.4 %
         assertThat(foodService.getNutrients(foodService.find(sauce.getId())).get(Nutrient.WATER))

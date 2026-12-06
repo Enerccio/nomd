@@ -76,6 +76,12 @@ public interface FoodEditService {
     int setValue(Food food, Nutrient nutrient, Double amount, String valueSource) throws Exception;
 
     /**
+     * Sets several values of a food (not a recipe) with where they came from, as {@link #setValue}, and computes the
+     * recipes using it once. Returns how many recipes were computed.
+     */
+    int setValues(Food food, Map<Nutrient, Double> amounts, String valueSource) throws Exception;
+
+    /**
      * Copies a food (the user's own or a shared one) into a new food of the user's with the name: its portions,
      * barcodes, notes and values (keeping where the values came from); a recipe with its ingredients.
      */

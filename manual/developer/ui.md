@@ -46,7 +46,7 @@ tabs is hidden (`setMinimizedBarVisible(false)`).
 
 A food opens in place of its list (`FoodItemView`): name, category, barcodes (`BarcodeView`, `Ean`), portions (`PortionTable`), two
 rings (`MacroRings`, built on `RingChart`), the nutrition label (`NutritionLabel`; the template is the user's, `LabelTemplates`), the
-fields (`LabelEntry`), hints from `NutritionCheck`, a note and the other nutrients (`NutrientDetails`). A recipe adds
+fields (`LabelEntry`; on a European label the carbohydrates are shown and typed without fiber, `Carbs`), hints from `NutritionCheck`, a note and the other nutrients (`NutrientDetails`). A recipe adds
 `RecipeIngredients`, a tree table whose rows can be opened into the ingredients' own ingredients. The values of a recipe are read
 only and computed as it is edited (`FoodService.computeValues`). Saving goes through `FoodEditService`; before it the user is told
 how many diary entries change. Leaving with unsaved changes asks.

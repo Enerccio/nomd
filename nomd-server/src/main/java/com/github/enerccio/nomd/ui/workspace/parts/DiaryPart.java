@@ -32,9 +32,11 @@ import com.github.enerccio.nomd.domain.service.DiaryEntryService;
 import com.github.enerccio.nomd.domain.service.EnergyProfileService;
 import com.github.enerccio.nomd.domain.service.ExerciseService;
 import com.github.enerccio.nomd.domain.service.SupplementStackService;
+import com.github.enerccio.nomd.domain.service.NutrientEstimateService;
 import com.github.enerccio.nomd.domain.service.WaterEstimateService;
-import com.github.enerccio.nomd.ui.workspace.foods.WaterEstimateDialog;
+import com.github.enerccio.nomd.ui.workspace.foods.NutrientEstimateDialog;
 import com.github.enerccio.nomd.loc.NM_L;
+import com.github.enerccio.nomd.ui.components.food.NutrientFormat;
 import com.github.enerccio.nomd.ui.DayTurn;
 import com.github.enerccio.nomd.ui.NomdCssStyles;
 import com.github.enerccio.nomd.ui.components.food.NutrientDetails;
@@ -76,6 +78,7 @@ import java.util.EnumMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
 
@@ -108,6 +111,9 @@ public class DiaryPart implements WorkspaceComponent {
     private WaterEstimateService waterEstimateService;
 
     @Autowired
+    private NutrientEstimateService nutrientEstimateService;
+
+    @Autowired
     private BiometricService biometricService;
 
     @Autowired
@@ -138,6 +144,8 @@ public class DiaryPart implements WorkspaceComponent {
     private final Span dayTitle = new Span();
     private final Span finishedBadge = new Span();
     private final Span selectionTitle = new Span();
+    // how much of the shown values the language model estimated
+    private final Span estimatedShare = new Span();
     private Button finishButton;
 
     private LocalDate day;
@@ -187,7 +195,7 @@ public class DiaryPart implements WorkspaceComponent {
         }
         info.setOnEvaluate(this::evaluate);
         info.setOnWater(this::addWater, this::editWater);
-        info.setOnWaterEstimate(this::estimateWater);
+        info.setOnWaterEstimate(this::estimateValues);
         calendar.create();
         calendar.setLoader((from, to) -> new DiaryCalendar.Marks(
                 new HashSet<>(diaryService.findLoggedDays(from, to)),
@@ -202,7 +210,8 @@ public class DiaryPart implements WorkspaceComponent {
         content.addClassName(NomdCssStyles.DIARY_CONTENT);
         selectionTitle.addClassName(NomdCssStyles.DIARY_SECTION_TITLE);
         details.create();
-        Div selection = new Div(selectionTitle, label, details);
+        estimatedShare.addClassName(NomdCssStyles.NUTRIENT_ESTIMATED_SHARE);
+        Div selection = new Div(selectionTitle, label, estimatedShare, details);
         selection.addClassName(NomdCssStyles.DIARY_SELECTION);
         content.add(selection, createDataSection());
         // the day on the left; the calendar and the chat on the right, in view while the day scrolls
@@ -305,13 +314,13 @@ public class DiaryPart implements WorkspaceComponent {
         }
     }
 
-    /** The water bar's menu: the foods of the shown day without a water value, to estimate theirs. */
+    /** The water bar's menu: the foods of the shown day lacking water, fiber or sugars, to estimate them. */
     @PublicAPI(from = "0.1.0",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "e", type = Exception.class)})
-    private void estimateWater() {
+    private void estimateValues() {
         try {
-            new WaterEstimateDialog(waterEstimateService.candidates(diaryService.findDay(day)), this::reload).open();
+            new NutrientEstimateDialog(nutrientEstimateService.candidates(diaryService.findDay(day)), this::reload).open();
         } catch (Exception e) {
             UIUtils.internalServerError(loc, e);
         }
@@ -483,6 +492,72 @@ public class DiaryPart implements WorkspaceComponent {
         LabelTemplate template = setting.getLabelTemplate();
         label.show(template, selectedValues, 1, basis);
         details.show(LabelItems.nutrientsOf(template), 1, basis);
+        showEstimated(rows.isEmpty() ? table.getRoots() : rows);
+    }
+
+    /**
+     * Says how much of the shown values the language model estimated (water, fiber, sugars of foods that lacked them),
+     * "Estimated by AI: Fiber 6 g, Sugars 2 g"; hidden when none.
+     */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "rows", type = List.class)},
+            locals = {@APILocals(name = "share", type = Map.class),
+                    @APILocals(name = "chosen", type = Set.class),
+                    @APILocals(name = "cache", type = Map.class),
+                    @APILocals(name = "row", type = DiaryTable.Row.class),
+                    @APILocals(name = "parts", type = List.class),
+                    @APILocals(name = "nutrient", type = Nutrient.class),
+                    @APILocals(name = "grams", type = Double.class),
+                    @APILocals(name = "e", type = Exception.class)})
+    private void showEstimated(List<DiaryTable.Row> rows) {
+        try {
+            Map<Nutrient, Double> share = new EnumMap<>(Nutrient.class);
+            Set<DiaryTable.Row> chosen = new HashSet<>(rows);
+            Map<Long, Map<Nutrient, Double>> cache = new HashMap<>();
+            for (DiaryTable.Row row : rows) {
+                if (!underChosen(row, chosen)) {
+                    addEstimated(row, share, cache);
+                }
+            }
+            List<String> parts = new ArrayList<>();
+            for (Nutrient nutrient : NutrientEstimateService.ESTIMABLE) {
+                Double grams = share.get(nutrient);
+                if (grams != null && grams >= 0.05) {
+                    parts.add(loc.getValue(nutrient.getLabel()) + " "
+                            + NutrientFormat.format(grams, nutrient.getUnit().getSymbol(), loc.getLocale()));
+                }
+            }
+            estimatedShare.setText(parts.isEmpty() ? "" : String.format(loc.getLocale(),
+                    loc.getValue(NM_L.MSG_ESTIMATED_SHARE), String.join(", ", parts)));
+            estimatedShare.setVisible(!parts.isEmpty());
+        } catch (Exception e) {
+            log.warn("Counting the estimated values failed", e);
+            estimatedShare.setVisible(false);
+        }
+    }
+
+    /** Adds the estimated grams of the row: a food's (a recipe's down to its foods) by its grams, a group's rows'. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "row", type = DiaryTable.Row.class),
+                    @APIParameter(name = "share", type = Map.class),
+                    @APIParameter(name = "cache", type = Map.class)},
+            locals = {@APILocals(name = "grams", type = Double.class),
+                    @APILocals(name = "child", type = DiaryTable.Row.class)})
+    private void addEstimated(DiaryTable.Row row, Map<Nutrient, Double> share, Map<Long, Map<Nutrient, Double>> cache)
+            throws Exception {
+        if (row.getFood() != null) {
+            Double grams = row.getGrams();
+            if (grams != null && grams > 0) {
+                nutrientEstimateService.estimatedPer100g(row.getFood(), cache)
+                        .forEach((nutrient, per100) -> share.merge(nutrient, per100 * grams / 100.0, Double::sum));
+            }
+            return;
+        }
+        for (DiaryTable.Row child : row.getChildren()) {
+            addEstimated(child, share, cache);
+        }
     }
 
     /** Asks the language model to evaluate the day, in the background; the note shows when it answers. */

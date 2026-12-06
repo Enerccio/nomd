@@ -29,6 +29,8 @@ public struct Food: Codable, Hashable, Sendable {
     public var sourceUrl: String?
     /// Where the values come from (label_photo, user, usda...).
     public var provenance: String?
+    /// The carbs are a European label's, without fiber, and the fiber is unknown: they fall short of the total by it until the fiber is known. Left out: the carbs are the total.
+    public var carbsWithoutFiber: Bool?
     public var nutrients: [NutrientValue]
     /// A recipe's.
     public var ingredients: [Ingredient]?
@@ -37,7 +39,7 @@ public struct Food: Codable, Hashable, Sendable {
     /// What a recipe weighs cooked, g.
     public var finalWeight: Double?
 
-    public init(id: String, name: String, brand: String? = nil, kind: FoodKind, own: Bool, perUnit: Bool, unitName: String? = nil, source: String? = nil, energy: Double? = nil, protein: Double? = nil, carbs: Double? = nil, fat: Double? = nil, portions: [Portion], defaultPortion: String? = nil, lastAmount: Double? = nil, lastPortion: String? = nil, hasPhoto: Bool, category: String? = nil, barcodes: [String], notes: String? = nil, sourceUrl: String? = nil, provenance: String? = nil, nutrients: [NutrientValue], ingredients: [Ingredient]? = nil, rawWeight: Double? = nil, finalWeight: Double? = nil) {
+    public init(id: String, name: String, brand: String? = nil, kind: FoodKind, own: Bool, perUnit: Bool, unitName: String? = nil, source: String? = nil, energy: Double? = nil, protein: Double? = nil, carbs: Double? = nil, fat: Double? = nil, portions: [Portion], defaultPortion: String? = nil, lastAmount: Double? = nil, lastPortion: String? = nil, hasPhoto: Bool, category: String? = nil, barcodes: [String], notes: String? = nil, sourceUrl: String? = nil, provenance: String? = nil, carbsWithoutFiber: Bool? = nil, nutrients: [NutrientValue], ingredients: [Ingredient]? = nil, rawWeight: Double? = nil, finalWeight: Double? = nil) {
         self.id = id
         self.name = name
         self.brand = brand
@@ -60,6 +62,7 @@ public struct Food: Codable, Hashable, Sendable {
         self.notes = notes
         self.sourceUrl = sourceUrl
         self.provenance = provenance
+        self.carbsWithoutFiber = carbsWithoutFiber
         self.nutrients = nutrients
         self.ingredients = ingredients
         self.rawWeight = rawWeight

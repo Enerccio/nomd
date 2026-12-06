@@ -165,6 +165,43 @@ class NomdApiTest extends NomdTestBase {
                 """.formatted(name, kcal, protein)).object().get("id").getAsString();
     }
 
+    private static double nutrient(JsonObject food, String code) {
+        for (var item : food.getAsJsonArray("nutrients")) {
+            if (item.getAsJsonObject().get("code").getAsString().equals(code)) {
+                return item.getAsJsonObject().get("value").getAsDouble();
+            }
+        }
+        throw new AssertionError("no " + code);
+    }
+
+    @Test
+    void aEuropeanLabelsCarbsAreStoredAsTheTotal() {
+        JsonObject withFiber = ok("POST", "/foods", """
+                {"name": "%s", "carbsWithoutFiber": true,
+                 "nutrients": [{"code": "energy", "value": 370}, {"code": "carbs", "value": 60},
+                               {"code": "fiber", "value": 5}, {"code": "protein", "value": 10}, {"code": "fat", "value": 6}]}
+                """.formatted(uniqueName("muesli"))).object();
+        assertThat(nutrient(withFiber, "carbs")).isEqualTo(65);
+        assertThat(withFiber.has("carbsWithoutFiber")).isFalse();
+
+        JsonObject withoutFiber = ok("POST", "/foods", """
+                {"name": "%s", "carbsWithoutFiber": true,
+                 "nutrients": [{"code": "energy", "value": 480}, {"code": "carbs", "value": 64},
+                               {"code": "protein", "value": 6}, {"code": "fat", "value": 22}]}
+                """.formatted(uniqueName("wafers"))).object();
+        assertThat(nutrient(withoutFiber, "carbs")).isEqualTo(64);
+        assertThat(withoutFiber.get("carbsWithoutFiber").getAsBoolean()).isTrue();
+
+        // the fiber, once known, is added to them
+        JsonObject changed = ok("PUT", "/foods/" + withoutFiber.get("id").getAsString(), """
+                {"carbsWithoutFiber": true,
+                 "nutrients": [{"code": "energy", "value": 480}, {"code": "carbs", "value": 64}, {"code": "fiber", "value": 2},
+                               {"code": "protein", "value": 6}, {"code": "fat", "value": 22}]}
+                """).object();
+        assertThat(nutrient(changed, "carbs")).isEqualTo(66);
+        assertThat(changed.has("carbsWithoutFiber")).isFalse();
+    }
+
     @Test
     void foodsAreCreatedFoundAndLoggedAndTheDayAddsUp() {
         String name = uniqueName("apple");

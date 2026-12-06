@@ -3,6 +3,7 @@ package com.github.enerccio.nomd.ui.components.food;
 import com.github.enerccio.llm.commons.domain.traits.*;
 import com.github.enerccio.llm.commons.loc.Localization;
 import com.github.enerccio.nomd.domain.collections.Nutrient;
+import com.github.enerccio.nomd.domain.label.Carbs;
 import com.github.enerccio.nomd.domain.label.LabelItems;
 import com.github.enerccio.nomd.domain.label.LabelRow;
 import com.github.enerccio.nomd.domain.label.LabelStyle;
@@ -46,6 +47,7 @@ public class LabelEntry extends Div {
     private Runnable onChange = () -> { };
     private Consumer<Boolean> onBasisChange = perPortion -> { };
     private boolean showing;
+    private boolean carbsWithoutFiber;
 
     /** @param values the food's values per 100 g (per unit), changed as the user types */
     public LabelEntry(Map<Nutrient, Double> values) {
@@ -62,6 +64,21 @@ public class LabelEntry extends Div {
         });
         fields.addClassName(NomdCssStyles.LABEL_ENTRY_FIELDS);
         add(basis, fields);
+    }
+
+    /** Whether the food's carbohydrates are without fiber (a European label's, the fiber unknown): see {@link Carbs}. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = boolean.class))
+    public boolean isCarbsWithoutFiber() {
+        return carbsWithoutFiber;
+    }
+
+    /** The food's mark, as saved; the entry changes it as the carbohydrates and the fiber are typed. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "carbsWithoutFiber", type = boolean.class)})
+    public void setCarbsWithoutFiber(boolean carbsWithoutFiber) {
+        this.carbsWithoutFiber = carbsWithoutFiber;
     }
 
     /** Called after the user changed a value. */
@@ -164,24 +181,64 @@ public class LabelEntry extends Div {
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "row", type = LabelRow.class)},
             locals = {@APILocals(name = "item", type = String.class),
+                    @APILocals(name = "nutrient", type = Nutrient.class),
                     @APILocals(name = "field", type = NumberField.class)})
     private void itemField(LabelRow row) {
         String item = row.item();
+        Nutrient nutrient = LabelItems.nutrientOf(item);
+        // a European label's carbohydrates are without fiber; nomd's are the total (Carbs)
+        boolean european = template.style() == LabelStyle.EUROPE;
         NumberField field = numberField(LabelItems.unitOf(item));
         field.addValueChangeListener(e -> {
             if (showing || !e.isFromClient()) {
                 return;
             }
-            Nutrient nutrient = LabelItems.nutrientOf(item);
-            if (e.getValue() == null) {
-                values.remove(nutrient);
+            Double stored = e.getValue() == null ? null : LabelItems.stored(item, e.getValue(), getFactor());
+            boolean before = carbsWithoutFiber;
+            if (european && nutrient == Nutrient.CARBS) {
+                carbsWithoutFiber = Carbs.storeAvailable(values, stored);
+            } else if (european && nutrient == Nutrient.FIBER) {
+                // the label's carbohydrates stay as shown: the total follows the fiber
+                Double available = Carbs.available(values);
+                put(nutrient, stored);
+                if (available != null) {
+                    carbsWithoutFiber = Carbs.storeAvailable(values, available);
+                }
             } else {
-                values.put(nutrient, LabelItems.stored(item, e.getValue(), getFactor()));
+                put(nutrient, stored);
+                if (nutrient == Nutrient.CARBS) {
+                    carbsWithoutFiber = false;
+                } else if (nutrient == Nutrient.FIBER) {
+                    carbsWithoutFiber = Carbs.fiberKnown(values, carbsWithoutFiber);
+                    if (before != carbsWithoutFiber) {
+                        showValues();
+                    }
+                }
             }
             changed();
         });
-        refreshers.add(() -> field.setValue(shown(LabelItems.value(item, values, getFactor()))));
+        refreshers.add(() -> field.setValue(shown(european && nutrient == Nutrient.CARBS
+                ? scaled(Carbs.available(values)) : LabelItems.value(item, values, getFactor()))));
         fields.add(line(NutrientFormat.itemName(loc, item), row.indent(), field));
+    }
+
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "nutrient", type = Nutrient.class),
+                    @APIParameter(name = "value", type = Double.class)})
+    private void put(Nutrient nutrient, Double value) {
+        if (value == null) {
+            values.remove(nutrient);
+        } else {
+            values.put(nutrient, value);
+        }
+    }
+
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = Double.class),
+            parameters = {@APIParameter(name = "value", type = Double.class)})
+    private Double scaled(Double value) {
+        return value == null ? null : value * getFactor();
     }
 
     @PublicAPI(from = "0.1.0",

@@ -6,6 +6,7 @@ import com.github.enerccio.llm.commons.domain.traits.CommonTxReadOnly;
 import com.github.enerccio.nomd.domain.collections.FoodKind;
 import com.github.enerccio.nomd.domain.collections.FoodSources;
 import com.github.enerccio.nomd.domain.collections.Nutrient;
+import com.github.enerccio.nomd.domain.label.Carbs;
 import com.github.enerccio.nomd.domain.importer.ImportedFood;
 import com.github.enerccio.nomd.domain.model.Amounts;
 import com.github.enerccio.nomd.domain.reference.ReferenceStore;
@@ -20,6 +21,7 @@ import com.github.enerccio.nomd.domain.service.FoodService;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.HashSet;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
@@ -91,6 +93,11 @@ public class FoodEditServiceImpl implements FoodEditService {
             throw new SecurityException("Not a food of the user");
         }
         Set<String> changed = stored == null ? Set.of() : changedPortions(stored.getPortions(), food);
+        if (values != null && food.isCarbsWithoutFiber()) {
+            // carbohydrates without fiber get the fiber once it is known
+            values = new EnumMap<>(values);
+            food.setCarbsWithoutFiber(Carbs.fiberKnown(values, true));
+        }
         boolean valuesChanged = values != null && (stored == null || !values.equals(foodService.getNutrients(stored)));
         Food saved = foodService.save(food);
         if (valuesChanged) {
@@ -148,6 +155,25 @@ public class FoodEditServiceImpl implements FoodEditService {
 
     @Override
     @CommonTx
+    public int setValues(Food food, Map<Nutrient, Double> amounts, String valueSource) throws Exception {
+        Food stored = food == null || food.getId() == null ? null : foodService.find(food.getId());
+        if (stored == null || stored.isRecipe()) {
+            throw new IllegalArgumentException("Not a stored food");
+        }
+        if (!stored.isShared() && !ownedByUser(stored)) {
+            throw new SecurityException("Not a food of the user");
+        }
+        for (Map.Entry<Nutrient, Double> amount : amounts.entrySet()) {
+            foodService.setNutrient(stored, amount.getKey(), amount.getValue(), valueSource);
+        }
+        completeCarbs(stored);
+        int[] counts = {0, 0};
+        recomputeUsing(stored, Set.of(), stored.isShared(), new HashSet<>(), counts);
+        return counts[0];
+    }
+
+    @Override
+    @CommonTx
     public int setValue(Food food, Nutrient nutrient, Double amount, String valueSource) throws Exception {
         Food stored = food == null || food.getId() == null ? null : foodService.find(food.getId());
         if (stored == null || stored.isRecipe()) {
@@ -158,9 +184,33 @@ public class FoodEditServiceImpl implements FoodEditService {
         }
         // a shared food is checked by the food service: administrators only
         foodService.setNutrient(stored, nutrient, amount, valueSource);
+        completeCarbs(stored);
         int[] counts = {0, 0};
         recomputeUsing(stored, Set.of(), stored.isShared(), new HashSet<>(), counts);
         return counts[0];
+    }
+
+    /** A food whose carbohydrates are without fiber gets the fiber once it is known (their value source stays). */
+    private void completeCarbs(Food food) throws Exception {
+        if (!food.isCarbsWithoutFiber()) {
+            return;
+        }
+        Map<Nutrient, Double> values = new EnumMap<>(foodService.getNutrients(food));
+        Double carbs = values.get(Nutrient.CARBS);
+        boolean still = Carbs.fiberKnown(values, true);
+        if (still) {
+            return;
+        }
+        if (carbs != null) {
+            foodService.setNutrient(food, Nutrient.CARBS, values.get(Nutrient.CARBS),
+                    foodService.getValueSource(food, Nutrient.CARBS));
+        }
+        food.setCarbsWithoutFiber(false);
+        if (food.isShared()) {
+            foodService.saveShared(food);
+        } else {
+            foodService.save(food);
+        }
     }
 
     /**
@@ -237,6 +287,7 @@ public class FoodEditServiceImpl implements FoodEditService {
         copy.setDensity(source.getDensity());
         copy.setState(source.getState());
         copy.setProvenance(source.getProvenance());
+        copy.setCarbsWithoutFiber(source.isCarbsWithoutFiber());
         copy.setNotes(source.getNotes());
         copy.setPortions(source.getPortions());
         copy.setDefaultPortion(source.getDefaultPortion());

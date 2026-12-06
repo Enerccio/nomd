@@ -9,6 +9,7 @@ import com.github.enerccio.llm.commons.domain.service.ResourceService;
 import com.github.enerccio.nomd.domain.collections.FoodKind;
 import com.github.enerccio.nomd.domain.collections.FoodSources;
 import com.github.enerccio.nomd.domain.collections.Nutrient;
+import com.github.enerccio.nomd.domain.label.Carbs;
 import com.github.enerccio.nomd.domain.model.Portion;
 import com.github.enerccio.nomd.domain.model.impl.Food;
 import com.github.enerccio.nomd.domain.model.impl.RecipeIngredient;
@@ -155,6 +156,14 @@ public class FoodsApi implements NomdApi.Area {
         }
     }
 
+    /** The carbs sent are a European label's ({@code carbsWithoutFiber}): stored as the total, see {@link Carbs}. */
+    private static void europeanCarbs(Food food, JsonObject body, Map<Nutrient, Double> values) {
+        if (values != null && body.has("carbsWithoutFiber") && body.get("carbsWithoutFiber").getAsBoolean()
+                && values.containsKey(Nutrient.CARBS)) {
+            food.setCarbsWithoutFiber(Carbs.storeAvailable(values, values.get(Nutrient.CARBS)));
+        }
+    }
+
     private ApiResponse create(ApiCall call) throws Exception {
         JsonObject body = ApiJson.body(call);
         Food food = new Food();
@@ -165,6 +174,7 @@ public class FoodsApi implements NomdApi.Area {
         food.setKind(kind == null ? FoodKind.FOOD : kind);
         details(food, body);
         Map<Nutrient, Double> values = ApiJson.nutrients(body, "nutrients");
+        europeanCarbs(food, body, values);
         food = foodEditService.save(food, values).food();
         return ApiJson.ok(views.food(food));
     }
@@ -177,6 +187,7 @@ public class FoodsApi implements NomdApi.Area {
         JsonObject body = ApiJson.body(call);
         details(food, body);
         Map<Nutrient, Double> values = body.has("nutrients") ? ApiJson.nutrients(body, "nutrients") : null;
+        europeanCarbs(food, body, values);
         food = foodEditService.save(food, values).food();
         return ApiJson.ok(views.food(food));
     }

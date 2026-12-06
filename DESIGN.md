@@ -31,8 +31,10 @@ The name is *nom* + *daemon*: it runs in the background and eats what you tell i
 1. **The language model never invents a nutrient value.** It maps words and pictures to foods of the database and to
    amounts; the numbers come from the database. The three exceptions are stated where they happen and shown as such:
    transcribing a label photo (it reads numbers, it does not guess them), estimating grams ("a handful of almonds"),
-   which is always shown as an editable amount, and estimating the water of a food without a water value (see Water),
-   each number confirmed by the user and kept marked as the model's estimate.
+   which is always shown as an editable amount, and estimating the water, fiber or sugars of a food that lacks them
+   (labels often leave them out; see Water), each number checked against the food's own values, confirmed by the user
+   and kept marked as the model's estimate. Energy, protein, fat, carbohydrates, vitamins and minerals are never
+   estimated.
 2. **Every value has a source.** A nutrient value knows where it came from (USDA, Open Food Facts, a label, the user,
    the Cronometer import, derived from a recipe). A missing value is *unknown*, never zero.
 3. **Everything the model proposes is confirmed or corrected by the user**, and corrections are remembered: the next
@@ -585,6 +587,16 @@ where SQL must query, sort or sum; everything else is an `@ExtendedAttribute`. E
   sugars, the other amino acids, carotenoids, tocopherols, choline, biotin, iodine, chromium, molybdenum, fluoride...);
   net carbs and kJ are computed, salt from labels is stored as sodium (salt / 2.5). A new nutrient is a new constant; a
   code never changes.
+- **Carbohydrates are the total**, fiber included (USDA 205, as Cronometer; the importers of BLS, CoFID, Ciqual and
+  Fineli add the fiber to their available carbohydrates). A European label prints the available ones (without fiber):
+  `domain.label.Carbs`. The European label (style `EUROPE`) shows and takes the carbohydrates without fiber (total −
+  fiber; `NutritionLabel`, `LabelEntry`), `create_food` adds the fiber unless the label's carbohydrates include it
+  (`carbsIncludeFiber`, a US label). Without a fiber value they are stored as printed and the food is marked
+  (`Food.carbsWithoutFiber`, extended; a hint on its page, a line to the estimating model) until the fiber is known:
+  typed (`LabelEntry`, `FoodEditService.save`) or estimated (`setValue(s)`), it is added and the mark goes. Foods saved
+  before this kept the label's number; the user corrects them by typing the label's carbohydrates again. The API carries
+  it (`FoodInput.carbsWithoutFiber`: the carbs sent are a European label's, stored by the same rule; `Food.carbsWithoutFiber`),
+  and the iPhone's food form has a Europe/USA label choice that sends it; the export does not carry the mark.
 - **Food**: name, kind (food, recipe, supplement), source and source id, barcodes (columns); brand, category, source
   URL, density, aliases, state (as sold / as prepared), provenance, notes, portions, default portion, last amount
   (extended). A food with an owner is the user's own; a food without one is **shared** (imported databases), seen by
@@ -759,14 +771,21 @@ Extensions) and nomd's Food databases; **Update** works with the update watcher 
   (`WaterEstimateService`: 100 g − protein − fat − carbohydrates − alcohol − ash, salt where ash is unknown; unknown
   without the three macros), down the recipes to their foods with a recipe's cooking water (final against raw weight) on
   top, against the water the recipe has stored; the bar shows that part hatched and says it in words
-  (`DayInfo.waterEstimated`; the diary UI only, never stored). The language model replaces it with a better estimate
-  (`WaterEstimateDialog`: the water bar's menu for the day's foods, the Foods section's **Estimate water** for every
-  logged food, a food's or recipe's page for its own): `DiaryAssistantService.estimateWater` sends a few foods with their
-  values, the model looks up similar database foods (`search_foods`, `food`) and proposes grams per 100 g with a reason
-  (`propose_water`); the user corrects and saves the checked ones, kept as the food's water with the value source
-  `ai-estimate` (a hint on the food's page; an edit that leaves the value keeps its source, a new value is the user's),
-  and the recipes using the food are computed again. Shared foods are an administrator's to change. The export keeps
-  one value source per food, so an imported copy loses the mark.
+  (`DayInfo.waterEstimated`; the diary UI only, never stored).
+  **Missing water, fiber and sugars** are estimated by the language model (`NutrientEstimateService.ESTIMABLE`; the
+  fats' parts may follow). `NutrientEstimateDialog` (the water bar's menu for the day's foods, the Foods section's
+  **Estimate missing values** for every logged food, a food's or recipe's page for its own) lists the foods lacking one,
+  down the recipes, with a column per nutrient (the food's own values read-only) and the water by difference:
+  `DiaryAssistantService.estimateNutrients` sends a few foods with their values, the model looks up similar database
+  foods (`search_foods`, `food`) and proposes grams per 100 g with a reason (`propose_value`). Each value is checked
+  (`NutrientEstimateService.check`: 0–100 g, fiber at most 100 g − protein − fat, since a label's carbohydrates may be
+  available ones without fiber, sugars at most the carbohydrates) in the tool, the dialog and the save; the user corrects
+  and saves the checked rows, kept with the value source `ai-estimate` (a hint per value on the food's page; an edit that
+  leaves the value keeps its source, a new value is the user's; a value of the food's own is never replaced), and the
+  recipes using the food are computed again (`FoodEditService.setValues`, once per food). Under the diary's nutrition
+  label a line says how much of the selection's water, fiber and sugars the model estimated
+  (`estimatedPer100g`: down the recipes per their final weight, at most the recipe's value). Shared foods are an
+  administrator's to change. The export keeps one value source per food, so an imported copy loses the mark.
 - Under the panel the nutrition label and the other tracked nutrients of the selected rows (a row under a selected one is not
   counted twice), or of the whole day when nothing is selected; a selected group counts its entries.
 - Settings → Diary: the groups (rename, move, add, remove), the warning thresholds and the prompts of the language
@@ -847,7 +866,8 @@ diary (matched as `LLM`) or discards them. Nothing is logged before that.
   transcribed (Principles: the model reads numbers, it does not guess them), values per 100 g or per a serving's grams
   (scaled to 100 g), energy in kcal or kJ (converted), salt (kept as sodium), the barcode only when its check digit
   fits, portions such as the package; provenance *Label photo* and a note to check it against the package. Energy,
-  fat, carbs and protein are required; an unknown nutrient code refuses the whole food; when fat, carbs and protein do
+  fat, carbs and protein are required; a European label's carbohydrates get its fiber (see Carbohydrates are the total);
+  an unknown nutrient code refuses the whole food; when fat, carbs and protein do
   not add up to the energy the answer asks the model to check its reading. Not created twice: a known barcode, one of
   the user's foods named the same but for spaces, case and accents, or one of the user's or the databases' foods
   (sharing a word of the name, or the brand) with the label's energy, fat, carbs and protein refuses it and names that

@@ -21,7 +21,7 @@ import com.github.enerccio.nomd.domain.model.impl.Food;
 import com.github.enerccio.nomd.domain.model.impl.settings.UserSetting;
 import com.github.enerccio.nomd.domain.service.FoodEditService;
 import com.github.enerccio.nomd.domain.service.RecipeChatService;
-import com.github.enerccio.nomd.domain.service.WaterEstimateService;
+import com.github.enerccio.nomd.domain.service.NutrientEstimateService;
 import com.github.enerccio.nomd.domain.service.DiaryAssistantService;
 import com.github.enerccio.nomd.domain.service.FoodService;
 import com.github.enerccio.nomd.loc.NM_L;
@@ -89,7 +89,7 @@ public class FoodItemView {
     private RecipeChatService recipeChatService;
 
     @Autowired
-    private WaterEstimateService waterEstimateService;
+    private NutrientEstimateService estimateService;
 
     @Autowired
     private SettingService settingService;
@@ -134,7 +134,8 @@ public class FoodItemView {
     private Button duplicateButton;
     private boolean loading;
     // whether the stored water is the language model's estimate
-    private boolean waterEstimated;
+    // the values the language model estimated
+    private Set<Nutrient> estimated = Set.of();
 
     /**
      * @param food   the food to show
@@ -219,12 +220,12 @@ public class FoodItemView {
             header.add(assistant);
         }
         try {
-            // the food (a recipe's ingredients, down to their foods) without a water value the user may set
-            if (food.getId() != null && waterEstimateService.candidates(food).stream()
-                    .anyMatch(WaterEstimateService.Candidate::writable)) {
-                Button estimate = new Button(loc.getValue(NM_L.LABEL_ESTIMATE_WATER), VaadinIcon.DROP.create(),
-                        e -> leave(this::estimateWater));
-                estimate.setTooltipText(loc.getValue(NM_L.MSG_WATER_ESTIMATE_FOOD_HINT));
+            // the food (a recipe's ingredients, down to their foods) lacking water, fiber or sugars the user may set
+            if (food.getId() != null && estimateService.candidates(food).stream()
+                    .anyMatch(NutrientEstimateService.Candidate::writable)) {
+                Button estimate = new Button(loc.getValue(NM_L.LABEL_ESTIMATE_VALUES), VaadinIcon.MAGIC.create(),
+                        e -> leave(this::estimateValues));
+                estimate.setTooltipText(loc.getValue(NM_L.MSG_ESTIMATE_FOOD_HINT));
                 header.add(estimate);
             }
         } catch (Exception e) {
@@ -417,7 +418,7 @@ public class FoodItemView {
         try {
             values.clear();
             values.putAll(foodService.getNutrients(food));
-            waterEstimated = food.getId() != null && waterEstimateService.isEstimated(food);
+            estimated = food.getId() == null ? Set.of() : estimateService.estimated(food);
             savedValues = new EnumMap<>(Nutrient.class);
             savedValues.putAll(values);
             title.setText(food.displayName(loc.getCurrentLanguage().code()));
@@ -449,6 +450,7 @@ public class FoodItemView {
             templateSelect.setValue(setting.getLabelTemplate());
             viewBasis.setValue(selected != null && portionUsable(portions.getSelected()));
             if (entry != null) {
+                entry.setCarbsWithoutFiber(food.isCarbsWithoutFiber());
                 entry.show(setting.getLabelTemplate(), setting.isLabelEntryPerPortion(), portions.getSelected(),
                         food.isPerUnit());
             }
@@ -527,7 +529,8 @@ public class FoodItemView {
                     @APILocals(name = "hint", type = NutritionCheck.Hint.class),
                     @APILocals(name = "text", type = String.class),
                     @APILocals(name = "line", type = Div.class),
-                    @APILocals(name = "water", type = Double.class)})
+                    @APILocals(name = "nutrient", type = Nutrient.class),
+                    @APILocals(name = "value", type = Double.class)})
     private void drawHints() {
         hints.removeAll();
         Locale locale = loc.getLocale();
@@ -545,22 +548,30 @@ public class FoodItemView {
             line.addClassName(NomdCssStyles.FOOD_ITEM_HINT);
             hints.add(line);
         }
-        Double water = values.get(Nutrient.WATER);
-        if (waterEstimated && water != null && water.equals(savedValues.get(Nutrient.WATER))) {
-            Div line = new Div(VaadinIcon.MAGIC.create(), new Span(String.format(locale,
-                    loc.getValue(NM_L.MSG_HINT_WATER_ESTIMATED), NutrientFormat.format(water, locale))));
+        if (entry != null ? entry.isCarbsWithoutFiber() : food.isCarbsWithoutFiber()) {
+            Div line = new Div(VaadinIcon.INFO_CIRCLE.create(), new Span(loc.getValue(NM_L.MSG_HINT_CARBS_WITHOUT_FIBER)));
             line.addClassName(NomdCssStyles.FOOD_ITEM_HINT);
             hints.add(line);
         }
+        for (Nutrient nutrient : estimated) {
+            Double value = values.get(nutrient);
+            if (value != null && value.equals(savedValues.get(nutrient))) {
+                Div line = new Div(VaadinIcon.MAGIC.create(), new Span(String.format(locale,
+                        loc.getValue(NM_L.MSG_HINT_VALUE_ESTIMATED), loc.getValue(nutrient.getLabel()),
+                        NutrientFormat.format(value, locale))));
+                line.addClassName(NomdCssStyles.FOOD_ITEM_HINT);
+                hints.add(line);
+            }
+        }
     }
 
-    /** The food's water, or its ingredients' down to their foods, estimated with the language model. */
+    /** The food's missing water, fiber and sugars, or its ingredients' down to their foods, estimated with AI. */
     @PublicAPI(from = "0.1.0",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "e", type = Exception.class)})
-    private void estimateWater() {
+    private void estimateValues() {
         try {
-            new WaterEstimateDialog(waterEstimateService.candidates(food), () -> {
+            new NutrientEstimateDialog(estimateService.candidates(food), () -> {
                 try {
                     Food fresh = foodService.find(food.getId());
                     onOpen.accept(fresh == null ? food : fresh);
@@ -812,6 +823,9 @@ public class FoodItemView {
                 food.setCookedWeight(ingredients.getCookedWeight());
                 saved = foodEditService.saveRecipe(food, ingredients.getIngredients());
             } else {
+                if (valuesChanged && entry != null) {
+                    food.setCarbsWithoutFiber(entry.isCarbsWithoutFiber());
+                }
                 saved = foodEditService.save(food, valuesChanged ? new EnumMap<>(values) : null);
             }
             food = saved.food();

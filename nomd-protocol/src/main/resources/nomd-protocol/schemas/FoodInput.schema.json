@@ -46,6 +46,10 @@
         "$ref": "NutrientValue.schema.json"
       },
       "description": "Per 100 g (per unit); sent, they replace the food's."
+    },
+    "carbsWithoutFiber": {
+      "type": "boolean",
+      "description": "The carbs among the nutrients are a European label's, without fiber: stored as the total (with the fiber added; when the fiber is unknown the food is marked until it is known). Left out or false: the carbs are the total."
     }
   }
 }

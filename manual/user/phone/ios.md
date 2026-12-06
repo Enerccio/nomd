@@ -102,7 +102,7 @@ you left the diary on, so you can log tomorrow's meals ahead), **Change** (a foo
 of a database) and **Delete**.
 
 - **A food's editor** has **Name**, **Brand**, **Category**, **Unit** (supplements), **Barcodes**, a **Photo**, the **Portions** (a name and its grams, or a count for a dish; **Add a portion**; the default),
-  and the **Values per 100 g** (per unit for a supplement), with **All nutrients** for the rest. Write the label's values; an empty field is not known, which is not 0.
+  and the **Values per 100 g** (per unit for a supplement), with **All nutrients** for the rest. Write the label's values; an empty field is not known, which is not 0. **Label** (Europe or USA, remembered) says how the carbohydrates are typed: on a European label they are without fiber, as the package prints them, and nomd adds the fiber (see [Entering the values](../foods/custom-foods.md#entering-the-values)); on a US label they are the total. A food whose European carbohydrates still lack the fiber says so under its nutrients.
 - **A recipe's editor** has the **Name**, **Category**, the **Ingredients** (**Add an ingredient**; an ingredient you don't have yet is made
   right there with **New food**, or with **New food from label photos** and **Use** on the food the model made: it is saved among your foods and goes in the recipe), the **Final weight**, the computed **Values** and **Notes**. **Weighed in a pot** takes
   a weight from the [calculator](../kitchenware.md#in-the-iphone-app) and puts it in the final weight. **Assistant** (the sparkles in the corner) opens the

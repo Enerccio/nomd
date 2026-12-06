@@ -23,11 +23,12 @@ import com.github.enerccio.nomd.domain.assistant.DiaryTools;
 import com.github.enerccio.nomd.domain.assistant.LabelTools;
 import com.github.enerccio.nomd.domain.assistant.PhotoTools;
 import com.github.enerccio.nomd.domain.assistant.RecipeTools;
-import com.github.enerccio.nomd.domain.assistant.WaterTools;
+import com.github.enerccio.nomd.domain.assistant.EstimateTools;
 import com.github.enerccio.nomd.domain.collections.MatchMethod;
 import com.github.enerccio.nomd.domain.collections.Provenance;
 import com.github.enerccio.nomd.domain.model.Amounts;
 import com.github.enerccio.nomd.domain.collections.Nutrient;
+import com.github.enerccio.nomd.domain.label.Carbs;
 import com.github.enerccio.nomd.domain.model.DiaryOrder;
 import com.github.enerccio.nomd.domain.model.MealGroup;
 import com.github.enerccio.nomd.domain.model.Portion;
@@ -44,6 +45,7 @@ import com.github.enerccio.nomd.domain.service.CookwareService;
 import com.github.enerccio.nomd.domain.service.RecipeChatService;
 import com.github.enerccio.nomd.domain.service.DiaryAssistantService;
 import com.github.enerccio.nomd.domain.service.WaterEstimateService;
+import com.github.enerccio.nomd.domain.service.NutrientEstimateService;
 import com.github.enerccio.nomd.domain.service.DiaryDayService;
 import com.github.enerccio.nomd.domain.service.DiaryEntryService;
 import com.github.enerccio.nomd.domain.service.EnergyProfileService;
@@ -74,6 +76,7 @@ import java.util.EnumMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
@@ -387,40 +390,48 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
         return images;
     }
 
-    // --- the water of foods without one ---
+    // --- the missing values of foods ---
 
     @Override
     @NoTx
-    public Map<Long, WaterGuess> estimateWater(AI ai, List<Food> foods, Progress progress, BooleanSupplier cancelled)
+    public Map<Long, Map<Nutrient, Guess>> estimateNutrients(AI ai, List<NutrientEstimateService.Candidate> foods,
+                                                             Progress progress, BooleanSupplier cancelled)
             throws Exception {
         if (ai == null) {
-            throw new IllegalArgumentException("Estimating water needs a model");
+            throw new IllegalArgumentException("Estimating values needs a model");
         }
-        if (foods.size() > WATER_CHUNK) {
-            throw new IllegalArgumentException("At most " + WATER_CHUNK + " foods at once");
+        if (foods.size() > ESTIMATE_CHUNK) {
+            throw new IllegalArgumentException("At most " + ESTIMATE_CHUNK + " foods at once");
         }
-        StringBuilder asked = new StringBuilder("Estimate the water of these foods:\n\n");
-        Set<Long> ids = new HashSet<>();
-        for (Food food : foods) {
-            ids.add(food.getId());
-            asked.append(details(food)).append('\n');
+        StringBuilder asked = new StringBuilder("Estimate the missing values of these foods:\n\n");
+        Map<Long, NutrientEstimateService.Candidate> byId = new HashMap<>();
+        for (NutrientEstimateService.Candidate candidate : foods) {
+            byId.put(candidate.food().getId(), candidate);
+            asked.append(details(candidate.food()));
+            if (candidate.food().isCarbsWithoutFiber()) {
+                asked.append("Its carbohydrates are without fiber (a European label without a fiber line).\n");
+            }
+            asked.append("Missing: ")
+                    .append(String.join(", ", candidate.missing().stream().map(Nutrient::getCode).toList()))
+                    .append("\n\n");
         }
         List<LLMChatMessage> payload = new ArrayList<>();
-        payload.add(LLMChatMessage.of(LLMRole.SYSTEM, DiaryPrompts.WATER.strip()));
+        payload.add(LLMChatMessage.of(LLMRole.SYSTEM, DiaryPrompts.ESTIMATE.strip()));
         payload.add(LLMChatMessage.of(LLMRole.USER, asked.toString().strip()));
-        WaterToolsImpl tools = new WaterToolsImpl(ids);
-        converse(ai, payload, inferenceServices.getFunctionRegistry().bind(WaterTools.class, tools), progress, cancelled);
+        EstimateToolsImpl tools = new EstimateToolsImpl(byId);
+        converse(ai, payload, inferenceServices.getFunctionRegistry().bind(EstimateTools.class, tools), progress,
+                cancelled);
         return tools.guesses;
     }
 
-    /** The water tools of one request: the lookups of the diary's tools, the proposals kept for the foods asked. */
-    private final class WaterToolsImpl implements WaterTools {
+    /** The estimate tools of one request: the lookups of the diary's tools, the proposals kept for the values asked. */
+    private final class EstimateToolsImpl implements EstimateTools {
 
-        private final Set<Long> asked;
-        private final Map<Long, WaterGuess> guesses = new LinkedHashMap<>();
+        private final Map<Long, NutrientEstimateService.Candidate> asked;
+        private final Map<Long, Map<Nutrient, Guess>> guesses = new LinkedHashMap<>();
         private final Tools lookups = new Tools(List.of());
 
-        WaterToolsImpl(Set<Long> asked) {
+        EstimateToolsImpl(Map<Long, NutrientEstimateService.Candidate> asked) {
             this.asked = asked;
         }
 
@@ -435,21 +446,33 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
         }
 
         @Override
-        public void proposeWater(FunctionContinuation continuation, String food, Double grams, String reason) {
+        public void proposeValue(FunctionContinuation continuation, String food, String nutrient, Double grams,
+                                 String reason) {
             try {
                 Food found = lookUp(food);
-                if (found == null || !asked.contains(found.getId())) {
+                NutrientEstimateService.Candidate candidate = found == null ? null : asked.get(found.getId());
+                if (candidate == null) {
                     continuation.complete("Food " + food + " is not one of the foods asked about.");
                     return;
                 }
-                if (grams == null || grams.isNaN() || grams < 0 || grams > 100) {
-                    continuation.complete("The water must be between 0 and 100 g per 100 g.");
+                Nutrient code = nutrient == null ? null : Nutrient.ofCode(nutrient.strip().toLowerCase(Locale.ROOT));
+                if (code == null || !candidate.missing().contains(code)) {
+                    continuation.complete("The food " + found.getName() + " is missing only "
+                            + String.join(", ", candidate.missing().stream().map(Nutrient::getCode).toList())
+                            + "; propose one of these.");
                     return;
                 }
-                guesses.put(found.getId(), new WaterGuess(grams, reason == null ? "" : reason.strip()));
-                continuation.complete("Proposed " + num(grams) + " g of water per 100 g for " + found.getName() + ".");
+                String problem = NutrientEstimateService.check(code, grams, candidate.values());
+                if (problem != null) {
+                    continuation.complete("Not proposed: " + problem + ".");
+                    return;
+                }
+                guesses.computeIfAbsent(found.getId(), id -> new EnumMap<>(Nutrient.class))
+                        .put(code, new Guess(grams, reason == null ? "" : reason.strip()));
+                continuation.complete("Proposed " + num(grams) + " g of " + code.getCode() + " per 100 g for "
+                        + found.getName() + ".");
             } catch (Exception e) {
-                log.warn("propose_water failed", e);
+                log.warn("propose_value failed", e);
                 continuation.fail(e);
             }
         }
@@ -934,6 +957,9 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
         if (!values.containsKey(Nutrient.SODIUM) && salt != null) {
             values.put(Nutrient.SODIUM, salt * 1000 / SALT_PER_SODIUM);
         }
+        // nomd's carbohydrates are the total: a European label's get the fiber (marked when it has none)
+        boolean carbsWithoutFiber = !Boolean.TRUE.equals(request.carbsIncludeFiber())
+                && values.containsKey(Nutrient.CARBS) && Carbs.storeAvailable(values, values.get(Nutrient.CARBS));
         List<String> missing = new ArrayList<>();
         for (Nutrient needed : List.of(Nutrient.ENERGY, Nutrient.FAT, Nutrient.CARBS, Nutrient.PROTEIN)) {
             if (!values.containsKey(needed)) {
@@ -969,6 +995,7 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
         }
         food.setPortions(portions);
         food.setProvenance(Provenance.LABEL_PHOTO);
+        food.setCarbsWithoutFiber(carbsWithoutFiber);
         food.setNotes("Read from a label photo by the language model on " + LocalDate.now() + "; check it against "
                 + "the package.");
         return foodEditService.save(food, values).food();
@@ -1020,7 +1047,9 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
     private String createdText(Food food) throws Exception {
         StringBuilder text = new StringBuilder("Created the user's food ").append(details(food));
         Map<Nutrient, Double> values = foodService.getNutrients(food);
-        double fromMacros = 4 * values.getOrDefault(Nutrient.CARBS, 0.0) + 4 * values.getOrDefault(Nutrient.PROTEIN, 0.0)
+        // the carbohydrates are the total: without the fiber 4 kcal/g, the fiber 2
+        Double available = Carbs.available(values);
+        double fromMacros = 4 * (available == null ? 0 : available) + 4 * values.getOrDefault(Nutrient.PROTEIN, 0.0)
                 + 9 * values.getOrDefault(Nutrient.FAT, 0.0) + 2 * values.getOrDefault(Nutrient.FIBER, 0.0)
                 + 7 * values.getOrDefault(Nutrient.ALCOHOL, 0.0);
         double energy = values.getOrDefault(Nutrient.ENERGY, 0.0);

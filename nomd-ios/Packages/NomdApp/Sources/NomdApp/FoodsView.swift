@@ -180,6 +180,10 @@ struct FoodDetailView: View {
                     }
                 } header: {
                     Text("Nutrients")
+                } footer: {
+                    if food.carbsWithoutFiber == true {
+                        Text("The carbohydrates are a European label's, without fiber, and the fiber is unknown, so they fall short of the total by it. Enter the fiber: it is added to them.")
+                    }
                 }
                 if let notes = food.notes, !notes.isEmpty {
                     Section("Notes") { Text(notes) }
@@ -281,6 +285,8 @@ struct FoodEditorView: View {
     @State private var defaultPortion: String?
     @State private var values: [String: Double]
     @State private var allNutrients = false
+    /// Values typed from a European label, whose carbohydrates are without fiber (nomd keeps the total).
+    @AppStorage("europeanLabel") private var europeanLabel = Locale.current.region?.identifier != "US"
     @State private var photo: Data?
     @State private var removePhoto = false
     /// Told of the food saved (a recipe's new ingredient).
@@ -343,15 +349,25 @@ struct FoodEditorView: View {
                 PortionsSection(portions: $portions, defaultPortion: $defaultPortion, perUnit: kind == .supplement,
                                 unit: unitName.isEmpty ? "unit" : unitName)
                 Section {
+                    if kind != .supplement {
+                        Picker("Label", selection: $europeanLabel) {
+                            Text("Europe").tag(true)
+                            Text("USA").tag(false)
+                        }
+                        .pickerStyle(.segmented)
+                    }
                     ForEach(nutrients, id: \.code) { nutrient in
-                        NumberField(title: nutrient.name, value: Binding(get: { values[nutrient.code] }, set: { values[nutrient.code] = $0 }),
-                                    unit: nutrient.unit)
+                        NumberField(title: nutrient.name, value: binding(nutrient.code), unit: nutrient.unit)
                     }
                     Button(allNutrients ? "Fewer nutrients" : "All nutrients") { allNutrients.toggle() }
                 } header: {
                     Text(kind == .supplement ? "Values per \(unitName.isEmpty ? String(localized: "unit") : unitName)" : "Values per 100 g")
                 } footer: {
-                    Text("Write the values of the label; an empty field is not known (not 0).")
+                    if europeanLabel && kind != .supplement {
+                        Text("Write the values of the label; an empty field is not known (not 0). A European label's carbohydrates are without fiber: nomd adds the fiber to them.")
+                    } else {
+                        Text("Write the values of the label; an empty field is not known (not 0).")
+                    }
                 }
                 Section("Notes") {
                     TextField("Notes", text: $notes, axis: .vertical).lineLimit(2...6)
@@ -370,6 +386,34 @@ struct FoodEditorView: View {
         .interactiveDismissDisabled()
     }
 
+    /// Whether the carbohydrates are shown and typed as a European label prints them, without fiber.
+    private var europeanCarbs: Bool { europeanLabel && kind != .supplement }
+
+    /// The available carbohydrates (without fiber) of the values, which hold the total.
+    private var availableCarbs: Double? {
+        guard let carbs = values["carbs"] else { return nil }
+        guard let fiber = values["fiber"] else { return carbs }
+        return max(0, carbs - fiber)
+    }
+
+    /// A nutrient's field. The values hold nomd's total carbohydrates; on a European label the carbohydrates field shows
+    /// them without fiber, and the fiber keeps it as typed (the total follows).
+    private func binding(_ code: String) -> Binding<Double?> {
+        Binding(get: {
+            europeanCarbs && code == "carbs" ? availableCarbs : values[code]
+        }, set: { value in
+            if europeanCarbs && code == "carbs" {
+                values["carbs"] = value.map { $0 + (values["fiber"] ?? 0) }
+            } else if europeanCarbs && code == "fiber" {
+                let available = availableCarbs
+                values["fiber"] = value
+                values["carbs"] = available.map { $0 + (value ?? 0) }
+            } else {
+                values[code] = value
+            }
+        })
+    }
+
     /// The nutrients shown: the main ones, the ones with a value, or all of the catalog.
     private var nutrients: [NutrientInfo] {
         let catalog = model.catalog?.nutrients ?? []
@@ -378,11 +422,15 @@ struct FoodEditorView: View {
     }
 
     private func save() async {
+        // a European label's carbohydrates go as typed: the server adds the fiber, or marks them when it is unknown
+        var sent = values
+        if europeanCarbs { sent["carbs"] = availableCarbs }
         let input = FoodInput(name: name, kind: kind.rawValue, brand: brand, category: category, notes: notes,
                               barcodes: barcodes.split(whereSeparator: { $0 == "," || $0 == " " }).map(String.init),
                               unitName: kind == .supplement ? unitName : nil, portions: portions, defaultPortion: defaultPortion ?? "",
-                              nutrients: values.compactMap { code, value in NutrientValue(code: code, value: value) }
-                                  .sorted { $0.code < $1.code })
+                              nutrients: sent.compactMap { code, value in NutrientValue(code: code, value: value) }
+                                  .sorted { $0.code < $1.code },
+                              carbsWithoutFiber: europeanCarbs ? true : nil)
         var result: Food?
         let ok = await model.attempt {
             var saved = if let food {

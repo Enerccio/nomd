@@ -163,22 +163,22 @@ public interface DiaryAssistantService {
     RecipeAnswer recipeTurn(AI ai, Food recipe, RecipeDraft draft, List<LLMChatMessage> conversation, Progress progress,
                             BooleanSupplier cancelled) throws Exception;
 
-    /** How many foods one request of {@link #estimateWater} asks about. */
-    int WATER_CHUNK = 8;
+    /** How many foods one request of {@link #estimateNutrients} asks about. */
+    int ESTIMATE_CHUNK = 8;
 
-    /** The water the model proposes for a food: grams per 100 g and what it rests on. */
-    record WaterGuess(double grams, String reason) {
+    /** A value the model proposes for a food: grams per 100 g and what it rests on. */
+    record Guess(double grams, String reason) {
     }
 
     /**
-     * Asks the model for the water of foods without a water value
-     * ({@link com.github.enerccio.nomd.domain.assistant.DiaryPrompts#WATER}, at most
-     * {@link #WATER_CHUNK} foods with their values): it may look up similar foods and proposes the water of each.
-     * Nothing is stored; the answer is food id → guess, only for the foods given. Waits for the answer (call it off the
-     * page's thread).
+     * Asks the model for the missing values of foods
+     * ({@link com.github.enerccio.nomd.domain.assistant.DiaryPrompts#ESTIMATE}, at most {@link #ESTIMATE_CHUNK}
+     * foods with their values and what each lacks): it may look up similar foods and proposes each missing value.
+     * Nothing is stored; the answer is food id → nutrient → guess, only for the foods and nutrients given, each
+     * {@linkplain NutrientEstimateService#check checked}. Waits for the answer (call it off the page's thread).
      */
-    Map<Long, WaterGuess> estimateWater(AI ai, List<Food> foods, Progress progress, BooleanSupplier cancelled)
-            throws Exception;
+    Map<Long, Map<Nutrient, Guess>> estimateNutrients(AI ai, List<NutrientEstimateService.Candidate> foods,
+                                                      Progress progress, BooleanSupplier cancelled) throws Exception;
 
     /** Logs the accepted proposal on the day in the group ({@code null}: Other), matched by the language model. */
     List<DiaryEntry> logProposal(LocalDate day, String mealGroup, List<Proposed> proposal) throws Exception;

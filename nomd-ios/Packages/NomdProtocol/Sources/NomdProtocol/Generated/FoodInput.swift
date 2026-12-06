@@ -19,8 +19,10 @@ public struct FoodInput: Codable, Hashable, Sendable {
     public var defaultPortion: String?
     /// Per 100 g (per unit); sent, they replace the food's.
     public var nutrients: [NutrientValue]?
+    /// The carbs among the nutrients are a European label's, without fiber: stored as the total (with the fiber added; when the fiber is unknown the food is marked until it is known). Left out or false: the carbs are the total.
+    public var carbsWithoutFiber: Bool?
 
-    public init(name: String? = nil, kind: String? = nil, brand: String? = nil, category: String? = nil, notes: String? = nil, barcodes: [String]? = nil, unitName: String? = nil, portions: [Portion]? = nil, defaultPortion: String? = nil, nutrients: [NutrientValue]? = nil) {
+    public init(name: String? = nil, kind: String? = nil, brand: String? = nil, category: String? = nil, notes: String? = nil, barcodes: [String]? = nil, unitName: String? = nil, portions: [Portion]? = nil, defaultPortion: String? = nil, nutrients: [NutrientValue]? = nil, carbsWithoutFiber: Bool? = nil) {
         self.name = name
         self.kind = kind
         self.brand = brand
@@ -31,5 +33,6 @@ public struct FoodInput: Codable, Hashable, Sendable {
         self.portions = portions
         self.defaultPortion = defaultPortion
         self.nutrients = nutrients
+        self.carbsWithoutFiber = carbsWithoutFiber
     }
 }

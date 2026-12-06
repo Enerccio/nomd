@@ -68,7 +68,7 @@ Packages under `com.github.enerccio.nomd` (`nomd-server/src/main/java/...`):
 | `domain.importer` (+ one package per database) | `FoodDatabaseReader`, `ImportedFood`, the readers `UsdaReader`, `BlsReader`, `NutriDatabazeReader`, `CnfReader`, `SwissReader`, `SwedishReader`, `JapanReader`, `CiqualReader`, `CofidReader`, `FineliReader`, `OpenFoodFactsReader` |
 | `domain.exercise` | `ActivityCatalog`, `CompendiumReader`, `Activity`: the Compendium of Physical Activities |
 | `domain.energy` | `EnergyCalculator`: BMR equations and the daily energy |
-| `domain.label` | nutrition label templates (`LabelTemplates`, `LabelTemplate`, `LabelRow`, `LabelStyle`) and `NutritionCheck`, the hints under a label |
+| `domain.label` | nutrition label templates (`LabelTemplates`, `LabelTemplate`, `LabelRow`, `LabelStyle`), `NutritionCheck`, the hints under a label, and `Carbs`: a European label's carbohydrates (without fiber) against nomd's total |
 | `domain.assistant` | the language-model side: the prompts (`DiaryPrompts`, `TranslationPrompts`), the template variables (`DiaryTemplateData`), the tool interfaces (`DiaryTools`, `LabelTools`, `PhotoTools`, `RecipeTools`, `CookwareTools`) |
 | `domain.transfer` | `NomdFile`: the records of nomd's data file |
 | `loc` | `NM_L` (the keys), `NomdLocalizationBundle*` (EN, DE, FR, ES, IT, CZ, SK, JP, KO), `NomdLocalizationImpl`, `UserLanguage` |

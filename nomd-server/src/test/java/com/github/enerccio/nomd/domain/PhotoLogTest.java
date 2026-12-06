@@ -13,7 +13,9 @@ import com.github.enerccio.nomd.domain.model.impl.DiaryEntry;
 import com.github.enerccio.nomd.domain.model.impl.Food;
 import com.github.enerccio.nomd.domain.service.DiaryAssistantService;
 import com.github.enerccio.nomd.domain.service.DiaryEntryService;
+import com.github.enerccio.nomd.domain.service.FoodEditService;
 import com.github.enerccio.nomd.domain.service.FoodService;
+import com.github.enerccio.nomd.domain.service.NutrientEstimateService;
 import com.github.enerccio.nomd.test.NomdTestBase;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -39,6 +41,9 @@ class PhotoLogTest extends NomdTestBase {
 
     @Autowired
     private FoodService foodService;
+
+    @Autowired
+    private FoodEditService foodEditService;
 
     @Autowired
     private DiaryEntryService diaryService;
@@ -185,6 +190,9 @@ class PhotoLogTest extends NomdTestBase {
             assertThat(values.get(Nutrient.SODIUM)).isCloseTo(400, within(0.01));
             assertThat(values.get(Nutrient.SATURATED)).isEqualTo(1.5);
             assertThat(values.get(Nutrient.FIBER)).isEqualTo(7.0);
+            // a European label's carbohydrates are without fiber: stored as the total
+            assertThat(values.get(Nutrient.CARBS)).isCloseTo(69, within(1e-9));
+            assertThat(food.isCarbsWithoutFiber()).isFalse();
         });
         String created = llm.getCompletionRequests().get(2).getLastMessage().content();
         assertThat(created).startsWith("Created the user's food").contains("Portions: 1 package = 200 g")
@@ -195,6 +203,40 @@ class PhotoLogTest extends NomdTestBase {
         assertThat(llm.getCompletionRequests().get(4).getLastMessage().content()).contains(name)
                 .contains("[food " + answer.created().getFirst().getId() + "]");
         assertThat(llm.getCompletionRequests().getFirst().getMessages("system").getFirst()).contains("create_food");
+    }
+
+    @Test
+    void carbohydratesAreStoredAsTheTotalAndThoseWithoutFiberGetItOnceItIsKnown() throws Exception {
+        login();
+        AI ai = createAI();
+        String us = uniqueName("us crackers");
+        String noFiber = uniqueName("wafers");
+        llm.enqueue(MockLLMResponse.toolCall("create_food", label(us, null, "\"carbsIncludeFiber\": true, ")),
+                MockLLMResponse.toolCall("create_food", "{\"food\": {\"name\": \"" + noFiber + "\", \"values\": ["
+                        + "{\"nutrient\": \"energy\", \"value\": 480}, {\"nutrient\": \"fat\", \"value\": 22}, "
+                        + "{\"nutrient\": \"carbs\", \"value\": 64}, {\"nutrient\": \"protein\", \"value\": 6}]}}"),
+                MockLLMResponse.text("Created both."));
+
+        DiaryAssistantService.PhotoAnswer answer = assistantService.logFromPhotos(ai, DAY, List.of(photo("")),
+                List.of(), (n, a) -> { }, () -> false);
+
+        assertThat(answer.created()).hasSize(2);
+        Food usFood = answer.created().get(0);
+        Food wafers = answer.created().get(1);
+        // a US label's total carbohydrate is kept as printed
+        assertThat(foodService.getNutrients(usFood).get(Nutrient.CARBS)).isEqualTo(62.0);
+        assertThat(usFood.isCarbsWithoutFiber()).isFalse();
+        // a European label without fiber: as printed, marked
+        assertThat(foodService.getNutrients(wafers).get(Nutrient.CARBS)).isEqualTo(64.0);
+        assertThat(wafers.isCarbsWithoutFiber()).isTrue();
+
+        // the fiber (here estimated) completes them
+        foodEditService.setValues(wafers, Map.of(Nutrient.FIBER, 2.5), NutrientEstimateService.AI_VALUE_SOURCE);
+        Food fresh = foodService.find(wafers.getId());
+        assertThat(foodService.getNutrients(fresh).get(Nutrient.CARBS)).isCloseTo(66.5, within(1e-9));
+        assertThat(fresh.isCarbsWithoutFiber()).isFalse();
+        assertThat(foodService.getValueSource(fresh, Nutrient.CARBS))
+                .isNotEqualTo(NutrientEstimateService.AI_VALUE_SOURCE);
     }
 
     @Test

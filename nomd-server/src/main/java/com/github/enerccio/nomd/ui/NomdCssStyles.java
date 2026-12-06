@@ -275,10 +275,12 @@ public final class NomdCssStyles {
     public static final String RECIPE_CONTAINER_ITEM = "recipe-container-item";
     public static final String WEBHOOKS = "webhooks";
     public static final String WEBHOOK_HINT = "webhook-hint";
-    public static final String WATER_ESTIMATE_DIALOG = "water-estimate-dialog";
-    public static final String WATER_ESTIMATE_INTRO = "water-estimate-intro";
-    public static final String WATER_ESTIMATE_GRID = "water-estimate-grid";
-    public static final String WATER_ESTIMATE_FIELD = "water-estimate-field";
-    public static final String WATER_ESTIMATE_REASON = "water-estimate-reason";
-    public static final String WATER_ESTIMATE_STATUS = "water-estimate-status";
+    public static final String NUTRIENT_ESTIMATE_DIALOG = "nutrient-estimate-dialog";
+    public static final String NUTRIENT_ESTIMATE_INTRO = "nutrient-estimate-intro";
+    public static final String NUTRIENT_ESTIMATE_GRID = "nutrient-estimate-grid";
+    public static final String NUTRIENT_ESTIMATE_FIELD = "nutrient-estimate-field";
+    public static final String NUTRIENT_ESTIMATE_REASON = "nutrient-estimate-reason";
+    public static final String NUTRIENT_ESTIMATE_STATUS = "nutrient-estimate-status";
+    public static final String NUTRIENT_ESTIMATED_SHARE = "nutrient-estimated-share";
+    public static final String NUTRIENT_ESTIMATE_HEADER = "nutrient-estimate-header";
 }

@@ -1716,33 +1716,44 @@
 }
 
 /* estimating the water of foods without one */
-.water-estimate-dialog {
+.nutrient-estimate-dialog {
     width: min(1100px, 95vw);
 }
 
-.water-estimate-intro {
+.nutrient-estimate-intro {
     color: var(--lumo-secondary-text-color);
     font-size: var(--lumo-font-size-s);
     margin-bottom: var(--lumo-space-s);
     max-width: 70em;
 }
 
-.water-estimate-grid {
+.nutrient-estimate-grid {
     height: min(60vh, 560px);
 }
 
-.water-estimate-field {
+.nutrient-estimate-field {
     width: 100%;
 }
 
-.water-estimate-reason {
+.nutrient-estimate-reason {
     white-space: normal;
     font-size: var(--lumo-font-size-s);
     color: var(--lumo-secondary-text-color);
 }
 
-.water-estimate-status {
+.nutrient-estimate-status {
     display: block;
     margin-top: var(--lumo-space-s);
     font-size: var(--lumo-font-size-s);
+}
+
+.nutrient-estimated-share {
+    font-size: var(--lumo-font-size-xs);
+    color: var(--lumo-secondary-text-color);
+    margin: var(--lumo-space-xs) 0;
+}
+
+.nutrient-estimate-header {
+    white-space: normal;
+    line-height: var(--lumo-line-height-xs);
 }

@@ -1,7 +1,5 @@
 package com.github.enerccio.nomd.domain;
 
-import com.github.enerccio.llm.commons.domain.model.impl.AI;
-import com.github.enerccio.llm.commons.test.llm.MockLLMResponse;
 import com.github.enerccio.nomd.domain.collections.FoodKind;
 import com.github.enerccio.nomd.domain.collections.Nutrient;
 import com.github.enerccio.nomd.domain.model.impl.DiaryEntry;
@@ -26,8 +24,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
 
 /**
- * The water of foods without a water value: by difference for the diary's water bar (down the recipes, with their
- * cooking water), proposed by the language model, and kept as its estimate once the user confirms it.
+ * The water of foods without a water value by difference, for the diary's water bar (down the recipes, with their
+ * cooking water) and the language model's day. Estimating it with the model is {@code NutrientEstimateTest}.
  */
 class WaterEstimateTest extends NomdTestBase {
 
@@ -116,21 +114,6 @@ class WaterEstimateTest extends NomdTestBase {
         // half the recipe: (412 - 44) / 2 = 184 g; the tomatoes 92 g; the beans have theirs
         assertThat(waterEstimateService.missingWater(List.of(bowl))).isCloseTo(184.0, within(1e-6));
         assertThat(waterEstimateService.missingWater(List.of(bowl, side, stored))).isCloseTo(276.0, within(1e-6));
-
-        // the foods to estimate: down the recipe, each once, never the recipe itself
-        List<WaterEstimateService.Candidate> candidates = waterEstimateService.candidates(List.of(bowl, side, stored));
-        assertThat(candidates).extracting(c -> c.food().getId())
-                .containsExactlyInAnyOrder(tomatoes.getId(), oil.getId());
-        assertThat(candidates).allMatch(WaterEstimateService.Candidate::writable);
-        assertThat(candidates).filteredOn(c -> c.food().getId().equals(oil.getId())).singleElement()
-                .satisfies(c -> assertThat(c.byDifference()).isZero());
-        assertThat(waterEstimateService.candidates(chilli)).hasSize(2);
-        assertThat(waterEstimateService.diaryCandidates()).extracting(c -> c.food().getId())
-                .containsExactlyInAnyOrder(tomatoes.getId(), oil.getId());
-
-        // a recipe in a recipe is walked down too
-        Food bigger = recipe("chilli with rice", null, ingredient(chilli, 300), ingredient(beans, 100));
-        assertThat(waterEstimateService.candidates(bigger)).hasSize(2);
     }
 
     @Test
@@ -146,75 +129,5 @@ class WaterEstimateTest extends NomdTestBase {
         assertThat(assistantService.data(DAY, List.of()).getWater())
                 .contains("669 ml in all", "500 ml drunk as water", "169 ml in food and drinks",
                         "92 ml of it estimated by difference");
-    }
-
-    @Test
-    void theModelProposesTheWaterOfTheFoodsAskedOnly() throws Exception {
-        login();
-        AI ai = createAI();
-        Food tomatoes = food("canned tomatoes", 1.5, 0.5, 6.0, null);
-        Food other = food("something else", 1, 1, 1, null);
-        llm.enqueue(MockLLMResponse.toolCall("search_foods", "{\"query\": \"tomatoes, canned\"}"),
-                MockLLMResponse.toolCall("propose_water", "{\"food\": \"" + tomatoes.getId()
-                        + "\", \"grams\": 92.5, \"reason\": \"Like canned tomatoes in the database\"}"),
-                MockLLMResponse.toolCall("propose_water", "{\"food\": \"" + other.getId()
-                        + "\", \"grams\": 50, \"reason\": \"not asked\"}"),
-                MockLLMResponse.toolCall("propose_water", "{\"food\": \"" + tomatoes.getId()
-                        + "\", \"grams\": 140, \"reason\": \"too much\"}"),
-                MockLLMResponse.text("Done."));
-
-        Map<Long, DiaryAssistantService.WaterGuess> guesses = assistantService.estimateWater(ai, List.of(tomatoes),
-                (n, a) -> { }, () -> false);
-
-        assertThat(guesses).containsOnlyKeys(tomatoes.getId());
-        assertThat(guesses.get(tomatoes.getId()).grams()).isEqualTo(92.5);
-        assertThat(guesses.get(tomatoes.getId()).reason()).isEqualTo("Like canned tomatoes in the database");
-        // nothing is stored before the user confirms
-        assertThat(foodService.getNutrients(tomatoes)).doesNotContainKey(Nutrient.WATER);
-    }
-
-    @Test
-    void aConfirmedEstimateIsKeptAsTheModelsAndTheRecipesFollow() throws Exception {
-        login();
-        Food tomatoes = food("canned tomatoes", 1.5, 0.5, 6.0, null);
-        Food chilli = recipe("chilli", null, ingredient(tomatoes, 400));
-        DiaryEntry bowl = diaryService.log(DAY, chilli, 200, null, null);
-        assertThat(foodService.getNutrients(chilli)).doesNotContainKey(Nutrient.WATER);
-
-        int recipes = waterEstimateService.save(Map.of(tomatoes, 93.0));
-
-        assertThat(recipes).isEqualTo(1);
-        assertThat(foodService.getNutrients(tomatoes).get(Nutrient.WATER)).isEqualTo(93.0);
-        assertThat(waterEstimateService.isEstimated(tomatoes)).isTrue();
-        // the other values keep their source
-        assertThat(foodService.getValueSource(tomatoes, Nutrient.PROTEIN)).isNull();
-        assertThat(foodService.getNutrients(chilli).get(Nutrient.WATER)).isCloseTo(93.0, within(1e-9));
-        // nothing is missing any more
-        assertThat(waterEstimateService.missingWater(List.of(bowl))).isZero();
-        assertThat(waterEstimateService.candidates(chilli)).isEmpty();
-
-        // the user edits another value: the water stays an estimate; they change the water: it is theirs
-        Map<Nutrient, Double> values = new EnumMap<>(foodService.getNutrients(tomatoes));
-        values.put(Nutrient.FIBER, 1.2);
-        foodEditService.save(foodService.find(tomatoes.getId()), values);
-        assertThat(waterEstimateService.isEstimated(tomatoes)).isTrue();
-        values.put(Nutrient.WATER, 91.0);
-        foodEditService.save(foodService.find(tomatoes.getId()), values);
-        assertThat(waterEstimateService.isEstimated(tomatoes)).isFalse();
-    }
-
-    @Test
-    void aSharedFoodIsAnAdministratorsToEstimate() throws Exception {
-        loginAdmin();
-        Food shared = new Food();
-        shared.setName(uniqueName("database cracker"));
-        shared = foodService.saveShared(shared);
-        foodService.setNutrients(shared, Map.of(Nutrient.PROTEIN, 10.0, Nutrient.FAT, 10.0, Nutrient.CARBS, 70.0), null);
-        assertThat(waterEstimateService.candidates(shared)).singleElement()
-                .satisfies(c -> assertThat(c.writable()).isTrue());
-
-        login();
-        assertThat(waterEstimateService.candidates(shared)).singleElement()
-                .satisfies(c -> assertThat(c.writable()).isFalse());
     }
 }

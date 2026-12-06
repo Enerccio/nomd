@@ -207,7 +207,10 @@ public class DiaryInfoPanel extends Div {
         this.onWaterEdit = onEdit;
     }
 
-    /** What estimating the water of the day's foods without one does; {@code null} (the default): not offered. */
+    /**
+     * What estimating the missing values (water, fiber, sugars) of the day's foods does, offered in the water bar's
+     * menu; {@code null} (the default): not offered.
+     */
     @PublicAPI(from = "0.1.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "onEstimate", type = Runnable.class)})
@@ -398,7 +401,7 @@ public class DiaryInfoPanel extends Div {
         menu.addItem(loc.getValue(NM_L.MSG_WATER_REMOVE_OTHER),
                 e -> new WaterAddDialog(water.glass(), true, water.amount(), onWaterAdd).open()).setEnabled(water.amount() > 0);
         if (onWaterEstimate != null) {
-            menu.addItem(loc.getValue(NM_L.MSG_WATER_ESTIMATE_DAY), e -> onWaterEstimate.run());
+            menu.addItem(loc.getValue(NM_L.MSG_ESTIMATE_DAY), e -> onWaterEstimate.run());
         }
         sizes.setTooltipText(loc.getValue(NM_L.MSG_WATER_ADD_OTHER) + " / " + loc.getValue(NM_L.MSG_WATER_REMOVE_OTHER));
         Button edit = new Button(VaadinIcon.EDIT.create(), e -> onWaterEdit.run());

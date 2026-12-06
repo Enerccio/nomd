@@ -212,14 +212,24 @@ protein, fat, carbohydrates, alcohol and ash (or salt) of each 100 g, and shows 
 `2,000 ml logged + 430 ml in food and drinks, 400 ml of it estimated`. A recipe is followed down to its foods, and the
 water its cooking took in or boiled off counts too. A food with no values at all adds nothing.
 
-To replace the estimate with a better one, let the language model estimate the water. **Estimate the water of the day's
-foods…** in the menu of the arrow beside the glass button lists the day's foods without one (a recipe's ingredients, down
-to its foods); the Foods section's **Estimate water** button lists those of everything you ever logged, and a food's (or
-recipe's) page has one for itself. In the list, **Ask AI** sends the foods a few at a time; the model looks up similar
-foods of the databases, which have their water measured, and proposes a number with what it rests on, next to the
-estimate by difference. Correct a number if you like, uncheck one you do not want, and **Save checked**. The saved water
-is marked as **estimated by AI** on the food's page (until you type your own), and the recipes using the food are
-computed again. A food of a database is changed by an administrator only.
+#### Estimating missing values
+
+Labels often leave out water, fiber and sugars too, so the day's totals of them come out short. The language model can
+estimate them. **Estimate the missing values of the day's foods…** in the menu of the arrow beside the glass button lists
+the day's foods lacking one of them (a recipe's ingredients, down to its foods); the Foods section's **Estimate missing
+values** button lists those of everything you ever logged, and a food's (or recipe's) page has one for itself. Each row
+has a column for water, fiber and sugars: a value the food has is shown as it is, a missing one is to fill. **Ask AI**
+sends the foods a few at a time; the model looks up similar foods of the databases, which have these values measured,
+and proposes numbers with what they rest on (before it answers, the row shows the water by difference). A number must
+fit the food's own values: fiber not more than 100 g minus its protein and fat, sugars not more than its carbohydrates.
+A food whose carbohydrates came from a European label without fiber gets the saved fiber added to them (see
+[Entering the values](../foods/custom-foods.md#entering-the-values)). Correct a number if you like, uncheck a row you do
+not want, and **Save checked**. The saved values are marked as
+**estimated by AI** on the food's page (until you type your own), and the recipes using the food are computed again. A
+food of a database is changed by an administrator only.
+
+Under the nutrition label, a line such as `Estimated by AI: Water 120 g, Fiber 3.4 g` says how much of the selection (or
+of the day) rests on such estimates.
 
 !!!info Minimum and maximum targets
 The minimum and maximum of a nutrient that you set in **Settings → Nutrient targets** are not drawn in the diary. They go to the

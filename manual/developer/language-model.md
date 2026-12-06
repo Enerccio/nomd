@@ -12,7 +12,10 @@ covers:
   - nomd-server/src/main/java/com/github/enerccio/nomd/ui/workspace/parts/KitchenwarePhotoDialog.java
   - nomd-server/src/test/java/com/github/enerccio/nomd/domain/DiaryAssistantTest.java
   - nomd-server/src/test/java/com/github/enerccio/nomd/domain/PhotoLogTest.java
-  - nomd-server/src/main/java/com/github/enerccio/nomd/ui/workspace/foods/WaterEstimateDialog.java
+  - nomd-server/src/main/java/com/github/enerccio/nomd/ui/workspace/foods/NutrientEstimateDialog.java
+  - nomd-server/src/main/java/com/github/enerccio/nomd/domain/service/NutrientEstimateService.java
+  - nomd-server/src/main/java/com/github/enerccio/nomd/domain/service/impl/NutrientEstimateServiceImpl.java
+  - nomd-server/src/test/java/com/github/enerccio/nomd/domain/NutrientEstimateTest.java
   - nomd-server/src/test/java/com/github/enerccio/nomd/domain/WaterEstimateTest.java
 verified: d234179
 ---
@@ -29,9 +32,10 @@ limits and usage records.
 **The model never invents a nutrient value.** It maps words and pictures to foods of the database and to amounts; the numbers come
 from the database. Three exceptions, stated where they happen and shown as such: transcribing a label photo (the model *reads*
 numbers, it does not guess them), estimating grams ("a handful of almonds"), which is always shown as an editable amount, and
-estimating the **water** of a food that has none (labels do not print it), from the food's own values and similar foods of the
-databases, each number shown to the user beside the estimate by difference and kept only when the user saves it, marked
-`ai-estimate` (`WaterEstimateService.AI_VALUE_SOURCE`).
+estimating the **water, fiber or sugars** a food lacks (`NutrientEstimateService.ESTIMABLE`; labels often leave them out), from
+the food's own values and similar foods of the databases, each number checked against the food's values
+(`NutrientEstimateService.check`), shown to the user and kept only when the user saves it, marked `ai-estimate`
+(`NutrientEstimateService.AI_VALUE_SOURCE`).
 Everything the model proposes is confirmed or changed by the user. The tools enforce this: a proposal is checked against the foods,
 an unknown food or portion is answered with the error (and proposes nothing) so the model corrects itself, and the values of an
 entry are the food's own for the amount.
@@ -45,6 +49,8 @@ entry are the food's own for the amount.
 | **foods from label photos** (Foods section) | `PhotoLogDialog` without a day; `/assistant/foods` | `foodsFromPhotos` |
 | the **recipe assistant** | `RecipeAssistantDialog`; `/assistant/recipe`, `/assistant/recipe/chat/{recipe}` (kept conversation) | `recipeTurn` (stores the conversation through `RecipeChatService`) |
 | **cookware from photos** | `KitchenwarePhotoDialog`; `/assistant/cookware` | `cookwareFromPhotos` |
+| **missing water, fiber and sugars** | `NutrientEstimateDialog` (the water bar's menu, the Foods section, a food's page) | `estimateNutrients` (`EstimateTools`: `search_foods`, `food`, `propose_value`; `DiaryPrompts.ESTIMATE`, at most `ESTIMATE_CHUNK` foods a request); stored by `NutrientEstimateService.save` |
+| translating names of food databases and activities | Admin → Food databases | `NameTranslationService` (see [Food databases](food-databases.md)) |
 
 PDFs go with the photos to logging, foods from photos and the recipe assistant (the web's upload takes `.pdf`, the API's
 message has `documents`, the iPhone picks them from Files). `domain.assistant.Documents` reads one with PDFBox: its text
@@ -53,8 +59,6 @@ message has `documents`, the iPhone picks them from Files). `domain.assistant.Do
 8 pages, which needs a multimodal model. The recipe assistant keeps only the document's name (`Documents.withoutTexts`). The
 built-in prompts and `create_food` treat a document like a label: an item's row as printed, per serving with the serving's
 weight.
-| **water of foods without one** | `WaterEstimateDialog` (the water bar's menu, the Foods section, a food's page) | `estimateWater` (`WaterTools`, `DiaryPrompts.WATER`, at most `WATER_CHUNK` foods a request); stored by `WaterEstimateService.save` |
-| translating names of food databases and activities | Admin → Food databases | `NameTranslationService` (see [Food databases](food-databases.md)) |
 
 Not built yet: splitting a typed phrase into items and matching them ("two eggs and a slice of rye bread" as a one-step log), the
 aliases learned from corrections, recipe import from a URL, voice logging, plate photos, lab results. `DiaryEntry` already has

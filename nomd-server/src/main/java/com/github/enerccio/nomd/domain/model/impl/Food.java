@@ -105,6 +105,14 @@ public class Food extends ExtendableEntity {
     @Transient
     private Provenance provenance;
 
+    /**
+     * The carbohydrates are a European label's (without fiber) and the fiber is unknown, so they are short of the total
+     * by it; the fiber is added when it becomes known ({@code domain.label.Carbs}). {@code null} or false: total.
+     */
+    @ExtendedAttribute
+    @Transient
+    private Boolean carbsWithoutFiber;
+
     @ExtendedAttribute
     @Transient
     private String notes;
@@ -355,6 +363,14 @@ public class Food extends ExtendableEntity {
 
     public void setProvenance(Provenance provenance) {
         this.provenance = provenance;
+    }
+
+    public boolean isCarbsWithoutFiber() {
+        return Boolean.TRUE.equals(carbsWithoutFiber);
+    }
+
+    public void setCarbsWithoutFiber(boolean carbsWithoutFiber) {
+        this.carbsWithoutFiber = carbsWithoutFiber ? Boolean.TRUE : null;
     }
 
     public String getNotes() {

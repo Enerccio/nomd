@@ -99,3 +99,4 @@ is unverified, whatever wrote it.
 | `92f1e87` |  | `claude-opus-5-5` | yes (auto) |
 | `6d04059` |  | `claude-opus-5-5` | yes (auto) |
 | `c1868cf` |  | `claude-opus-5-5` | yes (auto) |
+| `f85c1a8` |  | `claude-opus-5-5` | yes (auto) |

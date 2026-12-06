@@ -89,6 +89,10 @@
       "type": "string",
       "description": "Where the values come from (label_photo, user, usda...)."
     },
+    "carbsWithoutFiber": {
+      "type": "boolean",
+      "description": "The carbs are a European label's, without fiber, and the fiber is unknown: they fall short of the total by it until the fiber is known. Left out: the carbs are the total."
+    },
     "nutrients": {
       "type": "array",
       "items": {

@@ -12,7 +12,7 @@ import com.github.enerccio.nomd.domain.model.impl.Food;
 import com.github.enerccio.nomd.domain.model.impl.settings.UserSetting;
 import com.github.enerccio.llm.commons.domain.service.SettingService;
 import com.github.enerccio.nomd.domain.service.FoodService;
-import com.github.enerccio.nomd.domain.service.WaterEstimateService;
+import com.github.enerccio.nomd.domain.service.NutrientEstimateService;
 import com.github.enerccio.nomd.loc.NM_L;
 import com.github.enerccio.nomd.ui.NomdCssStyles;
 import com.github.enerccio.nomd.ui.workspace.diary.PhotoLogDialog;
@@ -73,7 +73,7 @@ public class FoodListView {
     private FoodService foodService;
 
     @Autowired
-    private WaterEstimateService waterEstimateService;
+    private NutrientEstimateService estimateService;
 
     @Autowired
     private SettingService settingService;
@@ -111,7 +111,7 @@ public class FoodListView {
                     @APILocals(name = "create", type = Button.class),
                     @APILocals(name = "supplement", type = Button.class),
                     @APILocals(name = "fromPhotos", type = Button.class),
-                    @APILocals(name = "water", type = Button.class)})
+                    @APILocals(name = "estimate", type = Button.class)})
     public Component create() throws Exception {
         VerticalLayout layout = new VerticalLayout();
         listLayout = layout;
@@ -184,10 +184,10 @@ public class FoodListView {
             Button fromPhotos = new Button(loc.getValue(NM_L.LABEL_FOODS_FROM_PHOTOS), VaadinIcon.CAMERA.create(),
                     e -> new PhotoLogDialog(this::showSafely, this::open).open());
             top.add(fromPhotos);
-            Button water = new Button(loc.getValue(NM_L.LABEL_ESTIMATE_WATER), VaadinIcon.DROP.create(),
-                    e -> estimateWater());
-            water.setTooltipText(loc.getValue(NM_L.MSG_WATER_ESTIMATE_DIARY_HINT));
-            top.add(water);
+            Button estimate = new Button(loc.getValue(NM_L.LABEL_ESTIMATE_VALUES), VaadinIcon.MAGIC.create(),
+                    e -> estimateValues());
+            estimate.setTooltipText(loc.getValue(NM_L.MSG_ESTIMATE_DIARY_HINT));
+            top.add(estimate);
         }
         layout.add(top, hint, grid);
         layout.setFlexGrow(1, grid);
@@ -197,13 +197,13 @@ public class FoodListView {
         return root;
     }
 
-    /** Every logged food without a water value (down the recipes), to estimate theirs. */
+    /** Every logged food lacking water, fiber or sugars (down the recipes), to estimate them. */
     @PublicAPI(from = "0.1.0",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "e", type = Exception.class)})
-    private void estimateWater() {
+    private void estimateValues() {
         try {
-            new WaterEstimateDialog(waterEstimateService.diaryCandidates(), this::showSafely).open();
+            new NutrientEstimateDialog(estimateService.diaryCandidates(), this::showSafely).open();
         } catch (Exception e) {
             UIUtils.internalServerError(loc, e);
         }

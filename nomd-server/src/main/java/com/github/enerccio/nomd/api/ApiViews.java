@@ -109,6 +109,9 @@ public class ApiViews {
         ApiJson.put(json, "notes", food.getNotes());
         ApiJson.put(json, "sourceUrl", food.getSourceUrl());
         json.addProperty("provenance", ApiJson.enumName(food.getProvenance()));
+        if (food.isCarbsWithoutFiber()) {
+            json.addProperty("carbsWithoutFiber", true);
+        }
         json.add("nutrients", ApiJson.nutrients(values, 1));
         if (food.isRecipe()) {
             JsonArray ingredients = new JsonArray();

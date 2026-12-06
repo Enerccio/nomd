@@ -3,6 +3,7 @@ package com.github.enerccio.nomd.ui.components.food;
 import com.github.enerccio.llm.commons.domain.traits.*;
 import com.github.enerccio.llm.commons.loc.Localization;
 import com.github.enerccio.nomd.domain.collections.Nutrient;
+import com.github.enerccio.nomd.domain.label.Carbs;
 import com.github.enerccio.nomd.domain.label.LabelItems;
 import com.github.enerccio.nomd.domain.label.LabelRow;
 import com.github.enerccio.nomd.domain.label.LabelStyle;
@@ -70,7 +71,7 @@ public class NutritionLabel extends Div {
             if (Nutrient.ENERGY.getCode().equals(row.item())) {
                 line = energyLine(values, factor, usa);
             } else {
-                line = line(name(row, usa), value(row.item(), values, factor), row.indent());
+                line = line(name(row, usa), value(row.item(), values, factor, usa), row.indent());
             }
             add(line);
         }
@@ -118,9 +119,15 @@ public class NutritionLabel extends Div {
             returns = @APIReturn(type = String.class),
             parameters = {@APIParameter(name = "item", type = String.class),
                     @APIParameter(name = "values", type = Map.class),
-                    @APIParameter(name = "factor", type = double.class)})
-    private String value(String item, Map<Nutrient, Double> values, double factor) {
-        return NutrientFormat.format(LabelItems.value(item, values, factor), LabelItems.unitOf(item), loc.getLocale());
+                    @APIParameter(name = "factor", type = double.class),
+                    @APIParameter(name = "usa", type = boolean.class)},
+            locals = {@APILocals(name = "value", type = Double.class)})
+    private String value(String item, Map<Nutrient, Double> values, double factor, boolean usa) {
+        // a European label's carbohydrates are without fiber; nomd's are the total (Carbs)
+        Double value = !usa && Nutrient.CARBS.getCode().equals(item)
+                ? (Carbs.available(values) == null ? null : Carbs.available(values) * factor)
+                : LabelItems.value(item, values, factor);
+        return NutrientFormat.format(value, LabelItems.unitOf(item), loc.getLocale());
     }
 
     @PublicAPI(from = "0.1.0",

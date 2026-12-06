@@ -91,6 +91,12 @@ indentation. Write what the package says.
   remembered. European packages give per 100 g, American ones per serving: pick the portion that is the serving, with its weight
   in grams, and type the numbers as they stand. nomd converts them to per 100 g.
 - On the European label, **kJ** and **kcal** are linked: type one and the other is filled in.
+- **Carbohydrates.** nomd counts the total carbohydrates, fiber included, as the American label and the food databases do.
+  A European label prints them *without* fiber, with fiber on its own line. So on the European label the carbohydrates
+  are shown and typed as the package prints them, and nomd stores them with the fiber added. If the package has no
+  fiber, they are stored as printed and the hint *The carbohydrates are a European label's, without fiber…* stays until
+  the fiber is known. Type it, or let the AI estimate it (see [Estimating missing values](../diary/index.md#estimating-missing-values)),
+  and it is added to them.
 - Leave a field empty when the package does not say. An empty field means *not known*, which is not the same as 0.
 - The label's lines come from the template: a template without *Fiber*, say, has no field for it. **Other nutrients** (below)
   has all the rest.
@@ -103,6 +109,7 @@ Under the label nomd warns when the numbers do not make sense. They are only hin
   or the energy is per portion and the rest per 100 g.
 - *The macronutrients weigh 112 g in 100 g.*
 - *Sugars is more than Carbs*, and the like: a part of a nutrient larger than its whole.
+- *The carbohydrates are a European label's, without fiber, and the fiber is unknown…*: see Carbohydrates above.
 
 ### Note
 

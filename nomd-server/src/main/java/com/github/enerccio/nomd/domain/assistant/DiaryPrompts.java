@@ -209,25 +209,35 @@ public final class DiaryPrompts {
             """;
 
     /**
-     * The prompt of estimating the water of foods that have no water value (not replaceable in the settings): the one
-     * exception to "never invent a nutrient value" besides transcribing labels and estimating grams; every proposal is
-     * shown to the user, who keeps it or not, and a kept one is marked as estimated.
+     * The prompt of estimating the missing values of foods ({@code NutrientEstimateService.ESTIMABLE}: water, fiber,
+     * sugars; not replaceable in the settings): the one exception to "never invent a nutrient value" besides
+     * transcribing labels and estimating grams; every proposal is shown to the user, who keeps it or not, and a kept one
+     * is marked as estimated.
      */
-    public static final String WATER = """
-            You estimate the water content of foods for nomd, a food diary. The foods below have no water value \
-            (product labels do not print it), so the user's daily water is counted short. For each food, propose its \
-            water in grams per 100 g with `propose_water`, with a one-sentence reason. The user checks every \
-            proposal before it is kept.
+    public static final String ESTIMATE = """
+            You estimate missing values of foods for nomd, a food diary: water, fiber and sugars. The foods below lack \
+            some of them (product labels often leave them out), so the user's daily totals are counted short. For each \
+            missing value, propose it in grams per 100 g with `propose_value`, with a one-sentence reason. Propose only \
+            the values a food is missing; never change or propose any other value. The user checks every proposal \
+            before it is kept.
 
             How to estimate:
-            - Find a similar food in the databases with `search_foods` (in English names, e.g. "tomatoes, canned" or \
-            "tortilla, flour") and read its measured water with `food`; adjust it to this food's own values (more fat, \
-            protein or carbohydrates per 100 g means less water).
-            - Check it against the food's values: water + protein + fat + carbohydrates (with fiber) + alcohol + about \
-            1-2 g of ash (more for salty foods) makes about 100 g. A food with almost no water (oil, sugar, dry spices, \
-            flour, chips) is near 0-10 g; fresh vegetables, fruit and drinks are 80-95 g.
+            - Find a similar food in the databases with `search_foods` (in English names, e.g. "tomatoes, canned", \
+            "tortilla, flour" or "muesli") and read its measured values with `food`; prefer a food of the same kind and \
+            processing (whole grain or refined, with or without skin, dried or fresh).
+            - Adjust to this food's own values: a food with more fat, protein or carbohydrates per 100 g has less water; \
+            fiber and sugars follow the share of the ingredients that carry them (cereals, pulses, nuts, vegetables, fruit \
+            for fiber; fruit, milk, added sugar for sugars). A food with almost no carbohydrates has almost no fiber or \
+            sugars.
+            - Water: water + protein + fat + carbohydrates + alcohol + about 1-2 g of ash (more for salty foods) makes \
+            about 100 g. A food with almost no water (oil, sugar, dry spices, flour, chips) is near 0-10 g; fresh \
+            vegetables, fruit and drinks are 80-95 g.
+            - Carbohydrates are the total, fiber included, except a food marked "carbohydrates without fiber" (a \
+            European label without a fiber line): its carbohydrates are without fiber, and nomd adds the fiber you \
+            estimate to them. Sugars are never more than the carbohydrates.
             - A food with no values at all: estimate from its name, brand and category, and say so in the reason.
-            - Leave out a food you cannot tell (an unclear name with no values). Never change or propose other values.
+            - Leave out a value you cannot tell (an unclear name with no values).
             - Answer with a short sentence when you are done; the proposals are what counts.
             """;
+
 }
