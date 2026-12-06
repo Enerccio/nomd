@@ -611,6 +611,12 @@ struct WaterView: View {
     let set: (Double) -> Void
     @State private var entering = false
     @State private var text = ""
+    /// Adding (or taking off, when false) an amount typed.
+    @State private var changing: Bool?
+    @State private var amountText = ""
+
+    /// The sizes the menu beside the glass offers, ml (as the web's).
+    private static let presets: [Double] = [100, 200, 330, 500, 750, 1000]
 
     var body: some View {
         let water = diary.water
@@ -644,6 +650,25 @@ struct WaterView: View {
                 }
                 .accessibilityLabel(Text("Add a glass"))
                 .disabled(diary.completed)
+                Menu {
+                    ForEach(Self.presets.filter { abs($0 - water.glass) >= 1 }, id: \.self) { ml in
+                        Button("+\(Format.number(ml, decimals: 0)) ml") { add(ml) }
+                    }
+                    Divider()
+                    Button("Add another amount…") {
+                        amountText = Format.number(water.glass, decimals: 0)
+                        changing = true
+                    }
+                    Button("Remove another amount…") {
+                        amountText = Format.number(min(water.glass, water.amount), decimals: 0)
+                        changing = false
+                    }
+                    .disabled(water.amount <= 0)
+                } label: {
+                    Image(systemName: "chevron.down")
+                }
+                .accessibilityLabel(Text("Other amounts"))
+                .disabled(diary.completed)
                 Spacer()
                 Button {
                     text = water.amount > 0 ? Format.number(water.amount, decimals: 0) : ""
@@ -665,6 +690,20 @@ struct WaterView: View {
             Button("Cancel", role: .cancel) { }
         } message: {
             Text("Millilitres drunk on this day.")
+        }
+        .alert(changing == false ? LocalizedStringKey("Remove water") : LocalizedStringKey("Add water"),
+               isPresented: Binding(get: { changing != nil }, set: { if !$0 { changing = nil } })) {
+            TextField("ml", text: $amountText).keyboardType(.numberPad)
+            Button(changing == false ? LocalizedStringKey("Remove") : LocalizedStringKey("Add")) {
+                if let ml = Double(amountText.trimmingCharacters(in: .whitespaces)), ml >= 1 {
+                    // never more off than was drunk
+                    add(changing == false ? -min(ml, water.amount) : min(ml, 20000))
+                }
+                changing = nil
+            }
+            Button("Cancel", role: .cancel) { changing = nil }
+        } message: {
+            Text(changing == false ? LocalizedStringKey("Millilitres to take off this day.") : LocalizedStringKey("Millilitres to add to this day."))
         }
     }
 }
