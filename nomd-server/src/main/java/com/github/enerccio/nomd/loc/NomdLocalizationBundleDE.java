@@ -289,6 +289,15 @@ public class NomdLocalizationBundleDE extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_OPEN_FOOD, "%s öffnen");
         setValue(NM_L.LABEL_ADD_PHOTOS_OR_PDF, "Fotos oder PDF hinzufügen");
         setValue(NM_L.LABEL_LEAN_BODY_MASS, "Fettfreie Masse");
+        setValue(NM_L.LABEL_REVIEW_SYSTEM_PROMPT, "System-Prompt der Rückblicke");
+        setValue(NM_L.LABEL_REVIEW_PROMPT, "Prompt der Rückblick-Anfrage");
+        setValue(NM_L.LABEL_GRAPHS, "Diagramme");
+        setValue(NM_L.LABEL_REVIEWS, "Rückblicke");
+        setValue(NM_L.LABEL_REVIEW_PERIOD, "Zeitraum");
+        setValue(NM_L.LABEL_REVIEW_QUESTION, "Worauf achten (optional)");
+        setValue(NM_L.LABEL_REVIEW, "Rückblick schreiben");
+        setValue(NM_L.LABEL_ASK_FOR_REVIEW, "Rückblick auf einen Zeitraum");
+        setValue(NM_L.LABEL_PAST_REVIEWS, "Geschriebene Rückblicke");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Deinstalliert");
@@ -310,6 +319,7 @@ public class NomdLocalizationBundleDE extends TextBundleBase<NM_L> {
         setValue(NM_L.ENUM_DOMAIN_BIOMETRIC, "Körpermaß");
         setValue(NM_L.ENUM_DOMAIN_EXERCISE, "Training");
         setValue(NM_L.ENUM_DOMAIN_SUPPLEMENT_STACK, "Supplement-Stack");
+        setValue(NM_L.ENUM_DOMAIN_REVIEW, "Rückblick");
         setValue(NM_L.ENUM_NUTRIENT_ENERGY, "Energie");
         setValue(NM_L.ENUM_NUTRIENT_WATER, "Wasser");
         setValue(NM_L.ENUM_NUTRIENT_CAFFEINE, "Koffein");
@@ -513,6 +523,9 @@ public class NomdLocalizationBundleDE extends TextBundleBase<NM_L> {
         setValue(NM_L.ENUM_DELIVERY_STATUS_PENDING, "Wartend");
         setValue(NM_L.ENUM_DELIVERY_STATUS_DELIVERED, "Zugestellt");
         setValue(NM_L.ENUM_DELIVERY_STATUS_FAILED, "Fehlgeschlagen");
+        setValue(NM_L.ENUM_REVIEW_PERIOD_WEEK, "Woche");
+        setValue(NM_L.ENUM_REVIEW_PERIOD_MONTH, "Monat");
+        setValue(NM_L.ENUM_REVIEW_PERIOD_DAYS, "Tage");
 
         // --- ERROR ---
         setValue(NM_L.ERROR_EXTENSION_INSTALL_FAILED, "Die Erweiterung konnte nicht geladen werden: %s");
@@ -553,6 +566,9 @@ public class NomdLocalizationBundleDE extends TextBundleBase<NM_L> {
         setValue(NM_L.ERROR_SETTINGS_CHANGED_ELSEWHERE, "Die Einstellungen wurden seit dem Öffnen dieser Seite anderswo geändert (in einem anderen Fenster, auf dem Telefon oder auf der Seite eines Lebensmittels). Sie werden so angezeigt, wie sie jetzt sind: Nehmen Sie Ihre Änderung noch einmal vor.");
         setValue(NM_L.ERROR_NOT_A_PDF, "%s lässt sich nicht als PDF lesen.");
         setValue(NM_L.ERROR_ESTIMATE_OUT_OF_RANGE, "%s: %s muss zwischen 0 und %s g pro 100 g liegen; die übrigen Werte des Lebensmittels lassen nicht mehr zu.");
+        setValue(NM_L.ERROR_REVIEW_FAILED, "Der Rückblick ist fehlgeschlagen: %s");
+        setValue(NM_L.ERROR_REVIEW_DAYS, "Wähle den ersten und den letzten Tag des Zeitraums.");
+        setValue(NM_L.ERROR_REVIEW_TOO_LONG, "Ein Rückblick umfasst höchstens %d Tage.");
 
         // --- MSG ---
         setValue(NM_L.MSG_EXTENSION_INSTALLED_SUCCESS, "Erweiterung erfolgreich geladen.");
@@ -749,6 +765,15 @@ public class NomdLocalizationBundleDE extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_ESTIMATED_SHARE, "Von der KI geschätzt: %s");
         setValue(NM_L.MSG_HINT_CARBS_WITHOUT_FIBER, "Die Kohlenhydrate stammen von einem europäischen Etikett, ohne Ballaststoffe, und die Ballaststoffe sind unbekannt; daher fehlen sie zur Gesamtmenge. Geben Sie die Ballaststoffe ein oder lassen Sie sie von der KI schätzen: Sie werden hinzugerechnet.");
         setValue(NM_L.MSG_HINT_LEAN_BODY_MASS, "Deine eigene, zum Beispiel aus einem DEXA-Scan. Leer: aus deinem letzten Körperfettanteil oder geschätzt. Der Tagebuch-Assistent rechnet Protein pro kg bei Adipositas damit.");
+        setValue(NM_L.MSG_REVIEW_HINT, "Das Sprachmodell blickt auf den Zeitraum zurück: Kalorien und Nährstoffe gegenüber deinen Zielen, deine üblichen Mahlzeiten und der Vergleich mit früheren Wochen, Monaten und Rückblicken. Das kann ein paar Minuten dauern.");
+        setValue(NM_L.MSG_REVIEW_QUESTION_PLACEHOLDER, "z. B. mein Protein, Essen auswärts am Wochenende");
+        setValue(NM_L.MSG_REVIEWING, "Rückblick auf den Zeitraum …");
+        setValue(NM_L.MSG_REVIEWING_TOOL, "Rückblick auf den Zeitraum … nachgeschlagen: %s");
+        setValue(NM_L.MSG_NO_REVIEWS, "Noch keine Rückblicke. Wähle einen Zeitraum und drücke „Rückblick schreiben“.");
+        setValue(NM_L.MSG_REVIEW_TITLE, "%s: %s – %s");
+        setValue(NM_L.MSG_REVIEW_WRITTEN, "Geschrieben am %s von %s");
+        setValue(NM_L.MSG_REVIEW_ASKED, "Deine Frage: %s");
+        setValue(NM_L.MSG_REVIEW_DELETED, "Der Rückblick wurde in den Papierkorb verschoben.");
         setValue(NM_L.DESC_USERNAME, "Dein Name: der vollständige Name deines Kontos, sonst der Login.");
         setValue(NM_L.DESC_LANGUAGE, "Die Sprache der Oberfläche, in der geantwortet werden soll.");
         setValue(NM_L.DESC_TODAY, "Das heutige Datum.");
@@ -782,5 +807,11 @@ public class NomdLocalizationBundleDE extends TextBundleBase<NM_L> {
         setValue(NM_L.DESC_WATER, "Das Wasser des Tages im Vergleich zum Ziel: als Wasser getrunken und in Speisen und Getränken (geschätzt bei Lebensmitteln ohne Wasserwert).");
         setValue(NM_L.DESC_LEAN_MASS, "Deine fettfreie Masse, in kg: deine eigene aus den Einstellungen, aus deinem letzten Körperfettanteil oder geschätzt aus Geschlecht, Größe und Gewicht.");
         setValue(NM_L.DESC_REFERENCE_WEIGHT, "Das Gewicht, auf das sich Empfehlungen pro kg beziehen (Protein): dein Gewicht oder bei Adipositas das Gewicht deiner fettfreien Masse bei einem gesunden Fettanteil.");
+        setValue(NM_L.DESC_REVIEW_PERIOD, "Rückblicke: was betrachtet wird (week, month oder days).");
+        setValue(NM_L.DESC_REVIEW_FROM, "Rückblicke: der erste betrachtete Tag.");
+        setValue(NM_L.DESC_REVIEW_TO, "Rückblicke: der letzte betrachtete Tag.");
+        setValue(NM_L.DESC_REVIEW_DAYS, "Rückblicke: jeder Tag des Zeitraums in einer Zeile (Kalorien, Makronährstoffe, verbrannt, Gewicht, Wasser), dann die Durchschnitte und die durchschnittlichen Nährstoffe gegenüber den Zielen.");
+        setValue(NM_L.DESC_REVIEW_QUESTION, "Rückblicke: worauf du zusätzlich achten lässt, nach 'I also ask:'; leer, wenn nichts.");
+        setValue(NM_L.DESC_PAST_REVIEWS, "Rückblicke: die letzten früheren Rückblicke mit ihren IDs und Zeiträumen.");
     }
 }

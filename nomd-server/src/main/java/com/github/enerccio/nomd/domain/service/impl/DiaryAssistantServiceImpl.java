@@ -24,6 +24,8 @@ import com.github.enerccio.nomd.domain.assistant.LabelTools;
 import com.github.enerccio.nomd.domain.assistant.PhotoTools;
 import com.github.enerccio.nomd.domain.assistant.RecipeTools;
 import com.github.enerccio.nomd.domain.assistant.EstimateTools;
+import com.github.enerccio.nomd.domain.assistant.ReviewTools;
+import com.github.enerccio.nomd.domain.collections.ReviewPeriod;
 import com.github.enerccio.nomd.domain.collections.MatchMethod;
 import com.github.enerccio.nomd.domain.collections.Provenance;
 import com.github.enerccio.nomd.domain.model.Amounts;
@@ -39,10 +41,13 @@ import com.github.enerccio.nomd.domain.model.impl.Cookware;
 import com.github.enerccio.nomd.domain.model.impl.Food;
 import com.github.enerccio.nomd.domain.model.impl.NutrientTarget;
 import com.github.enerccio.nomd.domain.model.impl.RecipeIngredient;
+import com.github.enerccio.nomd.domain.model.impl.DiaryDay;
+import com.github.enerccio.nomd.domain.model.impl.Review;
 import com.github.enerccio.nomd.domain.model.impl.settings.UserSetting;
 import com.github.enerccio.nomd.domain.service.BiometricService;
 import com.github.enerccio.nomd.domain.service.CookwareService;
 import com.github.enerccio.nomd.domain.service.RecipeChatService;
+import com.github.enerccio.nomd.domain.service.ReviewService;
 import com.github.enerccio.nomd.domain.service.DiaryAssistantService;
 import com.github.enerccio.nomd.domain.service.WaterEstimateService;
 import com.github.enerccio.nomd.domain.service.NutrientEstimateService;
@@ -153,6 +158,9 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
     @Autowired
     private WaterEstimateService waterEstimateService;
 
+    @Autowired
+    private ReviewService reviewService;
+
     @Override
     public AI model() throws Exception {
         Long id = setting().getDefaultModel();
@@ -194,6 +202,18 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
     public String foodPhotoPromptSource() throws Exception {
         String own = setting().getFoodPhotoPrompt();
         return own == null || own.isBlank() ? DiaryPrompts.FOOD_PHOTO : own;
+    }
+
+    @Override
+    public String reviewSystemPromptSource() throws Exception {
+        String own = setting().getReviewSystemPrompt();
+        return own == null || own.isBlank() ? DiaryPrompts.REVIEW_SYSTEM : own;
+    }
+
+    @Override
+    public String reviewPromptSource() throws Exception {
+        String own = setting().getReviewPrompt();
+        return own == null || own.isBlank() ? DiaryPrompts.REVIEW : own;
     }
 
     @Override
@@ -303,6 +323,57 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
         payload.add(LLMChatMessage.of(LLMRole.SYSTEM, render(systemPromptSource(), data(day, selection))));
         payload.addAll(recent);
         return converse(ai, payload, diaryTools(selection), progress, cancelled);
+    }
+
+    // --- the review of a period ---
+
+    /** How many earlier reviews the review's system prompt lists. */
+    private static final int PAST_REVIEWS = 5;
+
+    @Override
+    public DiaryTemplateData reviewData(ReviewPeriod period, LocalDate from, LocalDate to, String question)
+            throws Exception {
+        checkRange(from, to);
+        LocalDate today = LocalDate.now();
+        DiaryTemplateData data = data(to.isAfter(today) ? today : to, List.of());
+        data.setReviewPeriod(periodName(period));
+        data.setReviewFrom(from.toString());
+        data.setReviewTo(to.toString());
+        String days = rangeText(from, to);
+        if (to.isAfter(today)) {
+            days += "\n\nThe period is not over: today is " + today + ", the days after it are still to come.";
+        }
+        data.setReviewDays(days);
+        data.setReviewQuestion(question == null || question.isBlank() ? "" : "I also ask: " + question.strip());
+        data.setPastReviews(pastReviewsText());
+        return data;
+    }
+
+    @Override
+    @NoTx
+    public Review review(AI ai, ReviewPeriod period, LocalDate from, LocalDate to, String question, Progress progress,
+                         BooleanSupplier cancelled) throws Exception {
+        if (ai == null) {
+            throw new IllegalArgumentException("The review needs a model");
+        }
+        ReviewPeriod kind = period == null ? ReviewPeriod.DAYS : period;
+        DiaryTemplateData data = reviewData(kind, from, to, question);
+        List<LLMChatMessage> payload = new ArrayList<>();
+        payload.add(LLMChatMessage.of(LLMRole.SYSTEM, render(reviewSystemPromptSource(), data)));
+        payload.add(LLMChatMessage.of(LLMRole.USER, render(reviewPromptSource(), data)));
+        FunctionSet tools = diaryTools(List.of()).and(inferenceServices.getFunctionRegistry()
+                .bind(ReviewTools.class, new ReviewToolsImpl()));
+        String answer = converse(ai, payload, tools, progress, cancelled);
+        return reviewService.store(kind, from, to, question, answer, ai.getName());
+    }
+
+    /** The period as the prompts name it: week, month, days. */
+    private static String periodName(ReviewPeriod period) {
+        return period == null ? "days" : switch (period) {
+            case WEEK -> "week";
+            case MONTH -> "month";
+            case DAYS -> "days";
+        };
     }
 
     @Override
@@ -1338,6 +1409,38 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
         }
     }
 
+    /** The review's own tools. */
+    private final class ReviewToolsImpl implements ReviewTools {
+
+        private final Tools lookups = new Tools(List.of());
+
+        @Override
+        public void usualMeals(FunctionContinuation continuation, String from, String to) {
+            lookups.run(continuation, "usual_meals", () -> usualMealsText(parseDay(from), parseDay(to)));
+        }
+
+        @Override
+        public void periods(FunctionContinuation continuation, String kind, String until, Integer count) {
+            lookups.run(continuation, "periods", () -> periodsText(kind, parseDay(until), count));
+        }
+
+        @Override
+        public void reviews(FunctionContinuation continuation, Integer limit) {
+            lookups.run(continuation, "reviews", () -> reviewsText(limit == null || limit <= 0 ? 10
+                    : Math.min(limit, 50)));
+        }
+
+        @Override
+        public void review(FunctionContinuation continuation, String id) {
+            lookups.run(continuation, "review", () -> reviewText(id));
+        }
+
+        @Override
+        public void evaluations(FunctionContinuation continuation, String from, String to) {
+            lookups.run(continuation, "evaluations", () -> evaluationsText(parseDay(from), parseDay(to)));
+        }
+    }
+
     /** The food of an id the model gives: a number, or source:id. */
     private Food lookUp(String id) throws Exception {
         if (id == null || id.isBlank()) {
@@ -1600,6 +1703,240 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
             text.append("(").append(unknown).append(" of the foods eaten have no value of it)\n");
         }
         return text.toString().strip();
+    }
+
+    // --- the review's texts ---
+
+    /** How many foods of a meal {@code usual_meals} lists. */
+    private static final int USUAL_FOODS = 10;
+
+    /** A food in a meal group: the days it was in it, how often, its energy and its amounts as the diary shows them. */
+    private static final class Usual {
+        final Set<LocalDate> days = new HashSet<>();
+        int count;
+        double energy;
+        final Map<String, Integer> amounts = new HashMap<>();
+
+        String usualAmount() {
+            return amounts.entrySet().stream().max(Map.Entry.comparingByValue()).map(Map.Entry::getKey).orElse("");
+        }
+    }
+
+    /** Each meal group's days, average values and the foods most often in it. */
+    private String usualMealsText(LocalDate from, LocalDate to) throws Exception {
+        checkRange(from, to);
+        List<MealGroup> groups = setting().getMealGroups();
+        Map<String, Map<LocalDate, Map<Nutrient, Double>>> byDay = new LinkedHashMap<>();
+        Map<String, Map<Long, Usual>> usual = new LinkedHashMap<>();
+        for (MealGroup group : groups) {
+            byDay.put(group.key(), new TreeMap<>());
+            usual.put(group.key(), new LinkedHashMap<>());
+        }
+        byDay.put(null, new TreeMap<>());
+        usual.put(null, new LinkedHashMap<>());
+        Map<Long, Map<Nutrient, Double>> per100 = new HashMap<>();
+        Map<Long, Food> foods = new HashMap<>();
+        Set<LocalDate> logged = new HashSet<>();
+        for (DiaryEntry entry : diaryEntryService.findDays(from, to)) {
+            Food food = entry.getFood();
+            Map<Nutrient, Double> values = per100.get(food.getId());
+            if (values == null) {
+                values = foodService.getNutrients(food);
+                per100.put(food.getId(), values);
+            }
+            foods.put(food.getId(), food);
+            logged.add(entry.getDay());
+            String key = MealGroup.resolve(groups, entry.getMealGroup());
+            Map<Nutrient, Double> day = byDay.get(key).computeIfAbsent(entry.getDay(),
+                    k -> new EnumMap<>(Nutrient.class));
+            values.forEach((nutrient, amount) -> day.merge(nutrient, amount * entry.getFactor(), Double::sum));
+            Usual use = usual.get(key).computeIfAbsent(food.getId(), k -> new Usual());
+            use.days.add(entry.getDay());
+            use.count++;
+            use.energy += values.getOrDefault(Nutrient.ENERGY, 0.0) * entry.getFactor();
+            use.amounts.merge(amountOf(entry), 1, Integer::sum);
+        }
+        StringBuilder text = new StringBuilder("# Usual meals, ").append(from).append(" to ").append(to).append(" (")
+                .append(logged.size()).append(" days logged)\n");
+        if (logged.isEmpty()) {
+            return text.append("Nothing is logged in these days.").toString();
+        }
+        for (Map.Entry<String, Map<LocalDate, Map<Nutrient, Double>>> group : byDay.entrySet()) {
+            Map<LocalDate, Map<Nutrient, Double>> days = group.getValue();
+            String name = group.getKey() == null ? "Other" : groups.stream()
+                    .filter(g -> g.key().equals(group.getKey())).findFirst().map(MealGroup::name).orElse("Other");
+            if (days.isEmpty()) {
+                if (group.getKey() != null) {
+                    text.append("\n## ").append(name).append(": never logged\n");
+                }
+                continue;
+            }
+            Map<Nutrient, Double> average = new EnumMap<>(Nutrient.class);
+            days.values().forEach(values -> values.forEach((nutrient, amount) ->
+                    average.merge(nutrient, amount / days.size(), Double::sum)));
+            text.append("\n## ").append(name).append(": logged on ").append(days.size()).append(" of ")
+                    .append(logged.size()).append(" days, on average ").append(macros(average)).append('\n');
+            List<Map.Entry<Long, Usual>> ranked = new ArrayList<>(usual.get(group.getKey()).entrySet());
+            ranked.sort((a, b) -> a.getValue().days.size() != b.getValue().days.size()
+                    ? Integer.compare(b.getValue().days.size(), a.getValue().days.size())
+                    : Double.compare(b.getValue().energy, a.getValue().energy));
+            for (Map.Entry<Long, Usual> food : ranked.subList(0, Math.min(USUAL_FOODS, ranked.size()))) {
+                Usual use = food.getValue();
+                text.append("- ").append(describe(foods.get(food.getKey()))).append(": on ").append(use.days.size())
+                        .append(use.days.size() == 1 ? " day" : " days").append(", usually ").append(use.usualAmount())
+                        .append(", ").append(kcal(use.energy / use.count)).append(" a time\n");
+            }
+            if (ranked.size() > USUAL_FOODS) {
+                text.append("(and ").append(ranked.size() - USUAL_FOODS).append(" other foods)\n");
+            }
+        }
+        return text.toString().strip();
+    }
+
+    /** The most periods {@code periods} shows. */
+    private static final int MAX_WEEKS = 26;
+    private static final int MAX_MONTHS = 12;
+
+    /** The averages of consecutive weeks or months, the latest the one that holds {@code until}. */
+    private String periodsText(String kindText, LocalDate until, Integer count) throws Exception {
+        ReviewPeriod kind = ReviewPeriod.ofCode(kindText);
+        if (kind == null || kind == ReviewPeriod.DAYS) {
+            throw new IllegalArgumentException("the kind is week or month");
+        }
+        int max = kind == ReviewPeriod.WEEK ? MAX_WEEKS : MAX_MONTHS;
+        int n = count == null || count <= 0 ? 8 : Math.min(count, max);
+        LocalDate last = kind.start(until);
+        LocalDate first = kind == ReviewPeriod.WEEK ? last.minusWeeks(n - 1) : last.minusMonths(n - 1);
+        LocalDate end = kind.end(last);
+        Eaten eaten = eaten(first, end);
+        Map<LocalDate, Double> burned = new HashMap<>();
+        for (Exercise exercise : exerciseService.findDays(first, end)) {
+            burned.merge(exercise.getDay(), exercise.getEnergy(), Double::sum);
+        }
+        TreeMap<LocalDate, Double> weights = new TreeMap<>();
+        for (Biometric weight : biometricService.findRange(Biometric.WEIGHT, start(first), start(end.plusDays(1)))) {
+            weights.put(weight.getMeasuredAt().toInstant().atZone(ZoneId.systemDefault()).toLocalDate(),
+                    weight.getValue());
+        }
+        Set<LocalDate> finished = new HashSet<>(diaryDayService.findCompletedDays(first, end));
+        Map<LocalDate, Double> water = diaryDayService.findWater(first, end);
+        StringBuilder text = new StringBuilder("# ").append(n).append(kind == ReviewPeriod.WEEK ? " weeks" : " months")
+                .append(", ").append(first).append(" to ").append(end).append(" (averages per day logged)\n");
+        for (LocalDate from = first; !from.isAfter(last);
+             from = kind == ReviewPeriod.WEEK ? from.plusWeeks(1) : from.plusMonths(1)) {
+            LocalDate to = kind.end(from);
+            text.append("- ").append(kind == ReviewPeriod.WEEK ? "Week " : "Month ").append(from).append(" to ")
+                    .append(to).append(": ");
+            Map<Nutrient, Double> sum = new EnumMap<>(Nutrient.class);
+            int logged = 0;
+            int done = 0;
+            double burnedSum = 0;
+            double waterSum = 0;
+            for (LocalDate day = from; !day.isAfter(to); day = day.plusDays(1)) {
+                Map<Nutrient, Double> values = eaten.byDay().get(day);
+                if (finished.contains(day)) {
+                    done++;
+                }
+                if (values == null) {
+                    continue;
+                }
+                logged++;
+                values.forEach((nutrient, amount) -> sum.merge(nutrient, amount, Double::sum));
+                burnedSum += burned.getOrDefault(day, 0.0);
+                waterSum += water.getOrDefault(day, 0.0);
+            }
+            if (logged == 0) {
+                text.append("nothing logged");
+            } else {
+                Map<Nutrient, Double> average = new EnumMap<>(Nutrient.class);
+                int days = logged;
+                sum.forEach((nutrient, amount) -> average.put(nutrient, amount / days));
+                text.append(logged).append(logged == 1 ? " day" : " days").append(" logged, ").append(done)
+                        .append(" finished; ").append(macros(average)).append(", fiber ")
+                        .append(unit(average.getOrDefault(Nutrient.FIBER, 0.0), "g")).append("; burned ")
+                        .append(kcal(burnedSum / logged)).append("; water drunk ")
+                        .append(String.format(Locale.ROOT, "%,.0f ml", waterSum / logged));
+            }
+            java.util.NavigableMap<LocalDate, Double> measured = weights.subMap(from, true, to, true);
+            if (!measured.isEmpty()) {
+                double start = measured.firstEntry().getValue();
+                double finish = measured.lastEntry().getValue();
+                text.append("; weight ").append(num(start)).append(" → ").append(unit(finish, "kg"));
+            }
+            text.append('\n');
+        }
+        return text.toString().strip();
+    }
+
+    /** The latest earlier reviews for the review's system prompt. */
+    private String pastReviewsText() throws Exception {
+        List<Review> reviews = reviewService.latest(PAST_REVIEWS);
+        if (reviews.isEmpty()) {
+            return "None yet.";
+        }
+        StringBuilder text = new StringBuilder();
+        for (Review review : reviews) {
+            text.append("- ").append(reviewTitle(review)).append('\n');
+        }
+        return text.append("(show one with `review`, more with `reviews`)").toString();
+    }
+
+    /** "[review 1b2c...] week 2026-11-16 to 2026-11-22, written 2026-11-23". */
+    private static String reviewTitle(Review review) {
+        return "[review " + review.getUuid() + "] " + periodName(review.getPeriod()) + " " + review.getFromDay()
+                + " to " + review.getToDay() + (review.getCreation() == null ? "" : ", written "
+                + review.getCreation().toInstant().atZone(ZoneId.systemDefault()).toLocalDate());
+    }
+
+    private String reviewsText(int limit) throws Exception {
+        List<Review> reviews = reviewService.latest(limit);
+        if (reviews.isEmpty()) {
+            return "There are no reviews yet.";
+        }
+        StringBuilder text = new StringBuilder();
+        for (Review review : reviews) {
+            String body = review.getText() == null ? "" : review.getText().strip().replaceAll("\\s+", " ");
+            text.append("- ").append(reviewTitle(review)).append(": ").append(StringUtils.abbreviate(body, 240))
+                    .append('\n');
+        }
+        return text.toString().strip();
+    }
+
+    private String reviewText(String id) throws Exception {
+        String key = id == null ? "" : id.strip().replace("[", "").replace("]", "").replace("review", "").strip();
+        Review review = key.isEmpty() ? null : reviewService.findForUser(key);
+        if (review == null) {
+            return "There is no review " + id + ".";
+        }
+        return "# " + reviewTitle(review) + "\n"
+                + (review.getQuestion() == null ? "" : "The user asked: " + review.getQuestion() + "\n")
+                + "\n" + (review.getText() == null ? "" : review.getText().strip());
+    }
+
+    /** Each day's evaluation and note in the range. */
+    private String evaluationsText(LocalDate from, LocalDate to) throws Exception {
+        checkRange(from, to);
+        StringBuilder text = new StringBuilder();
+        for (DiaryDay row : diaryDayService.findRows(from, to)) {
+            boolean note = row.getNote() != null && !row.getNote().isBlank();
+            boolean evaluation = row.getAiNote() != null && !row.getAiNote().isBlank();
+            if (!note && !evaluation) {
+                continue;
+            }
+            LocalDate day = row.getDay();
+            text.append("# ").append(day.getDayOfWeek().getDisplayName(TextStyle.FULL, Locale.ENGLISH)).append(' ')
+                    .append(day).append('\n');
+            if (note) {
+                text.append("The user's note: ").append(row.getNote().strip()).append('\n');
+            }
+            if (evaluation) {
+                text.append("Evaluation").append(row.getAiNoteAt() == null ? "" : " (written " + row.getAiNoteAt() + ")")
+                        .append(":\n").append(row.getAiNote().strip()).append('\n');
+            }
+            text.append('\n');
+        }
+        return text.isEmpty() ? "No day from " + from + " to " + to + " has an evaluation or a note."
+                : text.toString().strip();
     }
 
     // --- the texts ---

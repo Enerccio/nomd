@@ -111,6 +111,35 @@ const evaluation = {
     + 'Suggestions: a pot of Greek yogurt in the evening, a scoop of whey after training, and keep the chili for tomorrow\'s lunch.',
 };
 
+// Statistics -> Reviews -> Review: a week; looks at the usual meals and the weeks before, then writes the review
+const review = {
+  name: 'review',
+  when: ctx => /^Review my /.test(ctx.messages.find(m => m.role === 'user')?.content ?? ''),
+  reply: ctx => {
+    if (!toolResults(ctx).length) {
+      const asked = ctx.messages.find(m => m.role === 'user').content;
+      const [, from, to] = /from (\S+) to (\S+?)\./.exec(asked) ?? [];
+      return { toolCalls: [
+        { name: 'usual_meals', arguments: { from, to } },
+        { name: 'periods', arguments: { kind: 'week', until: to, count: 4 } },
+        { name: 'reviews', arguments: {} }] };
+    }
+    return '## How the week went\n\n'
+      + 'You logged **6 of 7 days** and stayed under your budget on five of them: on average **1,780 kcal** of your **1,950 kcal**. '
+      + 'Your weight went from **82.4 kg** to **81.9 kg**, in line with the deficit.\n\n'
+      + '## Your usual meals\n\n'
+      + '- **Breakfast** is steady: oat flakes with milk and a banana on most days, a good start with fiber.\n'
+      + '- **Lunch** varies the most; the days with the vegetable chili were your best for fiber and protein.\n'
+      + '- **Snacks** gave a fifth of the energy, mostly from dark chocolate.\n\n'
+      + '## Compared with the weeks before\n\n'
+      + 'Protein rose from **84 g** to **96 g** a day, still under your **110 g** minimum. Fiber held at **30 g**.\n\n'
+      + '## Goals for next week\n\n'
+      + '1. Add a protein food to lunch: Greek yogurt, eggs or chicken breast.\n'
+      + '2. Keep the chili on two days.\n'
+      + '3. Swap half of the chocolate for fruit.';
+  },
+};
+
 // Recipes -> Assistant: "make it 120 g of oat flakes and 2 bananas, final weight 350 g, 4 portions" on Banana pancakes
 const recipe = {
   name: 'recipe-assistant',
@@ -144,4 +173,4 @@ const fallback = {
   reply: 'Noted.',
 };
 
-export default [diaryPhotos, recipe, cookware, foodPhotos, evaluation, protein, fallback];
+export default [diaryPhotos, recipe, cookware, foodPhotos, evaluation, review, protein, fallback];

@@ -289,6 +289,15 @@ public class NomdLocalizationBundleIT extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_OPEN_FOOD, "Apri %s");
         setValue(NM_L.LABEL_ADD_PHOTOS_OR_PDF, "Aggiungi foto o PDF");
         setValue(NM_L.LABEL_LEAN_BODY_MASS, "Massa magra");
+        setValue(NM_L.LABEL_REVIEW_SYSTEM_PROMPT, "Prompt di sistema dei resoconti");
+        setValue(NM_L.LABEL_REVIEW_PROMPT, "Prompt di richiesta del resoconto");
+        setValue(NM_L.LABEL_GRAPHS, "Grafici");
+        setValue(NM_L.LABEL_REVIEWS, "Resoconti");
+        setValue(NM_L.LABEL_REVIEW_PERIOD, "Periodo");
+        setValue(NM_L.LABEL_REVIEW_QUESTION, "Qualcosa da esaminare (facoltativo)");
+        setValue(NM_L.LABEL_REVIEW, "Fai il resoconto");
+        setValue(NM_L.LABEL_ASK_FOR_REVIEW, "Resoconto di un periodo");
+        setValue(NM_L.LABEL_PAST_REVIEWS, "Resoconti scritti");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Disinstallato");
@@ -310,6 +319,7 @@ public class NomdLocalizationBundleIT extends TextBundleBase<NM_L> {
         setValue(NM_L.ENUM_DOMAIN_BIOMETRIC, "Misurazione biometrica");
         setValue(NM_L.ENUM_DOMAIN_EXERCISE, "Esercizio");
         setValue(NM_L.ENUM_DOMAIN_SUPPLEMENT_STACK, "Combinazione di integratori");
+        setValue(NM_L.ENUM_DOMAIN_REVIEW, "Resoconto");
         setValue(NM_L.ENUM_NUTRIENT_ENERGY, "Energia");
         setValue(NM_L.ENUM_NUTRIENT_WATER, "Acqua");
         setValue(NM_L.ENUM_NUTRIENT_CAFFEINE, "Caffeina");
@@ -513,6 +523,9 @@ public class NomdLocalizationBundleIT extends TextBundleBase<NM_L> {
         setValue(NM_L.ENUM_DELIVERY_STATUS_PENDING, "In attesa");
         setValue(NM_L.ENUM_DELIVERY_STATUS_DELIVERED, "Consegnato");
         setValue(NM_L.ENUM_DELIVERY_STATUS_FAILED, "Fallito");
+        setValue(NM_L.ENUM_REVIEW_PERIOD_WEEK, "Settimana");
+        setValue(NM_L.ENUM_REVIEW_PERIOD_MONTH, "Mese");
+        setValue(NM_L.ENUM_REVIEW_PERIOD_DAYS, "Giorni");
 
         // --- ERROR ---
         setValue(NM_L.ERROR_EXTENSION_INSTALL_FAILED, "Impossibile caricare l'estensione: %s");
@@ -553,6 +566,9 @@ public class NomdLocalizationBundleIT extends TextBundleBase<NM_L> {
         setValue(NM_L.ERROR_SETTINGS_CHANGED_ELSEWHERE, "Le impostazioni sono state modificate altrove dall'apertura di questa pagina (un'altra finestra, il telefono o la pagina di un alimento). Sono mostrate di nuovo come sono ora: ripeti la modifica.");
         setValue(NM_L.ERROR_NOT_A_PDF, "%s non può essere letto come PDF.");
         setValue(NM_L.ERROR_ESTIMATE_OUT_OF_RANGE, "%s: %s deve essere tra 0 e %s g per 100 g; gli altri valori dell'alimento non lasciano spazio per di più.");
+        setValue(NM_L.ERROR_REVIEW_FAILED, "Il resoconto non è riuscito: %s");
+        setValue(NM_L.ERROR_REVIEW_DAYS, "Scegli il primo e l'ultimo giorno del periodo.");
+        setValue(NM_L.ERROR_REVIEW_TOO_LONG, "Un resoconto copre al massimo %d giorni.");
 
         // --- MSG ---
         setValue(NM_L.MSG_EXTENSION_INSTALLED_SUCCESS, "Estensione caricata con successo.");
@@ -749,6 +765,15 @@ public class NomdLocalizationBundleIT extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_ESTIMATED_SHARE, "Stimato dall'IA: %s");
         setValue(NM_L.MSG_HINT_CARBS_WITHOUT_FIBER, "I carboidrati sono quelli di un'etichetta europea, senza fibre, e le fibre sono sconosciute: mancano quindi al totale. Inserisci le fibre o stimale con l'IA: vengono aggiunte.");
         setValue(NM_L.MSG_HINT_LEAN_BODY_MASS, "La tua, per esempio da una DEXA. Vuota: dalla tua ultima massa grassa, o stimata. Con l'obesità l'assistente del diario calcola le proteine per kg su di essa.");
+        setValue(NM_L.MSG_REVIEW_HINT, "Il modello linguistico esamina il periodo: le calorie e i nutrienti rispetto ai tuoi obiettivi, i tuoi pasti abituali e il confronto con settimane, mesi e resoconti precedenti. Può richiedere qualche minuto.");
+        setValue(NM_L.MSG_REVIEW_QUESTION_PLACEHOLDER, "per es. le mie proteine, i pasti fuori nel fine settimana");
+        setValue(NM_L.MSG_REVIEWING, "Resoconto del periodo…");
+        setValue(NM_L.MSG_REVIEWING_TOOL, "Resoconto del periodo… consultato: %s");
+        setValue(NM_L.MSG_NO_REVIEWS, "Ancora nessun resoconto. Scegli un periodo e premi «Fai il resoconto».");
+        setValue(NM_L.MSG_REVIEW_TITLE, "%s: %s – %s");
+        setValue(NM_L.MSG_REVIEW_WRITTEN, "Scritto il %s da %s");
+        setValue(NM_L.MSG_REVIEW_ASKED, "Hai chiesto: %s");
+        setValue(NM_L.MSG_REVIEW_DELETED, "Il resoconto è stato spostato nel cestino.");
         setValue(NM_L.DESC_USERNAME, "Il tuo nome: il nome completo del tuo account, altrimenti il nome di accesso.");
         setValue(NM_L.DESC_LANGUAGE, "La lingua dell'interfaccia, quella in cui rispondere.");
         setValue(NM_L.DESC_TODAY, "La data di oggi.");
@@ -782,5 +807,11 @@ public class NomdLocalizationBundleIT extends TextBundleBase<NM_L> {
         setValue(NM_L.DESC_WATER, "L'acqua del giorno rispetto all'obiettivo: bevuta come acqua e in cibi e bevande (stimata per i cibi senza valore dell'acqua).");
         setValue(NM_L.DESC_LEAN_MASS, "La tua massa magra, in kg: la tua dalle impostazioni, dalla tua ultima massa grassa, o stimata da sesso, altezza e peso.");
         setValue(NM_L.DESC_REFERENCE_WEIGHT, "Il peso a cui si applicano le raccomandazioni per kg (proteine): il tuo peso o, con l'obesità, il peso che la tua massa magra avrebbe con una quota di grasso sana.");
+        setValue(NM_L.DESC_REVIEW_PERIOD, "Resoconti: cosa si esamina (week, month o days).");
+        setValue(NM_L.DESC_REVIEW_FROM, "Resoconti: il primo giorno esaminato.");
+        setValue(NM_L.DESC_REVIEW_TO, "Resoconti: l'ultimo giorno esaminato.");
+        setValue(NM_L.DESC_REVIEW_DAYS, "Resoconti: ogni giorno del periodo su una riga (calorie, macronutrienti, bruciate, peso, acqua), poi le medie e i nutrienti medi rispetto agli obiettivi.");
+        setValue(NM_L.DESC_REVIEW_QUESTION, "Resoconti: cosa hai chiesto di esaminare in più, dopo 'I also ask:'; vuoto se niente.");
+        setValue(NM_L.DESC_PAST_REVIEWS, "Resoconti: gli ultimi resoconti precedenti con i loro id e periodi.");
     }
 }

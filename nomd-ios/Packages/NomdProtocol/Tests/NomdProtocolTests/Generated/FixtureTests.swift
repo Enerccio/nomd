@@ -462,6 +462,20 @@ import Testing
         try roundTrip(RecipeRequest.self, json)
     }
 
+    @Test func review() throws {
+        let json = #"""
+{"id":"text","period":"week","from":"text","to":"text","text":"text","question":"text","model":"text","created":"2026-12-04T08:15:00+01:00"}
+"""#
+        try roundTrip(Review.self, json)
+    }
+
+    @Test func reviewRequest() throws {
+        let json = #"""
+{"period":"week","day":"text","from":"text","to":"text","question":"text"}
+"""#
+        try roundTrip(ReviewRequest.self, json)
+    }
+
     @Test func series() throws {
         let json = #"""
 {"code":"text","name":"text","unit":"text","points":[{"day":"2026-12-04","value":1.5}]}

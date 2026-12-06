@@ -2,6 +2,8 @@ package com.github.enerccio.nomd.ui.workspace.parts;
 
 import com.github.enerccio.llm.commons.test.PlatformUITestBase;
 import com.github.enerccio.nomd.domain.collections.Nutrient;
+import com.github.enerccio.nomd.domain.collections.ReviewPeriod;
+import com.github.enerccio.nomd.domain.service.ReviewService;
 import com.github.enerccio.nomd.domain.model.impl.Food;
 import com.github.enerccio.nomd.domain.service.DiaryEntryService;
 import com.github.enerccio.nomd.domain.service.FoodService;
@@ -32,6 +34,9 @@ class StatisticsPartsTest extends PlatformUITestBase {
     @Autowired
     private DiaryEntryService diaryService;
 
+    @Autowired
+    private ReviewService reviewService;
+
     private static List<Span> empties(Component root) {
         List<Span> found = new ArrayList<>();
         walk(root).forEach(c -> {
@@ -50,8 +55,8 @@ class StatisticsPartsTest extends PlatformUITestBase {
     void withoutDataTheGraphsSayThereIsNothingAndWithFoodTheEnergyGraphShows() throws Exception {
         login();
         StatisticsPart part = new StatisticsPart(null);
-        Component layout = part.create();
-        UI.getCurrent().add(layout);
+        UI.getCurrent().add(part.create());
+        Component layout = part.getGraphs();
         part.onTabSwitched();
         assertThat(empties(layout)).hasSize(3).allMatch(Component::isVisible);
         assertThat(part.getPlotted().getValue()).extracting(StatisticsPart.Plot::key)
@@ -68,6 +73,31 @@ class StatisticsPartsTest extends PlatformUITestBase {
 
         part.getRanges().getFirst().select(StatRange.CUSTOM, LocalDate.now().minusDays(20), LocalDate.now().minusDays(10));
         assertThat(empties(layout).getFirst().isVisible()).isTrue();
+    }
+
+    @Test
+    void theReviewsTabListsTheReviewsTheLatestShownInFull() throws Exception {
+        login();
+        StatisticsPart part = new StatisticsPart(null);
+        UI.getCurrent().add(part.create());
+        part.getTabs().setSelectedIndex(1);
+        ReviewsPanel reviews = part.getReviews();
+        assertThat(reviews.isVisible()).isTrue();
+        assertThat(part.getGraphs().isVisible()).isFalse();
+        assertThat(reviews.getPeriod().getValue()).isEqualTo(ReviewPeriod.WEEK);
+        assertThat(reviews.getFrom().getValue().getDayOfWeek()).isEqualTo(java.time.DayOfWeek.MONDAY);
+        assertThat(reviews.getTo().getValue()).isEqualTo(reviews.getFrom().getValue().plusDays(6));
+        assertThat(empties(reviews)).singleElement().matches(Component::isVisible);
+        assertThat(reviews.getShown().isVisible()).isFalse();
+
+        reviewService.store(ReviewPeriod.WEEK, LocalDate.of(2026, 7, 6), LocalDate.of(2026, 7, 12), null, "Older.", "m");
+        reviewService.store(ReviewPeriod.MONTH, LocalDate.of(2026, 7, 1), LocalDate.of(2026, 7, 31), "fiber?",
+                "The **latest**.", "m");
+        part.refresh();
+        assertThat(reviews.getList().getChildren()).hasSize(2);
+        assertThat(reviews.getShown().isVisible()).isTrue();
+        assertThat(walk(reviews.getShown()).filter(c -> c instanceof com.vaadin.flow.component.markdown.Markdown)
+                .map(c -> ((com.vaadin.flow.component.markdown.Markdown) c).getContent())).containsExactly("The **latest**.");
     }
 
     @Test

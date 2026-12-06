@@ -1452,6 +1452,129 @@
     padding: var(--lumo-space-l) 0;
 }
 
+/* the statistics' tabs: graphs and reviews, each panel scrolls by itself under the tabs */
+.statistics-tabs {
+    flex: 1 1 0;
+    min-width: 0;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.statistics-tabs > vaadin-tabs {
+    flex: 0 0 auto;
+}
+
+.statistics-tabs > .statistics-part,
+.statistics-tabs > .reviews-panel {
+    flex: 1 1 0;
+    min-height: 0;
+    height: auto;
+}
+
+.reviews-panel {
+    box-sizing: border-box;
+    overflow: auto;
+    padding: var(--lumo-space-m);
+    display: flex;
+    flex-direction: column;
+    gap: var(--lumo-space-m);
+    scrollbar-width: thin;
+}
+
+.review-fields,
+.review-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--lumo-space-s) var(--lumo-space-m);
+}
+
+.review-buttons {
+    align-items: center;
+}
+
+.review-question {
+    flex: 1 1 18em;
+    min-width: 0;
+}
+
+.review-progress {
+    color: var(--lumo-secondary-text-color);
+    font-size: var(--lumo-font-size-s);
+}
+
+.review-body {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: var(--lumo-space-m);
+}
+
+.review-list-card {
+    box-sizing: border-box;
+    flex: 1 1 14em;
+    max-width: 20em;
+}
+
+.review-shown {
+    box-sizing: border-box;
+    flex: 3 1 22em;
+    min-width: 0;
+}
+
+.review-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.review-item {
+    display: flex;
+    flex-direction: column;
+    padding: var(--lumo-space-xs) var(--lumo-space-s);
+    border-radius: var(--lumo-border-radius-m);
+    cursor: pointer;
+}
+
+.review-item:hover {
+    background: var(--lumo-contrast-5pct);
+}
+
+.review-item.review-item-selected {
+    background: var(--lumo-primary-color-10pct);
+}
+
+.review-item-when,
+.review-meta {
+    color: var(--lumo-secondary-text-color);
+    font-size: var(--lumo-font-size-s);
+    margin: 0;
+}
+
+.review-text {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.review-text h1,
+.review-text h2 {
+    font-size: var(--lumo-font-size-l);
+    margin: var(--lumo-space-m) 0 var(--lumo-space-xs);
+}
+
+.review-text h3,
+.review-text h4 {
+    font-size: var(--lumo-font-size-m);
+    margin: var(--lumo-space-s) 0 var(--lumo-space-xs);
+}
+
+@media (max-width: 700px) {
+    .review-list-card {
+        max-width: none;
+    }
+}
+
 /* logging from photos */
 .photo-content {
     display: flex;

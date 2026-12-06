@@ -102,6 +102,8 @@ When it is done the comment (Markdown) is shown with `Evaluated <date and time>`
 | **Evaluation prompt** | what **Evaluate** asks |
 | **Prompt of logging from photos** | the instructions of [Add from photos](photos.md) |
 | **Prompt of foods from photos** | the instructions of **Foods from photos** in the Custom foods section |
+| **System prompt of reviews** | what the model writing a [review](../statistics.md#reviews) is told: you, the period day by day, the earlier reviews |
+| **Review request prompt** | what **Review** asks; `{{reviewPeriod}}`, `{{reviewFrom}}`, `{{reviewTo}}` and `{{reviewQuestion}}` are the period and your question |
 
 Leave a prompt **empty** to use the built-in one, which the field shows as its placeholder. The hint beside the field lists the
 template variables (`{{username}}`, `{{weight}}`, `{{dayOverview}}`, `{{selection}}`...) that are filled in with your day, and

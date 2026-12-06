@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/ReviewRequest.schema.json",
+  "title": "ReviewRequest",
+  "description": "Asks for a review: a week or a month with any day of it (today when missing), or days from and to (at most 92).",
+  "type": "object",
+  "required": [
+    "period"
+  ],
+  "properties": {
+    "period": {
+      "type": "string",
+      "enum": [
+        "week",
+        "month",
+        "days"
+      ]
+    },
+    "day": {
+      "description": "For a week or a month: any day of it, ISO.",
+      "type": "string"
+    },
+    "from": {
+      "description": "For days: the first day, ISO.",
+      "type": "string"
+    },
+    "to": {
+      "description": "For days: the last day (included), ISO.",
+      "type": "string"
+    },
+    "question": {
+      "description": "What to look at besides the review.",
+      "type": "string"
+    }
+  }
+}

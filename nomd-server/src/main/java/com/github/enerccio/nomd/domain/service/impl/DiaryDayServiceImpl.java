@@ -143,6 +143,12 @@ public class DiaryDayServiceImpl extends ExtendableServiceImpl<DiaryDay, DiaryDa
 
     @Override
     @CommonTxReadOnly
+    public List<DiaryDay> findRows(LocalDate from, LocalDate to) throws Exception {
+        return getRepository().findDays(currentUser, trackingStart.clamp(from), to);
+    }
+
+    @Override
+    @CommonTxReadOnly
     public List<LocalDate> findCompletedDays(LocalDate from, LocalDate to) throws Exception {
         return getRepository().findCompletedDays(currentUser, trackingStart.clamp(from), to);
     }

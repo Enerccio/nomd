@@ -118,6 +118,12 @@ of a database) and **Delete**.
 The tab **Statistics** has a **Range** (**Week**, **Month**, **3 months**, **Year**), your streaks (days in a row, the longest run, days finished), a chart of any **Nutrient**
 you pick with the average of the days logged (the energy with your limit drawn), the weight and the exercise.
 
+**Reviews** at its top opens the language model's [reviews](../statistics.md#reviews): pick **Week**, **Month** or **Days**, a day of
+the week or the month (or **From** and **To**), write what to look at if you like, and press **Review**. It can take a few minutes;
+when it is done the review opens. A review the app stops waiting for (you left the app, or the connection dropped) is still written on
+the server and appears in **Reviews written** when you pull the list down. Tap a review to read it; the trash button or a swipe to the
+left moves it to the trash.
+
 ## More
 
 ![The More tab](../../images/ios-more.png)

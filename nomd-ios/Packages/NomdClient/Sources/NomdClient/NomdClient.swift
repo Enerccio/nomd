@@ -252,6 +252,26 @@ public actor NomdClient {
         try await get("/statistics/streaks")
     }
 
+    // MARK: reviews
+
+    /// How long a review may take: the model looks into many days.
+    public static let reviewTimeout: TimeInterval = 600
+
+    /// The reviews written, the latest period first.
+    public func reviews() async throws -> [Review] {
+        try await get("/reviews")
+    }
+
+    /// Asks the model for a review of a week, a month or days; waits for it (the server keeps it even when this gives up).
+    public func review(_ request: ReviewRequest) async throws -> Review {
+        try await call("POST", "/reviews", body: request, timeout: Self.reviewTimeout)
+    }
+
+    /// Moves a review to the trash.
+    public func removeReview(_ id: String) async throws {
+        let _: Done = try await call("DELETE", "/reviews/" + escaped(id), body: EmptyBody?.none)
+    }
+
     /// Names and units: nutrients, measurements, meal groups, the choices of the profile.
     public func catalog() async throws -> Catalog {
         try await get("/catalog")

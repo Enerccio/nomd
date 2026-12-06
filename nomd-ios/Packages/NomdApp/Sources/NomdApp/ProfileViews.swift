@@ -236,6 +236,13 @@ struct StatisticsView: View {
                 .pickerStyle(.segmented)
                 .listRowBackground(Color.clear)
                 .listRowInsets(EdgeInsets())
+                Section {
+                    NavigationLink {
+                        ReviewsView()
+                    } label: {
+                        Label("Reviews", systemImage: "text.magnifyingglass")
+                    }
+                }
                 if let streaks {
                     Section {
                         HStack {

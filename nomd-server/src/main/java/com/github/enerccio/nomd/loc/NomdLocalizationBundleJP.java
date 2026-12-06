@@ -289,6 +289,15 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_OPEN_FOOD, "%sを開く");
         setValue(NM_L.LABEL_ADD_PHOTOS_OR_PDF, "写真またはPDFを追加");
         setValue(NM_L.LABEL_LEAN_BODY_MASS, "除脂肪体重");
+        setValue(NM_L.LABEL_REVIEW_SYSTEM_PROMPT, "振り返りのシステムプロンプト");
+        setValue(NM_L.LABEL_REVIEW_PROMPT, "振り返り依頼のプロンプト");
+        setValue(NM_L.LABEL_GRAPHS, "グラフ");
+        setValue(NM_L.LABEL_REVIEWS, "振り返り");
+        setValue(NM_L.LABEL_REVIEW_PERIOD, "期間");
+        setValue(NM_L.LABEL_REVIEW_QUESTION, "見てほしい点（任意）");
+        setValue(NM_L.LABEL_REVIEW, "振り返る");
+        setValue(NM_L.LABEL_ASK_FOR_REVIEW, "期間を振り返る");
+        setValue(NM_L.LABEL_PAST_REVIEWS, "これまでの振り返り");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "アンインストール済み");
@@ -310,6 +319,7 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.ENUM_DOMAIN_BIOMETRIC, "身体測定");
         setValue(NM_L.ENUM_DOMAIN_EXERCISE, "運動");
         setValue(NM_L.ENUM_DOMAIN_SUPPLEMENT_STACK, "サプリメントスタック");
+        setValue(NM_L.ENUM_DOMAIN_REVIEW, "振り返り");
         setValue(NM_L.ENUM_NUTRIENT_ENERGY, "エネルギー");
         setValue(NM_L.ENUM_NUTRIENT_WATER, "水分");
         setValue(NM_L.ENUM_NUTRIENT_CAFFEINE, "カフェイン");
@@ -513,6 +523,9 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.ENUM_DELIVERY_STATUS_PENDING, "待機中");
         setValue(NM_L.ENUM_DELIVERY_STATUS_DELIVERED, "配信済み");
         setValue(NM_L.ENUM_DELIVERY_STATUS_FAILED, "失敗");
+        setValue(NM_L.ENUM_REVIEW_PERIOD_WEEK, "週");
+        setValue(NM_L.ENUM_REVIEW_PERIOD_MONTH, "月");
+        setValue(NM_L.ENUM_REVIEW_PERIOD_DAYS, "任意の日数");
 
         // --- ERROR ---
         setValue(NM_L.ERROR_EXTENSION_INSTALL_FAILED, "拡張機能の読み込みに失敗しました：%s");
@@ -553,6 +566,9 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.ERROR_SETTINGS_CHANGED_ELSEWHERE, "このページを開いた後に、設定が別の場所(別のウィンドウ、スマートフォン、食品のページ)で変更されました。現在の設定を表示し直しました。もう一度変更してください。");
         setValue(NM_L.ERROR_NOT_A_PDF, "%s はPDFとして読み込めません。");
         setValue(NM_L.ERROR_ESTIMATE_OUT_OF_RANGE, "%s: %s は100 gあたり0〜%s gにしてください。食品のほかの値からこれ以上はありえません。");
+        setValue(NM_L.ERROR_REVIEW_FAILED, "振り返りに失敗しました：%s");
+        setValue(NM_L.ERROR_REVIEW_DAYS, "期間の最初と最後の日を選んでください。");
+        setValue(NM_L.ERROR_REVIEW_TOO_LONG, "振り返りの対象は最大 %d 日です。");
 
         // --- MSG ---
         setValue(NM_L.MSG_EXTENSION_INSTALLED_SUCCESS, "拡張機能を読み込みました。");
@@ -749,6 +765,15 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_ESTIMATED_SHARE, "AIの推定: %s");
         setValue(NM_L.MSG_HINT_CARBS_WITHOUT_FIBER, "炭水化物は欧州表示のもの（食物繊維を含まない）で、食物繊維が不明なため、総量より食物繊維の分だけ少なくなっています。食物繊維を入力するか AI で推定すると、炭水化物に加算されます。");
         setValue(NM_L.MSG_HINT_LEAN_BODY_MASS, "DEXA検査などによるご自身の値。空欄なら最新の体脂肪率から、または推定。肥満の場合、日記アシスタントはこれを基に1kgあたりのたんぱく質を計算します。");
+        setValue(NM_L.MSG_REVIEW_HINT, "言語モデルが期間を振り返ります：目標に対するカロリーと栄養素、いつもの食事、そして以前の週・月・振り返りとの比較。数分かかることがあります。");
+        setValue(NM_L.MSG_REVIEW_QUESTION_PLACEHOLDER, "例：たんぱく質、週末の外食");
+        setValue(NM_L.MSG_REVIEWING, "期間を振り返っています…");
+        setValue(NM_L.MSG_REVIEWING_TOOL, "期間を振り返っています… 参照：%s");
+        setValue(NM_L.MSG_NO_REVIEWS, "まだ振り返りはありません。期間を選んで「振り返る」を押してください。");
+        setValue(NM_L.MSG_REVIEW_TITLE, "%s：%s – %s");
+        setValue(NM_L.MSG_REVIEW_WRITTEN, "%s に %s が作成");
+        setValue(NM_L.MSG_REVIEW_ASKED, "依頼：%s");
+        setValue(NM_L.MSG_REVIEW_DELETED, "振り返りをゴミ箱に移しました。");
         setValue(NM_L.DESC_USERNAME, "あなたの名前：アカウントの氏名。ない場合はログイン名。");
         setValue(NM_L.DESC_LANGUAGE, "インターフェースの言語。回答に使う言語です。");
         setValue(NM_L.DESC_TODAY, "今日の日付。");
@@ -782,5 +807,11 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.DESC_WATER, "その日の水分と目標の比較: 水として飲んだ量と食品・飲料の水分（水分の値がない食品は推定）。");
         setValue(NM_L.DESC_LEAN_MASS, "除脂肪体重（kg）。設定の値、最新の体脂肪率から、なければ性別・身長・体重から推定。");
         setValue(NM_L.DESC_REFERENCE_WEIGHT, "1kgあたりの推奨量（たんぱく質）に使う体重。通常は体重、肥満の場合は除脂肪体重が健康的な体脂肪率で持つ体重。");
+        setValue(NM_L.DESC_REVIEW_PERIOD, "振り返り：対象（week、month、days）。");
+        setValue(NM_L.DESC_REVIEW_FROM, "振り返り：対象の最初の日。");
+        setValue(NM_L.DESC_REVIEW_TO, "振り返り：対象の最後の日。");
+        setValue(NM_L.DESC_REVIEW_DAYS, "振り返り：期間の各日を1行で（カロリー、三大栄養素、消費、体重、水分）、続いて平均と目標に対する平均栄養素。");
+        setValue(NM_L.DESC_REVIEW_QUESTION, "振り返り：追加で見てほしい点（'I also ask:' の後）。なければ空。");
+        setValue(NM_L.DESC_PAST_REVIEWS, "振り返り：直近の以前の振り返り（IDと期間）。");
     }
 }

@@ -58,6 +58,7 @@ starts:
 | `SupplementsApi` | supplement stacks, kitchenware (cookware) |
 | `ProfileApi` | the profile (body and daily energy), targets (read only), statistics, the catalog of nutrients, metrics and activities |
 | `AssistantApi` | logging and foods from words, photos and PDFs (a message's `documents`), the recipe assistant (and its kept conversation, `GET`/`DELETE /assistant/recipe/chat/{recipe}`), kitchenware from photos, the diary chat |
+| `ReviewsApi` | the reviews of a period: `GET /reviews`, `POST /reviews` (`ReviewRequest`: a week or a month by any day of it, or days from and to; waits for the model, as the evaluation does), `GET`/`DELETE /reviews/{review}` |
 | `HealthApi` | `POST /health/sync` from the phone's health store |
 
 Not in the API: prompt templates, nutrition labels, meal groups and other advanced settings, administration. Those stay in the web.

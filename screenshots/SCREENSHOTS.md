@@ -186,6 +186,7 @@ typing come together: type a field, look at a screenshot, then go on.
 | `settings-targets.png` | `shoot-settings` | 06-users | user/settings.md |
 | `statistics-energy.png` | `shoot-diary` | 06-users | user/statistics.md |
 | `statistics-general.png` | `shoot-diary` | 06-users | user/statistics.md |
+| `statistics-reviews.png` | `shoot-llm` | 06-users | user/statistics.md |
 | `supplements-food.png` | `shoot-foods` | 06-users | user/supplements.md |
 | `supplements-stack-editor.png` | `shoot-foods` | 06-users | user/supplements.md |
 | `trash.png` | `shoot-settings` | 06-users | user/trash.md |

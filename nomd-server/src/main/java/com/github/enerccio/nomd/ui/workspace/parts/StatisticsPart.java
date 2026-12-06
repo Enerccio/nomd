@@ -25,6 +25,8 @@ import com.vaadin.flow.component.combobox.MultiSelectComboBox;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Span;
+import com.vaadin.flow.component.tabs.Tab;
+import com.vaadin.flow.component.tabs.Tabs;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Configurable;
 
@@ -40,8 +42,9 @@ import java.util.Set;
 import java.util.TreeMap;
 
 /**
- * Graphs of the diary over a range of days: the energy eaten by macronutrient (stacked), a measurement, and a general
- * graph of whatever the user picks (energy eaten, net, burned, measurements, any nutrient), an axis per unit.
+ * The statistics in two tabs. Graphs: the diary over a range of days, the energy eaten by macronutrient (stacked), a
+ * measurement, and a general graph of whatever the user picks (energy eaten, net, burned, measurements, any nutrient),
+ * an axis per unit. Reviews: the language model's reviews of weeks, months or ranges of days ({@link ReviewsPanel}).
  */
 @Configurable
 @Extendable
@@ -96,6 +99,10 @@ public class StatisticsPart implements WorkspaceComponent {
     private LocalDate firstDay;
     private boolean loading;
     private List<Plot> allPlots = List.of();
+    private Div graphs;
+    private ReviewsPanel reviews;
+    private Tabs tabs;
+    private Tab reviewsTab;
 
     public StatisticsPart(Workspace workspace) {
         this.workspace = workspace;
@@ -106,6 +113,42 @@ public class StatisticsPart implements WorkspaceComponent {
             locals = {@APILocals(name = "layout", type = Div.class)})
     @Override
     public Component create() throws Exception {
+        graphs = createGraphs();
+        reviews = new ReviewsPanel();
+        reviews.setVisible(false);
+        reviewsTab = new Tab(loc.getValue(NM_L.LABEL_REVIEWS));
+        tabs = new Tabs(new Tab(loc.getValue(NM_L.LABEL_GRAPHS)), reviewsTab);
+        tabs.addSelectedChangeListener(e -> {
+            boolean showing = e.getSelectedTab() == reviewsTab;
+            graphs.setVisible(!showing);
+            reviews.setVisible(showing);
+            if (showing) {
+                showReviews();
+            }
+        });
+        // the graphs are drawn when the tab is opened; each panel scrolls by itself under the tabs
+        Div layout = new Div(tabs, graphs, reviews);
+        layout.addClassName(NomdCssStyles.STATISTICS_TABS);
+        return layout;
+    }
+
+    /** Shows the reviews, the latest in full. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            locals = {@APILocals(name = "e", type = Exception.class)})
+    protected void showReviews() {
+        try {
+            reviews.load();
+        } catch (Exception e) {
+            UIUtils.internalServerError(loc, e);
+        }
+    }
+
+    /** The graphs' tab. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = Div.class),
+            locals = {@APILocals(name = "layout", type = Div.class)})
+    protected Div createGraphs() {
         Div layout = new Div();
         layout.addClassNames(NomdCssStyles.STATISTICS_PART, CssStyles.OVERFLOW_AUTO);
         energyRange = range();
@@ -133,7 +176,6 @@ public class StatisticsPart implements WorkspaceComponent {
         layout.add(card(NM_L.LABEL_ENERGY_CONSUMED, energyRange, null, energyChart, energyEmpty),
                 card(NM_L.LABEL_BIOMETRICS, metricRange, metric, metricChart, metricEmpty),
                 card(NM_L.LABEL_GENERAL_GRAPH, generalRange, plotted, generalChart, generalEmpty));
-        // the graphs are drawn when the tab is opened
         return layout;
     }
 
@@ -367,6 +409,25 @@ public class StatisticsPart implements WorkspaceComponent {
         return List.of(energyRange, metricRange, generalRange);
     }
 
+    /** For tests: the tabs, the graphs and the reviews. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = Tabs.class))
+    public Tabs getTabs() {
+        return tabs;
+    }
+
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = Div.class))
+    public Div getGraphs() {
+        return graphs;
+    }
+
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = ReviewsPanel.class))
+    public ReviewsPanel getReviews() {
+        return reviews;
+    }
+
     /** For tests: what the general graph plots. */
     @PublicAPI(from = "0.1.0",
             returns = @APIReturn(type = MultiSelectComboBox.class))
@@ -381,6 +442,9 @@ public class StatisticsPart implements WorkspaceComponent {
         if (today != null) {
             load();
         }
+        if (tabs != null && tabs.getSelectedTab() == reviewsTab) {
+            showReviews();
+        }
     }
 
     @PublicAPI(from = "0.1.0",
@@ -388,6 +452,9 @@ public class StatisticsPart implements WorkspaceComponent {
     @Override
     public void onTabSwitched() throws Exception {
         load();
+        if (tabs.getSelectedTab() == reviewsTab) {
+            showReviews();
+        }
     }
 
     @PublicAPI(from = "0.1.0",

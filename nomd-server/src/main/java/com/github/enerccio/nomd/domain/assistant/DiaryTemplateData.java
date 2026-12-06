@@ -4,9 +4,10 @@ import com.github.enerccio.llm.commons.domain.templates.TemplateData;
 import com.github.enerccio.nomd.loc.NM_L;
 
 /**
- * The variables of the diary's prompts (the system prompt and the evaluation of a day): who the user is, their body and
- * energy, and the day as text the model reads. Every value is text, "unknown" when it is not known, so a prompt can say
- * "Weight: {{weight}}" without conditions. {@code DiaryAssistantService} fills it in.
+ * The variables of the diary's prompts (the system prompt, the evaluation of a day and the review of a period; the
+ * review's variables are empty in the others): who the user is, their body and energy, and the day or the period as
+ * text the model reads. Every value is text, "unknown" when it is not known, so a prompt can say "Weight: {{weight}}"
+ * without conditions. {@code DiaryAssistantService} fills it in.
  */
 public class DiaryTemplateData extends TemplateData {
 
@@ -73,6 +74,18 @@ public class DiaryTemplateData extends TemplateData {
     private String nutrients = "";
 
     private String maxToolCalls = "";
+
+    private String reviewPeriod = "";
+
+    private String reviewFrom = "";
+
+    private String reviewTo = "";
+
+    private String reviewDays = "";
+
+    private String reviewQuestion = "";
+
+    private String pastReviews = "";
 
     @NomdTemplateDescription(loc = NM_L.DESC_USERNAME)
     public String getUsername() {
@@ -369,6 +382,60 @@ public class DiaryTemplateData extends TemplateData {
 
     public void setMaxToolCalls(String maxToolCalls) {
         this.maxToolCalls = maxToolCalls;
+    }
+
+    @NomdTemplateDescription(loc = NM_L.DESC_REVIEW_PERIOD)
+    public String getReviewPeriod() {
+        return reviewPeriod;
+    }
+
+    public void setReviewPeriod(String reviewPeriod) {
+        this.reviewPeriod = reviewPeriod;
+    }
+
+    @NomdTemplateDescription(loc = NM_L.DESC_REVIEW_FROM)
+    public String getReviewFrom() {
+        return reviewFrom;
+    }
+
+    public void setReviewFrom(String reviewFrom) {
+        this.reviewFrom = reviewFrom;
+    }
+
+    @NomdTemplateDescription(loc = NM_L.DESC_REVIEW_TO)
+    public String getReviewTo() {
+        return reviewTo;
+    }
+
+    public void setReviewTo(String reviewTo) {
+        this.reviewTo = reviewTo;
+    }
+
+    @NomdTemplateDescription(loc = NM_L.DESC_REVIEW_DAYS)
+    public String getReviewDays() {
+        return reviewDays;
+    }
+
+    public void setReviewDays(String reviewDays) {
+        this.reviewDays = reviewDays;
+    }
+
+    @NomdTemplateDescription(loc = NM_L.DESC_REVIEW_QUESTION)
+    public String getReviewQuestion() {
+        return reviewQuestion;
+    }
+
+    public void setReviewQuestion(String reviewQuestion) {
+        this.reviewQuestion = reviewQuestion;
+    }
+
+    @NomdTemplateDescription(loc = NM_L.DESC_PAST_REVIEWS)
+    public String getPastReviews() {
+        return pastReviews;
+    }
+
+    public void setPastReviews(String pastReviews) {
+        this.pastReviews = pastReviews;
     }
 
     /** {@code {{user}}} of SillyTavern prompts is the user's name. */

@@ -6,9 +6,10 @@ order: 930
 
 # Statistics
 
-The **Statistics** tab draws your diary over time. It has three graphs, each in its own box with its own range, so you can look at
-a month of energy beside a year of weight. They are drawn when you open the tab, so a change you made in the diary shows after you
-switch back to it.
+The **Statistics** tab has two tabs of its own. **Graphs** draws your diary over time: three graphs, each in its own box with its
+own range, so you can look at a month of energy beside a year of weight. They are drawn when you open the tab, so a change you
+made in the diary shows after you switch back to it. **Reviews** has the language model's [reviews](#reviews) of your weeks and
+months.
 
 ## The ranges
 
@@ -73,3 +74,34 @@ The graphs are the sums of your diary entries (the nutrients of each food times 
 not log has no data, whether you ate or not; the statistics do not tell the two apart, so [finishing a day](diary/index.md#finishing-a-day)
 is how you mark the days you did log fully. The graphs count finished and unfinished days alike.
 !!!
+
+## Reviews
+
+The **Reviews** tab asks the [language model](language-models.md) to look back at a whole period of your diary and keeps what it
+writes, so you can read it again and the next review can compare with it.
+
+**Review a period** at the top:
+
+| Field | What it is |
+|---|---|
+| **Period** | **Week** (Monday to Sunday), **Month** (the calendar month) or **Days** (any range, at most 92 days) |
+| **From**, **To** | the days reviewed. With **Week** or **Month**, picking any day moves both to the week or the month that holds it; at first they are the current week |
+| **Anything to look at (optional)** | something you want the review to answer besides, such as *my protein* or *eating out at weekends* |
+
+**Review** starts it. The model reads the period day by day (the calories, macronutrients, exercise, weight and water of each day,
+and the averages against your targets) and looks further with its tools: a day in detail, your **usual meals** (what you eat most
+often at each meal, with its usual amount), the averages of **earlier weeks or months** to see trends, your **earlier reviews**
+(did you reach the goals of the last one?) and the **evaluations** of single days with your notes. By default it writes how the
+calories and macronutrients went against your budget and target weight, how your weight moved, which nutrients were low or over
+on most days and which foods gave them, what would make your usual meals better, what got better or worse than before, and three
+concrete goals for the next period, in under 600 words.
+
+While it works the line beside the button says `Reviewing the period…` and what the model looks up; it can take a few minutes.
+**Cancel** stops it, and so does closing the page; nothing is kept then. If it fails, a message says `The review failed: ...`.
+
+**Reviews written** lists the reviews, the latest period first, with when each was written. The one you click is shown beside
+the list (the latest at first) with the model that wrote it and your question. **Delete** moves it to the [trash](trash.md).
+
+The prompts of reviews are yours to change in **Settings → Diary** (see [Your own prompts](diary/chat.md#your-own-prompts)). The
+iPhone app has the reviews too, under **Statistics → Reviews**.
+

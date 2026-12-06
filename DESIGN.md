@@ -8,7 +8,7 @@ boots to the login and a workspace with the diary and the food sections (see [Wo
 services, tests; see [Data model](#data-model)). A food opens in its section with its label, portions and values, editable when it is the user's own; a recipe is edited there by its ingredients (a tree that opens recipes in recipes), final weight (the difference counted as water) and portions by count or weight (see [Workspace](#workspace)). The settings have the user's body and daily energy (BMR, TDEE, the daily calorie limit, see [Body and daily energy](#body-and-daily-energy-settings--general)). nomd's own data file (export and import of a user's foods, recipes, diary, biometrics, exercise and targets, an
 upload in the Diary part, see [Data file](#data-file)) and the shared foods: reference databases (one read-only SQLite file each; the foods in use are cached in the main database, see [Reference databases](#reference-databases-and-the-cache-of-used-foods-decided)): imports for USDA FoodData Central (with Branded Foods), the German BLS 4.0, the Czech NutriDatabáze, the Canadian Nutrient File, the Swiss Food Composition Database, the Swedish Food Agency's database, the Japanese standard tables, Ciqual, CoFID, Fineli and Open Food Facts (Admin
 → Food databases, see [USDA import](#usda-import), [BLS import](#bls-import) and
-[NutriDatabáze import](#nutridatabáze-import), [CNF import](#cnf-import), [Swiss import](#swiss-import), [Swedish import](#swedish-import), [Japanese import](#japanese-import), [Ciqual import](#ciqual-import), [CoFID import](#cofid-import), [Fineli import](#fineli-import), [Open Food Facts import](#open-food-facts-import)). The diary is built, with its AI evaluation of the day (see [The diary](#the-diary) and [The diary's language model](#the-diarys-language-model)), and so are the Dashboard and the Statistics (see [Dashboard and statistics](#dashboard-and-statistics)), logging and creating foods from photos, foods' photos and the recipe assistant (see [Logging from photos](#logging-from-photos)), and supplement stacks with nutrient targets and their upper limits (see [Supplements](#supplements)); the HTTP API for the phone apps, the MCP server for agents and outgoing webhooks (see [API and MCP](#api-and-mcp)), and the iOS app on the API, with the sync with Apple Health (see [Phone apps](#phone-apps)); matching and language logging are not yet. The manual (user and developer guide, Retype, English) is in `manual/`, its pictures taken by `screenshots/`. Personal data
+[NutriDatabáze import](#nutridatabáze-import), [CNF import](#cnf-import), [Swiss import](#swiss-import), [Swedish import](#swedish-import), [Japanese import](#japanese-import), [Ciqual import](#ciqual-import), [CoFID import](#cofid-import), [Fineli import](#fineli-import), [Open Food Facts import](#open-food-facts-import)). The diary is built, with its AI evaluation of the day (see [The diary](#the-diary) and [The diary's language model](#the-diarys-language-model)), and so are the Dashboard and the Statistics with the language model's reviews of weeks and months (see [Dashboard and statistics](#dashboard-and-statistics)), logging and creating foods from photos, foods' photos and the recipe assistant (see [Logging from photos](#logging-from-photos)), and supplement stacks with nutrient targets and their upper limits (see [Supplements](#supplements)); the HTTP API for the phone apps, the MCP server for agents and outgoing webhooks (see [API and MCP](#api-and-mcp)), and the iOS app on the API, with the sync with Apple Health (see [Phone apps](#phone-apps)); matching and language logging are not yet. The manual (user and developer guide, Retype, English) is in `manual/`, its pictures taken by `screenshots/`. Personal data
 used during development (Cronometer exports, foods and recipes read from Cronometer) lives in `private/`, never in
 git.
 
@@ -919,7 +919,7 @@ compact form, without the note and the rings), the weight over this week, this m
 first), and the streaks: days logged in a row (up to today, or up to yesterday while today is still empty), the longest
 run, days logged, days finished and days finished in a row.
 
-**Statistics** (under Food database) has three graphs, each with its range: all the time (from the first day with food
+**Statistics** (under Food database) has two tabs, **Graphs** and **Reviews**. Graphs has three graphs, each with its range: all the time (from the first day with food
 or a measurement), the current week, last week (weeks start on Monday), this month, last month, the last two months
 (last month and this one up to today) or custom dates. No range reaches past today.
 
@@ -935,6 +935,16 @@ or a measurement), the current week, last week (weeks start on Monday), this mon
 The graphs are the platform's `ChartJs` (Chart.js) with the configuration built in Java (`LineChart`); the sums of each
 day are one SQL query over the entries and the foods' nutrient rows (`StatisticsService`), so all the time of years of
 diary is quick. Statistics are computed when the tab is opened, not at login.
+
+**Reviews** (built): the language model reviews a week (Monday to Sunday), a calendar month or any range of days (at most
+92) and the review is kept (`Review`, table `reviews` in `V3__reviews.sql`; deleting it moves it to the trash), listed the
+latest period first. The request has two prompts of its own, both the user's to replace in Settings → Diary: a system prompt
+(the user as of the period's last day, the period day by day with its averages against the targets, the latest five
+reviews by id) and the request (the period and an optional question of the user). Besides the diary's tools the model
+has `usual_meals` (each meal group's days, averages and most frequent foods with their usual amount), `periods` (the
+averages of up to 26 weeks or 12 months, one line each: trends), `reviews` and `review` (earlier reviews, to check the
+goals of the last one) and `evaluations` (the evaluations of single days and the user's notes). The web runs it in the
+background with Cancel; the API's `POST /reviews` waits for it, and the iPhone shows the reviews under Statistics.
 
 ## Recipes by weight
 
@@ -1130,7 +1140,7 @@ tests, `mvn -Pswift`), `NomdClient` (the HTTP client, an actor; the session in t
 - **Foods**: search and own foods, a food's page with its values and photo, new and edited own foods, recipes by weight
   (ingredients, final weight also in a container, portions, the server's preview); a missing ingredient is made from
   the ingredient picker, by hand or from label photos, and picked.
-- **Statistics**, **Supplements** (stacks with days, time and items), **Kitchenware** (pieces with their weights and
+- **Statistics** (with the **Reviews** of weeks, months or days: asking for one, reading and deleting them), **Supplements** (stacks with days, time and items), **Kitchenware** (pieces with their weights and
   photos, from photos too) and the **weighing calculator**.
 - **Settings**: body and daily energy (the BMR equation, activity, the deficit or surplus); nutrient targets are
   shown, edited in the web.

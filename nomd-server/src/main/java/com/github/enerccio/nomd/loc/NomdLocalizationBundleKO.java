@@ -289,6 +289,15 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_OPEN_FOOD, "%s 열기");
         setValue(NM_L.LABEL_ADD_PHOTOS_OR_PDF, "사진 또는 PDF 추가");
         setValue(NM_L.LABEL_LEAN_BODY_MASS, "제지방량");
+        setValue(NM_L.LABEL_REVIEW_SYSTEM_PROMPT, "리뷰 시스템 프롬프트");
+        setValue(NM_L.LABEL_REVIEW_PROMPT, "리뷰 요청 프롬프트");
+        setValue(NM_L.LABEL_GRAPHS, "그래프");
+        setValue(NM_L.LABEL_REVIEWS, "리뷰");
+        setValue(NM_L.LABEL_REVIEW_PERIOD, "기간");
+        setValue(NM_L.LABEL_REVIEW_QUESTION, "살펴볼 점 (선택)");
+        setValue(NM_L.LABEL_REVIEW, "리뷰하기");
+        setValue(NM_L.LABEL_ASK_FOR_REVIEW, "기간 리뷰");
+        setValue(NM_L.LABEL_PAST_REVIEWS, "작성된 리뷰");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "설치 제거됨");
@@ -310,6 +319,7 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.ENUM_DOMAIN_BIOMETRIC, "신체 측정");
         setValue(NM_L.ENUM_DOMAIN_EXERCISE, "운동");
         setValue(NM_L.ENUM_DOMAIN_SUPPLEMENT_STACK, "보충제 스택");
+        setValue(NM_L.ENUM_DOMAIN_REVIEW, "리뷰");
         setValue(NM_L.ENUM_NUTRIENT_ENERGY, "에너지");
         setValue(NM_L.ENUM_NUTRIENT_WATER, "수분");
         setValue(NM_L.ENUM_NUTRIENT_CAFFEINE, "카페인");
@@ -513,6 +523,9 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.ENUM_DELIVERY_STATUS_PENDING, "대기 중");
         setValue(NM_L.ENUM_DELIVERY_STATUS_DELIVERED, "전송됨");
         setValue(NM_L.ENUM_DELIVERY_STATUS_FAILED, "실패");
+        setValue(NM_L.ENUM_REVIEW_PERIOD_WEEK, "주");
+        setValue(NM_L.ENUM_REVIEW_PERIOD_MONTH, "월");
+        setValue(NM_L.ENUM_REVIEW_PERIOD_DAYS, "임의 기간");
 
         // --- ERROR ---
         setValue(NM_L.ERROR_EXTENSION_INSTALL_FAILED, "확장 기능을 불러오지 못했습니다: %s");
@@ -553,6 +566,9 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.ERROR_SETTINGS_CHANGED_ELSEWHERE, "이 페이지를 연 뒤 설정이 다른 곳(다른 창, 휴대폰 또는 식품 페이지)에서 변경되었습니다. 현재 설정을 다시 표시했습니다. 변경을 한 번 더 해 주세요.");
         setValue(NM_L.ERROR_NOT_A_PDF, "%s 파일을 PDF로 읽을 수 없습니다.");
         setValue(NM_L.ERROR_ESTIMATE_OUT_OF_RANGE, "%s: %s은(는) 100 g당 0~%s g이어야 합니다. 식품의 다른 값으로 보아 더 많을 수 없습니다.");
+        setValue(NM_L.ERROR_REVIEW_FAILED, "리뷰에 실패했습니다: %s");
+        setValue(NM_L.ERROR_REVIEW_DAYS, "기간의 첫날과 마지막 날을 고르세요.");
+        setValue(NM_L.ERROR_REVIEW_TOO_LONG, "리뷰는 최대 %d일까지입니다.");
 
         // --- MSG ---
         setValue(NM_L.MSG_EXTENSION_INSTALLED_SUCCESS, "확장 기능을 불러왔습니다.");
@@ -749,6 +765,15 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_ESTIMATED_SHARE, "AI 추정: %s");
         setValue(NM_L.MSG_HINT_CARBS_WITHOUT_FIBER, "탄수화물이 유럽식 표시(식이섬유 제외) 값이고 식이섬유를 모르므로 총량보다 식이섬유만큼 적습니다. 식이섬유를 입력하거나 AI로 추정하면 탄수화물에 더해집니다.");
         setValue(NM_L.MSG_HINT_LEAN_BODY_MASS, "DEXA 검사 등으로 얻은 본인 값. 비워 두면 최근 체지방률로 계산하거나 추정합니다. 비만이면 일기 도우미가 이를 기준으로 kg당 단백질을 계산합니다.");
+        setValue(NM_L.MSG_REVIEW_HINT, "언어 모델이 기간을 리뷰합니다: 목표 대비 칼로리와 영양소, 평소 식사, 이전 주·월·리뷰와의 비교. 몇 분 걸릴 수 있습니다.");
+        setValue(NM_L.MSG_REVIEW_QUESTION_PLACEHOLDER, "예: 단백질, 주말 외식");
+        setValue(NM_L.MSG_REVIEWING, "기간을 리뷰하는 중…");
+        setValue(NM_L.MSG_REVIEWING_TOOL, "기간을 리뷰하는 중… 조회함: %s");
+        setValue(NM_L.MSG_NO_REVIEWS, "아직 리뷰가 없습니다. 기간을 고르고 리뷰하기를 누르세요.");
+        setValue(NM_L.MSG_REVIEW_TITLE, "%s: %s – %s");
+        setValue(NM_L.MSG_REVIEW_WRITTEN, "%s, %s 작성");
+        setValue(NM_L.MSG_REVIEW_ASKED, "요청: %s");
+        setValue(NM_L.MSG_REVIEW_DELETED, "리뷰를 휴지통으로 옮겼습니다.");
         setValue(NM_L.DESC_USERNAME, "사용자의 이름: 계정의 전체 이름이며, 없으면 로그인 이름.");
         setValue(NM_L.DESC_LANGUAGE, "인터페이스 언어이자 답변에 사용할 언어.");
         setValue(NM_L.DESC_TODAY, "오늘 날짜.");
@@ -782,5 +807,11 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.DESC_WATER, "그날의 수분과 목표 비교: 물로 마신 양과 음식과 음료의 수분(수분 값이 없는 식품은 추정).");
         setValue(NM_L.DESC_LEAN_MASS, "제지방량(kg): 설정의 본인 값, 최근 체지방률로 계산, 또는 성별·키·체중으로 추정.");
         setValue(NM_L.DESC_REFERENCE_WEIGHT, "kg당 권장량(단백질)에 쓰는 체중: 체중, 비만이면 제지방량이 건강한 체지방 비율일 때의 체중.");
+        setValue(NM_L.DESC_REVIEW_PERIOD, "리뷰: 리뷰 대상 (week, month 또는 days).");
+        setValue(NM_L.DESC_REVIEW_FROM, "리뷰: 리뷰하는 첫날.");
+        setValue(NM_L.DESC_REVIEW_TO, "리뷰: 리뷰하는 마지막 날.");
+        setValue(NM_L.DESC_REVIEW_DAYS, "리뷰: 기간의 하루를 한 줄씩(칼로리, 다량영양소, 소모, 체중, 물), 이어서 평균과 목표 대비 평균 영양소.");
+        setValue(NM_L.DESC_REVIEW_QUESTION, "리뷰: 추가로 살펴볼 점('I also ask:' 뒤). 없으면 비어 있음.");
+        setValue(NM_L.DESC_PAST_REVIEWS, "리뷰: 최근의 이전 리뷰와 그 ID, 기간.");
     }
 }

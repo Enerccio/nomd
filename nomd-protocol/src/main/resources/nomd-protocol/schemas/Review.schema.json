@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/Review.schema.json",
+  "title": "Review",
+  "description": "The language model's review of a week, a month or a range of days, kept to be read again.",
+  "type": "object",
+  "required": [
+    "id",
+    "period",
+    "from",
+    "to",
+    "text"
+  ],
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "period": {
+      "description": "What was reviewed: week (Monday to Sunday), month or days (any range).",
+      "type": "string",
+      "enum": [
+        "week",
+        "month",
+        "days"
+      ]
+    },
+    "from": {
+      "description": "The first day reviewed, ISO (2026-11-16).",
+      "type": "string"
+    },
+    "to": {
+      "description": "The last day reviewed (included), ISO.",
+      "type": "string"
+    },
+    "text": {
+      "description": "The review, Markdown.",
+      "type": "string"
+    },
+    "question": {
+      "description": "What the user asked to look at besides.",
+      "type": "string"
+    },
+    "model": {
+      "description": "The name of the model that wrote it.",
+      "type": "string"
+    },
+    "created": {
+      "description": "When it was written.",
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

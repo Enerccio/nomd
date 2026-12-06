@@ -87,4 +87,15 @@ await main(async ({ page }) => {
     await idle(page, 1000);
     await snap(page, 'recipe-assistant');
   });
+
+  await section(page, 'statistics-reviews', async () => {
+    await openTab(page, 'Statistics');
+    await page.locator('vaadin-tab').filter({ hasText: /^\s*Reviews\s*$/ }).first().click();
+    await idle(page, 1000);
+    await page.locator('.review-question input').first().fill('my protein');
+    await press(page, 'Review');
+    await until(page, 'Goals for next week');
+    await idle(page, 1000);
+    await snap(page, 'statistics-reviews', { clip: CONTENT });
+  });
 });

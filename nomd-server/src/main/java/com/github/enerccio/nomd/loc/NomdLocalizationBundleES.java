@@ -289,6 +289,15 @@ public class NomdLocalizationBundleES extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_OPEN_FOOD, "Abrir %s");
         setValue(NM_L.LABEL_ADD_PHOTOS_OR_PDF, "Añadir fotos o PDF");
         setValue(NM_L.LABEL_LEAN_BODY_MASS, "Masa magra");
+        setValue(NM_L.LABEL_REVIEW_SYSTEM_PROMPT, "Prompt del sistema de las revisiones");
+        setValue(NM_L.LABEL_REVIEW_PROMPT, "Prompt de solicitud de revisión");
+        setValue(NM_L.LABEL_GRAPHS, "Gráficos");
+        setValue(NM_L.LABEL_REVIEWS, "Revisiones");
+        setValue(NM_L.LABEL_REVIEW_PERIOD, "Periodo");
+        setValue(NM_L.LABEL_REVIEW_QUESTION, "Algo que revisar (opcional)");
+        setValue(NM_L.LABEL_REVIEW, "Revisar");
+        setValue(NM_L.LABEL_ASK_FOR_REVIEW, "Revisar un periodo");
+        setValue(NM_L.LABEL_PAST_REVIEWS, "Revisiones escritas");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Desinstalado");
@@ -310,6 +319,7 @@ public class NomdLocalizationBundleES extends TextBundleBase<NM_L> {
         setValue(NM_L.ENUM_DOMAIN_BIOMETRIC, "Medida corporal");
         setValue(NM_L.ENUM_DOMAIN_EXERCISE, "Ejercicio");
         setValue(NM_L.ENUM_DOMAIN_SUPPLEMENT_STACK, "Combinación de suplementos");
+        setValue(NM_L.ENUM_DOMAIN_REVIEW, "Revisión");
         setValue(NM_L.ENUM_NUTRIENT_ENERGY, "Energía");
         setValue(NM_L.ENUM_NUTRIENT_WATER, "Agua");
         setValue(NM_L.ENUM_NUTRIENT_CAFFEINE, "Cafeína");
@@ -513,6 +523,9 @@ public class NomdLocalizationBundleES extends TextBundleBase<NM_L> {
         setValue(NM_L.ENUM_DELIVERY_STATUS_PENDING, "Pendiente");
         setValue(NM_L.ENUM_DELIVERY_STATUS_DELIVERED, "Entregado");
         setValue(NM_L.ENUM_DELIVERY_STATUS_FAILED, "Fallido");
+        setValue(NM_L.ENUM_REVIEW_PERIOD_WEEK, "Semana");
+        setValue(NM_L.ENUM_REVIEW_PERIOD_MONTH, "Mes");
+        setValue(NM_L.ENUM_REVIEW_PERIOD_DAYS, "Días");
 
         // --- ERROR ---
         setValue(NM_L.ERROR_EXTENSION_INSTALL_FAILED, "No se pudo cargar la extensión: %s");
@@ -553,6 +566,9 @@ public class NomdLocalizationBundleES extends TextBundleBase<NM_L> {
         setValue(NM_L.ERROR_SETTINGS_CHANGED_ELSEWHERE, "Los ajustes se cambiaron en otro lugar desde que se abrió esta página (otra ventana, el teléfono o la página de un alimento). Se muestran de nuevo tal como están ahora: vuelva a hacer su cambio.");
         setValue(NM_L.ERROR_NOT_A_PDF, "%s no se puede leer como PDF.");
         setValue(NM_L.ERROR_ESTIMATE_OUT_OF_RANGE, "%s: %s debe estar entre 0 y %s g por 100 g; los demás valores del alimento no dejan sitio para más.");
+        setValue(NM_L.ERROR_REVIEW_FAILED, "La revisión ha fallado: %s");
+        setValue(NM_L.ERROR_REVIEW_DAYS, "Elige el primer y el último día del periodo.");
+        setValue(NM_L.ERROR_REVIEW_TOO_LONG, "Una revisión abarca como máximo %d días.");
 
         // --- MSG ---
         setValue(NM_L.MSG_EXTENSION_INSTALLED_SUCCESS, "Extensión cargada correctamente.");
@@ -749,6 +765,15 @@ public class NomdLocalizationBundleES extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_ESTIMATED_SHARE, "Estimado por la IA: %s");
         setValue(NM_L.MSG_HINT_CARBS_WITHOUT_FIBER, "Los hidratos de carbono son los de una etiqueta europea, sin fibra, y la fibra es desconocida, así que les falta para el total. Introduce la fibra o estímala con IA: se les suma.");
         setValue(NM_L.MSG_HINT_LEAN_BODY_MASS, "La tuya, por ejemplo de un escáner DEXA. Vacía: a partir de tu última grasa corporal, o estimada. Con obesidad, el asistente del diario calcula la proteína por kg con ella.");
+        setValue(NM_L.MSG_REVIEW_HINT, "El modelo de lenguaje revisa el periodo: las calorías y los nutrientes frente a tus objetivos, tus comidas habituales y cómo se compara con semanas, meses y revisiones anteriores. Puede tardar unos minutos.");
+        setValue(NM_L.MSG_REVIEW_QUESTION_PLACEHOLDER, "p. ej. mi proteína, comer fuera los fines de semana");
+        setValue(NM_L.MSG_REVIEWING, "Revisando el periodo…");
+        setValue(NM_L.MSG_REVIEWING_TOOL, "Revisando el periodo… consultado: %s");
+        setValue(NM_L.MSG_NO_REVIEWS, "Aún no hay revisiones. Elige un periodo y pulsa Revisar.");
+        setValue(NM_L.MSG_REVIEW_TITLE, "%s: %s – %s");
+        setValue(NM_L.MSG_REVIEW_WRITTEN, "Escrita el %s por %s");
+        setValue(NM_L.MSG_REVIEW_ASKED, "Preguntaste: %s");
+        setValue(NM_L.MSG_REVIEW_DELETED, "La revisión se movió a la papelera.");
         setValue(NM_L.DESC_USERNAME, "Tu nombre: el nombre completo de tu cuenta o, si no, el nombre de usuario.");
         setValue(NM_L.DESC_LANGUAGE, "El idioma de la interfaz, el que se debe usar para responder.");
         setValue(NM_L.DESC_TODAY, "La fecha de hoy.");
@@ -782,5 +807,11 @@ public class NomdLocalizationBundleES extends TextBundleBase<NM_L> {
         setValue(NM_L.DESC_WATER, "El agua del día frente al objetivo: la bebida como agua y la de alimentos y bebidas (estimada en los alimentos sin valor de agua).");
         setValue(NM_L.DESC_LEAN_MASS, "Tu masa magra, en kg: la tuya de los ajustes, a partir de tu última grasa corporal o estimada por sexo, altura y peso.");
         setValue(NM_L.DESC_REFERENCE_WEIGHT, "El peso al que se aplican las recomendaciones por kg (proteína): tu peso o, con obesidad, el peso que tendría tu masa magra con una proporción de grasa saludable.");
+        setValue(NM_L.DESC_REVIEW_PERIOD, "Revisiones: lo que se revisa (week, month o days).");
+        setValue(NM_L.DESC_REVIEW_FROM, "Revisiones: el primer día revisado.");
+        setValue(NM_L.DESC_REVIEW_TO, "Revisiones: el último día revisado.");
+        setValue(NM_L.DESC_REVIEW_DAYS, "Revisiones: cada día del periodo en una línea (calorías, macronutrientes, quemado, peso, agua), luego los promedios y los nutrientes medios frente a los objetivos.");
+        setValue(NM_L.DESC_REVIEW_QUESTION, "Revisiones: lo que pides revisar además, tras 'I also ask:'; vacío si nada.");
+        setValue(NM_L.DESC_PAST_REVIEWS, "Revisiones: las últimas revisiones anteriores con sus id y periodos.");
     }
 }

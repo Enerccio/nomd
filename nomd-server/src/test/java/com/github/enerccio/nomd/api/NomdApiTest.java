@@ -133,6 +133,9 @@ class NomdApiTest extends NomdTestBase {
         if (path.startsWith("/stacks")) {
             return "Stack";
         }
+        if (path.startsWith("/reviews")) {
+            return method.equals("DELETE") ? "Done" : "Review";
+        }
         if ((path.matches("/days/[^/]+/biometrics") || path.matches("/biometrics/[^/]+")) && !method.equals("DELETE")) {
             return "Biometric";
         }
@@ -462,6 +465,33 @@ class NomdApiTest extends NomdTestBase {
 
         ok("DELETE", "/assistant/recipe/chat/" + recipe, null);
         assertThat(ok("GET", "/assistant/recipe/chat/" + recipe, null).object().getAsJsonArray("messages")).isEmpty();
+    }
+
+    @Test
+    void aReviewIsWrittenListedAndRemoved() throws Exception {
+        createAI();
+        assertThat(call("POST", "/reviews", "{\"period\": \"days\", \"from\": \"2026-07-01\"}").status())
+                .isEqualTo(400);
+        assertThat(call("POST", "/reviews", "{\"period\": \"days\", \"from\": \"2026-01-01\", "
+                + "\"to\": \"2026-07-01\"}").status()).isEqualTo(400);
+        llm.enqueue(MockLLMResponse.text("A **steady** week."));
+        JsonObject review = ok("POST", "/reviews", """
+                {"period": "week", "day": "2026-07-15", "question": "my fiber"}
+                """).object();
+        assertThat(review.get("period").getAsString()).isEqualTo("week");
+        assertThat(review.get("from").getAsString()).isEqualTo("2026-07-13");
+        assertThat(review.get("to").getAsString()).isEqualTo("2026-07-19");
+        assertThat(review.get("text").getAsString()).isEqualTo("A **steady** week.");
+        assertThat(review.get("question").getAsString()).isEqualTo("my fiber");
+        assertThat(llm.lastCompletionRequest().getMessages("user").getFirst())
+                .startsWith("Review my week from 2026-07-13 to 2026-07-19.").contains("I also ask: my fiber");
+
+        String id = review.get("id").getAsString();
+        JsonArray listed = ok("GET", "/reviews", null).array();
+        assertThat(listed).anyMatch(r -> r.getAsJsonObject().get("id").getAsString().equals(id));
+        assertThat(ok("GET", "/reviews/" + id, null).object().get("text").getAsString()).isEqualTo("A **steady** week.");
+        ok("DELETE", "/reviews/" + id, null);
+        assertThat(call("GET", "/reviews/" + id, null).status()).isEqualTo(404);
     }
 
     @Test

@@ -10,6 +10,8 @@ covers:
   - nomd-server/src/main/java/com/github/enerccio/nomd/ui/workspace/diary/PhotoLogDialog.java
   - nomd-server/src/main/java/com/github/enerccio/nomd/ui/workspace/foods/RecipeAssistantDialog.java
   - nomd-server/src/main/java/com/github/enerccio/nomd/ui/workspace/parts/KitchenwarePhotoDialog.java
+  - nomd-server/src/main/java/com/github/enerccio/nomd/ui/workspace/parts/ReviewsPanel.java
+  - nomd-server/src/main/java/com/github/enerccio/nomd/domain/service/ReviewService.java
   - nomd-server/src/test/java/com/github/enerccio/nomd/domain/DiaryAssistantTest.java
   - nomd-server/src/test/java/com/github/enerccio/nomd/domain/PhotoLogTest.java
   - nomd-server/src/main/java/com/github/enerccio/nomd/ui/workspace/foods/NutrientEstimateDialog.java
@@ -45,6 +47,7 @@ entry are the food's own for the amount.
 | Feature | Where | Service method |
 |---|---|---|
 | the diary's **chat** and the **evaluation** of a day | `DiaryChat`, the Evaluate box of `DiaryInfoPanel`; the API's `/assistant/chat` and `/days/{day}/evaluate` | `DiaryAssistantService.evaluate`, and the chat's own call |
+| the **review** of a week, a month or days | `ReviewsPanel` (Statistics → Reviews); `/reviews` | `review` (`ReviewTools` with the `DiaryTools`; kept by `ReviewService`) |
 | **logging from photos** (meal, package, label) | `PhotoLogDialog`; `/assistant/log` | `logFromPhotos`, `logProposal` |
 | **foods from label photos** (Foods section) | `PhotoLogDialog` without a day; `/assistant/foods` | `foodsFromPhotos` |
 | the **recipe assistant** | `RecipeAssistantDialog`; `/assistant/recipe`, `/assistant/recipe/chat/{recipe}` (kept conversation) | `recipeTurn` (stores the conversation through `RecipeChatService`) |
@@ -71,9 +74,11 @@ Photo features need a model marked **Multimodal** in Models (`AI.isMultimodal()`
 **Prompts** are Handlebars templates rendered by the platform's `TemplateService` with the variables of `DiaryTemplateData`
 (`{{username}}`, `{{weight}}`, `{{dayOverview}}`, `{{selection}}`, ...). Every value is text, "unknown" when it is not known, so a
 prompt can say `Weight: {{weight}}` without conditions. `NomdTemplateDescription` gives each variable its description (an `NM_L` key)
-for the hints of the prompt field. The built-in prompts are `DiaryPrompts` (system, evaluation, photos, foods from photos); the user
-can replace each in Settings → Diary → Language model (`UserSetting.diarySystemPrompt`, `diaryEvaluationPrompt`,
-`diaryPhotoPrompt`, `foodPhotoPrompt`; empty means the built-in one). A prompt that is not a valid template is not saved. The
+for the hints of the prompt field. The built-in prompts are `DiaryPrompts` (system, evaluation, photos, foods from photos, the review's
+system prompt and request); the user can replace each in Settings → Diary → Language model (`UserSetting.diarySystemPrompt`,
+`diaryEvaluationPrompt`, `diaryPhotoPrompt`, `foodPhotoPrompt`, `reviewSystemPrompt`, `reviewPrompt`; empty means the built-in
+one). The review's variables (`reviewPeriod`, `reviewFrom`, `reviewTo`, `reviewDays`, `reviewQuestion`, `pastReviews`) are empty
+in the other prompts. A prompt that is not a valid template is not saved. The
 prompts of translating names are `TranslationPrompts`.
 
 **Tools** are Java interfaces with `@LLMFunction` and `@LLMParam` annotations, bound with
@@ -82,6 +87,7 @@ prompts of translating names are `TranslationPrompts`.
 | Interface | Tools |
 |---|---|
 | `DiaryTools` | `search_foods`, `selected_items`, `food`, `day`, `week`, `days` (up to 92), `biometrics`, `top_foods` |
+| `ReviewTools` | `usual_meals` (each meal group's days, averages and most frequent foods with their usual amount), `periods` (the averages of up to 26 weeks or 12 months, one line each), `reviews`, `review`, `evaluations` (the days' `aiNote` and note) |
 | `LabelTools` | `search_foods`, `food`, `find_barcode`, `create_food` |
 | `PhotoTools` (extends `LabelTools`) | `propose_entries` |
 | `RecipeTools` (extends `LabelTools`) | `add_ingredient`, `change_ingredient`, `remove_ingredient`, `set_final_weight`, `set_portion`, `set_recipe_name` |
@@ -101,6 +107,12 @@ background thread and shows what the model looks up (`Progress.toolCalled`).
 
 **The evaluation** sends the system prompt and the evaluation prompt as the user's message; the answer (Markdown) is kept on the day
 (`DiaryDay.aiNote`, `aiNoteAt`).
+
+**The review** of a period (`ReviewPeriod` WEEK, MONTH or DAYS, at most `MAX_REVIEW_DAYS` = 92 days) sends the review's system
+prompt (the user as of the period's last day, the period day by day as `days` shows it, the latest five reviews by id) and the
+review request as the user's message, with the `DiaryTools` and the `ReviewTools`. The answer is kept as a `Review` (an entity of
+its own, table `reviews`: the days and the period as columns, the text, the question and the model's name as extended
+attributes); a deleted one goes to the trash.
 
 **Photos** are scaled to at most 1568 px on the longest side (`PhotoLogDialog.MAX_SIDE`) and sent as JPEG attachments
 (`LLMAttachment`). A food created from a label (`create_food`) is the user's own, with the provenance *Label photo*: required are

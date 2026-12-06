@@ -4,10 +4,12 @@ import com.github.enerccio.llm.commons.domain.model.impl.AI;
 import com.github.enerccio.llm.commons.domain.service.inference.LLMChatMessage;
 import com.github.enerccio.nomd.domain.assistant.DiaryTemplateData;
 import com.github.enerccio.nomd.domain.collections.Nutrient;
+import com.github.enerccio.nomd.domain.collections.ReviewPeriod;
 import com.github.enerccio.nomd.domain.model.impl.DiaryEntry;
 import com.github.enerccio.nomd.domain.model.impl.Cookware;
 import com.github.enerccio.nomd.domain.model.impl.Food;
 import com.github.enerccio.nomd.domain.model.impl.RecipeIngredient;
+import com.github.enerccio.nomd.domain.model.impl.Review;
 import com.github.enerccio.nomd.domain.model.Portion;
 
 import java.time.LocalDate;
@@ -82,6 +84,35 @@ public interface DiaryAssistantService {
      */
     String evaluate(AI ai, LocalDate day, List<Selected> selection, Progress progress, BooleanSupplier cancelled)
             throws Exception;
+
+    /** The system prompt of the review of a period as the user set it, else the built-in one (not rendered). */
+    String reviewSystemPromptSource() throws Exception;
+
+    /** The prompt that asks for the review of a period as the user set it, else the built-in one (not rendered). */
+    String reviewPromptSource() throws Exception;
+
+    /** The longest period a review looks at, in days. */
+    int MAX_REVIEW_DAYS = 92;
+
+    /**
+     * The values of the review's prompts: the user as of the last day, the period day by day with its averages, the
+     * question and the latest earlier reviews.
+     *
+     * @throws IllegalArgumentException when the period is empty or longer than {@link #MAX_REVIEW_DAYS}
+     */
+    DiaryTemplateData reviewData(ReviewPeriod period, LocalDate from, LocalDate to, String question) throws Exception;
+
+    /**
+     * Asks the model to review a period: the review's system prompt and its request as the user's message, the diary's
+     * tools and the review's ({@link com.github.enerccio.nomd.domain.assistant.ReviewTools}) offered for up to
+     * {@link #MAX_TOOL_ROUNDS} rounds. Waits for the answer (call it off the page's thread) and keeps it as a review.
+     *
+     * @param question what the user asks to look at besides, {@code null} for nothing
+     * @param cancelled asked between the rounds: when true the review stops (nothing is kept)
+     * @throws java.util.concurrent.CancellationException when it was cancelled
+     */
+    Review review(AI ai, ReviewPeriod period, LocalDate from, LocalDate to, String question, Progress progress,
+                  BooleanSupplier cancelled) throws Exception;
 
     /**
      * An entry proposed by the model logging food from photos: the food, the amount as the diary takes it (grams, or a

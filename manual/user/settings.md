@@ -127,6 +127,8 @@ shown grey in the field:
 | **Evaluation prompt** | what the **Evaluate** button asks the model |
 | **Prompt of logging from photos** | for [logging from photos](diary/photos.md) |
 | **Prompt of foods from photos** | for [foods from photos](foods/custom-foods.md#foods-from-photos) |
+| **System prompt of reviews** | describes you and the period to the model writing a [review](statistics.md#reviews) |
+| **Review request prompt** | what **Review** asks the model, with the period and your question |
 
 A prompt is a template with `{{variables}}` that are filled in from your day, for example `{{weight}}`, `{{water}}` or `{{dayOverview}}`. The hint of each field lists the variables and
 can write the built-in text into the field for you to change. A prompt that is not a valid template is not saved: *A prompt of the diary's language model is

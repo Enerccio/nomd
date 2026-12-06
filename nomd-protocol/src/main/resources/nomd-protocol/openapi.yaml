@@ -916,6 +916,63 @@ paths:
           content:
             application/json: {schema: {$ref: "#/components/schemas/Food"}}
         default: {$ref: "#/components/responses/Error"}
+  /reviews:
+    get:
+      tags: [Reviews]
+      summary: "The user's reviews, the latest period first (at most 100)"
+      security: [{bearer: [read]}]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {type: array, items: {$ref: "#/components/schemas/Review"}}}
+        default: {$ref: "#/components/responses/Error"}
+    post:
+      tags: [Reviews]
+      summary: "Asks the model to review a week, a month or a range of days; answers with the review kept"
+      security: [{bearer: [write]}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/ReviewRequest"}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/Review"}}
+        default: {$ref: "#/components/responses/Error"}
+  /reviews/{review}:
+    get:
+      tags: [Reviews]
+      summary: "A review"
+      security: [{bearer: [read]}]
+      parameters:
+        - name: review
+          in: path
+          required: true
+          schema: {type: string}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/Review"}}
+        default: {$ref: "#/components/responses/Error"}
+    delete:
+      tags: [Reviews]
+      summary: "Moves a review to the trash"
+      security: [{bearer: [write]}]
+      parameters:
+        - name: review
+          in: path
+          required: true
+          schema: {type: string}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/Done"}}
+        default: {$ref: "#/components/responses/Error"}
   /stacks:
     get:
       tags: [Supplements]
@@ -1344,6 +1401,10 @@ components:
       $ref: "schemas/RecipePreview.schema.json"
     RecipeRequest:
       $ref: "schemas/RecipeRequest.schema.json"
+    Review:
+      $ref: "schemas/Review.schema.json"
+    ReviewRequest:
+      $ref: "schemas/ReviewRequest.schema.json"
     Series:
       $ref: "schemas/Series.schema.json"
     Stack:

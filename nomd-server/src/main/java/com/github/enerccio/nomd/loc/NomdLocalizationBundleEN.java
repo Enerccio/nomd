@@ -288,6 +288,15 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_OPEN_FOOD, "Open %s");
         setValue(NM_L.LABEL_ADD_PHOTOS_OR_PDF, "Add photos or PDF");
         setValue(NM_L.LABEL_LEAN_BODY_MASS, "Lean body mass");
+        setValue(NM_L.LABEL_REVIEW_SYSTEM_PROMPT, "System prompt of reviews");
+        setValue(NM_L.LABEL_REVIEW_PROMPT, "Review request prompt");
+        setValue(NM_L.LABEL_GRAPHS, "Graphs");
+        setValue(NM_L.LABEL_REVIEWS, "Reviews");
+        setValue(NM_L.LABEL_REVIEW_PERIOD, "Period");
+        setValue(NM_L.LABEL_REVIEW_QUESTION, "Anything to look at (optional)");
+        setValue(NM_L.LABEL_REVIEW, "Review");
+        setValue(NM_L.LABEL_ASK_FOR_REVIEW, "Review a period");
+        setValue(NM_L.LABEL_PAST_REVIEWS, "Reviews written");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Uninstalled");
@@ -309,6 +318,7 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.ENUM_DOMAIN_BIOMETRIC, "Biometric");
         setValue(NM_L.ENUM_DOMAIN_EXERCISE, "Exercise");
         setValue(NM_L.ENUM_DOMAIN_SUPPLEMENT_STACK, "Supplement stack");
+        setValue(NM_L.ENUM_DOMAIN_REVIEW, "Review");
         setValue(NM_L.ENUM_NUTRIENT_ENERGY, "Energy");
         setValue(NM_L.ENUM_NUTRIENT_WATER, "Water");
         setValue(NM_L.ENUM_NUTRIENT_CAFFEINE, "Caffeine");
@@ -512,6 +522,9 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.ENUM_DELIVERY_STATUS_PENDING, "Waiting");
         setValue(NM_L.ENUM_DELIVERY_STATUS_DELIVERED, "Delivered");
         setValue(NM_L.ENUM_DELIVERY_STATUS_FAILED, "Failed");
+        setValue(NM_L.ENUM_REVIEW_PERIOD_WEEK, "Week");
+        setValue(NM_L.ENUM_REVIEW_PERIOD_MONTH, "Month");
+        setValue(NM_L.ENUM_REVIEW_PERIOD_DAYS, "Days");
 
         // --- ERROR ---
         setValue(NM_L.ERROR_EXTENSION_INSTALL_FAILED, "Failed to load extension: %s");
@@ -552,6 +565,9 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.ERROR_SETTINGS_CHANGED_ELSEWHERE, "The settings were changed elsewhere since this page was opened (another window, the phone or a food's page). They are shown again as they are now: make your change once more.");
         setValue(NM_L.ERROR_NOT_A_PDF, "%s can't be read as a PDF.");
         setValue(NM_L.ERROR_ESTIMATE_OUT_OF_RANGE, "%s: %s must be between 0 and %s g per 100 g; the food's other values leave no room for more.");
+        setValue(NM_L.ERROR_REVIEW_FAILED, "The review failed: %s");
+        setValue(NM_L.ERROR_REVIEW_DAYS, "Pick the first and the last day of the period.");
+        setValue(NM_L.ERROR_REVIEW_TOO_LONG, "A review covers at most %d days.");
 
         // --- MSG ---
         setValue(NM_L.MSG_EXTENSION_INSTALLED_SUCCESS, "Extension loaded successfully.");
@@ -748,6 +764,15 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_ESTIMATED_SHARE, "Estimated by AI: %s");
         setValue(NM_L.MSG_HINT_CARBS_WITHOUT_FIBER, "The carbohydrates are a European label's, without fiber, and the fiber is unknown, so they fall short of the total by it. Enter the fiber or estimate it with AI: it is added to them.");
         setValue(NM_L.MSG_HINT_LEAN_BODY_MASS, "Your own, from a DEXA scan for example. Empty: from your latest body fat, or estimated. The diary assistant counts protein per kg on it when you are obese.");
+        setValue(NM_L.MSG_REVIEW_HINT, "The language model reviews the period: the calories and nutrients against your targets, your usual meals, and how it compares with earlier weeks, months and reviews. It can take a few minutes.");
+        setValue(NM_L.MSG_REVIEW_QUESTION_PLACEHOLDER, "e.g. my protein, eating out at weekends");
+        setValue(NM_L.MSG_REVIEWING, "Reviewing the period…");
+        setValue(NM_L.MSG_REVIEWING_TOOL, "Reviewing the period… looked up: %s");
+        setValue(NM_L.MSG_NO_REVIEWS, "No reviews yet. Pick a period and press Review.");
+        setValue(NM_L.MSG_REVIEW_TITLE, "%s: %s – %s");
+        setValue(NM_L.MSG_REVIEW_WRITTEN, "Written %s by %s");
+        setValue(NM_L.MSG_REVIEW_ASKED, "You asked: %s");
+        setValue(NM_L.MSG_REVIEW_DELETED, "The review was moved to the trash.");
         setValue(NM_L.DESC_USERNAME, "Your name: the full name of your account, else the login.");
         setValue(NM_L.DESC_LANGUAGE, "The language of the interface, the one to answer in.");
         setValue(NM_L.DESC_TODAY, "Today's date.");
@@ -781,5 +806,11 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.DESC_WATER, "The day's water against its goal: drunk as water, and in food and drinks (estimated for foods without a water value).");
         setValue(NM_L.DESC_LEAN_MASS, "Your lean body mass, in kg: your own from the settings, from your latest body fat, or estimated from sex, height and weight.");
         setValue(NM_L.DESC_REFERENCE_WEIGHT, "The weight recommendations per kg apply to (protein): your weight, or with obesity the weight your lean body mass would have at a healthy share of fat.");
+        setValue(NM_L.DESC_REVIEW_PERIOD, "Reviews: what is reviewed (week, month or days).");
+        setValue(NM_L.DESC_REVIEW_FROM, "Reviews: the first day reviewed.");
+        setValue(NM_L.DESC_REVIEW_TO, "Reviews: the last day reviewed.");
+        setValue(NM_L.DESC_REVIEW_DAYS, "Reviews: each day of the period in a line (calories, macronutrients, burned, weight, water), then the averages and the average nutrients against the targets.");
+        setValue(NM_L.DESC_REVIEW_QUESTION, "Reviews: what you asked to look at besides, after 'I also ask:'; empty when nothing.");
+        setValue(NM_L.DESC_PAST_REVIEWS, "Reviews: the latest earlier reviews with their ids and periods.");
     }
 }

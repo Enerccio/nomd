@@ -289,6 +289,15 @@ public class NomdLocalizationBundleCZ extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_OPEN_FOOD, "Otevřít %s");
         setValue(NM_L.LABEL_ADD_PHOTOS_OR_PDF, "Přidat fotky nebo PDF");
         setValue(NM_L.LABEL_LEAN_BODY_MASS, "Tukuprostá hmota");
+        setValue(NM_L.LABEL_REVIEW_SYSTEM_PROMPT, "Systémový prompt zhodnocení");
+        setValue(NM_L.LABEL_REVIEW_PROMPT, "Prompt žádosti o zhodnocení");
+        setValue(NM_L.LABEL_GRAPHS, "Grafy");
+        setValue(NM_L.LABEL_REVIEWS, "Zhodnocení");
+        setValue(NM_L.LABEL_REVIEW_PERIOD, "Období");
+        setValue(NM_L.LABEL_REVIEW_QUESTION, "Na co se podívat (nepovinné)");
+        setValue(NM_L.LABEL_REVIEW, "Zhodnotit");
+        setValue(NM_L.LABEL_ASK_FOR_REVIEW, "Zhodnocení období");
+        setValue(NM_L.LABEL_PAST_REVIEWS, "Napsaná zhodnocení");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Odinstalováno");
@@ -310,6 +319,7 @@ public class NomdLocalizationBundleCZ extends TextBundleBase<NM_L> {
         setValue(NM_L.ENUM_DOMAIN_BIOMETRIC, "Biometrické údaje");
         setValue(NM_L.ENUM_DOMAIN_EXERCISE, "Cvičení");
         setValue(NM_L.ENUM_DOMAIN_SUPPLEMENT_STACK, "Sada doplňků");
+        setValue(NM_L.ENUM_DOMAIN_REVIEW, "Zhodnocení");
         setValue(NM_L.ENUM_NUTRIENT_ENERGY, "Energie");
         setValue(NM_L.ENUM_NUTRIENT_WATER, "Voda");
         setValue(NM_L.ENUM_NUTRIENT_CAFFEINE, "Kofein");
@@ -513,6 +523,9 @@ public class NomdLocalizationBundleCZ extends TextBundleBase<NM_L> {
         setValue(NM_L.ENUM_DELIVERY_STATUS_PENDING, "Čeká");
         setValue(NM_L.ENUM_DELIVERY_STATUS_DELIVERED, "Doručeno");
         setValue(NM_L.ENUM_DELIVERY_STATUS_FAILED, "Selhalo");
+        setValue(NM_L.ENUM_REVIEW_PERIOD_WEEK, "Týden");
+        setValue(NM_L.ENUM_REVIEW_PERIOD_MONTH, "Měsíc");
+        setValue(NM_L.ENUM_REVIEW_PERIOD_DAYS, "Dny");
 
         // --- ERROR ---
         setValue(NM_L.ERROR_EXTENSION_INSTALL_FAILED, "Rozšíření se nepodařilo načíst: %s");
@@ -553,6 +566,9 @@ public class NomdLocalizationBundleCZ extends TextBundleBase<NM_L> {
         setValue(NM_L.ERROR_SETTINGS_CHANGED_ELSEWHERE, "Nastavení se od otevření této stránky změnilo jinde (v jiném okně, v telefonu nebo na stránce potraviny). Znovu se zobrazuje tak, jak je teď: proveďte změnu ještě jednou.");
         setValue(NM_L.ERROR_NOT_A_PDF, "%s nelze přečíst jako PDF.");
         setValue(NM_L.ERROR_ESTIMATE_OUT_OF_RANGE, "%s: %s musí být mezi 0 a %s g na 100 g; ostatní hodnoty potraviny víc nepřipouštějí.");
+        setValue(NM_L.ERROR_REVIEW_FAILED, "Zhodnocení se nezdařilo: %s");
+        setValue(NM_L.ERROR_REVIEW_DAYS, "Vyberte první a poslední den období.");
+        setValue(NM_L.ERROR_REVIEW_TOO_LONG, "Zhodnocení zahrne nejvýše %d dní.");
 
         // --- MSG ---
         setValue(NM_L.MSG_EXTENSION_INSTALLED_SUCCESS, "Rozšíření bylo úspěšně načteno.");
@@ -749,6 +765,15 @@ public class NomdLocalizationBundleCZ extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_ESTIMATED_SHARE, "Odhad AI: %s");
         setValue(NM_L.MSG_HINT_CARBS_WITHOUT_FIBER, "Sacharidy jsou z evropské etikety, bez vlákniny, a vláknina není známa, takže jim do celku chybí. Zadejte vlákninu nebo ji odhadněte pomocí AI: přičte se k nim.");
         setValue(NM_L.MSG_HINT_LEAN_BODY_MASS, "Vaše vlastní, například z vyšetření DEXA. Prázdné: z vašeho posledního tělesného tuku, nebo odhadnutá. Při obezitě z ní asistent deníku počítá bílkoviny na kg.");
+        setValue(NM_L.MSG_REVIEW_HINT, "Jazykový model zhodnotí období: kalorie a živiny proti vašim cílům, vaše obvyklá jídla a srovnání s dřívějšími týdny, měsíci a zhodnoceními. Může to trvat několik minut.");
+        setValue(NM_L.MSG_REVIEW_QUESTION_PLACEHOLDER, "např. moje bílkoviny, jídlo venku o víkendech");
+        setValue(NM_L.MSG_REVIEWING, "Hodnotím období…");
+        setValue(NM_L.MSG_REVIEWING_TOOL, "Hodnotím období… vyhledáno: %s");
+        setValue(NM_L.MSG_NO_REVIEWS, "Zatím žádná zhodnocení. Vyberte období a stiskněte Zhodnotit.");
+        setValue(NM_L.MSG_REVIEW_TITLE, "%s: %s – %s");
+        setValue(NM_L.MSG_REVIEW_WRITTEN, "Napsáno %s, model %s");
+        setValue(NM_L.MSG_REVIEW_ASKED, "Vaše otázka: %s");
+        setValue(NM_L.MSG_REVIEW_DELETED, "Zhodnocení bylo přesunuto do koše.");
         setValue(NM_L.DESC_USERNAME, "Vaše jméno: celé jméno účtu, jinak přihlašovací jméno.");
         setValue(NM_L.DESC_LANGUAGE, "Jazyk rozhraní, ve kterém se má odpovídat.");
         setValue(NM_L.DESC_TODAY, "Dnešní datum.");
@@ -782,5 +807,11 @@ public class NomdLocalizationBundleCZ extends TextBundleBase<NM_L> {
         setValue(NM_L.DESC_WATER, "Voda dne ve srovnání s cílem: vypitá jako voda a v jídle a nápojích (u potravin bez hodnoty vody odhadem).");
         setValue(NM_L.DESC_LEAN_MASS, "Vaše tukuprostá hmota, v kg: vaše vlastní z nastavení, z vašeho posledního tělesného tuku, nebo odhadnutá z pohlaví, výšky a hmotnosti.");
         setValue(NM_L.DESC_REFERENCE_WEIGHT, "Hmotnost, na kterou se vztahují doporučení na kg (bílkoviny): vaše hmotnost, nebo při obezitě hmotnost, kterou by vaše tukuprostá hmota měla při zdravém podílu tuku.");
+        setValue(NM_L.DESC_REVIEW_PERIOD, "Zhodnocení: co se hodnotí (week, month nebo days).");
+        setValue(NM_L.DESC_REVIEW_FROM, "Zhodnocení: první hodnocený den.");
+        setValue(NM_L.DESC_REVIEW_TO, "Zhodnocení: poslední hodnocený den.");
+        setValue(NM_L.DESC_REVIEW_DAYS, "Zhodnocení: každý den období na řádku (kalorie, makroživiny, spáleno, váha, voda), pak průměry a průměrné živiny proti cílům.");
+        setValue(NM_L.DESC_REVIEW_QUESTION, "Zhodnocení: na co se má navíc podívat, za 'I also ask:'; prázdné, když nic.");
+        setValue(NM_L.DESC_PAST_REVIEWS, "Zhodnocení: poslední dřívější zhodnocení s jejich id a obdobími.");
     }
 }

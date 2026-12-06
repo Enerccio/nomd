@@ -211,6 +211,16 @@ public class UserSetting extends BaseUserSetting {
     @Transient
     private String foodPhotoPrompt;
 
+    /** The user's own system prompt of the review of a period, {@code null} for the built-in one. */
+    @ExtendedAttribute
+    @Transient
+    private String reviewSystemPrompt;
+
+    /** The user's own prompt that asks for the review of a period, {@code null} for the built-in one. */
+    @ExtendedAttribute
+    @Transient
+    private String reviewPrompt;
+
     // --- nutrition labels (LabelTemplates) ---
 
     /** JSON of the user's labels; built-in ones as they ship are not stored. */
@@ -536,6 +546,22 @@ public class UserSetting extends BaseUserSetting {
 
     public void setFoodPhotoPrompt(String foodPhotoPrompt) {
         this.foodPhotoPrompt = foodPhotoPrompt;
+    }
+
+    public String getReviewSystemPrompt() {
+        return reviewSystemPrompt;
+    }
+
+    public void setReviewSystemPrompt(String reviewSystemPrompt) {
+        this.reviewSystemPrompt = reviewSystemPrompt;
+    }
+
+    public String getReviewPrompt() {
+        return reviewPrompt;
+    }
+
+    public void setReviewPrompt(String reviewPrompt) {
+        this.reviewPrompt = reviewPrompt;
     }
 
     /** The user's labels: the built-in ones first, then their own. */

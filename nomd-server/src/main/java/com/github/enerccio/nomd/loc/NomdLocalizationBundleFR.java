@@ -289,6 +289,15 @@ public class NomdLocalizationBundleFR extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_OPEN_FOOD, "Ouvrir %s");
         setValue(NM_L.LABEL_ADD_PHOTOS_OR_PDF, "Ajouter des photos ou un PDF");
         setValue(NM_L.LABEL_LEAN_BODY_MASS, "Masse maigre");
+        setValue(NM_L.LABEL_REVIEW_SYSTEM_PROMPT, "Prompt système des bilans");
+        setValue(NM_L.LABEL_REVIEW_PROMPT, "Prompt de demande de bilan");
+        setValue(NM_L.LABEL_GRAPHS, "Graphiques");
+        setValue(NM_L.LABEL_REVIEWS, "Bilans");
+        setValue(NM_L.LABEL_REVIEW_PERIOD, "Période");
+        setValue(NM_L.LABEL_REVIEW_QUESTION, "Un point à examiner (facultatif)");
+        setValue(NM_L.LABEL_REVIEW, "Faire le bilan");
+        setValue(NM_L.LABEL_ASK_FOR_REVIEW, "Bilan d'une période");
+        setValue(NM_L.LABEL_PAST_REVIEWS, "Bilans rédigés");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Désinstallé");
@@ -310,6 +319,7 @@ public class NomdLocalizationBundleFR extends TextBundleBase<NM_L> {
         setValue(NM_L.ENUM_DOMAIN_BIOMETRIC, "Mesure biométrique");
         setValue(NM_L.ENUM_DOMAIN_EXERCISE, "Exercice");
         setValue(NM_L.ENUM_DOMAIN_SUPPLEMENT_STACK, "Cure de compléments");
+        setValue(NM_L.ENUM_DOMAIN_REVIEW, "Bilan");
         setValue(NM_L.ENUM_NUTRIENT_ENERGY, "Énergie");
         setValue(NM_L.ENUM_NUTRIENT_WATER, "Eau");
         setValue(NM_L.ENUM_NUTRIENT_CAFFEINE, "Caféine");
@@ -513,6 +523,9 @@ public class NomdLocalizationBundleFR extends TextBundleBase<NM_L> {
         setValue(NM_L.ENUM_DELIVERY_STATUS_PENDING, "En attente");
         setValue(NM_L.ENUM_DELIVERY_STATUS_DELIVERED, "Livré");
         setValue(NM_L.ENUM_DELIVERY_STATUS_FAILED, "Échec");
+        setValue(NM_L.ENUM_REVIEW_PERIOD_WEEK, "Semaine");
+        setValue(NM_L.ENUM_REVIEW_PERIOD_MONTH, "Mois");
+        setValue(NM_L.ENUM_REVIEW_PERIOD_DAYS, "Jours");
 
         // --- ERROR ---
         setValue(NM_L.ERROR_EXTENSION_INSTALL_FAILED, "Échec du chargement de l'extension : %s");
@@ -553,6 +566,9 @@ public class NomdLocalizationBundleFR extends TextBundleBase<NM_L> {
         setValue(NM_L.ERROR_SETTINGS_CHANGED_ELSEWHERE, "Les réglages ont été modifiés ailleurs depuis l'ouverture de cette page (une autre fenêtre, le téléphone ou la page d'un aliment). Ils sont affichés tels qu'ils sont maintenant : refaites votre modification.");
         setValue(NM_L.ERROR_NOT_A_PDF, "%s ne peut pas être lu comme PDF.");
         setValue(NM_L.ERROR_ESTIMATE_OUT_OF_RANGE, "%s : %s doit être compris entre 0 et %s g pour 100 g ; les autres valeurs de l'aliment ne laissent pas de place pour plus.");
+        setValue(NM_L.ERROR_REVIEW_FAILED, "Le bilan a échoué : %s");
+        setValue(NM_L.ERROR_REVIEW_DAYS, "Choisissez le premier et le dernier jour de la période.");
+        setValue(NM_L.ERROR_REVIEW_TOO_LONG, "Un bilan couvre au plus %d jours.");
 
         // --- MSG ---
         setValue(NM_L.MSG_EXTENSION_INSTALLED_SUCCESS, "Extension chargée.");
@@ -749,6 +765,15 @@ public class NomdLocalizationBundleFR extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_ESTIMATED_SHARE, "Estimé par l'IA : %s");
         setValue(NM_L.MSG_HINT_CARBS_WITHOUT_FIBER, "Les glucides sont ceux d'une étiquette européenne, sans fibres, et les fibres sont inconnues : il leur manque donc les fibres pour faire le total. Saisissez les fibres ou faites-les estimer par l'IA : elles y sont ajoutées.");
         setValue(NM_L.MSG_HINT_LEAN_BODY_MASS, "La vôtre, d'un examen DEXA par exemple. Vide : d'après votre dernier taux de masse grasse, ou estimée. En cas d'obésité, l'assistant du journal compte les protéines par kg sur elle.");
+        setValue(NM_L.MSG_REVIEW_HINT, "Le modèle de langage fait le bilan de la période : les calories et les nutriments par rapport à vos objectifs, vos repas habituels, et la comparaison avec les semaines, les mois et les bilans précédents. Cela peut prendre quelques minutes.");
+        setValue(NM_L.MSG_REVIEW_QUESTION_PLACEHOLDER, "ex. mes protéines, les repas au restaurant le week-end");
+        setValue(NM_L.MSG_REVIEWING, "Bilan de la période…");
+        setValue(NM_L.MSG_REVIEWING_TOOL, "Bilan de la période… consulté : %s");
+        setValue(NM_L.MSG_NO_REVIEWS, "Pas encore de bilan. Choisissez une période et appuyez sur « Faire le bilan ».");
+        setValue(NM_L.MSG_REVIEW_TITLE, "%s : %s – %s");
+        setValue(NM_L.MSG_REVIEW_WRITTEN, "Rédigé le %s par %s");
+        setValue(NM_L.MSG_REVIEW_ASKED, "Votre demande : %s");
+        setValue(NM_L.MSG_REVIEW_DELETED, "Le bilan a été mis à la corbeille.");
         setValue(NM_L.DESC_USERNAME, "Votre nom : le nom complet de votre compte, sinon l'identifiant.");
         setValue(NM_L.DESC_LANGUAGE, "La langue de l'interface, celle dans laquelle répondre.");
         setValue(NM_L.DESC_TODAY, "La date d'aujourd'hui.");
@@ -782,5 +807,11 @@ public class NomdLocalizationBundleFR extends TextBundleBase<NM_L> {
         setValue(NM_L.DESC_WATER, "L'eau du jour face à l'objectif : bue comme eau, et dans les aliments et boissons (estimée pour les aliments sans valeur d'eau).");
         setValue(NM_L.DESC_LEAN_MASS, "Votre masse maigre, en kg : la vôtre des réglages, d'après votre dernier taux de masse grasse, ou estimée d'après le sexe, la taille et le poids.");
         setValue(NM_L.DESC_REFERENCE_WEIGHT, "Le poids auquel s'appliquent les recommandations par kg (protéines) : votre poids, ou en cas d'obésité le poids qu'aurait votre masse maigre avec une part de graisse saine.");
+        setValue(NM_L.DESC_REVIEW_PERIOD, "Bilans : ce qui est examiné (week, month ou days).");
+        setValue(NM_L.DESC_REVIEW_FROM, "Bilans : le premier jour examiné.");
+        setValue(NM_L.DESC_REVIEW_TO, "Bilans : le dernier jour examiné.");
+        setValue(NM_L.DESC_REVIEW_DAYS, "Bilans : chaque jour de la période sur une ligne (calories, macronutriments, dépensé, poids, eau), puis les moyennes et les nutriments moyens par rapport aux objectifs.");
+        setValue(NM_L.DESC_REVIEW_QUESTION, "Bilans : ce que vous demandez d'examiner en plus, après 'I also ask:' ; vide sinon.");
+        setValue(NM_L.DESC_PAST_REVIEWS, "Bilans : les derniers bilans précédents avec leurs identifiants et périodes.");
     }
 }

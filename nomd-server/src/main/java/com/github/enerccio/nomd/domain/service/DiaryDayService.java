@@ -61,6 +61,9 @@ public interface DiaryDayService extends ExtendableService<DiaryDay, DiaryDayRep
     /** Adds ml to the day's water (a negative amount takes some off, to 0 at least); same refusals as {@link #setWater}. */
     Water addWater(LocalDate day, double ml) throws Exception;
 
+    /** The user's rows of the days from and to (both included), oldest first: their notes and evaluations. */
+    List<DiaryDay> findRows(LocalDate from, LocalDate to) throws Exception;
+
     /** The user's completed days from and to (both included). */
     List<LocalDate> findCompletedDays(LocalDate from, LocalDate to) throws Exception;
 
