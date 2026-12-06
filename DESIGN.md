@@ -834,7 +834,10 @@ user, the day's food so far), the photos as images with the description, and the
 `find_barcode`, `create_food` (below) and `propose_entries` (food id with grams, or a number of one of the food's portions by name, and a note). Each proposal
 replaces the one before and is checked against the foods: an unknown food or portion is answered with the error and
 proposes nothing, so the model corrects itself; the values of an entry are the food's own for the amount (the model
-never gives values). The dialog shows the model's answer (what it saw, what it estimated, which matches it is unsure
+never gives values). A dish that no recipe, database dish or nutrition table matches is rebuilt from its ingredients
+(foods of the database, each with estimated grams that add up to the item's weight when the user or the menu gives one,
+fitted to the dish's energy when the user gives it, from a website say), and
+the answer says so and lists the grams; the model never asks the user for nutrient values. The dialog shows the model's answer (what it saw, what it estimated, which matches it is unsure
 of) and the proposed entries with their calories and macronutrients; the user writes back to change them (the photos,
 the conversation and the proposal so far go with each turn), removes an entry, picks the group, and adds them to the
 diary (matched as `LLM`) or discards them. Nothing is logged before that.

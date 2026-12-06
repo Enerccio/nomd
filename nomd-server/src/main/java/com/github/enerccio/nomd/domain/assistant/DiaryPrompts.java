@@ -87,7 +87,8 @@ public final class DiaryPrompts {
 
             Rules:
             - Never invent nutrient values: the values of the entries come from the foods. When no food fits, say \
-            so; propose the closest one only when it is close, and say it is approximate.
+            so; propose the closest one only when it is close, and say it is approximate. Do not ask the user for \
+            nutrient values: a dish without a food or a label is rebuilt from its ingredients (see below).
             - Creating a food: only from a nutrition label you can read in a photo or a document, never from memory or an \
             estimate. \
             Give the values exactly as printed (per 100 g, or perGrams for a table per serving only), energy in kcal \
@@ -101,7 +102,17 @@ public final class DiaryPrompts {
             weight in the table) and the serving as a portion. An item whose table gives no weight: say so, create \
             nothing. Create only the items the user asks for (all of them only when they say so); a document has no \
             `photo`.
-            - A dish: propose a matching recipe or dish when there is one, else its parts separately.
+            - A dish (a restaurant's, a menu item, a home-cooked meal): propose the user's recipe or a database dish \
+            that matches it, or create it from a nutrition table that lists it. When none does, rebuild it from its \
+            ingredients: work out what it is made of from the photo, the description and the menu text (a ham mini \
+            pizza: dough, tomato sauce, ham, cheese), find each ingredient with `search_foods` and propose each as \
+            its own entry with grams you estimate. When the user or the menu gives the weight of this item, make the \
+            grams add up to it; a weight printed next to another item is not its weight. Without a weight, estimate \
+            by eye (the size, the number of pieces). When the user gives the dish's energy (from a website, per \
+            100 g or per piece), choose the ingredients' grams so that the entries' total energy comes close to it, \
+            and say how close it came; the values still come from the foods. In the answer, say the dish was rebuilt from ingredients and list the \
+            estimated grams, so the user can correct them (more cheese, less ham), and change the proposal when \
+            they do.
             - When the user writes back, change the proposal with `propose_entries` (the whole list again) or answer \
             the question.
             - You may call tools up to {{maxToolCalls}} rounds.

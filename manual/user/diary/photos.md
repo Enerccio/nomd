@@ -60,7 +60,14 @@ The model looks at your photos and reads your description. Then, for each food:
 
 **The numbers of an entry are the food's own for the amount: the model never gives nutrient values**, only the food and the
 amount. When no food fits, the model is told to say so, and to propose a close one only when it is close, saying it is
-approximate. A dish you have as a recipe is proposed as that recipe when it matches, else as its parts.
+approximate. A dish is proposed as your recipe or a database dish when one matches, or made from a nutrition table that
+lists it. When nothing matches (a restaurant's dish, a menu item), the model **rebuilds it from its ingredients**: it works
+out what the dish is made of from the photo, your description and the menu (a ham mini pizza: dough, tomato sauce, ham,
+cheese), finds each ingredient among the foods and proposes each as an entry with grams it estimates. When you or the menu
+give the dish's weight (*it weighs 130 g*), the grams add up to it. When you give its energy, from a website for example
+(*246 kcal per 100 g*), the model picks the grams so the entries come close to it and says how close; the values are still
+the foods'. The answer says the dish was rebuilt and lists the grams, so you can correct
+them in the chat (*more cheese, less ham*) or on the proposal's rows.
 
 !!!warning Amounts from a photo are estimates
 The model says in its answer which amounts it estimated and which matches it is unsure of. Check them before you add the entries,
