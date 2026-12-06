@@ -97,7 +97,8 @@ of a database) and **Delete**.
 
 - **A food's editor** has **Name**, **Brand**, **Category**, **Unit** (supplements), **Barcodes**, a **Photo**, the **Portions** (a name and its grams, or a count for a dish; **Add a portion**; the default),
   and the **Values per 100 g** (per unit for a supplement), with **All nutrients** for the rest. Write the label's values; an empty field is not known, which is not 0.
-- **A recipe's editor** has the **Name**, **Category**, the **Ingredients** (**Add an ingredient**), the **Final weight**, the computed **Values** and **Notes**. **Weighed in a pot** takes
+- **A recipe's editor** has the **Name**, **Category**, the **Ingredients** (**Add an ingredient**; an ingredient you don't have yet is made
+  right there with **New food**, or with **New food from label photos** and **Use** on the food the model made: it is saved among your foods and goes in the recipe), the **Final weight**, the computed **Values** and **Notes**. **Weighed in a pot** takes
   a weight from the [calculator](../kitchenware.md#in-the-iphone-app) and puts it in the final weight. **Assistant** (the sparkles in the corner) opens the
   [recipe assistant](../foods/recipes.md#the-recipe-assistant): tell it what goes in, or send a photo of the scale; it changes the recipe, and you press **Save**. The conversation is kept
   on the server with the recipe (**Clear** in the assistant starts it over), so it is there after the app was closed.

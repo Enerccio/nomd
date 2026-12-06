@@ -283,15 +283,19 @@ struct FoodEditorView: View {
     @State private var allNutrients = false
     @State private var photo: Data?
     @State private var removePhoto = false
+    /// Told of the food saved (a recipe's new ingredient).
+    let saved: ((Food) -> Void)?
 
-    init(food: Food?, kind: FoodKind) {
+    /// A new food may start with a name and a barcode (what was searched or scanned).
+    init(food: Food?, kind: FoodKind, name: String = "", barcode: String = "", saved: ((Food) -> Void)? = nil) {
         self.food = food
         self.kind = kind
-        _name = State(initialValue: food?.name ?? "")
+        self.saved = saved
+        _name = State(initialValue: food?.name ?? name)
         _brand = State(initialValue: food?.brand ?? "")
         _category = State(initialValue: food?.category ?? "")
         _notes = State(initialValue: food?.notes ?? "")
-        _barcodes = State(initialValue: food?.barcodes.joined(separator: ", ") ?? "")
+        _barcodes = State(initialValue: food?.barcodes.joined(separator: ", ") ?? barcode)
         _unitName = State(initialValue: food?.unitName ?? (kind == .supplement ? "tablet" : ""))
         _portions = State(initialValue: food?.portions ?? [])
         _defaultPortion = State(initialValue: food?.defaultPortion)
@@ -379,8 +383,9 @@ struct FoodEditorView: View {
                               unitName: kind == .supplement ? unitName : nil, portions: portions, defaultPortion: defaultPortion ?? "",
                               nutrients: values.compactMap { code, value in NutrientValue(code: code, value: value) }
                                   .sorted { $0.code < $1.code })
+        var result: Food?
         let ok = await model.attempt {
-            let saved = if let food {
+            var saved = if let food {
                 try await model.api.changeFood(food.id, input)
             } else {
                 try await model.api.createFood(input)
@@ -388,9 +393,14 @@ struct FoodEditorView: View {
             if photo != nil || removePhoto {
                 try await model.api.setFoodPhoto(saved.id, photo: photo)
                 model.forgetPhoto(food: saved.id)
+                saved.hasPhoto = photo != nil
             }
+            result = saved
         }
-        if ok { dismiss() }
+        if ok {
+            if let result { saved?(result) }
+            dismiss()
+        }
     }
 }
 

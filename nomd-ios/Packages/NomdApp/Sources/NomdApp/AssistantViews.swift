@@ -260,6 +260,8 @@ struct FoodsFromPhotosView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var conversation = Conversation()
     @State private var created: [FoodSummary] = []
+    /// Picks one of the foods made (a recipe's new ingredient); without it they open.
+    var use: ((FoodSummary) -> Void)? = nil
 
     var body: some View {
         NomdNavigation {
@@ -272,8 +274,20 @@ struct FoodsFromPhotosView: View {
                     VStack(alignment: .leading) {
                         Text("Made").font(.headline)
                         ForEach(created, id: \.id) { food in
-                            NavigationLink { FoodDetailView(id: food.id) } label: { FoodRow(food: food) }
-                                .buttonStyle(.plain)
+                            if let use {
+                                HStack {
+                                    NavigationLink { FoodDetailView(id: food.id) } label: { FoodRow(food: food) }
+                                        .buttonStyle(.plain)
+                                    Button("Use") {
+                                        use(food)
+                                        dismiss()
+                                    }
+                                    .buttonStyle(.borderedProminent)
+                                }
+                            } else {
+                                NavigationLink { FoodDetailView(id: food.id) } label: { FoodRow(food: food) }
+                                    .buttonStyle(.plain)
+                            }
                         }
                     }
                 }

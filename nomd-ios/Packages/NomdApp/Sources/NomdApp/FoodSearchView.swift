@@ -6,8 +6,13 @@ import SwiftUI
 struct FoodSearchView: View {
     enum Mode {
         case log(day: String, group: String?, groups: [MealGroup])
-        /// Picks a food with an amount.
-        case pick(title: LocalizedStringKey, picked: (FoodSummary, Double, String?) -> Void)
+        /// Picks a food with an amount; with `creates`, a new food (by hand or from label photos) can be made and picked.
+        case pick(title: LocalizedStringKey, creates: Bool = false, picked: (FoodSummary, Double, String?) -> Void)
+    }
+
+    enum Creating: String, Identifiable {
+        case byHand, fromPhotos
+        var id: String { rawValue }
     }
 
     @Environment(AppModel.self) private var model
@@ -21,6 +26,9 @@ struct FoodSearchView: View {
     @State private var chosen: FoodSummary?
     @State private var barcode: String?
     @State private var searchActive = false
+    @State private var creating: Creating?
+    /// The food just made, picked once its sheet is gone.
+    @State private var made: FoodSummary?
 
     var body: some View {
         NomdNavigation {
@@ -38,6 +46,14 @@ struct FoodSearchView: View {
                     }
                 } header: {
                     if query.isEmpty && barcode == nil && !recent.isEmpty { Text("Logged before") }
+                }
+                if creates {
+                    Section {
+                        Button { creating = .byHand } label: { Label("New food", systemImage: "carrot") }
+                        Button { creating = .fromPhotos } label: { Label("New food from label photos", systemImage: "camera.viewfinder") }
+                    } footer: {
+                        Text("The new food is saved among your foods and picked here.")
+                    }
                 }
             }
             .overlay {
@@ -87,6 +103,21 @@ struct FoodSearchView: View {
                 }
                 #endif
             }
+            .sheet(item: $creating, onDismiss: {
+                // the amount of the food just made, as of a food found
+                if let made {
+                    self.made = nil
+                    chosen = made
+                }
+            }) { creating in
+                switch creating {
+                case .byHand:
+                    FoodEditorView(food: nil, kind: .food, name: query.trimmingCharacters(in: .whitespaces),
+                                   barcode: barcode ?? "") { saved in made = saved.summary }
+                case .fromPhotos:
+                    FoodsFromPhotosView { food in made = food }
+                }
+            }
             .sheet(item: $chosen) { food in
                 switch mode {
                 case .log(let day, let group, let groups):
@@ -94,7 +125,7 @@ struct FoodSearchView: View {
                         chosen = nil
                         dismiss()
                     }
-                case .pick(_, let picked):
+                case .pick(_, _, let picked):
                     PickAmountView(food: food) { amount, portion in
                         picked(food, amount, portion)
                         chosen = nil
@@ -108,8 +139,13 @@ struct FoodSearchView: View {
     private var title: LocalizedStringKey {
         switch mode {
         case .log: "Add food"
-        case .pick(let title, _): title
+        case .pick(let title, _, _): title
         }
+    }
+
+    private var creates: Bool {
+        if case .pick(_, true, _) = mode { return true }
+        return false
     }
 
     private func scanned(_ code: String) async {

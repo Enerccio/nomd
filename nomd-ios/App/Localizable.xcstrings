@@ -8076,6 +8076,58 @@
         }
       }
     },
+    "New food from label photos" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nová potravina z fotek etikety"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neues Lebensmittel aus Etikettenfotos"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nuevo alimento a partir de fotos de la etiqueta"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nouvel aliment à partir de photos de l’étiquette"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nuovo alimento dalle foto dell’etichetta"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ラベルの写真から新しい食品"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "라벨 사진으로 새 식품"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nová potravina z fotiek etikety"
+          }
+        }
+      }
+    },
     "New piece" : {
       "localizations" : {
         "cs" : {
@@ -12752,6 +12804,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Potravina váži"
+          }
+        }
+      }
+    },
+    "The new food is saved among your foods and picked here." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nová potravina se uloží mezi vaše potraviny a vybere se zde."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das neue Lebensmittel wird bei Ihren Lebensmitteln gespeichert und hier ausgewählt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El nuevo alimento se guarda entre tus alimentos y se elige aquí."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le nouvel aliment est enregistré parmi vos aliments et choisi ici."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il nuovo alimento viene salvato tra i tuoi alimenti e scelto qui."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新しい食品はあなたの食品に保存され、ここで選ばれます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "새 식품은 내 식품에 저장되고 여기에서 선택됩니다."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nová potravina sa uloží medzi vaše potraviny a vyberie sa tu."
           }
         }
       }

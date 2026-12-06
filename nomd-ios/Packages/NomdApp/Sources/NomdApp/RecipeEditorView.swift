@@ -130,7 +130,7 @@ struct RecipeEditorView: View {
                 await loadPreview()
             }
             .sheet(isPresented: $adding) {
-                FoodSearchView(mode: .pick(title: "Ingredient") { food, amount, portion in
+                FoodSearchView(mode: .pick(title: "Ingredient", creates: true) { food, amount, portion in
                     ingredients.append(EditIngredient(food: food, amount: amount, portion: portion))
                 })
             }

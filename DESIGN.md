@@ -1093,7 +1093,8 @@ tests, `mvn -Pswift`), `NomdClient` (the HTTP client, an actor; the session in t
 - **Assistant**: logging by words and photos (the model proposes, the user changes amounts and logs), foods from
   label photos, the recipe assistant beside the recipe editor.
 - **Foods**: search and own foods, a food's page with its values and photo, new and edited own foods, recipes by weight
-  (ingredients, final weight also in a container, portions, the server's preview).
+  (ingredients, final weight also in a container, portions, the server's preview); a missing ingredient is made from
+  the ingredient picker, by hand or from label photos, and picked.
 - **Statistics**, **Supplements** (stacks with days, time and items), **Kitchenware** (pieces with their weights and
   photos, from photos too) and the **weighing calculator**.
 - **Settings**: body and daily energy (the BMR equation, activity, the deficit or surplus); nutrient targets are
