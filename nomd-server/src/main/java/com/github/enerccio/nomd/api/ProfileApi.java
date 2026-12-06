@@ -230,14 +230,23 @@ public class ProfileApi implements NomdApi.Area {
         return ApiJson.ok(profile(energyProfileService.profile()));
     }
 
+    /** The targets; energy's maximum is the daily calorie limit in force (computed when automatic), not the stored one. */
     private ApiResponse targets(ApiCall call) throws Exception {
         JsonArray array = new JsonArray();
-        for (Map.Entry<Nutrient, NutrientTarget> entry : targetService.findTargets().entrySet()) {
+        Map<Nutrient, NutrientTarget> targets = targetService.findTargets();
+        Double limit = energyProfileService.profile().limit();
+        if (limit != null && !targets.containsKey(Nutrient.ENERGY)) {
+            JsonObject json = new JsonObject();
+            json.addProperty("nutrient", Nutrient.ENERGY.getCode());
+            ApiJson.put(json, "maximum", limit);
+            array.add(json);
+        }
+        for (Map.Entry<Nutrient, NutrientTarget> entry : targets.entrySet()) {
             NutrientTarget target = entry.getValue();
             JsonObject json = new JsonObject();
             json.addProperty("nutrient", entry.getKey().getCode());
             ApiJson.put(json, "minimum", target.getMinimum());
-            ApiJson.put(json, "maximum", target.getMaximum());
+            ApiJson.put(json, "maximum", entry.getKey() == Nutrient.ENERGY ? limit : target.getMaximum());
             ApiJson.put(json, "upperLimit", target.getUpperLimit());
             array.add(json);
         }

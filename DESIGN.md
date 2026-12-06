@@ -1249,7 +1249,8 @@ basal metabolic rate equation and the daily calorie limit. Weight and body fat a
   Automatic needs what the equation needs (age, sex, height and weight, or an own BMR).
 - **Nothing computed is stored**: the profile is computed whenever it is read, by the settings page (a live preview
   while it is edited) and by the diary later, so an automatic limit always follows the latest weight. An automatic
-  limit leaves the energy target as it is.
+  limit leaves the energy target as it is, so whatever shows energy's target (the diary model's nutrients, the API's
+  `/targets`) takes the limit in force as its maximum, never the stored one.
 - **Target day**: the weight difference times 7,700 kcal/kg over the daily balance (daily energy minus limit), both
   ways; "not with this limit" when the balance leads away from the target.
 - **Charts**: the weight of the last year with the projected way to the target (weekly points on a time axis, at most

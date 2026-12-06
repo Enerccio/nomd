@@ -8,6 +8,7 @@ import com.github.enerccio.llm.commons.test.llm.MockLLMRequest;
 import com.github.enerccio.llm.commons.test.llm.MockLLMResponse;
 import com.github.enerccio.nomd.domain.collections.FoodKind;
 import com.github.enerccio.nomd.domain.collections.Nutrient;
+import com.github.enerccio.nomd.domain.collections.Sex;
 import com.github.enerccio.nomd.domain.model.impl.Biometric;
 import com.github.enerccio.nomd.domain.model.impl.Food;
 import com.github.enerccio.nomd.domain.model.impl.RecipeIngredient;
@@ -16,8 +17,10 @@ import com.github.enerccio.nomd.domain.service.BiometricService;
 import com.github.enerccio.nomd.domain.service.DiaryAssistantService;
 import com.github.enerccio.nomd.domain.service.DiaryDayService;
 import com.github.enerccio.nomd.domain.service.DiaryEntryService;
+import com.github.enerccio.nomd.domain.service.EnergyProfileService;
 import com.github.enerccio.nomd.domain.service.FoodEditService;
 import com.github.enerccio.nomd.domain.service.FoodService;
+import com.github.enerccio.nomd.domain.service.NutrientTargetService;
 import com.github.enerccio.nomd.test.NomdTestBase;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -59,6 +62,12 @@ class DiaryAssistantTest extends NomdTestBase {
 
     @Autowired
     private BiometricService biometricService;
+
+    @Autowired
+    private EnergyProfileService energyProfileService;
+
+    @Autowired
+    private NutrientTargetService targetService;
 
     private Food food(String name, double energy, double protein) throws Exception {
         Food food = new Food();
@@ -145,6 +154,32 @@ class DiaryAssistantTest extends NomdTestBase {
         assertThat(assistantService.evaluate(ai, DAY, List.of(), (n, a) -> { }, () -> false))
                 .isEqualTo("Out of rounds.");
         assertThat(llm.getCompletionRequests()).hasSize(DiaryAssistantService.MAX_TOOL_ROUNDS + 1);
+    }
+
+    @Test
+    void energysTargetIsTheBudgetInForceNotAnOldStoredOne() throws Exception {
+        login();
+        AI ai = createAI();
+        // an energy target left from a manual limit, then the limit made automatic: 40 years, 180 cm, 80 kg,
+        // Mifflin-St Jeor 1730 kcal less the default 500
+        targetService.setTarget(Nutrient.ENERGY, null, 1500.0, null);
+        UserSetting setting = settingService.getOrCreate(UserSetting.class);
+        setting.setSex(Sex.MALE);
+        setting.setAge(40, LocalDate.now());
+        setting.setHeight(180.0);
+        setting.setComputeTdee(false);
+        setting.setAutomaticCalories(true);
+        setting.setCalorieChange(500.0);
+        setting.setDiarySystemPrompt("Budget {{budget}}.\n{{nutrients}}");
+        settingService.save(setting);
+        energyProfileService.enterWeight(80, null);
+        diaryService.log(DAY, food("rice", 130, 2.7), 100, null, "Lunch");
+        llm.reply("Fine.");
+
+        assistantService.evaluate(ai, DAY, List.of(), (n, a) -> { }, () -> false);
+        String system = llm.lastCompletionRequest().getMessages("system").getFirst();
+        assertThat(system).contains("Budget 1230 kcal.").contains("Energy: 130 kcal (target: max 1230 kcal)")
+                .doesNotContain("1500");
     }
 
     @Test

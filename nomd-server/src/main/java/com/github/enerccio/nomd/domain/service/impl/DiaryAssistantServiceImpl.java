@@ -254,7 +254,7 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
                 waterEstimateService.missingWater(diaryEntryService.findDay(day))));
         data.setBiometrics(biometrics(day));
         data.setExercise(exercises(exercises));
-        data.setNutrients(nutrients(totals));
+        data.setNutrients(nutrients(totals, budget));
         data.setSelection(selection(selection));
         data.setMaxToolCalls(String.valueOf(MAX_TOOL_ROUNDS));
         return data;
@@ -1506,7 +1506,7 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
                 .append(", fiber ").append(unit(average.getOrDefault(Nutrient.FIBER, 0.0), "g"))
                 .append("; burned ").append(kcal(burnedSum / logged)).append("\n- Energy split: ")
                 .append(split(average)).append("\n\n## Average nutrients per day logged (with the targets)\n")
-                .append(nutrients(average));
+                .append(nutrients(average, energyProfileService.profile().limit()));
         return text.toString();
     }
 
@@ -1755,7 +1755,11 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
         return text.isEmpty() ? "None logged." : text.toString().strip();
     }
 
-    private String nutrients(Map<Nutrient, Double> totals) throws Exception {
+    /**
+     * The nutrients with their targets; energy's maximum is the budget given (the daily calorie limit in force, computed
+     * when it is automatic), never the energy target stored with the others, which an automatic limit leaves behind.
+     */
+    private String nutrients(Map<Nutrient, Double> totals, Double energyBudget) throws Exception {
         Map<Nutrient, NutrientTarget> targets = new EnumMap<>(Nutrient.class);
         for (NutrientTarget target : nutrientTargetService.findAllForUser()) {
             if (target.getNutrient() != null && !target.isDeleted()) {
@@ -1768,6 +1772,9 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
             NutrientTarget target = targets.get(nutrient);
             if (amount == null && target == null) {
                 continue;
+            }
+            if (nutrient == Nutrient.ENERGY) {
+                target = budgetTarget(target, energyBudget);
             }
             String symbol = nutrient.getUnit().getSymbol();
             text.append("- ").append(name(nutrient)).append(": ")
@@ -1790,6 +1797,19 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
             text.append('\n');
         }
         return text.isEmpty() ? "Nothing is known yet." : text.toString().strip();
+    }
+
+    /** Energy's target with the budget as its maximum; {@code null} when there is neither. */
+    private static NutrientTarget budgetTarget(NutrientTarget stored, Double budget) {
+        if (stored == null && budget == null) {
+            return null;
+        }
+        NutrientTarget energy = new NutrientTarget();
+        energy.setNutrient(Nutrient.ENERGY);
+        energy.setMinimum(stored == null ? null : stored.getMinimum());
+        energy.setMaximum(budget);
+        energy.setUpperLimit(stored == null ? null : stored.getUpperLimit());
+        return energy;
     }
 
     private String selection(List<Selected> selection) {
