@@ -156,6 +156,8 @@ struct RecipeEditorView: View {
                         if conversation.messages.isEmpty {
                             Text("Tell the assistant what goes into the recipe, or add photos of the scale with an ingredient, a package or the pot. It changes the recipe here; you save it. Weights come from the scale or your words, never guesses.")
                                 .font(.callout).foregroundStyle(.secondary)
+                            Text("A PDF (a restaurant's nutrition table, say) goes to the model as its text: say which items you want.")
+                                .font(.callout).foregroundStyle(.secondary)
                         }
                     }
                     .navigationTitle("Recipe assistant")
@@ -218,8 +220,8 @@ struct RecipeEditorView: View {
         }
     }
 
-    private func askAssistant(_ text: String, _ photos: [Data]) async {
-        conversation.user(text, photos)
+    private func askAssistant(_ text: String, _ photos: [Data], _ documents: [DocumentInput]) async {
+        conversation.user(text, photos, documents)
         let draft = RecipeDraftInput(name: name.isEmpty ? nil : name, ingredients: ingredients.map(\.input), finalWeight: finalWeight,
                                      portions: portions)
         do {

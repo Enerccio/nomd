@@ -288,6 +288,7 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_SURPLUS, "Surplus");
         setValue(NM_L.LABEL_LOG_FOOD, "Log");
         setValue(NM_L.LABEL_OPEN_FOOD, "Open %s");
+        setValue(NM_L.LABEL_ADD_PHOTOS_OR_PDF, "Add photos or PDF");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Uninstalled");
@@ -550,6 +551,7 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.ERROR_WEBHOOK_SAVE, "The webhook was not saved: %s");
         setValue(NM_L.ERROR_WATER_ESTIMATE_FAILED, "Estimating water failed: %s");
         setValue(NM_L.ERROR_SETTINGS_CHANGED_ELSEWHERE, "The settings were changed elsewhere since this page was opened (another window, the phone or a food's page). They are shown again as they are now: make your change once more.");
+        setValue(NM_L.ERROR_NOT_A_PDF, "%s can't be read as a PDF.");
 
         // --- MSG ---
         setValue(NM_L.MSG_EXTENSION_INSTALLED_SUCCESS, "Extension loaded successfully.");
@@ -738,6 +740,9 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_TRACKING_START_HINT, "Nothing dated before this day is shown anywhere (the diary, measurements, statistics, the assistant, the phone) and it cannot be changed, but it is kept. Empty: everything is shown.");
         setValue(NM_L.MSG_NET_ENERGY_HINT, "An estimate: your daily energy (BMR, or TDEE when it is computed) and the logged exercise (unless the TDEE has it) less what you ate. About 7,700 kcal is a kilogram of body fat. Until the day is over it counts the whole day's energy.");
         setValue(NM_L.MSG_LOG_FOOD_HINT, "Adds the food to the diary, on the day the diary is on (today, or the day you left it on).");
+        setValue(NM_L.MSG_DOCUMENT_CHIP, "%s (%d page(s))");
+        setValue(NM_L.MSG_DOCUMENT_SCANNED_CHIP, "%s (%d page(s), a scan: the model reads its pages as pictures)");
+        setValue(NM_L.MSG_PDF_HINT, "A PDF (a restaurant's nutrition table, say) goes to the model as its text: say which items you want.");
         setValue(NM_L.DESC_USERNAME, "Your name: the full name of your account, else the login.");
         setValue(NM_L.DESC_LANGUAGE, "The language of the interface, the one to answer in.");
         setValue(NM_L.DESC_TODAY, "Today's date.");

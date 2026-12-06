@@ -289,6 +289,7 @@ public class NomdLocalizationBundleCZ extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_SURPLUS, "Přebytek");
         setValue(NM_L.LABEL_LOG_FOOD, "Zapsat");
         setValue(NM_L.LABEL_OPEN_FOOD, "Otevřít %s");
+        setValue(NM_L.LABEL_ADD_PHOTOS_OR_PDF, "Přidat fotky nebo PDF");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Odinstalováno");
@@ -551,6 +552,7 @@ public class NomdLocalizationBundleCZ extends TextBundleBase<NM_L> {
         setValue(NM_L.ERROR_WEBHOOK_SAVE, "Webhook nebyl uložen: %s");
         setValue(NM_L.ERROR_WATER_ESTIMATE_FAILED, "Odhad vody selhal: %s");
         setValue(NM_L.ERROR_SETTINGS_CHANGED_ELSEWHERE, "Nastavení se od otevření této stránky změnilo jinde (v jiném okně, v telefonu nebo na stránce potraviny). Znovu se zobrazuje tak, jak je teď: proveďte změnu ještě jednou.");
+        setValue(NM_L.ERROR_NOT_A_PDF, "%s nelze přečíst jako PDF.");
 
         // --- MSG ---
         setValue(NM_L.MSG_EXTENSION_INSTALLED_SUCCESS, "Rozšíření bylo úspěšně načteno.");
@@ -739,6 +741,9 @@ public class NomdLocalizationBundleCZ extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_TRACKING_START_HINT, "Nic s datem před tímto dnem se nikde nezobrazuje (deník, měření, statistiky, asistent, telefon) a nelze to měnit, ale zůstává uloženo. Prázdné: zobrazuje se vše.");
         setValue(NM_L.MSG_NET_ENERGY_HINT, "Odhad: vaše denní energie (BMR, nebo TDEE, pokud se počítá) a zapsaný pohyb (pokud ho TDEE nezahrnuje) mínus to, co jste snědli. Asi 7 700 kcal je kilogram tělesného tuku. Dokud den neskončí, počítá s energií celého dne.");
         setValue(NM_L.MSG_LOG_FOOD_HINT, "Přidá potravinu do deníku, na den, na kterém deník je (dnešek, nebo den, na kterém jste ho nechali).");
+        setValue(NM_L.MSG_DOCUMENT_CHIP, "%s (stran: %d)");
+        setValue(NM_L.MSG_DOCUMENT_SCANNED_CHIP, "%s (stran: %d, sken: model čte stránky jako obrázky)");
+        setValue(NM_L.MSG_PDF_HINT, "PDF (třeba nutriční tabulka restaurace) dostane model jako text: napište, které položky chcete.");
         setValue(NM_L.DESC_USERNAME, "Vaše jméno: celé jméno účtu, jinak přihlašovací jméno.");
         setValue(NM_L.DESC_LANGUAGE, "Jazyk rozhraní, ve kterém se má odpovídat.");
         setValue(NM_L.DESC_TODAY, "Dnešní datum.");

@@ -2,16 +2,22 @@
 import PhotosUI
 import SwiftUI
 import UIKit
+import NomdProtocol
+import UniformTypeIdentifiers
 import Vision
 import VisionKit
 
-/// Adds photos: the camera (where the phone has one) or the library. Gives the photos ready to send (JPEG, scaled).
+/// Adds photos: the camera (where the phone has one), the library or the clipboard (the system's Paste).
+/// Gives the photos ready to send (JPEG, scaled). With `addDocuments` it also picks PDFs from Files (a restaurant's
+/// nutrition table) and pastes a copied PDF.
 struct PhotoButton<Label: View>: View {
     var multiple = true
     let add: ([Data]) -> Void
+    var addDocuments: (([DocumentInput]) -> Void)? = nil
     @ViewBuilder let label: () -> Label
     @State private var camera = false
     @State private var library = false
+    @State private var files = false
     @State private var picked: [PhotosPickerItem] = []
 
     var body: some View {
@@ -20,6 +26,14 @@ struct PhotoButton<Label: View>: View {
                 Button { camera = true } label: { SwiftUI.Label("Take a photo", systemImage: "camera") }
             }
             Button { library = true } label: { SwiftUI.Label(multiple ? "Choose photos" : "Choose a photo", systemImage: "photo.on.rectangle") }
+            if addDocuments != nil {
+                Button { files = true } label: { SwiftUI.Label("Choose PDFs", systemImage: "doc.text") }
+            }
+            // the system's paste button: it reads the clipboard without iOS asking to allow pasting, and is off
+            // while the clipboard holds nothing it takes
+            PasteButton(supportedContentTypes: addDocuments == nil ? [.image] : [.image, .pdf]) { providers in
+                Task { await paste(providers) }
+            }
         } label: {
             label()
         }
@@ -37,6 +51,11 @@ struct PhotoButton<Label: View>: View {
                 if !photos.isEmpty { add(photos) }
             }
         }
+        .fileImporter(isPresented: $files, allowedContentTypes: [.pdf], allowsMultipleSelection: true) { result in
+            guard let urls = try? result.get() else { return }
+            let documents = urls.compactMap(Documents.read)
+            if !documents.isEmpty { addDocuments?(documents) }
+        }
         .fullScreenCover(isPresented: $camera) {
             CameraView { image in
                 camera = false
@@ -44,6 +63,148 @@ struct PhotoButton<Label: View>: View {
             }
             .ignoresSafeArea()
         }
+    }
+
+    /// Adds the pictures (and PDFs) pasted.
+    private func paste(_ providers: [NSItemProvider]) async {
+        var photos: [Data] = []
+        var documents: [DocumentInput] = []
+        for provider in providers {
+            if addDocuments != nil, provider.hasItemConformingToTypeIdentifier(UTType.pdf.identifier) {
+                if let data = await Self.load(provider, .pdf), data.count <= Documents.maxBytes,
+                   data.starts(with: Array("%PDF".utf8)) {
+                    let name = provider.suggestedName.map { $0.hasSuffix(".pdf") ? $0 : $0 + ".pdf" }
+                        ?? (documents.isEmpty ? "pasted.pdf" : "pasted-\(documents.count + 1).pdf")
+                    documents.append(DocumentInput(name: name, data: data))
+                }
+            } else if let data = await Self.load(provider, .image), let photo = Photos.prepared(data) {
+                photos.append(photo)
+            }
+        }
+        if !multiple { photos = Array(photos.prefix(1)) }
+        await MainActor.run {
+            if !photos.isEmpty { add(photos) }
+            if !documents.isEmpty { addDocuments?(documents) }
+        }
+    }
+
+    private static func load(_ provider: NSItemProvider, _ type: UTType) async -> Data? {
+        await withCheckedContinuation { continuation in
+            _ = provider.loadDataRepresentation(for: type) { data, _ in continuation.resume(returning: data) }
+        }
+    }
+}
+
+/// The text field of a chat whose Paste (the edit menu, ⌘V) also takes the clipboard's pictures, and PDFs with
+/// `pasteDocuments`, beside text: SwiftUI's field pastes text only. 1 to 5 lines, then it scrolls.
+struct ChatTextField: View {
+    let placeholder: LocalizedStringKey
+    @Binding var text: String
+    @Binding var focused: Bool
+    var pastePhotos: (([Data]) -> Void)? = nil
+    var pasteDocuments: (([DocumentInput]) -> Void)? = nil
+
+    var body: some View {
+        PastingTextView(text: $text, focused: $focused, pastePhotos: pastePhotos, pasteDocuments: pasteDocuments)
+            .overlay(alignment: .topLeading) {
+                if text.isEmpty {
+                    Text(placeholder).foregroundStyle(.tertiary).lineLimit(1)
+                        .padding(.horizontal, 9).padding(.vertical, 8)
+                        .allowsHitTesting(false)
+                }
+            }
+            .background(Color(uiColor: .systemBackground), in: RoundedRectangle(cornerRadius: 6))
+            .overlay(RoundedRectangle(cornerRadius: 6).stroke(Color(uiColor: .separator), lineWidth: 0.5))
+    }
+}
+
+private struct PastingTextView: UIViewRepresentable {
+    @Binding var text: String
+    @Binding var focused: Bool
+    let pastePhotos: (([Data]) -> Void)?
+    let pasteDocuments: (([DocumentInput]) -> Void)?
+
+    final class View: UITextView {
+        var pastePhotos: (([Data]) -> Void)?
+        var pasteDocuments: (([DocumentInput]) -> Void)?
+
+        /// Whether the clipboard holds something the chat takes besides text.
+        private var attachable: Bool {
+            let board = UIPasteboard.general
+            return pastePhotos != nil && board.hasImages
+                || pasteDocuments != nil && board.contains(pasteboardTypes: [UTType.pdf.identifier])
+        }
+
+        override func canPerformAction(_ action: Selector, withSender sender: Any?) -> Bool {
+            if action == #selector(paste(_:)) && attachable { return true }
+            return super.canPerformAction(action, withSender: sender)
+        }
+
+        override func paste(_ sender: Any?) {
+            guard attachable else { return super.paste(sender) }
+            let board = UIPasteboard.general
+            var documents: [DocumentInput] = []
+            if pasteDocuments != nil {
+                for item in board.items {
+                    if let data = item[UTType.pdf.identifier] as? Data, data.count <= Documents.maxBytes,
+                       data.starts(with: Array("%PDF".utf8)) {
+                        documents.append(DocumentInput(name: documents.isEmpty ? "pasted.pdf" : "pasted-\(documents.count + 1).pdf",
+                                                       data: data))
+                    }
+                }
+            }
+            let photos = pastePhotos == nil ? [] : (board.images ?? []).compactMap { Photos.prepared($0) }
+            if !photos.isEmpty { pastePhotos?(photos) }
+            if !documents.isEmpty { pasteDocuments?(documents) }
+            // a picture copied in Safari comes with its address: the picture is what is pasted
+            if photos.isEmpty && documents.isEmpty { super.paste(sender) }
+        }
+    }
+
+    final class Coordinator: NSObject, UITextViewDelegate {
+        var parent: PastingTextView
+
+        init(_ parent: PastingTextView) { self.parent = parent }
+
+        func textViewDidChange(_ textView: UITextView) {
+            parent.text = textView.text
+            textView.invalidateIntrinsicContentSize()
+        }
+
+        func textViewDidBeginEditing(_ textView: UITextView) { if !parent.focused { parent.focused = true } }
+
+        func textViewDidEndEditing(_ textView: UITextView) { if parent.focused { parent.focused = false } }
+    }
+
+    func makeCoordinator() -> Coordinator { Coordinator(self) }
+
+    func makeUIView(context: Context) -> View {
+        let view = View()
+        view.delegate = context.coordinator
+        view.font = .preferredFont(forTextStyle: .body)
+        view.adjustsFontForContentSizeCategory = true
+        view.backgroundColor = .clear
+        view.textContainerInset = UIEdgeInsets(top: 8, left: 4, bottom: 8, right: 4)
+        view.isScrollEnabled = false
+        view.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        return view
+    }
+
+    func updateUIView(_ view: View, context: Context) {
+        context.coordinator.parent = self
+        view.pastePhotos = pastePhotos
+        view.pasteDocuments = pasteDocuments
+        if view.text != text { view.text = text }
+        if !focused && view.isFirstResponder { view.resignFirstResponder() }
+    }
+
+    func sizeThatFits(_ proposal: ProposedViewSize, uiView view: View, context: Context) -> CGSize? {
+        let width = proposal.width ?? 200
+        let line = view.font?.lineHeight ?? 20
+        let most = line * 5 + view.textContainerInset.top + view.textContainerInset.bottom
+        let height = view.sizeThatFits(CGSize(width: width, height: .greatestFiniteMagnitude)).height
+        view.isScrollEnabled = height > most
+        return CGSize(width: width, height: min(height, most))
     }
 }
 
@@ -155,6 +316,51 @@ private struct ScannerView: UIViewControllerRepresentable {
                     scanner.stopScanning()
                     found(value)
                     return
+                }
+            }
+        }
+    }
+}
+
+/// PDFs picked to send.
+enum Documents {
+    /// The most a PDF may weigh.
+    static let maxBytes = 20 * 1024 * 1024
+
+    /// The PDF at the URL Files gave, `nil` when it can't be read or is too large.
+    static func read(_ url: URL) -> DocumentInput? {
+        let scoped = url.startAccessingSecurityScopedResource()
+        defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+        guard let data = try? Data(contentsOf: url), data.count <= maxBytes, data.starts(with: Array("%PDF".utf8)) else {
+            return nil
+        }
+        return DocumentInput(name: url.lastPathComponent, data: data)
+    }
+}
+
+/// PDFs to send, each with its name and a button that removes it.
+struct DocumentStrip: View {
+    @Binding var documents: [DocumentInput]
+
+    var body: some View {
+        if !documents.isEmpty {
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack {
+                    ForEach(Array(documents.enumerated()), id: \.offset) { index, document in
+                        HStack(spacing: 4) {
+                            Image(systemName: "doc.text")
+                            Text(document.name ?? "PDF").lineLimit(1)
+                            Button {
+                                documents.remove(at: index)
+                            } label: {
+                                Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary)
+                            }
+                            .accessibilityLabel("Remove")
+                        }
+                        .font(.footnote)
+                        .padding(.horizontal, 8).padding(.vertical, 6)
+                        .background(Color.secondary.opacity(0.12), in: Capsule())
+                    }
                 }
             }
         }

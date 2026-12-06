@@ -20,6 +20,7 @@ import com.github.enerccio.nomd.domain.model.impl.Food;
 import com.github.enerccio.nomd.domain.model.impl.RecipeChat;
 import com.github.enerccio.nomd.domain.model.impl.RecipeIngredient;
 import com.github.enerccio.nomd.domain.model.impl.settings.UserSetting;
+import com.github.enerccio.nomd.domain.assistant.Documents;
 import com.github.enerccio.nomd.domain.service.DiaryAssistantService;
 import com.github.enerccio.nomd.domain.service.DiaryDayService;
 import com.github.enerccio.nomd.domain.service.FoodService;
@@ -38,13 +39,16 @@ import java.util.Map;
  * The language model in the API, the same turns as the web's dialogs (each call is one turn: the app keeps the
  * conversation and sends it whole): logging food from words and photos (a proposal the user accepts), foods from label
  * photos, the recipe assistant, a piece of kitchenware from a photo, a question about the diary, and the evaluation of a
- * day. A message is {@code {"role": "user"|"assistant", "text": ..., "images": [base64 JPEG...]}}. The model is the
- * user's default model; 409 when there is none, or when photos go to a model that is not multimodal.
+ * day. A message is {@code {"role": "user"|"assistant", "text": ..., "images": [base64 JPEG...], "documents":
+ * [{"name": ..., "data": base64 PDF}...]}}: a PDF goes to the model as its text (a scan as pictures of its pages). The
+ * model is the user's default model; 409 when there is none, or when photos go to a model that is not multimodal.
  */
 public class AssistantApi implements NomdApi.Area {
 
     /** A turn that has not answered in this long is given up (the app waits as long). */
     private static final int MAX_IMAGES = 8;
+    /** The most documents in one conversation. */
+    private static final int MAX_DOCUMENTS = 8;
 
     @Autowired
     private ApiViews views;
@@ -104,13 +108,15 @@ public class AssistantApi implements NomdApi.Area {
     private static List<LLMChatMessage> conversation(JsonObject body) {
         List<LLMChatMessage> conversation = new ArrayList<>();
         int images = 0;
+        int documents = 0;
         for (JsonObject item : ApiJson.objects(body, "messages")) {
             String role = ApiJson.string(item, "role");
             String text = ApiJson.string(item, "text");
             boolean user = role == null || role.equalsIgnoreCase("user");
             List<String> photos = ApiJson.strings(item, "images");
+            List<JsonObject> pdfs = ApiJson.objects(item, "documents");
             if (text == null) {
-                text = photos.isEmpty() ? "" : "(Photos only.)";
+                text = !photos.isEmpty() ? "(Photos only.)" : !pdfs.isEmpty() ? Documents.ONLY : "";
             }
             LLMChatMessage message = LLMChatMessage.of(user ? LLMRole.USER : LLMRole.ASSISTANT, text);
             for (String photo : photos) {
@@ -126,6 +132,26 @@ public class AssistantApi implements NomdApi.Area {
                 message.addAttachment(LLMAttachment.of(LLMAttachment.Kind.IMAGE, "image/jpeg", "photo-" + images + ".jpg",
                         Photos.scaled(data)));
             }
+            List<Documents.Document> read = new ArrayList<>();
+            for (JsonObject pdf : pdfs) {
+                if (++documents > MAX_DOCUMENTS) {
+                    throw new IllegalArgumentException("Too many documents in one conversation");
+                }
+                String name = ApiJson.string(pdf, "name");
+                name = name == null || name.isBlank() ? "document-" + documents + ".pdf" : name.strip();
+                byte[] data;
+                try {
+                    data = ApiJson.bytes(pdf, "data");
+                } catch (IllegalArgumentException e) {
+                    throw new IllegalArgumentException("A document is not base64");
+                }
+                try {
+                    read.add(Documents.read(name, data));
+                } catch (java.io.IOException e) {
+                    throw new IllegalArgumentException(name + " can't be read as a PDF");
+                }
+            }
+            Documents.addTo(message, read);
             conversation.add(message);
         }
         if (conversation.isEmpty() || conversation.getLast().getRole() != LLMRole.USER) {

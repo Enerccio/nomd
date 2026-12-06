@@ -289,6 +289,7 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_SURPLUS, "超過分");
         setValue(NM_L.LABEL_LOG_FOOD, "記録");
         setValue(NM_L.LABEL_OPEN_FOOD, "%sを開く");
+        setValue(NM_L.LABEL_ADD_PHOTOS_OR_PDF, "写真またはPDFを追加");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "アンインストール済み");
@@ -551,6 +552,7 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.ERROR_WEBHOOK_SAVE, "Webhookを保存できませんでした: %s");
         setValue(NM_L.ERROR_WATER_ESTIMATE_FAILED, "水分の推定に失敗しました: %s");
         setValue(NM_L.ERROR_SETTINGS_CHANGED_ELSEWHERE, "このページを開いた後に、設定が別の場所(別のウィンドウ、スマートフォン、食品のページ)で変更されました。現在の設定を表示し直しました。もう一度変更してください。");
+        setValue(NM_L.ERROR_NOT_A_PDF, "%s はPDFとして読み込めません。");
 
         // --- MSG ---
         setValue(NM_L.MSG_EXTENSION_INSTALLED_SUCCESS, "拡張機能を読み込みました。");
@@ -739,6 +741,9 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_TRACKING_START_HINT, "この日より前の日付のものは、どこにも表示されず(日記、測定、統計、アシスタント、スマートフォン)変更もできませんが、保存は続きます。空欄:すべて表示します。");
         setValue(NM_L.MSG_NET_ENERGY_HINT, "推定値:1日のエネルギー(基礎代謝、または計算している場合はTDEE)と記録した運動(TDEEに含まれない場合)から、食べた分を引いたものです。体脂肪1 kgは約7,700 kcalです。1日が終わるまでは、その日全体のエネルギーで計算します。");
         setValue(NM_L.MSG_LOG_FOOD_HINT, "日記が表示している日(今日、または最後に開いていた日)にこの食品を追加します。");
+        setValue(NM_L.MSG_DOCUMENT_CHIP, "%s（%dページ）");
+        setValue(NM_L.MSG_DOCUMENT_SCANNED_CHIP, "%s（%dページ、スキャン：モデルはページを画像として読みます）");
+        setValue(NM_L.MSG_PDF_HINT, "PDF（たとえばレストランの栄養成分表）はテキストとしてモデルに渡されます。必要な品目を伝えてください。");
         setValue(NM_L.DESC_USERNAME, "あなたの名前：アカウントの氏名。ない場合はログイン名。");
         setValue(NM_L.DESC_LANGUAGE, "インターフェースの言語。回答に使う言語です。");
         setValue(NM_L.DESC_TODAY, "今日の日付。");

@@ -289,6 +289,7 @@ public class NomdLocalizationBundleES extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_SURPLUS, "Superávit");
         setValue(NM_L.LABEL_LOG_FOOD, "Registrar");
         setValue(NM_L.LABEL_OPEN_FOOD, "Abrir %s");
+        setValue(NM_L.LABEL_ADD_PHOTOS_OR_PDF, "Añadir fotos o PDF");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Desinstalado");
@@ -551,6 +552,7 @@ public class NomdLocalizationBundleES extends TextBundleBase<NM_L> {
         setValue(NM_L.ERROR_WEBHOOK_SAVE, "El webhook no se guardó: %s");
         setValue(NM_L.ERROR_WATER_ESTIMATE_FAILED, "La estimación del agua falló: %s");
         setValue(NM_L.ERROR_SETTINGS_CHANGED_ELSEWHERE, "Los ajustes se cambiaron en otro lugar desde que se abrió esta página (otra ventana, el teléfono o la página de un alimento). Se muestran de nuevo tal como están ahora: vuelva a hacer su cambio.");
+        setValue(NM_L.ERROR_NOT_A_PDF, "%s no se puede leer como PDF.");
 
         // --- MSG ---
         setValue(NM_L.MSG_EXTENSION_INSTALLED_SUCCESS, "Extensión cargada correctamente.");
@@ -739,6 +741,9 @@ public class NomdLocalizationBundleES extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_TRACKING_START_HINT, "Nada fechado antes de este día se muestra en ningún sitio (el diario, las mediciones, las estadísticas, el asistente, el teléfono) ni se puede cambiar, pero se conserva. Vacío: se muestra todo.");
         setValue(NM_L.MSG_NET_ENERGY_HINT, "Una estimación: su energía diaria (metabolismo basal, o TDEE si se calcula) y el ejercicio registrado (salvo que el TDEE ya lo incluya) menos lo que ha comido. Unas 7700 kcal son un kilogramo de grasa corporal. Hasta que el día termina, cuenta la energía del día entero.");
         setValue(NM_L.MSG_LOG_FOOD_HINT, "Añade el alimento al diario, en el día en que está el diario (hoy, o el día en que lo dejó).");
+        setValue(NM_L.MSG_DOCUMENT_CHIP, "%s (%d página(s))");
+        setValue(NM_L.MSG_DOCUMENT_SCANNED_CHIP, "%s (%d página(s), un escaneo: el modelo lee las páginas como imágenes)");
+        setValue(NM_L.MSG_PDF_HINT, "Un PDF (por ejemplo, la tabla nutricional de un restaurante) llega al modelo como texto: di qué productos quieres.");
         setValue(NM_L.DESC_USERNAME, "Tu nombre: el nombre completo de tu cuenta o, si no, el nombre de usuario.");
         setValue(NM_L.DESC_LANGUAGE, "El idioma de la interfaz, el que se debe usar para responder.");
         setValue(NM_L.DESC_TODAY, "La fecha de hoy.");

@@ -242,6 +242,7 @@ public final class NomdCssStyles {
     public static final String PHOTO_UPLOAD = "photo-upload";
     public static final String PHOTO_THUMBNAILS = "photo-thumbnails";
     public static final String PHOTO_THUMBNAIL = "photo-thumbnail";
+    public static final String PHOTO_DOCUMENT = "photo-document";
     public static final String PHOTO_TALK = "photo-talk";
     public static final String PHOTO_MESSAGES = "photo-messages";
     public static final String PHOTO_TOTAL = "photo-total";

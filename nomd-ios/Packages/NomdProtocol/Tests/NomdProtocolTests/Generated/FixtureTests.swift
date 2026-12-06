@@ -51,14 +51,14 @@ import Testing
 
     @Test func chatMessage() throws {
         let json = #"""
-{"role":"text","text":"text","images":["bm9tZA=="]}
+{"role":"text","text":"text","images":["bm9tZA=="],"documents":[{"name":"text","data":"bm9tZA=="}]}
 """#
         try roundTrip(ChatMessage.self, json)
     }
 
     @Test func chatRequest() throws {
         let json = #"""
-{"day":"2026-12-04","messages":[{"role":"text","text":"text","images":["bm9tZA=="]}]}
+{"day":"2026-12-04","messages":[{"role":"text","text":"text","images":["bm9tZA=="],"documents":[{"name":"text","data":"bm9tZA=="}]}]}
 """#
         try roundTrip(ChatRequest.self, json)
     }
@@ -138,6 +138,13 @@ import Testing
 {"id":"text","day":"2026-12-04","food":{"id":"text","name":"text","brand":"text","kind":"food","own":true,"perUnit":true,"unitName":"text","source":"text","energy":1.5,"protein":1.5,"carbs":1.5,"fat":1.5,"portions":[{"key":"text","name":"text","grams":1.5,"servings":1.5}],"defaultPortion":"text","lastAmount":1.5,"lastPortion":"text","hasPhoto":true},"amount":1.5,"portion":"text","unitLabel":"text","grams":1.5,"mealGroup":"text","time":"08:15","fromStack":true,"energy":1.5,"protein":1.5,"carbs":1.5,"fat":1.5}
 """#
         try roundTrip(DiaryEntry.self, json)
+    }
+
+    @Test func documentInput() throws {
+        let json = #"""
+{"name":"text","data":"bm9tZA=="}
+"""#
+        try roundTrip(DocumentInput.self, json)
     }
 
     @Test func done() throws {
@@ -233,7 +240,7 @@ import Testing
 
     @Test func foodsRequest() throws {
         let json = #"""
-{"messages":[{"role":"text","text":"text","images":["bm9tZA=="]}]}
+{"messages":[{"role":"text","text":"text","images":["bm9tZA=="],"documents":[{"name":"text","data":"bm9tZA=="}]}]}
 """#
         try roundTrip(FoodsRequest.self, json)
     }
@@ -289,7 +296,7 @@ import Testing
 
     @Test func logRequest() throws {
         let json = #"""
-{"day":"2026-12-04","mealGroup":"text","messages":[{"role":"text","text":"text","images":["bm9tZA=="]}],"proposal":[{"food":"text","amount":1.5,"portion":"text","amountText":"text","note":"text"}]}
+{"day":"2026-12-04","mealGroup":"text","messages":[{"role":"text","text":"text","images":["bm9tZA=="],"documents":[{"name":"text","data":"bm9tZA=="}]}],"proposal":[{"food":"text","amount":1.5,"portion":"text","amountText":"text","note":"text"}]}
 """#
         try roundTrip(LogRequest.self, json)
     }
@@ -443,7 +450,7 @@ import Testing
 
     @Test func recipeRequest() throws {
         let json = #"""
-{"recipe":"text","draft":{"name":"text","ingredients":[{"food":"text","amount":1.5,"portion":"text"}],"finalWeight":1.5,"portions":[{"key":"text","name":"text","grams":1.5,"servings":1.5}]},"messages":[{"role":"text","text":"text","images":["bm9tZA=="]}]}
+{"recipe":"text","draft":{"name":"text","ingredients":[{"food":"text","amount":1.5,"portion":"text"}],"finalWeight":1.5,"portions":[{"key":"text","name":"text","grams":1.5,"servings":1.5}]},"messages":[{"role":"text","text":"text","images":["bm9tZA=="],"documents":[{"name":"text","data":"bm9tZA=="}]}]}
 """#
         try roundTrip(RecipeRequest.self, json)
     }

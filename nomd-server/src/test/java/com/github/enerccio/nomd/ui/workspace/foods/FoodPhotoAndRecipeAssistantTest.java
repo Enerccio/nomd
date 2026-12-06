@@ -166,6 +166,31 @@ class FoodPhotoAndRecipeAssistantTest extends PlatformUITestBase {
     }
 
     @Test
+    void aPdfGoesToTheRecipeAssistantAsItsTextAndOnlyItsNameIsKept() throws Exception {
+        login();
+        // not multimodal: a PDF with text needs no pictures
+        createAI();
+        Food recipe = new Food();
+        recipe.setKind(FoodKind.RECIPE);
+        FoodItemView view = new FoodItemView(recipe, () -> { }, f -> { });
+        UI.getCurrent().add(view.create());
+        llm.enqueue(MockLLMResponse.text("The Big Burger is not among your foods; shall I create it?"));
+        RecipeAssistantDialog assistant = view.assistantForTest();
+        assistant.sendForTest(Map.of("menu.pdf", com.github.enerccio.nomd.domain.assistant.TestPdfs.text(
+                "Item  Serving  Energy  Fat  Carbs  Protein", "Big Burger  215 g  540 kcal  28 g  45 g  25 g")), "Add a Big Burger");
+        waitFor(assistant::isWorking);
+
+        assertThat(llm.getCompletionRequests().getFirst().getLastMessage().content())
+                .startsWith("Add a Big Burger").contains("Big Burger  215 g").contains("menu.pdf");
+        assertThat(assistant.conversationForTest().getFirst().getAttachments()).isEmpty();
+        assertThat(recipeChatService.load(com.github.enerccio.nomd.domain.model.impl.RecipeChat.NEW))
+                .first().satisfies(kept -> {
+                    assertThat(kept.text()).isEqualTo("Add a Big Burger\n\n[menu.pdf]");
+                    assertThat(kept.photos()).isZero();
+                });
+    }
+
+    @Test
     void aRefusedCallKeepsWhatWasAddedBefore() throws Exception {
         login();
         createAI();

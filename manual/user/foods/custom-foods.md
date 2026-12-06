@@ -133,11 +133,11 @@ After saving you are told *Food saved.*, and how many diary entries follow the n
 
 ## Foods from photos
 
-**Foods from photos** (in the list) makes the foods of packages you have at hand by looking at them. It needs a
-[language model](../language-models.md) that is marked **Multimodal**.
+**Foods from photos** (in the list) makes the foods of packages you have at hand by looking at them, or of the items a
+restaurant lists in a PDF. Photos need a [language model](../language-models.md) that is marked **Multimodal**.
 
-1. Press **Add photos** and pick the photos (or paste copied pictures with Ctrl+V / Cmd+V): the front of the package, its nutrition table, the barcode. Several products can
-   be on the photos.
+1. Press **Add photos or PDF** and pick the photos (or paste copied pictures with Ctrl+V / Cmd+V): the front of the package, its nutrition table, the barcode. Several products can
+   be on the photos. A PDF goes there too, see [Foods from a PDF](#foods-from-a-pdf).
 2. Write in **Description** what helps: *the label is on the second photo*.
 3. Press **Find the foods**. The model finds each product among your foods and the databases, by its name, brand or barcode,
    and makes the missing ones from the label it reads.
@@ -157,3 +157,16 @@ photo.
 
 The foods stay when you close the dialog. **Check them against the packages**: a reading of a label by a model is never as safe as
 typing it yourself.
+
+### Foods from a PDF
+
+Fast-food chains and restaurants often publish one PDF with the nutrition of everything they sell. Add it with **Add photos
+or PDF** like a photo, and say in **Description** which items you want (*the Big Burger and the small fries*; *all the
+salads*). nomd reads the PDF's text and the model gets it as text, so any language model will do, not only a multimodal
+one. A PDF that is a scan (pictures of pages, no text) is sent as pictures of its first 8 pages instead, and that needs a
+multimodal model; its chip under the button says so.
+
+The model takes an item's row as the table prints it. When the table gives values per serving, the food is made from the
+serving's weight in the table, and the serving becomes a portion; an item whose table gives no weight is not made (the model
+says so). A long PDF is cut off after 80,000 characters of text.
+

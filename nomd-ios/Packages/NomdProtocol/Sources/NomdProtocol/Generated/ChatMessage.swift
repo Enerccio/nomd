@@ -11,10 +11,13 @@ public struct ChatMessage: Codable, Hashable, Sendable {
     public var text: String?
     /// JPEG photos (the user's).
     public var images: [Data]?
+    /// PDFs (the user's).
+    public var documents: [DocumentInput]?
 
-    public init(role: String, text: String? = nil, images: [Data]? = nil) {
+    public init(role: String, text: String? = nil, images: [Data]? = nil, documents: [DocumentInput]? = nil) {
         self.role = role
         self.text = text
         self.images = images
+        self.documents = documents
     }
 }

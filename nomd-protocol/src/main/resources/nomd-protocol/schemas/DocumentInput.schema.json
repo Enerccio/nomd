@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/DocumentInput.schema.json",
+  "title": "DocumentInput",
+  "description": "A PDF the user adds beside photos (a restaurant's nutrition table): the model gets its text, or pictures of its pages when it is a scan (then the model must be multimodal).",
+  "type": "object",
+  "required": [
+    "data"
+  ],
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "The file's name, e.g. nutrition.pdf."
+    },
+    "data": {
+      "type": "string",
+      "contentEncoding": "base64",
+      "description": "The PDF."
+    }
+  }
+}

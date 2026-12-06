@@ -45,6 +45,14 @@ entry are the food's own for the amount.
 | **foods from label photos** (Foods section) | `PhotoLogDialog` without a day; `/assistant/foods` | `foodsFromPhotos` |
 | the **recipe assistant** | `RecipeAssistantDialog`; `/assistant/recipe`, `/assistant/recipe/chat/{recipe}` (kept conversation) | `recipeTurn` (stores the conversation through `RecipeChatService`) |
 | **cookware from photos** | `KitchenwarePhotoDialog`; `/assistant/cookware` | `cookwareFromPhotos` |
+
+PDFs go with the photos to logging, foods from photos and the recipe assistant (the web's upload takes `.pdf`, the API's
+message has `documents`, the iPhone picks them from Files). `domain.assistant.Documents` reads one with PDFBox: its text
+(sorted by position, so a table's rows stay rows; at most 80,000 characters) is put after the user's words in a
+`<document name="…">` block, so any model takes it; a PDF with (almost) no text is a scan, sent as JPEG pictures of its first
+8 pages, which needs a multimodal model. The recipe assistant keeps only the document's name (`Documents.withoutTexts`). The
+built-in prompts and `create_food` treat a document like a label: an item's row as printed, per serving with the serving's
+weight.
 | **water of foods without one** | `WaterEstimateDialog` (the water bar's menu, the Foods section, a food's page) | `estimateWater` (`WaterTools`, `DiaryPrompts.WATER`, at most `WATER_CHUNK` foods a request); stored by `WaterEstimateService.save` |
 | translating names of food databases and activities | Admin → Food databases | `NameTranslationService` (see [Food databases](food-databases.md)) |
 

@@ -278,6 +278,7 @@ public enum NM_L implements LocalizationKey {
     LABEL_SURPLUS,
     LABEL_LOG_FOOD,
     LABEL_OPEN_FOOD,
+    LABEL_ADD_PHOTOS_OR_PDF,
 
     // --- ENUM ---
     ENUM_BUNDLE_STATE_UNINSTALLED,
@@ -540,6 +541,7 @@ public enum NM_L implements LocalizationKey {
     ERROR_WEBHOOK_SAVE,
     ERROR_WATER_ESTIMATE_FAILED,
     ERROR_SETTINGS_CHANGED_ELSEWHERE,
+    ERROR_NOT_A_PDF,
 
     // --- MSG ---
     MSG_EXTENSION_INSTALLED_SUCCESS,
@@ -728,6 +730,9 @@ public enum NM_L implements LocalizationKey {
     MSG_TRACKING_START_HINT,
     MSG_NET_ENERGY_HINT,
     MSG_LOG_FOOD_HINT,
+    MSG_DOCUMENT_CHIP,
+    MSG_DOCUMENT_SCANNED_CHIP,
+    MSG_PDF_HINT,
 
     // --- template variables ---
     DESC_USERNAME,

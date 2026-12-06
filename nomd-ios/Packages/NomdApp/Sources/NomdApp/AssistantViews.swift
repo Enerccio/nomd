@@ -8,8 +8,9 @@ import SwiftUI
 struct Conversation {
     var messages: [ChatMessage] = []
 
-    mutating func user(_ text: String, _ photos: [Data]) {
-        messages.append(ChatMessage(role: "user", text: text.isEmpty ? nil : text, images: photos.isEmpty ? nil : photos))
+    mutating func user(_ text: String, _ photos: [Data], _ documents: [DocumentInput] = []) {
+        messages.append(ChatMessage(role: "user", text: text.isEmpty ? nil : text, images: photos.isEmpty ? nil : photos,
+                                    documents: documents.isEmpty ? nil : documents))
     }
 
     mutating func assistant(_ text: String) {
@@ -17,17 +18,18 @@ struct Conversation {
     }
 }
 
-/// The messages, then what the user writes and the photos they add.
+/// The messages, then what the user writes and the photos and PDFs they add.
 struct ChatPanel<Extra: View>: View {
     let conversation: Conversation
     let placeholder: LocalizedStringKey
     var photos = true
-    let send: (String, [Data]) async -> Void
+    let send: (String, [Data], [DocumentInput]) async -> Void
     @ViewBuilder let extra: () -> Extra
     @State private var text = ""
     @State private var attached: [Data] = []
+    @State private var documents: [DocumentInput] = []
     @State private var sending = false
-    @FocusState private var writing: Bool
+    @State private var writing = false
 
     var body: some View {
         VStack(spacing: 0) {
@@ -53,36 +55,44 @@ struct ChatPanel<Extra: View>: View {
             VStack(spacing: 8) {
                 #if canImport(UIKit)
                 PhotoStrip(photos: $attached)
+                DocumentStrip(documents: $documents)
                 #endif
                 HStack(alignment: .bottom) {
                     #if canImport(UIKit)
                     if photos {
-                        PhotoButton(add: { attached += $0 }) {
+                        PhotoButton(add: { attached += $0 }, addDocuments: { documents += $0 }) {
                             Image(systemName: "camera").font(.title3).padding(6)
                         }
-                        .accessibilityLabel("Add photos")
+                        .accessibilityLabel("Add photos or PDF")
                     }
                     #endif
+                    #if canImport(UIKit)
+                    ChatTextField(placeholder: placeholder, text: $text, focused: $writing,
+                                  pastePhotos: photos ? { attached += $0 } : nil,
+                                  pasteDocuments: photos ? { documents += $0 } : nil)
+                    #else
                     TextField(placeholder, text: $text, axis: .vertical)
                         .lineLimit(1...5)
                         .textFieldStyle(.roundedBorder)
-                        .focused($writing)
+                    #endif
                     Button {
                         let words = text.trimmingCharacters(in: .whitespacesAndNewlines)
                         let images = attached
+                        let pdfs = documents
                         text = ""
                         attached = []
+                        documents = []
                         // the keyboard goes away so the answer and its proposal can be read; a tap on the field brings it back
                         writing = false
                         sending = true
                         Task {
-                            await send(words, images)
+                            await send(words, images, pdfs)
                             sending = false
                         }
                     } label: {
                         Image(systemName: "arrow.up.circle.fill").font(.title2)
                     }
-                    .disabled(sending || text.trimmingCharacters(in: .whitespaces).isEmpty && attached.isEmpty)
+                    .disabled(sending || text.trimmingCharacters(in: .whitespaces).isEmpty && attached.isEmpty && documents.isEmpty)
                     .accessibilityLabel("Send")
                 }
             }
@@ -112,6 +122,11 @@ private struct Bubble: View {
                     }
                 }
                 #endif
+                ForEach(Array((message.documents ?? []).enumerated()), id: \.offset) { _, document in
+                    Label(document.name ?? "PDF", systemImage: "doc.text").font(.footnote)
+                        .padding(.horizontal, 8).padding(.vertical, 6)
+                        .background(Color.secondary.opacity(0.12), in: Capsule())
+                }
                 if let text = message.text, !text.isEmpty {
                     Text(.init(text))
                         .padding(10)
@@ -150,6 +165,8 @@ struct AssistantLogView: View {
             ChatPanel(conversation: conversation, placeholder: "What did you eat? (2 eggs, a coffee with milk…)", send: send) {
                 if conversation.messages.isEmpty {
                     Text("Write what you ate, or add photos of the plate, the package or the scale. Nothing is logged until you log the proposal.")
+                        .font(.callout).foregroundStyle(.secondary)
+                    Text("A PDF (a restaurant's nutrition table, say) goes to the model as its text: say which items you want.")
                         .font(.callout).foregroundStyle(.secondary)
                 }
                 if !proposal.isEmpty {
@@ -224,8 +241,8 @@ struct AssistantLogView: View {
         proposal.map { ProposedInput(food: $0.food.id, amount: $0.amount, portion: $0.portion, amountText: $0.amountText, note: $0.note) }
     }
 
-    private func send(_ text: String, _ photos: [Data]) async {
-        conversation.user(text, photos)
+    private func send(_ text: String, _ photos: [Data], _ documents: [DocumentInput]) async {
+        conversation.user(text, photos, documents)
         let request = LogRequest(day: day, mealGroup: group.isEmpty ? nil : group, messages: conversation.messages,
                                  proposal: proposal.isEmpty ? nil : inputs)
         do {
@@ -269,6 +286,8 @@ struct FoodsFromPhotosView: View {
                 if conversation.messages.isEmpty {
                     Text("Add photos of a product: the front, the nutrition table, the barcode. The model makes the food with the values it reads; it never guesses a value.")
                         .font(.callout).foregroundStyle(.secondary)
+                    Text("A PDF (a restaurant's nutrition table, say) goes to the model as its text: say which items you want.")
+                        .font(.callout).foregroundStyle(.secondary)
                 }
                 if !created.isEmpty {
                     VStack(alignment: .leading) {
@@ -298,8 +317,8 @@ struct FoodsFromPhotosView: View {
         }
     }
 
-    private func send(_ text: String, _ photos: [Data]) async {
-        conversation.user(text, photos)
+    private func send(_ text: String, _ photos: [Data], _ documents: [DocumentInput]) async {
+        conversation.user(text, photos, documents)
         do {
             let answer = try await model.api.assistantFoods(FoodsRequest(messages: conversation.messages))
             conversation.assistant(answer.text)
@@ -335,8 +354,8 @@ struct DayChatView: View {
         }
     }
 
-    private func send(_ text: String, _ photos: [Data]) async {
-        conversation.user(text, photos)
+    private func send(_ text: String, _ photos: [Data], _ documents: [DocumentInput]) async {
+        conversation.user(text, photos, documents)
         do {
             let answer = try await model.api.assistantChat(ChatRequest(day: day, messages: conversation.messages))
             conversation.assistant(answer.text)

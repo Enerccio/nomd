@@ -15,6 +15,7 @@ import com.github.enerccio.llm.commons.ui.JavascriptLibrary;
 import com.github.enerccio.llm.commons.ui.UIPushGuard;
 import com.github.enerccio.llm.commons.ui.widgets.Notification;
 import com.github.enerccio.llm.commons.utils.UIUtils;
+import com.github.enerccio.nomd.domain.assistant.Documents;
 import com.github.enerccio.nomd.domain.collections.Nutrient;
 import com.github.enerccio.nomd.domain.model.MealGroup;
 import com.github.enerccio.nomd.domain.model.impl.Food;
@@ -115,6 +116,7 @@ public class PhotoLogDialog extends Dialog {
     private final Div createdBox = new Div();
     private final List<Food> created = new ArrayList<>();
     private final Map<String, LLMAttachment> photos = new LinkedHashMap<>();
+    private final Map<String, Documents.Document> documents = new LinkedHashMap<>();
     private final Div thumbnails = new Div();
     private final Upload upload = new Upload();
     private final TextArea description = new TextArea();
@@ -196,13 +198,14 @@ public class PhotoLogDialog extends Dialog {
         group.setValue(mealGroup != null && names.containsKey(mealGroup) ? mealGroup : "");
 
         boolean foods = day == null;
-        Span hint = new Span(loc.getValue(foods ? NM_L.MSG_FOOD_PHOTO_HINT : NM_L.MSG_PHOTO_HINT));
+        Span hint = new Span(loc.getValue(foods ? NM_L.MSG_FOOD_PHOTO_HINT : NM_L.MSG_PHOTO_HINT) + " "
+                + loc.getValue(NM_L.MSG_PDF_HINT));
         hint.addClassName(NomdCssStyles.DASHBOARD_HINT);
         InMemoryUploadHandler handler = new InMemoryUploadHandler((metadata, data) -> addPhoto(metadata.fileName(), data));
         upload.setUploadHandler(handler);
-        upload.setAcceptedFileExtensions(".jpg", ".jpeg", ".png", ".webp", ".gif");
+        upload.setAcceptedFileExtensions(".jpg", ".jpeg", ".png", ".webp", ".gif", ".pdf");
         upload.setMaxFileSize(30 * 1024 * 1024);
-        upload.setUploadButton(new Button(loc.getValue(NM_L.LABEL_ADD_PHOTOS), VaadinIcon.CAMERA.create()));
+        upload.setUploadButton(new Button(loc.getValue(NM_L.LABEL_ADD_PHOTOS_OR_PDF), VaadinIcon.CAMERA.create()));
         upload.addFileRemovedListener(e -> removePhoto(e.getFileName()));
         upload.addClassName(NomdCssStyles.PHOTO_UPLOAD);
         JavascriptLibrary.forwardPastedImages(getElement(), upload.getElement());
@@ -357,13 +360,24 @@ public class PhotoLogDialog extends Dialog {
         return remove;
     }
 
-    /** A photo picked: made small enough for the model, shown as a thumbnail. */
+    /** A photo picked: made small enough for the model, shown as a thumbnail; a PDF is read for the model. */
     @PublicAPI(from = "0.1.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "name", type = String.class),
                     @APIParameter(name = "data", type = byte[].class)},
             locals = {@APILocals(name = "e", type = IOException.class)})
     protected void addPhoto(String name, byte[] data) {
+        if (Documents.isPdf(data)) {
+            try {
+                documents.put(name, Documents.read(name, data));
+            } catch (IOException e) {
+                Notification.error(loc.getValue(NM_L.ERROR_NOT_A_PDF).formatted(name));
+                return;
+            }
+            showThumbnails();
+            updateButtons();
+            return;
+        }
         try {
             photos.put(name, LLMAttachment.of(LLMAttachment.Kind.IMAGE, "image/jpeg", name, scaled(data, MAX_SIDE)));
         } catch (IOException e) {
@@ -379,6 +393,7 @@ public class PhotoLogDialog extends Dialog {
             parameters = {@APIParameter(name = "name", type = String.class)})
     private void removePhoto(String name) {
         photos.remove(name);
+        documents.remove(name);
         showThumbnails();
         updateButtons();
     }
@@ -400,6 +415,21 @@ public class PhotoLogDialog extends Dialog {
                 log.debug("No thumbnail of {}", photo.getName(), e);
             }
         }
+        documents.values().forEach(document -> thumbnails.add(documentChip(loc, document)));
+    }
+
+    /** A document picked, as it is shown: its name and pages, and whether it is a scan. */
+    public static Span documentChip(Localization loc, Documents.Document document) {
+        Span chip = new Span(VaadinIcon.FILE_TEXT_O.create(), new Span(String.format(loc.getLocale(),
+                loc.getValue(document.scanned() ? NM_L.MSG_DOCUMENT_SCANNED_CHIP : NM_L.MSG_DOCUMENT_CHIP),
+                document.name(), document.pages())));
+        chip.addClassName(NomdCssStyles.PHOTO_DOCUMENT);
+        return chip;
+    }
+
+    /** Whether the photos or the documents (a scan) need a multimodal model. */
+    public static boolean needImages(Map<String, LLMAttachment> photos, Map<String, Documents.Document> documents) {
+        return !photos.isEmpty() || documents.values().stream().anyMatch(Documents.Document::scanned);
     }
 
     /**
@@ -502,12 +532,13 @@ public class PhotoLogDialog extends Dialog {
                     @APILocals(name = "first", type = LLMChatMessage.class)})
     private void start() {
         String text = description.getValue() == null ? "" : description.getValue().strip();
-        if (photos.isEmpty() && text.isEmpty() || working || usableModel() == null) {
+        if (photos.isEmpty() && documents.isEmpty() && text.isEmpty() || working || usableModel() == null) {
             return;
         }
         LLMChatMessage first = LLMChatMessage.of(LLMRole.USER, !text.isEmpty() ? text
                 : day == null ? NO_FOODS_DESCRIPTION : NO_DESCRIPTION);
         photos.values().forEach(first::addAttachment);
+        Documents.addTo(first, documents.values());
         conversation.clear();
         messages.setItems(List.of());
         talk.setVisible(true);
@@ -540,7 +571,7 @@ public class PhotoLogDialog extends Dialog {
                 Notification.warning(loc.getValue(NM_L.ERROR_NO_MODEL));
                 return null;
             }
-            if (!photos.isEmpty() && !ai.isMultimodal()) {
+            if (needImages(photos, documents) && !ai.isMultimodal()) {
                 Notification.warning(loc.getValue(NM_L.ERROR_MODEL_NOT_MULTIMODAL).formatted(ai.getName()));
                 return null;
             }
@@ -710,7 +741,7 @@ public class PhotoLogDialog extends Dialog {
     @PublicAPI(from = "0.1.0",
             returns = @APIReturn(type = void.class))
     private void updateButtons() {
-        boolean request = !photos.isEmpty() || !description.getValue().isBlank();
+        boolean request = !photos.isEmpty() || !documents.isEmpty() || !description.getValue().isBlank();
         propose.setEnabled(!working);
         propose.setText(loc.getValue(!conversation.isEmpty() ? NM_L.LABEL_PROPOSE_AGAIN
                 : day == null ? NM_L.LABEL_FIND_FOODS : NM_L.LABEL_PROPOSE));

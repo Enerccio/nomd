@@ -411,6 +411,29 @@ class NomdApiTest extends NomdTestBase {
     }
 
     @Test
+    void aPdfGoesToTheModelAsItsText() throws Exception {
+        // not multimodal: the text of a PDF is enough
+        createAI();
+        llm.enqueue(MockLLMResponse.text("Read it."));
+        String pdf = java.util.Base64.getEncoder().encodeToString(
+                com.github.enerccio.nomd.domain.assistant.TestPdfs.text("Item  Serving  Energy  Fat  Carbs  Protein", "Big Burger  215 g  540 kcal"));
+        JsonObject answer = ok("POST", "/assistant/foods", """
+                {"messages": [{"role": "user", "text": "the burger", "documents": [{"name": "menu.pdf", "data": "%s"}]}]}
+                """.formatted(pdf)).object();
+        assertThat(answer.get("text").getAsString()).isEqualTo("Read it.");
+        assertThat(llm.getCompletionRequests().getFirst().getLastMessage().content()).contains("Big Burger  215 g");
+
+        // a scan needs a multimodal model
+        String scan = java.util.Base64.getEncoder().encodeToString(com.github.enerccio.nomd.domain.assistant.TestPdfs.scan(1));
+        assertThat(call("POST", "/assistant/foods", """
+                {"messages": [{"role": "user", "documents": [{"name": "scan.pdf", "data": "%s"}]}]}
+                """.formatted(scan)).status()).isEqualTo(409);
+        assertThat(call("POST", "/assistant/foods", """
+                {"messages": [{"role": "user", "documents": [{"name": "x.pdf", "data": "bm90IGEgcGRm"}]}]}
+                """).status()).isEqualTo(400);
+    }
+
+    @Test
     void aBodyPhotoIsFetchedAndCanBePrivate() throws Exception {
         JsonObject photo = ok("POST", "/days/" + DAY + "/biometrics", """
                 {"metric": "body_photo", "photo": "%s", "private": true}

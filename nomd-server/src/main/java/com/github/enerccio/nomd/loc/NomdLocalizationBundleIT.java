@@ -289,6 +289,7 @@ public class NomdLocalizationBundleIT extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_SURPLUS, "Surplus");
         setValue(NM_L.LABEL_LOG_FOOD, "Registra");
         setValue(NM_L.LABEL_OPEN_FOOD, "Apri %s");
+        setValue(NM_L.LABEL_ADD_PHOTOS_OR_PDF, "Aggiungi foto o PDF");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Disinstallato");
@@ -551,6 +552,7 @@ public class NomdLocalizationBundleIT extends TextBundleBase<NM_L> {
         setValue(NM_L.ERROR_WEBHOOK_SAVE, "Il webhook non è stato salvato: %s");
         setValue(NM_L.ERROR_WATER_ESTIMATE_FAILED, "La stima dell'acqua non è riuscita: %s");
         setValue(NM_L.ERROR_SETTINGS_CHANGED_ELSEWHERE, "Le impostazioni sono state modificate altrove dall'apertura di questa pagina (un'altra finestra, il telefono o la pagina di un alimento). Sono mostrate di nuovo come sono ora: ripeti la modifica.");
+        setValue(NM_L.ERROR_NOT_A_PDF, "%s non può essere letto come PDF.");
 
         // --- MSG ---
         setValue(NM_L.MSG_EXTENSION_INSTALLED_SUCCESS, "Estensione caricata con successo.");
@@ -739,6 +741,9 @@ public class NomdLocalizationBundleIT extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_TRACKING_START_HINT, "Niente di datato prima di questo giorno viene mostrato da nessuna parte (il diario, le misurazioni, le statistiche, l'assistente, il telefono) né può essere modificato, ma resta conservato. Vuoto: viene mostrato tutto.");
         setValue(NM_L.MSG_NET_ENERGY_HINT, "Una stima: la tua energia giornaliera (metabolismo basale, o TDEE se viene calcolato) e l'attività registrata (a meno che il TDEE non la includa) meno ciò che hai mangiato. Circa 7.700 kcal sono un chilogrammo di grasso corporeo. Finché la giornata non è finita, conta l'energia dell'intera giornata.");
         setValue(NM_L.MSG_LOG_FOOD_HINT, "Aggiunge l'alimento al diario, nel giorno in cui si trova il diario (oggi, o il giorno in cui l'hai lasciato).");
+        setValue(NM_L.MSG_DOCUMENT_CHIP, "%s (pagine: %d)");
+        setValue(NM_L.MSG_DOCUMENT_SCANNED_CHIP, "%s (pagine: %d, una scansione: il modello legge le pagine come immagini)");
+        setValue(NM_L.MSG_PDF_HINT, "Un PDF (ad esempio la tabella nutrizionale di un ristorante) arriva al modello come testo: di' quali voci vuoi.");
         setValue(NM_L.DESC_USERNAME, "Il tuo nome: il nome completo del tuo account, altrimenti il nome di accesso.");
         setValue(NM_L.DESC_LANGUAGE, "La lingua dell'interfaccia, quella in cui rispondere.");
         setValue(NM_L.DESC_TODAY, "La data di oggi.");

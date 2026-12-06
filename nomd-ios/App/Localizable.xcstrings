@@ -322,6 +322,110 @@
         }
       }
     },
+    "A PDF (a restaurant's nutrition table, say) goes to the model as its text: say which items you want." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PDF (třeba nutriční tabulka restaurace) dostane model jako text: napište, které položky chcete."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein PDF (etwa die Nährwerttabelle eines Restaurants) bekommt das Modell als Text: sagen Sie, welche Positionen Sie möchten."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un PDF (por ejemplo, la tabla nutricional de un restaurante) llega al modelo como texto: di qué productos quieres."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un PDF (le tableau nutritionnel d'un restaurant, par exemple) est transmis au modèle sous forme de texte : dites quels articles vous voulez."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un PDF (ad esempio la tabella nutrizionale di un ristorante) arriva al modello come testo: di' quali voci vuoi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PDF（たとえばレストランの栄養成分表）はテキストとしてモデルに渡されます。必要な品目を伝えてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PDF(예: 식당의 영양 성분표)는 텍스트로 모델에 전달됩니다. 원하는 메뉴를 알려 주세요."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PDF (napríklad nutričnú tabuľku reštaurácie) dostane model ako text: napíšte, ktoré položky chcete."
+          }
+        }
+      }
+    },
+    "Add photos or PDF" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přidat fotky nebo PDF"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotos oder PDF hinzufügen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añadir fotos o PDF"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter des photos ou un PDF"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aggiungi foto o PDF"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "写真またはPDFを追加"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "사진 또는 PDF 추가"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pridať fotky alebo PDF"
+          }
+        }
+      }
+    },
     "API key" : {
       "localizations" : {
         "cs" : {
@@ -3288,6 +3392,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vybrať fotku"
+          }
+        }
+      }
+    },
+    "Choose PDFs" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vybrat PDF"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PDFs auswählen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elegir PDF"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisir des PDF"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scegli PDF"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PDFを選択"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PDF 선택"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vybrať PDF"
           }
         }
       }

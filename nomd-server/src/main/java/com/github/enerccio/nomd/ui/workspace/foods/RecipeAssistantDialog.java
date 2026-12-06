@@ -13,6 +13,7 @@ import com.github.enerccio.llm.commons.ui.JavascriptLibrary;
 import com.github.enerccio.llm.commons.ui.UIPushGuard;
 import com.github.enerccio.llm.commons.ui.widgets.Notification;
 import com.github.enerccio.llm.commons.utils.UIUtils;
+import com.github.enerccio.nomd.domain.assistant.Documents;
 import com.github.enerccio.nomd.domain.model.impl.Food;
 import com.github.enerccio.nomd.domain.model.impl.RecipeChat;
 import com.github.enerccio.nomd.domain.service.DiaryAssistantService;
@@ -82,6 +83,7 @@ public class RecipeAssistantDialog extends Dialog {
     private final Supplier<DiaryAssistantService.RecipeDraft> draft;
     private final Consumer<DiaryAssistantService.RecipeDraft> apply;
     private final Map<String, LLMAttachment> photos = new LinkedHashMap<>();
+    private final Map<String, Documents.Document> documents = new LinkedHashMap<>();
     private final Upload upload = new Upload();
     private final Div thumbnails = new Div();
     private final MessageList messages = new MessageList();
@@ -112,16 +114,17 @@ public class RecipeAssistantDialog extends Dialog {
         setTop("7.5em");
         setLeft("max(0.5em, calc(100vw - 31.5em))");
 
-        Span hint = new Span(loc.getValue(NM_L.MSG_RECIPE_ASSISTANT_HINT));
+        Span hint = new Span(loc.getValue(NM_L.MSG_RECIPE_ASSISTANT_HINT) + " " + loc.getValue(NM_L.MSG_PDF_HINT));
         hint.addClassName(NomdCssStyles.DASHBOARD_HINT);
         messages.setMarkdown(true);
         messages.addClassName(NomdCssStyles.RECIPE_ASSISTANT_MESSAGES);
         upload.setUploadHandler(new InMemoryUploadHandler((metadata, data) -> addPhoto(metadata.fileName(), data)));
-        upload.setAcceptedFileExtensions(".jpg", ".jpeg", ".png", ".webp", ".gif");
+        upload.setAcceptedFileExtensions(".jpg", ".jpeg", ".png", ".webp", ".gif", ".pdf");
         upload.setMaxFileSize(30 * 1024 * 1024);
-        upload.setUploadButton(new Button(loc.getValue(NM_L.LABEL_ADD_PHOTOS), VaadinIcon.CAMERA.create()));
+        upload.setUploadButton(new Button(loc.getValue(NM_L.LABEL_ADD_PHOTOS_OR_PDF), VaadinIcon.CAMERA.create()));
         upload.addFileRemovedListener(e -> {
             photos.remove(e.getFileName());
+            documents.remove(e.getFileName());
             showThumbnails();
         });
         upload.addClassName(NomdCssStyles.PHOTO_UPLOAD);
@@ -199,6 +202,16 @@ public class RecipeAssistantDialog extends Dialog {
     }
 
     private void addPhoto(String name, byte[] data) {
+        if (Documents.isPdf(data)) {
+            try {
+                documents.put(name, Documents.read(name, data));
+            } catch (IOException e) {
+                Notification.warning(loc.getValue(NM_L.ERROR_NOT_A_PDF).formatted(name));
+                return;
+            }
+            showThumbnails();
+            return;
+        }
         try {
             photos.put(name, LLMAttachment.of(LLMAttachment.Kind.IMAGE, "image/jpeg", name,
                     PhotoLogDialog.scaled(data, PhotoLogDialog.MAX_SIDE)));
@@ -221,12 +234,13 @@ public class RecipeAssistantDialog extends Dialog {
                 log.debug("No thumbnail of {}", photo.getName(), e);
             }
         }
+        documents.values().forEach(document -> thumbnails.add(PhotoLogDialog.documentChip(loc, document)));
     }
 
-    /** The user's message with the photos picked since the last one. */
+    /** The user's message with the photos and documents picked since the last one. */
     private void send(String text) {
         String said = text == null ? "" : text.strip();
-        if (working || said.isEmpty() && photos.isEmpty()) {
+        if (working || said.isEmpty() && photos.isEmpty() && documents.isEmpty()) {
             return;
         }
         AI ai = usableModel();
@@ -234,17 +248,25 @@ public class RecipeAssistantDialog extends Dialog {
             return;
         }
         LLMChatMessage message = LLMChatMessage.of(LLMRole.USER, said.isEmpty()
-                ? "(Photos only: add what they show.)" : said);
+                ? photos.isEmpty() ? Documents.ONLY : "(Photos only: add what they show.)"
+                : said);
         photos.values().forEach(message::addAttachment);
-        String shown = said + (photos.isEmpty() ? ""
-                : (said.isEmpty() ? "" : "\n\n") + "*" + String.format(loc.getLocale(),
-                loc.getValue(NM_L.MSG_RECIPE_PHOTOS_SENT), photos.size()) + "*");
+        Documents.addTo(message, documents.values());
+        StringBuilder shown = new StringBuilder(said);
+        if (!photos.isEmpty()) {
+            shown.append(shown.isEmpty() ? "" : "\n\n").append('*').append(String.format(loc.getLocale(),
+                    loc.getValue(NM_L.MSG_RECIPE_PHOTOS_SENT), photos.size())).append('*');
+        }
+        for (Documents.Document document : documents.values()) {
+            shown.append(shown.isEmpty() ? "" : "\n\n").append('*').append(document.name()).append('*');
+        }
         photos.clear();
+        documents.clear();
         upload.clearFileList();
         showThumbnails();
         conversation.add(message);
         List<MessageListItem> items = new ArrayList<>(messages.getItems());
-        items.add(userItem(shown));
+        items.add(userItem(shown.toString()));
         MessageListItem answer = assistantItem("*" + loc.getValue(NM_L.MSG_RECIPE_ASSISTANT_WORKING) + "*");
         answer.addClassNames(NomdCssStyles.DIARY_CHAT_PENDING);
         items.add(answer);
@@ -292,7 +314,7 @@ public class RecipeAssistantDialog extends Dialog {
                 Notification.warning(loc.getValue(NM_L.ERROR_NO_MODEL));
                 return null;
             }
-            if (!photos.isEmpty() && !ai.isMultimodal()) {
+            if (PhotoLogDialog.needImages(photos, documents) && !ai.isMultimodal()) {
                 Notification.warning(loc.getValue(NM_L.ERROR_MODEL_NOT_MULTIMODAL).formatted(ai.getName()));
                 return null;
             }

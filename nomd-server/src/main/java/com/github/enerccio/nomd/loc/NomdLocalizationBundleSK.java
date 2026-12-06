@@ -289,6 +289,7 @@ public class NomdLocalizationBundleSK extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_SURPLUS, "Prebytok");
         setValue(NM_L.LABEL_LOG_FOOD, "Zapísať");
         setValue(NM_L.LABEL_OPEN_FOOD, "Otvoriť %s");
+        setValue(NM_L.LABEL_ADD_PHOTOS_OR_PDF, "Pridať fotky alebo PDF");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Odinštalované");
@@ -551,6 +552,7 @@ public class NomdLocalizationBundleSK extends TextBundleBase<NM_L> {
         setValue(NM_L.ERROR_WEBHOOK_SAVE, "Webhook nebol uložený: %s");
         setValue(NM_L.ERROR_WATER_ESTIMATE_FAILED, "Odhad vody zlyhal: %s");
         setValue(NM_L.ERROR_SETTINGS_CHANGED_ELSEWHERE, "Nastavenia sa od otvorenia tejto stránky zmenili inde (v inom okne, v telefóne alebo na stránke potraviny). Znova sa zobrazujú tak, ako sú teraz: urobte zmenu ešte raz.");
+        setValue(NM_L.ERROR_NOT_A_PDF, "%s sa nedá prečítať ako PDF.");
 
         // --- MSG ---
         setValue(NM_L.MSG_EXTENSION_INSTALLED_SUCCESS, "Rozšírenie bolo úspešne načítané.");
@@ -739,6 +741,9 @@ public class NomdLocalizationBundleSK extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_TRACKING_START_HINT, "Nič s dátumom pred týmto dňom sa nikde nezobrazuje (denník, merania, štatistiky, asistent, telefón) a nedá sa to meniť, ale zostáva uložené. Prázdne: zobrazuje sa všetko.");
         setValue(NM_L.MSG_NET_ENERGY_HINT, "Odhad: vaša denná energia (BMR, alebo TDEE, ak sa počíta) a zapísaný pohyb (ak ho TDEE nezahŕňa) mínus to, čo ste zjedli. Asi 7 700 kcal je kilogram telesného tuku. Kým sa deň neskončí, počíta s energiou celého dňa.");
         setValue(NM_L.MSG_LOG_FOOD_HINT, "Pridá potravinu do denníka, na deň, na ktorom denník je (dnešok, alebo deň, na ktorom ste ho nechali).");
+        setValue(NM_L.MSG_DOCUMENT_CHIP, "%s (strán: %d)");
+        setValue(NM_L.MSG_DOCUMENT_SCANNED_CHIP, "%s (strán: %d, sken: model číta strany ako obrázky)");
+        setValue(NM_L.MSG_PDF_HINT, "PDF (napríklad nutričnú tabuľku reštaurácie) dostane model ako text: napíšte, ktoré položky chcete.");
         setValue(NM_L.DESC_USERNAME, "Vaše meno: celé meno vášho účtu, inak prihlasovacie meno.");
         setValue(NM_L.DESC_LANGUAGE, "Jazyk rozhrania, v ktorom sa má odpovedať.");
         setValue(NM_L.DESC_TODAY, "Dnešný dátum.");

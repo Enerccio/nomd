@@ -854,6 +854,13 @@ diary (matched as `LLM`) or discards them. Nothing is logged before that.
   foods-from-photos prompt and the tools without `propose_entries`, finds each product of the photos and creates the
   missing ones; the dialog lists the foods created, a click opens one.
 - Photos are scaled to at most 1568 px on the longest side and sent as JPEG (larger costs tokens and does not help).
+- **PDFs** go with the photos (logging, foods from photos, the recipe assistant; the web's upload, the API's
+  `documents`, the iPhone's Files picker): a restaurant's nutrition table lists every item in one PDF. `Documents`
+  reads it with PDFBox and sends its text (rows kept by position, at most 80,000 characters) after the user's words,
+  so a model that is not multimodal takes it; a scan (next to no text) goes as pictures of its first 8 pages and needs a
+  multimodal model. Not sent as a file: OpenAI-compatible servers mostly take no files. The prompts and `create_food`
+  treat a document as a label (the item's row as printed, per serving with the serving's weight; no weight, no food).
+  The recipe assistant keeps a document by its name only.
 - **A food's photo**: every food of the user's (recipes too) has one photo, uploaded on its page (scaled as above,
   kept as a resource linked to the food, an extended attribute `photo`), removed with the bin, saved with Save.
 - **The recipe assistant** (`RecipeAssistantDialog`, `DiaryAssistantService.recipeTurn`, `RecipeTools` over
@@ -1091,7 +1098,9 @@ tests, `mvn -Pswift`), `NomdClient` (the HTTP client, an actor; the session in t
   recent), editing entries (amount, meal group, time; copying to another day), exercise, measurements (with body photos), supplement stacks ticked as taken,
   the note, finishing the day, the AI evaluation and the chat about the diary.
 - **Assistant**: logging by words and photos (the model proposes, the user changes amounts and logs), foods from
-  label photos, the recipe assistant beside the recipe editor.
+  label photos, the recipe assistant beside the recipe editor; each takes PDFs from Files too (sent as their text).
+  Every photo menu has Paste: the clipboard's pictures (and PDFs, where PDFs are taken). The chats' text field
+  (`ChatTextField`, a UITextView: SwiftUI's field pastes text only) pastes pictures and PDFs into the message too.
 - **Foods**: search and own foods, a food's page with its values and photo, new and edited own foods, recipes by weight
   (ingredients, final weight also in a container, portions, the server's preview); a missing ingredient is made from
   the ingredient picker, by hand or from label photos, and picked.

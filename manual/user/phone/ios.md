@@ -81,6 +81,12 @@ or search by its name.*). Pick the food, then the **Amount** in grams or in one 
 **Log by words or photos** opens a chat with the language model. Write what you ate (*2 eggs, a coffee with milk...*), or add photos of the plate, the package or the kitchen scale, then send. The model
 finds the foods (it can make one from a label photo) and replies with a **Proposal**: the entries with their amounts and calories. Tap a row to **Change the amount** or **Remove** it, write to the
 model to fix something, and press **Log N on the diary** when it is right. **Nothing is logged before that.** It needs a [language model](../language-models.md); photos need one marked **Multimodal**.
+The camera button's menu also has **Choose PDFs**, which picks PDFs from Files (a restaurant's nutrition table): the model
+gets their text, in this chat, in **Foods from label photos** and in the recipe assistant alike (see
+[Foods from a PDF](../foods/custom-foods.md#foods-from-a-pdf)). **Paste** in the same menu adds a picture or a PDF you copied
+(from Safari, Photos, Files or a screenshot), and is grey while the clipboard holds neither; every photo button of the app has it (a food's or a pot's photo takes the
+first picture). In a chat with the model, **Paste** in the text field (touch and hold it, or ⌘V) does the same: a copied
+picture or PDF joins the message instead of going into the text. iOS asks once whether nomd may paste from the other app.
 
 ## Foods
 

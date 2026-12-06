@@ -5,6 +5,7 @@ import com.github.enerccio.llm.commons.domain.service.inference.LLMChatMessage;
 import com.github.enerccio.llm.commons.domain.service.inference.LLMRole;
 import com.github.enerccio.llm.commons.domain.traits.CommonTx;
 import com.github.enerccio.llm.commons.domain.traits.CommonTxReadOnly;
+import com.github.enerccio.nomd.domain.assistant.Documents;
 import com.github.enerccio.nomd.domain.model.impl.RecipeChat;
 import com.github.enerccio.nomd.domain.repository.RecipeChatRepository;
 import com.github.enerccio.nomd.domain.service.RecipeChatService;
@@ -44,8 +45,11 @@ public class RecipeChatServiceImpl extends ExtendableServiceImpl<RecipeChat, Rec
             if (message.getRole() != LLMRole.USER && message.getRole() != LLMRole.ASSISTANT) {
                 continue;
             }
-            messages.add(of(message.getRole() == LLMRole.USER ? "user" : "assistant", message.getContent(),
-                    message.getAttachments() == null ? 0 : message.getAttachments().size(), now));
+            // a document's text is not kept, only its name; the pictures of a scanned one are no photos
+            int photos = message.getAttachments() == null ? 0 : (int) message.getAttachments().stream()
+                    .filter(attachment -> !Documents.isPage(attachment)).count();
+            messages.add(of(message.getRole() == LLMRole.USER ? "user" : "assistant",
+                    Documents.withoutTexts(message.getContent()), photos, now));
         }
         if (answer != null) {
             messages.add(of("assistant", answer, 0, now));
@@ -64,6 +68,9 @@ public class RecipeChatServiceImpl extends ExtendableServiceImpl<RecipeChat, Rec
 
     private static RecipeChat.Message of(String role, String text, int photos, String at) {
         String said = text == null ? "" : text;
+        if (said.startsWith(Documents.ONLY)) {
+            said = said.substring(Documents.ONLY.length()).strip();
+        }
         return new RecipeChat.Message(role, photos > 0 && said.startsWith(PHOTOS_ONLY) ? "" : said, photos, at);
     }
 

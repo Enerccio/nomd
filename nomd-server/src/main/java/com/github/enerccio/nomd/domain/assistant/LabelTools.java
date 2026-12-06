@@ -61,7 +61,7 @@ public interface LabelTools {
                      @LLMParam(description = "The barcode's digits") String barcode);
 
     @LLMFunction(name = "create_food", description = "Creates a food of the user's from a nutrition label that a photo "
-            + "shows, when neither search_foods nor find_barcode found the product. Transcribe the label exactly: never "
+            + "or a document (a PDF's nutrition table) shows, when neither search_foods nor find_barcode found the product. Transcribe the label exactly: never "
             + "estimate or fill in a value the label does not print. Energy, fat, carbs and protein are needed. Answers "
             + "with the new food's id and values (or with what was wrong: then nothing was created).")
     void createFood(FunctionContinuation continuation,

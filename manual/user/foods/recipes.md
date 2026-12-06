@@ -94,7 +94,8 @@ again, and the ones that use them in turn.
 change while you talk; drag it by its title and resize it where it suits you. It needs a [language model](../language-models.md).
 Each recipe has its own conversation, and it is kept: close the page (or the app on the iPhone) and open the recipe again, and the
 conversation is there to go on with. **Clear** starts it over. Saving the recipe does not end it. Only the words are kept, the photos
-only as a count. What the assistant changed in the editor is not kept until you save the recipe.
+only as a count and a PDF only by its name. A PDF (a restaurant's nutrition table) goes with **Add photos or PDF**: the
+assistant reads its text and makes the item you name, see [Foods from a PDF](custom-foods.md#foods-from-a-pdf). What the assistant changed in the editor is not kept until you save the recipe.
 
 ![The recipe assistant beside a recipe](../../images/recipe-assistant.png)
 
