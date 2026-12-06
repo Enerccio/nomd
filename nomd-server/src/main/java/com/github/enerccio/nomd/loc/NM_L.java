@@ -277,6 +277,7 @@ public enum NM_L implements LocalizationKey {
     LABEL_DEFICIT,
     LABEL_SURPLUS,
     LABEL_LOG_FOOD,
+    LABEL_OPEN_FOOD,
 
     // --- ENUM ---
     ENUM_BUNDLE_STATE_UNINSTALLED,

@@ -287,6 +287,7 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_DEFICIT, "Deficit");
         setValue(NM_L.LABEL_SURPLUS, "Surplus");
         setValue(NM_L.LABEL_LOG_FOOD, "Log");
+        setValue(NM_L.LABEL_OPEN_FOOD, "Open %s");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Uninstalled");

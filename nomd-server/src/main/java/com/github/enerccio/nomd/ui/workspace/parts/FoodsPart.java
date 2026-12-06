@@ -3,6 +3,9 @@ package com.github.enerccio.nomd.ui.workspace.parts;
 import com.github.enerccio.llm.commons.domain.traits.*;
 import com.github.enerccio.llm.commons.loc.Localization;
 import com.github.enerccio.llm.commons.ui.widgets.TabDock;
+import com.github.enerccio.llm.commons.ui.widgets.Notification;
+import com.github.enerccio.nomd.domain.model.impl.Food;
+import com.github.enerccio.nomd.loc.NM_L;
 import com.github.enerccio.nomd.ui.NomdCssStyles;
 import com.github.enerccio.nomd.ui.workspace.Workspace;
 import com.github.enerccio.nomd.ui.workspace.WorkspaceComponent;
@@ -135,6 +138,29 @@ public class FoodsPart implements WorkspaceComponent {
             adjusting = false;
         }
         changed();
+    }
+
+    /**
+     * Shows the food on its page in its section; a section with a food changed and not saved keeps it (the user is
+     * told).
+     */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "food", type = Food.class)},
+            locals = {@APILocals(name = "section", type = FoodSection.class),
+                    @APILocals(name = "view", type = FoodListView.class)})
+    public void open(Food food) {
+        FoodSection section = FoodSection.of(food);
+        FoodListView view = views.get(section);
+        if (view == null) {
+            return;
+        }
+        if (view.hasUnsavedFood()) {
+            Notification.warning(String.format(loc.getLocale(), loc.getValue(NM_L.MSG_SECTION_HAS_UNSAVED),
+                    loc.getValue(section.getLabel())));
+            return;
+        }
+        view.open(food);
     }
 
     /** Whether the section is on screen (not minimized). */

@@ -288,6 +288,7 @@ public class NomdLocalizationBundleSK extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_DEFICIT, "Deficit");
         setValue(NM_L.LABEL_SURPLUS, "Prebytok");
         setValue(NM_L.LABEL_LOG_FOOD, "Zapísať");
+        setValue(NM_L.LABEL_OPEN_FOOD, "Otvoriť %s");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Odinštalované");

@@ -134,6 +134,7 @@ Right-click a row (it is selected first) for:
 
 | Item | What it does |
 |---|---|
+| **Open** *name* | on a food, a recipe or one of a recipe's ingredients: shows it on its page in its section (Recipes, Custom foods or Food database), also on a finished day. When that section has a food with changes not saved, it stays there and nomd says so |
 | **Edit** | changes the entry, measurement or exercise, as a double-click |
 | **Copy** | copies the selected entries. nomd says `N entries copied: paste them into a group from the right-click menu` |
 | **Paste** | pastes the copied entries into the group of the row you right-clicked (**Other** for a row that is not in a group), at its end |

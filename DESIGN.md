@@ -733,7 +733,7 @@ Extensions) and nomd's Food databases; **Update** works with the update watcher 
   fat. A **+** on each group adds a food (search, amount in grams or a portion, time; under them the food's two rings,
   as on its page, for the amount entered: `MacroRings`); entries move up and down, drag
   within or between groups (`arrange`), multiselect (Ctrl/⌘-click), double-click edits, and the right-click menu has
-  Edit, Copy, Paste (into the group, or another day), Break down into ingredients and Delete selected. A recipe
+  Open *name* (the food, recipe or ingredient on its page in its section: `Workspace.openFood`), Edit, Copy, Paste (into the group, or another day), Break down into ingredients and Delete selected. A recipe
   expands into its ingredients (recipes in recipes nested, scaled to the share eaten), selectable like entries; **Break
   down** replaces the recipe's entry by its ingredients in the right proportions (share = grams eaten / final weight).
 - A **calendar** to the right marks the days logged and the days finished; a click shows the day.

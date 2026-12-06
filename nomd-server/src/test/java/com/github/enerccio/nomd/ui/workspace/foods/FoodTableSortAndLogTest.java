@@ -2,7 +2,9 @@ package com.github.enerccio.nomd.ui.workspace.foods;
 
 import com.github.enerccio.llm.commons.domain.service.SettingService;
 import com.github.enerccio.llm.commons.test.PlatformUITestBase;
+import com.github.enerccio.nomd.domain.collections.FoodKind;
 import com.github.enerccio.nomd.domain.model.impl.Food;
+import com.github.enerccio.nomd.ui.workspace.parts.FoodsPart;
 import com.github.enerccio.nomd.domain.model.impl.settings.UserSetting;
 import com.github.enerccio.nomd.domain.service.FoodService;
 import com.github.enerccio.nomd.ui.workspace.diary.DiaryDayMemory;
@@ -20,6 +22,7 @@ import java.lang.reflect.Method;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 
 import static com.github.mvysny.kaributesting.v10.LocatorJ._click;
 import static com.github.mvysny.kaributesting.v10.LocatorJ._find;
@@ -95,5 +98,39 @@ class FoodTableSortAndLogTest extends PlatformUITestBase {
         DiaryEntryDialog dialog = _get(DiaryEntryDialog.class);
         assertThat(dialog.getHeaderTitle()).contains(String.valueOf(today.plusDays(1).getDayOfMonth()));
         assertThat(_find(dialog, com.vaadin.flow.component.combobox.ComboBox.class).getFirst().getValue()).isEqualTo(food);
+    }
+
+    private static Object field(Object owner, Class<?> type, String name) throws Exception {
+        Field field = type.getDeclaredField(name);
+        field.setAccessible(true);
+        return field.get(owner);
+    }
+
+    /** The food shown on its page in the section, {@code null} when the section shows its list. */
+    @SuppressWarnings("unchecked")
+    private static Food shownIn(FoodsPart foods, FoodSection section) throws Exception {
+        Map<FoodSection, FoodListView> views = (Map<FoodSection, FoodListView>) field(foods, FoodsPart.class, "views");
+        Object item = field(views.get(section), FoodListView.class, "itemView");
+        return item == null ? null : (Food) field(item, FoodItemView.class, "food");
+    }
+
+    @Test
+    void theDiaryOpensAFoodOrARecipeInItsSection() throws Exception {
+        login();
+        Food food = new Food();
+        food.setName(uniqueName("rye bread"));
+        food = foodService.save(food);
+        Food recipe = new Food();
+        recipe.setName(uniqueName("bean stew"));
+        recipe.setKind(FoodKind.RECIPE);
+        recipe = foodService.save(recipe);
+
+        FoodsPart foods = new FoodsPart(null);
+        UI.getCurrent().add(foods.create());
+        foods.open(food);
+        assertThat(shownIn(foods, FoodSection.CUSTOM_FOODS)).isEqualTo(food);
+        assertThat(shownIn(foods, FoodSection.RECIPES)).isNull();
+        foods.open(recipe);
+        assertThat(shownIn(foods, FoodSection.RECIPES)).isEqualTo(recipe);
     }
 }

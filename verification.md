@@ -95,3 +95,4 @@ is unverified, whatever wrote it.
 | `dc7ce2a` |  | `claude-opus-5-5` | yes (auto) |
 | `040a972` |  | `claude-opus-5-5` | yes (auto) |
 | `46c96a3` |  | `claude-opus-5-5` | yes (auto) |
+| `5f75e92` |  | `claude-opus-5-5` | yes (auto) |

@@ -288,6 +288,7 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_DEFICIT, "결손");
         setValue(NM_L.LABEL_SURPLUS, "잉여");
         setValue(NM_L.LABEL_LOG_FOOD, "기록");
+        setValue(NM_L.LABEL_OPEN_FOOD, "%s 열기");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "설치 제거됨");

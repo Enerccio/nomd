@@ -182,6 +182,9 @@ public class DiaryPart implements WorkspaceComponent {
         table.create();
         table.setOnChanged(this::reload);
         table.setOnSelection(this::showSelection);
+        if (workspace != null && workspace.opensFoods()) {
+            table.setOnOpenFood(workspace::openFood);
+        }
         info.setOnEvaluate(this::evaluate);
         info.setOnWater(this::addWater, this::editWater);
         info.setOnWaterEstimate(this::estimateWater);

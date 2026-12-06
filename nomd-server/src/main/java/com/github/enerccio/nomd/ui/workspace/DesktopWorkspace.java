@@ -13,6 +13,7 @@ import com.github.enerccio.llm.commons.ui.widgets.HTabSheet;
 import com.github.enerccio.llm.commons.ui.widgets.LanguageSelector;
 import com.github.enerccio.llm.commons.ui.widgets.ThemeSwitch;
 import com.github.enerccio.nomd.ui.workspace.parts.*;
+import com.github.enerccio.nomd.domain.model.impl.Food;
 import com.github.enerccio.nomd.ui.workspace.foods.FoodSection;
 import com.github.enerccio.nomd.ui.NomdCssStyles;
 import com.github.enerccio.llm.commons.ui.JavascriptLibrary;
@@ -292,6 +293,29 @@ public class DesktopWorkspace implements Workspace {
         }
         sectionContents.get(FoodSection.values()[0]).add(dock);
         foodsPart.setOnChange(this::followSections);
+    }
+
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = boolean.class))
+    @Override
+    public boolean opensFoods() {
+        return true;
+    }
+
+    /** Picks the food's section (alone on screen) and shows the food there. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "food", type = Food.class)},
+            locals = {@APILocals(name = "section", type = FoodSection.class)})
+    @Override
+    public void openFood(Food food) {
+        FoodSection section = FoodSection.of(food);
+        if (sectionOf(tabs.getSelectedTab()) == section) {
+            foodsPart.showOnly(section);
+        } else {
+            tabs.setSelectedTab(sectionTabs.get(section));
+        }
+        foodsPart.open(food);
     }
 
     /** The sections on screen changed: the tab of one of them stays picked, the buttons show what can open beside. */

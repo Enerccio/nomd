@@ -288,6 +288,7 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_DEFICIT, "不足分");
         setValue(NM_L.LABEL_SURPLUS, "超過分");
         setValue(NM_L.LABEL_LOG_FOOD, "記録");
+        setValue(NM_L.LABEL_OPEN_FOOD, "%sを開く");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "アンインストール済み");

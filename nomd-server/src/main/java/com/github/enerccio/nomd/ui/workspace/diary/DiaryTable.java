@@ -231,6 +231,7 @@ public class DiaryTable extends Div {
     private boolean portionsFirst;
     private Runnable onChanged = () -> { };
     private Consumer<List<Row>> onSelection = rows -> { };
+    private Consumer<Food> onOpenFood;
 
     public DiaryTable() {
         addClassName(NomdCssStyles.DIARY_TABLE);
@@ -304,6 +305,14 @@ public class DiaryTable extends Div {
             parameters = {@APIParameter(name = "onSelection", type = Consumer.class)})
     public void setOnSelection(Consumer<List<Row>> onSelection) {
         this.onSelection = onSelection;
+    }
+
+    /** Opens a food or recipe on its page (the right-click menu's Open); without it the menu has no Open. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "onOpenFood", type = Consumer.class)})
+    public void setOnOpenFood(Consumer<Food> onOpenFood) {
+        this.onOpenFood = onOpenFood;
     }
 
     /** The group rows (Biometrics, Exercise, the user's groups, Other, Supplements) with everything under them. */
@@ -939,6 +948,12 @@ public class DiaryTable extends Div {
                 .flatMap(r -> r.kind == Kind.EXERCISE ? Stream.of(r)
                         : r.kind == Kind.EXERCISES ? r.children.stream() : Stream.<Row>empty())
                 .map(r -> r.exercise).distinct().toList();
+        // the food of an entry or of a recipe's ingredient, also on a finished day
+        if (onOpenFood != null && row != null && (row.kind == Kind.ENTRY || row.kind == Kind.INGREDIENT)
+                && row.food != null && row.food.getId() != null) {
+            menu.addItem(String.format(loc.getValue(NM_L.LABEL_OPEN_FOOD),
+                    row.food.displayName(loc.getCurrentLanguage().code())), e -> onOpenFood.accept(row.food));
+        }
         GridMenuItem<Row> edit = menu.addItem(loc.getValue(L.LABEL_EDIT), e -> edit(row));
         edit.setEnabled(row != null && editable(row) && !completed);
         GridMenuItem<Row> copy = menu.addItem(loc.getValue(L.LABEL_COPY), e -> {
