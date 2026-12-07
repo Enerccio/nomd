@@ -1,5 +1,6 @@
 package com.github.enerccio.nomd.domain.model.impl;
 
+import com.github.enerccio.nomd.domain.live.UserDataChanges;
 import com.github.enerccio.llm.commons.domain.model.ExtendableEntity;
 import com.github.enerccio.llm.commons.domain.traits.ExtendedAttribute;
 import jakarta.persistence.*;
@@ -11,6 +12,7 @@ import java.util.Date;
  * is a code ({@link #WEIGHT} and the others here, or a source's own), {@code value} is in {@code unit}.
  */
 @Entity
+@EntityListeners(UserDataChanges.class)
 @Table(name = "biometrics")
 public class Biometric extends ExtendableEntity {
 

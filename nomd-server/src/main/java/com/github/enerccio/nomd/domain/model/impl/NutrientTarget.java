@@ -1,5 +1,6 @@
 package com.github.enerccio.nomd.domain.model.impl;
 
+import com.github.enerccio.nomd.domain.live.UserDataChanges;
 import com.github.enerccio.llm.commons.domain.model.ExtendableEntity;
 import com.github.enerccio.llm.commons.domain.traits.ExtendedAttribute;
 import com.github.enerccio.nomd.domain.collections.Nutrient;
@@ -10,6 +11,7 @@ import jakarta.persistence.*;
  * and supplements together pass it). Any of them may be missing. One per nutrient and user.
  */
 @Entity
+@EntityListeners(UserDataChanges.class)
 @Table(name = "nutrient_targets")
 public class NutrientTarget extends ExtendableEntity {
 

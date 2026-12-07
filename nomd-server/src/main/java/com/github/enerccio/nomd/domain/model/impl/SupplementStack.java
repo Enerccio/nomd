@@ -1,5 +1,6 @@
 package com.github.enerccio.nomd.domain.model.impl;
 
+import com.github.enerccio.nomd.domain.live.UserDataChanges;
 import com.github.enerccio.llm.commons.domain.model.ExtendableEntity;
 import com.github.enerccio.llm.commons.domain.traits.ExtendedAttribute;
 import com.github.enerccio.llm.commons.domain.traits.Fulltextable;
@@ -20,6 +21,7 @@ import java.util.Set;
  * stack ({@link DiaryEntry#getStack()}); the diary shows the stacks planned for a day and whether they were taken.
  */
 @Entity
+@EntityListeners(UserDataChanges.class)
 @Table(name = "supplement_stacks")
 public class SupplementStack extends ExtendableEntity {
 

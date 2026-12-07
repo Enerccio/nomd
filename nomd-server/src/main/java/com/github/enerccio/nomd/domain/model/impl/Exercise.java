@@ -1,5 +1,6 @@
 package com.github.enerccio.nomd.domain.model.impl;
 
+import com.github.enerccio.nomd.domain.live.UserDataChanges;
 import com.github.enerccio.llm.commons.domain.model.ExtendableEntity;
 import com.github.enerccio.llm.commons.domain.traits.ExtendedAttribute;
 import com.github.enerccio.llm.commons.domain.traits.Fulltextable;
@@ -12,6 +13,7 @@ import java.time.LocalDate;
  * Exercise on a day: what, how long and the energy it burned (a sum per day, hence a column).
  */
 @Entity
+@EntityListeners(UserDataChanges.class)
 @Table(name = "exercises")
 public class Exercise extends ExtendableEntity {
 

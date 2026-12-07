@@ -1,5 +1,6 @@
 package com.github.enerccio.nomd.domain.model.impl;
 
+import com.github.enerccio.nomd.domain.live.UserDataChanges;
 import com.github.enerccio.llm.commons.domain.model.ExtendableEntity;
 import com.github.enerccio.llm.commons.domain.traits.ExtendedAttribute;
 import com.github.enerccio.llm.commons.domain.traits.Fulltextable;
@@ -34,6 +35,7 @@ import java.util.Set;
  * {@code barcodes}); everything else is an extended attribute.
  */
 @Entity
+@EntityListeners(UserDataChanges.class)
 @Table(name = "foods")
 public class Food extends ExtendableEntity {
 

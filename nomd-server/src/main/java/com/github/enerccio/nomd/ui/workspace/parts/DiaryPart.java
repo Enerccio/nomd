@@ -1,5 +1,6 @@
 package com.github.enerccio.nomd.ui.workspace.parts;
 
+import com.github.enerccio.llm.commons.domain.security.model.User;
 import java.util.concurrent.CancellationException;
 import java.util.Locale;
 import org.slf4j.LoggerFactory;
@@ -37,6 +38,7 @@ import com.github.enerccio.nomd.domain.service.WaterEstimateService;
 import com.github.enerccio.nomd.ui.workspace.foods.NutrientEstimateDialog;
 import com.github.enerccio.nomd.loc.NM_L;
 import com.github.enerccio.nomd.ui.components.food.NutrientFormat;
+import com.github.enerccio.nomd.ui.DataChangesOnPage;
 import com.github.enerccio.nomd.ui.DayTurn;
 import com.github.enerccio.nomd.ui.NomdCssStyles;
 import com.github.enerccio.nomd.ui.components.food.NutrientDetails;
@@ -99,6 +101,9 @@ public class DiaryPart implements WorkspaceComponent {
     private Localization loc;
 
     @Autowired
+    private User currentUser;
+
+    @Autowired
     private DataTransferService dataTransferService;
 
     @Autowired
@@ -154,6 +159,8 @@ public class DiaryPart implements WorkspaceComponent {
     private UserSetting setting;
     // moves the diary from the day before to the new day when the day start passes, while the diary is on the page
     private Registration dayTurn;
+    // shows what the user changed elsewhere (the phone, the API, another tab) while the diary is on the page
+    private Registration dataChanges;
     private Map<Nutrient, Double> dayTotals = new EnumMap<>(Nutrient.class);
     private List<DiaryTable.Row> selectedRows = List.of();
     // the day being evaluated, null when no evaluation runs
@@ -180,11 +187,19 @@ public class DiaryPart implements WorkspaceComponent {
             }
             dayTurn = DayTurn.watch(e.getUI(), () -> setting == null ? LocalDate.now() : setting.dayOf(LocalDateTime.now()),
                     this::dayTurned);
+            if (dataChanges != null) {
+                dataChanges.remove();
+            }
+            dataChanges = DataChangesOnPage.listen(e.getUI(), currentUser.getId(), this::reload);
         });
         layout.addDetachListener(e -> {
             if (dayTurn != null) {
                 dayTurn.remove();
                 dayTurn = null;
+            }
+            if (dataChanges != null) {
+                dataChanges.remove();
+                dataChanges = null;
             }
         });
         table.create();

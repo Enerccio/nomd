@@ -1,5 +1,6 @@
 package com.github.enerccio.nomd.domain.model.impl;
 
+import com.github.enerccio.nomd.domain.live.UserDataChanges;
 import com.github.enerccio.llm.commons.domain.model.ExtendableEntity;
 import com.github.enerccio.llm.commons.domain.traits.CleanupReference;
 import com.github.enerccio.llm.commons.domain.traits.CleanupReference.Policy;
@@ -16,6 +17,7 @@ import java.time.LocalDate;
  * totals of a day are {@code SUM(n.amount * e.factor)}.
  */
 @Entity
+@EntityListeners(UserDataChanges.class)
 @Table(name = "diary_entries")
 public class DiaryEntry extends ExtendableEntity {
 

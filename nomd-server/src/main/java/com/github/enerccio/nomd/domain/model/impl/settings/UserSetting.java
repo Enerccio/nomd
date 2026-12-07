@@ -1,5 +1,6 @@
 package com.github.enerccio.nomd.domain.model.impl.settings;
 
+import com.github.enerccio.nomd.domain.live.UserDataChanges;
 import com.github.enerccio.llm.commons.domain.model.impl.settings.BaseUserSetting;
 import com.github.enerccio.llm.commons.domain.traits.ExtendedAttribute;
 import com.github.enerccio.nomd.domain.collections.ActivityLevel;
@@ -15,6 +16,7 @@ import com.github.enerccio.nomd.domain.model.MealGroup;
 import com.github.enerccio.nomd.domain.model.NutrientWarning;
 import jakarta.persistence.DiscriminatorValue;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EntityListeners;
 import jakarta.persistence.Transient;
 
 import java.time.LocalDate;
@@ -32,6 +34,7 @@ import java.util.List;
  * {@code DTYPE}.
  */
 @Entity
+@EntityListeners(UserDataChanges.class)
 @DiscriminatorValue("UserSetting")
 public class UserSetting extends BaseUserSetting {
 

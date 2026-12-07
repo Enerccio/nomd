@@ -105,3 +105,4 @@ is unverified, whatever wrote it.
 | `54c6c96` |  | `claude-opus-5-5` | yes (auto) |
 | `c142f7f` |  | `claude-opus-5-5` | yes (auto) |
 | `15dca89` |  | `claude-opus-5-5` | yes (auto) |
+| `acf20cc` |  | `claude-opus-5-5` | yes (auto) |

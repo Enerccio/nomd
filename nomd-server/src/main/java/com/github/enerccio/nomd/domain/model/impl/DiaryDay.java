@@ -1,5 +1,6 @@
 package com.github.enerccio.nomd.domain.model.impl;
 
+import com.github.enerccio.nomd.domain.live.UserDataChanges;
 import com.github.enerccio.llm.commons.domain.model.ExtendableEntity;
 import com.github.enerccio.llm.commons.domain.traits.ExtendedAttribute;
 import com.github.enerccio.llm.commons.domain.traits.Fulltextable;
@@ -13,6 +14,7 @@ import java.time.LocalDate;
  * note. A day without a row is simply not completed.
  */
 @Entity
+@EntityListeners(UserDataChanges.class)
 @Table(name = "diary_days")
 public class DiaryDay extends ExtendableEntity {
 

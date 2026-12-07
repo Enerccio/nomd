@@ -1,5 +1,8 @@
 package com.github.enerccio.nomd.ui.workspace.parts;
 
+import com.vaadin.flow.shared.Registration;
+import com.github.enerccio.llm.commons.domain.security.model.User;
+import com.github.enerccio.nomd.ui.DataChangesOnPage;
 import com.github.enerccio.llm.commons.CssStyles;
 import com.github.enerccio.llm.commons.domain.service.SettingService;
 import com.github.enerccio.llm.commons.domain.traits.*;
@@ -64,6 +67,9 @@ public class DashboardPart implements WorkspaceComponent {
     private Localization loc;
 
     @Autowired
+    private User currentUser;
+
+    @Autowired
     private SettingService settingService;
 
     @Autowired
@@ -98,6 +104,8 @@ public class DashboardPart implements WorkspaceComponent {
     private LocalDate today;
     private LocalDate firstDay;
     private UserSetting setting;
+    // shows what the user changed elsewhere (the phone, the API, another tab) while the dashboard is on the page
+    private Registration dataChanges;
 
     public DashboardPart(Workspace workspace) {
         this.workspace = workspace;
@@ -124,6 +132,24 @@ public class DashboardPart implements WorkspaceComponent {
         Div grid = new Div(card(null, actions, hint, info), weightCard(), streaksCard());
         grid.addClassName(NomdCssStyles.DASHBOARD_GRID);
         layout.add(header, grid);
+        layout.addAttachListener(e -> {
+            if (dataChanges != null) {
+                dataChanges.remove();
+            }
+            dataChanges = DataChangesOnPage.listen(e.getUI(), currentUser.getId(), () -> {
+                try {
+                    load();
+                } catch (Exception ex) {
+                    UIUtils.internalServerError(loc, ex);
+                }
+            });
+        });
+        layout.addDetachListener(e -> {
+            if (dataChanges != null) {
+                dataChanges.remove();
+                dataChanges = null;
+            }
+        });
         load();
         return layout;
     }

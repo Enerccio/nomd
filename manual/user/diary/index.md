@@ -40,6 +40,9 @@ before. Change the time with **Day starts at** in [Settings → General](../sett
 When the day starts, a diary left open on today moves on to the new day by itself; one that shows another day stays there
 (**Today** then leads to the new one).
 
+What you log elsewhere, on the iPhone, through the language model in another tab or by an agent, shows in an open diary and on
+the dashboard within a second, without reloading the page.
+
 ### The calendar
 
 The calendar has arrows to page through the months. Each day with something logged has a dot (**Logged**), each [finished

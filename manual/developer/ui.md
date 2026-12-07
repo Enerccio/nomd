@@ -60,6 +60,13 @@ finished day refuses user changes (`DiaryEntryService.DayCompletedException`); c
 still reach it. The Dashboard shows `DiaryInfoPanel` in its compact form. Statistics uses `LineChart` over the platform's `ChartJs`
 and `StatisticsService`, computed when the tab is opened.
 
+The diary and the dashboard show what the user changes elsewhere (the phone app, the HTTP API, the MCP server, another tab) while
+they are on the page. The entities they show (`DiaryEntry`, `DiaryDay`, `Biometric`, `Exercise`, `NutrientTarget`,
+`SupplementStack`, `Food`, `UserSetting`) have the entity listener `domain.live.UserDataChanges`: after the commit it tells the
+owner's listeners once per transaction, never on a rollback, and not the page whose request made the change (its `UI`).
+`ui.DataChangesOnPage` (added on attach, removed on detach) reloads the part through `ui.access` and a push, at most once in 400 ms
+after a burst of changes. A new part that shows the user's data listens the same way; a new entity it shows gets the listener.
+
 ## Styling
 
 CSS classes, not inline styles. `nomd-server/src/main/frontend/styles/shared-styles.css` imports the platform's styles

@@ -1282,6 +1282,10 @@ are long (years), so the trend view needs ranges from a month to all of it.
   a snack at 01:30 belongs to the evening before. At that time an open diary on today moves to the new day: the web
   checks the user's day every 30 seconds off the page (`ui.DayTurn`) and pushes only a change; the iPhone app waits for
   the next start from the day's `dayStart` and checks again when it comes to the foreground (no server push).
+- **Live web pages**: an open diary or dashboard on the web reloads when the user's data changes elsewhere (the phone,
+  the API, MCP, another tab): an entity listener (`domain.live.UserDataChanges`) on the diary's entities, foods, targets and
+  user settings tells the owner's open pages after the commit, once per transaction, and `ui.DataChangesOnPage` pushes the
+  reload (at most once in 400 ms). The page that made the change is not told.
 
 ### Start of the tracking (decided, built)
 
