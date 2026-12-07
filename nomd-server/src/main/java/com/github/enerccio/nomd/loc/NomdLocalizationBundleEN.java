@@ -812,5 +812,6 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.DESC_REVIEW_DAYS, "Reviews: each day of the period in a line (calories, macronutrients, burned, weight, water), then the averages and the average nutrients against the targets.");
         setValue(NM_L.DESC_REVIEW_QUESTION, "Reviews: what you asked to look at besides, after 'I also ask:'; empty when nothing.");
         setValue(NM_L.DESC_PAST_REVIEWS, "Reviews: the latest earlier reviews with their ids and periods.");
+        setValue(NM_L.DESC_ENERGY_SETUP, "How your daily energy and limit are set up: BMR or TDEE (with the activity level), automatic or manual limit, and whether logged exercise adds to the day's budget.");
     }
 }

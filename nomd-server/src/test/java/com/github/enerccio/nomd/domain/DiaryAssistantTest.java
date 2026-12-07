@@ -6,6 +6,7 @@ import com.github.enerccio.llm.commons.domain.service.inference.LLMChatMessage;
 import com.github.enerccio.llm.commons.domain.service.inference.LLMRole;
 import com.github.enerccio.llm.commons.test.llm.MockLLMRequest;
 import com.github.enerccio.llm.commons.test.llm.MockLLMResponse;
+import com.github.enerccio.nomd.domain.collections.ActivityLevel;
 import com.github.enerccio.nomd.domain.collections.FoodKind;
 import com.github.enerccio.nomd.domain.collections.Nutrient;
 import com.github.enerccio.nomd.domain.collections.Sex;
@@ -180,6 +181,37 @@ class DiaryAssistantTest extends NomdTestBase {
         String system = llm.lastCompletionRequest().getMessages("system").getFirst();
         assertThat(system).contains("Budget 1230 kcal.").contains("Energy: 130 kcal (target: max 1230 kcal)")
                 .doesNotContain("1500");
+    }
+
+    @Test
+    void theModelIsToldHowTheDailyEnergyAndExerciseAreSetUp() throws Exception {
+        login();
+        UserSetting setting = settingService.getOrCreate(UserSetting.class);
+        setting.setSex(Sex.MALE);
+        setting.setAge(40, LocalDate.now());
+        setting.setHeight(180.0);
+        setting.setAutomaticCalories(true);
+        setting.setCalorieChange(500.0);
+        setting.setTargetWeight(70.0);
+        setting.setComputeTdee(true);
+        setting.setActivityLevel(ActivityLevel.MODERATELY_ACTIVE);
+        settingService.save(setting);
+        energyProfileService.enterWeight(80, null);
+
+        assertThat(assistantService.data(DAY, List.of()).getEnergySetup())
+                .contains("TDEE (BMR × 1.55, activity level moderately active)")
+                .contains("automatic: 500 kcal a day below")
+                .contains("already counted in the TDEE");
+
+        setting.setComputeTdee(false);
+        setting.setExerciseNotBudgeted(false);
+        settingService.save(setting);
+        assertThat(assistantService.data(DAY, List.of()).getEnergySetup())
+                .contains("the BMR alone").contains("adds to the day's budget");
+
+        setting.setExerciseNotBudgeted(true);
+        settingService.save(setting);
+        assertThat(assistantService.data(DAY, List.of()).getEnergySetup()).contains("extra burn");
     }
 
     @Test

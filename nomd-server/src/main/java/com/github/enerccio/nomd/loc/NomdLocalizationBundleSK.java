@@ -813,5 +813,6 @@ public class NomdLocalizationBundleSK extends TextBundleBase<NM_L> {
         setValue(NM_L.DESC_REVIEW_DAYS, "Zhodnotenia: každý deň obdobia na riadku (kalórie, makroživiny, spálené, hmotnosť, voda), potom priemery a priemerné živiny oproti cieľom.");
         setValue(NM_L.DESC_REVIEW_QUESTION, "Zhodnotenia: na čo sa má navyše pozrieť, za 'I also ask:'; prázdne, keď nič.");
         setValue(NM_L.DESC_PAST_REVIEWS, "Zhodnotenia: posledné predchádzajúce zhodnotenia s ich id a obdobiami.");
+        setValue(NM_L.DESC_ENERGY_SETUP, "Ako je nastavená vaša denná energia a limit: BMR alebo TDEE (s úrovňou aktivity), automatický alebo ručný limit a či zaznamenané cvičenie pridáva k dennému rozpočtu.");
     }
 }

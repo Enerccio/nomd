@@ -813,5 +813,6 @@ public class NomdLocalizationBundleDE extends TextBundleBase<NM_L> {
         setValue(NM_L.DESC_REVIEW_DAYS, "Rückblicke: jeder Tag des Zeitraums in einer Zeile (Kalorien, Makronährstoffe, verbrannt, Gewicht, Wasser), dann die Durchschnitte und die durchschnittlichen Nährstoffe gegenüber den Zielen.");
         setValue(NM_L.DESC_REVIEW_QUESTION, "Rückblicke: worauf du zusätzlich achten lässt, nach 'I also ask:'; leer, wenn nichts.");
         setValue(NM_L.DESC_PAST_REVIEWS, "Rückblicke: die letzten früheren Rückblicke mit ihren IDs und Zeiträumen.");
+        setValue(NM_L.DESC_ENERGY_SETUP, "Wie dein Tagesenergiebedarf und dein Limit eingestellt sind: BMR oder TDEE (mit dem Aktivitätsniveau), automatisches oder manuelles Limit und ob erfasstes Training das Tagesbudget erhöht.");
     }
 }

@@ -813,5 +813,6 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.DESC_REVIEW_DAYS, "리뷰: 기간의 하루를 한 줄씩(칼로리, 다량영양소, 소모, 체중, 물), 이어서 평균과 목표 대비 평균 영양소.");
         setValue(NM_L.DESC_REVIEW_QUESTION, "리뷰: 추가로 살펴볼 점('I also ask:' 뒤). 없으면 비어 있음.");
         setValue(NM_L.DESC_PAST_REVIEWS, "리뷰: 최근의 이전 리뷰와 그 ID, 기간.");
+        setValue(NM_L.DESC_ENERGY_SETUP, "하루 에너지와 한도의 설정: BMR 또는 TDEE(활동 수준 포함), 자동 또는 수동 한도, 기록한 운동이 그날의 예산에 더해지는지 여부.");
     }
 }

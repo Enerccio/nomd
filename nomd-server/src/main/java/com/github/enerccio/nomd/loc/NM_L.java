@@ -804,5 +804,6 @@ public enum NM_L implements LocalizationKey {
     DESC_REVIEW_DAYS,
     DESC_REVIEW_QUESTION,
     DESC_PAST_REVIEWS,
+    DESC_ENERGY_SETUP,
     ;
 }

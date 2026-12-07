@@ -813,5 +813,6 @@ public class NomdLocalizationBundleIT extends TextBundleBase<NM_L> {
         setValue(NM_L.DESC_REVIEW_DAYS, "Resoconti: ogni giorno del periodo su una riga (calorie, macronutrienti, bruciate, peso, acqua), poi le medie e i nutrienti medi rispetto agli obiettivi.");
         setValue(NM_L.DESC_REVIEW_QUESTION, "Resoconti: cosa hai chiesto di esaminare in più, dopo 'I also ask:'; vuoto se niente.");
         setValue(NM_L.DESC_PAST_REVIEWS, "Resoconti: gli ultimi resoconti precedenti con i loro id e periodi.");
+        setValue(NM_L.DESC_ENERGY_SETUP, "Come sono impostati la tua energia giornaliera e il tuo limite: BMR o TDEE (con il livello di attività), limite automatico o manuale e se l'esercizio registrato si aggiunge al budget del giorno.");
     }
 }

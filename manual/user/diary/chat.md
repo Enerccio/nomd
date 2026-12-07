@@ -33,6 +33,10 @@ For each question the model is given:
   but with obesity (a BMI of 30 or more, or body fat over 25 % for men and 32 % for women, measured or left by your lean body
   mass) on the weight your lean body mass
   would have at a healthy share of fat (20 % for men, 30 % for women), as your whole weight would give far too much;
+- **how your energy is set up**: whether your daily energy is the BMR or the TDEE (with its activity level), whether the
+  limit is automatic (and how far below or above the daily energy) or set by hand, and what logged exercise does: it adds to
+  the day's budget, it is extra burn that only deepens the deficit, or it is already counted in the TDEE's activity level.
+  So the model does not tell you to eat back exercise your limit already counts;
 - **the day shown**: what you ate and its budget, the foods of each group with their time, amount, calories and macronutrients,
   your measurements and exercise, and the day's nutrients against your minimum and maximum targets;
 - **the rows you selected** in the table.

@@ -813,5 +813,6 @@ public class NomdLocalizationBundleFR extends TextBundleBase<NM_L> {
         setValue(NM_L.DESC_REVIEW_DAYS, "Bilans : chaque jour de la période sur une ligne (calories, macronutriments, dépensé, poids, eau), puis les moyennes et les nutriments moyens par rapport aux objectifs.");
         setValue(NM_L.DESC_REVIEW_QUESTION, "Bilans : ce que vous demandez d'examiner en plus, après 'I also ask:' ; vide sinon.");
         setValue(NM_L.DESC_PAST_REVIEWS, "Bilans : les derniers bilans précédents avec leurs identifiants et périodes.");
+        setValue(NM_L.DESC_ENERGY_SETUP, "Comment votre énergie quotidienne et votre limite sont réglées : BMR ou TDEE (avec le niveau d'activité), limite automatique ou manuelle, et si l'exercice enregistré s'ajoute au budget du jour.");
     }
 }

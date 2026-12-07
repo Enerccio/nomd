@@ -25,6 +25,7 @@ import com.github.enerccio.nomd.domain.assistant.PhotoTools;
 import com.github.enerccio.nomd.domain.assistant.RecipeTools;
 import com.github.enerccio.nomd.domain.assistant.EstimateTools;
 import com.github.enerccio.nomd.domain.assistant.ReviewTools;
+import com.github.enerccio.nomd.domain.collections.ActivityLevel;
 import com.github.enerccio.nomd.domain.collections.ReviewPeriod;
 import com.github.enerccio.nomd.domain.collections.MatchMethod;
 import com.github.enerccio.nomd.domain.collections.Provenance;
@@ -253,6 +254,7 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
         data.setBmr(kcal(profile.bmr()));
         data.setTdee(kcal(profile.tdee()));
         data.setDailyLimit(kcal(profile.limit()));
+        data.setEnergySetup(energySetup(profile));
 
         List<Exercise> exercises = exerciseService.findDays(day, day);
         double burned = exercises.stream().mapToDouble(Exercise::getEnergy).sum();
@@ -2200,6 +2202,39 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
 
     private String unitOf(Food food) {
         return food.getUnitName() == null ? "unit" : food.getUnitName();
+    }
+
+    /**
+     * How the daily energy and the limit are set up, for the model: which daily energy the limit starts from, how the
+     * limit is set, and what logged exercise does to the day's budget (counted in the TDEE already, eaten back, or
+     * extra burn).
+     */
+    static String energySetup(EnergyProfileService.Profile profile) {
+        UserSetting setting = profile.setting();
+        StringBuilder text = new StringBuilder();
+        ActivityLevel level = setting.getActivityLevel();
+        if (setting.isComputeTdee()) {
+            text.append("the daily energy is the TDEE (BMR \u00d7 ").append(level.getFactor()).append(", activity level ")
+                    .append(level.name().toLowerCase(Locale.ROOT).replace('_', ' ')).append(")");
+        } else {
+            text.append("the daily energy is the BMR alone (no activity level)");
+        }
+        if (setting.isAutomaticCalories() && profile.automaticPossible()) {
+            text.append("; the limit is automatic: ").append(kcal(profile.change()))
+                    .append(profile.gaining() ? " a day above" : " a day below").append(" the daily energy");
+        } else {
+            text.append("; the limit is set by hand");
+        }
+        if (EnergyProfileService.exerciseInDailyEnergy(setting)) {
+            text.append("; logged exercise is already counted in the TDEE's activity level, so it does not add to the "
+                    + "day's budget (it is shown apart; do not tell the user to eat it back)");
+        } else if (profile.exerciseAddsToBudget()) {
+            text.append("; logged exercise adds to the day's budget: the user may eat it back");
+        } else {
+            text.append("; logged exercise is extra burn: it does not raise the day's budget, it only adds to the "
+                    + "deficit (do not tell the user to eat it back)");
+        }
+        return text.toString();
     }
 
     private static String kcal(Double value) {

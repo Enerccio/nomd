@@ -813,5 +813,6 @@ public class NomdLocalizationBundleES extends TextBundleBase<NM_L> {
         setValue(NM_L.DESC_REVIEW_DAYS, "Revisiones: cada día del periodo en una línea (calorías, macronutrientes, quemado, peso, agua), luego los promedios y los nutrientes medios frente a los objetivos.");
         setValue(NM_L.DESC_REVIEW_QUESTION, "Revisiones: lo que pides revisar además, tras 'I also ask:'; vacío si nada.");
         setValue(NM_L.DESC_PAST_REVIEWS, "Revisiones: las últimas revisiones anteriores con sus id y periodos.");
+        setValue(NM_L.DESC_ENERGY_SETUP, "Cómo están configurados tu energía diaria y tu límite: BMR o TDEE (con el nivel de actividad), límite automático o manual y si el ejercicio registrado se suma al presupuesto del día.");
     }
 }

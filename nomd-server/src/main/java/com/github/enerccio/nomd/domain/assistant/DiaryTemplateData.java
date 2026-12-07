@@ -43,6 +43,8 @@ public class DiaryTemplateData extends TemplateData {
 
     private String dailyLimit = "";
 
+    private String energySetup = "";
+
     private String budget = "";
 
     private String eaten = "";
@@ -238,6 +240,15 @@ public class DiaryTemplateData extends TemplateData {
 
     public void setDailyLimit(String dailyLimit) {
         this.dailyLimit = dailyLimit;
+    }
+
+    @NomdTemplateDescription(loc = NM_L.DESC_ENERGY_SETUP)
+    public String getEnergySetup() {
+        return energySetup;
+    }
+
+    public void setEnergySetup(String energySetup) {
+        this.energySetup = energySetup;
     }
 
     @NomdTemplateDescription(loc = NM_L.DESC_BUDGET)

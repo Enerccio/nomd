@@ -36,6 +36,7 @@ public final class DiaryPrompts {
             - Target weight: {{targetWeight}}
             - Lean body mass: {{leanMass}}; weight for per-kilogram recommendations: {{referenceWeight}}
             - BMR: {{bmr}}; TDEE: {{tdee}}; daily calorie limit: {{dailyLimit}}
+            - Energy setup: {{energySetup}}
 
             ## The day: {{dayOfWeek}} {{day}} (today is {{today}}; finished: {{dayFinished}})
             - Eaten: {{eaten}} of a budget of {{budget}}; burned by exercise: {{burned}}; left: {{left}}
@@ -96,6 +97,7 @@ public final class DiaryPrompts {
             - Target weight: {{targetWeight}}
             - Lean body mass: {{leanMass}}; weight for per-kilogram recommendations: {{referenceWeight}}
             - BMR: {{bmr}}; TDEE: {{tdee}}; daily calorie limit: {{dailyLimit}}
+            - Energy setup: {{energySetup}}
 
             ## The period: {{reviewPeriod}} {{reviewFrom}} to {{reviewTo}} (today is {{today}})
             {{reviewDays}}

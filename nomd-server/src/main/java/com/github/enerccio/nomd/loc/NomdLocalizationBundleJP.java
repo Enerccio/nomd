@@ -813,5 +813,6 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.DESC_REVIEW_DAYS, "振り返り：期間の各日を1行で（カロリー、三大栄養素、消費、体重、水分）、続いて平均と目標に対する平均栄養素。");
         setValue(NM_L.DESC_REVIEW_QUESTION, "振り返り：追加で見てほしい点（'I also ask:' の後）。なければ空。");
         setValue(NM_L.DESC_PAST_REVIEWS, "振り返り：直近の以前の振り返り（IDと期間）。");
+        setValue(NM_L.DESC_ENERGY_SETUP, "1日のエネルギーと上限の設定：BMRかTDEE（活動レベル付き）、自動または手動の上限、記録した運動がその日の予算に加わるかどうか。");
     }
 }
