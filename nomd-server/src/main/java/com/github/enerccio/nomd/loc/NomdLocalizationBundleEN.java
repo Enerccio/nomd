@@ -297,6 +297,7 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_REVIEW, "Review");
         setValue(NM_L.LABEL_ASK_FOR_REVIEW, "Review a period");
         setValue(NM_L.LABEL_PAST_REVIEWS, "Reviews written");
+        setValue(NM_L.LABEL_ESTIMATE_NOTE, "Description for the AI");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Uninstalled");
@@ -773,6 +774,7 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_REVIEW_WRITTEN, "Written %s by %s");
         setValue(NM_L.MSG_REVIEW_ASKED, "You asked: %s");
         setValue(NM_L.MSG_REVIEW_DELETED, "The review was moved to the trash.");
+        setValue(NM_L.MSG_ESTIMATE_NOTE_PLACEHOLDER, "What it is, when the name is not enough: dried, unsweetened, with skin...");
         setValue(NM_L.DESC_USERNAME, "Your name: the full name of your account, else the login.");
         setValue(NM_L.DESC_LANGUAGE, "The language of the interface, the one to answer in.");
         setValue(NM_L.DESC_TODAY, "Today's date.");

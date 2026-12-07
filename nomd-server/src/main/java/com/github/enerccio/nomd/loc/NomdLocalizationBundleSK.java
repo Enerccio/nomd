@@ -298,6 +298,7 @@ public class NomdLocalizationBundleSK extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_REVIEW, "Zhodnotiť");
         setValue(NM_L.LABEL_ASK_FOR_REVIEW, "Zhodnotenie obdobia");
         setValue(NM_L.LABEL_PAST_REVIEWS, "Napísané zhodnotenia");
+        setValue(NM_L.LABEL_ESTIMATE_NOTE, "Popis pre AI");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Odinštalované");
@@ -774,6 +775,7 @@ public class NomdLocalizationBundleSK extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_REVIEW_WRITTEN, "Napísané %s, model %s");
         setValue(NM_L.MSG_REVIEW_ASKED, "Vaša otázka: %s");
         setValue(NM_L.MSG_REVIEW_DELETED, "Zhodnotenie bolo presunuté do koša.");
+        setValue(NM_L.MSG_ESTIMATE_NOTE_PLACEHOLDER, "Čo to je, keď názov nestačí: sušené, nesladené, so šupkou...");
         setValue(NM_L.DESC_USERNAME, "Vaše meno: celé meno vášho účtu, inak prihlasovacie meno.");
         setValue(NM_L.DESC_LANGUAGE, "Jazyk rozhrania, v ktorom sa má odpovedať.");
         setValue(NM_L.DESC_TODAY, "Dnešný dátum.");

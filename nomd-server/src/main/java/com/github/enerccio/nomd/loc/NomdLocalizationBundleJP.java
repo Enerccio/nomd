@@ -298,6 +298,7 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_REVIEW, "振り返る");
         setValue(NM_L.LABEL_ASK_FOR_REVIEW, "期間を振り返る");
         setValue(NM_L.LABEL_PAST_REVIEWS, "これまでの振り返り");
+        setValue(NM_L.LABEL_ESTIMATE_NOTE, "AIへの説明");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "アンインストール済み");
@@ -774,6 +775,7 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_REVIEW_WRITTEN, "%s に %s が作成");
         setValue(NM_L.MSG_REVIEW_ASKED, "依頼：%s");
         setValue(NM_L.MSG_REVIEW_DELETED, "振り返りをゴミ箱に移しました。");
+        setValue(NM_L.MSG_ESTIMATE_NOTE_PLACEHOLDER, "名前だけでは分からないときの説明：乾燥、無糖、皮付き…");
         setValue(NM_L.DESC_USERNAME, "あなたの名前：アカウントの氏名。ない場合はログイン名。");
         setValue(NM_L.DESC_LANGUAGE, "インターフェースの言語。回答に使う言語です。");
         setValue(NM_L.DESC_TODAY, "今日の日付。");

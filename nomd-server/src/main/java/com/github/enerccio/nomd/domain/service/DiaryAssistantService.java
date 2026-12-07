@@ -207,9 +207,13 @@ public interface DiaryAssistantService {
      * foods with their values and what each lacks): it may look up similar foods and proposes each missing value.
      * Nothing is stored; the answer is food id → nutrient → guess, only for the foods and nutrients given, each
      * {@linkplain NutrientEstimateService#check checked}. Waits for the answer (call it off the page's thread).
+     *
+     * @param notes food id → the user's description of the food (what it is when the name is not enough), which
+     *              the model takes over the name; a food without one is left out
      */
     Map<Long, Map<Nutrient, Guess>> estimateNutrients(AI ai, List<NutrientEstimateService.Candidate> foods,
-                                                      Progress progress, BooleanSupplier cancelled) throws Exception;
+                                                      Map<Long, String> notes, Progress progress,
+                                                      BooleanSupplier cancelled) throws Exception;
 
     /** Logs the accepted proposal on the day in the group ({@code null}: Other), matched by the language model. */
     List<DiaryEntry> logProposal(LocalDate day, String mealGroup, List<Proposed> proposal) throws Exception;

@@ -476,7 +476,8 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
     @Override
     @NoTx
     public Map<Long, Map<Nutrient, Guess>> estimateNutrients(AI ai, List<NutrientEstimateService.Candidate> foods,
-                                                             Progress progress, BooleanSupplier cancelled)
+                                                             Map<Long, String> notes, Progress progress,
+                                                             BooleanSupplier cancelled)
             throws Exception {
         if (ai == null) {
             throw new IllegalArgumentException("Estimating values needs a model");
@@ -491,6 +492,10 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
             asked.append(details(candidate.food()));
             if (candidate.food().isCarbsWithoutFiber()) {
                 asked.append("Its carbohydrates are without fiber (a European label without a fiber line).\n");
+            }
+            String note = notes == null ? null : notes.get(candidate.food().getId());
+            if (note != null && !note.isBlank()) {
+                asked.append("The user describes it: ").append(note.strip().replace('\n', ' ')).append("\n");
             }
             asked.append("Missing: ")
                     .append(String.join(", ", candidate.missing().stream().map(Nutrient::getCode).toList()))

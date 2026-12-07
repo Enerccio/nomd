@@ -26,6 +26,8 @@ import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.component.textfield.NumberField;
+import com.vaadin.flow.component.textfield.TextField;
+import com.vaadin.flow.data.value.ValueChangeMode;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -34,6 +36,7 @@ import org.springframework.web.context.request.RequestAttributes;
 
 import java.util.ArrayList;
 import java.util.EnumMap;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -42,7 +45,8 @@ import java.util.concurrent.CancellationException;
 /**
  * The foods that lack water, fiber or sugars (of a day, a food or recipe, or the whole diary): the language model
  * proposes each missing value (Ask AI, a few foods per request, stoppable), with what it rests on; the water by difference
- * is shown before it answers. The user corrects the numbers and saves the checked rows: their filled missing values are
+ * is shown before it answers. The user may describe a food whose name is not enough (dried, unsweetened...); the model
+ * takes the description over the name, and a row described after it was asked is asked again. The user corrects the numbers and saves the checked rows: their filled missing values are
  * kept as estimated by the AI. A value the food has is shown, not editable.
  */
 @Configurable(preConstruction = true)
@@ -65,6 +69,7 @@ public class NutrientEstimateDialog extends Dialog {
         final Checkbox keep = new Checkbox();
         final Map<Nutrient, NumberField> fields = new EnumMap<>(Nutrient.class);
         final Span reason = new Span();
+        final TextField note = new TextField();
         boolean asked;
 
         Row(NutrientEstimateService.Candidate candidate) {
@@ -95,6 +100,19 @@ public class NutrientEstimateDialog extends Dialog {
                 fields.put(nutrient, field);
             }
             keep.addValueChangeListener(e -> updateSave());
+            note.setPlaceholder(loc.getValue(NM_L.MSG_ESTIMATE_NOTE_PLACEHOLDER));
+            note.setAriaLabel(loc.getValue(NM_L.LABEL_ESTIMATE_NOTE));
+            note.setClearButtonVisible(true);
+            note.setValueChangeMode(ValueChangeMode.LAZY);
+            note.addClassName(NomdCssStyles.NUTRIENT_ESTIMATE_FIELD);
+            note.setEnabled(candidate.writable());
+            note.addValueChangeListener(e -> {
+                // described anew: Ask AI asks about it again
+                asked = false;
+                if (!working) {
+                    setWorking(false);
+                }
+            });
             reason.addClassName(NomdCssStyles.NUTRIENT_ESTIMATE_REASON);
             if (!candidate.writable()) {
                 keep.setEnabled(false);
@@ -147,6 +165,8 @@ public class NutrientEstimateDialog extends Dialog {
         grid.addColumn(row -> row.candidate.food().displayName(loc.getCurrentLanguage().code())
                         + (row.candidate.food().isShared() ? " · " + row.candidate.food().getSource() : ""))
                 .setHeader(loc.getValue(NM_L.LABEL_FOOD)).setWidth("14em").setFlexGrow(3).setResizable(true);
+        grid.addComponentColumn(row -> row.note).setHeader(loc.getValue(NM_L.LABEL_ESTIMATE_NOTE))
+                .setWidth("14em").setFlexGrow(3).setResizable(true);
         for (Nutrient nutrient : NutrientEstimateService.ESTIMABLE) {
             // the header wraps: "Water per 100 g" is wider than the field
             Span header = new Span(String.format(loc.getLocale(), loc.getValue(NM_L.MSG_ESTIMATE_PER_100_G),
@@ -199,6 +219,12 @@ public class NutrientEstimateDialog extends Dialog {
         if (todo.isEmpty()) {
             return;
         }
+        Map<Long, String> notes = new HashMap<>();
+        for (Row row : todo) {
+            if (!row.note.getValue().isBlank()) {
+                notes.put(row.candidate.food().getId(), row.note.getValue().strip());
+            }
+        }
         UI ui = UI.getCurrent();
         RequestAttributes request = ThreadCopyRequestAttributes.create();
         setWorking(true);
@@ -214,7 +240,7 @@ public class NutrientEstimateDialog extends Dialog {
                     List<Row> chunk = todo.subList(start, Math.min(todo.size(),
                             start + DiaryAssistantService.ESTIMATE_CHUNK));
                     Map<Long, Map<Nutrient, DiaryAssistantService.Guess>> guesses = assistantService.estimateNutrients(
-                            ai, chunk.stream().map(row -> row.candidate).toList(), (name, arguments) -> { },
+                            ai, chunk.stream().map(row -> row.candidate).toList(), notes, (name, arguments) -> { },
                             () -> cancelled || ui.isClosing());
                     done += chunk.size();
                     proposed += guesses.values().stream().mapToInt(Map::size).sum();
@@ -359,6 +385,20 @@ public class NutrientEstimateDialog extends Dialog {
                 row.keep.setValue(value != null);
             }
         }
+    }
+
+    /** For tests: types the description of the food, as the user does. */
+    public void setNoteForTest(Food food, String text) {
+        for (Row row : rows) {
+            if (row.candidate.food().getId().equals(food.getId())) {
+                row.note.setValue(text);
+            }
+        }
+    }
+
+    /** For tests: whether Ask AI can be clicked. */
+    public boolean canAskForTest() {
+        return ask.isEnabled();
     }
 
     /** For tests: the foods listed. */

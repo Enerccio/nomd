@@ -158,7 +158,7 @@ class NutrientEstimateTest extends NomdTestBase {
                 MockLLMResponse.text("Done."));
 
         Map<Long, Map<Nutrient, DiaryAssistantService.Guess>> guesses = assistantService.estimateNutrients(ai,
-                List.of(asked), (n, a) -> { }, () -> false);
+                List.of(asked), Map.of(), (n, a) -> { }, () -> false);
 
         assertThat(guesses).containsOnlyKeys(tomatoes.getId());
         assertThat(guesses.get(tomatoes.getId())).containsOnlyKeys(Nutrient.WATER, Nutrient.FIBER);

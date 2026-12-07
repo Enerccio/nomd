@@ -298,6 +298,7 @@ public class NomdLocalizationBundleFR extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_REVIEW, "Faire le bilan");
         setValue(NM_L.LABEL_ASK_FOR_REVIEW, "Bilan d'une période");
         setValue(NM_L.LABEL_PAST_REVIEWS, "Bilans rédigés");
+        setValue(NM_L.LABEL_ESTIMATE_NOTE, "Description pour l'IA");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Désinstallé");
@@ -774,6 +775,7 @@ public class NomdLocalizationBundleFR extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_REVIEW_WRITTEN, "Rédigé le %s par %s");
         setValue(NM_L.MSG_REVIEW_ASKED, "Votre demande : %s");
         setValue(NM_L.MSG_REVIEW_DELETED, "Le bilan a été mis à la corbeille.");
+        setValue(NM_L.MSG_ESTIMATE_NOTE_PLACEHOLDER, "Ce que c'est, quand le nom ne suffit pas : séché, non sucré, avec la peau...");
         setValue(NM_L.DESC_USERNAME, "Votre nom : le nom complet de votre compte, sinon l'identifiant.");
         setValue(NM_L.DESC_LANGUAGE, "La langue de l'interface, celle dans laquelle répondre.");
         setValue(NM_L.DESC_TODAY, "La date d'aujourd'hui.");

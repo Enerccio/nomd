@@ -73,8 +73,16 @@ class NutrientEstimateDialogTest extends PlatformUITestBase {
                 MockLLMResponse.toolCall("propose_value", "{\"food\": \"" + tomatoes.getId()
                         + "\", \"nutrient\": \"fiber\", \"grams\": 1.3, \"reason\": \"canned tomatoes\"}"),
                 MockLLMResponse.text("Done; the onion I can't tell."));
+        // the user says what the onion is: the model is told, taking it over the name
+        dialog.setNoteForTest(onion, "dried onion flakes");
         dialog.askForTest();
         waitFor(dialog::isWorking);
+        assertThat(llm.lastCompletionRequest().getMessages("user").getFirst())
+                .contains("The user describes it: dried onion flakes");
+        // every row asked; describing one anew lets it be asked again
+        assertThat(dialog.canAskForTest()).isFalse();
+        dialog.setNoteForTest(onion, "dried onion flakes, salted");
+        assertThat(dialog.canAskForTest()).isTrue();
 
         assertThat(dialog.valueForTest(tomatoes, Nutrient.WATER)).isEqualTo(92.4);
         assertThat(dialog.valueForTest(tomatoes, Nutrient.FIBER)).isEqualTo(1.3);

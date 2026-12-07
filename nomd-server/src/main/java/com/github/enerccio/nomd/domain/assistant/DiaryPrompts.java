@@ -289,6 +289,8 @@ public final class DiaryPrompts {
             - Carbohydrates are the total, fiber included, except a food marked "carbohydrates without fiber" (a \
             European label without a fiber line): its carbohydrates are without fiber, and nomd adds the fiber you \
             estimate to them. Sugars are never more than the carbohydrates.
+            - A food the user describes ("The user describes it"): the description says what the food is and wins \
+            over what its name suggests; look for similar foods by the description.
             - A food with no values at all: estimate from its name, brand and category, and say so in the reason.
             - Leave out a value you cannot tell (an unclear name with no values).
             - Answer with a short sentence when you are done; the proposals are what counts.

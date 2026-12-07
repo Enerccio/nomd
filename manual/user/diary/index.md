@@ -224,7 +224,10 @@ the day's foods lacking one of them (a recipe's ingredients, down to its foods);
 values** button lists those of everything you ever logged, and a food's (or recipe's) page has one for itself. Each row
 has a column for water, fiber and sugars: a value the food has is shown as it is, a missing one is to fill. **Ask AI**
 sends the foods a few at a time; the model looks up similar foods of the databases, which have these values measured,
-and proposes numbers with what they rest on (before it answers, the row shows the water by difference). A number must
+and proposes numbers with what they rest on (before it answers, the row shows the water by difference). When a food's
+name does not say enough (a name like `Onion` for dried onion flakes), type what it is in its **Description for the AI**
+before you ask: the model goes by the description rather than the name. Describing a row the model already answered
+lets **Ask AI** ask about it again. A number must
 fit the food's own values: fiber not more than 100 g minus its protein and fat, sugars not more than its carbohydrates.
 A food whose carbohydrates came from a European label without fiber gets the saved fiber added to them (see
 [Entering the values](../foods/custom-foods.md#entering-the-values)). Correct a number if you like, uncheck a row you do

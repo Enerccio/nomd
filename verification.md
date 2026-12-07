@@ -107,3 +107,4 @@ is unverified, whatever wrote it.
 | `15dca89` |  | `claude-opus-5-5` | yes (auto) |
 | `acf20cc` |  | `claude-opus-5-5` | yes (auto) |
 | `48cd8d9` |  | `claude-opus-5-5` | yes (auto) |
+| `e18dae0` |  | `claude-opus-5-5` | yes (auto) |

@@ -288,6 +288,7 @@ public enum NM_L implements LocalizationKey {
     LABEL_REVIEW,
     LABEL_ASK_FOR_REVIEW,
     LABEL_PAST_REVIEWS,
+    LABEL_ESTIMATE_NOTE,
     // --- ENUM ---
     ENUM_BUNDLE_STATE_UNINSTALLED,
     ENUM_BUNDLE_STATE_INSTALLED,
@@ -764,6 +765,7 @@ public enum NM_L implements LocalizationKey {
     MSG_REVIEW_WRITTEN,
     MSG_REVIEW_ASKED,
     MSG_REVIEW_DELETED,
+    MSG_ESTIMATE_NOTE_PLACEHOLDER,
     // --- template variables ---
     DESC_USERNAME,
     DESC_LANGUAGE,
