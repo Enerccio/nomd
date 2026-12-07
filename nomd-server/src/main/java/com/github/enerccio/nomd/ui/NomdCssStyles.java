@@ -298,4 +298,6 @@ public final class NomdCssStyles {
     public static final String NUTRIENT_ESTIMATE_STATUS = "nutrient-estimate-status";
     public static final String NUTRIENT_ESTIMATED_SHARE = "nutrient-estimated-share";
     public static final String NUTRIENT_ESTIMATE_HEADER = "nutrient-estimate-header";
+    public static final String NUTRIENT_ESTIMATE_FOOD = "nutrient-estimate-food";
+    public static final String NUTRIENT_ESTIMATE_NOTE = "nutrient-estimate-note";
 }

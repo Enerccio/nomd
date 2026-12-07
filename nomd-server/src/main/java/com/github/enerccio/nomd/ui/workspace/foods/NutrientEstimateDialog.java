@@ -27,6 +27,7 @@ import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.component.textfield.NumberField;
 import com.vaadin.flow.component.textfield.TextField;
+import com.vaadin.flow.component.textfield.TextFieldVariant;
 import com.vaadin.flow.data.value.ValueChangeMode;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -104,7 +105,8 @@ public class NutrientEstimateDialog extends Dialog {
             note.setAriaLabel(loc.getValue(NM_L.LABEL_ESTIMATE_NOTE));
             note.setClearButtonVisible(true);
             note.setValueChangeMode(ValueChangeMode.LAZY);
-            note.addClassName(NomdCssStyles.NUTRIENT_ESTIMATE_FIELD);
+            note.addClassName(NomdCssStyles.NUTRIENT_ESTIMATE_NOTE);
+            note.addThemeVariants(TextFieldVariant.LUMO_SMALL);
             note.setEnabled(candidate.writable());
             note.addValueChangeListener(e -> {
                 // described anew: Ask AI asks about it again
@@ -162,11 +164,9 @@ public class NutrientEstimateDialog extends Dialog {
         Div intro = new Div(new Span(loc.getValue(rows.isEmpty() ? NM_L.MSG_ESTIMATE_NONE : NM_L.MSG_ESTIMATE_INTRO)));
         intro.addClassName(NomdCssStyles.NUTRIENT_ESTIMATE_INTRO);
         grid.addComponentColumn(row -> row.keep).setFlexGrow(0).setWidth("4em");
-        grid.addColumn(row -> row.candidate.food().displayName(loc.getCurrentLanguage().code())
-                        + (row.candidate.food().isShared() ? " · " + row.candidate.food().getSource() : ""))
-                .setHeader(loc.getValue(NM_L.LABEL_FOOD)).setWidth("14em").setFlexGrow(3).setResizable(true);
-        grid.addComponentColumn(row -> row.note).setHeader(loc.getValue(NM_L.LABEL_ESTIMATE_NOTE))
-                .setWidth("14em").setFlexGrow(3).setResizable(true);
+        // the food's name with its description for the AI under it
+        grid.addComponentColumn(this::foodCell).setHeader(loc.getValue(NM_L.LABEL_FOOD)).setWidth("16em")
+                .setFlexGrow(3).setResizable(true);
         for (Nutrient nutrient : NutrientEstimateService.ESTIMABLE) {
             // the header wraps: "Water per 100 g" is wider than the field
             Span header = new Span(String.format(loc.getLocale(), loc.getValue(NM_L.MSG_ESTIMATE_PER_100_G),
@@ -200,6 +200,16 @@ public class NutrientEstimateDialog extends Dialog {
             close();
         });
         addDetachListener(e -> cancelled = true);
+    }
+
+    /** The food's name over the field of its description for the AI. */
+    private Div foodCell(Row row) {
+        Food food = row.candidate.food();
+        Span name = new Span(food.displayName(loc.getCurrentLanguage().code())
+                + (food.isShared() ? " · " + food.getSource() : ""));
+        Div cell = new Div(name, row.note);
+        cell.addClassName(NomdCssStyles.NUTRIENT_ESTIMATE_FOOD);
+        return cell;
     }
 
     /** Asks the model about the writable foods it was not asked about yet, a chunk at a time. */

@@ -1880,3 +1880,14 @@
     white-space: normal;
     line-height: var(--lumo-line-height-xs);
 }
+
+.nutrient-estimate-food {
+    display: flex;
+    flex-direction: column;
+    white-space: normal;
+}
+
+.nutrient-estimate-note {
+    width: 100%;
+    padding-top: 0;
+}
