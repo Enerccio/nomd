@@ -65,7 +65,7 @@ The tab **General Settings** holds the limits and what the model can do:
 | Field | Meaning |
 |---|---|
 | **Max Context Size**, **Max Response Tokens** | the model's limits. The context is the prompt and the answer together |
-| **Enable Reasoning**, **Reasoning Effort**, **Send the thinking back** | for models that think before they answer. Most want the last one off |
+| **Enable Reasoning**, **Reasoning Effort**, **Send the thinking back** | for models that think before they answer. Most want the last one off. A *Custom* effort sends the text of **Custom Reasoning Effort** as written (`xhigh`, `off`...), for a model that takes other values |
 | **Connections** | how many requests may be on the way at once, of all users and all kinds. 1 for a server with a single slot. A request beyond it waits its turn |
 | **GPU lock** | the lock the model runs under, when models share a GPU with other things; set up by an administrator |
 | **Multimodal (accepts images)** | tick it for a model with vision. The photo features need it: without it nomd tells you *The model X does not take images: mark it Multimodal* |
