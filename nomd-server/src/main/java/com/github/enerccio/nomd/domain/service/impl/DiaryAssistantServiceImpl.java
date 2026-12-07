@@ -25,6 +25,7 @@ import com.github.enerccio.nomd.domain.assistant.PhotoTools;
 import com.github.enerccio.nomd.domain.assistant.RecipeTools;
 import com.github.enerccio.nomd.domain.assistant.EstimateTools;
 import com.github.enerccio.nomd.domain.assistant.ReviewTools;
+import com.github.enerccio.nomd.domain.Countries;
 import com.github.enerccio.nomd.domain.collections.ActivityLevel;
 import com.github.enerccio.nomd.domain.collections.ReviewPeriod;
 import com.github.enerccio.nomd.domain.collections.MatchMethod;
@@ -259,6 +260,7 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
         data.setTdee(kcal(profile.tdee()));
         data.setDailyLimit(kcal(profile.limit()));
         data.setEnergySetup(energySetup(profile));
+        data.setCountry(countryText(setting.getCountry(), diaryDayService.countryOn(day)));
 
         List<Exercise> exercises = exerciseService.findDays(day, day);
         double burned = exercises.stream().mapToDouble(Exercise::getEnergy).sum();
@@ -349,7 +351,8 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
         if (to.isAfter(today)) {
             days += "\n\nThe period is not over: today is " + today + ", the days after it are still to come.";
         }
-        data.setReviewDays(days);
+        data.setReviewDays(days + abroadText(from, to));
+        data.setCountry(countryText(setting().getCountry(), setting().getCountry()));
         data.setReviewQuestion(question == null || question.isBlank() ? "" : "I also ask: " + question.strip());
         data.setPastReviews(pastReviewsText());
         return data;
@@ -2229,6 +2232,33 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
 
     private String unitOf(Food food) {
         return food.getUnitName() == null ? "unit" : food.getUnitName();
+    }
+
+    /**
+     * The country for the model: "Slovakia (where the user lives)", "Japan on this day (the user lives in Slovakia)",
+     * or unknown.
+     */
+    static String countryText(String home, String day) {
+        if (day == null) {
+            return UNKNOWN;
+        }
+        String name = Countries.name(day, Locale.ENGLISH);
+        if (day.equals(home)) {
+            return name + " (where the user lives)";
+        }
+        return name + " on this day (the user lives in " + (home == null ? UNKNOWN : Countries.name(home, Locale.ENGLISH))
+                + ")";
+    }
+
+    /** The days of the range spent in another country than the user lives in, as a paragraph; "" for none. */
+    private String abroadText(LocalDate from, LocalDate to) throws Exception {
+        List<String> days = new ArrayList<>();
+        for (DiaryDay row : diaryDayService.findRows(from, to)) {
+            if (row.getCountry() != null) {
+                days.add(row.getDay() + " " + Countries.name(row.getCountry(), Locale.ENGLISH));
+            }
+        }
+        return days.isEmpty() ? "" : "\n\nDays spent in another country: " + String.join(", ", days) + ".";
     }
 
     /**

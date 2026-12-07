@@ -8,14 +8,17 @@ import Foundation
 public struct DayChange: Codable, Hashable, Sendable {
     public var completed: Bool?
     public var note: String?
+    /// The country the user spent the day in, ISO 3166-1 alpha-2; empty: where they live.
+    public var country: String?
     /// Sets the day's water, millilitres (0 clears it). A finished day refuses it.
     public var water: Double?
     /// Adds millilitres to the day's water (a negative amount takes some off, to 0 at least); applied after water. A finished day refuses it.
     public var waterAdd: Double?
 
-    public init(completed: Bool? = nil, note: String? = nil, water: Double? = nil, waterAdd: Double? = nil) {
+    public init(completed: Bool? = nil, note: String? = nil, country: String? = nil, water: Double? = nil, waterAdd: Double? = nil) {
         self.completed = completed
         self.note = note
+        self.country = country
         self.water = water
         self.waterAdd = waterAdd
     }

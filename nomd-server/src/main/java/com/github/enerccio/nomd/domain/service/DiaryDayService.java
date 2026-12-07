@@ -23,6 +23,15 @@ public interface DiaryDayService extends ExtendableService<DiaryDay, DiaryDayRep
     /** Sets the note of the day, creating its row when needed. */
     DiaryDay setNote(LocalDate day, String note) throws Exception;
 
+    /**
+     * Sets the country the user spent the day in (ISO 3166-1 alpha-2, checked), {@code null} or blank: the one they
+     * live in. The country of their settings is stored as none.
+     */
+    DiaryDay setCountry(LocalDate day, String country) throws Exception;
+
+    /** The country of the day as set for it, else the one the user lives in; {@code null} when neither is set. */
+    String countryOn(LocalDate day) throws Exception;
+
     /** The supplement stacks the user unticked on the day: they do not log themselves on it again. */
     java.util.Set<Long> findSkippedStacks(LocalDate day) throws Exception;
 

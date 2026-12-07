@@ -189,6 +189,11 @@ public class UserSetting extends BaseUserSetting {
     @Transient
     private Double targetWeight;
 
+    /** The country the user lives in, ISO 3166-1 alpha-2 ({@code domain.Countries}); {@code null}: not set. */
+    @ExtendedAttribute
+    @Transient
+    private String country;
+
     /** The user's own lean body mass in kilograms (a DEXA scan...), {@code null}: from the body fat or estimated. */
     @ExtendedAttribute
     @Transient
@@ -461,6 +466,14 @@ public class UserSetting extends BaseUserSetting {
 
     public void setCustomBmr(Double customBmr) {
         this.customBmr = customBmr;
+    }
+
+    public String getCountry() {
+        return country;
+    }
+
+    public void setCountry(String country) {
+        this.country = country;
     }
 
     public boolean isComputeTdee() {

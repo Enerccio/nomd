@@ -11,6 +11,10 @@
     "note": {
       "type": "string"
     },
+    "country": {
+      "description": "The country the user spent the day in, ISO 3166-1 alpha-2; empty: where they live.",
+      "type": "string"
+    },
     "water": {
       "type": "number",
       "minimum": 0,

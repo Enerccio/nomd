@@ -13,6 +13,8 @@ public struct DiaryDay: Codable, Hashable, Sendable {
     public var dayStart: String?
     public var completed: Bool
     public var note: String?
+    /// The country the user spent the day in when not the one they live in, ISO 3166-1 alpha-2; left out: where they live.
+    public var country: String?
     public var aiNote: String?
     public var entries: [DiaryEntry]
     public var exercises: [Exercise]
@@ -23,12 +25,13 @@ public struct DiaryDay: Codable, Hashable, Sendable {
     public var water: DayWater
     public var mealGroups: [MealGroup]
 
-    public init(day: String, today: String, dayStart: String? = nil, completed: Bool, note: String? = nil, aiNote: String? = nil, entries: [DiaryEntry], exercises: [Exercise], biometrics: [Biometric], stacks: [StackOnDay], totals: [NutrientValue], budget: DayBudget, water: DayWater, mealGroups: [MealGroup]) {
+    public init(day: String, today: String, dayStart: String? = nil, completed: Bool, note: String? = nil, country: String? = nil, aiNote: String? = nil, entries: [DiaryEntry], exercises: [Exercise], biometrics: [Biometric], stacks: [StackOnDay], totals: [NutrientValue], budget: DayBudget, water: DayWater, mealGroups: [MealGroup]) {
         self.day = day
         self.today = today
         self.dayStart = dayStart
         self.completed = completed
         self.note = note
+        self.country = country
         self.aiNote = aiNote
         self.entries = entries
         self.exercises = exercises

@@ -819,6 +819,11 @@ Not yet: the day boundary applied to logging, weight entered in pounds.
   variable (`DiaryTemplateData`: `{{username}}`, `{{weight}}`, `{{height}}`, `{{dayOverview}}`, `{{selection}}`...),
   so a prompt of the user's own places them where it wants. Values not known say "unknown"; the model is told never to
   invent a number (see Principles).
+- **The country**: `UserSetting.country` (where the user lives) and `DiaryDay.country` (a day spent elsewhere, set with the
+  globe of the diary's header or `country` of `PUT /days/{day}`), ISO 3166-1 alpha-2 (`domain.Countries`). The variable
+  `{{country}}` says "Slovakia (where the user lives)" or "Japan on this day (the user lives in Slovakia)", and the
+  prompts tell the model to think of that country's foods and meals; a review is told where the user lives and the days
+  of the period spent elsewhere.
 - **The user's descriptions of foods** (`FoodDescription`, table `food_descriptions` from V4, `FoodDescriptionService`):
   a user may describe any food they see, their own or a database's, for the model ("dried onion flakes" for a food
   named Onion), at most 500 characters, theirs only (keyed by owner and the food's uuid; a copy of a food keeps it).

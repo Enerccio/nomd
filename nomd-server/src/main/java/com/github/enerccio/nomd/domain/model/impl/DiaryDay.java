@@ -39,6 +39,14 @@ public class DiaryDay extends ExtendableEntity {
     @Transient
     private String aiNoteAt;
 
+    /**
+     * The country the user spent the day in when it is not the one they live in, ISO 3166-1 alpha-2; {@code null}: the
+     * one of the settings.
+     */
+    @ExtendedAttribute
+    @Transient
+    private String country;
+
     /** The water the user drank on the day, ml; {@code null}: none logged. */
     @ExtendedAttribute
     @Transient
@@ -117,5 +125,13 @@ public class DiaryDay extends ExtendableEntity {
 
     public void setAiNoteAt(String aiNoteAt) {
         this.aiNoteAt = aiNoteAt;
+    }
+
+    public String getCountry() {
+        return country;
+    }
+
+    public void setCountry(String country) {
+        this.country = country;
     }
 }

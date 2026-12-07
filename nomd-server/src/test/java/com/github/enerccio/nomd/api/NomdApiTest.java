@@ -318,6 +318,17 @@ class NomdApiTest extends NomdTestBase {
     }
 
     @Test
+    void theCountryOfTheUserAndOfADay() {
+        assertThat(ok("PUT", "/profile", "{\"country\": \"sk\"}").object().get("country").getAsString()).isEqualTo("SK");
+        JsonObject day = ok("PUT", "/days/" + DAY, "{\"country\": \"JP\"}").object();
+        assertThat(day.get("country").getAsString()).isEqualTo("JP");
+        day = ok("PUT", "/days/" + DAY, "{\"country\": \"\"}").object();
+        assertThat(day.has("country")).isFalse();
+        assertThat(call("PUT", "/days/" + DAY, "{\"country\": \"XX\"}").status()).isEqualTo(400);
+        assertThat(ok("PUT", "/profile", "{\"country\": \"\"}").object().has("country")).isFalse();
+    }
+
+    @Test
     void anotherUsersFoodCannotBeChanged() throws Exception {
         String apple = food(uniqueName("apple"), 52, 0.3);
         login();

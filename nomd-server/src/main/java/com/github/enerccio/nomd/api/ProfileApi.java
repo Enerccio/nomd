@@ -9,6 +9,7 @@ import com.github.enerccio.nomd.domain.collections.ActivityLevel;
 import com.github.enerccio.nomd.domain.collections.BmrFormula;
 import com.github.enerccio.nomd.domain.collections.HeightUnit;
 import com.github.enerccio.nomd.domain.collections.Nutrient;
+import com.github.enerccio.nomd.domain.Countries;
 import com.github.enerccio.nomd.domain.collections.Sex;
 import com.github.enerccio.nomd.domain.collections.WeightUnit;
 import com.github.enerccio.nomd.domain.exercise.Activity;
@@ -93,6 +94,7 @@ public class ProfileApi implements NomdApi.Area {
         LocalDate today = setting.dayOf(LocalDateTime.now());
         JsonObject json = new JsonObject();
         json.addProperty("sex", ApiJson.enumName(setting.getSex()));
+        ApiJson.put(json, "country", setting.getCountry());
         if (setting.getAge(today) != null) {
             json.addProperty("age", setting.getAge(today));
         }
@@ -149,6 +151,9 @@ public class ProfileApi implements NomdApi.Area {
         }
         if (body.has("sex")) {
             setting.setSex(ApiJson.enumOf(Sex.class, ApiJson.string(body, "sex")));
+        }
+        if (body.has("country")) {
+            setting.setCountry(Countries.normalize(ApiJson.string(body, "country")));
         }
         if (body.has("height")) {
             setting.setHeight(ApiJson.number(body, "height"));

@@ -7,6 +7,8 @@ import Foundation
 /// The body and the daily energy: the settings (kg, cm) and what they compute.
 public struct Profile: Codable, Hashable, Sendable {
     public var sex: String?
+    /// The country the user lives in, ISO 3166-1 alpha-2 (SK, JP); left out when not set.
+    public var country: String?
     public var age: Int?
     /// cm
     public var height: Double?
@@ -46,8 +48,9 @@ public struct Profile: Codable, Hashable, Sendable {
     public var waterGlass: Double?
     public var equations: [Equation]
 
-    public init(sex: String? = nil, age: Int? = nil, height: Double? = nil, heightUnit: String? = nil, weightUnit: String? = nil, weight: Double? = nil, bodyFat: Double? = nil, targetWeight: Double? = nil, leanMass: Double? = nil, bmrFormula: String? = nil, customBmr: Double? = nil, computeTdee: Bool, activityLevel: String? = nil, exerciseNotBudgeted: Bool, automaticCalories: Bool, calorieChange: Double? = nil, bmr: Double? = nil, tdee: Double? = nil, dailyEnergy: Double? = nil, limit: Double? = nil, balance: Double? = nil, daysToTarget: Int? = nil, targetDay: String? = nil, targetUnreachable: Bool, automaticPossible: Bool, exerciseAdds: Bool, waterGoal: Double? = nil, waterRecommended: Double? = nil, waterGlass: Double? = nil, equations: [Equation]) {
+    public init(sex: String? = nil, country: String? = nil, age: Int? = nil, height: Double? = nil, heightUnit: String? = nil, weightUnit: String? = nil, weight: Double? = nil, bodyFat: Double? = nil, targetWeight: Double? = nil, leanMass: Double? = nil, bmrFormula: String? = nil, customBmr: Double? = nil, computeTdee: Bool, activityLevel: String? = nil, exerciseNotBudgeted: Bool, automaticCalories: Bool, calorieChange: Double? = nil, bmr: Double? = nil, tdee: Double? = nil, dailyEnergy: Double? = nil, limit: Double? = nil, balance: Double? = nil, daysToTarget: Int? = nil, targetDay: String? = nil, targetUnreachable: Bool, automaticPossible: Bool, exerciseAdds: Bool, waterGoal: Double? = nil, waterRecommended: Double? = nil, waterGlass: Double? = nil, equations: [Equation]) {
         self.sex = sex
+        self.country = country
         self.age = age
         self.height = height
         self.heightUnit = heightUnit

@@ -8,6 +8,8 @@ import org.slf4j.Logger;
 import org.springframework.web.context.request.RequestAttributes;
 import com.vaadin.flow.component.UIDetachedException;
 import com.vaadin.flow.component.UI;
+import com.github.enerccio.nomd.ui.workspace.diary.DayCountryDialog;
+import com.github.enerccio.nomd.domain.Countries;
 import com.github.enerccio.nomd.domain.service.DiaryAssistantService;
 import com.github.enerccio.nomd.domain.model.impl.DiaryDay;
 import com.github.enerccio.llm.commons.ui.UIPushGuard;
@@ -152,6 +154,10 @@ public class DiaryPart implements WorkspaceComponent {
     // how much of the shown values the language model estimated
     private final Span estimatedShare = new Span();
     private Button finishButton;
+    /** The country of the day: a globe, with the country's name when the day has its own. */
+    private Button countryButton;
+    /** The day's own country, {@code null} for where the user lives. */
+    private String dayCountry;
 
     private LocalDate day;
     private LocalDate today;
@@ -260,9 +266,14 @@ public class DiaryPart implements WorkspaceComponent {
         finishedBadge.setText(loc.getValue(NM_L.LABEL_FINISHED));
         finishedBadge.addClassName(NomdCssStyles.DIARY_FINISHED_BADGE);
         finishButton = new Button("", e -> toggleFinished());
+        countryButton = new Button(VaadinIcon.GLOBE.create(), e -> openDayCountry());
+        countryButton.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
+        countryButton.setTooltipText(loc.getValue(NM_L.LABEL_DAY_COUNTRY));
+        countryButton.setAriaLabel(loc.getValue(NM_L.LABEL_DAY_COUNTRY));
         Span spacer = new Span();
         spacer.addClassName(NomdCssStyles.DIARY_HEADER_SPACER);
-        Div header = new Div(previous, dayTitle, next, todayButton, spacer, finishedBadge, finishButton);
+        Div header = new Div(previous, dayTitle, next, todayButton, spacer, countryButton, finishedBadge,
+                finishButton);
         header.addClassName(NomdCssStyles.DIARY_HEADER);
         return header;
     }
@@ -387,6 +398,7 @@ public class DiaryPart implements WorkspaceComponent {
         }
         DiaryDayMemory.set(day, today);
         completed = diaryService.isCompleted(day);
+        dayCountry = dayCountryOf(day);
         // the stacks that log themselves are logged when their day is opened (not before it comes)
         stackService.logAutomatic(day, today);
         List<DiaryEntry> entries = diaryService.findDay(day);
@@ -455,12 +467,35 @@ public class DiaryPart implements WorkspaceComponent {
         String text = day.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).withLocale(loc.getLocale()));
         dayTitle.setText(Character.toUpperCase(text.charAt(0)) + text.substring(1));
         finishedBadge.setVisible(completed);
+        countryButton.setText(dayCountry == null ? "" : Countries.name(dayCountry, loc.getLocale()));
         finishButton.setText(loc.getValue(completed ? NM_L.LABEL_REOPEN_DAY : NM_L.LABEL_FINISH_DAY));
         finishButton.setIcon((completed ? VaadinIcon.UNLOCK : VaadinIcon.CHECK).create());
         finishButton.removeThemeVariants(ButtonVariant.LUMO_PRIMARY);
         if (!completed) {
             finishButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
         }
+    }
+
+    /** The day's own country, {@code null} for where the user lives. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = String.class),
+            parameters = {@APIParameter(name = "of", type = LocalDate.class)},
+            locals = {@APILocals(name = "row", type = DiaryDay.class)})
+    private String dayCountryOf(LocalDate of) throws Exception {
+        DiaryDay row = diaryDayService.findDay(of);
+        return row == null ? null : row.getCountry();
+    }
+
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class))
+    private void openDayCountry() {
+        new DayCountryDialog(day, dayCountry, setting.getCountry(), () -> {
+            try {
+                load();
+            } catch (Exception e) {
+                UIUtils.internalServerError(loc, e);
+            }
+        }).open();
     }
 
     @PublicAPI(from = "0.1.0",

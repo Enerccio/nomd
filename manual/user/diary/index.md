@@ -14,7 +14,7 @@ the day's totals against your budget.
 
 The page has two columns. On the left, from the top:
 
-1. the **header**: the day, the arrows to the days around it, **Today**, and **Finish the day**;
+1. the **header**: the day, the arrows to the days around it, **Today**, the globe of the day's country and **Finish the day**;
 2. the **table** of the day: measurements, exercise and your meal groups with what you ate;
 3. the **information panel**: energy eaten, burned, the budget and what is left, bars of the energy, the macronutrients and the water, a
    summary, the language model's evaluation, and rings of where the energy came from;
@@ -151,6 +151,13 @@ yesterday".
 
 Deleted entries go to the [Trash](../trash.md), from where you can restore them until an administrator cleans it up. Deleting
 the entries of a supplement stack also records that the stack is skipped that day.
+
+## The country of a day
+
+The globe in the header sets the country you spent the day in, when it is not the one you live in (**Country of residence**
+in the [settings](../settings.md)): a holiday, a business trip. The globe then shows the country's name. Leave the field
+empty for where you live. The [diary assistant](chat.md#what-the-model-knows-and-what-it-never-makes-up) is told the day's
+country, and a [review](../statistics.md#reviews) lists the days spent elsewhere.
 
 ## Finishing a day
 

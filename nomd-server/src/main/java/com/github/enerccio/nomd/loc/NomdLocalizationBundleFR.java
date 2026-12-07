@@ -299,6 +299,8 @@ public class NomdLocalizationBundleFR extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_ASK_FOR_REVIEW, "Bilan d'une période");
         setValue(NM_L.LABEL_PAST_REVIEWS, "Bilans rédigés");
         setValue(NM_L.LABEL_AI_DESCRIPTION, "Description pour l'IA");
+        setValue(NM_L.LABEL_COUNTRY, "Pays de résidence");
+        setValue(NM_L.LABEL_DAY_COUNTRY, "Pays du jour");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Désinstallé");
@@ -778,6 +780,9 @@ public class NomdLocalizationBundleFR extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_AI_DESCRIPTION_PLACEHOLDER, "Ce que c'est, quand le nom ne suffit pas : séché, non sucré, avec la peau...");
         setValue(NM_L.MSG_AI_DESCRIPTION_HINT, "Rien qu'à vous. L'IA s'y fie plutôt qu'au nom : dans le journal, ses évaluations et les estimations.");
         setValue(NM_L.MSG_AI_DESCRIPTION_SAVED, "Description enregistrée.");
+        setValue(NM_L.MSG_COUNTRY_HINT, "Où vous vivez. L'IA pense à ses aliments et à ses repas ; un jour passé ailleurs reçoit son propre pays dans le journal.");
+        setValue(NM_L.MSG_DAY_COUNTRY_HINT, "Où vous avez passé ce jour, si ce n'est pas là où vous vivez. Vide : là où vous vivez (%s).");
+        setValue(NM_L.MSG_COUNTRY_NOT_SET, "non défini");
         setValue(NM_L.DESC_USERNAME, "Votre nom : le nom complet de votre compte, sinon l'identifiant.");
         setValue(NM_L.DESC_LANGUAGE, "La langue de l'interface, celle dans laquelle répondre.");
         setValue(NM_L.DESC_TODAY, "La date d'aujourd'hui.");
@@ -818,5 +823,6 @@ public class NomdLocalizationBundleFR extends TextBundleBase<NM_L> {
         setValue(NM_L.DESC_REVIEW_QUESTION, "Bilans : ce que vous demandez d'examiner en plus, après 'I also ask:' ; vide sinon.");
         setValue(NM_L.DESC_PAST_REVIEWS, "Bilans : les derniers bilans précédents avec leurs identifiants et périodes.");
         setValue(NM_L.DESC_ENERGY_SETUP, "Comment votre énergie quotidienne et votre limite sont réglées : BMR ou TDEE (avec le niveau d'activité), limite automatique ou manuelle, et si l'exercice enregistré s'ajoute au budget du jour.");
+        setValue(NM_L.DESC_COUNTRY, "Le pays où vous vivez, ou celui où vous avez passé la journée quand le journal l'indique.");
     }
 }

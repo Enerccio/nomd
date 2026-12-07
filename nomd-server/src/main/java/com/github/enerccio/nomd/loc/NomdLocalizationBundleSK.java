@@ -299,6 +299,8 @@ public class NomdLocalizationBundleSK extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_ASK_FOR_REVIEW, "Zhodnotenie obdobia");
         setValue(NM_L.LABEL_PAST_REVIEWS, "Napísané zhodnotenia");
         setValue(NM_L.LABEL_AI_DESCRIPTION, "Popis pre AI");
+        setValue(NM_L.LABEL_COUNTRY, "Krajina bydliska");
+        setValue(NM_L.LABEL_DAY_COUNTRY, "Krajina dňa");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Odinštalované");
@@ -778,6 +780,9 @@ public class NomdLocalizationBundleSK extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_AI_DESCRIPTION_PLACEHOLDER, "Čo to je, keď názov nestačí: sušené, nesladené, so šupkou...");
         setValue(NM_L.MSG_AI_DESCRIPTION_HINT, "Len váš. AI sa riadi ním, nie názvom: v denníku, jeho hodnoteniach aj odhadoch.");
         setValue(NM_L.MSG_AI_DESCRIPTION_SAVED, "Popis uložený.");
+        setValue(NM_L.MSG_COUNTRY_HINT, "Kde žijete. AI myslí na tamojšie jedlá a stravovanie; deň strávený inde dostane v denníku vlastnú krajinu.");
+        setValue(NM_L.MSG_DAY_COUNTRY_HINT, "Kde ste tento deň strávili, ak nie tam, kde žijete. Prázdne: kde žijete (%s).");
+        setValue(NM_L.MSG_COUNTRY_NOT_SET, "nenastavené");
         setValue(NM_L.DESC_USERNAME, "Vaše meno: celé meno vášho účtu, inak prihlasovacie meno.");
         setValue(NM_L.DESC_LANGUAGE, "Jazyk rozhrania, v ktorom sa má odpovedať.");
         setValue(NM_L.DESC_TODAY, "Dnešný dátum.");
@@ -818,5 +823,6 @@ public class NomdLocalizationBundleSK extends TextBundleBase<NM_L> {
         setValue(NM_L.DESC_REVIEW_QUESTION, "Zhodnotenia: na čo sa má navyše pozrieť, za 'I also ask:'; prázdne, keď nič.");
         setValue(NM_L.DESC_PAST_REVIEWS, "Zhodnotenia: posledné predchádzajúce zhodnotenia s ich id a obdobiami.");
         setValue(NM_L.DESC_ENERGY_SETUP, "Ako je nastavená vaša denná energia a limit: BMR alebo TDEE (s úrovňou aktivity), automatický alebo ručný limit a či zaznamenané cvičenie pridáva k dennému rozpočtu.");
+        setValue(NM_L.DESC_COUNTRY, "Krajina, kde žijete, alebo tá, kde ste strávili deň, ak to denník uvádza.");
     }
 }

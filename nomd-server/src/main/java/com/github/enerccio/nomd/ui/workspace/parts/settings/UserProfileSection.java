@@ -7,6 +7,7 @@ import com.github.enerccio.llm.commons.ui.widgets.ChartJs;
 import com.github.enerccio.llm.commons.utils.UIUtils;
 import com.github.enerccio.nomd.domain.collections.ActivityLevel;
 import com.github.enerccio.nomd.domain.collections.BmrFormula;
+import com.github.enerccio.nomd.domain.Countries;
 import com.github.enerccio.nomd.domain.collections.Sex;
 import com.github.enerccio.nomd.domain.collections.WeightUnit;
 import com.github.enerccio.nomd.domain.model.impl.Biometric;
@@ -77,6 +78,7 @@ public class UserProfileSection {
 
     private IntegerField age;
     private ComboBox<Sex> sex;
+    private ComboBox<String> country;
     private HeightField height;
     private Span weightValue;
     private Span bodyFatValue;
@@ -145,8 +147,14 @@ public class UserProfileSection {
         // one weight unit: the two fields show the same
         leanMass.setUnitListener(unit -> targetWeight.setUnit(unit));
 
+        country = new ComboBox<>(loc.getValue(NM_L.LABEL_COUNTRY), Countries.codes(loc.getLocale()));
+        country.setItemLabelGenerator(code -> Countries.name(code, loc.getLocale()));
+        country.setClearButtonVisible(true);
+        country.setHelperText(loc.getValue(NM_L.MSG_COUNTRY_HINT));
+        country.addValueChangeListener(e -> changed());
+
         FormLayout body = compactForm();
-        body.add(age, sex, height, weightRow, bodyFatRow, targetWeight, leanMass);
+        body.add(age, sex, height, weightRow, bodyFatRow, targetWeight, leanMass, country);
 
         formula = new Select<>();
         formula.setLabel(loc.getValue(NM_L.LABEL_BMR_FORMULA));
@@ -263,6 +271,7 @@ public class UserProfileSection {
             shownWeightUnit = setting.getWeightUnit();
             age.setValue(setting.getAge(LocalDate.now()));
             sex.setValue(setting.getSex());
+            country.setValue(setting.getCountry());
             height.setUnit(setting.getHeightUnit());
             height.setValue(setting.getHeight());
             targetWeight.setUnit(setting.getWeightUnit());
@@ -301,6 +310,7 @@ public class UserProfileSection {
             setting.setAge(age.getValue(), today);
         }
         setting.setSex(sex.getValue());
+        setting.setCountry(country.getValue());
         setting.setHeight(height.getValue());
         setting.setWeightUnit(targetWeight.getUnit());
         setting.setHeightUnit(height.getUnit());

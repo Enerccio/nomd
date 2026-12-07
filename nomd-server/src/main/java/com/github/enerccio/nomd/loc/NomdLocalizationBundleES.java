@@ -299,6 +299,8 @@ public class NomdLocalizationBundleES extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_ASK_FOR_REVIEW, "Revisar un periodo");
         setValue(NM_L.LABEL_PAST_REVIEWS, "Revisiones escritas");
         setValue(NM_L.LABEL_AI_DESCRIPTION, "Descripción para la IA");
+        setValue(NM_L.LABEL_COUNTRY, "País de residencia");
+        setValue(NM_L.LABEL_DAY_COUNTRY, "País del día");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Desinstalado");
@@ -778,6 +780,9 @@ public class NomdLocalizationBundleES extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_AI_DESCRIPTION_PLACEHOLDER, "Qué es, cuando el nombre no basta: seco, sin azúcar, con piel...");
         setValue(NM_L.MSG_AI_DESCRIPTION_HINT, "Solo tuya. La IA se guía por ella y no por el nombre: en el diario, sus evaluaciones y las estimaciones.");
         setValue(NM_L.MSG_AI_DESCRIPTION_SAVED, "Descripción guardada.");
+        setValue(NM_L.MSG_COUNTRY_HINT, "Donde vives. La IA tiene en cuenta sus alimentos y comidas; un día pasado en otro lugar recibe su propio país en el diario.");
+        setValue(NM_L.MSG_DAY_COUNTRY_HINT, "Dónde pasaste este día, si no fue donde vives. Vacío: donde vives (%s).");
+        setValue(NM_L.MSG_COUNTRY_NOT_SET, "sin definir");
         setValue(NM_L.DESC_USERNAME, "Tu nombre: el nombre completo de tu cuenta o, si no, el nombre de usuario.");
         setValue(NM_L.DESC_LANGUAGE, "El idioma de la interfaz, el que se debe usar para responder.");
         setValue(NM_L.DESC_TODAY, "La fecha de hoy.");
@@ -818,5 +823,6 @@ public class NomdLocalizationBundleES extends TextBundleBase<NM_L> {
         setValue(NM_L.DESC_REVIEW_QUESTION, "Revisiones: lo que pides revisar además, tras 'I also ask:'; vacío si nada.");
         setValue(NM_L.DESC_PAST_REVIEWS, "Revisiones: las últimas revisiones anteriores con sus id y periodos.");
         setValue(NM_L.DESC_ENERGY_SETUP, "Cómo están configurados tu energía diaria y tu límite: BMR o TDEE (con el nivel de actividad), límite automático o manual y si el ejercicio registrado se suma al presupuesto del día.");
+        setValue(NM_L.DESC_COUNTRY, "El país donde vives, o aquel donde pasaste el día si el diario lo indica.");
     }
 }

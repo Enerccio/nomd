@@ -45,6 +45,8 @@ public class DiaryTemplateData extends TemplateData {
 
     private String energySetup = "";
 
+    private String country = "";
+
     private String budget = "";
 
     private String eaten = "";
@@ -249,6 +251,15 @@ public class DiaryTemplateData extends TemplateData {
 
     public void setEnergySetup(String energySetup) {
         this.energySetup = energySetup;
+    }
+
+    @NomdTemplateDescription(loc = NM_L.DESC_COUNTRY)
+    public String getCountry() {
+        return country;
+    }
+
+    public void setCountry(String country) {
+        this.country = country;
     }
 
     @NomdTemplateDescription(loc = NM_L.DESC_BUDGET)

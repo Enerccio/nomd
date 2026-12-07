@@ -107,7 +107,7 @@ import Testing
 
     @Test func dayChange() throws {
         let json = #"""
-{"completed":true,"note":"text","water":1.5,"waterAdd":1.5}
+{"completed":true,"note":"text","country":"text","water":1.5,"waterAdd":1.5}
 """#
         try roundTrip(DayChange.self, json)
     }
@@ -135,7 +135,7 @@ import Testing
 
     @Test func diaryDay() throws {
         let json = #"""
-{"day":"2026-12-04","today":"2026-12-04","dayStart":"08:15","completed":true,"note":"text","aiNote":"text","entries":[{"id":"text","day":"2026-12-04","food":{"id":"text","name":"text","brand":"text","kind":"food","own":true,"perUnit":true,"unitName":"text","source":"text","energy":1.5,"protein":1.5,"carbs":1.5,"fat":1.5,"portions":[{"name":"text"}],"defaultPortion":"text","lastAmount":1.5,"lastPortion":"text","hasPhoto":true},"amount":1.5,"portion":"text","unitLabel":"text","grams":1.5,"mealGroup":"text","time":"08:15","fromStack":true,"energy":1.5,"protein":1.5,"carbs":1.5,"fat":1.5}],"exercises":[{"id":"text","day":"2026-12-04","activity":"text","name":"text","minutes":1.5,"energy":1.5,"time":"08:15"}],"biometrics":[{"id":"text","metric":"text","value":1.5,"unit":"text","time":"2026-12-04T08:15:00+01:00","hasPhoto":true,"private":true}],"stacks":[{"stack":"text","name":"text","time":"08:15","autoLog":true,"taken":true,"skipped":true}],"totals":[{"code":"text","value":1.5}],"budget":{"eaten":1.5,"burned":1.5,"limit":1.5,"exerciseAdds":true,"budget":1.5,"left":1.5,"macros":[{"nutrient":"text","target":1.5,"below":1.5,"above":1.5,"belowNow":true}]},"water":{"amount":1.5,"goal":1.5,"goalAutomatic":true,"goalSource":"manual","glass":1.5},"mealGroups":[{"key":"text","name":"text"}]}
+{"day":"2026-12-04","today":"2026-12-04","dayStart":"08:15","completed":true,"note":"text","country":"text","aiNote":"text","entries":[{"id":"text","day":"2026-12-04","food":{"id":"text","name":"text","brand":"text","kind":"food","own":true,"perUnit":true,"unitName":"text","source":"text","energy":1.5,"protein":1.5,"carbs":1.5,"fat":1.5,"portions":[{"name":"text"}],"defaultPortion":"text","lastAmount":1.5,"lastPortion":"text","hasPhoto":true},"amount":1.5,"portion":"text","unitLabel":"text","grams":1.5,"mealGroup":"text","time":"08:15","fromStack":true,"energy":1.5,"protein":1.5,"carbs":1.5,"fat":1.5}],"exercises":[{"id":"text","day":"2026-12-04","activity":"text","name":"text","minutes":1.5,"energy":1.5,"time":"08:15"}],"biometrics":[{"id":"text","metric":"text","value":1.5,"unit":"text","time":"2026-12-04T08:15:00+01:00","hasPhoto":true,"private":true}],"stacks":[{"stack":"text","name":"text","time":"08:15","autoLog":true,"taken":true,"skipped":true}],"totals":[{"code":"text","value":1.5}],"budget":{"eaten":1.5,"burned":1.5,"limit":1.5,"exerciseAdds":true,"budget":1.5,"left":1.5,"macros":[{"nutrient":"text","target":1.5,"below":1.5,"above":1.5,"belowNow":true}]},"water":{"amount":1.5,"goal":1.5,"goalAutomatic":true,"goalSource":"manual","glass":1.5},"mealGroups":[{"key":"text","name":"text"}]}
 """#
         try roundTrip(DiaryDay.self, json)
     }
@@ -387,14 +387,14 @@ import Testing
 
     @Test func profile() throws {
         let json = #"""
-{"sex":"text","age":1,"height":1.5,"heightUnit":"text","weightUnit":"text","weight":1.5,"bodyFat":1.5,"targetWeight":1.5,"leanMass":1.5,"bmrFormula":"text","customBmr":1.5,"computeTdee":true,"activityLevel":"text","exerciseNotBudgeted":true,"automaticCalories":true,"calorieChange":1.5,"bmr":1.5,"tdee":1.5,"dailyEnergy":1.5,"limit":1.5,"balance":1.5,"daysToTarget":1,"targetDay":"2026-12-04","targetUnreachable":true,"automaticPossible":true,"exerciseAdds":true,"waterGoal":1.5,"waterRecommended":1.5,"waterGlass":1.5,"equations":[{"formula":"text","kcal":1.5}]}
+{"sex":"text","country":"text","age":1,"height":1.5,"heightUnit":"text","weightUnit":"text","weight":1.5,"bodyFat":1.5,"targetWeight":1.5,"leanMass":1.5,"bmrFormula":"text","customBmr":1.5,"computeTdee":true,"activityLevel":"text","exerciseNotBudgeted":true,"automaticCalories":true,"calorieChange":1.5,"bmr":1.5,"tdee":1.5,"dailyEnergy":1.5,"limit":1.5,"balance":1.5,"daysToTarget":1,"targetDay":"2026-12-04","targetUnreachable":true,"automaticPossible":true,"exerciseAdds":true,"waterGoal":1.5,"waterRecommended":1.5,"waterGlass":1.5,"equations":[{"formula":"text","kcal":1.5}]}
 """#
         try roundTrip(Profile.self, json)
     }
 
     @Test func profileInput() throws {
         let json = #"""
-{"sex":"text","age":1,"height":1.5,"heightUnit":"text","weightUnit":"text","targetWeight":1.5,"leanMass":1.5,"bmrFormula":"text","customBmr":1.5,"computeTdee":true,"activityLevel":"text","exerciseNotBudgeted":true,"automaticCalories":true,"calorieChange":1.5,"waterGoal":1.5,"waterGlass":1.5,"manualLimit":1.5}
+{"sex":"text","country":"text","age":1,"height":1.5,"heightUnit":"text","weightUnit":"text","targetWeight":1.5,"leanMass":1.5,"bmrFormula":"text","customBmr":1.5,"computeTdee":true,"activityLevel":"text","exerciseNotBudgeted":true,"automaticCalories":true,"calorieChange":1.5,"waterGoal":1.5,"waterGlass":1.5,"manualLimit":1.5}
 """#
         try roundTrip(ProfileInput.self, json)
     }

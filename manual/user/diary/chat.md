@@ -27,7 +27,8 @@ the chat's input is off and says `No model to ask: add one in AI providers, or c
 
 For each question the model is given:
 
-- **you**: your sex, age, height, weight, body fat, target weight, BMR, TDEE and daily calorie limit, as far as you entered them
+- **you**: your sex, age, height, weight, body fat, target weight, BMR, TDEE and daily calorie limit, and your country (the
+  day's own when you spent it [elsewhere](index.md#the-country-of-a-day)), as far as you entered them
   (`unknown` where you did not), and your lean body mass: your own from the settings, else from your latest body fat, else
   estimated from your sex, height and weight (the Janmahasatian equation, which holds for very heavy bodies too). Advice per kilogram of body weight (such as 0.8 or 1.6 g of protein per kg) is counted on your weight,
   but with obesity (a BMI of 30 or more, or body fat over 25 % for men and 32 % for women, measured or left by your lean body

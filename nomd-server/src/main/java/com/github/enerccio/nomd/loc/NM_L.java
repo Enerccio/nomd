@@ -289,6 +289,8 @@ public enum NM_L implements LocalizationKey {
     LABEL_ASK_FOR_REVIEW,
     LABEL_PAST_REVIEWS,
     LABEL_AI_DESCRIPTION,
+    LABEL_COUNTRY,
+    LABEL_DAY_COUNTRY,
     // --- ENUM ---
     ENUM_BUNDLE_STATE_UNINSTALLED,
     ENUM_BUNDLE_STATE_INSTALLED,
@@ -768,6 +770,9 @@ public enum NM_L implements LocalizationKey {
     MSG_AI_DESCRIPTION_PLACEHOLDER,
     MSG_AI_DESCRIPTION_HINT,
     MSG_AI_DESCRIPTION_SAVED,
+    MSG_COUNTRY_HINT,
+    MSG_DAY_COUNTRY_HINT,
+    MSG_COUNTRY_NOT_SET,
     // --- template variables ---
     DESC_USERNAME,
     DESC_LANGUAGE,
@@ -809,5 +814,6 @@ public enum NM_L implements LocalizationKey {
     DESC_REVIEW_QUESTION,
     DESC_PAST_REVIEWS,
     DESC_ENERGY_SETUP,
+    DESC_COUNTRY,
     ;
 }

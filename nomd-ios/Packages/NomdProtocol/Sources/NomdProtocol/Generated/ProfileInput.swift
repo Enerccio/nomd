@@ -7,6 +7,8 @@ import Foundation
 /// Settings of the body and daily energy to save: a field left out keeps its value.
 public struct ProfileInput: Codable, Hashable, Sendable {
     public var sex: String?
+    /// The country the user lives in, ISO 3166-1 alpha-2; empty clears it.
+    public var country: String?
     public var age: Int?
     public var height: Double?
     public var heightUnit: String?
@@ -29,8 +31,9 @@ public struct ProfileInput: Codable, Hashable, Sendable {
     /// kcal, without automatic calories
     public var manualLimit: Double?
 
-    public init(sex: String? = nil, age: Int? = nil, height: Double? = nil, heightUnit: String? = nil, weightUnit: String? = nil, targetWeight: Double? = nil, leanMass: Double? = nil, bmrFormula: String? = nil, customBmr: Double? = nil, computeTdee: Bool? = nil, activityLevel: String? = nil, exerciseNotBudgeted: Bool? = nil, automaticCalories: Bool? = nil, calorieChange: Double? = nil, waterGoal: Double? = nil, waterGlass: Double? = nil, manualLimit: Double? = nil) {
+    public init(sex: String? = nil, country: String? = nil, age: Int? = nil, height: Double? = nil, heightUnit: String? = nil, weightUnit: String? = nil, targetWeight: Double? = nil, leanMass: Double? = nil, bmrFormula: String? = nil, customBmr: Double? = nil, computeTdee: Bool? = nil, activityLevel: String? = nil, exerciseNotBudgeted: Bool? = nil, automaticCalories: Bool? = nil, calorieChange: Double? = nil, waterGoal: Double? = nil, waterGlass: Double? = nil, manualLimit: Double? = nil) {
         self.sex = sex
+        self.country = country
         self.age = age
         self.height = height
         self.heightUnit = heightUnit

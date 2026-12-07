@@ -298,6 +298,8 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_ASK_FOR_REVIEW, "Review a period");
         setValue(NM_L.LABEL_PAST_REVIEWS, "Reviews written");
         setValue(NM_L.LABEL_AI_DESCRIPTION, "Description for the AI");
+        setValue(NM_L.LABEL_COUNTRY, "Country of residence");
+        setValue(NM_L.LABEL_DAY_COUNTRY, "Country of the day");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Uninstalled");
@@ -777,6 +779,9 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_AI_DESCRIPTION_PLACEHOLDER, "What it is, when the name is not enough: dried, unsweetened, with skin...");
         setValue(NM_L.MSG_AI_DESCRIPTION_HINT, "Yours only. The AI goes by it rather than the name, in the diary, its evaluations and the estimates.");
         setValue(NM_L.MSG_AI_DESCRIPTION_SAVED, "Description saved.");
+        setValue(NM_L.MSG_COUNTRY_HINT, "Where you live. The AI thinks of its foods and meals; a day spent elsewhere gets its own country in the diary.");
+        setValue(NM_L.MSG_DAY_COUNTRY_HINT, "Where you spent this day, when not where you live. Empty: where you live (%s).");
+        setValue(NM_L.MSG_COUNTRY_NOT_SET, "not set");
         setValue(NM_L.DESC_USERNAME, "Your name: the full name of your account, else the login.");
         setValue(NM_L.DESC_LANGUAGE, "The language of the interface, the one to answer in.");
         setValue(NM_L.DESC_TODAY, "Today's date.");
@@ -817,5 +822,6 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.DESC_REVIEW_QUESTION, "Reviews: what you asked to look at besides, after 'I also ask:'; empty when nothing.");
         setValue(NM_L.DESC_PAST_REVIEWS, "Reviews: the latest earlier reviews with their ids and periods.");
         setValue(NM_L.DESC_ENERGY_SETUP, "How your daily energy and limit are set up: BMR or TDEE (with the activity level), automatic or manual limit, and whether logged exercise adds to the day's budget.");
+        setValue(NM_L.DESC_COUNTRY, "The country you live in, or the one you spent the day in when the diary says so.");
     }
 }

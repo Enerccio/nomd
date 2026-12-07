@@ -299,6 +299,8 @@ public class NomdLocalizationBundleDE extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_ASK_FOR_REVIEW, "Rückblick auf einen Zeitraum");
         setValue(NM_L.LABEL_PAST_REVIEWS, "Geschriebene Rückblicke");
         setValue(NM_L.LABEL_AI_DESCRIPTION, "Beschreibung für die KI");
+        setValue(NM_L.LABEL_COUNTRY, "Wohnsitzland");
+        setValue(NM_L.LABEL_DAY_COUNTRY, "Land des Tages");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Deinstalliert");
@@ -778,6 +780,9 @@ public class NomdLocalizationBundleDE extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_AI_DESCRIPTION_PLACEHOLDER, "Was es ist, wenn der Name nicht reicht: getrocknet, ungesüßt, mit Schale...");
         setValue(NM_L.MSG_AI_DESCRIPTION_HINT, "Nur für dich. Die KI richtet sich danach statt nach dem Namen: im Tagebuch, in seinen Bewertungen und bei den Schätzungen.");
         setValue(NM_L.MSG_AI_DESCRIPTION_SAVED, "Beschreibung gespeichert.");
+        setValue(NM_L.MSG_COUNTRY_HINT, "Wo du lebst. Die KI denkt an die dortigen Lebensmittel und Mahlzeiten; ein Tag anderswo bekommt im Tagebuch sein eigenes Land.");
+        setValue(NM_L.MSG_DAY_COUNTRY_HINT, "Wo du diesen Tag verbracht hast, wenn nicht dort, wo du lebst. Leer: wo du lebst (%s).");
+        setValue(NM_L.MSG_COUNTRY_NOT_SET, "nicht festgelegt");
         setValue(NM_L.DESC_USERNAME, "Dein Name: der vollständige Name deines Kontos, sonst der Login.");
         setValue(NM_L.DESC_LANGUAGE, "Die Sprache der Oberfläche, in der geantwortet werden soll.");
         setValue(NM_L.DESC_TODAY, "Das heutige Datum.");
@@ -818,5 +823,6 @@ public class NomdLocalizationBundleDE extends TextBundleBase<NM_L> {
         setValue(NM_L.DESC_REVIEW_QUESTION, "Rückblicke: worauf du zusätzlich achten lässt, nach 'I also ask:'; leer, wenn nichts.");
         setValue(NM_L.DESC_PAST_REVIEWS, "Rückblicke: die letzten früheren Rückblicke mit ihren IDs und Zeiträumen.");
         setValue(NM_L.DESC_ENERGY_SETUP, "Wie dein Tagesenergiebedarf und dein Limit eingestellt sind: BMR oder TDEE (mit dem Aktivitätsniveau), automatisches oder manuelles Limit und ob erfasstes Training das Tagesbudget erhöht.");
+        setValue(NM_L.DESC_COUNTRY, "Das Land, in dem du lebst, oder das, in dem du den Tag verbracht hast, wenn das Tagebuch es angibt.");
     }
 }

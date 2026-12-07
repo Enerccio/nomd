@@ -4,6 +4,7 @@ import com.github.enerccio.llm.commons.domain.service.impl.ExtendableServiceImpl
 import com.github.enerccio.llm.commons.domain.traits.CommonTx;
 import com.github.enerccio.llm.commons.domain.traits.CommonTxReadOnly;
 import com.github.enerccio.llm.commons.domain.service.SettingService;
+import com.github.enerccio.nomd.domain.Countries;
 import com.github.enerccio.nomd.domain.model.WaterTargets;
 import com.github.enerccio.nomd.domain.model.impl.DiaryDay;
 import com.github.enerccio.nomd.domain.model.impl.settings.UserSetting;
@@ -74,6 +75,31 @@ public class DiaryDayServiceImpl extends ExtendableServiceImpl<DiaryDay, DiaryDa
         DiaryDay row = dayRow(day);
         row.setNote(note == null || note.isBlank() ? null : note);
         return save(row);
+    }
+
+    @Override
+    @CommonTx
+    public DiaryDay setCountry(LocalDate day, String country) throws Exception {
+        String code = Countries.normalize(country);
+        if (code != null && code.equals(settingService.findOrBlank(UserSetting.class, currentUser).getCountry())) {
+            code = null;
+        }
+        DiaryDay row = dayRow(day);
+        if (java.util.Objects.equals(code, row.getCountry())) {
+            return row;
+        }
+        row.setCountry(code);
+        return save(row);
+    }
+
+    @Override
+    @CommonTxReadOnly
+    public String countryOn(LocalDate day) throws Exception {
+        DiaryDay row = findDay(day);
+        if (row != null && row.getCountry() != null) {
+            return row.getCountry();
+        }
+        return settingService.findOrBlank(UserSetting.class, currentUser).getCountry();
     }
 
     @Override

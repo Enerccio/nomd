@@ -8,6 +8,10 @@
     "sex": {
       "type": "string"
     },
+    "country": {
+      "description": "The country the user lives in, ISO 3166-1 alpha-2; empty clears it.",
+      "type": "string"
+    },
     "age": {
       "type": "integer"
     },

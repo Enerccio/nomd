@@ -299,6 +299,8 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_ASK_FOR_REVIEW, "기간 리뷰");
         setValue(NM_L.LABEL_PAST_REVIEWS, "작성된 리뷰");
         setValue(NM_L.LABEL_AI_DESCRIPTION, "AI에 대한 설명");
+        setValue(NM_L.LABEL_COUNTRY, "거주 국가");
+        setValue(NM_L.LABEL_DAY_COUNTRY, "이날의 국가");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "설치 제거됨");
@@ -778,6 +780,9 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_AI_DESCRIPTION_PLACEHOLDER, "이름만으로 부족할 때의 설명: 말린 것, 무가당, 껍질째…");
         setValue(NM_L.MSG_AI_DESCRIPTION_HINT, "나만 봅니다. AI는 이름 대신 이 설명을 따릅니다(일지, 평가, 추정).");
         setValue(NM_L.MSG_AI_DESCRIPTION_SAVED, "설명을 저장했습니다.");
+        setValue(NM_L.MSG_COUNTRY_HINT, "사는 곳입니다. AI는 그 나라의 음식과 식사를 고려합니다. 다른 곳에서 보낸 날은 일지에서 그날의 국가를 정합니다.");
+        setValue(NM_L.MSG_DAY_COUNTRY_HINT, "사는 곳이 아닌 곳에서 이날을 보냈다면 그 국가. 비워 두면: 사는 곳(%s).");
+        setValue(NM_L.MSG_COUNTRY_NOT_SET, "설정 안 됨");
         setValue(NM_L.DESC_USERNAME, "사용자의 이름: 계정의 전체 이름이며, 없으면 로그인 이름.");
         setValue(NM_L.DESC_LANGUAGE, "인터페이스 언어이자 답변에 사용할 언어.");
         setValue(NM_L.DESC_TODAY, "오늘 날짜.");
@@ -818,5 +823,6 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.DESC_REVIEW_QUESTION, "리뷰: 추가로 살펴볼 점('I also ask:' 뒤). 없으면 비어 있음.");
         setValue(NM_L.DESC_PAST_REVIEWS, "리뷰: 최근의 이전 리뷰와 그 ID, 기간.");
         setValue(NM_L.DESC_ENERGY_SETUP, "하루 에너지와 한도의 설정: BMR 또는 TDEE(활동 수준 포함), 자동 또는 수동 한도, 기록한 운동이 그날의 예산에 더해지는지 여부.");
+        setValue(NM_L.DESC_COUNTRY, "사는 국가, 또는 일지에 그날의 국가가 있으면 그 국가.");
     }
 }

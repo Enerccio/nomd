@@ -28,6 +28,8 @@ public final class DiaryPrompts {
             calories and macronutrients per food); never guess.
             - A food the user describes ("the user describes it: ...") is what the description says, even when its \
             name suggests something else.
+            - The country is where the user lives, or spent the day: think of its foods, products and the way meals \
+            go there (a name may mean another food there than elsewhere).
             - You are not a doctor: for anything medical, say to ask one.
             - Recommendations per kilogram of body weight (protein, for example 0.8 g or 1.6 g per kg) apply to the \
             weight for per-kilogram recommendations below, not to the weight itself: with obesity it is the weight the \
@@ -36,6 +38,7 @@ public final class DiaryPrompts {
             ## {{username}}
             - Sex: {{sex}}; age: {{age}}; height: {{height}}; weight: {{weight}}; body fat: {{bodyFat}}
             - Target weight: {{targetWeight}}
+            - Country: {{country}}
             - Lean body mass: {{leanMass}}; weight for per-kilogram recommendations: {{referenceWeight}}
             - BMR: {{bmr}}; TDEE: {{tdee}}; daily calorie limit: {{dailyLimit}}
             - Energy setup: {{energySetup}}
@@ -89,6 +92,8 @@ public final class DiaryPrompts {
             - Before you say which foods gave a nutrient, look them up (`top_foods`, `food`); never guess.
             - A food the user describes ("the user describes it: ...") is what the description says, even when its \
             name suggests something else.
+            - The country is where the user lives, or spent the day: think of its foods, products and the way meals \
+            go there (a name may mean another food there than elsewhere).
             - Days with nothing logged are not days of eating nothing: count only the days logged, and say how many \
             there were.
             - You are not a doctor: for anything medical, say to ask one.
@@ -99,6 +104,7 @@ public final class DiaryPrompts {
             ## {{username}}
             - Sex: {{sex}}; age: {{age}}; height: {{height}}; weight: {{weight}}; body fat: {{bodyFat}}
             - Target weight: {{targetWeight}}
+            - Country: {{country}}
             - Lean body mass: {{leanMass}}; weight for per-kilogram recommendations: {{referenceWeight}}
             - BMR: {{bmr}}; TDEE: {{tdee}}; daily calorie limit: {{dailyLimit}}
             - Energy setup: {{energySetup}}

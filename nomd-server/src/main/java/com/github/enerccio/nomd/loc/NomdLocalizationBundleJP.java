@@ -299,6 +299,8 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_ASK_FOR_REVIEW, "期間を振り返る");
         setValue(NM_L.LABEL_PAST_REVIEWS, "これまでの振り返り");
         setValue(NM_L.LABEL_AI_DESCRIPTION, "AIへの説明");
+        setValue(NM_L.LABEL_COUNTRY, "居住国");
+        setValue(NM_L.LABEL_DAY_COUNTRY, "この日の国");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "アンインストール済み");
@@ -778,6 +780,9 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_AI_DESCRIPTION_PLACEHOLDER, "名前だけでは分からないときの説明：乾燥、無糖、皮付き…");
         setValue(NM_L.MSG_AI_DESCRIPTION_HINT, "あなた専用です。AIは名前ではなくこの説明に従います（日記、その評価、推定）。");
         setValue(NM_L.MSG_AI_DESCRIPTION_SAVED, "説明を保存しました。");
+        setValue(NM_L.MSG_COUNTRY_HINT, "お住まいの国です。AIはその国の食品や食事を考慮します。よそで過ごした日は日記でその日の国を設定できます。");
+        setValue(NM_L.MSG_DAY_COUNTRY_HINT, "この日を住んでいる国以外で過ごした場合の国。空欄：お住まいの国（%s）。");
+        setValue(NM_L.MSG_COUNTRY_NOT_SET, "未設定");
         setValue(NM_L.DESC_USERNAME, "あなたの名前：アカウントの氏名。ない場合はログイン名。");
         setValue(NM_L.DESC_LANGUAGE, "インターフェースの言語。回答に使う言語です。");
         setValue(NM_L.DESC_TODAY, "今日の日付。");
@@ -818,5 +823,6 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.DESC_REVIEW_QUESTION, "振り返り：追加で見てほしい点（'I also ask:' の後）。なければ空。");
         setValue(NM_L.DESC_PAST_REVIEWS, "振り返り：直近の以前の振り返り（IDと期間）。");
         setValue(NM_L.DESC_ENERGY_SETUP, "1日のエネルギーと上限の設定：BMRかTDEE（活動レベル付き）、自動または手動の上限、記録した運動がその日の予算に加わるかどうか。");
+        setValue(NM_L.DESC_COUNTRY, "お住まいの国、または日記にその日の国がある場合はその国。");
     }
 }

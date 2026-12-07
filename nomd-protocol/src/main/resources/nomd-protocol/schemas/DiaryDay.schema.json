@@ -38,6 +38,10 @@
     "note": {
       "type": "string"
     },
+    "country": {
+      "description": "The country the user spent the day in when not the one they live in, ISO 3166-1 alpha-2; left out: where they live.",
+      "type": "string"
+    },
     "aiNote": {
       "type": "string"
     },

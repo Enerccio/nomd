@@ -299,6 +299,8 @@ public class NomdLocalizationBundleCZ extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_ASK_FOR_REVIEW, "Zhodnocení období");
         setValue(NM_L.LABEL_PAST_REVIEWS, "Napsaná zhodnocení");
         setValue(NM_L.LABEL_AI_DESCRIPTION, "Popis pro AI");
+        setValue(NM_L.LABEL_COUNTRY, "Země bydliště");
+        setValue(NM_L.LABEL_DAY_COUNTRY, "Země dne");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Odinstalováno");
@@ -778,6 +780,9 @@ public class NomdLocalizationBundleCZ extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_AI_DESCRIPTION_PLACEHOLDER, "Co to je, když název nestačí: sušené, neslazené, se slupkou...");
         setValue(NM_L.MSG_AI_DESCRIPTION_HINT, "Jen váš. AI se řídí jím, ne názvem: v deníku, jeho hodnoceních i odhadech.");
         setValue(NM_L.MSG_AI_DESCRIPTION_SAVED, "Popis uložen.");
+        setValue(NM_L.MSG_COUNTRY_HINT, "Kde žijete. AI myslí na tamní jídla a stravování; den strávený jinde dostane v deníku vlastní zemi.");
+        setValue(NM_L.MSG_DAY_COUNTRY_HINT, "Kde jste tento den strávili, pokud ne tam, kde žijete. Prázdné: kde žijete (%s).");
+        setValue(NM_L.MSG_COUNTRY_NOT_SET, "nenastaveno");
         setValue(NM_L.DESC_USERNAME, "Vaše jméno: celé jméno účtu, jinak přihlašovací jméno.");
         setValue(NM_L.DESC_LANGUAGE, "Jazyk rozhraní, ve kterém se má odpovídat.");
         setValue(NM_L.DESC_TODAY, "Dnešní datum.");
@@ -818,5 +823,6 @@ public class NomdLocalizationBundleCZ extends TextBundleBase<NM_L> {
         setValue(NM_L.DESC_REVIEW_QUESTION, "Zhodnocení: na co se má navíc podívat, za 'I also ask:'; prázdné, když nic.");
         setValue(NM_L.DESC_PAST_REVIEWS, "Zhodnocení: poslední dřívější zhodnocení s jejich id a obdobími.");
         setValue(NM_L.DESC_ENERGY_SETUP, "Jak je nastavena vaše denní energie a limit: BMR nebo TDEE (s úrovní aktivity), automatický nebo ruční limit a zda zaznamenané cvičení přidává k dennímu rozpočtu.");
+        setValue(NM_L.DESC_COUNTRY, "Země, kde žijete, nebo ta, kde jste strávili den, když to deník uvádí.");
     }
 }
