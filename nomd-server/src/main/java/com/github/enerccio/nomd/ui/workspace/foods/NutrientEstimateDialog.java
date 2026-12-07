@@ -11,6 +11,7 @@ import com.github.enerccio.llm.commons.utils.UIUtils;
 import com.github.enerccio.nomd.domain.collections.Nutrient;
 import com.github.enerccio.nomd.domain.model.impl.Food;
 import com.github.enerccio.nomd.domain.service.DiaryAssistantService;
+import com.github.enerccio.nomd.domain.service.FoodDescriptionService;
 import com.github.enerccio.nomd.domain.service.NutrientEstimateService;
 import com.github.enerccio.nomd.loc.NM_L;
 import com.github.enerccio.nomd.ui.NomdCssStyles;
@@ -46,8 +47,9 @@ import java.util.concurrent.CancellationException;
 /**
  * The foods that lack water, fiber or sugars (of a day, a food or recipe, or the whole diary): the language model
  * proposes each missing value (Ask AI, a few foods per request, stoppable), with what it rests on; the water by difference
- * is shown before it answers. The user may describe a food whose name is not enough (dried, unsweetened...); the model
- * takes the description over the name, and a row described after it was asked is asked again. The user corrects the numbers and saves the checked rows: their filled missing values are
+ * is shown before it answers. Each row has the user's description of the food for the model (dried, unsweetened...),
+ * which the model takes over the name; a row described after it was asked is asked again, and the changed descriptions
+ * are saved with the values (of any row: a description is the user's own, a shared food's too). The user corrects the numbers and saves the checked rows: their filled missing values are
  * kept as estimated by the AI. A value the food has is shown, not editable.
  */
 @Configurable(preConstruction = true)
@@ -64,6 +66,9 @@ public class NutrientEstimateDialog extends Dialog {
     @Autowired
     private DiaryAssistantService assistantService;
 
+    @Autowired
+    private FoodDescriptionService foodDescriptionService;
+
     /** A food of the list with its fields. */
     private final class Row {
         final NutrientEstimateService.Candidate candidate;
@@ -71,6 +76,8 @@ public class NutrientEstimateDialog extends Dialog {
         final Map<Nutrient, NumberField> fields = new EnumMap<>(Nutrient.class);
         final Span reason = new Span();
         final TextField note = new TextField();
+        /** The user's description of the food as saved, "" for none. */
+        final String savedNote;
         boolean asked;
 
         Row(NutrientEstimateService.Candidate candidate) {
@@ -101,19 +108,28 @@ public class NutrientEstimateDialog extends Dialog {
                 fields.put(nutrient, field);
             }
             keep.addValueChangeListener(e -> updateSave());
-            note.setPlaceholder(loc.getValue(NM_L.MSG_ESTIMATE_NOTE_PLACEHOLDER));
-            note.setAriaLabel(loc.getValue(NM_L.LABEL_ESTIMATE_NOTE));
+            note.setPlaceholder(loc.getValue(NM_L.MSG_AI_DESCRIPTION_PLACEHOLDER));
+            note.setAriaLabel(loc.getValue(NM_L.LABEL_AI_DESCRIPTION));
             note.setClearButtonVisible(true);
             note.setValueChangeMode(ValueChangeMode.LAZY);
             note.addClassName(NomdCssStyles.NUTRIENT_ESTIMATE_NOTE);
             note.addThemeVariants(TextFieldVariant.LUMO_SMALL);
-            note.setEnabled(candidate.writable());
+            note.setMaxLength(FoodDescriptionService.MAX_LENGTH);
+            String saved = null;
+            try {
+                saved = foodDescriptionService.describe(candidate.food());
+            } catch (Exception e) {
+                log.warn("The description of a food was not read", e);
+            }
+            savedNote = saved == null ? "" : saved;
+            note.setValue(savedNote);
             note.addValueChangeListener(e -> {
                 // described anew: Ask AI asks about it again
                 asked = false;
                 if (!working) {
                     setWorking(false);
                 }
+                updateSave();
             });
             reason.addClassName(NomdCssStyles.NUTRIENT_ESTIMATE_REASON);
             if (!candidate.writable()) {
@@ -123,6 +139,11 @@ public class NutrientEstimateDialog extends Dialog {
                 reason.setText(String.format(loc.getLocale(), loc.getValue(NM_L.MSG_ESTIMATE_WATER_BY_DIFFERENCE),
                         NutrientFormat.format(candidate.waterByDifference(), loc.getLocale())));
             }
+        }
+
+        /** Whether the description differs from the saved one. */
+        boolean noteChanged() {
+            return !note.getValue().strip().equals(savedNote);
         }
 
         /** The filled values the food lacks. */
@@ -302,9 +323,13 @@ public class NutrientEstimateDialog extends Dialog {
         grid.getDataProvider().refreshItem(row);
     }
 
-    /** Saves the filled missing values of the checked rows as estimated by the AI. */
+    /**
+     * Saves the filled missing values of the checked rows as estimated by the AI, and the descriptions changed (the
+     * user's own, of any row).
+     */
     private void saveChecked() {
         Map<Food, Map<Nutrient, Double>> values = new LinkedHashMap<>();
+        List<Row> described = rows.stream().filter(Row::noteChanged).toList();
         for (Row row : rows) {
             if (!row.candidate.writable() || !row.keep.getValue()) {
                 continue;
@@ -326,13 +351,20 @@ public class NutrientEstimateDialog extends Dialog {
                 values.put(row.candidate.food(), filled);
             }
         }
-        if (values.isEmpty()) {
+        if (values.isEmpty() && described.isEmpty()) {
             return;
         }
         try {
-            int recipes = estimateService.save(values);
-            Notification.success(String.format(loc.getLocale(), loc.getValue(NM_L.MSG_ESTIMATE_SAVED),
-                    values.size(), recipes));
+            for (Row row : described) {
+                foodDescriptionService.setDescription(row.candidate.food(), row.note.getValue());
+            }
+            if (values.isEmpty()) {
+                Notification.success(loc.getValue(NM_L.MSG_AI_DESCRIPTION_SAVED));
+            } else {
+                int recipes = estimateService.save(values);
+                Notification.success(String.format(loc.getLocale(), loc.getValue(NM_L.MSG_ESTIMATE_SAVED),
+                        values.size(), recipes));
+            }
             close();
             onSaved.run();
         } catch (Exception e) {
@@ -341,8 +373,8 @@ public class NutrientEstimateDialog extends Dialog {
     }
 
     private void updateSave() {
-        save.setEnabled(!working && rows.stream().anyMatch(row -> row.candidate.writable() && row.keep.getValue()
-                && !row.filled().isEmpty()));
+        save.setEnabled(!working && rows.stream().anyMatch(row -> row.noteChanged()
+                || row.candidate.writable() && row.keep.getValue() && !row.filled().isEmpty()));
     }
 
     private void setWorking(boolean value) {

@@ -54,6 +54,9 @@ read only:
   limit that the portion is;
 - the **Nutrition label**, as you picked its template (Europe, USA or one of your own), per 100 g or per a portion: click a
   row of **Portions** to see the label per that portion;
+- the **Description for the AI**, the one field you can change: your own description of the food for the language model
+  (see [Custom foods](custom-foods.md#description-for-the-ai)), saved as soon as you leave the field. A food of a database you
+  have not used yet (only seen in a search) has none until you log it or use it;
 - the **Note**, and the **Other nutrients** under it: a fold that lists the nutrients the label does not show and that the
   database has a value for.
 

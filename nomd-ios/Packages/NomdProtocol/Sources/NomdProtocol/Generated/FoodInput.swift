@@ -13,6 +13,8 @@ public struct FoodInput: Codable, Hashable, Sendable {
     public var brand: String?
     public var category: String?
     public var notes: String?
+    /// The user's own description of the food for the AI (what it is when the name does not say enough); only theirs, of any food they see.
+    public var aiDescription: String?
     public var barcodes: [String]?
     public var unitName: String?
     public var portions: [Portion]?
@@ -22,12 +24,13 @@ public struct FoodInput: Codable, Hashable, Sendable {
     /// The carbs among the nutrients are a European label's, without fiber: stored as the total (with the fiber added; when the fiber is unknown the food is marked until it is known). Left out or false: the carbs are the total.
     public var carbsWithoutFiber: Bool?
 
-    public init(name: String? = nil, kind: String? = nil, brand: String? = nil, category: String? = nil, notes: String? = nil, barcodes: [String]? = nil, unitName: String? = nil, portions: [Portion]? = nil, defaultPortion: String? = nil, nutrients: [NutrientValue]? = nil, carbsWithoutFiber: Bool? = nil) {
+    public init(name: String? = nil, kind: String? = nil, brand: String? = nil, category: String? = nil, notes: String? = nil, aiDescription: String? = nil, barcodes: [String]? = nil, unitName: String? = nil, portions: [Portion]? = nil, defaultPortion: String? = nil, nutrients: [NutrientValue]? = nil, carbsWithoutFiber: Bool? = nil) {
         self.name = name
         self.kind = kind
         self.brand = brand
         self.category = category
         self.notes = notes
+        self.aiDescription = aiDescription
         self.barcodes = barcodes
         self.unitName = unitName
         self.portions = portions

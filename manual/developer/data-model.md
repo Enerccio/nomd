@@ -53,6 +53,7 @@ Every entity is an `ExtendableEntity`: owner (`userId`), `uuid`, `creation`, `mo
 | `SupplementStack` (`supplement_stacks`) | name | items, days of the week, time, active from and to, whether it logs itself, position |
 | `Cookware` (`cookware`) | name | empty weight, lid weight, photo; `netWeight(gross, withLid)` |
 | `RecipeChat` (`recipe_chats`) | `recipeKey` (a recipe's uuid, or `new`) | the messages (`RecipeChat.Message`: role, text, photo count, time); see [language model](language-model.md) |
+| `FoodDescription` (`food_descriptions`) | `foodUuid` (any food the user sees, own or shared) | the text, at most 500 characters; the user's own description of the food for the language model, see [language model](language-model.md) |
 | `Review` (`reviews`) | `fromDay`, `toDay`, `period` (`ReviewPeriod`: WEEK, MONTH, DAYS) | the text (Markdown), the user's question, the model's name; see [language model](language-model.md) |
 | `Batch` (`batches`) | recipe, cookware, status (`BatchStatus`: open, finished, discarded) | remaining grams, cooked-on day, keep-for days, closed-on day |
 | `Webhook` (`webhooks`) | name, `enabled`, `secret` (encrypted, `EncryptedStringConverter`) | URL, events (codes of `WebhookEvent`), the hours of `targets.short` and `diary.nothing_logged`, the day each scheduled event was last sent for |

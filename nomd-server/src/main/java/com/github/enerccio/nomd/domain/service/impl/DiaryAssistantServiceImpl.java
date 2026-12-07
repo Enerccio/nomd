@@ -57,6 +57,7 @@ import com.github.enerccio.nomd.domain.service.DiaryEntryService;
 import com.github.enerccio.nomd.domain.service.EnergyProfileService;
 import com.github.enerccio.nomd.domain.service.ExerciseService;
 import com.github.enerccio.nomd.domain.service.FoodEditService;
+import com.github.enerccio.nomd.domain.service.FoodDescriptionService;
 import com.github.enerccio.nomd.domain.service.FoodService;
 import com.github.enerccio.nomd.domain.service.NutrientTargetService;
 import org.apache.commons.lang3.StringUtils;
@@ -113,6 +114,9 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
 
     @Autowired
     private Localization loc;
+
+    @Autowired
+    private FoodDescriptionService foodDescriptionService;
 
     @Autowired
     private SettingService settingService;
@@ -493,9 +497,11 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
             if (candidate.food().isCarbsWithoutFiber()) {
                 asked.append("Its carbohydrates are without fiber (a European label without a fiber line).\n");
             }
+            // a description typed in the dialog and not saved yet
             String note = notes == null ? null : notes.get(candidate.food().getId());
-            if (note != null && !note.isBlank()) {
-                asked.append("The user describes it: ").append(note.strip().replace('\n', ' ')).append("\n");
+            if (note != null && !note.isBlank()
+                    && !note.strip().equals(foodDescriptionService.describe(candidate.food()))) {
+                asked.append("The user now describes it: ").append(note.strip().replace('\n', ' ')).append("\n");
             }
             asked.append("Missing: ")
                     .append(String.join(", ", candidate.missing().stream().map(Nutrient::getCode).toList()))
@@ -1948,8 +1954,24 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
 
     // --- the texts ---
 
-    /** "Kapustniky [food 260411] (brand, category)". */
+    /**
+     * "Kapustniky [food 260411] (brand, category)", then the user's own description of the food when they wrote one:
+     * "; the user describes it: dried onion flakes".
+     */
     private String describe(Food food) {
+        String description = null;
+        try {
+            description = foodDescriptionService.describe(food);
+        } catch (Exception e) {
+            log.warn("The description of a food was not read", e);
+        }
+        String text = label(food);
+        return description == null ? text
+                : text + "; the user describes it: " + description.strip().replace('\n', ' ');
+    }
+
+    /** "Kapustniky [food 260411] (brand, category)". */
+    private String label(Food food) {
         StringBuilder text = new StringBuilder(food.getName()).append(" [food ")
                 .append(DiaryAssistantService.foodId(food)).append(']');
         List<String> more = new ArrayList<>();

@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/DescriptionInput.schema.json",
+  "title": "DescriptionInput",
+  "description": "The user's own description of a food for the AI; empty or none removes it.",
+  "type": "object",
+  "properties": {
+    "aiDescription": {
+      "type": "string",
+      "maxLength": 500
+    }
+  }
+}

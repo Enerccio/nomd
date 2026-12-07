@@ -37,7 +37,9 @@ For each question the model is given:
   limit is automatic (and how far below or above the daily energy) or set by hand, and what logged exercise does: it adds to
   the day's budget, it is extra burn that only deepens the deficit, or it is already counted in the TDEE's activity level.
   So the model does not tell you to eat back exercise your limit already counts;
-- **the day shown**: what you ate and its budget, the foods of each group with their time, amount, calories and macronutrients,
+- **the day shown**: what you ate and its budget, the foods of each group with their time, amount, calories and macronutrients
+  (and your [description](../foods/custom-foods.md#description-for-the-ai) of a food when you wrote one, which the model
+  goes by rather than the name),
   your measurements and exercise, and the day's nutrients against your minimum and maximum targets;
 - **the rows you selected** in the table.
 

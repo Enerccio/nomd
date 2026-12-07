@@ -109,3 +109,4 @@ is unverified, whatever wrote it.
 | `48cd8d9` |  | `claude-opus-5-5` | yes (auto) |
 | `e18dae0` |  | `claude-opus-5-5` | yes (auto) |
 | `20c4552` |  | `claude-opus-5-5` | yes (auto) |
+| `61d8396` |  | `claude-opus-5-5` | yes (auto) |

@@ -26,6 +26,8 @@ public final class DiaryPrompts {
             {{maxToolCalls}} rounds; call them when they help, not for what the diary below already says.
             - Before you say which foods gave a nutrient, look the foods up with `food` (the day below lists only \
             calories and macronutrients per food); never guess.
+            - A food the user describes ("the user describes it: ...") is what the description says, even when its \
+            name suggests something else.
             - You are not a doctor: for anything medical, say to ask one.
             - Recommendations per kilogram of body weight (protein, for example 0.8 g or 1.6 g per kg) apply to the \
             weight for per-kilogram recommendations below, not to the weight itself: with obesity it is the weight the \
@@ -85,6 +87,8 @@ public final class DiaryPrompts {
             compare with the period before and with earlier reviews (did the user follow their goals?). You may call \
             tools up to {{maxToolCalls}} rounds; call them when they help, not for what the period below already says.
             - Before you say which foods gave a nutrient, look them up (`top_foods`, `food`); never guess.
+            - A food the user describes ("the user describes it: ...") is what the description says, even when its \
+            name suggests something else.
             - Days with nothing logged are not days of eating nothing: count only the days logged, and say how many \
             there were.
             - You are not a doctor: for anything medical, say to ask one.
@@ -289,8 +293,8 @@ public final class DiaryPrompts {
             - Carbohydrates are the total, fiber included, except a food marked "carbohydrates without fiber" (a \
             European label without a fiber line): its carbohydrates are without fiber, and nomd adds the fiber you \
             estimate to them. Sugars are never more than the carbohydrates.
-            - A food the user describes ("The user describes it"): the description says what the food is and wins \
-            over what its name suggests; look for similar foods by the description.
+            - A food the user describes ("the user describes it", "The user now describes it"): the description says \
+            what the food is and wins over what its name suggests; look for similar foods by the description.
             - A food with no values at all: estimate from its name, brand and category, and say so in the reason.
             - Leave out a value you cannot tell (an unclear name with no values).
             - Answer with a short sentence when you are done; the proposals are what counts.

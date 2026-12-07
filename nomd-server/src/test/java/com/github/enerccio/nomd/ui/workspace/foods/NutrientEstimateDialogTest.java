@@ -78,7 +78,7 @@ class NutrientEstimateDialogTest extends PlatformUITestBase {
         dialog.askForTest();
         waitFor(dialog::isWorking);
         assertThat(llm.lastCompletionRequest().getMessages("user").getFirst())
-                .contains("The user describes it: dried onion flakes");
+                .contains("The user now describes it: dried onion flakes");
         // every row asked; describing one anew lets it be asked again
         assertThat(dialog.canAskForTest()).isFalse();
         dialog.setNoteForTest(onion, "dried onion flakes, salted");

@@ -302,6 +302,11 @@
     color: var(--lumo-warning-color, #c98500);
 }
 
+.food-item-description {
+    width: 100%;
+    max-width: 60em;
+}
+
 .food-item-notes {
     width: 100%;
     max-width: 60em;

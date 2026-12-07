@@ -25,7 +25,7 @@ public final class NomdFile {
                             List<String> aliases, List<String> barcodes, String source, String sourceId,
                             String sourceUrl, String state, String provenance, Double density, String unitName,
                             List<PortionEntry> portions, String defaultPortion, Map<String, Double> nutrients,
-                            String valueSource, RecipeEntry recipe) {
+                            String valueSource, RecipeEntry recipe, String aiDescription) {
     }
 
     public record PortionEntry(String key, String name, Double grams, Double servings) {

@@ -13,6 +13,7 @@ import com.github.enerccio.nomd.domain.label.Carbs;
 import com.github.enerccio.nomd.domain.model.Portion;
 import com.github.enerccio.nomd.domain.model.impl.Food;
 import com.github.enerccio.nomd.domain.model.impl.RecipeIngredient;
+import com.github.enerccio.nomd.domain.service.FoodDescriptionService;
 import com.github.enerccio.nomd.domain.service.FoodEditService;
 import com.github.enerccio.nomd.domain.service.FoodService;
 import com.google.gson.JsonObject;
@@ -43,6 +44,9 @@ public class FoodsApi implements NomdApi.Area {
     private FoodEditService foodEditService;
 
     @Autowired
+    private FoodDescriptionService foodDescriptionService;
+
+    @Autowired
     private RecipeChatService recipeChatService;
 
     @Autowired
@@ -63,6 +67,8 @@ public class FoodsApi implements NomdApi.Area {
                 .post("/foods/{food}/duplicate", "A copy of a food as the user's own", this::duplicate)
                 .get("/foods/{food}/photo", "The food's photo (the image)", this::photo)
                 .put("/foods/{food}/photo", "Sets the food's photo (base64 in photo; none removes it)", this::setPhoto)
+                .put("/foods/{food}/description", "Sets the user's own description of a food for the AI, of any food"
+                        + " they see (empty removes it)", this::setDescription)
                 .post("/recipes", "Creates a recipe of the user's", this::createRecipe)
                 .put("/recipes/{food}", "Changes a recipe of the user's", this::changeRecipe)
                 .post("/recipes/preview", "The values a recipe would have, not saved", this::preview)
@@ -176,6 +182,24 @@ public class FoodsApi implements NomdApi.Area {
         Map<Nutrient, Double> values = ApiJson.nutrients(body, "nutrients");
         europeanCarbs(food, body, values);
         food = foodEditService.save(food, values).food();
+        describe(food, body);
+        return ApiJson.ok(views.food(food));
+    }
+
+    /** The user's description of the food from the body, when it has one (a field left out keeps it). */
+    private void describe(Food food, JsonObject body) throws Exception {
+        if (body.has("aiDescription")) {
+            foodDescriptionService.setDescription(food, ApiJson.string(body, "aiDescription"));
+        }
+    }
+
+    private ApiResponse setDescription(ApiCall call) throws Exception {
+        Food food = views.food(call.parameter("food"));
+        if (food.getId() == null) {
+            throw new IllegalArgumentException("Log or use " + food.getName() + " first: a database food not used yet"
+                    + " has no description");
+        }
+        foodDescriptionService.setDescription(food, ApiJson.string(ApiJson.body(call), "aiDescription"));
         return ApiJson.ok(views.food(food));
     }
 
@@ -189,6 +213,7 @@ public class FoodsApi implements NomdApi.Area {
         Map<Nutrient, Double> values = body.has("nutrients") ? ApiJson.nutrients(body, "nutrients") : null;
         europeanCarbs(food, body, values);
         food = foodEditService.save(food, values).food();
+        describe(food, body);
         return ApiJson.ok(views.food(food));
     }
 
@@ -265,6 +290,7 @@ public class FoodsApi implements NomdApi.Area {
         recipe.setSource(FoodSources.RECIPE);
         recipeDetails(recipe, body);
         recipe = foodEditService.saveRecipe(recipe, ingredients(body)).food();
+        describe(recipe, body);
         if ("adopt".equals(call.request().query("chat"))) {
             // the conversation with the assistant about this recipe, held while it was not saved
             recipeChatService.adopt(recipe.getUuid());
@@ -282,6 +308,7 @@ public class FoodsApi implements NomdApi.Area {
         List<RecipeIngredient> ingredients = body.has("ingredients") ? ingredients(body)
                 : new ArrayList<>(foodService.getIngredients(recipe));
         recipe = foodEditService.saveRecipe(recipe, ingredients).food();
+        describe(recipe, body);
         return ApiJson.ok(views.food(recipe));
     }
 

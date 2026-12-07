@@ -17,6 +17,7 @@ import com.github.enerccio.nomd.domain.model.impl.RecipeIngredient;
 import com.github.enerccio.nomd.domain.repository.DiaryEntryRepository;
 import com.github.enerccio.nomd.domain.service.DiaryEntryService;
 import com.github.enerccio.nomd.domain.service.FoodEditService;
+import com.github.enerccio.nomd.domain.service.FoodDescriptionService;
 import com.github.enerccio.nomd.domain.service.FoodService;
 import org.springframework.beans.factory.annotation.Autowired;
 
@@ -35,6 +36,9 @@ public class FoodEditServiceImpl implements FoodEditService {
 
     @Autowired
     private FoodService foodService;
+
+    @Autowired
+    private FoodDescriptionService foodDescriptionService;
 
     @Autowired
     private DiaryEntryService diaryEntryService;
@@ -319,6 +323,11 @@ public class FoodEditServiceImpl implements FoodEditService {
                 ingredients.add(ingredient);
             }
             foodService.setIngredientsAsGiven(saved, ingredients);
+        }
+        // the user's description of the food goes with the copy
+        String description = foodDescriptionService.describe(source);
+        if (description != null) {
+            foodDescriptionService.setDescription(saved, description);
         }
         return foodService.find(saved.getId());
     }

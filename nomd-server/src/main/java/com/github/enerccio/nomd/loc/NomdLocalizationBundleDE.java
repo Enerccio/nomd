@@ -298,7 +298,7 @@ public class NomdLocalizationBundleDE extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_REVIEW, "Rückblick schreiben");
         setValue(NM_L.LABEL_ASK_FOR_REVIEW, "Rückblick auf einen Zeitraum");
         setValue(NM_L.LABEL_PAST_REVIEWS, "Geschriebene Rückblicke");
-        setValue(NM_L.LABEL_ESTIMATE_NOTE, "Beschreibung für die KI");
+        setValue(NM_L.LABEL_AI_DESCRIPTION, "Beschreibung für die KI");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Deinstalliert");
@@ -775,7 +775,9 @@ public class NomdLocalizationBundleDE extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_REVIEW_WRITTEN, "Geschrieben am %s von %s");
         setValue(NM_L.MSG_REVIEW_ASKED, "Deine Frage: %s");
         setValue(NM_L.MSG_REVIEW_DELETED, "Der Rückblick wurde in den Papierkorb verschoben.");
-        setValue(NM_L.MSG_ESTIMATE_NOTE_PLACEHOLDER, "Was es ist, wenn der Name nicht reicht: getrocknet, ungesüßt, mit Schale...");
+        setValue(NM_L.MSG_AI_DESCRIPTION_PLACEHOLDER, "Was es ist, wenn der Name nicht reicht: getrocknet, ungesüßt, mit Schale...");
+        setValue(NM_L.MSG_AI_DESCRIPTION_HINT, "Nur für dich. Die KI richtet sich danach statt nach dem Namen: im Tagebuch, in seinen Bewertungen und bei den Schätzungen.");
+        setValue(NM_L.MSG_AI_DESCRIPTION_SAVED, "Beschreibung gespeichert.");
         setValue(NM_L.DESC_USERNAME, "Dein Name: der vollständige Name deines Kontos, sonst der Login.");
         setValue(NM_L.DESC_LANGUAGE, "Die Sprache der Oberfläche, in der geantwortet werden soll.");
         setValue(NM_L.DESC_TODAY, "Das heutige Datum.");

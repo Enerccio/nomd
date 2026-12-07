@@ -298,7 +298,7 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_REVIEW, "리뷰하기");
         setValue(NM_L.LABEL_ASK_FOR_REVIEW, "기간 리뷰");
         setValue(NM_L.LABEL_PAST_REVIEWS, "작성된 리뷰");
-        setValue(NM_L.LABEL_ESTIMATE_NOTE, "AI에 대한 설명");
+        setValue(NM_L.LABEL_AI_DESCRIPTION, "AI에 대한 설명");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "설치 제거됨");
@@ -775,7 +775,9 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_REVIEW_WRITTEN, "%s, %s 작성");
         setValue(NM_L.MSG_REVIEW_ASKED, "요청: %s");
         setValue(NM_L.MSG_REVIEW_DELETED, "리뷰를 휴지통으로 옮겼습니다.");
-        setValue(NM_L.MSG_ESTIMATE_NOTE_PLACEHOLDER, "이름만으로 부족할 때의 설명: 말린 것, 무가당, 껍질째…");
+        setValue(NM_L.MSG_AI_DESCRIPTION_PLACEHOLDER, "이름만으로 부족할 때의 설명: 말린 것, 무가당, 껍질째…");
+        setValue(NM_L.MSG_AI_DESCRIPTION_HINT, "나만 봅니다. AI는 이름 대신 이 설명을 따릅니다(일지, 평가, 추정).");
+        setValue(NM_L.MSG_AI_DESCRIPTION_SAVED, "설명을 저장했습니다.");
         setValue(NM_L.DESC_USERNAME, "사용자의 이름: 계정의 전체 이름이며, 없으면 로그인 이름.");
         setValue(NM_L.DESC_LANGUAGE, "인터페이스 언어이자 답변에 사용할 언어.");
         setValue(NM_L.DESC_TODAY, "오늘 날짜.");

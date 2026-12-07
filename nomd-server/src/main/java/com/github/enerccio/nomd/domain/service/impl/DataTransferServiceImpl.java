@@ -21,6 +21,7 @@ import com.github.enerccio.nomd.domain.service.BiometricService;
 import com.github.enerccio.nomd.domain.service.DiaryDayService;
 import com.github.enerccio.nomd.domain.service.DiaryEntryService;
 import com.github.enerccio.nomd.domain.service.ExerciseService;
+import com.github.enerccio.nomd.domain.service.FoodDescriptionService;
 import com.github.enerccio.nomd.domain.service.FoodService;
 import com.github.enerccio.nomd.domain.service.NutrientTargetService;
 import com.github.enerccio.nomd.domain.service.DataTransferService;
@@ -74,6 +75,9 @@ public class DataTransferServiceImpl implements DataTransferService {
 
     @Autowired
     private FoodService foodService;
+
+    @Autowired
+    private FoodDescriptionService foodDescriptionService;
 
     @Autowired
     private DiaryEntryService diaryEntryService;
@@ -143,7 +147,8 @@ public class DataTransferServiceImpl implements DataTransferService {
                     food.getCategory(), food.getNotes(), emptyToNull(food.getAliases()), emptyToNull(food.getBarcodes()),
                     food.getSource(), food.getSourceId(), food.getSourceUrl(), lower(food.getState()),
                     lower(food.getProvenance()), food.getDensity(), food.getUnitName(), emptyToNull(portions),
-                    food.getDefaultPortion(), nutrients, food.isRecipe() ? null : foodService.getValueSource(food), recipe));
+                    food.getDefaultPortion(), nutrients, food.isRecipe() ? null : foodService.getValueSource(food), recipe,
+                    foodDescriptionService.describe(food)));
         }
         return GSON.toJson(new NomdFile.File(NomdFile.FORMAT, NomdFile.VERSION, Instant.now().toString(), "nomd", entries,
                 diary, exportBiometrics(), exportExercise(), exportTargets()));
@@ -623,6 +628,9 @@ public class DataTransferServiceImpl implements DataTransferService {
             food.setCookedOn(date(run, entry, entry.recipe().cookedOn()));
         }
         food = foodService.save(food);
+        if (entry.aiDescription() != null) {
+            foodDescriptionService.setDescription(food, entry.aiDescription());
+        }
         if (created) {
             run.created++;
         } else {

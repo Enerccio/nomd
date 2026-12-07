@@ -22,6 +22,11 @@
     "notes": {
       "type": "string"
     },
+    "aiDescription": {
+      "description": "The user's own description of the food for the AI (what it is when the name does not say enough); only theirs, of any food they see.",
+      "type": "string",
+      "maxLength": 500
+    },
     "barcodes": {
       "type": "array",
       "items": {

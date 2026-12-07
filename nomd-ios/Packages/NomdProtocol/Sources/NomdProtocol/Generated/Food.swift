@@ -26,6 +26,8 @@ public struct Food: Codable, Hashable, Sendable {
     public var category: String?
     public var barcodes: [String]
     public var notes: String?
+    /// The user's own description of the food for the AI (what it is when the name does not say enough); only theirs, of any food they see.
+    public var aiDescription: String?
     public var sourceUrl: String?
     /// Where the values come from (label_photo, user, usda...).
     public var provenance: String?
@@ -39,7 +41,7 @@ public struct Food: Codable, Hashable, Sendable {
     /// What a recipe weighs cooked, g.
     public var finalWeight: Double?
 
-    public init(id: String, name: String, brand: String? = nil, kind: FoodKind, own: Bool, perUnit: Bool, unitName: String? = nil, source: String? = nil, energy: Double? = nil, protein: Double? = nil, carbs: Double? = nil, fat: Double? = nil, portions: [Portion], defaultPortion: String? = nil, lastAmount: Double? = nil, lastPortion: String? = nil, hasPhoto: Bool, category: String? = nil, barcodes: [String], notes: String? = nil, sourceUrl: String? = nil, provenance: String? = nil, carbsWithoutFiber: Bool? = nil, nutrients: [NutrientValue], ingredients: [Ingredient]? = nil, rawWeight: Double? = nil, finalWeight: Double? = nil) {
+    public init(id: String, name: String, brand: String? = nil, kind: FoodKind, own: Bool, perUnit: Bool, unitName: String? = nil, source: String? = nil, energy: Double? = nil, protein: Double? = nil, carbs: Double? = nil, fat: Double? = nil, portions: [Portion], defaultPortion: String? = nil, lastAmount: Double? = nil, lastPortion: String? = nil, hasPhoto: Bool, category: String? = nil, barcodes: [String], notes: String? = nil, aiDescription: String? = nil, sourceUrl: String? = nil, provenance: String? = nil, carbsWithoutFiber: Bool? = nil, nutrients: [NutrientValue], ingredients: [Ingredient]? = nil, rawWeight: Double? = nil, finalWeight: Double? = nil) {
         self.id = id
         self.name = name
         self.brand = brand
@@ -60,6 +62,7 @@ public struct Food: Codable, Hashable, Sendable {
         self.category = category
         self.barcodes = barcodes
         self.notes = notes
+        self.aiDescription = aiDescription
         self.sourceUrl = sourceUrl
         self.provenance = provenance
         self.carbsWithoutFiber = carbsWithoutFiber

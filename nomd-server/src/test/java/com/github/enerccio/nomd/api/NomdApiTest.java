@@ -305,6 +305,19 @@ class NomdApiTest extends NomdTestBase {
     }
 
     @Test
+    void aFoodsDescriptionForTheAiIsSetKeptAndRemoved() {
+        String onion = food(uniqueName("onion"), 350, 9);
+        JsonObject food = ok("PUT", "/foods/" + onion + "/description", "{\"aiDescription\": \"dried onion flakes\"}")
+                .object();
+        assertThat(food.get("aiDescription").getAsString()).isEqualTo("dried onion flakes");
+        // a change that leaves it out keeps it
+        food = ok("PUT", "/foods/" + onion, "{\"brand\": \"Mill\"}").object();
+        assertThat(food.get("aiDescription").getAsString()).isEqualTo("dried onion flakes");
+        food = ok("PUT", "/foods/" + onion, "{\"aiDescription\": \"\"}").object();
+        assertThat(food.has("aiDescription")).isFalse();
+    }
+
+    @Test
     void anotherUsersFoodCannotBeChanged() throws Exception {
         String apple = food(uniqueName("apple"), 52, 0.3);
         login();

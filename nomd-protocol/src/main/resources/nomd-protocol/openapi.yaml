@@ -783,6 +783,28 @@ paths:
           content:
             application/json: {schema: {$ref: "#/components/schemas/Done"}}
         default: {$ref: "#/components/responses/Error"}
+  /foods/{food}/description:
+    put:
+      tags: [Foods]
+      summary: "Sets the user's own description of a food for the AI, of any food they see (empty removes it)"
+      security: [{bearer: [write]}]
+      parameters:
+        - name: food
+          in: path
+          required: true
+          schema: {type: string}
+          description: "A food: its id (uuid), or source:id of a food database"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/DescriptionInput"}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/Food"}}
+        default: {$ref: "#/components/responses/Error"}
   /health/sync:
     post:
       tags: [Health]
@@ -1373,6 +1395,8 @@ components:
       $ref: "schemas/NutrientValue.schema.json"
     PhotoInput:
       $ref: "schemas/PhotoInput.schema.json"
+    DescriptionInput:
+      $ref: "schemas/DescriptionInput.schema.json"
     Point:
       $ref: "schemas/Point.schema.json"
     Portion:

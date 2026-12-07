@@ -298,7 +298,7 @@ public class NomdLocalizationBundleIT extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_REVIEW, "Fai il resoconto");
         setValue(NM_L.LABEL_ASK_FOR_REVIEW, "Resoconto di un periodo");
         setValue(NM_L.LABEL_PAST_REVIEWS, "Resoconti scritti");
-        setValue(NM_L.LABEL_ESTIMATE_NOTE, "Descrizione per l'IA");
+        setValue(NM_L.LABEL_AI_DESCRIPTION, "Descrizione per l'IA");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Disinstallato");
@@ -775,7 +775,9 @@ public class NomdLocalizationBundleIT extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_REVIEW_WRITTEN, "Scritto il %s da %s");
         setValue(NM_L.MSG_REVIEW_ASKED, "Hai chiesto: %s");
         setValue(NM_L.MSG_REVIEW_DELETED, "Il resoconto è stato spostato nel cestino.");
-        setValue(NM_L.MSG_ESTIMATE_NOTE_PLACEHOLDER, "Che cos'è, quando il nome non basta: essiccato, non zuccherato, con la buccia...");
+        setValue(NM_L.MSG_AI_DESCRIPTION_PLACEHOLDER, "Che cos'è, quando il nome non basta: essiccato, non zuccherato, con la buccia...");
+        setValue(NM_L.MSG_AI_DESCRIPTION_HINT, "Solo tua. L'IA si basa su di essa e non sul nome: nel diario, nelle sue valutazioni e nelle stime.");
+        setValue(NM_L.MSG_AI_DESCRIPTION_SAVED, "Descrizione salvata.");
         setValue(NM_L.DESC_USERNAME, "Il tuo nome: il nome completo del tuo account, altrimenti il nome di accesso.");
         setValue(NM_L.DESC_LANGUAGE, "La lingua dell'interfaccia, quella in cui rispondere.");
         setValue(NM_L.DESC_TODAY, "La data di oggi.");

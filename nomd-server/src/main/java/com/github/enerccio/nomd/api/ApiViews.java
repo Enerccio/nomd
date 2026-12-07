@@ -9,6 +9,7 @@ import com.github.enerccio.nomd.domain.model.impl.DiaryEntry;
 import com.github.enerccio.nomd.domain.model.impl.Exercise;
 import com.github.enerccio.nomd.domain.model.impl.Food;
 import com.github.enerccio.nomd.domain.model.impl.RecipeIngredient;
+import com.github.enerccio.nomd.domain.service.FoodDescriptionService;
 import com.github.enerccio.nomd.domain.service.FoodService;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
@@ -28,6 +29,9 @@ public class ApiViews {
 
     @Autowired
     private FoodService foodService;
+
+    @Autowired
+    private FoodDescriptionService foodDescriptionService;
 
     @Autowired
     private UserLanguage userLanguage;
@@ -107,6 +111,7 @@ public class ApiViews {
         json.add("barcodes", ApiJson.strings(food.getBarcodes() == null ? java.util.List.<String>of() : food.getBarcodes(),
                 code -> code));
         ApiJson.put(json, "notes", food.getNotes());
+        ApiJson.put(json, "aiDescription", foodDescriptionService.describe(food));
         ApiJson.put(json, "sourceUrl", food.getSourceUrl());
         json.addProperty("provenance", ApiJson.enumName(food.getProvenance()));
         if (food.isCarbsWithoutFiber()) {

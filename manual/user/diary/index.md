@@ -226,8 +226,10 @@ has a column for water, fiber and sugars: a value the food has is shown as it is
 sends the foods a few at a time; the model looks up similar foods of the databases, which have these values measured,
 and proposes numbers with what they rest on (before it answers, the row shows the water by difference). When a food's
 name does not say enough (a name like `Onion` for dried onion flakes), type what it is in its **Description for the AI**
-before you ask: the model goes by the description rather than the name. Describing a row the model already answered
-lets **Ask AI** ask about it again. A number must
+under the name before you ask: the model goes by the description rather than the name. The field shows the food's
+[description](../foods/custom-foods.md#description-for-the-ai) you saved, and **Save checked** saves the ones you changed
+(of any row, also a database's food). Describing a row the model already answered lets **Ask AI** ask about it again. A
+number must
 fit the food's own values: fiber not more than 100 g minus its protein and fat, sugars not more than its carbohydrates.
 A food whose carbohydrates came from a European label without fiber gets the saved fiber added to them (see
 [Entering the values](../foods/custom-foods.md#entering-the-values)). Correct a number if you like, uncheck a row you do

@@ -298,7 +298,7 @@ public class NomdLocalizationBundleCZ extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_REVIEW, "Zhodnotit");
         setValue(NM_L.LABEL_ASK_FOR_REVIEW, "Zhodnocení období");
         setValue(NM_L.LABEL_PAST_REVIEWS, "Napsaná zhodnocení");
-        setValue(NM_L.LABEL_ESTIMATE_NOTE, "Popis pro AI");
+        setValue(NM_L.LABEL_AI_DESCRIPTION, "Popis pro AI");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Odinstalováno");
@@ -775,7 +775,9 @@ public class NomdLocalizationBundleCZ extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_REVIEW_WRITTEN, "Napsáno %s, model %s");
         setValue(NM_L.MSG_REVIEW_ASKED, "Vaše otázka: %s");
         setValue(NM_L.MSG_REVIEW_DELETED, "Zhodnocení bylo přesunuto do koše.");
-        setValue(NM_L.MSG_ESTIMATE_NOTE_PLACEHOLDER, "Co to je, když název nestačí: sušené, neslazené, se slupkou...");
+        setValue(NM_L.MSG_AI_DESCRIPTION_PLACEHOLDER, "Co to je, když název nestačí: sušené, neslazené, se slupkou...");
+        setValue(NM_L.MSG_AI_DESCRIPTION_HINT, "Jen váš. AI se řídí jím, ne názvem: v deníku, jeho hodnoceních i odhadech.");
+        setValue(NM_L.MSG_AI_DESCRIPTION_SAVED, "Popis uložen.");
         setValue(NM_L.DESC_USERNAME, "Vaše jméno: celé jméno účtu, jinak přihlašovací jméno.");
         setValue(NM_L.DESC_LANGUAGE, "Jazyk rozhraní, ve kterém se má odpovídat.");
         setValue(NM_L.DESC_TODAY, "Dnešní datum.");

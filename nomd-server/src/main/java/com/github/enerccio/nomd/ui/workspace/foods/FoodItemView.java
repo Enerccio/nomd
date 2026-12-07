@@ -23,6 +23,7 @@ import com.github.enerccio.nomd.domain.service.FoodEditService;
 import com.github.enerccio.nomd.domain.service.RecipeChatService;
 import com.github.enerccio.nomd.domain.service.NutrientEstimateService;
 import com.github.enerccio.nomd.domain.service.DiaryAssistantService;
+import com.github.enerccio.nomd.domain.service.FoodDescriptionService;
 import com.github.enerccio.nomd.domain.service.FoodService;
 import com.github.enerccio.nomd.loc.NM_L;
 import com.github.enerccio.nomd.ui.NomdCssStyles;
@@ -83,6 +84,9 @@ public class FoodItemView {
     private FoodService foodService;
 
     @Autowired
+    private FoodDescriptionService foodDescriptionService;
+
+    @Autowired
     private FoodEditService foodEditService;
 
     @Autowired
@@ -129,6 +133,9 @@ public class FoodItemView {
     private Div hints;
     private LabelEntry entry;
     private TextArea notes;
+    private TextField aiDescription;
+    /** The user's description of the food as saved, "" for none. */
+    private String savedDescription = "";
     private NutrientDetails details;
     private RecipeIngredients ingredients;
     private Button duplicateButton;
@@ -179,7 +186,7 @@ public class FoodItemView {
             ingredients.setOnOpen(onOpenIngredient::accept);
             root.add(ingredients);
         }
-        root.add(createTop(), createLabelRow(), createNotes(), createDetails());
+        root.add(createTop(), createLabelRow(), createDescription(), createNotes(), createDetails());
         photoView.pasteInto(root);
         load();
         return root;
@@ -386,6 +393,49 @@ public class FoodItemView {
         return row;
     }
 
+    /**
+     * The user's own description of the food for the language model, of any food: with the rest of an editable food
+     * when it is saved, at once for a food the user can't edit (a shared one).
+     */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = Component.class))
+    private Component createDescription() {
+        aiDescription = new TextField(loc.getValue(NM_L.LABEL_AI_DESCRIPTION));
+        aiDescription.setPlaceholder(loc.getValue(NM_L.MSG_AI_DESCRIPTION_PLACEHOLDER));
+        aiDescription.setHelperText(loc.getValue(NM_L.MSG_AI_DESCRIPTION_HINT));
+        aiDescription.setMaxLength(FoodDescriptionService.MAX_LENGTH);
+        aiDescription.setClearButtonVisible(true);
+        aiDescription.addClassName(NomdCssStyles.FOOD_ITEM_DESCRIPTION);
+        boolean saved = food.getId() != null && !food.isTransient() && !food.isDeleted();
+        if (editable) {
+            aiDescription.setValueChangeMode(ValueChangeMode.LAZY);
+            aiDescription.addValueChangeListener(e -> changed());
+        } else {
+            aiDescription.setReadOnly(!saved);
+            aiDescription.setValueChangeMode(ValueChangeMode.ON_CHANGE);
+            aiDescription.addValueChangeListener(e -> {
+                if (e.isFromClient()) {
+                    saveDescription();
+                }
+            });
+        }
+        return aiDescription;
+    }
+
+    /** Saves the description of a food the user can't edit otherwise. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            locals = {@APILocals(name = "e", type = Exception.class)})
+    private void saveDescription() {
+        try {
+            foodDescriptionService.setDescription(food, aiDescription.getValue());
+            savedDescription = aiDescription.getValue().strip();
+            Notification.success(loc.getValue(NM_L.MSG_AI_DESCRIPTION_SAVED));
+        } catch (Exception e) {
+            UIUtils.internalServerError(loc, e);
+        }
+    }
+
     @PublicAPI(from = "0.1.0",
             returns = @APIReturn(type = Component.class))
     private Component createNotes() {
@@ -412,6 +462,7 @@ public class FoodItemView {
     @PublicAPI(from = "0.1.0",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "selected", type = String.class),
+                    @APILocals(name = "description", type = String.class),
                     @APILocals(name = "templates", type = List.class)})
     private void load() throws Exception {
         loading = true;
@@ -445,6 +496,9 @@ public class FoodItemView {
             updateDefaultPortionItems();
             defaultPortion.setValue(food.getDefaultPortion() == null ? DEFAULT : food.getDefaultPortion());
             notes.setValue(food.getNotes() == null ? "" : food.getNotes());
+            String description = foodDescriptionService.describe(food);
+            savedDescription = description == null ? "" : description;
+            aiDescription.setValue(savedDescription);
             List<LabelTemplate> templates = setting.getLabelTemplates();
             templateSelect.setItems(templates);
             templateSelect.setValue(setting.getLabelTemplate());
@@ -720,6 +774,7 @@ public class FoodItemView {
                 || unitField != null && !Objects.equals(blankToNull(unitField.getValue()), blankToNull(food.getUnitName()))
                 || !barcodes.getBarcodes().equals(food.getBarcodes())
                 || !Objects.equals(blankToNull(notes.getValue()), blankToNull(food.getNotes()))
+                || !aiDescription.getValue().strip().equals(savedDescription)
                 || !cleanPortions().equals(food.getPortions())
                 || !Objects.equals(chosenDefaultPortion(), food.getDefaultPortion())
                 || (valuesEditable && !sameValues(values, savedValues));
@@ -835,6 +890,9 @@ public class FoodItemView {
             }
             if (photoView.isChanged()) {
                 food = foodService.setPhoto(food, photoView.getPhotoName(), photoView.getPhoto());
+            }
+            if (!aiDescription.getValue().strip().equals(savedDescription)) {
+                foodDescriptionService.setDescription(food, aiDescription.getValue());
             }
             String message = loc.getValue(NM_L.MSG_FOOD_SAVED);
             if (saved.entriesUpdated() > 0) {

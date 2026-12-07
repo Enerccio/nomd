@@ -819,6 +819,13 @@ Not yet: the day boundary applied to logging, weight entered in pounds.
   variable (`DiaryTemplateData`: `{{username}}`, `{{weight}}`, `{{height}}`, `{{dayOverview}}`, `{{selection}}`...),
   so a prompt of the user's own places them where it wants. Values not known say "unknown"; the model is told never to
   invent a number (see Principles).
+- **The user's descriptions of foods** (`FoodDescription`, table `food_descriptions` from V4, `FoodDescriptionService`):
+  a user may describe any food they see, their own or a database's, for the model ("dried onion flakes" for a food
+  named Onion), at most 500 characters, theirs only (keyed by owner and the food's uuid; a copy of a food keeps it).
+  Wherever the model is given a food (`describe`: the day, the lookups, top foods, usual meals, the estimates), the
+  description follows its name ("; the user describes it: ..."), and the prompts say it wins over the name. It is
+  edited on the food's page (saved with an own food, at once for a database's), in the estimate dialog (under each
+  food's name), through `aiDescription` of the API (`PUT /foods/{food}/description` for any food) and in the nomd file.
 - **Tools** (`DiaryTools`): `search_foods` (by name, the user's foods and the databases), `selected_items` and `food`
   (a food or recipe by its id: portions, every known nutrient per 100 g, and a recipe's final weight and ingredients
   with their ids, so the model goes down a recipe in a recipe one call at a time). A database food not yet used has

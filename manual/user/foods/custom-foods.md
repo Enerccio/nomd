@@ -111,6 +111,15 @@ Under the label nomd warns when the numbers do not make sense. They are only hin
 - *Sugars is more than Carbs*, and the like: a part of a nutrient larger than its whole.
 - *The carbohydrates are a European label's, without fiber, and the fiber is unknown…*: see Carbohydrates above.
 
+### Description for the AI
+
+**Description for the AI** says what the food is when its name does not: `dried onion flakes` for a food named *Onion*, `the
+bakery's rye bread with seeds`, `protein bar with nuts, no added sugar`. The language model is given it with the food's name
+wherever the food comes up (the day it reads in the [chat and the evaluation](../diary/chat.md), reviews, the foods it looks
+up, the [estimates of missing values](../diary/index.md#estimating-missing-values)) and goes by it rather than by the name.
+It is yours only: another user does not see it, and each user may describe a food of a database for themselves. A copy of a
+food keeps it. At most 500 characters.
+
 ### Note
 
 **Note** is free text of yours. A food made from a label photo has a note there asking you to check it against the package.

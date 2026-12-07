@@ -52,6 +52,7 @@ public final class NomdCssStyles {
     public static final String FOOD_ITEM_LABEL_ROW = "food-item-label-row";
     public static final String FOOD_ITEM_NAME = "food-item-name";
     public static final String FOOD_ITEM_NAME_ROW = "food-item-name-row";
+    public static final String FOOD_ITEM_DESCRIPTION = "food-item-description";
     public static final String FOOD_ITEM_NOTES = "food-item-notes";
     public static final String FOOD_ITEM_PORTIONS = "food-item-portions";
     public static final String FOOD_ITEM_RINGS = "food-item-rings";
