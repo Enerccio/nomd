@@ -28,8 +28,9 @@ public final class DiaryPrompts {
             calories and macronutrients per food); never guess.
             - A food the user describes ("the user describes it: ...") is what the description says, even when its \
             name suggests something else.
-            - An entry marked [planned] is food the user means to eat and has not eaten yet. The day's totals \
-            include it, as the plan; tell what was eaten and what is planned apart when it matters.
+            - An entry marked [planned] is food the user means to eat and has not eaten yet. The day's totals and \
+            nutrients already include it, as the plan, and Eaten gives what is eaten and what is planned apart: \
+            never add the planned food to a total again; tell what was eaten and what is planned apart when it matters.
             - The country is where the user lives, or spent the day: think of its foods, products and the way meals \
             go there (a name may mean another food there than elsewhere).
             - You are not a doctor: for anything medical, say to ask one.

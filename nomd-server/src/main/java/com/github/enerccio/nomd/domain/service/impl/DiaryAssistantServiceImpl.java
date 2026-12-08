@@ -270,24 +270,32 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
         List<Exercise> exercises = exerciseService.findDays(day, day);
         double burned = exercises.stream().mapToDouble(Exercise::getEnergy).sum();
         Map<Nutrient, Double> totals = new EnumMap<>(Nutrient.class);
-        data.setDayOverview(overview(day, setting.getMealGroups(), totals));
-        double eaten = totals.getOrDefault(Nutrient.ENERGY, 0.0);
+        Map<Nutrient, Double> planned = new EnumMap<>(Nutrient.class);
+        data.setDayOverview(overview(day, setting.getMealGroups(), totals, planned));
+        double withPlan = totals.getOrDefault(Nutrient.ENERGY, 0.0);
+        double plannedEnergy = planned.getOrDefault(Nutrient.ENERGY, 0.0);
+        boolean anyPlanned = !planned.isEmpty();
         Double budget = profile.limit() == null ? null
                 : profile.limit() + (profile.exerciseAddsToBudget() ? burned : 0);
-        data.setEaten(kcal(eaten));
+        // the totals include the plan: say what is eaten and what is planned apart, so the plan is never added twice
+        data.setEaten(!anyPlanned ? kcal(withPlan) : kcal(withPlan - plannedEnergy) + "; planned on top of it, not eaten yet: "
+                + kcal(plannedEnergy) + " (" + kcal(withPlan) + " with the plan)");
         data.setBurned(kcal(burned));
         data.setBudget(budget == null ? "no limit set" : kcal(budget));
-        data.setLeft(budget == null ? UNKNOWN : kcal(budget - eaten));
-        data.setProtein(unit(totals.getOrDefault(Nutrient.PROTEIN, 0.0), "g"));
-        data.setCarbs(unit(totals.getOrDefault(Nutrient.CARBS, 0.0), "g"));
-        data.setFat(unit(totals.getOrDefault(Nutrient.FAT, 0.0), "g"));
-        data.setFiber(unit(totals.getOrDefault(Nutrient.FIBER, 0.0), "g"));
+        data.setLeft(budget == null ? UNKNOWN : !anyPlanned ? kcal(budget - withPlan)
+                : kcal(budget - withPlan) + " after the plan (" + kcal(budget - withPlan + plannedEnergy)
+                + " before it)");
+        data.setProtein(withPlan(totals, planned, Nutrient.PROTEIN));
+        data.setCarbs(withPlan(totals, planned, Nutrient.CARBS));
+        data.setFat(withPlan(totals, planned, Nutrient.FAT));
+        data.setFiber(withPlan(totals, planned, Nutrient.FIBER));
         data.setMacroSplit(split(totals));
         data.setWater(waterText(diaryDayService.water(day), totals.getOrDefault(Nutrient.WATER, 0.0),
                 waterEstimateService.missingWater(diaryEntryService.findDay(day))));
         data.setBiometrics(biometrics(day));
         data.setExercise(exercises(exercises));
-        data.setNutrients(nutrients(totals, budget) + ownNutrients(day));
+        data.setNutrients((anyPlanned ? "(The amounts include the planned food.)\n" : "") + nutrients(totals, budget)
+                + ownNutrients(day));
         data.setSelection(selection(selection));
         data.setMaxToolCalls(String.valueOf(MAX_TOOL_ROUNDS));
         return data;
@@ -2075,7 +2083,19 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
     }
 
     /** The day's food by group, with each entry's values; adds the entries' values to the totals. */
-    private String overview(LocalDate day, List<MealGroup> groups, Map<Nutrient, Double> totals) throws Exception {
+    /** A macronutrient's grams, with the part of them planned when food is. */
+    private static String withPlan(Map<Nutrient, Double> totals, Map<Nutrient, Double> planned, Nutrient nutrient) {
+        String all = unit(totals.getOrDefault(nutrient, 0.0), "g");
+        return planned.isEmpty() ? all : all + " with the plan (" + unit(planned.getOrDefault(nutrient, 0.0), "g")
+                + " of it planned)";
+    }
+
+    /**
+     * The day's food by group for the prompts; adds the day's values to {@code totals} (planned food too) and the
+     * planned entries' values to {@code plannedTotals}.
+     */
+    private String overview(LocalDate day, List<MealGroup> groups, Map<Nutrient, Double> totals,
+                            Map<Nutrient, Double> plannedTotals) throws Exception {
         Map<String, List<DiaryEntry>> byGroup = new LinkedHashMap<>();
         for (MealGroup group : groups) {
             byGroup.put(group.key(), new ArrayList<>());
@@ -2122,7 +2142,9 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
         }
         if (plannedCount > 0) {
             text.append("\nPlanned, not eaten yet: ").append(plannedCount).append(plannedCount == 1 ? " entry" : " entries")
-                    .append(" (").append(macros(planned)).append("); the day's totals include them.\n");
+                    .append(" (").append(macros(planned)).append("). Every total of the day already includes them: ")
+                    .append("never add them to a total again.\n");
+            plannedTotals.putAll(planned);
         }
         return text.isEmpty() ? "Nothing is logged on this day." : text.toString().strip();
     }

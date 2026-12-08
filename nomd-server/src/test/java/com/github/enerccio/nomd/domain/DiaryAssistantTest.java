@@ -318,4 +318,22 @@ class DiaryAssistantTest extends NomdTestBase {
                 .contains("- " + cheese.getName() + " [food " + cheese.getId() + "]: 37.5 g (98 %)")
                 .contains(apple.getName() + " [food " + apple.getId() + "]: 0.6 g (2 %)");
     }
+
+    @Test
+    void theDaySaysWhatIsEatenAndWhatIsPlannedApart() throws Exception {
+        login();
+        AI ai = createAI();
+        Food cheese = food("cheese", 400, 25);
+        Food apple = food("apple", 50, 0.3);
+        LocalDate monday = DAY.minusDays(1);
+        diaryService.log(monday, cheese, 100, null, "Lunch");
+        diaryService.add(monday, apple, 200, null, "Snacks", null, null, true);
+        llm.enqueue(MockLLMResponse.toolCall("day", "{\"date\": \"" + monday + "\"}"), MockLLMResponse.text("Fine."));
+
+        assertThat(assistantService.evaluate(ai, DAY, List.of(), (n, a) -> { }, () -> false)).isEqualTo("Fine.");
+        String day = llm.lastCompletionRequest().getMessages("tool").getFirst();
+        assertThat(day).contains("Eaten: 400 kcal; planned on top of it, not eaten yet: 100 kcal (500 kcal with the plan)")
+                .contains("[planned] " + apple.getName()).contains("never add them to a total again")
+                .contains("(The amounts include the planned food.)");
+    }
 }
