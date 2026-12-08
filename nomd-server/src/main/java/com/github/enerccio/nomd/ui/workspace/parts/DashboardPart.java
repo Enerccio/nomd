@@ -2,6 +2,7 @@ package com.github.enerccio.nomd.ui.workspace.parts;
 
 import com.vaadin.flow.shared.Registration;
 import com.github.enerccio.llm.commons.domain.security.model.User;
+import com.github.enerccio.nomd.ui.DayTurn;
 import com.github.enerccio.nomd.ui.DataChangesOnPage;
 import com.github.enerccio.llm.commons.CssStyles;
 import com.github.enerccio.llm.commons.domain.service.SettingService;
@@ -106,6 +107,8 @@ public class DashboardPart implements WorkspaceComponent {
     private UserSetting setting;
     // shows what the user changed elsewhere (the phone, the API, another tab) while the dashboard is on the page
     private Registration dataChanges;
+    // moves on to the new day when the user's day turns (the day start) while the dashboard is on the page
+    private Registration dayTurn;
 
     public DashboardPart(Workspace workspace) {
         this.workspace = workspace;
@@ -136,18 +139,22 @@ public class DashboardPart implements WorkspaceComponent {
             if (dataChanges != null) {
                 dataChanges.remove();
             }
-            dataChanges = DataChangesOnPage.listen(e.getUI(), currentUser.getId(), () -> {
-                try {
-                    load();
-                } catch (Exception ex) {
-                    UIUtils.internalServerError(loc, ex);
-                }
-            });
+            dataChanges = DataChangesOnPage.listen(e.getUI(), currentUser.getId(), this::reload);
+            if (dayTurn != null) {
+                dayTurn.remove();
+            }
+            dayTurn = DayTurn.watch(e.getUI(), today,
+                    () -> setting == null ? LocalDate.now() : setting.dayOf(LocalDateTime.now()),
+                    (LocalDate before, LocalDate now) -> reload());
         });
         layout.addDetachListener(e -> {
             if (dataChanges != null) {
                 dataChanges.remove();
                 dataChanges = null;
+            }
+            if (dayTurn != null) {
+                dayTurn.remove();
+                dayTurn = null;
             }
         });
         load();

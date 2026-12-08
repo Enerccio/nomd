@@ -191,8 +191,8 @@ public class DiaryPart implements WorkspaceComponent {
             if (dayTurn != null) {
                 dayTurn.remove();
             }
-            dayTurn = DayTurn.watch(e.getUI(), () -> setting == null ? LocalDate.now() : setting.dayOf(LocalDateTime.now()),
-                    this::dayTurned);
+            dayTurn = DayTurn.watch(e.getUI(), today,
+                    () -> setting == null ? LocalDate.now() : setting.dayOf(LocalDateTime.now()), this::dayTurned);
             if (dataChanges != null) {
                 dataChanges.remove();
             }
