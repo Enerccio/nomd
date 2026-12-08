@@ -19048,6 +19048,370 @@
           }
         }
       }
+    },
+    "Edit for me" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Upravit pro mě"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für mich bearbeiten"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Editar para mí"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modifier pour moi"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modifica per me"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自分用に編集"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내 버전으로 편집"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Upraviť pre mňa"
+          }
+        }
+      }
+    },
+    "My version" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moje verze"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meine Version"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mi versión"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ma version"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La mia versione"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自分のバージョン"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내 버전"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moja verzia"
+          }
+        }
+      }
+    },
+    "Back to the original" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zpět k originálu"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zurück zum Original"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volver al original"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revenir à l'original"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Torna all'originale"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "元に戻す"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "원래대로"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Späť k originálu"
+          }
+        }
+      }
+    },
+    "Your diary entries and recipes go back to the original food and this version goes to the trash." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vaše záznamy v deníku a recepty se vrátí k původní potravině a tato verze půjde do koše."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ihre Tagebucheinträge und Rezepte gehen zurück auf das ursprüngliche Lebensmittel, und diese Version kommt in den Papierkorb."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus entradas del diario y tus recetas vuelven al alimento original y esta versión va a la papelera."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vos entrées du journal et vos recettes reviennent à l'aliment d'origine et cette version va à la corbeille."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le tue voci del diario e le tue ricette tornano all'alimento originale e questa versione va nel cestino."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "日記の記録とレシピは元の食品に戻り、このバージョンはゴミ箱に移ります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "일기 기록과 레시피가 원래 식품으로 돌아가고 이 버전은 휴지통으로 갑니다."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vaše záznamy v denníku a recepty sa vrátia k pôvodnej potravine a táto verzia pôjde do koša."
+          }
+        }
+      }
+    },
+    "Edit for me makes your own version of this food to correct its values or portions or add missing ones: it takes the original's place for you everywhere, and your diary entries and recipes move to it." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Upravit pro mě vytvoří vaši vlastní verzi této potraviny, ve které opravíte hodnoty či porce nebo doplníte chybějící: všude vám nahradí originál a vaše záznamy v deníku i recepty přejdou na ni."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für mich bearbeiten legt Ihre eigene Version dieses Lebensmittels an, um Werte oder Portionen zu korrigieren oder fehlende zu ergänzen: Sie ersetzt für Sie überall das Original, und Ihre Tagebucheinträge und Rezepte gehen auf sie über."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Editar para mí crea tu propia versión de este alimento para corregir sus valores o porciones o añadir los que faltan: sustituye al original para ti en todas partes, y tus entradas del diario y tus recetas pasan a ella."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modifier pour moi crée votre propre version de cet aliment pour corriger ses valeurs ou ses portions ou ajouter celles qui manquent : elle remplace l'original pour vous partout, et vos entrées du journal et vos recettes passent à elle."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modifica per me crea una tua versione di questo alimento per correggerne i valori o le porzioni o aggiungere quelli mancanti: per te sostituisce l'originale ovunque, e le tue voci del diario e le tue ricette passano a essa."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「自分用に編集」は、この食品の値や分量を直したり足りないものを加えたりするための自分用バージョンを作ります。どこでも元の食品の代わりになり、日記の記録とレシピはそちらに移ります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내 버전으로 편집은 값이나 분량을 고치거나 빠진 것을 추가할 수 있는 이 식품의 내 버전을 만듭니다. 어디서나 원래 식품을 대신하며, 일기 기록과 레시피가 그쪽으로 옮겨집니다."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Upraviť pre mňa vytvorí vašu vlastnú verziu tejto potraviny, v ktorej opravíte hodnoty či porcie alebo doplníte chýbajúce: všade vám nahradí originál a vaše záznamy v denníku aj recepty prejdú na ňu."
+          }
+        }
+      }
+    },
+    "You have your own version of this food, which takes its place for you: search, barcodes and logging give it instead." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Máte vlastní verzi této potraviny, která ji pro vás nahrazuje: hledání, čárové kódy i zápis dávají ji."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sie haben eine eigene Version dieses Lebensmittels, die für Sie an seine Stelle tritt: Suche, Barcodes und Eintragen liefern sie stattdessen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tienes tu propia versión de este alimento, que ocupa su lugar para ti: la búsqueda, los códigos de barras y el registro te dan esa."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous avez votre propre version de cet aliment, qui le remplace pour vous : la recherche, les codes-barres et l'enregistrement donnent celle-ci."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hai una tua versione di questo alimento, che per te ne prende il posto: la ricerca, i codici a barre e la registrazione danno quella."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この食品の自分用バージョンがあり、代わりに使われます。検索、バーコード、記録ではそちらが出ます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 식품의 내 버전이 있으며 이를 대신합니다. 검색, 바코드, 기록에서 내 버전이 나옵니다."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Máte vlastnú verziu tejto potraviny, ktorá ju pre vás nahrádza: vyhľadávanie, čiarové kódy aj zápis dávajú ju."
+          }
+        }
+      }
+    },
+    "Your own version of a database's food: it takes the original's place for you everywhere, with your diary entries and recipes. Back to the original moves them back and puts this version in the trash." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vaše vlastní verze potraviny z databáze: všude vám nahrazuje originál, i ve vašich záznamech v deníku a receptech. Zpět k originálu je vrátí a tuto verzi dá do koše."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ihre eigene Version eines Lebensmittels der Datenbank: Sie ersetzt für Sie überall das Original, auch in Ihren Tagebucheinträgen und Rezepten. Zurück zum Original bringt sie zurück und legt diese Version in den Papierkorb."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu propia versión de un alimento de la base de datos: sustituye al original para ti en todas partes, también en tus entradas del diario y recetas. Volver al original las devuelve y lleva esta versión a la papelera."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre propre version d'un aliment de la base de données : elle remplace l'original pour vous partout, y compris dans vos entrées du journal et vos recettes. Revenir à l'original les y ramène et met cette version à la corbeille."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tua versione di un alimento del database: per te sostituisce l'originale ovunque, anche nelle voci del diario e nelle ricette. Torna all'originale le riporta indietro e mette questa versione nel cestino."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "データベースの食品の自分用バージョンです。日記の記録やレシピも含め、どこでも元の食品の代わりになります。「元に戻す」で記録とレシピを戻し、このバージョンはゴミ箱に移ります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "데이터베이스 식품의 내 버전입니다. 일기 기록과 레시피를 포함해 어디서나 원래 식품을 대신합니다. 원래대로를 누르면 되돌리고 이 버전은 휴지통으로 갑니다."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vaša vlastná verzia potraviny z databázy: všade vám nahrádza originál, aj vo vašich záznamoch v denníku a receptoch. Späť k originálu ich vráti a túto verziu dá do koša."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

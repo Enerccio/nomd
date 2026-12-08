@@ -114,3 +114,4 @@ is unverified, whatever wrote it.
 | `1d014cf` |  | `claude-opus-5-5` | yes (auto) |
 | `dcd5b68` |  | `claude-opus-5-5` | yes (auto) |
 | `b9c139c` |  | `claude-opus-5-5` | yes (auto) |
+| `5dd1cac` |  | `claude-opus-5-5` | yes (auto) |

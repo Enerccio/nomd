@@ -102,8 +102,9 @@ package and its label, like [in the web](../foods/custom-foods.md#foods-from-pho
 
 A food opens to its page: the name, brand and category, the macronutrients, the **Ingredients** (of a recipe, each opening in turn) with the raw and **Final weight**, the **Portions**, the **Nutrients**
 (the main ones, then **All nutrients**), notes, barcodes and where the values come from. At the bottom: **Log** (to the day the diary is on: today, or the day
-you left the diary on, so you can log tomorrow's meals ahead), **Change** (a food of yours), **Duplicate** (**Copy as my own** for a food
-of a database) and **Delete**.
+you left the diary on, so you can log tomorrow's meals ahead), **Change** (a food of yours), **Edit for me** on a food of a database
+(**My version** once you have one; see [Edit for me](../foods/food-database.md#edit-for-me)), which makes your own version and opens its
+editor, **Back to the original** on that version, **Duplicate** (**Copy as my own** for a food of a database) and **Delete**.
 
 - **A food's editor** has **Name**, **Brand**, **Category**, **Unit** (supplements), **Barcodes**, a **Photo**, the **Portions** (a name and its grams, or a count for a dish; **Add a portion**; the default),
   and the **Values per 100 g** (per unit for a supplement), with **All nutrients** for the rest. Write the label's values; an empty field is not known, which is not 0. **Label** (Europe or USA, remembered) says how the carbohydrates are typed: on a European label they are without fiber, as the package prints them, and nomd adds the fiber (see [Entering the values](../foods/custom-foods.md#entering-the-values)); on a US label they are the total. A food whose European carbohydrates still lack the fiber says so under its nutrients.

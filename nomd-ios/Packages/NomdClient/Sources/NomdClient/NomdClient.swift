@@ -148,6 +148,16 @@ public actor NomdClient {
         try await call("POST", "/foods/" + escaped(id) + "/duplicate", body: DuplicateInput(name: name))
     }
 
+    /// The user's own version of a database's food to edit, made when they have none; their entries and recipes move to it.
+    public func foodVersion(_ id: String) async throws -> Food {
+        try await call("POST", "/foods/" + escaped(id) + "/version", body: EmptyBody?.none)
+    }
+
+    /// Back from the user's version to the original (returned): entries and recipes move back, the version goes to the trash.
+    public func revertFoodVersion(_ id: String) async throws -> Food {
+        try await call("DELETE", "/foods/" + escaped(id) + "/version", body: EmptyBody?.none)
+    }
+
     /// The food's photo (an image file), nil when it has none.
     public func foodPhoto(_ id: String) async throws -> Data? {
         try await image("/foods/" + escaped(id) + "/photo")

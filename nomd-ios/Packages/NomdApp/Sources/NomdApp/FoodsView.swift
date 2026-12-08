@@ -131,6 +131,7 @@ struct FoodDetailView: View {
     @State private var editing = false
     @State private var logging = false
     @State private var allNutrients = false
+    @State private var confirmRevert = false
 
     var body: some View {
         List {
@@ -194,10 +195,38 @@ struct FoodDetailView: View {
                 if let provenance = food.provenance, !provenance.isEmpty {
                     Section("Where the values come from") { Text(provenance).font(.caption) }
                 }
+                if let food = self.food, !food.own || food.basedOn != nil {
+                    Section {
+                        Text(food.own
+                             ? "Your own version of a database's food: it takes the original's place for you everywhere, with your diary entries and recipes. Back to the original moves them back and puts this version in the trash."
+                             : food.version != nil
+                             ? "You have your own version of this food, which takes its place for you: search, barcodes and logging give it instead."
+                             : "Edit for me makes your own version of this food to correct its values or portions or add missing ones: it takes the original's place for you everywhere, and your diary entries and recipes move to it.")
+                            .font(.footnote).foregroundStyle(.secondary)
+                    }
+                }
                 Section {
                     Button { logging = true } label: { Label("Log", systemImage: "plus.circle") }
                     if food.own {
                         Button { editing = true } label: { Label("Change", systemImage: "pencil") }
+                    }
+                    if !food.own {
+                        // a database's food: the user's own version to correct, which takes its place for them
+                        AsyncButton {
+                            let had = food.version != nil
+                            do {
+                                self.food = try await model.api.foodVersion(food.id)
+                                if !had { editing = true }
+                            } catch {
+                                model.report(error)
+                            }
+                        } label: {
+                            Label(food.version != nil ? "My version" : "Edit for me", systemImage: "square.and.pencil")
+                        }
+                    } else if food.basedOn != nil {
+                        Button { confirmRevert = true } label: {
+                            Label("Back to the original", systemImage: "arrow.uturn.backward")
+                        }
                     }
                     AsyncButton {
                         if let copy = try? await model.api.duplicateFood(food.id) {
@@ -216,6 +245,19 @@ struct FoodDetailView: View {
                 }
             } else {
                 ProgressView().frame(maxWidth: .infinity)
+            }
+        }
+        .confirmationDialog("Your diary entries and recipes go back to the original food and this version goes to the trash.",
+                            isPresented: $confirmRevert, titleVisibility: .visible) {
+            Button("Back to the original", role: .destructive) {
+                guard let food else { return }
+                Task {
+                    do {
+                        self.food = try await model.api.revertFoodVersion(food.id)
+                    } catch {
+                        model.report(error)
+                    }
+                }
             }
         }
         .navigationTitle(food?.name ?? String(localized: "Food"))
@@ -241,7 +283,8 @@ struct FoodDetailView: View {
 
     private func load() async {
         do {
-            food = try await model.api.food(id)
+            // the food shown: a version or copy made here is shown in place of the one opened
+            food = try await model.api.food(food?.id ?? id)
         } catch {
             model.report(error)
         }
