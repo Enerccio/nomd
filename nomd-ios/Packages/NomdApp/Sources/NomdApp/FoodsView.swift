@@ -10,6 +10,10 @@ struct FoodsView: View {
     @State private var filter = ""
     @State private var sheet: Sheet?
     @State private var loaded = false
+    // the sort of each kind, kept on the phone
+    @AppStorage("sort.foods") private var foodSort = FoodOrder(.name).stored
+    @AppStorage("sort.recipes") private var recipeSort = FoodOrder(.name).stored
+    @AppStorage("sort.supplements") private var supplementSort = FoodOrder(.name).stored
 
     enum Sheet: String, Identifiable {
         case food, supplement, recipe, photos, search
@@ -52,6 +56,10 @@ struct FoodsView: View {
                         .accessibilityLabel("All foods")
                 }
                 ToolbarItem(placement: .primaryAction) {
+                    SortMenu(order: order, keys: kind == .recipe ? [.name, .category, .energy, .created, .modified]
+                             : [.name, .brand, .category, .energy, .created, .modified])
+                }
+                ToolbarItem(placement: .primaryAction) {
                     Menu {
                         Button { sheet = .food } label: { Label("New food", systemImage: "carrot") }
                         Button { sheet = .recipe } label: { Label("New recipe", systemImage: "frying.pan") }
@@ -75,10 +83,22 @@ struct FoodsView: View {
         }
     }
 
+    /// The sort of the kind shown.
+    private var order: Binding<FoodOrder> {
+        let stored: Binding<String> = switch kind {
+        case .recipe: $recipeSort
+        case .supplement: $supplementSort
+        default: $foodSort
+        }
+        return Binding { FoodOrder(stored: stored.wrappedValue, fallback: FoodOrder(.name)) }
+            set: { stored.wrappedValue = $0.stored }
+    }
+
     private var shown: [FoodSummary] {
         let words = filter.lowercased().split(separator: " ")
-        guard !words.isEmpty else { return foods }
-        return foods.filter { food in
+        let sorted = order.wrappedValue.sorted(foods)
+        guard !words.isEmpty else { return sorted }
+        return sorted.filter { food in
             let text = (food.name + " " + (food.brand ?? "")).lowercased()
             return words.allSatisfy { text.contains($0) }
         }
@@ -86,7 +106,7 @@ struct FoodsView: View {
 
     private func load() async {
         do {
-            foods = try await model.api.ownFoods(kind: kind).sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
+            foods = try await model.api.ownFoods(kind: kind)
             loaded = true
         } catch {
             model.report(error)
@@ -100,16 +120,26 @@ private struct FoodBrowserView: View {
     @Environment(AppModel.self) private var model
     @State private var query = ""
     @State private var results: [FoodSummary] = []
+    @AppStorage("sort.allFoods") private var sort = FoodOrder(.match).stored
+
+    private var order: Binding<FoodOrder> {
+        Binding { FoodOrder(stored: sort, fallback: FoodOrder(.match)) } set: { sort = $0.stored }
+    }
 
     var body: some View {
         NomdNavigation {
-            List(results, id: \.id) { food in
+            List(order.wrappedValue.sorted(results), id: \.id) { food in
                 NavigationLink { FoodDetailView(id: food.id) } label: { FoodRow(food: food) }
             }
             .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search all foods")
             .navigationTitle("All foods")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() } } }
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() } }
+                ToolbarItem(placement: .primaryAction) {
+                    SortMenu(order: order, keys: [.match, .name, .brand, .category, .energy])
+                }
+            }
             .task(id: query) {
                 guard query.count >= 2 else { results = []; return }
                 try? await Task.sleep(for: .milliseconds(350))

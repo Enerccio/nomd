@@ -135,14 +135,14 @@ import Testing
 
     @Test func diaryDay() throws {
         let json = #"""
-{"day":"2026-12-04","today":"2026-12-04","dayStart":"08:15","completed":true,"note":"text","country":"text","aiNote":"text","entries":[{"id":"text","day":"2026-12-04","food":{"id":"text","name":"text","brand":"text","kind":"food","own":true,"perUnit":true,"unitName":"text","source":"text","energy":1.5,"protein":1.5,"carbs":1.5,"fat":1.5,"portions":[{"name":"text"}],"defaultPortion":"text","lastAmount":1.5,"lastPortion":"text","hasPhoto":true},"amount":1.5,"portion":"text","unitLabel":"text","grams":1.5,"mealGroup":"text","time":"08:15","planned":true,"fromStack":true,"energy":1.5,"protein":1.5,"carbs":1.5,"fat":1.5}],"exercises":[{"id":"text","day":"2026-12-04","activity":"text","name":"text","minutes":1.5,"energy":1.5,"time":"08:15"}],"biometrics":[{"id":"text","metric":"text","value":1.5,"unit":"text","time":"2026-12-04T08:15:00+01:00","hasPhoto":true,"private":true}],"stacks":[{"stack":"text","name":"text","time":"08:15","autoLog":true,"taken":true,"skipped":true}],"totals":[{"code":"text","value":1.5}],"budget":{"eaten":1.5,"burned":1.5,"limit":1.5,"exerciseAdds":true,"budget":1.5,"left":1.5,"macros":[{"nutrient":"text","target":1.5,"below":1.5,"above":1.5,"belowNow":true}]},"water":{"amount":1.5,"goal":1.5,"goalAutomatic":true,"goalSource":"manual","glass":1.5},"mealGroups":[{"key":"text","name":"text"}]}
+{"day":"2026-12-04","today":"2026-12-04","dayStart":"08:15","completed":true,"note":"text","country":"text","aiNote":"text","entries":[{"id":"text","day":"2026-12-04","food":{"id":"text","name":"text","brand":"text","kind":"food","own":true,"perUnit":true,"unitName":"text","source":"text","energy":1.5,"protein":1.5,"carbs":1.5,"fat":1.5,"portions":[{"name":"text"}],"defaultPortion":"text","lastAmount":1.5,"lastPortion":"text","hasPhoto":true,"category":"text","created":"2026-12-04T08:15:00+01:00","modified":"2026-12-04T08:15:00+01:00"},"amount":1.5,"portion":"text","unitLabel":"text","grams":1.5,"mealGroup":"text","time":"08:15","planned":true,"fromStack":true,"energy":1.5,"protein":1.5,"carbs":1.5,"fat":1.5}],"exercises":[{"id":"text","day":"2026-12-04","activity":"text","name":"text","minutes":1.5,"energy":1.5,"time":"08:15"}],"biometrics":[{"id":"text","metric":"text","value":1.5,"unit":"text","time":"2026-12-04T08:15:00+01:00","hasPhoto":true,"private":true}],"stacks":[{"stack":"text","name":"text","time":"08:15","autoLog":true,"taken":true,"skipped":true}],"totals":[{"code":"text","value":1.5}],"budget":{"eaten":1.5,"burned":1.5,"limit":1.5,"exerciseAdds":true,"budget":1.5,"left":1.5,"macros":[{"nutrient":"text","target":1.5,"below":1.5,"above":1.5,"belowNow":true}]},"water":{"amount":1.5,"goal":1.5,"goalAutomatic":true,"goalSource":"manual","glass":1.5},"mealGroups":[{"key":"text","name":"text"}]}
 """#
         try roundTrip(DiaryDay.self, json)
     }
 
     @Test func diaryEntry() throws {
         let json = #"""
-{"id":"text","day":"2026-12-04","food":{"id":"text","name":"text","brand":"text","kind":"food","own":true,"perUnit":true,"unitName":"text","source":"text","energy":1.5,"protein":1.5,"carbs":1.5,"fat":1.5,"portions":[{"key":"text","name":"text","grams":1.5,"servings":1.5}],"defaultPortion":"text","lastAmount":1.5,"lastPortion":"text","hasPhoto":true},"amount":1.5,"portion":"text","unitLabel":"text","grams":1.5,"mealGroup":"text","time":"08:15","planned":true,"fromStack":true,"energy":1.5,"protein":1.5,"carbs":1.5,"fat":1.5}
+{"id":"text","day":"2026-12-04","food":{"id":"text","name":"text","brand":"text","kind":"food","own":true,"perUnit":true,"unitName":"text","source":"text","energy":1.5,"protein":1.5,"carbs":1.5,"fat":1.5,"portions":[{"key":"text","name":"text","grams":1.5,"servings":1.5}],"defaultPortion":"text","lastAmount":1.5,"lastPortion":"text","hasPhoto":true,"category":"text","created":"2026-12-04T08:15:00+01:00","modified":"2026-12-04T08:15:00+01:00"},"amount":1.5,"portion":"text","unitLabel":"text","grams":1.5,"mealGroup":"text","time":"08:15","planned":true,"fromStack":true,"energy":1.5,"protein":1.5,"carbs":1.5,"fat":1.5}
 """#
         try roundTrip(DiaryEntry.self, json)
     }
@@ -219,7 +219,7 @@ import Testing
 
     @Test func food() throws {
         let json = #"""
-{"id":"text","name":"text","brand":"text","kind":"food","own":true,"perUnit":true,"unitName":"text","source":"text","energy":1.5,"protein":1.5,"carbs":1.5,"fat":1.5,"portions":[{"key":"text","name":"text","grams":1.5,"servings":1.5}],"defaultPortion":"text","lastAmount":1.5,"lastPortion":"text","hasPhoto":true,"category":"text","barcodes":["text"],"notes":"text","basedOn":"text","version":"text","aiDescription":"text","sourceUrl":"text","provenance":"text","carbsWithoutFiber":true,"nutrients":[{"code":"text","value":1.5}],"ingredients":[{"food":{"id":"text","name":"text","brand":"text","kind":"food","own":true,"perUnit":true,"unitName":"text","source":"text","energy":1.5,"protein":1.5,"carbs":1.5,"fat":1.5,"portions":[{"name":"text"}],"defaultPortion":"text","lastAmount":1.5,"lastPortion":"text","hasPhoto":true},"amount":1.5,"portion":"text","grams":1.5}],"rawWeight":1.5,"finalWeight":1.5}
+{"id":"text","name":"text","brand":"text","kind":"food","own":true,"perUnit":true,"unitName":"text","source":"text","energy":1.5,"protein":1.5,"carbs":1.5,"fat":1.5,"portions":[{"key":"text","name":"text","grams":1.5,"servings":1.5}],"defaultPortion":"text","lastAmount":1.5,"lastPortion":"text","hasPhoto":true,"category":"text","created":"2026-12-04T08:15:00+01:00","modified":"2026-12-04T08:15:00+01:00","barcodes":["text"],"notes":"text","basedOn":"text","version":"text","aiDescription":"text","sourceUrl":"text","provenance":"text","carbsWithoutFiber":true,"nutrients":[{"code":"text","value":1.5}],"ingredients":[{"food":{"id":"text","name":"text","brand":"text","kind":"food","own":true,"perUnit":true,"unitName":"text","source":"text","energy":1.5,"protein":1.5,"carbs":1.5,"fat":1.5,"portions":[{"name":"text"}],"defaultPortion":"text","lastAmount":1.5,"lastPortion":"text","hasPhoto":true,"category":"text","created":"2026-12-04T08:15:00+01:00","modified":"2026-12-04T08:15:00+01:00"},"amount":1.5,"portion":"text","grams":1.5}],"rawWeight":1.5,"finalWeight":1.5}
 """#
         try roundTrip(Food.self, json)
     }
@@ -240,14 +240,14 @@ import Testing
 
     @Test func foodSummary() throws {
         let json = #"""
-{"id":"text","name":"text","brand":"text","kind":"food","own":true,"perUnit":true,"unitName":"text","source":"text","energy":1.5,"protein":1.5,"carbs":1.5,"fat":1.5,"portions":[{"key":"text","name":"text","grams":1.5,"servings":1.5}],"defaultPortion":"text","lastAmount":1.5,"lastPortion":"text","hasPhoto":true}
+{"id":"text","name":"text","brand":"text","kind":"food","own":true,"perUnit":true,"unitName":"text","source":"text","energy":1.5,"protein":1.5,"carbs":1.5,"fat":1.5,"portions":[{"key":"text","name":"text","grams":1.5,"servings":1.5}],"defaultPortion":"text","lastAmount":1.5,"lastPortion":"text","hasPhoto":true,"category":"text","created":"2026-12-04T08:15:00+01:00","modified":"2026-12-04T08:15:00+01:00"}
 """#
         try roundTrip(FoodSummary.self, json)
     }
 
     @Test func foodsAnswer() throws {
         let json = #"""
-{"text":"text","created":[{"id":"text","name":"text","brand":"text","kind":"food","own":true,"perUnit":true,"unitName":"text","source":"text","energy":1.5,"protein":1.5,"carbs":1.5,"fat":1.5,"portions":[{"key":"text","name":"text","grams":1.5,"servings":1.5}],"defaultPortion":"text","lastAmount":1.5,"lastPortion":"text","hasPhoto":true}]}
+{"text":"text","created":[{"id":"text","name":"text","brand":"text","kind":"food","own":true,"perUnit":true,"unitName":"text","source":"text","energy":1.5,"protein":1.5,"carbs":1.5,"fat":1.5,"portions":[{"key":"text","name":"text","grams":1.5,"servings":1.5}],"defaultPortion":"text","lastAmount":1.5,"lastPortion":"text","hasPhoto":true,"category":"text","created":"2026-12-04T08:15:00+01:00","modified":"2026-12-04T08:15:00+01:00"}]}
 """#
         try roundTrip(FoodsAnswer.self, json)
     }
@@ -289,7 +289,7 @@ import Testing
 
     @Test func ingredient() throws {
         let json = #"""
-{"food":{"id":"text","name":"text","brand":"text","kind":"food","own":true,"perUnit":true,"unitName":"text","source":"text","energy":1.5,"protein":1.5,"carbs":1.5,"fat":1.5,"portions":[{"key":"text","name":"text","grams":1.5,"servings":1.5}],"defaultPortion":"text","lastAmount":1.5,"lastPortion":"text","hasPhoto":true},"amount":1.5,"portion":"text","grams":1.5}
+{"food":{"id":"text","name":"text","brand":"text","kind":"food","own":true,"perUnit":true,"unitName":"text","source":"text","energy":1.5,"protein":1.5,"carbs":1.5,"fat":1.5,"portions":[{"key":"text","name":"text","grams":1.5,"servings":1.5}],"defaultPortion":"text","lastAmount":1.5,"lastPortion":"text","hasPhoto":true,"category":"text","created":"2026-12-04T08:15:00+01:00","modified":"2026-12-04T08:15:00+01:00"},"amount":1.5,"portion":"text","grams":1.5}
 """#
         try roundTrip(Ingredient.self, json)
     }
@@ -310,7 +310,7 @@ import Testing
 
     @Test func logAnswer() throws {
         let json = #"""
-{"text":"text","proposal":[{"food":{"id":"text","name":"text","brand":"text","kind":"food","own":true,"perUnit":true,"unitName":"text","source":"text","energy":1.5,"protein":1.5,"carbs":1.5,"fat":1.5,"portions":[{"name":"text"}],"defaultPortion":"text","lastAmount":1.5,"lastPortion":"text","hasPhoto":true},"amount":1.5,"portion":"text","amountText":"text","grams":1.5,"energy":1.5,"protein":1.5,"carbs":1.5,"fat":1.5,"note":"text"}],"created":[{"id":"text","name":"text","brand":"text","kind":"food","own":true,"perUnit":true,"unitName":"text","source":"text","energy":1.5,"protein":1.5,"carbs":1.5,"fat":1.5,"portions":[{"key":"text","name":"text","grams":1.5,"servings":1.5}],"defaultPortion":"text","lastAmount":1.5,"lastPortion":"text","hasPhoto":true}]}
+{"text":"text","proposal":[{"food":{"id":"text","name":"text","brand":"text","kind":"food","own":true,"perUnit":true,"unitName":"text","source":"text","energy":1.5,"protein":1.5,"carbs":1.5,"fat":1.5,"portions":[{"name":"text"}],"defaultPortion":"text","lastAmount":1.5,"lastPortion":"text","hasPhoto":true,"category":"text","created":"2026-12-04T08:15:00+01:00","modified":"2026-12-04T08:15:00+01:00"},"amount":1.5,"portion":"text","amountText":"text","grams":1.5,"energy":1.5,"protein":1.5,"carbs":1.5,"fat":1.5,"note":"text"}],"created":[{"id":"text","name":"text","brand":"text","kind":"food","own":true,"perUnit":true,"unitName":"text","source":"text","energy":1.5,"protein":1.5,"carbs":1.5,"fat":1.5,"portions":[{"key":"text","name":"text","grams":1.5,"servings":1.5}],"defaultPortion":"text","lastAmount":1.5,"lastPortion":"text","hasPhoto":true,"category":"text","created":"2026-12-04T08:15:00+01:00","modified":"2026-12-04T08:15:00+01:00"}]}
 """#
         try roundTrip(LogAnswer.self, json)
     }
@@ -408,7 +408,7 @@ import Testing
 
     @Test func proposedEntry() throws {
         let json = #"""
-{"food":{"id":"text","name":"text","brand":"text","kind":"food","own":true,"perUnit":true,"unitName":"text","source":"text","energy":1.5,"protein":1.5,"carbs":1.5,"fat":1.5,"portions":[{"key":"text","name":"text","grams":1.5,"servings":1.5}],"defaultPortion":"text","lastAmount":1.5,"lastPortion":"text","hasPhoto":true},"amount":1.5,"portion":"text","amountText":"text","grams":1.5,"energy":1.5,"protein":1.5,"carbs":1.5,"fat":1.5,"note":"text"}
+{"food":{"id":"text","name":"text","brand":"text","kind":"food","own":true,"perUnit":true,"unitName":"text","source":"text","energy":1.5,"protein":1.5,"carbs":1.5,"fat":1.5,"portions":[{"key":"text","name":"text","grams":1.5,"servings":1.5}],"defaultPortion":"text","lastAmount":1.5,"lastPortion":"text","hasPhoto":true,"category":"text","created":"2026-12-04T08:15:00+01:00","modified":"2026-12-04T08:15:00+01:00"},"amount":1.5,"portion":"text","amountText":"text","grams":1.5,"energy":1.5,"protein":1.5,"carbs":1.5,"fat":1.5,"note":"text"}
 """#
         try roundTrip(ProposedEntry.self, json)
     }
@@ -422,7 +422,7 @@ import Testing
 
     @Test func recipeAnswer() throws {
         let json = #"""
-{"text":"text","draft":{"name":"text","ingredients":[{"food":{"id":"text","name":"text","kind":"food","own":true,"perUnit":true,"portions":[],"hasPhoto":true},"amount":1.5,"portion":"text","grams":1.5}],"finalWeight":1.5,"portions":[{"key":"text","name":"text","grams":1.5,"servings":1.5}],"rawWeight":1.5},"created":[{"id":"text","name":"text","brand":"text","kind":"food","own":true,"perUnit":true,"unitName":"text","source":"text","energy":1.5,"protein":1.5,"carbs":1.5,"fat":1.5,"portions":[{"key":"text","name":"text","grams":1.5,"servings":1.5}],"defaultPortion":"text","lastAmount":1.5,"lastPortion":"text","hasPhoto":true}]}
+{"text":"text","draft":{"name":"text","ingredients":[{"food":{"id":"text","name":"text","kind":"food","own":true,"perUnit":true,"portions":[],"hasPhoto":true},"amount":1.5,"portion":"text","grams":1.5}],"finalWeight":1.5,"portions":[{"key":"text","name":"text","grams":1.5,"servings":1.5}],"rawWeight":1.5},"created":[{"id":"text","name":"text","brand":"text","kind":"food","own":true,"perUnit":true,"unitName":"text","source":"text","energy":1.5,"protein":1.5,"carbs":1.5,"fat":1.5,"portions":[{"key":"text","name":"text","grams":1.5,"servings":1.5}],"defaultPortion":"text","lastAmount":1.5,"lastPortion":"text","hasPhoto":true,"category":"text","created":"2026-12-04T08:15:00+01:00","modified":"2026-12-04T08:15:00+01:00"}]}
 """#
         try roundTrip(RecipeAnswer.self, json)
     }
@@ -443,7 +443,7 @@ import Testing
 
     @Test func recipeDraft() throws {
         let json = #"""
-{"name":"text","ingredients":[{"food":{"id":"text","name":"text","brand":"text","kind":"food","own":true,"perUnit":true,"unitName":"text","source":"text","energy":1.5,"protein":1.5,"carbs":1.5,"fat":1.5,"portions":[{"name":"text"}],"defaultPortion":"text","lastAmount":1.5,"lastPortion":"text","hasPhoto":true},"amount":1.5,"portion":"text","grams":1.5}],"finalWeight":1.5,"portions":[{"key":"text","name":"text","grams":1.5,"servings":1.5}],"rawWeight":1.5}
+{"name":"text","ingredients":[{"food":{"id":"text","name":"text","brand":"text","kind":"food","own":true,"perUnit":true,"unitName":"text","source":"text","energy":1.5,"protein":1.5,"carbs":1.5,"fat":1.5,"portions":[{"name":"text"}],"defaultPortion":"text","lastAmount":1.5,"lastPortion":"text","hasPhoto":true,"category":"text","created":"2026-12-04T08:15:00+01:00","modified":"2026-12-04T08:15:00+01:00"},"amount":1.5,"portion":"text","grams":1.5}],"finalWeight":1.5,"portions":[{"key":"text","name":"text","grams":1.5,"servings":1.5}],"rawWeight":1.5}
 """#
         try roundTrip(RecipeDraft.self, json)
     }
@@ -499,7 +499,7 @@ import Testing
 
     @Test func stack() throws {
         let json = #"""
-{"id":"text","name":"text","items":[{"food":{"id":"text","name":"text","brand":"text","kind":"food","own":true,"perUnit":true,"unitName":"text","source":"text","energy":1.5,"protein":1.5,"carbs":1.5,"fat":1.5,"portions":[{"name":"text"}],"defaultPortion":"text","lastAmount":1.5,"lastPortion":"text","hasPhoto":true},"amount":1.5,"portion":"text"}],"days":["text"],"time":"08:15","autoLog":true,"activeFrom":"2026-12-04","activeTo":"2026-12-04"}
+{"id":"text","name":"text","items":[{"food":{"id":"text","name":"text","brand":"text","kind":"food","own":true,"perUnit":true,"unitName":"text","source":"text","energy":1.5,"protein":1.5,"carbs":1.5,"fat":1.5,"portions":[{"name":"text"}],"defaultPortion":"text","lastAmount":1.5,"lastPortion":"text","hasPhoto":true,"category":"text","created":"2026-12-04T08:15:00+01:00","modified":"2026-12-04T08:15:00+01:00"},"amount":1.5,"portion":"text"}],"days":["text"],"time":"08:15","autoLog":true,"activeFrom":"2026-12-04","activeTo":"2026-12-04"}
 """#
         try roundTrip(Stack.self, json)
     }
@@ -513,7 +513,7 @@ import Testing
 
     @Test func stackItem() throws {
         let json = #"""
-{"food":{"id":"text","name":"text","brand":"text","kind":"food","own":true,"perUnit":true,"unitName":"text","source":"text","energy":1.5,"protein":1.5,"carbs":1.5,"fat":1.5,"portions":[{"key":"text","name":"text","grams":1.5,"servings":1.5}],"defaultPortion":"text","lastAmount":1.5,"lastPortion":"text","hasPhoto":true},"amount":1.5,"portion":"text"}
+{"food":{"id":"text","name":"text","brand":"text","kind":"food","own":true,"perUnit":true,"unitName":"text","source":"text","energy":1.5,"protein":1.5,"carbs":1.5,"fat":1.5,"portions":[{"key":"text","name":"text","grams":1.5,"servings":1.5}],"defaultPortion":"text","lastAmount":1.5,"lastPortion":"text","hasPhoto":true,"category":"text","created":"2026-12-04T08:15:00+01:00","modified":"2026-12-04T08:15:00+01:00"},"amount":1.5,"portion":"text"}
 """#
         try roundTrip(StackItem.self, json)
     }

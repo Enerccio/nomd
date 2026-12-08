@@ -386,6 +386,57 @@ struct NumberField: View {
     }
 }
 
+/// The sort of a list of foods: by which value, then which way, named for the value (A to Z, newest first).
+struct SortMenu: View {
+    @Binding var order: FoodOrder
+    let keys: [FoodOrder.Key]
+
+    var body: some View {
+        Menu {
+            Picker("Sort by", selection: key) {
+                ForEach(keys, id: \.self) { key in Text(Self.name(key)).tag(key) }
+            }
+            if order.key != .match {
+                Picker("Order", selection: $order.descending) {
+                    Text(Self.direction(order.key, descending: false)).tag(false)
+                    Text(Self.direction(order.key, descending: true)).tag(true)
+                }
+            }
+        } label: {
+            Image(systemName: "arrow.up.arrow.down")
+        }
+        .accessibilityLabel("Sort")
+    }
+
+    /// The value picked starts the way it is mostly sorted: a bigger number or a newer date first, text from A.
+    private var key: Binding<FoodOrder.Key> {
+        Binding { order.key } set: { key in
+            guard key != order.key else { return }
+            order = FoodOrder(key, descending: [.energy, .created, .modified].contains(key))
+        }
+    }
+
+    private static func name(_ key: FoodOrder.Key) -> LocalizedStringKey {
+        switch key {
+        case .match: "Best match"
+        case .name: "Name"
+        case .brand: "Brand"
+        case .category: "Category"
+        case .energy: "Energy"
+        case .created: "Created"
+        case .modified: "Last modified"
+        }
+    }
+
+    private static func direction(_ key: FoodOrder.Key, descending: Bool) -> LocalizedStringKey {
+        switch key {
+        case .energy: descending ? "Highest first" : "Lowest first"
+        case .created, .modified: descending ? "Newest first" : "Oldest first"
+        default: descending ? "Z to A" : "A to Z"
+        }
+    }
+}
+
 /// A row of a label and a value.
 struct ValueRow: View {
     let title: Text

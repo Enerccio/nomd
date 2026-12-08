@@ -106,6 +106,9 @@ picture or PDF joins the message instead of going into the text. iOS asks once w
 The tab **Foods** has three kinds under a switch: **Foods**, **Recipes** and **Supplements**, your own. Type in the search field to filter. The **magnifying glass** at the top left opens **All
 foods**: a search of everything, the food databases too. The **+** menu makes a **New food**, a **New recipe**, a **New supplement**, or **Foods from label photos** (the model makes foods from photos of a
 package and its label, like [in the web](../foods/custom-foods.md#foods-from-photos)). Swipe a row to the left to delete the food: it goes to the [trash](../trash.md).
+The arrows beside **+** sort the list: by **Name**, **Brand**, **Category**, **Energy**, **Created** or **Last modified**, and which
+way (*A to Z*, *Highest first*, *Newest first*...). Each kind keeps its own sort on the phone, also after the app is closed. **All foods**
+has the same menu, with **Best match** (the order of the search) first.
 
 A food opens to its page: the name, brand and category, the macronutrients, the **Ingredients** (of a recipe, each opening in turn) with the raw and **Final weight**, the **Portions**, the **Nutrients**
 (the main ones, then **All nutrients**), notes, barcodes and where the values come from. At the bottom: **Log** (to the day the diary is on: today, or the day

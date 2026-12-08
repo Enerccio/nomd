@@ -36,8 +36,13 @@ public struct FoodSummary: Codable, Hashable, Sendable {
     public var lastPortion: String?
     /// Whether GET /foods/{food}/photo has one.
     public var hasPhoto: Bool
+    public var category: String?
+    /// When it was made (UTC).
+    public var created: String?
+    /// When it was last changed (UTC).
+    public var modified: String?
 
-    public init(id: String, name: String, brand: String? = nil, kind: FoodKind, own: Bool, perUnit: Bool, unitName: String? = nil, source: String? = nil, energy: Double? = nil, protein: Double? = nil, carbs: Double? = nil, fat: Double? = nil, portions: [Portion], defaultPortion: String? = nil, lastAmount: Double? = nil, lastPortion: String? = nil, hasPhoto: Bool) {
+    public init(id: String, name: String, brand: String? = nil, kind: FoodKind, own: Bool, perUnit: Bool, unitName: String? = nil, source: String? = nil, energy: Double? = nil, protein: Double? = nil, carbs: Double? = nil, fat: Double? = nil, portions: [Portion], defaultPortion: String? = nil, lastAmount: Double? = nil, lastPortion: String? = nil, hasPhoto: Bool, category: String? = nil, created: String? = nil, modified: String? = nil) {
         self.id = id
         self.name = name
         self.brand = brand
@@ -55,5 +60,8 @@ public struct FoodSummary: Codable, Hashable, Sendable {
         self.lastAmount = lastAmount
         self.lastPortion = lastPortion
         self.hasPhoto = hasPhoto
+        self.category = category
+        self.created = created
+        self.modified = modified
     }
 }

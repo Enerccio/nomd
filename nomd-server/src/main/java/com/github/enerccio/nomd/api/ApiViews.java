@@ -109,6 +109,11 @@ public class ApiViews {
         ApiJson.put(json, "lastAmount", food.getLastAmount());
         ApiJson.put(json, "lastPortion", food.getLastPortion());
         json.addProperty("hasPhoto", food.getPhoto() != null);
+        ApiJson.put(json, "category", food.getCategory());
+        // when it was made and last changed (the user's own foods: lists sort by them)
+        ApiJson.put(json, "created", food.getCreation() == null ? null : food.getCreation().toInstant().toString());
+        ApiJson.put(json, "modified", food.getModification() == null ? null
+                : food.getModification().toInstant().toString());
         return json;
     }
 
@@ -116,7 +121,6 @@ public class ApiViews {
     public JsonObject food(Food food) throws Exception {
         Map<Nutrient, Double> values = foodService.getNutrients(food);
         JsonObject json = foodSummary(food, values);
-        ApiJson.put(json, "category", food.getCategory());
         json.add("barcodes", ApiJson.strings(food.getBarcodes() == null ? java.util.List.<String>of() : food.getBarcodes(),
                 code -> code));
         ApiJson.put(json, "notes", food.getNotes());

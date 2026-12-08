@@ -80,6 +80,19 @@
     "hasPhoto": {
       "type": "boolean",
       "description": "Whether GET /foods/{food}/photo has one."
+    },
+    "category": {
+      "type": "string"
+    },
+    "created": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When it was made (UTC)."
+    },
+    "modified": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When it was last changed (UTC)."
     }
   }
 }
