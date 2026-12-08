@@ -165,10 +165,12 @@ in the field under the photos to have it fix something (*the second one is per 1
 
 The model reads numbers, it does not guess them. It copies the label's values per 100 g (or per the serving it reads, converted),
 its energy in kcal or kJ, the barcode when its check digit fits, and the package as a portion. A food needs at least energy, fat,
-carbohydrates and protein to be made, and the model is asked to check its reading when they do not add up. The food's source is
+carbohydrates and protein to be made (a value you state counts as printed), and the model is asked to check its reading when they
+do not add up. A supplement's label (tablets, capsules) makes a supplement with its values per piece, without them; an
+ingredient that is a nutrient (glucomannan, inulin, psyllium as fiber) counts as that nutrient. The food's source is
 *Label photo* and its note says to check it. A product that already exists (the same barcode, the same name, or a food of the same brand or
-with a word of the name in common and the same energy, fat, carbohydrates and protein) is not made twice: the model names the
-food that matches. The best photo of the product becomes the food's
+with a word of the name in common and the same energy, fat, carbohydrates and protein, when it has some energy) is not made
+twice: the model names the food that matches. When you ask for a new food anyway, it is made. The best photo of the product becomes the food's
 photo.
 
 The foods stay when you close the dialog. **Check them against the packages**: a reading of a label by a model is never as safe as

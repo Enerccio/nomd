@@ -33,7 +33,14 @@ public interface LabelTools {
             @JsonPropertyDescription("A short category, e.g. 'Pastry' or 'Grains'") String category,
             @JsonPropertyDescription("The barcode (EAN) digits, when the photo shows all of them") String barcode,
             @JsonPropertyDescription("How many grams the values are given for: 100 for a 'per 100 g' table (default), "
-                    + "or the serving's grams when the label gives values per serving only") Double perGrams,
+                    + "or the serving's grams when the label gives values per serving only; not for a supplement")
+            Double perGrams,
+            @JsonPropertyDescription("True for a supplement taken by the piece (tablets, capsules, a scoop) whose label "
+                    + "gives amounts per dose: its values are kept per unit, and energy and macronutrients are not "
+                    + "needed") Boolean supplement,
+            @JsonPropertyDescription("A supplement's unit, e.g. 'tablet', 'capsule', 'scoop'") String unitName,
+            @JsonPropertyDescription("A supplement: how many units the values are given for, e.g. 6 for 'per 6 "
+                    + "tablets' (default 1)") Double perUnits,
             @JsonPropertyDescription("The label's values, each as printed") List<LabelValue> values,
             @JsonPropertyDescription("Whether the label's carbohydrates include the fiber: true for a US 'Total "
                     + "Carbohydrate' with dietary fiber under it; false or left out for a European label, whose "
@@ -43,7 +50,10 @@ public interface LabelTools {
             List<PortionRequest> portions,
             @JsonPropertyDescription("Which photo shows the product best (its front or package), kept as the food's "
                     + "photo: 1 for the first photo the user sent, 2 for the second; leave it out when none does")
-            Integer photo) {
+            Integer photo,
+            @JsonPropertyDescription("True only when the user explicitly asked to create this food although a food "
+                    + "like it exists or the label lacks energy or macronutrients: it is created anyway (with only "
+                    + "the values given)") Boolean override) {
     }
 
     @LLMFunction(name = "search_foods", description = "Finds foods by name in the user's own foods, recipes and the food "
@@ -65,9 +75,11 @@ public interface LabelTools {
                      @LLMParam(description = "The barcode's digits") String barcode);
 
     @LLMFunction(name = "create_food", description = "Creates a food of the user's from a nutrition label that a photo "
-            + "or a document (a PDF's nutrition table) shows, when neither search_foods nor find_barcode found the product. Transcribe the label exactly: never "
-            + "estimate or fill in a value the label does not print. Energy, fat, carbs and protein are needed. Answers "
-            + "with the new food's id and values (or with what was wrong: then nothing was created).")
+            + "or a document (a PDF's nutrition table) shows, when neither search_foods nor find_barcode found the product, "
+            + "or one the user asks for. Transcribe the label exactly: never estimate or fill in a value the label does "
+            + "not print; a value the user states counts as printed. Energy, fat, carbs and protein are needed, except "
+            + "for a supplement or with override. Answers with the new food's id and values (or with what was wrong: "
+            + "then nothing was created).")
     void createFood(FunctionContinuation continuation,
                     @LLMParam(description = "The food as the label gives it") NewFood food);
 }

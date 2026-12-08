@@ -886,7 +886,12 @@ diary (matched as `LLM`) or discards them. Nothing is logged before that.
   not add up to the energy the answer asks the model to check its reading. Not created twice: a known barcode, one of
   the user's foods named the same but for spaces, case and accents, or one of the user's or the databases' foods
   (sharing a word of the name, or the brand) with the label's energy, fat, carbs and protein refuses it and names that
-  food. Foods created stay even when the entries are discarded; the dialog lists them. The model names the photo
+  food; the values count only from 10 kcal per 100 g (zero foods are all alike). A value the user states counts as
+  printed. A supplement taken by the piece (`supplement`, `unitName`, `perUnits`) is created as a supplement with its
+  values per unit and needs no energy or macronutrients; an ingredient that is a nutrient, its amount printed
+  (glucomannan, inulin, psyllium, beta-glucan as fiber; a vitamin or mineral by its elemental amount), is that nutrient.
+  The user has the last word: asked for a new food anyway, the model passes `override`, which skips the duplicate
+  check and the required values (nothing is filled in). Foods created stay even when the entries are discarded; the dialog lists them. The model names the photo
   that shows the product best (`photo` of `create_food`, 1 the first); it becomes the food's photo.
 - **In the Foods section** (Custom foods, **Foods from photos**) the same dialog without a day: the model gets the
   foods-from-photos prompt and the tools without `propose_entries`, finds each product of the photos and creates the

@@ -118,14 +118,21 @@ is where a model could make a number up:
   100 g), energy in kcal or kJ (converted), salt (kept as sodium). It leaves out what the label does not print. It is not allowed
   to take values from memory or to estimate them.
 - Energy, fat, carbohydrates and protein are required; when fat, carbohydrates and protein do not add up to the energy, the model
-  is asked to read the label again.
+  is asked to read the label again. A value you state yourself (*it has 0 kcal*) counts as printed.
+- A **supplement** taken by the piece (tablets, capsules, a scoop) whose label gives amounts per dose is created as a supplement:
+  its values are kept per tablet (*3000 mg per 6 tablets* is 0.5 g per tablet), and it needs no energy or macronutrients. An
+  ingredient that is itself a nutrient, with its amount printed, counts as that nutrient: glucomannan (konjac), inulin, psyllium
+  or beta-glucan as fiber, a vitamin or a mineral by its elemental amount; the model says which it took as which.
 - The barcode is kept only when all its digits are readable and its check digit fits. The package weight becomes the portion
   `1 package`.
 - The food gets the provenance **Label photo** and a note to check it against the package. The photo that shows the product's
   front best becomes the food's photo.
 - A food is **not created twice**: a known barcode, one of your foods with the same name (spaces, case and accents ignored), or
   a food of yours or of a database that shares a word of the name or the brand and has the same energy, fat, carbohydrates and
-  protein stops it, and the model is told which food that is.
+  protein stops it, and the model is told which food that is. The values count only for a food with some energy (10 kcal per
+  100 g or more): foods with zero values are all alike.
+- **You have the last word.** Ask for a new food although a similar one exists, or for one without energy and macronutrients,
+  and the model creates it, still only with the values printed or that you gave.
 
 The foods created appear under **Foods created** in the window. They **stay even when you discard the entries**. Open them later
 in **Custom foods** and check them against the package: a label read from a photo can still be misread.

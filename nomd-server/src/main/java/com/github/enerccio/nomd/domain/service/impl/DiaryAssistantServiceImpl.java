@@ -27,6 +27,7 @@ import com.github.enerccio.nomd.domain.assistant.EstimateTools;
 import com.github.enerccio.nomd.domain.assistant.ReviewTools;
 import com.github.enerccio.nomd.domain.Countries;
 import com.github.enerccio.nomd.domain.collections.ActivityLevel;
+import com.github.enerccio.nomd.domain.collections.FoodKind;
 import com.github.enerccio.nomd.domain.collections.ReviewPeriod;
 import com.github.enerccio.nomd.domain.collections.MatchMethod;
 import com.github.enerccio.nomd.domain.collections.Provenance;
@@ -991,6 +992,9 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
                 + (names.isEmpty() ? " (it has none: give grams)" : "; its portions: " + String.join(", ", names)));
     }
 
+    /** kcal per 100 g below which a label's values do not tell its product from another (zero foods are alike). */
+    private static final double MIN_MATCHING_ENERGY = 10;
+
     /** Grams of salt in a milligram of sodium: labels give salt, nomd keeps sodium. */
     private static final double SALT_PER_SODIUM = 2.5;
     private static final double KJ_PER_KCAL = 4.184;
@@ -1001,6 +1005,9 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
             throw new IllegalArgumentException("the food's name is missing");
         }
         String name = request.name().strip();
+        // the user asked for this food expressly: no duplicate check, no values required (none is filled in)
+        boolean override = Boolean.TRUE.equals(request.override());
+        boolean supplement = Boolean.TRUE.equals(request.supplement());
         String barcode = request.barcode() == null ? null : Food.normalizeBarcode(request.barcode());
         if (barcode != null && !barcode.isBlank()) {
             if (!validGtin(barcode)) {
@@ -1008,15 +1015,18 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
                         + "does not fit): read it again, or leave it out");
             }
             List<Food> known = foodService.findByBarcode(barcode);
-            if (!known.isEmpty()) {
+            if (!known.isEmpty() && !override) {
                 throw new IllegalArgumentException("the barcode " + barcode + " is already the food "
                         + describe(known.getFirst()) + ": use it");
             }
         }
-        double per = request.perGrams() == null ? 100 : request.perGrams();
+        // a supplement's values are per unit, a food's per 100 g
+        double per = supplement ? (request.perUnits() == null ? 1 : request.perUnits())
+                : request.perGrams() == null ? 100 : request.perGrams();
         if (!(per > 0)) {
-            throw new IllegalArgumentException("perGrams must be more than 0");
+            throw new IllegalArgumentException((supplement ? "perUnits" : "perGrams") + " must be more than 0");
         }
+        double basis = supplement ? 1 : 100;
         Map<Nutrient, Double> values = new EnumMap<>(Nutrient.class);
         Double kj = null;
         Double salt = null;
@@ -1029,7 +1039,7 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
                 throw new IllegalArgumentException(value.nutrient() + " is negative");
             }
             String code = value.nutrient().strip().toLowerCase(Locale.ROOT);
-            double scaled = value.value() * 100 / per;
+            double scaled = value.value() * basis / per;
             switch (code) {
                 case "energy_kj", "kj" -> kj = scaled;
                 case "salt" -> salt = scaled;
@@ -1061,13 +1071,16 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
                 missing.add(needed.getCode());
             }
         }
-        if (!missing.isEmpty()) {
-            throw new IllegalArgumentException("the label's " + String.join(", ", missing) + " are missing");
+        if (!missing.isEmpty() && !supplement && !override) {
+            throw new IllegalArgumentException("the label's " + String.join(", ", missing) + " are missing (a "
+                    + "supplement taken by the piece: supplement true; the user's own values count as printed; when "
+                    + "the user asks for the food as it is: override true)");
         }
-        Food same = sameFood(name, request.brand(), values);
+        Food same = override ? null : sameFood(name, request.brand(), values, supplement);
         if (same != null) {
             throw new IllegalArgumentException((same.isShared() ? "the food databases have " : "the user already has ")
-                    + "the food " + describe(same) + " (the same name or the same values per 100 g): use it");
+                    + "the food " + describe(same) + " (the same name or the same values): use it, unless the user "
+                    + "asks for a new one (then override true)");
         }
         List<Portion> portions = new ArrayList<>();
         for (LabelTools.PortionRequest portion : request.portions() == null ? List.<LabelTools.PortionRequest>of()
@@ -1083,6 +1096,10 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
         }
         Food food = new Food();
         food.setName(name);
+        if (supplement) {
+            food.setKind(FoodKind.SUPPLEMENT);
+            food.setUnitName(blankToNull(request.unitName()));
+        }
         food.setBrand(blankToNull(request.brand()));
         food.setCategory(blankToNull(request.category()));
         if (barcode != null && !barcode.isBlank()) {
@@ -1100,15 +1117,21 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
      * A food that is the product of the label: one of the user's own named the same but for spaces, case and accents
      * ("kus kus" is "kuskus"), or one of the user's or the databases' (sharing a word of the name, or the brand) whose
      * energy, fat, carbs and protein are those of the label. The model searched, but a name read from a package is
-     * often spelled differently from the stored one, or in another language.
+     * often spelled differently from the stored one, or in another language. The values say nothing of a supplement
+     * or a food with next to no energy (every zero food has the same values), so only the name counts then.
      */
-    private Food sameFood(String name, String brand, Map<Nutrient, Double> values) throws Exception {
+    private Food sameFood(String name, String brand, Map<Nutrient, Double> values, boolean supplement)
+            throws Exception {
         String key = compact(name);
         List<Food> candidates = new ArrayList<>(foodService.findOwnCandidates(name, 50));
         for (Food own : candidates) {
             if (!own.isRecipe() && compact(own.getName()).equals(key)) {
                 return own;
             }
+        }
+        if (supplement || values.getOrDefault(Nutrient.ENERGY, 0.0) < MIN_MATCHING_ENERGY
+                || !values.keySet().containsAll(List.of(Nutrient.FAT, Nutrient.CARBS, Nutrient.PROTEIN))) {
+            return null;
         }
         candidates.addAll(foodService.findSharedCandidates(name, 30));
         if (brand != null && !brand.isBlank()) {

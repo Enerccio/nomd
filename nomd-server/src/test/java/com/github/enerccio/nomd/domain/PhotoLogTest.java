@@ -6,6 +6,7 @@ import com.github.enerccio.llm.commons.domain.service.inference.LLMChatMessage;
 import com.github.enerccio.llm.commons.domain.service.inference.LLMRole;
 import com.github.enerccio.llm.commons.test.llm.MockLLMResponse;
 import com.github.enerccio.nomd.domain.collections.MatchMethod;
+import com.github.enerccio.nomd.domain.collections.FoodKind;
 import com.github.enerccio.nomd.domain.collections.Nutrient;
 import com.github.enerccio.nomd.domain.collections.Provenance;
 import com.github.enerccio.nomd.domain.model.Portion;
@@ -159,6 +160,62 @@ class PhotoLogTest extends NomdTestBase {
                 + "{\"nutrient\": \"sugars\", \"value\": 3}, {\"nutrient\": \"fiber\", \"value\": 7}, "
                 + "{\"nutrient\": \"protein\", \"value\": 11}, {\"nutrient\": \"salt\", \"value\": 1.0}], "
                 + "\"portions\": [{\"name\": \"1 package\", \"grams\": 200}]}}";
+    }
+
+    @Test
+    void aSupplementIsCreatedPerUnitWithItsFiberIngredientAndAZeroFoodIsNoDuplicateOfAnother() throws Exception {
+        login();
+        AI ai = createAI();
+        // a food of the user's with zero values: not the same product as every other zero one
+        Food zero = new Food();
+        zero.setName(uniqueName("diet cola"));
+        foodEditService.save(zero, Map.of(Nutrient.ENERGY, 0.0, Nutrient.FAT, 0.0, Nutrient.CARBS, 0.0,
+                Nutrient.PROTEIN, 0.0));
+        String name = uniqueName("Glucomannan tablets");
+        String water = uniqueName("sparkling water");
+        llm.enqueue(MockLLMResponse.toolCall("create_food", "{\"food\": {\"name\": \"" + name + "\", "
+                        + "\"supplement\": true, \"unitName\": \"tablet\", \"perUnits\": 6, "
+                        + "\"values\": [{\"nutrient\": \"fiber\", \"value\": 3}]}}"),
+                MockLLMResponse.toolCall("create_food", "{\"food\": {\"name\": \"" + water + "\", \"values\": ["
+                        + "{\"nutrient\": \"energy\", \"value\": 0}, {\"nutrient\": \"fat\", \"value\": 0}, "
+                        + "{\"nutrient\": \"carbs\", \"value\": 0}, {\"nutrient\": \"protein\", \"value\": 0}]}}"),
+                MockLLMResponse.text("Created both."));
+
+        DiaryAssistantService.PhotoAnswer answer = assistantService.logFromPhotos(ai, DAY, List.of(photo("pills")),
+                List.of(), (n, a) -> { }, () -> false);
+
+        assertThat(answer.created()).extracting(Food::getName).containsExactly(name, water);
+        Food tablets = answer.created().getFirst();
+        assertThat(tablets.getKind()).isEqualTo(FoodKind.SUPPLEMENT);
+        assertThat(tablets.getUnitName()).isEqualTo("tablet");
+        assertThat(foodService.getNutrients(tablets)).containsOnlyKeys(Nutrient.FIBER);
+        assertThat(foodService.getNutrients(tablets).get(Nutrient.FIBER)).isCloseTo(0.5, within(1e-9));
+    }
+
+    @Test
+    void theUserMayHaveAFoodCreatedAnywayWithOnlyTheValuesGiven() throws Exception {
+        login();
+        AI ai = createAI();
+        String name = uniqueName("konjac jelly");
+        Food existing = new Food();
+        existing.setName(name);
+        foodEditService.save(existing, Map.of(Nutrient.ENERGY, 5.0));
+        String request = "{\"food\": {\"name\": \"" + name + "\", \"values\": [{\"nutrient\": \"fiber\", "
+                + "\"value\": 2}]%s}}";
+        llm.enqueue(MockLLMResponse.toolCall("create_food", request.formatted("")),
+                MockLLMResponse.toolCall("create_food", request.formatted(", \"override\": true")),
+                MockLLMResponse.text("Created it as you asked."));
+
+        DiaryAssistantService.PhotoAnswer answer = assistantService.logFromPhotos(ai, DAY, List.of(photo("jelly")),
+                List.of(), (n, a) -> { }, () -> false);
+
+        // refused without the override (no energy and macronutrients), created with it, nothing filled in
+        assertThat(llm.getCompletionRequests().get(1).getLastMessage().content()).startsWith("Nothing was created")
+                .contains("override true");
+        assertThat(answer.created()).singleElement().satisfies(food -> {
+            assertThat(food.getId()).isNotEqualTo(existing.getId());
+            assertThat(foodService.getNutrients(food)).containsOnlyKeys(Nutrient.FIBER);
+        });
     }
 
     @Test

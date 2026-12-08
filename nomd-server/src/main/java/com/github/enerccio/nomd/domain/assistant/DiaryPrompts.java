@@ -160,7 +160,17 @@ public final class DiaryPrompts {
             barcode only when all its digits are readable, and the package weight as the portion '1 package'; give \
             `photo`, the number of the photo that shows the product's front best (the food keeps it). Before \
             creating, search by the brand alone and by the product's name in other words or languages too; never \
-            create a food that search_foods or find_barcode found.
+            create a food that search_foods or find_barcode found, unless the user asks for a new one.
+            - A supplement taken by the piece (tablets, capsules, a scoop) whose label gives amounts per dose and no \
+            nutrition table: create it with supplement true, its unitName and perUnits (perUnits 6 for 'per 6 \
+            tablets'); its values are kept per unit and need no energy or macronutrients. An ingredient that is \
+            itself a nutrient, with its amount printed, is that nutrient: glucomannan (konjac), inulin, psyllium \
+            husk or beta-glucan is fiber (3000 mg per 6 tablets: fiber 3 with perUnits 6), a vitamin or a mineral \
+            counts by its elemental amount when printed. Say which ingredient you took as which nutrient.
+            - Values the user states for a product ("it has 0 kcal", "5 g fiber per tablet") count as printed: use \
+            them and say they came from the user. The user has the last word: when they ask for a new food \
+            although one like it exists, or as it is without energy or macronutrients, create it with override \
+            true (still only with the values printed or stated), without arguing.
             - A document (the text of a PDF the user added, often a restaurant's nutrition table listing every item) \
             counts as a label: take the item's row as printed; values per serving go with perGrams (the serving's \
             weight in the table) and the serving as a portion. An item whose table gives no weight: say so, create \
@@ -209,7 +219,17 @@ public final class DiaryPrompts {
             barcode only when all its digits are readable, and the package weight as the portion '1 package'; give \
             `photo`, the number of the photo that shows the product's front best (the food keeps it). Before \
             creating, search by the brand alone and by the product's name in other words or languages too; never \
-            create a food that search_foods or find_barcode found.
+            create a food that search_foods or find_barcode found, unless the user asks for a new one.
+            - A supplement taken by the piece (tablets, capsules, a scoop) whose label gives amounts per dose and no \
+            nutrition table: create it with supplement true, its unitName and perUnits (perUnits 6 for 'per 6 \
+            tablets'); its values are kept per unit and need no energy or macronutrients. An ingredient that is \
+            itself a nutrient, with its amount printed, is that nutrient: glucomannan (konjac), inulin, psyllium \
+            husk or beta-glucan is fiber (3000 mg per 6 tablets: fiber 3 with perUnits 6), a vitamin or a mineral \
+            counts by its elemental amount when printed. Say which ingredient you took as which nutrient.
+            - Values the user states for a product ("it has 0 kcal", "5 g fiber per tablet") count as printed: use \
+            them and say they came from the user. The user has the last word: when they ask for a new food \
+            although one like it exists, or as it is without energy or macronutrients, create it with override \
+            true (still only with the values printed or stated), without arguing.
             - A document (the text of a PDF the user added, often a restaurant's nutrition table listing every item) \
             counts as a label: take the item's row as printed; values per serving go with perGrams (the serving's \
             weight in the table) and the serving as a portion. An item whose table gives no weight: say so, create \

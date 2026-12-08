@@ -112,3 +112,4 @@ is unverified, whatever wrote it.
 | `61d8396` |  | `claude-opus-5-5` | yes (auto) |
 | `65fc22a` |  | `claude-opus-5-5` | yes (auto) |
 | `1d014cf` |  | `claude-opus-5-5` | yes (auto) |
+| `dcd5b68` |  | `claude-opus-5-5` | yes (auto) |
