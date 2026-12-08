@@ -2,7 +2,13 @@ package com.github.enerccio.nomd.ui.components.food;
 
 import com.github.enerccio.llm.commons.domain.traits.*;
 import com.github.enerccio.llm.commons.loc.Localization;
+import com.github.enerccio.llm.commons.domain.service.SettingService;
+import com.github.enerccio.nomd.domain.collections.InputUnit;
 import com.github.enerccio.nomd.domain.collections.Nutrient;
+import com.github.enerccio.nomd.domain.collections.NutrientUnit;
+import com.github.enerccio.nomd.domain.model.impl.OwnNutrient;
+import com.github.enerccio.nomd.domain.model.impl.settings.UserSetting;
+import com.github.enerccio.nomd.domain.service.OwnNutrientService;
 import com.github.enerccio.nomd.loc.NM_L;
 import com.github.enerccio.nomd.ui.NomdCssStyles;
 import com.vaadin.flow.component.button.Button;
@@ -15,13 +21,18 @@ import com.vaadin.flow.data.value.ValueChangeMode;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Configurable;
 
+import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.function.Consumer;
+import java.util.function.Supplier;
 import java.util.Set;
 
 /**
  * The nutrients a label does not show, collapsible: collapsed it lists those the food has a value of, expanded all of
- * them (in catalog order, parts indented under their whole). Editable, each is a field; the values are kept per
- * 100 g (per unit) in the map given.
+ * them (in catalog order, parts indented under their whole), then the user's own nutrients. Editable, each is a field;
+ * the values are kept per 100 g (per unit) in the maps given. A value is shown and typed in the unit the user picked for
+ * its nutrient ({@link InputUnit}: mg or µg, IU), switched by the unit beside it and remembered.
  */
 @Configurable
 @Extendable
@@ -30,8 +41,17 @@ public class NutrientDetails extends Div {
     @Autowired
     private Localization loc;
 
+    @Autowired
+    private OwnNutrientService ownNutrientService;
+
+    @Autowired
+    private SettingService settingService;
+
     private final boolean editable;
     private final Map<Nutrient, Double> values;
+    private final Map<String, Double> ownValues;
+    private List<OwnNutrient> own = List.of();
+    private UserSetting setting;
     private final Button toggle = new Button();
     private final Span basisSpan = new Span();
     private final Div items = new Div();
@@ -42,8 +62,17 @@ public class NutrientDetails extends Div {
 
     /** @param values the food's values per 100 g (per unit); changed as the user types when editable */
     public NutrientDetails(boolean editable, Map<Nutrient, Double> values) {
+        this(editable, values, new HashMap<>());
+    }
+
+    /**
+     * @param values    the food's values per 100 g (per unit); changed as the user types when editable
+     * @param ownValues its values of the user's own nutrients by their codes, the same way
+     */
+    public NutrientDetails(boolean editable, Map<Nutrient, Double> values, Map<String, Double> ownValues) {
         this.editable = editable;
         this.values = values;
+        this.ownValues = ownValues;
         addClassName(NomdCssStyles.NUTRIENT_DETAILS);
     }
 
@@ -94,6 +123,7 @@ public class NutrientDetails extends Div {
     @PublicAPI(from = "0.1.0",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "nutrient", type = Nutrient.class),
+                    @APILocals(name = "nutrient", type = OwnNutrient.class),
                     @APILocals(name = "none", type = Span.class)})
     private void render() {
         items.removeAll();
@@ -110,6 +140,16 @@ public class NutrientDetails extends Div {
                 items.add(editable ? field(nutrient) : line(nutrient));
             }
         }
+        loadOwn();
+        for (OwnNutrient nutrient : own) {
+            boolean known = ownValues.get(nutrient.getCode()) != null;
+            if (known) {
+                defined++;
+            }
+            if (expanded || known) {
+                items.add(ownItem(nutrient));
+            }
+        }
         toggle.setIcon((expanded ? VaadinIcon.CHEVRON_DOWN : VaadinIcon.CHEVRON_RIGHT).create());
         toggle.setText(String.format(loc.getLocale(), loc.getValue(NM_L.MSG_OTHER_NUTRIENTS), defined));
         if (items.getComponentCount() == 0) {
@@ -121,55 +161,136 @@ public class NutrientDetails extends Div {
 
     @PublicAPI(from = "0.1.0",
             returns = @APIReturn(type = Div.class),
-            parameters = {@APIParameter(name = "nutrient", type = Nutrient.class)},
-            locals = {@APILocals(name = "name", type = Span.class),
-                    @APILocals(name = "amount", type = Double.class),
-                    @APILocals(name = "value", type = Span.class),
-                    @APILocals(name = "line", type = Div.class)})
+            parameters = {@APIParameter(name = "nutrient", type = Nutrient.class)})
     private Div line(Nutrient nutrient) {
-        Span name = new Span(loc.getValue(nutrient.getLabel()));
-        name.addClassName(NomdCssStyles.NUTRITION_LABEL_NAME);
-        Double amount = values.get(nutrient);
-        Span value = new Span(NutrientFormat.format(amount == null ? null : amount * factor,
-                nutrient.getUnit().getSymbol(), loc.getLocale()));
-        value.addClassName(NomdCssStyles.NUTRITION_LABEL_VALUE);
-        Div line = new Div(name, value);
-        line.addClassNames(NomdCssStyles.NUTRIENT_DETAILS_LINE, NomdCssStyles.NUTRITION_LABEL_INDENT + depth(nutrient));
-        return line;
+        return item(nutrient.getCode(), loc.getValue(nutrient.getLabel()), nutrient.getUnit(), depth(nutrient),
+                () -> values.get(nutrient), null);
     }
 
     @PublicAPI(from = "0.1.0",
             returns = @APIReturn(type = Div.class),
-            parameters = {@APIParameter(name = "nutrient", type = Nutrient.class)},
-            locals = {@APILocals(name = "field", type = FormulaField.class),
-                    @APILocals(name = "amount", type = Double.class),
-                    @APILocals(name = "name", type = Span.class),
-                    @APILocals(name = "line", type = Div.class)})
+            parameters = {@APIParameter(name = "nutrient", type = Nutrient.class)})
     private Div field(Nutrient nutrient) {
-        FormulaField field = new FormulaField();
-        field.addThemeName("small");
-        field.setMin(0);
-        field.setSuffixComponent(new Span(nutrient.getUnit().getSymbol()));
-        field.setValueChangeMode(ValueChangeMode.LAZY);
-        field.addClassName(NomdCssStyles.NUTRIENT_DETAILS_FIELD);
-        Double amount = values.get(nutrient);
-        field.setValue(amount == null ? null : NutrientFormat.round(amount * factor));
-        field.addValueChangeListener(e -> {
-            if (!e.isFromClient()) {
+        return item(nutrient.getCode(), loc.getValue(nutrient.getLabel()), nutrient.getUnit(), depth(nutrient),
+                () -> values.get(nutrient), value -> {
+                    if (value == null) {
+                        values.remove(nutrient);
+                    } else {
+                        values.put(nutrient, value);
+                    }
+                });
+    }
+
+    /** An own nutrient's line or field (a field on an editable food). */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = Div.class),
+            parameters = {@APIParameter(name = "nutrient", type = OwnNutrient.class)},
+            locals = {@APILocals(name = "code", type = String.class)})
+    private Div ownItem(OwnNutrient nutrient) {
+        String code = nutrient.getCode();
+        return item(code, nutrient.getName(), nutrient.getUnit(), 0, () -> ownValues.get(code), !editable ? null
+                : value -> {
+                    if (value == null) {
+                        ownValues.remove(code);
+                    } else {
+                        ownValues.put(code, value);
+                    }
+                });
+    }
+
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            locals = {@APILocals(name = "e", type = Exception.class)})
+    private void loadOwn() {
+        try {
+            own = ownNutrientService.findOwn();
+            setting = settingService.getOrCreate(UserSetting.class);
+        } catch (Exception e) {
+            own = List.of();
+        }
+    }
+
+    /**
+     * A nutrient's line: its name and its value in the unit picked for it, a field when {@code set} is given (it gets
+     * the value per 100 g, per unit, in the stored unit; {@code null} for none).
+     */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = Div.class),
+            parameters = {@APIParameter(name = "code", type = String.class),
+                    @APIParameter(name = "label", type = String.class),
+                    @APIParameter(name = "stored", type = NutrientUnit.class),
+                    @APIParameter(name = "depth", type = int.class),
+                    @APIParameter(name = "get", type = Supplier.class),
+                    @APIParameter(name = "set", type = Consumer.class)},
+            locals = {@APILocals(name = "unit", type = InputUnit.class),
+                    @APILocals(name = "name", type = Span.class),
+                    @APILocals(name = "amount", type = Double.class),
+                    @APILocals(name = "line", type = Div.class),
+                    @APILocals(name = "value", type = Span.class),
+                    @APILocals(name = "field", type = FormulaField.class)})
+    private Div item(String code, String label, NutrientUnit stored, int depth, Supplier<Double> get,
+                     Consumer<Double> set) {
+        InputUnit unit = InputUnit.find(code, stored, setting == null ? null : setting.getInputUnit(code));
+        Span name = new Span(label);
+        name.addClassName(NomdCssStyles.NUTRITION_LABEL_NAME);
+        Double amount = get.get();
+        Div line;
+        if (set == null) {
+            Span value = new Span(NutrientFormat.format(amount == null ? null : unit.fromStored(amount * factor),
+                    unit.symbol(), loc.getLocale()));
+            value.addClassName(NomdCssStyles.NUTRITION_LABEL_VALUE);
+            line = new Div(name, value);
+            if (InputUnit.of(code, stored).size() > 1) {
+                line.add(unitSwitch(code, stored, unit));
+            }
+        } else {
+            FormulaField field = new FormulaField();
+            field.addThemeName("small");
+            field.setMin(0);
+            field.setSuffixComponent(InputUnit.of(code, stored).size() > 1 ? unitSwitch(code, stored, unit)
+                    : new Span(unit.symbol()));
+            field.setValueChangeMode(ValueChangeMode.LAZY);
+            field.addClassName(NomdCssStyles.NUTRIENT_DETAILS_FIELD);
+            field.setValue(amount == null ? null : NutrientFormat.round(unit.fromStored(amount * factor)));
+            field.addValueChangeListener(e -> {
+                if (!e.isFromClient()) {
+                    return;
+                }
+                set.accept(e.getValue() == null ? null : unit.toStored(e.getValue()) / factor);
+                onChange.run();
+            });
+            line = new Div(name, field);
+        }
+        line.addClassNames(NomdCssStyles.NUTRIENT_DETAILS_LINE, NomdCssStyles.NUTRITION_LABEL_INDENT + depth);
+        return line;
+    }
+
+    /** The unit as a button: a click goes on to the nutrient's next unit, remembered for the user. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = Button.class),
+            parameters = {@APIParameter(name = "code", type = String.class),
+                    @APIParameter(name = "stored", type = NutrientUnit.class),
+                    @APIParameter(name = "current", type = InputUnit.class)},
+            locals = {@APILocals(name = "units", type = List.class),
+                    @APILocals(name = "button", type = Button.class)})
+    private Button unitSwitch(String code, NutrientUnit stored, InputUnit current) {
+        List<InputUnit> units = InputUnit.of(code, stored);
+        Button button = new Button(current.symbol());
+        button.addThemeVariants(ButtonVariant.LUMO_TERTIARY_INLINE, ButtonVariant.LUMO_SMALL);
+        button.addClassName(NomdCssStyles.NUTRIENT_UNIT_SWITCH);
+        button.setTooltipText(loc.getValue(NM_L.MSG_UNIT_SWITCH_HINT));
+        button.addClickListener(e -> {
+            InputUnit next = units.get((units.indexOf(current) + 1) % units.size());
+            try {
+                UserSetting fresh = settingService.getOrCreate(UserSetting.class);
+                fresh.setInputUnit(code, next == units.getFirst() ? null : next.key());
+                setting = (UserSetting) settingService.save(fresh);
+            } catch (Exception ex) {
                 return;
             }
-            if (e.getValue() == null) {
-                values.remove(nutrient);
-            } else {
-                values.put(nutrient, e.getValue() / factor);
-            }
-            onChange.run();
+            render();
         });
-        Span name = new Span(loc.getValue(nutrient.getLabel()));
-        name.addClassName(NomdCssStyles.NUTRITION_LABEL_NAME);
-        Div line = new Div(name, field);
-        line.addClassNames(NomdCssStyles.NUTRIENT_DETAILS_LINE, NomdCssStyles.NUTRITION_LABEL_INDENT + depth(nutrient));
-        return line;
+        return button;
     }
 
     private static int depth(Nutrient nutrient) {

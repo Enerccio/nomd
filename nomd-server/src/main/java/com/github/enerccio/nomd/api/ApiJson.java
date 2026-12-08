@@ -247,11 +247,43 @@ public final class ApiJson {
         return array;
     }
 
-    /** The nutrient values of a body ({@code [{"code", "value"}]}); an unknown code is refused. */
+    /** Adds values of own nutrients ({@code OwnNutrient}) to an array of nutrient values, in the order given. */
+    public static JsonArray withOwn(JsonArray array, Map<String, Double> own, double factor) {
+        own.forEach((code, value) -> {
+            if (value != null) {
+                JsonObject item = new JsonObject();
+                item.addProperty("code", code);
+                item.addProperty("value", round(value * factor));
+                array.add(item);
+            }
+        });
+        return array;
+    }
+
+    /** The values of own nutrients in a body's nutrient values (codes {@code own_…}). */
+    public static Map<String, Double> ownNutrients(JsonObject json, String name) {
+        Map<String, Double> values = new java.util.LinkedHashMap<>();
+        for (JsonObject item : objects(json, name)) {
+            String code = requiredString(item, "code");
+            Double value = number(item, "value");
+            if (com.github.enerccio.nomd.domain.model.impl.OwnNutrient.isOwnCode(code) && value != null) {
+                if (value < 0) {
+                    throw new IllegalArgumentException(code + " is less than 0");
+                }
+                values.put(code, value);
+            }
+        }
+        return values;
+    }
+
+    /** The nutrient values of a body ({@code [{"code", "value"}]}); an unknown code is refused, an own nutrient's left out. */
     public static Map<Nutrient, Double> nutrients(JsonObject json, String name) {
         Map<Nutrient, Double> values = new EnumMap<>(Nutrient.class);
         for (JsonObject item : objects(json, name)) {
             String code = requiredString(item, "code");
+            if (com.github.enerccio.nomd.domain.model.impl.OwnNutrient.isOwnCode(code)) {
+                continue;
+            }
             Nutrient nutrient = Nutrient.ofCode(code);
             if (nutrient == null) {
                 throw new IllegalArgumentException("No nutrient " + code);

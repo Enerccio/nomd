@@ -4,17 +4,29 @@
 
 import Foundation
 
-/// A nutrient of the catalog in the user's language.
+/// A nutrient of the catalog in the user's language, or one of the user's own nutrients (own).
 public struct NutrientInfo: Codable, Hashable, Sendable {
     public var code: String
     public var name: String
     public var unit: String
     public var parent: String?
+    /// One of the user's own nutrients (code own_…): its values are on their own foods only, its targets are minimum, maximum and upperLimit.
+    public var own: Bool?
+    public var minimum: Double?
+    public var maximum: Double?
+    public var upperLimit: Double?
+    /// The units it may be shown and typed in, the stored one first; missing when it has only that one.
+    public var units: [InputUnit]?
 
-    public init(code: String, name: String, unit: String, parent: String? = nil) {
+    public init(code: String, name: String, unit: String, parent: String? = nil, own: Bool? = nil, minimum: Double? = nil, maximum: Double? = nil, upperLimit: Double? = nil, units: [InputUnit]? = nil) {
         self.code = code
         self.name = name
         self.unit = unit
         self.parent = parent
+        self.own = own
+        self.minimum = minimum
+        self.maximum = maximum
+        self.upperLimit = upperLimit
+        self.units = units
     }
 }

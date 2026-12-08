@@ -1420,6 +1420,8 @@ components:
       $ref: "schemas/NomdFile.schema.json"
     Nutrient:
       $ref: "schemas/Nutrient.schema.json"
+    InputUnit:
+      $ref: "schemas/InputUnit.schema.json"
     NutrientInfo:
       $ref: "schemas/NutrientInfo.schema.json"
     NutrientSeries:

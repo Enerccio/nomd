@@ -129,7 +129,7 @@ public class DiaryEntryServiceImpl extends ExtendableServiceImpl<DiaryEntry, Dia
         if (food == null || food.getKind() != FoodKind.SUPPLEMENT || food.getId() == null) {
             entry.setKeptValues(null, null);
         } else if (entry.getKeptValues() == null || !food.getId().equals(entry.getKeptFood())) {
-            entry.setKeptValues(food.getId(), foodService.getNutrients(food));
+            entry.setKeptCodes(food.getId(), foodService.getAllValues(food));
         }
     }
 

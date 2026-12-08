@@ -34,6 +34,9 @@ public class ApiViews {
     private FoodDescriptionService foodDescriptionService;
 
     @Autowired
+    private com.github.enerccio.nomd.domain.service.OwnNutrientService ownNutrientService;
+
+    @Autowired
     private UserLanguage userLanguage;
 
     /** The code of the user's language: names translated into it are the names the API gives. */
@@ -127,7 +130,7 @@ public class ApiViews {
         if (food.isCarbsWithoutFiber()) {
             json.addProperty("carbsWithoutFiber", true);
         }
-        json.add("nutrients", ApiJson.nutrients(values, 1));
+        json.add("nutrients", ApiJson.withOwn(ApiJson.nutrients(values, 1), ownNutrientService.values(food), 1));
         if (food.isRecipe()) {
             JsonArray ingredients = new JsonArray();
             if (food.getId() != null) {

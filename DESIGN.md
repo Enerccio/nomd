@@ -1256,6 +1256,18 @@ together pass one (vitamin A, D, B6, zinc, iron, iodine, selenium are the usual 
 - **Settings → Nutrient targets**: minimum, maximum and upper limit of every nutrient but energy (whose budget is the
   profile's), filtered by name or to those set. The diary's information panel warns with the nutrients above their
   upper limit and the amounts. Defaults from the DRIs are not filled in yet.
+- **Own nutrients** (`OwnNutrient`, V6, `OwnNutrientService`, `OwnNutrientsView` in Settings → Nutrient targets): a user
+  adds a nutrient the catalog lacks (hyaluronic acid, collagen) for themselves, with a name, a unit (g, mg, µg, IU; fixed
+  once made) and a minimum, maximum and upper limit, instead of a new `Nutrient` constant for everyone. Its code is
+  `own_` and 16 hex digits, stored in `food_nutrients` like a catalog code, so the day sums take it; its values are on
+  the user's own foods only (a database food gets them through the user's version), a recipe sums them from its
+  ingredients, a supplement's entry keeps them, the diary shows a bar for each with a target and warns past its upper
+  limit, and the diary's model sees them in the day. In the API they are among a food's `nutrients` and a day's
+  `totals`, and the catalog lists them (`own`, the targets). Removing one sends it to the trash; its values stay.
+- **The unit switch** (`InputUnit`): a nutrient's values are shown and typed in a unit the user picks, cycled by the
+  unit beside the value and kept in the user's settings (`UserSetting.inputUnits`; on iOS on the phone): g, mg and µg for
+  a mass, IU and µg for vitamin D (40 IU = 1 µg), IU for vitamin A (0.3 µg) and E (0.67 mg natural, 0.45 mg synthetic).
+  Values are always stored in the nutrient's own unit; the catalog of the API lists each nutrient's `units`.
 
 ### Batches: where, how much, how old
 

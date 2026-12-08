@@ -20,6 +20,7 @@ import com.github.enerccio.nomd.domain.model.Portion;
 import com.github.enerccio.nomd.domain.model.impl.Food;
 import com.github.enerccio.nomd.domain.model.impl.settings.UserSetting;
 import com.github.enerccio.nomd.domain.service.FoodEditService;
+import com.github.enerccio.nomd.domain.service.OwnNutrientService;
 import com.github.enerccio.nomd.domain.service.RecipeChatService;
 import com.github.enerccio.nomd.domain.service.NutrientEstimateService;
 import com.github.enerccio.nomd.domain.service.DiaryAssistantService;
@@ -90,6 +91,9 @@ public class FoodItemView {
     private FoodEditService foodEditService;
 
     @Autowired
+    private OwnNutrientService ownNutrientService;
+
+    @Autowired
     private RecipeChatService recipeChatService;
 
     @Autowired
@@ -113,6 +117,9 @@ public class FoodItemView {
     // the values as edited and as saved, per 100 g (per unit)
     private final Map<Nutrient, Double> values = new EnumMap<>(Nutrient.class);
     private Map<Nutrient, Double> savedValues = new EnumMap<>(Nutrient.class);
+    // the values of the user's own nutrients, as edited and as saved
+    private final Map<String, Double> ownValues = new java.util.HashMap<>();
+    private Map<String, Double> savedOwnValues = new java.util.HashMap<>();
 
     private Div root;
     private H3 title;
@@ -502,7 +509,7 @@ public class FoodItemView {
     @PublicAPI(from = "0.1.0",
             returns = @APIReturn(type = Component.class))
     private Component createDetails() {
-        details = new NutrientDetails(valuesEditable, values).create();
+        details = new NutrientDetails(valuesEditable, values, ownValues).create();
         details.setOnChange(() -> {
             refresh(false);
             changed();
@@ -524,6 +531,9 @@ public class FoodItemView {
             estimated = food.getId() == null ? Set.of() : estimateService.estimated(food);
             savedValues = new EnumMap<>(Nutrient.class);
             savedValues.putAll(values);
+            ownValues.clear();
+            ownValues.putAll(ownNutrientService.values(food));
+            savedOwnValues = new java.util.HashMap<>(ownValues);
             title.setText(food.displayName(loc.getCurrentLanguage().code()));
             photoView.show(food);
             duplicateButton.setEnabled(food.getId() != null || food.isTransient());
@@ -829,7 +839,8 @@ public class FoodItemView {
                 || !aiDescription.getValue().strip().equals(savedDescription)
                 || !cleanPortions().equals(food.getPortions())
                 || !Objects.equals(chosenDefaultPortion(), food.getDefaultPortion())
-                || (valuesEditable && !sameValues(values, savedValues));
+                || (valuesEditable && !sameValues(values, savedValues))
+                || (valuesEditable && !ownValues.equals(savedOwnValues));
     }
 
     /** Leaves the food (back, or to another): with unsaved changes the user first discards, saves or stays. */
@@ -945,6 +956,9 @@ public class FoodItemView {
             }
             if (!aiDescription.getValue().strip().equals(savedDescription)) {
                 foodDescriptionService.setDescription(food, aiDescription.getValue());
+            }
+            if (valuesEditable && !ownValues.equals(savedOwnValues)) {
+                ownNutrientService.setValues(food, ownValues);
             }
             String message = loc.getValue(NM_L.MSG_FOOD_SAVED);
             if (saved.entriesUpdated() > 0) {

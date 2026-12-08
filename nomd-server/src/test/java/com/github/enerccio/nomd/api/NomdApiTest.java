@@ -21,6 +21,9 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import org.junit.jupiter.api.BeforeEach;
+import com.github.enerccio.nomd.domain.collections.NutrientUnit;
+import com.github.enerccio.nomd.domain.model.impl.OwnNutrient;
+import com.github.enerccio.nomd.domain.service.OwnNutrientService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
@@ -53,6 +56,9 @@ class NomdApiTest extends NomdTestBase {
 
     @Autowired
     private SettingService settingService;
+
+    @Autowired
+    private OwnNutrientService ownNutrientService;
 
     private String token;
 
@@ -257,6 +263,50 @@ class NomdApiTest extends NomdTestBase {
         ok("PUT", "/days/" + DAY, "{\"completed\": true, \"note\": \"done\"}");
         assertThat(call("POST", "/days/" + DAY + "/entries", "{\"food\": \"" + apple + "\", \"amount\": 10}").status())
                 .as("a finished day takes nothing").isEqualTo(409);
+    }
+
+    @Test
+    void ownNutrientsAreInTheCatalogTheFoodsAndTheDay() throws Exception {
+        OwnNutrient own = new OwnNutrient();
+        own.setName("hyaluronic acid");
+        own.setUnit(NutrientUnit.MG);
+        own.setMinimum(100.0);
+        String code = ownNutrientService.saveOwn(own).getCode();
+
+        JsonObject catalog = check("Catalog", ok("GET", "/catalog", null).json()).getAsJsonObject();
+        assertThat(catalog.getAsJsonArray("nutrients")).anySatisfy(item -> {
+            JsonObject nutrient = item.getAsJsonObject();
+            assertThat(nutrient.get("code").getAsString()).isEqualTo(code);
+            assertThat(nutrient.get("own").getAsBoolean()).isTrue();
+            assertThat(nutrient.get("minimum").getAsDouble()).isEqualTo(100);
+            assertThat(nutrient.getAsJsonArray("units")).hasSize(3);
+        });
+        assertThat(catalog.getAsJsonArray("nutrients")).anySatisfy(item -> {
+            JsonObject nutrient = item.getAsJsonObject();
+            assertThat(nutrient.get("code").getAsString()).isEqualTo("vitamin_d");
+            assertThat(nutrient.getAsJsonArray("units")).extracting(u -> u.getAsJsonObject().get("key").getAsString())
+                    .containsExactly("iu", "ug", "mg");
+        });
+
+        JsonObject capsule = ok("POST", "/foods", """
+                {"name": "%s", "kind": "supplement", "unitName": "capsule",
+                 "nutrients": [{"code": "vitamin_c", "value": 40}, {"code": "%s", "value": 120}]}
+                """.formatted(uniqueName("hyaluron"), code)).object();
+        assertThat(nutrient(capsule, code)).isEqualTo(120);
+        assertThat(nutrient(capsule, "vitamin_c")).isEqualTo(40);
+        String id = capsule.get("id").getAsString();
+        ok("POST", "/days/" + DAY + "/entries", "{\"food\": \"" + id + "\", \"amount\": 2}");
+        JsonObject day = ok("GET", "/days/" + DAY, null).object();
+        JsonObject totals = new JsonObject();
+        totals.add("nutrients", day.getAsJsonArray("totals"));
+        assertThat(nutrient(totals, code)).isEqualTo(240);
+
+        // a change without the own value removes it
+        JsonObject changed = ok("PUT", "/foods/" + id, """
+                {"nutrients": [{"code": "vitamin_c", "value": 40}]}
+                """).object();
+        assertThat(changed.getAsJsonArray("nutrients")).noneSatisfy(item ->
+                assertThat(item.getAsJsonObject().get("code").getAsString()).isEqualTo(code));
     }
 
     @Test

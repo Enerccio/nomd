@@ -43,6 +43,7 @@ import com.github.enerccio.nomd.domain.model.impl.Exercise;
 import com.github.enerccio.nomd.domain.model.impl.Cookware;
 import com.github.enerccio.nomd.domain.model.impl.Food;
 import com.github.enerccio.nomd.domain.model.impl.NutrientTarget;
+import com.github.enerccio.nomd.domain.model.impl.OwnNutrient;
 import com.github.enerccio.nomd.domain.model.impl.RecipeIngredient;
 import com.github.enerccio.nomd.domain.model.impl.DiaryDay;
 import com.github.enerccio.nomd.domain.model.impl.Review;
@@ -110,6 +111,9 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
     private static final DateTimeFormatter HH_MM = DateTimeFormatter.ofPattern("HH:mm");
     /** How long one round may take. */
     private static final long ROUND_MINUTES = 10;
+
+    @Autowired
+    private com.github.enerccio.nomd.domain.service.OwnNutrientService ownNutrientService;
 
     @Autowired
     private User currentUser;
@@ -283,7 +287,7 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
                 waterEstimateService.missingWater(diaryEntryService.findDay(day))));
         data.setBiometrics(biometrics(day));
         data.setExercise(exercises(exercises));
-        data.setNutrients(nutrients(totals, budget));
+        data.setNutrients(nutrients(totals, budget) + ownNutrients(day));
         data.setSelection(selection(selection));
         data.setMaxToolCalls(String.valueOf(MAX_TOOL_ROUNDS));
         return data;
@@ -2194,6 +2198,36 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
             text.append('\n');
         }
         return text.isEmpty() ? "Nothing is known yet." : text.toString().strip();
+    }
+
+    /** The user's own nutrients (they track them for themselves) of the day, with their targets; empty without any. */
+    private String ownNutrients(LocalDate day) throws Exception {
+        List<OwnNutrient> own = ownNutrientService.findOwn();
+        if (own.isEmpty()) {
+            return "";
+        }
+        Map<String, Double> totals = ownNutrientService.totals(day, day);
+        StringBuilder text = new StringBuilder("\n\nThe user's own nutrients (tracked by them; not in the catalog):");
+        for (OwnNutrient nutrient : own) {
+            Double amount = totals.get(nutrient.getCode());
+            String symbol = nutrient.getUnit().getSymbol();
+            text.append("\n- ").append(nutrient.getName()).append(": ")
+                    .append(amount == null ? "none" : num(amount) + " " + symbol);
+            List<String> limits = new ArrayList<>();
+            if (nutrient.getMinimum() != null) {
+                limits.add("min " + num(nutrient.getMinimum()) + " " + symbol);
+            }
+            if (nutrient.getMaximum() != null) {
+                limits.add("max " + num(nutrient.getMaximum()) + " " + symbol);
+            }
+            if (nutrient.getUpperLimit() != null) {
+                limits.add("upper limit " + num(nutrient.getUpperLimit()) + " " + symbol);
+            }
+            if (!limits.isEmpty()) {
+                text.append(" (target: ").append(String.join(", ", limits)).append(')');
+            }
+        }
+        return text.toString();
     }
 
     /** Energy's target with the budget as its maximum; {@code null} when there is neither. */

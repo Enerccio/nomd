@@ -308,6 +308,8 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_MERGE_FOOD_TITLE, "%s を統合");
         setValue(NM_L.LABEL_MERGE_INTO, "統合先の食品");
         setValue(NM_L.LABEL_MERGE, "統合");
+        setValue(NM_L.LABEL_OWN_NUTRIENTS, "自分の栄養素");
+        setValue(NM_L.LABEL_ADD_OWN_NUTRIENT, "栄養素を追加");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "アンインストール済み");
@@ -580,6 +582,7 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.ERROR_REVIEW_DAYS, "期間の最初と最後の日を選んでください。");
         setValue(NM_L.ERROR_REVIEW_TOO_LONG, "振り返りの対象は最大 %d 日です。");
         setValue(NM_L.ERROR_NOT_A_NUMBER, "数値でも計算式でもありません（144/30、3*60）");
+        setValue(NM_L.ERROR_OWN_NUTRIENT_NAME, "栄養素には名前が必要です。");
 
         // --- MSG ---
         setValue(NM_L.MSG_EXTENSION_INSTALLED_SUCCESS, "拡張機能を読み込みました。");
@@ -801,6 +804,9 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_FOOD_MERGED, "%s に統合しました。");
         setValue(NM_L.MSG_DELETE_FOOD_CONFIRM, "%s はゴミ箱に移ります。記録された日は引き続き計算に含まれ、レシピでは材料として残ります。削除しますか？");
         setValue(NM_L.MSG_FOOD_DELETED, "ゴミ箱に移しました。");
+        setValue(NM_L.MSG_UNIT_SWITCH_HINT, "この栄養素を別の単位で表示・入力する");
+        setValue(NM_L.MSG_OWN_NUTRIENTS_HINT, "下の一覧以外に自分で記録する栄養素（ヒアルロン酸、コラーゲンなど）。食品やサプリメントの「その他の栄養素」に値を入力すると、日記がここで設定した目標と比べて集計します。他の人には見えません。");
+        setValue(NM_L.MSG_OWN_NUTRIENT_REMOVE_CONFIRM, "%s はゴミ箱に移ります。値は食品に残り、元に戻すと再び集計されます。削除しますか？");
         setValue(NM_L.DESC_USERNAME, "あなたの名前：アカウントの氏名。ない場合はログイン名。");
         setValue(NM_L.DESC_LANGUAGE, "インターフェースの言語。回答に使う言語です。");
         setValue(NM_L.DESC_TODAY, "今日の日付。");

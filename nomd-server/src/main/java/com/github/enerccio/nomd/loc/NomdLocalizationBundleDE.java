@@ -308,6 +308,8 @@ public class NomdLocalizationBundleDE extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_MERGE_FOOD_TITLE, "%s zusammenführen");
         setValue(NM_L.LABEL_MERGE_INTO, "Mit dem Lebensmittel");
         setValue(NM_L.LABEL_MERGE, "Zusammenführen");
+        setValue(NM_L.LABEL_OWN_NUTRIENTS, "Meine Nährstoffe");
+        setValue(NM_L.LABEL_ADD_OWN_NUTRIENT, "Nährstoff hinzufügen");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Deinstalliert");
@@ -580,6 +582,7 @@ public class NomdLocalizationBundleDE extends TextBundleBase<NM_L> {
         setValue(NM_L.ERROR_REVIEW_DAYS, "Wähle den ersten und den letzten Tag des Zeitraums.");
         setValue(NM_L.ERROR_REVIEW_TOO_LONG, "Ein Rückblick umfasst höchstens %d Tage.");
         setValue(NM_L.ERROR_NOT_A_NUMBER, "Keine Zahl und keine Rechnung (144/30, 3*60)");
+        setValue(NM_L.ERROR_OWN_NUTRIENT_NAME, "Der Nährstoff braucht einen Namen.");
 
         // --- MSG ---
         setValue(NM_L.MSG_EXTENSION_INSTALLED_SUCCESS, "Erweiterung erfolgreich geladen.");
@@ -801,6 +804,9 @@ public class NomdLocalizationBundleDE extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_FOOD_MERGED, "Zusammengeführt mit %s.");
         setValue(NM_L.MSG_DELETE_FOOD_CONFIRM, "%s kommt in den Papierkorb. Die Tage, an denen es eingetragen ist, zählen es weiter, und Rezepte behalten es als Zutat. Löschen?");
         setValue(NM_L.MSG_FOOD_DELETED, "Im Papierkorb.");
+        setValue(NM_L.MSG_UNIT_SWITCH_HINT, "Diesen Nährstoff in einer anderen Einheit anzeigen und eingeben");
+        setValue(NM_L.MSG_OWN_NUTRIENTS_HINT, "Nährstoffe, die Sie zusätzlich zur Liste unten für sich verfolgen (Hyaluronsäure, Kollagen…). Tragen Sie ihre Werte unter Weitere Nährstoffe Ihrer Lebensmittel und Supplements ein; das Tagebuch zählt sie gegen die hier gesetzten Ziele. Niemand sonst sieht sie.");
+        setValue(NM_L.MSG_OWN_NUTRIENT_REMOVE_CONFIRM, "%s kommt in den Papierkorb. Die Werte bleiben an Ihren Lebensmitteln und zählen wieder, wenn Sie ihn wiederherstellen. Entfernen?");
         setValue(NM_L.DESC_USERNAME, "Dein Name: der vollständige Name deines Kontos, sonst der Login.");
         setValue(NM_L.DESC_LANGUAGE, "Die Sprache der Oberfläche, in der geantwortet werden soll.");
         setValue(NM_L.DESC_TODAY, "Das heutige Datum.");

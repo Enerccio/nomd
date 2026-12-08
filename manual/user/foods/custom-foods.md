@@ -129,7 +129,14 @@ food keeps it. At most 500 characters.
 The fold **Other nutrients (N entered)** has the nutrients the label does not show. Closed, it lists the ones with a value; open,
 all the nutrients nomd knows, each with a field to fill in for a food of yours. This is where you put the vitamins and minerals
 when you have them from another source, so that they count in the diary's totals and against your
-[targets](../settings.md#nutrient-targets).
+[targets](../settings.md#nutrient-targets). The nutrients you added yourself in [My nutrients](../settings.md#my-nutrients)
+come last.
+
+A nutrient that can be measured in more than one unit has its unit as a button beside the value: a click switches to the next
+one, and the values of that nutrient are shown and typed in it from then on, everywhere. Masses go between g, mg and µg;
+vitamin D between IU, µg and mg (40 IU are 1 µg); vitamin A also in IU (1 IU is 0.3 µg); vitamin E also in IU of the natural
+form (1 IU is 0.67 mg) or of the synthetic one (0.45 mg). nomd keeps the values in the nutrient's own unit, so switching changes
+only how they are shown.
 
 ## Saving
 

@@ -50,6 +50,11 @@ public class FoodNutrient extends ExtendableEntity {
         return nutrient;
     }
 
+    /** Sets the code: a nutrient of the catalog's, or an own nutrient's ({@code OwnNutrient}). */
+    public void setNutrientCode(String code) {
+        this.nutrient = code;
+    }
+
     public void setNutrient(Nutrient nutrient) {
         this.nutrient = nutrient == null ? null : nutrient.getCode();
     }

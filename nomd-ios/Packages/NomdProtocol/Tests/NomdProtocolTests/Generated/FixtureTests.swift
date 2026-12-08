@@ -44,7 +44,7 @@ import Testing
 
     @Test func catalog() throws {
         let json = #"""
-{"nutrients":[{"code":"text","name":"text","unit":"text","parent":"text"}],"metrics":[{"code":"text","name":"text","unit":"text","manual":true}],"mealGroups":[{"key":"text","name":"text"}],"portionsFirst":true,"sexes":[{"code":"text","name":"text"}],"activityLevels":[{"code":"text","name":"text"}],"bmrFormulas":[{"code":"text","name":"text"}]}
+{"nutrients":[{"code":"text","name":"text","unit":"text","parent":"text","own":true,"minimum":1.5,"maximum":1.5,"upperLimit":1.5,"units":[{"key":"text","symbol":"text","toStored":1.5}]}],"metrics":[{"code":"text","name":"text","unit":"text","manual":true}],"mealGroups":[{"key":"text","name":"text"}],"portionsFirst":true,"sexes":[{"code":"text","name":"text"}],"activityLevels":[{"code":"text","name":"text"}],"bmrFormulas":[{"code":"text","name":"text"}]}
 """#
         try roundTrip(Catalog.self, json)
     }
@@ -301,6 +301,13 @@ import Testing
         try roundTrip(IngredientInput.self, json)
     }
 
+    @Test func inputUnit() throws {
+        let json = #"""
+{"key":"text","symbol":"text","toStored":1.5}
+"""#
+        try roundTrip(InputUnit.self, json)
+    }
+
     @Test func logAnswer() throws {
         let json = #"""
 {"text":"text","proposal":[{"food":{"id":"text","name":"text","brand":"text","kind":"food","own":true,"perUnit":true,"unitName":"text","source":"text","energy":1.5,"protein":1.5,"carbs":1.5,"fat":1.5,"portions":[{"name":"text"}],"defaultPortion":"text","lastAmount":1.5,"lastPortion":"text","hasPhoto":true},"amount":1.5,"portion":"text","amountText":"text","grams":1.5,"energy":1.5,"protein":1.5,"carbs":1.5,"fat":1.5,"note":"text"}],"created":[{"id":"text","name":"text","brand":"text","kind":"food","own":true,"perUnit":true,"unitName":"text","source":"text","energy":1.5,"protein":1.5,"carbs":1.5,"fat":1.5,"portions":[{"key":"text","name":"text","grams":1.5,"servings":1.5}],"defaultPortion":"text","lastAmount":1.5,"lastPortion":"text","hasPhoto":true}]}
@@ -345,7 +352,7 @@ import Testing
 
     @Test func nutrientInfo() throws {
         let json = #"""
-{"code":"text","name":"text","unit":"text","parent":"text"}
+{"code":"text","name":"text","unit":"text","parent":"text","own":true,"minimum":1.5,"maximum":1.5,"upperLimit":1.5,"units":[{"key":"text","symbol":"text","toStored":1.5}]}
 """#
         try roundTrip(NutrientInfo.self, json)
     }

@@ -307,6 +307,8 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_MERGE_FOOD_TITLE, "Merge %s");
         setValue(NM_L.LABEL_MERGE_INTO, "Into the food");
         setValue(NM_L.LABEL_MERGE, "Merge");
+        setValue(NM_L.LABEL_OWN_NUTRIENTS, "My nutrients");
+        setValue(NM_L.LABEL_ADD_OWN_NUTRIENT, "Add a nutrient");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Uninstalled");
@@ -579,6 +581,7 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.ERROR_REVIEW_DAYS, "Pick the first and the last day of the period.");
         setValue(NM_L.ERROR_REVIEW_TOO_LONG, "A review covers at most %d days.");
         setValue(NM_L.ERROR_NOT_A_NUMBER, "Not a number or a calculation (144/30, 3*60)");
+        setValue(NM_L.ERROR_OWN_NUTRIENT_NAME, "The nutrient needs a name.");
 
         // --- MSG ---
         setValue(NM_L.MSG_EXTENSION_INSTALLED_SUCCESS, "Extension loaded successfully.");
@@ -800,6 +803,9 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_FOOD_MERGED, "Merged into %s.");
         setValue(NM_L.MSG_DELETE_FOOD_CONFIRM, "%s goes to the trash. The days it is logged on still count it, and recipes keep it as an ingredient. Delete it?");
         setValue(NM_L.MSG_FOOD_DELETED, "In the trash.");
+        setValue(NM_L.MSG_UNIT_SWITCH_HINT, "Show and type this nutrient in another unit");
+        setValue(NM_L.MSG_OWN_NUTRIENTS_HINT, "Nutrients you track for yourself beyond the list below (hyaluronic acid, collagen…). Fill in their values under Other nutrients of your foods and supplements; the diary counts them against the targets set here. Nobody else sees them.");
+        setValue(NM_L.MSG_OWN_NUTRIENT_REMOVE_CONFIRM, "%s goes to the trash. Its values stay on your foods and count again if you restore it. Remove it?");
         setValue(NM_L.DESC_USERNAME, "Your name: the full name of your account, else the login.");
         setValue(NM_L.DESC_LANGUAGE, "The language of the interface, the one to answer in.");
         setValue(NM_L.DESC_TODAY, "Today's date.");

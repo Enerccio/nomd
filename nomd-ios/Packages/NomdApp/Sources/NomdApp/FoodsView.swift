@@ -174,7 +174,12 @@ struct FoodDetailView: View {
                 Section {
                     let values = allNutrients ? food.nutrients : food.nutrients.filter { Self.main.contains($0.code) }
                     ForEach(values, id: \.code) { value in
-                        ValueRow(title: model.nutrientName(value.code), value: Format.number(value.value) + " " + model.nutrientUnit(value.code))
+                        ValueRow(title: model.nutrientName(value.code), value: model.nutrientValue(value.code, value.value))
+                            .contextMenu {
+                                ForEach(model.inputUnits(value.code), id: \.key) { unit in
+                                    Button(unit.symbol) { model.setInputUnit(value.code, unit) }
+                                }
+                            }
                     }
                     if food.nutrients.count > values.count || allNutrients {
                         Button(allNutrients ? LocalizedStringKey("Fewer nutrients") : "All \(food.nutrients.count) nutrients") { allNutrients.toggle() }
@@ -400,7 +405,9 @@ struct FoodEditorView: View {
                         .pickerStyle(.segmented)
                     }
                     ForEach(nutrients, id: \.code) { nutrient in
-                        NumberField(title: nutrient.name, value: binding(nutrient.code), unit: nutrient.unit)
+                        let unit = model.inputUnit(nutrient.code)
+                        NumberField(title: nutrient.name, value: converted(nutrient.code, unit), unit: unit?.symbol ?? nutrient.unit,
+                                    units: model.inputUnits(nutrient.code)) { model.setInputUnit(nutrient.code, $0) }
                     }
                     Button(allNutrients ? "Fewer nutrients" : "All nutrients") { allNutrients.toggle() }
                 } header: {
@@ -455,6 +462,14 @@ struct FoodEditorView: View {
                 values[code] = value
             }
         })
+    }
+
+    /// A nutrient's field in the unit picked for it: the values keep the stored unit.
+    private func converted(_ code: String, _ unit: InputUnit?) -> Binding<Double?> {
+        let stored = binding(code)
+        guard let unit, unit.toStored != 1 else { return stored }
+        return Binding(get: { stored.wrappedValue.map { $0 / unit.toStored } },
+                       set: { stored.wrappedValue = $0.map { $0 * unit.toStored } })
     }
 
     /// The nutrients shown: the main ones, the ones with a value, or all of the catalog.

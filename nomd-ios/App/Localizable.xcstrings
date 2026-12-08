@@ -13068,6 +13068,58 @@
         }
       }
     },
+    "Shows and types the value in another unit" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zobrazí a zadává hodnotu v jiné jednotce"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeigt und erfasst den Wert in einer anderen Einheit"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muestra e introduce el valor en otra unidad"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Affiche et saisit la valeur dans une autre unité"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostra e inserisce il valore in un'altra unità"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "値を別の単位で表示・入力します"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "값을 다른 단위로 표시하고 입력합니다"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zobrazí a zadáva hodnotu v inej jednotke"
+          }
+        }
+      }
+    },
     "Skating" : {
       "localizations" : {
         "de" : {

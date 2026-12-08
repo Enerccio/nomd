@@ -236,6 +236,11 @@ public class UserSetting extends BaseUserSetting {
     @Transient
     private String labelTemplates;
 
+    /** The units the user types and reads nutrients in, other than the stored ones: {@code code=key} pairs, comma-separated. */
+    @ExtendedAttribute
+    @Transient
+    private String inputUnits;
+
     /** The key of the label the user picked last. */
     @ExtendedAttribute
     @Transient
@@ -578,6 +583,37 @@ public class UserSetting extends BaseUserSetting {
 
     public void setReviewPrompt(String reviewPrompt) {
         this.reviewPrompt = reviewPrompt;
+    }
+
+    /** The key of the unit the user types and reads the nutrient of the code in ({@code InputUnit}), {@code null}: the stored one. */
+    public String getInputUnit(String code) {
+        return inputUnitMap().get(code);
+    }
+
+    /** Remembers the unit of a nutrient ({@code null}: the stored one). */
+    public void setInputUnit(String code, String key) {
+        java.util.Map<String, String> units = inputUnitMap();
+        if (key == null) {
+            units.remove(code);
+        } else {
+            units.put(code, key);
+        }
+        StringBuilder text = new StringBuilder();
+        units.forEach((c, k) -> text.append(text.isEmpty() ? "" : ",").append(c).append('=').append(k));
+        inputUnits = text.isEmpty() ? null : text.toString();
+    }
+
+    private java.util.Map<String, String> inputUnitMap() {
+        java.util.Map<String, String> units = new java.util.TreeMap<>();
+        if (inputUnits != null) {
+            for (String pair : inputUnits.split(",")) {
+                int eq = pair.indexOf('=');
+                if (eq > 0) {
+                    units.put(pair.substring(0, eq), pair.substring(eq + 1));
+                }
+            }
+        }
+        return units;
     }
 
     /** The user's labels: the built-in ones first, then their own. */

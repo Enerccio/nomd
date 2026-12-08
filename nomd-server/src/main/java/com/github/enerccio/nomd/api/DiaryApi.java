@@ -47,6 +47,9 @@ import java.util.Set;
 public class DiaryApi implements NomdApi.Area {
 
     @Autowired
+    private com.github.enerccio.nomd.domain.service.OwnNutrientService ownNutrientService;
+
+    @Autowired
     private ApiViews views;
 
     @Autowired
@@ -139,7 +142,7 @@ public class DiaryApi implements NomdApi.Area {
         }
         json.add("stacks", stacks);
         Map<Nutrient, Double> totals = diaryService.totals(day, day);
-        json.add("totals", ApiJson.nutrients(totals, 1));
+        json.add("totals", ApiJson.withOwn(ApiJson.nutrients(totals, 1), ownNutrientService.totals(day, day), 1));
         double burned = exercises.stream().mapToDouble(Exercise::getEnergy).sum();
         EnergyProfileService.Profile profile = energyProfileService.profile();
         double eaten = totals.getOrDefault(Nutrient.ENERGY, 0.0);

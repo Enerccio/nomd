@@ -308,6 +308,8 @@ public class NomdLocalizationBundleSK extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_MERGE_FOOD_TITLE, "Zlúčiť %s");
         setValue(NM_L.LABEL_MERGE_INTO, "Do potraviny");
         setValue(NM_L.LABEL_MERGE, "Zlúčiť");
+        setValue(NM_L.LABEL_OWN_NUTRIENTS, "Moje živiny");
+        setValue(NM_L.LABEL_ADD_OWN_NUTRIENT, "Pridať živinu");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Odinštalované");
@@ -580,6 +582,7 @@ public class NomdLocalizationBundleSK extends TextBundleBase<NM_L> {
         setValue(NM_L.ERROR_REVIEW_DAYS, "Vyberte prvý a posledný deň obdobia.");
         setValue(NM_L.ERROR_REVIEW_TOO_LONG, "Zhodnotenie zahŕňa najviac %d dní.");
         setValue(NM_L.ERROR_NOT_A_NUMBER, "Nie je číslo ani výpočet (144/30, 3*60)");
+        setValue(NM_L.ERROR_OWN_NUTRIENT_NAME, "Živina potrebuje názov.");
 
         // --- MSG ---
         setValue(NM_L.MSG_EXTENSION_INSTALLED_SUCCESS, "Rozšírenie bolo úspešne načítané.");
@@ -801,6 +804,9 @@ public class NomdLocalizationBundleSK extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_FOOD_MERGED, "Zlúčené do %s.");
         setValue(NM_L.MSG_DELETE_FOOD_CONFIRM, "%s pôjde do koša. Dni, keď je zapísaná, ju ďalej počítajú a recepty si ju ponechajú ako surovinu. Zmazať?");
         setValue(NM_L.MSG_FOOD_DELETED, "V koši.");
+        setValue(NM_L.MSG_UNIT_SWITCH_HINT, "Zobraziť a zadávať túto živinu v inej jednotke");
+        setValue(NM_L.MSG_OWN_NUTRIENTS_HINT, "Živiny, ktoré si sledujete navyše k zoznamu nižšie (kyselina hyalurónová, kolagén…). Ich hodnoty vyplníte v Ďalších živinách svojich potravín a doplnkov; denník ich počíta voči cieľom nastaveným tu. Nikto iný ich nevidí.");
+        setValue(NM_L.MSG_OWN_NUTRIENT_REMOVE_CONFIRM, "%s pôjde do koša. Hodnoty zostanú pri vašich potravinách a budú sa znova počítať, keď ju obnovíte. Odobrať?");
         setValue(NM_L.DESC_USERNAME, "Vaše meno: celé meno vášho účtu, inak prihlasovacie meno.");
         setValue(NM_L.DESC_LANGUAGE, "Jazyk rozhrania, v ktorom sa má odpovedať.");
         setValue(NM_L.DESC_TODAY, "Dnešný dátum.");

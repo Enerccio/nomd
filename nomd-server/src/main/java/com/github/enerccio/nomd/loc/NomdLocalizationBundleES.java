@@ -308,6 +308,8 @@ public class NomdLocalizationBundleES extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_MERGE_FOOD_TITLE, "Fusionar %s");
         setValue(NM_L.LABEL_MERGE_INTO, "Con el alimento");
         setValue(NM_L.LABEL_MERGE, "Fusionar");
+        setValue(NM_L.LABEL_OWN_NUTRIENTS, "Mis nutrientes");
+        setValue(NM_L.LABEL_ADD_OWN_NUTRIENT, "Añadir un nutriente");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Desinstalado");
@@ -580,6 +582,7 @@ public class NomdLocalizationBundleES extends TextBundleBase<NM_L> {
         setValue(NM_L.ERROR_REVIEW_DAYS, "Elige el primer y el último día del periodo.");
         setValue(NM_L.ERROR_REVIEW_TOO_LONG, "Una revisión abarca como máximo %d días.");
         setValue(NM_L.ERROR_NOT_A_NUMBER, "No es un número ni un cálculo (144/30, 3*60)");
+        setValue(NM_L.ERROR_OWN_NUTRIENT_NAME, "El nutriente necesita un nombre.");
 
         // --- MSG ---
         setValue(NM_L.MSG_EXTENSION_INSTALLED_SUCCESS, "Extensión cargada correctamente.");
@@ -801,6 +804,9 @@ public class NomdLocalizationBundleES extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_FOOD_MERGED, "Fusionado con %s.");
         setValue(NM_L.MSG_DELETE_FOOD_CONFIRM, "%s va a la papelera. Los días en que está registrado lo siguen contando y las recetas lo conservan como ingrediente. ¿Eliminarlo?");
         setValue(NM_L.MSG_FOOD_DELETED, "En la papelera.");
+        setValue(NM_L.MSG_UNIT_SWITCH_HINT, "Mostrar y escribir este nutriente en otra unidad");
+        setValue(NM_L.MSG_OWN_NUTRIENTS_HINT, "Nutrientes que sigues por tu cuenta además de la lista de abajo (ácido hialurónico, colágeno…). Rellena sus valores en Otros nutrientes de tus alimentos y suplementos; el diario los cuenta frente a los objetivos fijados aquí. Nadie más los ve.");
+        setValue(NM_L.MSG_OWN_NUTRIENT_REMOVE_CONFIRM, "%s va a la papelera. Sus valores se quedan en tus alimentos y vuelven a contar si lo restauras. ¿Quitarlo?");
         setValue(NM_L.DESC_USERNAME, "Tu nombre: el nombre completo de tu cuenta o, si no, el nombre de usuario.");
         setValue(NM_L.DESC_LANGUAGE, "El idioma de la interfaz, el que se debe usar para responder.");
         setValue(NM_L.DESC_TODAY, "La fecha de hoy.");

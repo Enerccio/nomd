@@ -211,6 +211,41 @@ public final class AppModel {
         catalog?.nutrients.first { $0.code == code }?.unit ?? ""
     }
 
+    /// The unit a nutrient's values are shown and typed in: the one the user picked for it (kept on this device), else
+    /// the stored one; `nil` when the nutrient has no other unit.
+    public func inputUnit(_ code: String) -> InputUnit? {
+        guard let units = catalog?.nutrients.first(where: { $0.code == code })?.units, !units.isEmpty else { return nil }
+        let key = defaults.string(forKey: "inputUnit." + code)
+        return units.first { $0.key == key } ?? units[0]
+    }
+
+    /// The units a nutrient may be shown in, the stored one first; empty when it has only that one.
+    public func inputUnits(_ code: String) -> [InputUnit] {
+        catalog?.nutrients.first { $0.code == code }?.units ?? []
+    }
+
+    /// Picks the unit a nutrient's values are shown and typed in.
+    public func setInputUnit(_ code: String, _ unit: InputUnit) {
+        if inputUnits(code).first?.key == unit.key {
+            defaults.removeObject(forKey: "inputUnit." + code)
+        } else {
+            defaults.set(unit.key, forKey: "inputUnit." + code)
+        }
+        unitsChanged += 1
+    }
+
+    /// Changes when a unit is picked, so the screens showing values redraw.
+    public private(set) var unitsChanged = 0
+
+    /// A stored value of a nutrient as shown: in its picked unit, with the unit's symbol.
+    public func nutrientValue(_ code: String, _ stored: Double?) -> String {
+        _ = unitsChanged
+        if let unit = inputUnit(code) {
+            return Format.number(stored.map { $0 / unit.toStored }) + " " + unit.symbol
+        }
+        return Format.number(stored) + " " + nutrientUnit(code)
+    }
+
     public func metric(_ code: String) -> Metric? {
         catalog?.metrics.first { $0.code == code }
     }

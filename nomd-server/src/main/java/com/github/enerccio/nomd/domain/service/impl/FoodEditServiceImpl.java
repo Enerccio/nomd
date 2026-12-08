@@ -320,6 +320,11 @@ public class FoodEditServiceImpl implements FoodEditService {
             valueSource = source.getSource();
         }
         foodService.setNutrients(saved, foodService.getNutrients(source), valueSource);
+        // the values of the user's own nutrients go with it
+        Map<String, Double> own = foodService.getOwnValues(source);
+        if (!own.isEmpty() && !saved.isShared()) {
+            foodService.setOwnValues(saved, own);
+        }
         if (source.isRecipe()) {
             List<RecipeIngredient> ingredients = new ArrayList<>();
             for (RecipeIngredient old : foodService.getIngredients(source)) {
@@ -420,7 +425,7 @@ public class FoodEditServiceImpl implements FoodEditService {
     private void moveEntries(Food from, Food to) throws Exception {
         for (DiaryEntry entry : diaryEntryRepository.findByFood(currentUser, from)) {
             if (from.getId().equals(entry.getKeptFood())) {
-                entry.setKeptValues(to.getId(), entry.getKeptValues());
+                entry.setKeptCodes(to.getId(), entry.getKeptCodes());
             }
             entry.setFood(to);
             if (entry.getPortion() != null && to.getPortion(entry.getPortion()) == null) {
@@ -438,15 +443,15 @@ public class FoodEditServiceImpl implements FoodEditService {
         if (supplement.getKind() != FoodKind.SUPPLEMENT) {
             return;
         }
-        Map<Nutrient, Double> before = null;
+        Map<String, Double> before = null;
         List<DiaryEntry> entries = everyone ? diaryEntryRepository.findAllByFood(supplement)
                 : diaryEntryRepository.findByFood(currentUser, supplement);
         for (DiaryEntry entry : entries) {
             if (entry.getKeptValues() == null) {
                 if (before == null) {
-                    before = foodService.getNutrients(supplement);
+                    before = foodService.getAllValues(supplement);
                 }
-                entry.setKeptValues(supplement.getId(), before);
+                entry.setKeptCodes(supplement.getId(), before);
                 diaryEntryRepository.save(entry);
             }
         }

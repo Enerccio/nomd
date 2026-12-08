@@ -2,12 +2,15 @@ package com.github.enerccio.nomd.ui.workspace.diary;
 
 import com.github.enerccio.llm.commons.domain.traits.*;
 import com.github.enerccio.llm.commons.loc.Localization;
+import com.github.enerccio.llm.commons.utils.UIUtils;
 import com.github.enerccio.nomd.domain.collections.Nutrient;
 import com.github.enerccio.nomd.domain.model.MacroTargets;
 import com.github.enerccio.nomd.domain.service.DiaryDayService;
 import com.github.enerccio.nomd.domain.service.EnergyProfileService;
 import com.github.enerccio.nomd.domain.service.NutrientTargetService;
 import com.github.enerccio.nomd.domain.model.impl.NutrientTarget;
+import com.github.enerccio.nomd.domain.model.impl.OwnNutrient;
+import com.github.enerccio.nomd.domain.service.OwnNutrientService;
 import com.github.enerccio.nomd.domain.model.impl.settings.UserSetting;
 import com.github.enerccio.nomd.loc.NM_L;
 import com.github.enerccio.nomd.ui.NomdCssStyles;
@@ -26,6 +29,7 @@ import com.vaadin.flow.component.markdown.Markdown;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Configurable;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
@@ -101,6 +105,12 @@ public class DiaryInfoPanel extends Div {
 
     @Autowired
     private NutrientTargetService targetService;
+
+    @Autowired
+    private OwnNutrientService ownNutrientService;
+
+    // whether the day shown is finished (a minimum warns only then)
+    private boolean completed;
 
     private final Div tiles = new Div();
     private final Div bars = new Div();
@@ -267,6 +277,7 @@ public class DiaryInfoPanel extends Div {
                     @APILocals(name = "nutrient", type = Nutrient.class),
                     @APILocals(name = "below", type = Double.class)})
     public void show(DayInfo info) {
+        completed = info.completed();
         Double budget = info.budget();
         tiles.removeAll();
         tiles.add(tile(NM_L.LABEL_EATEN, info.eaten(), null),
@@ -450,6 +461,52 @@ public class DiaryInfoPanel extends Div {
                     loc.getValue(NM_L.MSG_UPPER_LIMITS_PASSED), String.join(", ", passed))));
             warning.addClassName(NomdCssStyles.DIARY_UPPER_WARNING);
             bars.add(warning);
+        }
+    }
+
+    /**
+     * After {@link #show}: the user's own nutrients with a target, each a bar of the day's amount against its minimum
+     * and maximum, and a warning for those past their upper limit.
+     */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "day", type = LocalDate.class)},
+            locals = {@APILocals(name = "own", type = List.class),
+                    @APILocals(name = "totals", type = Map.class),
+                    @APILocals(name = "passed", type = List.class),
+                    @APILocals(name = "nutrient", type = OwnNutrient.class),
+                    @APILocals(name = "unit", type = String.class),
+                    @APILocals(name = "warning", type = Div.class),
+                    @APILocals(name = "e", type = Exception.class)})
+    public void showOwn(java.time.LocalDate day) {
+        try {
+            List<OwnNutrient> own = ownNutrientService.findOwn();
+            if (own.isEmpty()) {
+                return;
+            }
+            Map<String, Double> totals = ownNutrientService.totals(day, day);
+            List<String> passed = new ArrayList<>();
+            for (OwnNutrient nutrient : own) {
+                double amount = totals.getOrDefault(nutrient.getCode(), 0.0);
+                String unit = nutrient.getUnit().getSymbol();
+                if (nutrient.getMinimum() != null || nutrient.getMaximum() != null) {
+                    bars.add(bar(nutrient.getName(), amount, unit, completed ? nutrient.getMinimum() : null,
+                            nutrient.getMaximum(), nutrient.getMinimum() != null ? nutrient.getMinimum()
+                                    : nutrient.getMaximum(), 0, nutrient.getMinimum()));
+                }
+                if (nutrient.getUpperLimit() != null && amount > nutrient.getUpperLimit()) {
+                    passed.add(nutrient.getName() + " " + NutrientFormat.format(amount, unit, loc.getLocale()) + " / "
+                            + NutrientFormat.format(nutrient.getUpperLimit(), unit, loc.getLocale()));
+                }
+            }
+            if (!passed.isEmpty()) {
+                Div warning = new Div(VaadinIcon.WARNING.create(), new Span(String.format(
+                        loc.getValue(NM_L.MSG_UPPER_LIMITS_PASSED), String.join(", ", passed))));
+                warning.addClassName(NomdCssStyles.DIARY_UPPER_WARNING);
+                bars.add(warning);
+            }
+        } catch (Exception e) {
+            UIUtils.internalServerError(loc, e);
         }
     }
 

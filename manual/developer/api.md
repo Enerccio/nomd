@@ -56,7 +56,7 @@ starts:
 | `DiaryApi` | a day (entries, exercise, measurements, supplement ticks, the budget, the water, finishing, the note, the evaluation), the calendar, entries (edit, copy, arrange: `POST /days/{day}/arrange` puts entries into a group in an order, the day's entries come in each group's order), biometrics, exercises |
 | `FoodsApi` | food search, barcode lookup, own foods with their photos (`carbsWithoutFiber`: carbs sent as a European label prints them, stored as the total by `Carbs`), duplicating, recipes with a preview |
 | `SupplementsApi` | supplement stacks, kitchenware (cookware) |
-| `ProfileApi` | the profile (body and daily energy), targets (read only), statistics, the catalog of nutrients, metrics and activities |
+| `ProfileApi` | the profile (body and daily energy), targets (read only), statistics, the catalog of nutrients (the user's own ones last, with `own` and their targets; `units` where a nutrient can be shown in more than one, from `InputUnit`), metrics and activities |
 | `AssistantApi` | logging and foods from words, photos and PDFs (a message's `documents`), the recipe assistant (and its kept conversation, `GET`/`DELETE /assistant/recipe/chat/{recipe}`), kitchenware from photos, the diary chat |
 | `ReviewsApi` | the reviews of a period: `GET /reviews`, `POST /reviews` (`ReviewRequest`: a week or a month by any day of it, or days from and to; waits for the model, as the evaluation does), `GET`/`DELETE /reviews/{review}` |
 | `HealthApi` | `POST /health/sync` from the phone's health store |

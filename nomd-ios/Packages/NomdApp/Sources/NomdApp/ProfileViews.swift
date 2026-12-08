@@ -254,7 +254,7 @@ struct StatisticsView: View {
                 }
                 Section {
                     Picker("Nutrient", selection: $nutrient) {
-                        ForEach(model.catalog?.nutrients ?? [], id: \.code) { Text($0.name).tag($0.code) }
+                        ForEach((model.catalog?.nutrients ?? []).filter { $0.own != true }, id: \.code) { Text($0.name).tag($0.code) }
                     }
                     if let points = nutrients?.points, !points.isEmpty {
                         let unit = model.nutrientUnit(nutrient)

@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/InputUnit.schema.json",
+  "title": "InputUnit",
+  "description": "A unit a nutrient's value may be shown and typed in: its stored unit, another mass (g, mg, µg) or international units where they convert (vitamin D, A, E). The API's values are always in the stored unit.",
+  "type": "object",
+  "required": [
+    "key",
+    "symbol",
+    "toStored"
+  ],
+  "properties": {
+    "key": {
+      "type": "string",
+      "description": "The stable key: g, mg, ug, iu, iu_natural, iu_synthetic."
+    },
+    "symbol": {
+      "type": "string",
+      "description": "As shown (µg, IU nat.)."
+    },
+    "toStored": {
+      "type": "number",
+      "description": "What one of this unit is in the stored unit: a typed value times this is the stored value."
+    }
+  },
+  "additionalProperties": false
+}

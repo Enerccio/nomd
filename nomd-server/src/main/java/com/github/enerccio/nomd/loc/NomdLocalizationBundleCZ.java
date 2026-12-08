@@ -308,6 +308,8 @@ public class NomdLocalizationBundleCZ extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_MERGE_FOOD_TITLE, "Sloučit %s");
         setValue(NM_L.LABEL_MERGE_INTO, "Do potraviny");
         setValue(NM_L.LABEL_MERGE, "Sloučit");
+        setValue(NM_L.LABEL_OWN_NUTRIENTS, "Moje živiny");
+        setValue(NM_L.LABEL_ADD_OWN_NUTRIENT, "Přidat živinu");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Odinstalováno");
@@ -580,6 +582,7 @@ public class NomdLocalizationBundleCZ extends TextBundleBase<NM_L> {
         setValue(NM_L.ERROR_REVIEW_DAYS, "Vyberte první a poslední den období.");
         setValue(NM_L.ERROR_REVIEW_TOO_LONG, "Zhodnocení zahrne nejvýše %d dní.");
         setValue(NM_L.ERROR_NOT_A_NUMBER, "Není číslo ani výpočet (144/30, 3*60)");
+        setValue(NM_L.ERROR_OWN_NUTRIENT_NAME, "Živina potřebuje název.");
 
         // --- MSG ---
         setValue(NM_L.MSG_EXTENSION_INSTALLED_SUCCESS, "Rozšíření bylo úspěšně načteno.");
@@ -801,6 +804,9 @@ public class NomdLocalizationBundleCZ extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_FOOD_MERGED, "Sloučeno do %s.");
         setValue(NM_L.MSG_DELETE_FOOD_CONFIRM, "%s půjde do koše. Dny, kdy je zapsaná, ji dál počítají a recepty si ji ponechají jako surovinu. Smazat?");
         setValue(NM_L.MSG_FOOD_DELETED, "V koši.");
+        setValue(NM_L.MSG_UNIT_SWITCH_HINT, "Zobrazit a zadávat tuto živinu v jiné jednotce");
+        setValue(NM_L.MSG_OWN_NUTRIENTS_HINT, "Živiny, které si sledujete navíc k seznamu níže (kyselina hyaluronová, kolagen…). Jejich hodnoty vyplníte v Dalších živinách svých potravin a doplňků; deník je počítá vůči cílům nastaveným zde. Nikdo jiný je nevidí.");
+        setValue(NM_L.MSG_OWN_NUTRIENT_REMOVE_CONFIRM, "%s půjde do koše. Hodnoty zůstanou u vašich potravin a budou se znovu počítat, když ji obnovíte. Odebrat?");
         setValue(NM_L.DESC_USERNAME, "Vaše jméno: celé jméno účtu, jinak přihlašovací jméno.");
         setValue(NM_L.DESC_LANGUAGE, "Jazyk rozhraní, ve kterém se má odpovídat.");
         setValue(NM_L.DESC_TODAY, "Dnešní datum.");

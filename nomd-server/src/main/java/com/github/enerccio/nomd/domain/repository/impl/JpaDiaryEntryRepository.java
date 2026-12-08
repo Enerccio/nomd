@@ -123,8 +123,7 @@ public class JpaDiaryEntryRepository extends JpaExtendableRepository<DiaryEntry>
         }
         // the entries that keep their values (supplements as they were when logged) count those
         for (DiaryEntry entry : findKept(user, from, to)) {
-            entry.getKeptValues().forEach((nutrient, amount) ->
-                    sums.merge(nutrient.getCode(), amount * entry.getFactor(), Double::sum));
+            entry.getKeptCodes().forEach((code, amount) -> sums.merge(code, amount * entry.getFactor(), Double::sum));
         }
         return sums;
     }
@@ -151,10 +150,10 @@ public class JpaDiaryEntryRepository extends JpaExtendableRepository<DiaryEntry>
                     .put((String) row[1], ((Number) row[2]).doubleValue());
         }
         for (DiaryEntry entry : findKept(user, from, to)) {
-            entry.getKeptValues().forEach((nutrient, amount) -> {
-                if (codes.contains(nutrient.getCode())) {
+            entry.getKeptCodes().forEach((code, amount) -> {
+                if (codes.contains(code)) {
                     sums.computeIfAbsent(entry.getDay(), k -> new LinkedHashMap<>())
-                            .merge(nutrient.getCode(), amount * entry.getFactor(), Double::sum);
+                            .merge(code, amount * entry.getFactor(), Double::sum);
                 }
             });
         }

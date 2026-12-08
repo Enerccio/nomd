@@ -147,6 +147,19 @@ Type in the field **Nutrient** to find one, tick **Only those set** to show what
 *Above the upper limit* when your food and [supplements](supplements.md#upper-limits) together pass an upper limit. nomd does not fill in recommended
 intakes for you: enter the ones that are right for you.
 
+### My nutrients
+
+Above the targets, **My nutrients** holds the nutrients you track for yourself that nomd's list lacks: hyaluronic acid, collagen
+or whatever your supplements list. **Add a nutrient** asks for its **Name**, its **Unit** (g, mg, µg or IU; it cannot be changed
+once the nutrient exists) and, if you like, a **Minimum**, a **Maximum** and an **Upper limit**. The pencil changes one, the bin
+moves it to the [trash](trash.md): its values stay on your foods and count again when you restore it. Nobody else sees your
+nutrients.
+
+A nutrient of yours appears at the end of **Other nutrients** on your foods and supplements, where you fill in its value
+([Other nutrients](foods/custom-foods.md#other-nutrients)). The diary sums it like any other, shows a bar for it when it has a
+minimum or a maximum, and warns when the day passes its upper limit. The values belong to your own foods: a food of the database
+gets one once you make your [own version](foods/food-database.md) of it. A recipe sums them from its ingredients.
+
 ## API keys and pairing a device
 
 Programs, scripts and the [phone app](phone/index.md) use nomd through its HTTP API, as you. This tab is where you give them access.

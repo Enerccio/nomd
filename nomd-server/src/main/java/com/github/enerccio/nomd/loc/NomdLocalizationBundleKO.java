@@ -308,6 +308,8 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_MERGE_FOOD_TITLE, "%s 병합");
         setValue(NM_L.LABEL_MERGE_INTO, "병합할 식품");
         setValue(NM_L.LABEL_MERGE, "병합");
+        setValue(NM_L.LABEL_OWN_NUTRIENTS, "내 영양소");
+        setValue(NM_L.LABEL_ADD_OWN_NUTRIENT, "영양소 추가");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "설치 제거됨");
@@ -580,6 +582,7 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.ERROR_REVIEW_DAYS, "기간의 첫날과 마지막 날을 고르세요.");
         setValue(NM_L.ERROR_REVIEW_TOO_LONG, "리뷰는 최대 %d일까지입니다.");
         setValue(NM_L.ERROR_NOT_A_NUMBER, "숫자나 계산식이 아닙니다 (144/30, 3*60)");
+        setValue(NM_L.ERROR_OWN_NUTRIENT_NAME, "영양소에 이름이 필요합니다.");
 
         // --- MSG ---
         setValue(NM_L.MSG_EXTENSION_INSTALLED_SUCCESS, "확장 기능을 불러왔습니다.");
@@ -801,6 +804,9 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_FOOD_MERGED, "%s에 병합했습니다.");
         setValue(NM_L.MSG_DELETE_FOOD_CONFIRM, "%s은(는) 휴지통으로 갑니다. 기록된 날에는 계속 계산되고 레시피에는 재료로 남습니다. 삭제할까요?");
         setValue(NM_L.MSG_FOOD_DELETED, "휴지통으로 옮겼습니다.");
+        setValue(NM_L.MSG_UNIT_SWITCH_HINT, "이 영양소를 다른 단위로 표시하고 입력합니다");
+        setValue(NM_L.MSG_OWN_NUTRIENTS_HINT, "아래 목록 외에 직접 추적하는 영양소(히알루론산, 콜라겐 등)입니다. 식품과 보충제의 기타 영양소에 값을 입력하면 일기가 여기서 정한 목표와 비교해 집계합니다. 다른 사람은 볼 수 없습니다.");
+        setValue(NM_L.MSG_OWN_NUTRIENT_REMOVE_CONFIRM, "%s은(는) 휴지통으로 갑니다. 값은 식품에 남고 복원하면 다시 집계됩니다. 삭제할까요?");
         setValue(NM_L.DESC_USERNAME, "사용자의 이름: 계정의 전체 이름이며, 없으면 로그인 이름.");
         setValue(NM_L.DESC_LANGUAGE, "인터페이스 언어이자 답변에 사용할 언어.");
         setValue(NM_L.DESC_TODAY, "오늘 날짜.");

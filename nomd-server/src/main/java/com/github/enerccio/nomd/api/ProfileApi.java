@@ -21,6 +21,10 @@ import com.github.enerccio.nomd.domain.service.EnergyProfileService;
 import com.github.enerccio.nomd.domain.service.NutrientTargetService;
 import com.github.enerccio.nomd.domain.service.StatisticsService;
 import com.github.enerccio.nomd.ui.workspace.diary.BiometricNames;
+import com.github.enerccio.nomd.domain.collections.InputUnit;
+import com.github.enerccio.nomd.domain.collections.NutrientUnit;
+import com.github.enerccio.nomd.domain.model.impl.OwnNutrient;
+import com.github.enerccio.nomd.domain.service.OwnNutrientService;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -40,6 +44,9 @@ import java.util.Map;
 public class ProfileApi implements NomdApi.Area {
 
     private static final int MAX_DAYS = 3660;
+
+    @Autowired
+    private OwnNutrientService ownNutrientService;
 
     @Autowired
     private com.github.enerccio.nomd.loc.UserLanguage userLanguage;
@@ -352,6 +359,22 @@ public class ProfileApi implements NomdApi.Area {
 
     // --- the catalog ---
 
+    /** The units a nutrient may be shown and typed in, none when it has only its stored one. */
+    private static JsonArray units(String code, NutrientUnit stored) {
+        JsonArray array = new JsonArray();
+        List<InputUnit> units = InputUnit.of(code, stored);
+        if (units.size() > 1) {
+            for (InputUnit unit : units) {
+                JsonObject item = new JsonObject();
+                item.addProperty("key", unit.key());
+                item.addProperty("symbol", unit.symbol());
+                item.addProperty("toStored", unit.toStored());
+                array.add(item);
+            }
+        }
+        return array;
+    }
+
     private ApiResponse catalog(ApiCall call) throws Exception {
         UserSetting setting = settingService.getOrCreate(UserSetting.class);
         JsonObject json = new JsonObject();
@@ -362,6 +385,25 @@ public class ProfileApi implements NomdApi.Area {
             item.addProperty("name", text(nutrient.getLabel()));
             item.addProperty("unit", nutrient.getUnit().getSymbol());
             ApiJson.put(item, "parent", nutrient.getParent() == null ? null : nutrient.getParent().getCode());
+            item.add("units", units(nutrient.getCode(), nutrient.getUnit()));
+            if (item.get("units").getAsJsonArray().isEmpty()) {
+                item.remove("units");
+            }
+            nutrients.add(item);
+        }
+        for (OwnNutrient own : ownNutrientService.findOwn()) {
+            JsonObject item = new JsonObject();
+            item.addProperty("code", own.getCode());
+            item.addProperty("name", own.getName());
+            item.addProperty("unit", own.getUnit().getSymbol());
+            item.addProperty("own", true);
+            ApiJson.put(item, "minimum", own.getMinimum());
+            ApiJson.put(item, "maximum", own.getMaximum());
+            ApiJson.put(item, "upperLimit", own.getUpperLimit());
+            JsonArray units = units(own.getCode(), own.getUnit());
+            if (!units.isEmpty()) {
+                item.add("units", units);
+            }
             nutrients.add(item);
         }
         json.add("nutrients", nutrients);

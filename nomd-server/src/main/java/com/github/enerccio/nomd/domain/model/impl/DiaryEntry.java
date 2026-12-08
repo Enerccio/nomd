@@ -142,6 +142,17 @@ public class DiaryEntry extends ExtendableEntity {
         return kept == null ? null : kept.food;
     }
 
+    /** The values kept when the entry was logged by their codes, own nutrients' too; {@code null} when none are. */
+    public Map<String, Double> getKeptCodes() {
+        Kept kept = kept();
+        return kept == null || kept.values == null ? null : new TreeMap<>(kept.values);
+    }
+
+    /** Keeps values by their codes ({@code null}: none). */
+    public void setKeptCodes(Long food, Map<String, Double> values) {
+        keptValues = values == null ? null : GSON.toJson(new Kept(food, new TreeMap<>(values)));
+    }
+
     /** Keeps the food's values in the entry ({@code null}: none, the food's own count). */
     public void setKeptValues(Long food, Map<Nutrient, Double> values) {
         if (values == null) {

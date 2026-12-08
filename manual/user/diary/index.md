@@ -202,6 +202,8 @@ warning icon and `below 1,500 kcal` or `above 125 g`. The lower limit of a targe
 and the macronutrients as shares of the budget or, with **Macronutrient targets from the energy budget** unticked, as limits in
 grams (those bars share one scale, so they compare with each other). Under the bars a line `Above the upper limit: ...` names every nutrient where food and supplements
 together passed its upper limit, with the amount and the limit; those limits are in **Settings → Nutrient targets**.
+Each of [your own nutrients](../settings.md#my-nutrients) with a minimum or a maximum gets a bar of its own, and its upper limit
+warns the same way.
 
 ### Water
 

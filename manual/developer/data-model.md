@@ -33,6 +33,9 @@ USDA has none; `ofUsdaNumber`) and its localized name (`NM_L`). `ofCode` finds o
 - **A code never changes.** It is stored in `food_nutrients.nutrient`, sent by the API and written into data files
   (`Nutrient.schema.json` lists them). A new nutrient is a new constant (parents come first; `NutrientCatalogTest` checks the
   codes are unique and fit the schema, and the units agree with it).
+- A user's own nutrients are not in the enum: they are `OwnNutrient` entities whose codes start with `own_` (see below).
+  `ApiJson.nutrients` skips such codes and `ApiJson.ownNutrients` reads them; `InputUnit.of` gives the units a nutrient may
+  be shown and typed in (its stored unit first).
 - Net carbs and kJ are computed. Labels give salt, but salt is stored as sodium (salt / 2.5) and shown back as salt where the
   user wants it.
 
@@ -45,9 +48,10 @@ Every entity is an `ExtendableEntity`: owner (`userId`), `uuid`, `creation`, `mo
 | `Food` (`foods`) | `name`, `kind`, `source`, `sourceId`, `barcodes`, `basedOn` (V5: on a user's own version of a shared food, the original's uuid; `FoodService.versionOf` / `withVersions` put it in the original's place for its user) | brand, category, source URL, photo, density, aliases, translated names, state, provenance, notes, portions (a JSON list of `Portion`), default portion, last amount, unit name, and a recipe's raw weight, cooked weight, cooked-on day and the recipe it was copied from |
 | `FoodNutrient` (`food_nutrients`) | `food_id`, `nutrient` (the code), `amount` | the source of the value |
 | `RecipeIngredient` (`recipe_ingredients`) | `recipe_id`, `food_id` | amount, portion, resolved grams, position |
-| `DiaryEntry` (`diary_entries`) | `day`, `food_id`, `grams`, `factor`, `batch_id`, `keptValues` (V5: a supplement's values when it was logged, JSON; the day sums take them instead of the food's, `FoodService.getEntryNutrients`) | time, meal group, position, amount and portion as entered, the portion's name then, the phrase, how it was matched (`MatchMethod`), origin name and id, the supplement stack |
+| `DiaryEntry` (`diary_entries`) | `day`, `food_id`, `grams`, `factor`, `batch_id`, `keptValues` (V5: a supplement's values when it was logged, JSON by code, own nutrients' codes too; the day sums take them instead of the food's, `FoodService.getEntryNutrients`, `DiaryEntry.getKeptCodes`) | time, meal group, position, amount and portion as entered, the portion's name then, the phrase, how it was matched (`MatchMethod`), origin name and id, the supplement stack |
 | `DiaryDay` (`diary_days`) | `day`, `completed` | note, `aiNote`, `aiNoteAt`, skipped stacks |
 | `NutrientTarget` (`nutrient_targets`) | `nutrient` | minimum, maximum, upper limit |
+| `OwnNutrient` (`own_nutrients`, V6) | `code` (`own_` and 16 hex digits, made by `OwnNutrientService.saveOwn`, never changed) | name, unit (`NutrientUnit`: g, mg, µg, IU), minimum, maximum, upper limit; a nutrient the user tracks for themselves, its values are `food_nutrients` rows with its code on the user's own foods (`FoodService` keeps them apart from the catalog's: `getOwnValues`, `getAllValues`) |
 | `Biometric` (`biometrics`) | `metric`, `measuredAt`, `value` | unit, origin, photo (a body photo is metric `body_photo` with a resource), whether the photo is private (no thumbnail) |
 | `Exercise` (`exercises`) | `day`, `energy` | name, minutes, the activity code and MET, the weight used, origin, start time, position |
 | `SupplementStack` (`supplement_stacks`) | name | items, days of the week, time, active from and to, whether it logs itself, position |

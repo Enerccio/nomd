@@ -41,6 +41,9 @@ public class FoodsApi implements NomdApi.Area {
     private FoodService foodService;
 
     @Autowired
+    private com.github.enerccio.nomd.domain.service.OwnNutrientService ownNutrientService;
+
+    @Autowired
     private FoodEditService foodEditService;
 
     @Autowired
@@ -188,6 +191,7 @@ public class FoodsApi implements NomdApi.Area {
         Map<Nutrient, Double> values = ApiJson.nutrients(body, "nutrients");
         europeanCarbs(food, body, values);
         food = foodEditService.save(food, values).food();
+        ownNutrientService.setValues(food, ApiJson.ownNutrients(body, "nutrients"));
         describe(food, body);
         return ApiJson.ok(views.food(food));
     }
@@ -219,6 +223,9 @@ public class FoodsApi implements NomdApi.Area {
         Map<Nutrient, Double> values = body.has("nutrients") ? ApiJson.nutrients(body, "nutrients") : null;
         europeanCarbs(food, body, values);
         food = foodEditService.save(food, values).food();
+        if (body.has("nutrients")) {
+            ownNutrientService.setValues(food, ApiJson.ownNutrients(body, "nutrients"));
+        }
         describe(food, body);
         return ApiJson.ok(views.food(food));
     }

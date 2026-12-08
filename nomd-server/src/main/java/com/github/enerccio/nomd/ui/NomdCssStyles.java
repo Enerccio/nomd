@@ -78,6 +78,11 @@ public final class NomdCssStyles {
     public static final String NUTRIENT_DETAILS = "nutrient-details";
     public static final String NUTRIENT_DETAILS_BASIS = "nutrient-details-basis";
     public static final String NUTRIENT_DETAILS_FIELD = "nutrient-details-field";
+    public static final String NUTRIENT_UNIT_SWITCH = "nutrient-unit-switch";
+    public static final String OWN_NUTRIENTS = "own-nutrients";
+    public static final String OWN_NUTRIENTS_GRID = "own-nutrients-grid";
+    public static final String OWN_NUTRIENT_FORM = "own-nutrient-form";
+    public static final String OWN_NUTRIENT_TARGETS = "own-nutrient-targets";
     public static final String NUTRIENT_DETAILS_HEADER = "nutrient-details-header";
     public static final String NUTRIENT_DETAILS_ITEMS = "nutrient-details-items";
     public static final String NUTRIENT_DETAILS_LINE = "nutrient-details-line";

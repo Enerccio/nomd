@@ -16,6 +16,7 @@ import com.github.enerccio.nomd.domain.model.Portion;
 import com.github.enerccio.nomd.domain.model.impl.DiaryEntry;
 import com.github.enerccio.nomd.domain.model.impl.Food;
 import com.github.enerccio.nomd.domain.model.impl.FoodNutrient;
+import com.github.enerccio.nomd.domain.model.impl.OwnNutrient;
 import com.github.enerccio.nomd.domain.model.impl.RecipeIngredient;
 import com.github.enerccio.nomd.domain.repository.DiaryEntryRepository;
 import com.github.enerccio.nomd.domain.repository.FoodNutrientRepository;
@@ -464,6 +465,74 @@ public class FoodServiceImpl extends ExtendableServiceImpl<Food, FoodRepository>
 
     @Override
     @CommonTxReadOnly
+    public Map<String, Double> getOwnValues(Food food) throws Exception {
+        Map<String, Double> values = new java.util.LinkedHashMap<>();
+        if (food == null || food.getId() == null) {
+            return values;
+        }
+        for (FoodNutrient row : nutrientRepository.findByFood(food)) {
+            if (OwnNutrient.isOwnCode(row.getNutrientCode())) {
+                values.put(row.getNutrientCode(), row.getAmount());
+            }
+        }
+        return values;
+    }
+
+    @Override
+    @CommonTxReadOnly
+    public Map<String, Double> getAllValues(Food food) throws Exception {
+        Map<String, Double> values = new java.util.LinkedHashMap<>();
+        getNutrients(food).forEach((nutrient, amount) -> values.put(nutrient.getCode(), amount));
+        values.putAll(getOwnValues(food));
+        return values;
+    }
+
+    @Override
+    @CommonTx
+    public void setOwnValues(Food food, Map<String, Double> values) throws Exception {
+        Food current = find(food);
+        if (current == null || current.isShared()) {
+            throw new IllegalArgumentException("Own nutrients are on the user's own foods only");
+        }
+        checkOwner(current);
+        writeOwnValues(current, values);
+    }
+
+    private void writeOwnValues(Food current, Map<String, Double> values) throws Exception {
+        Map<String, FoodNutrient> existing = new java.util.HashMap<>();
+        for (FoodNutrient row : nutrientRepository.findByFood(current)) {
+            if (values.containsKey(row.getNutrientCode())) {
+                if (existing.containsKey(row.getNutrientCode())) {
+                    nutrientRepository.delete(row, true);
+                } else {
+                    existing.put(row.getNutrientCode(), row);
+                }
+            }
+        }
+        for (Map.Entry<String, Double> value : values.entrySet()) {
+            if (!OwnNutrient.isOwnCode(value.getKey())) {
+                throw new IllegalArgumentException("Not an own nutrient: " + value.getKey());
+            }
+            FoodNutrient row = existing.get(value.getKey());
+            if (value.getValue() == null) {
+                if (row != null) {
+                    nutrientRepository.delete(row, true);
+                }
+                continue;
+            }
+            if (row == null) {
+                row = new FoodNutrient();
+                row.setFood(current);
+                row.setOwner(current.getOwner());
+                row.setNutrientCode(value.getKey());
+            }
+            row.setAmount(value.getValue());
+            nutrientRepository.save(row);
+        }
+    }
+
+    @Override
+    @CommonTxReadOnly
     public Map<Nutrient, Double> getEntryNutrients(DiaryEntry entry) throws Exception {
         Map<Nutrient, Double> kept = entry.getKeptValues();
         return kept != null ? kept : getNutrients(entry.getFood());
@@ -629,6 +698,10 @@ public class FoodServiceImpl extends ExtendableServiceImpl<Food, FoodRepository>
     private void writeNutrients(Food food, Map<Nutrient, Double> values, String valueSource) throws Exception {
         Map<Nutrient, FoodNutrient> existing = new EnumMap<>(Nutrient.class);
         for (FoodNutrient row : nutrientRepository.findByFood(food)) {
+            if (row.getNutrient() == null && OwnNutrient.isOwnCode(row.getNutrientCode())) {
+                // a user's own nutrient is written on its own (setOwnValues, a recipe's sums)
+                continue;
+            }
             if (row.getNutrient() == null || existing.containsKey(row.getNutrient())
                     || !values.containsKey(row.getNutrient()) || values.get(row.getNutrient()) == null) {
                 // unknown codes, duplicates and values no longer given go; nobody restores a single value
@@ -784,6 +857,24 @@ public class FoodServiceImpl extends ExtendableServiceImpl<Food, FoodRepository>
         return new RecipeValues(raw, weight, totals, per100);
     }
 
+    /** The recipe's values of own nutrients per 100 g of its final weight, from its ingredients'. */
+    private Map<String, Double> ownPer100(List<RecipeIngredient> ingredients, Double weight) throws Exception {
+        Map<String, Double> totals = new java.util.HashMap<>();
+        if (weight == null || weight <= 0) {
+            return totals;
+        }
+        for (RecipeIngredient ingredient : ingredients) {
+            Food food = ingredient.getFood();
+            if (food == null) {
+                continue;
+            }
+            double amount = ingredientAmount(food, ingredient);
+            double factor = food.isPerUnit() ? amount : amount / 100.0;
+            getOwnValues(food).forEach((code, value) -> totals.merge(code, value * factor * 100.0 / weight, Double::sum));
+        }
+        return totals;
+    }
+
     /** The ingredient's grams (units for a supplement): as resolved, else from its amount and portion. */
     private static double ingredientAmount(Food food, RecipeIngredient ingredient) {
         if (ingredient.getGrams() != null) {
@@ -817,6 +908,17 @@ public class FoodServiceImpl extends ExtendableServiceImpl<Food, FoodRepository>
         current.setPortions(portions);
         Food saved = getRepository().save(current);
         writeNutrients(saved, computed.per100(), RECIPE_VALUE_SOURCE);
+        if (!saved.isShared()) {
+            // the owner's own nutrients sum as the catalog's do
+            Map<String, Double> own = new java.util.HashMap<>();
+            for (String code : getOwnValues(saved).keySet()) {
+                own.put(code, null);
+            }
+            own.putAll(ownPer100(ingredientRepository.findByRecipe(saved), computed.finalWeight()));
+            if (!own.isEmpty()) {
+                writeOwnValues(saved, own);
+            }
+        }
         return saved;
     }
 

@@ -27,7 +27,8 @@ In **Custom foods** the choice **Supplement** next to **Filter** shows the suppl
 
 Vitamins, minerals and the other nutrients that a supplement has go into the fold **Other nutrients**, where there are fields for
 all of them. Fill in every one the package lists: it is what makes the totals of the day right, and what the
-[upper limits](#upper-limits) are checked against.
+[upper limits](#upper-limits) are checked against. A nutrient the list lacks (hyaluronic acid, say) you add yourself in
+[My nutrients](settings.md#my-nutrients); its field then comes last in the fold.
 
 A supplement's entry in the diary keeps the values the supplement had when it was logged. When the product changes and you
 change its values, the days already logged stay as they were, and only what you log from then on counts the new values.

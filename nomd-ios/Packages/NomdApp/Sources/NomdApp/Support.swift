@@ -293,6 +293,9 @@ struct NumberField: View {
     let title: Text
     @Binding var value: Double?
     var unit: String?
+    /// The units the value may be typed in: the unit is a menu of them.
+    var units: [InputUnit] = []
+    var pickUnit: (InputUnit) -> Void = { _ in }
     @State private var text = ""
     @FocusState private var focused: Bool
 
@@ -305,10 +308,13 @@ struct NumberField: View {
 
     /// A title from the server (a nutrient's name), as it is.
     @_disfavoredOverload
-    init<S: StringProtocol>(title: S, value: Binding<Double?>, unit: String? = nil) {
+    init<S: StringProtocol>(title: S, value: Binding<Double?>, unit: String? = nil, units: [InputUnit] = [],
+                            pickUnit: @escaping (InputUnit) -> Void = { _ in }) {
         self.title = Text(title)
         self._value = value
         self.unit = unit
+        self.units = units
+        self.pickUnit = pickUnit
     }
 
     var body: some View {
@@ -328,7 +334,16 @@ struct NumberField: View {
                     let parsed = Format.parse(new)
                     if parsed != value { value = parsed }
                 }
-            if let unit {
+            if let unit, units.count > 1 {
+                Menu {
+                    ForEach(units, id: \.key) { choice in
+                        Button(choice.symbol) { pickUnit(choice) }
+                    }
+                } label: {
+                    Text(unit)
+                }
+                .accessibilityHint(Text("Shows and types the value in another unit"))
+            } else if let unit {
                 Text(unit).foregroundStyle(.secondary)
             }
         }

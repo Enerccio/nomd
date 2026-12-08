@@ -108,7 +108,7 @@ public class TargetsSection {
         grid.addThemeVariants(GridVariant.LUMO_COMPACT, GridVariant.LUMO_ROW_STRIPES);
         grid.addClassName(NomdCssStyles.TARGETS_GRID);
 
-        Div layout = new Div(hint, tools, grid);
+        Div layout = new Div(new OwnNutrientsView().create(), hint, tools, grid);
         layout.addClassName(NomdCssStyles.TARGETS_SECTION);
         return layout;
     }

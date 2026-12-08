@@ -116,6 +116,20 @@ public interface FoodService extends ExtendableService<Food, FoodRepository> {
     /** The food's values, per 100 g (per unit for a supplement), in catalog order. */
     Map<Nutrient, Double> getNutrients(Food food) throws Exception;
 
+    /** The food's values of own nutrients ({@code OwnNutrient}), of anyone: code to amount. */
+    Map<String, Double> getOwnValues(Food food) throws Exception;
+
+    /** Every value of the food by its code, the catalog's and own nutrients'. */
+    Map<String, Double> getAllValues(Food food) throws Exception;
+
+    /**
+     * Sets values of own nutrients on the user's own food: each code given gets its amount, {@code null} removes it;
+     * codes not given stay.
+     *
+     * @throws IllegalArgumentException for a code that is not an own nutrient's
+     */
+    void setOwnValues(Food food, Map<String, Double> values) throws Exception;
+
     /**
      * The values of a diary entry's food per 100 g (per unit): those the entry kept when it was logged (a supplement's),
      * else the food's.
