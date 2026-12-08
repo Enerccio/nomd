@@ -16,6 +16,10 @@ What it leaves to the web: the prompts of the language models, nutrition label t
 The app shows the language of the phone, in the languages of the web (English, German, French, Spanish, Italian, Czech, Slovak, Japanese and Korean). The names of nutrients,
 measurements and foods come from the server and follow the language you set in the web.
 
+A number field takes a calculation as in the web: type *144/30* or *3×60* and it becomes the result when you leave the field.
+Above the number pad a row has **+**, **−**, **×**, **÷** and the parentheses; a decimal comma works too. Text that is neither a
+number nor a calculation turns red and is not saved as a value.
+
 ## Installing it
 
 The app is distributed through Apple's **TestFlight**. Whoever provides the app to you invites you, by your Apple ID's email address or with a link, and then:

@@ -1,4 +1,5 @@
 import Foundation
+import NomdClient
 import NomdProtocol
 import SwiftUI
 
@@ -20,11 +21,9 @@ enum Format {
         number(value) + " g"
     }
 
-    /// A number typed by the user, with a comma or a point.
+    /// A number typed by the user, with a comma or a point, or a calculation of numbers (`144/30`, `3*60`).
     static func parse(_ text: String) -> Double? {
-        let clean = text.trimmingCharacters(in: .whitespaces).replacingOccurrences(of: ",", with: ".")
-        guard !clean.isEmpty, let value = Double(clean), value.isFinite else { return nil }
-        return value
+        Formula.evaluate(text)
     }
 
     /// The text of a number for a field: empty for none.
@@ -288,7 +287,8 @@ struct ZoomablePhoto: View {
     }
 }
 
-/// A text field of a number (decimal pad), bound to an optional value.
+/// A text field of a number (decimal pad), bound to an optional value. It takes a calculation too (`144/30`, `3*60`),
+/// with the operators in a row above the keyboard, and shows its result once left; text that is neither is shown red.
 struct NumberField: View {
     let title: Text
     @Binding var value: Double?
@@ -317,12 +317,19 @@ struct NumberField: View {
         self.pickUnit = pickUnit
     }
 
+    /// The keys above the keyboard: the operators and parentheses of a calculation.
+    private static let operators: [(symbol: String, name: LocalizedStringKey)] = [
+        ("+", "Plus"), ("−", "Minus"), ("×", "Times"), ("÷", "Divided by"), ("(", "Opening parenthesis"),
+        (")", "Closing parenthesis"),
+    ]
+
     var body: some View {
         HStack {
             title
             Spacer()
             TextField("–", text: $text)
                 .multilineTextAlignment(.trailing)
+                .foregroundStyle(!text.isEmpty && value == nil && !focused ? Color.red : Color.primary)
                 #if os(iOS)
                 .keyboardType(.decimalPad)
                 #endif
@@ -351,6 +358,23 @@ struct NumberField: View {
         .contentShape(Rectangle())
         .onTapGesture { focused = true }
         .onAppear { text = Format.field(value) }
+        .onChange(of: focused) { _, now in
+            // a calculation is replaced by its result once the field is left
+            if !now, value != nil, Formula.isCalculation(text) { text = Format.field(value) }
+        }
+        #if os(iOS)
+        .toolbar {
+            ToolbarItemGroup(placement: .keyboard) {
+                if focused {
+                    ForEach(Self.operators, id: \.symbol) { key in
+                        Button { text += key.symbol } label: { Text(verbatim: key.symbol).font(.title3) }
+                            .accessibilityLabel(key.name)
+                    }
+                    Spacer()
+                }
+            }
+        }
+        #endif
         .onChange(of: value) { _, new in
             if Format.parse(text) != new { text = Format.field(new) }
         }
