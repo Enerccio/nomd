@@ -59,7 +59,9 @@ The diary of a day, as a list. The arrows at the top move a day back and forward
 
 - The first block is the **budget**: **Eaten**, **Burned** and **Budget**, with bars, as in the web's [diary](../diary/index.md), and *Finished* when the day is finished.
   Each macronutrient shows its grams, and with a target (from the budget, see [Settings](../settings.md)) `of 100 g` and a bar toward it; orange outside its limits.
-- Under it the **water**: the millilitres drunk against the day's goal with a bar, a button for a glass more (`+250 ml`), one to take a glass off and a pencil to type the
+- Under it the **water**: the millilitres against the day's goal with a bar, as in the web's
+  [diary](../diary/index.md): the water drunk in full color, the water in your food and drinks lighter (lightest where it is
+  estimated for foods without a water value), and a line under the bar with both. Then a button for a glass more (`+250 ml`), one to take a glass off and a pencil to type the
   amount. The arrow beside the glass adds another size (100, 200, 330, 500, 750 or 1000 ml), **Add another amount…** or
   **Remove another amount…** (as many millilitres as you type). The goal is recommended from your body unless you set your own under **More → Body and daily energy → Water** (leave it empty for the recommended one, which is shown there); a finished day takes no water.
 - Then each **meal group** of the day with its entries and its **Add food** row. Tap an entry to change it: its amount (grams or a portion), the meal group and the time. The same

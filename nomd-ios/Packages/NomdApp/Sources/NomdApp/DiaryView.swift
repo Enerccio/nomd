@@ -617,6 +617,29 @@ struct BudgetView: View {
     }
 }
 
+/// The water's bar: the water drunk in full color, the known water of the food lighter, the estimated water lightest.
+private struct WaterBar: View {
+    let drunk: Double
+    let food: Double
+    let estimated: Double
+    let goal: Double
+    let tint: Color
+
+    var body: some View {
+        GeometryReader { geometry in
+            let scale = geometry.size.width / max(goal, drunk + food + estimated, 1)
+            ZStack(alignment: .leading) {
+                Capsule().fill(Color.secondary.opacity(0.2))
+                Capsule().fill(tint.opacity(0.25)).frame(width: (drunk + food + estimated) * scale)
+                Capsule().fill(tint.opacity(0.5)).frame(width: (drunk + food) * scale)
+                Capsule().fill(tint).frame(width: drunk * scale)
+            }
+        }
+        .frame(height: 4)
+        .accessibilityHidden(true)
+    }
+}
+
 /// The day's water against its goal: a bar, a glass more or less, and the amount typed. The goal is the user's own (Profile)
 /// or recommended from the body; a finished day can't be changed.
 struct WaterView: View {
@@ -634,16 +657,31 @@ struct WaterView: View {
 
     var body: some View {
         let water = diary.water
-        let short = diary.completed && water.amount < water.goal
+        // the water in the food and drinks counts toward the goal too, as in the web's water bar
+        let food = max(0, water.food ?? 0)
+        let estimated = max(0, water.estimated ?? 0)
+        let total = water.amount + food + estimated
+        let short = diary.completed && total < water.goal
         VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .firstTextBaseline) {
                 Label("Water", systemImage: "drop.fill").foregroundStyle(short ? .orange : .teal)
                 Spacer()
-                Text("\(Format.number(water.amount, decimals: 0)) of \(Format.number(water.goal, decimals: 0)) ml")
+                Text("\(Format.number(total, decimals: 0)) of \(Format.number(water.goal, decimals: 0)) ml")
                     .monospacedDigit().foregroundStyle(.secondary)
             }
-            ProgressView(value: min(water.amount, water.goal), total: max(water.goal, 1))
-                .tint(short ? .orange : .teal)
+            WaterBar(drunk: water.amount, food: food, estimated: estimated, goal: water.goal, tint: short ? .orange : .teal)
+            if food + estimated > 0 {
+                let drunkText = Format.number(water.amount, decimals: 0)
+                let foodText = Format.number(food + estimated, decimals: 0)
+                Group {
+                    if estimated > 0 {
+                        Text("\(drunkText) ml logged + \(foodText) ml in food and drinks, \(Format.number(estimated, decimals: 0)) ml of it estimated")
+                    } else {
+                        Text("\(drunkText) ml logged + \(foodText) ml in food and drinks")
+                    }
+                }
+                .font(.caption2).foregroundStyle(.secondary)
+            }
             if water.goalAutomatic {
                 Text("The goal is recommended from your body. Set your own under Body and daily energy.")
                     .font(.caption2).foregroundStyle(.secondary)

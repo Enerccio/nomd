@@ -4,6 +4,110 @@
     "" : {
       "shouldTranslate" : false
     },
+    "%@ ml logged + %@ ml in food and drinks" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ml zapsáno + %@ ml v jídle a nápojích"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ml eingetragen + %@ ml in Speisen und Getränken"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ml registrados + %@ ml en alimentos y bebidas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ml saisis + %@ ml dans les aliments et boissons"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ml registrati + %@ ml in cibi e bevande"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "記録した %@ ml + 食品・飲料の %@ ml"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기록 %@ ml + 음식과 음료 %@ ml"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ml zapísaných + %@ ml v jedle a nápojoch"
+          }
+        }
+      }
+    },
+    "%@ ml logged + %@ ml in food and drinks, %@ ml of it estimated" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ml zapsáno + %@ ml v jídle a nápojích, z toho %@ ml odhadem"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ml eingetragen + %@ ml in Speisen und Getränken, davon %@ ml geschätzt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ml registrados + %@ ml en alimentos y bebidas, %@ ml de ello estimado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ml saisis + %@ ml dans les aliments et boissons, dont %@ ml estimés"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ml registrati + %@ ml in cibi e bevande, di cui %@ ml stimati"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "記録した %@ ml + 食品・飲料の %@ ml（うち推定 %@ ml）"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기록 %@ ml + 음식과 음료 %@ ml (그중 추정 %@ ml)"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ml zapísaných + %@ ml v jedle a nápojoch, z toho %@ ml odhadom"
+          }
+        }
+      }
+    },
     "%lld measurements and %lld workouts changed" : {
       "localizations" : {
         "en" : {
