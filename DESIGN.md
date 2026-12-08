@@ -814,7 +814,8 @@ Extensions) and nomd's Food databases; **Update** works with the update watcher 
   eaten (the row's check mark, the menu, `POST /entries/{entry}/eaten`, MCP `mark_eaten`, a swipe on iOS) it becomes an
   ordinary entry at the time now on today; unticking Planned in the dialog puts the time to now, to be changed. Finishing
   the day makes its planned entries ordinary (what was not deleted was eaten). A copy is planned ahead, stays planned
-  from a plan to today or later and is eaten into an earlier day. The diary's model sees `[planned]` entries and their
+  from a plan to today or later and is eaten into an earlier day; **Paste as planned** (the web's menu, `planned` of
+  `POST /entries/copy`, the iPhone's **This day, as planned** and **Planned** of Copy) makes the copies planned on any day. The diary's model sees `[planned]` entries and their
   sum; the default evaluation prompt weighs the plan against what was eaten and the targets and suggests changes or says
   it fits. Webhooks carry `planned` on entries; the data file keeps it.
 

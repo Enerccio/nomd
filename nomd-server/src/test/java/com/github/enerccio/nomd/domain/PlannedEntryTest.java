@@ -75,6 +75,20 @@ class PlannedEntryTest extends NomdTestBase {
     }
 
     @Test
+    void entriesArePastedAsPlanned() throws Exception {
+        login();
+        Food oats = food();
+        DiaryEntry eaten = diaryService.log(PAST, oats, 50, null, "Breakfast");
+        assertThat(eaten.isPlanned()).isFalse();
+        // eaten food copied to today is eaten, pasted as planned it is the plan
+        assertThat(diaryService.copy(List.of(eaten), today(), "Dinner").getFirst().isPlanned()).isFalse();
+        DiaryEntry plan = diaryService.copy(List.of(eaten), today(), "Dinner", true).getFirst();
+        assertThat(plan.isPlanned()).isTrue();
+        assertThat(plan.getMealGroup()).isEqualTo("Dinner");
+        assertThat(diaryService.copy(List.of(eaten), today().plusDays(2), null, false).getFirst().isPlanned()).isTrue();
+    }
+
+    @Test
     void aPlannedEntryIsEatenAtTheTimeNowOrWithTheTimeGiven() throws Exception {
         login();
         Food oats = food();

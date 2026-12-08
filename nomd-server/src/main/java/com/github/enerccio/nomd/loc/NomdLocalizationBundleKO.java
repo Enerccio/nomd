@@ -312,6 +312,7 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_ADD_OWN_NUTRIENT, "영양소 추가");
         setValue(NM_L.LABEL_PLANNED, "계획됨");
         setValue(NM_L.LABEL_MARK_EATEN, "먹음으로 표시");
+        setValue(NM_L.LABEL_PASTE_PLANNED, "계획으로 붙여넣기");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "설치 제거됨");

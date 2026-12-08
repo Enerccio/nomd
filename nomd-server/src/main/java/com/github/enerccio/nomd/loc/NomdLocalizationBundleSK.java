@@ -312,6 +312,7 @@ public class NomdLocalizationBundleSK extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_ADD_OWN_NUTRIENT, "Pridať živinu");
         setValue(NM_L.LABEL_PLANNED, "Plánované");
         setValue(NM_L.LABEL_MARK_EATEN, "Označiť ako zjedené");
+        setValue(NM_L.LABEL_PASTE_PLANNED, "Vložiť ako plánované");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Odinštalované");

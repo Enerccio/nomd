@@ -184,7 +184,7 @@ import Testing
 
     @Test func entryCopy() throws {
         let json = #"""
-{"entries":["text"],"day":"2026-12-04","mealGroup":"text"}
+{"entries":["text"],"day":"2026-12-04","mealGroup":"text","planned":true}
 """#
         try roundTrip(EntryCopy.self, json)
     }

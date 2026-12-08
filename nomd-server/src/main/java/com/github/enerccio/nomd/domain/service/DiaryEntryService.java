@@ -89,6 +89,12 @@ public interface DiaryEntryService extends ExtendableService<DiaryEntry, DiaryEn
     List<DiaryEntry> copy(List<DiaryEntry> entries, LocalDate day, String mealGroup) throws Exception;
 
     /**
+     * As {@link #copy(List, LocalDate, String)}; with {@code planned} the copies are planned on any day (food the user
+     * means to eat there), else planned as a copy is (on a day ahead, or a plan copied to today or later).
+     */
+    List<DiaryEntry> copy(List<DiaryEntry> entries, LocalDate day, String mealGroup, boolean planned) throws Exception;
+
+    /**
      * Breaks a recipe's entry down: in its place, an entry of each ingredient in the proportion eaten (a half portion of
      * the recipe is half of each ingredient), in the recipe's group at its time; the recipe's entry is deleted. The
      * values stay the same except the water the cooking took in or gave off.

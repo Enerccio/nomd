@@ -959,6 +959,7 @@ public class DiaryTable extends Div {
                     @APILocals(name = "copy", type = GridMenuItem.class),
                     @APILocals(name = "group", type = String.class),
                     @APILocals(name = "paste", type = GridMenuItem.class),
+                    @APILocals(name = "pastePlanned", type = GridMenuItem.class),
                     @APILocals(name = "breakDown", type = GridMenuItem.class),
                     @APILocals(name = "delete", type = GridMenuItem.class)})
     private void fillMenu(GridContextMenu<Row> menu, Row row) {
@@ -992,8 +993,12 @@ public class DiaryTable extends Div {
         copy.setEnabled(!entries.isEmpty());
         String group = row == null || row.kind != Kind.GROUP && row.kind != Kind.ENTRY && row.kind != Kind.INGREDIENT
                 ? null : row.group;
-        GridMenuItem<Row> paste = menu.addItem(loc.getValue(NM_L.LABEL_PASTE), e -> paste(group));
+        GridMenuItem<Row> paste = menu.addItem(loc.getValue(NM_L.LABEL_PASTE), e -> paste(group, false));
         paste.setEnabled(!clipboard.isEmpty() && !completed);
+        // a day ahead plans what is pasted anyway
+        GridMenuItem<Row> pastePlanned = menu.addItem(loc.getValue(NM_L.LABEL_PASTE_PLANNED), e -> paste(group, true));
+        pastePlanned.setEnabled(!clipboard.isEmpty() && !completed);
+        pastePlanned.setVisible(!ahead);
         GridMenuItem<Row> breakDown = menu.addItem(loc.getValue(NM_L.LABEL_BREAK_DOWN), e -> breakDown(row));
         breakDown.setEnabled(row != null && row.kind == Kind.ENTRY && row.food.isRecipe() && row.grams != null
                 && !completed);
@@ -1086,9 +1091,10 @@ public class DiaryTable extends Div {
 
     @PublicAPI(from = "0.1.0",
             returns = @APIReturn(type = void.class),
-            parameters = {@APIParameter(name = "group", type = String.class)})
-    private void paste(String group) {
-        run(() -> diaryService.copy(clipboard, day, group));
+            parameters = {@APIParameter(name = "group", type = String.class),
+                    @APIParameter(name = "planned", type = boolean.class)})
+    private void paste(String group, boolean planned) {
+        run(() -> diaryService.copy(clipboard, day, group, planned));
     }
 
     @PublicAPI(from = "0.1.0",

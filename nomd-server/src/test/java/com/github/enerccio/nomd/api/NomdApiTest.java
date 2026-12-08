@@ -245,6 +245,11 @@ class NomdApiTest extends NomdTestBase {
         JsonArray copies = ok("POST", "/entries/copy", "{\"entries\": [\"" + changed.get("id").getAsString()
                 + "\"], \"day\": \"2026-07-03\"}").array();
         assertThat(copies).hasSize(1);
+        assertThat(copies.get(0).getAsJsonObject().has("planned")
+                && copies.get(0).getAsJsonObject().get("planned").getAsBoolean()).isFalse();
+        JsonObject planned = ok("POST", "/entries/copy", "{\"entries\": [\"" + changed.get("id").getAsString()
+                + "\"], \"day\": \"2026-07-03\", \"planned\": true}").array().get(0).getAsJsonObject();
+        assertThat(planned.get("planned").getAsBoolean()).isTrue();
 
         // copied into another group of the same day, then arranged: the copy first, then the entry, in Breakfast
         String copy = ok("POST", "/entries/copy", "{\"entries\": [\"" + changed.get("id").getAsString()

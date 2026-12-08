@@ -312,6 +312,7 @@ public class NomdLocalizationBundleDE extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_ADD_OWN_NUTRIENT, "Nährstoff hinzufügen");
         setValue(NM_L.LABEL_PLANNED, "Geplant");
         setValue(NM_L.LABEL_MARK_EATEN, "Als gegessen markieren");
+        setValue(NM_L.LABEL_PASTE_PLANNED, "Als geplant einfügen");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Deinstalliert");

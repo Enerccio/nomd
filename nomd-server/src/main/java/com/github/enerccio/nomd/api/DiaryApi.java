@@ -342,7 +342,8 @@ public class DiaryApi implements NomdApi.Area {
         if (entries.isEmpty()) {
             throw new IllegalArgumentException("entries is empty");
         }
-        List<DiaryEntry> copies = diaryService.copy(entries, ApiJson.day(ApiJson.requiredString(body, "day")), group(body));
+        List<DiaryEntry> copies = diaryService.copy(entries, ApiJson.day(ApiJson.requiredString(body, "day")), group(body),
+                Boolean.TRUE.equals(ApiJson.bool(body, "planned")));
         return ApiJson.ok(ApiJson.array(reload(copies), views::entry));
     }
 

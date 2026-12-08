@@ -21,6 +21,10 @@
     },
     "mealGroup": {
       "type": "string"
+    },
+    "planned": {
+      "type": "boolean",
+      "description": "Copies planned on any day (food to eat there, not eaten yet); without it a copy is planned on a day after the user's today, or when a plan is copied to today or later."
     }
   }
 }

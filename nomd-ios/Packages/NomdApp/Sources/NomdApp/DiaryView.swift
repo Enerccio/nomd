@@ -277,6 +277,16 @@ struct DiaryView: View {
                     Button(target.name) { Task { await copy(ids, day: nil, group: target.key) } }
                 }
             }
+            // on a later day what is copied is planned anyway
+            if let day = diary?.day, !Days.isAhead(day) {
+                Menu {
+                    ForEach(groups, id: \.key) { target in
+                        Button(target.name) { Task { await copy(ids, day: nil, group: target.key, planned: true) } }
+                    }
+                } label: {
+                    Label("This day, as planned", systemImage: "calendar.badge.clock")
+                }
+            }
             Button { sheet = .copy(entries: ids, group: group) } label: {
                 Label("Another day…", systemImage: "calendar")
             }
@@ -433,9 +443,10 @@ struct DiaryView: View {
     }
 
     /// Copies entries into a group of a day (this one when none), at its end.
-    private func copy(_ ids: [String], day: String?, group: String) async {
+    private func copy(_ ids: [String], day: String?, group: String, planned: Bool = false) async {
         guard let diary else { return }
-        await change { _ = try await model.api.copyEntries(EntryCopy(entries: ids, day: day ?? diary.day, mealGroup: group)) }
+        let copy = EntryCopy(entries: ids, day: day ?? diary.day, mealGroup: group, planned: planned ? true : nil)
+        await change { _ = try await model.api.copyEntries(copy) }
     }
 
     private func remove(_ entry: DiaryEntry) async {
@@ -521,6 +532,7 @@ struct CopyEntriesView: View {
     var copied: () -> Void = {}
     @State private var date: Date
     @State private var group: String
+    @State private var planned = false
 
     init(entries: [String], day: String, group: String, groups: [MealGroup], copied: @escaping () -> Void = {}) {
         self.entries = entries
@@ -535,6 +547,7 @@ struct CopyEntriesView: View {
             Form {
                 DatePicker("Day", selection: $date, displayedComponents: .date).datePickerStyle(.graphical)
                 GroupPicker(groups: groups, group: $group)
+                PlannedToggle(planned: $planned, ahead: Days.isAhead(Days.local(date)))
             }
             .navigationTitle(entries.count == 1 ? "Copy the entry" : "Copy the meal")
             .navigationBarTitleDisplayMode(.inline)
@@ -542,7 +555,8 @@ struct CopyEntriesView: View {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
                     AsyncButton("Copy") {
-                        let copy = EntryCopy(entries: entries, day: Days.local(date), mealGroup: group)
+                        let copy = EntryCopy(entries: entries, day: Days.local(date), mealGroup: group,
+                                             planned: planned ? true : nil)
                         if await model.attempt({ _ = try await model.api.copyEntries(copy) }) {
                             dismiss()
                             copied()

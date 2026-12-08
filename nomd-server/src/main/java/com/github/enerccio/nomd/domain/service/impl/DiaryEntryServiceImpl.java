@@ -253,6 +253,13 @@ public class DiaryEntryServiceImpl extends ExtendableServiceImpl<DiaryEntry, Dia
     @Override
     @CommonTx
     public List<DiaryEntry> copy(List<DiaryEntry> entries, LocalDate day, String mealGroup) throws Exception {
+        return copy(entries, day, mealGroup, false);
+    }
+
+    @Override
+    @CommonTx
+    public List<DiaryEntry> copy(List<DiaryEntry> entries, LocalDate day, String mealGroup, boolean planned)
+            throws Exception {
         checkOpen(day);
         int position = nextPosition(day, mealGroup);
         List<DiaryEntry> copies = new ArrayList<>();
@@ -271,7 +278,8 @@ public class DiaryEntryServiceImpl extends ExtendableServiceImpl<DiaryEntry, Dia
             copy.setPosition(position++);
             copy.setMatchMethod(MatchMethod.MANUAL);
             // a copy ahead is a plan, a plan copied to today stays one; into a day before today it is eaten there
-            copy.setPlanned(isAhead(day) || source.isPlanned() && !day.isBefore(setting().dayOf(LocalDateTime.now())));
+            copy.setPlanned(planned || isAhead(day)
+                    || source.isPlanned() && !day.isBefore(setting().dayOf(LocalDateTime.now())));
             DiaryEntry saved = save(copy);
             copies.add(saved);
             webhookEvents.entryAdded(saved);

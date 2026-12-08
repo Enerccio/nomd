@@ -168,12 +168,13 @@ Right-click a row (it is selected first) for:
 | **Mark as eaten** | on planned entries: makes them ordinary entries, see [Planned food](#planned-food) |
 | **Copy** | copies the selected entries. nomd says `N entries copied: paste them into a group from the right-click menu` |
 | **Paste** | pastes the copied entries into the group of the row you right-clicked (**Other** for a row that is not in a group), at its end |
+| **Paste as planned** | pastes them the same way as [planned](#planned-food) food: what you mean to eat, not eaten yet (not offered on a later day, where everything is planned) |
 | **Break down into ingredients** | on an entry of a recipe, see above |
 | **Delete selected** | deletes the selected entries, measurements and exercise, after a question |
 
 **Copy** works on entries of food, not on measurements or exercise. Paste keeps the amount, the unit and the time of each, and works across days: copy, go to
 another day with the arrows or the calendar, right-click a group and choose **Paste**. That is how you log "the same as
-yesterday".
+yesterday", and **Paste as planned** is how you plan today's dinner from a dinner you had before.
 
 Deleted entries go to the [Trash](../trash.md), from where you can restore them until an administrator cleans it up. Deleting
 the entries of a supplement stack also records that the stack is skipped that day.

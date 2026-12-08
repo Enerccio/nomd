@@ -9,10 +9,13 @@ public struct EntryCopy: Codable, Hashable, Sendable {
     public var entries: [String]
     public var day: String
     public var mealGroup: String?
+    /// Copies planned on any day (food to eat there, not eaten yet); without it a copy is planned on a day after the user's today, or when a plan is copied to today or later.
+    public var planned: Bool?
 
-    public init(entries: [String], day: String, mealGroup: String? = nil) {
+    public init(entries: [String], day: String, mealGroup: String? = nil, planned: Bool? = nil) {
         self.entries = entries
         self.day = day
         self.mealGroup = mealGroup
+        self.planned = planned
     }
 }
