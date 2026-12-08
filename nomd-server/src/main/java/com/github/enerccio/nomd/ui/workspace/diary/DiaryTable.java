@@ -228,6 +228,8 @@ public class DiaryTable extends Div {
     private List<MealGroup> groups = List.of();
     private LocalDate day;
     private boolean completed;
+    /** The day is after the user's today: its entries are planned and can't be eaten yet. */
+    private boolean ahead;
     private boolean portionsFirst;
     private Runnable onChanged = () -> { };
     private Consumer<List<Row>> onSelection = rows -> { };
@@ -252,9 +254,10 @@ public class DiaryTable extends Div {
         grid.addColumn(this::macrosText).setHeader(loc.getValue(NM_L.LABEL_MAIN_MACROS)).setFlexGrow(0)
                 .setWidth("10.5em");
         grid.addComponentColumn(this::actions).setFlexGrow(0).setWidth("5.5em");
-        grid.setPartNameGenerator(row -> isGroup(row)
-                ? NomdCssStyles.DIARY_GROUP_ROW : row.kind == Kind.INGREDIENT ? NomdCssStyles.DIARY_INGREDIENT_ROW
-                : null);
+        grid.setPartNameGenerator(row -> isGroup(row) ? NomdCssStyles.DIARY_GROUP_ROW
+                : planned(row) ? (row.kind == Kind.INGREDIENT ? NomdCssStyles.DIARY_INGREDIENT_ROW + " " : "")
+                        + NomdCssStyles.DIARY_PLANNED_ROW
+                : row.kind == Kind.INGREDIENT ? NomdCssStyles.DIARY_INGREDIENT_ROW : null);
         grid.addSelectionListener(e -> onSelection.accept(selected()));
         // a click selects the row alone, with Ctrl or ⌘ it is added or taken away; the checkboxes select several too
         grid.addItemClickListener(e -> {
@@ -358,6 +361,7 @@ public class DiaryTable extends Div {
                      List<SupplementStack> stacks) throws Exception {
         this.day = day;
         this.completed = completed;
+        this.ahead = diaryService.isAhead(day);
         this.groups = groups;
         this.portionsFirst = portionsFirst;
         foodValues.clear();
@@ -618,6 +622,7 @@ public class DiaryTable extends Div {
                     @APILocals(name = "cell", type = Div.class),
                     @APILocals(name = "hidden", type = Icon.class),
                     @APILocals(name = "thumbnail", type = Image.class),
+                    @APILocals(name = "badge", type = Span.class),
                     @APILocals(name = "amount", type = Span.class)})
     private Component nameCell(Row row) {
         Span name = new Span(isGroup(row) ? row.name + " (" + row.children.size() + ")" : row.name);
@@ -638,6 +643,11 @@ public class DiaryTable extends Div {
                 thumbnail.addClickListener(e -> showPhoto(row.biometric));
                 cell.add(thumbnail);
             }
+        }
+        if (row.kind == Kind.ENTRY && row.entry.isPlanned()) {
+            Span badge = new Span(loc.getValue(NM_L.LABEL_PLANNED));
+            badge.addClassName(NomdCssStyles.DIARY_PLANNED_BADGE);
+            cell.add(badge);
         }
         if (row.amountText != null && !row.amountText.isEmpty()) {
             Span amount = new Span(row.amountText);
@@ -769,7 +779,8 @@ public class DiaryTable extends Div {
                     @APILocals(name = "photo", type = Button.class),
                     @APILocals(name = "siblings", type = List.class),
                     @APILocals(name = "up", type = Button.class),
-                    @APILocals(name = "down", type = Button.class)})
+                    @APILocals(name = "down", type = Button.class),
+                    @APILocals(name = "eaten", type = Button.class)})
     private Component actions(Row row) {
         if (row.kind == Kind.SUPPLEMENTS) {
             return new Span();
@@ -808,6 +819,10 @@ public class DiaryTable extends Div {
         Button down = smallButton(VaadinIcon.ARROW_DOWN, null, () -> move(row, 1));
         down.setTooltipText(loc.getValue(L.LABEL_MOVE_DOWN));
         down.setEnabled(!completed && index < siblings.size() - 1);
+        if (row.entry.isPlanned() && !completed && !ahead) {
+            Button eaten = smallButton(VaadinIcon.CHECK, NM_L.LABEL_MARK_EATEN, () -> run(() -> diaryService.eaten(row.entry)));
+            return new Div(eaten, up, down);
+        }
         return new Div(up, down);
     }
 
@@ -939,6 +954,8 @@ public class DiaryTable extends Div {
                     @APILocals(name = "biometrics", type = List.class),
                     @APILocals(name = "exercises", type = List.class),
                     @APILocals(name = "edit", type = GridMenuItem.class),
+                    @APILocals(name = "planned", type = List.class),
+                    @APILocals(name = "eaten", type = GridMenuItem.class),
                     @APILocals(name = "copy", type = GridMenuItem.class),
                     @APILocals(name = "group", type = String.class),
                     @APILocals(name = "paste", type = GridMenuItem.class),
@@ -960,6 +977,14 @@ public class DiaryTable extends Div {
         }
         GridMenuItem<Row> edit = menu.addItem(loc.getValue(L.LABEL_EDIT), e -> edit(row));
         edit.setEnabled(row != null && editable(row) && !completed);
+        List<DiaryEntry> planned = entries.stream().filter(DiaryEntry::isPlanned).toList();
+        GridMenuItem<Row> eaten = menu.addItem(loc.getValue(NM_L.LABEL_MARK_EATEN), e -> run(() -> {
+            for (DiaryEntry entry : planned) {
+                diaryService.eaten(entry);
+            }
+        }));
+        eaten.setVisible(!planned.isEmpty());
+        eaten.setEnabled(!completed && !ahead);
         GridMenuItem<Row> copy = menu.addItem(loc.getValue(L.LABEL_COPY), e -> {
             clipboard = entries;
             Notification.success(String.format(loc.getLocale(), loc.getValue(NM_L.MSG_DIARY_COPIED), entries.size()));
@@ -992,6 +1017,11 @@ public class DiaryTable extends Div {
             case BIOMETRIC -> new BiometricDialog(day, row.biometric, onChanged).open();
             default -> new DiaryEntryDialog(day, row.group, row.entry, portionsFirst, onChanged).open();
         }
+    }
+
+    /** An entry planned, or an ingredient of one. */
+    private static boolean planned(Row row) {
+        return (row.kind == Kind.ENTRY || row.kind == Kind.INGREDIENT) && row.entry != null && row.entry.isPlanned();
     }
 
     private static boolean isGroup(Row row) {

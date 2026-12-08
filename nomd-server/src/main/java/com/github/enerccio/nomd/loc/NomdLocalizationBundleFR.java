@@ -310,6 +310,8 @@ public class NomdLocalizationBundleFR extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_MERGE, "Fusionner");
         setValue(NM_L.LABEL_OWN_NUTRIENTS, "Mes nutriments");
         setValue(NM_L.LABEL_ADD_OWN_NUTRIENT, "Ajouter un nutriment");
+        setValue(NM_L.LABEL_PLANNED, "Prévu");
+        setValue(NM_L.LABEL_MARK_EATEN, "Marquer comme mangé");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Désinstallé");
@@ -807,6 +809,8 @@ public class NomdLocalizationBundleFR extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_UNIT_SWITCH_HINT, "Afficher et saisir ce nutriment dans une autre unité");
         setValue(NM_L.MSG_OWN_NUTRIENTS_HINT, "Les nutriments que vous suivez pour vous-même en plus de la liste ci-dessous (acide hyaluronique, collagène…). Saisissez leurs valeurs sous Autres nutriments de vos aliments et compléments ; le journal les compte face aux objectifs fixés ici. Personne d'autre ne les voit.");
         setValue(NM_L.MSG_OWN_NUTRIENT_REMOVE_CONFIRM, "%s va à la corbeille. Ses valeurs restent sur vos aliments et comptent à nouveau si vous le restaurez. Le retirer ?");
+        setValue(NM_L.MSG_PLANNED_AHEAD, "Un aliment d'un jour à venir est prévu jusqu'à ce que vous le mangiez.");
+        setValue(NM_L.MSG_SUMMARY_PLANNED, "Dont %d prévus (%s kcal), pas encore mangés.");
         setValue(NM_L.DESC_USERNAME, "Votre nom : le nom complet de votre compte, sinon l'identifiant.");
         setValue(NM_L.DESC_LANGUAGE, "La langue de l'interface, celle dans laquelle répondre.");
         setValue(NM_L.DESC_TODAY, "La date d'aujourd'hui.");

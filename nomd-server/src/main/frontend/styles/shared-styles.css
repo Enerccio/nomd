@@ -817,6 +817,27 @@
     font-size: var(--lumo-font-size-s);
 }
 
+/* a planned entry: not eaten yet */
+.diary-table-grid::part(diary-planned-row) {
+    font-style: italic;
+    color: var(--lumo-secondary-text-color);
+}
+
+.diary-planned-badge {
+    flex: none;
+    font-style: normal;
+    font-size: var(--lumo-font-size-xxs);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    padding: 0 var(--lumo-space-xs);
+    border: 1px dashed var(--lumo-contrast-50pct);
+    border-radius: var(--lumo-border-radius-s);
+}
+
+.diary-dialog-planned {
+    margin-top: var(--lumo-space-xs);
+}
+
 .diary-name-cell {
     display: flex;
     align-items: baseline;
@@ -825,14 +846,21 @@
     overflow: hidden;
 }
 
+/* the name keeps a few letters; the amount gives way first */
 .diary-row-name {
+    flex: 0 1 auto;
+    min-width: 4em;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
 
 .diary-row-amount {
-    flex: 0 0 auto;
+    flex: 0 4 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
     color: var(--lumo-secondary-text-color);
     font-size: var(--lumo-font-size-s);
     font-weight: normal;

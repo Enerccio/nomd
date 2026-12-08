@@ -310,6 +310,8 @@ public class NomdLocalizationBundleDE extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_MERGE, "Zusammenführen");
         setValue(NM_L.LABEL_OWN_NUTRIENTS, "Meine Nährstoffe");
         setValue(NM_L.LABEL_ADD_OWN_NUTRIENT, "Nährstoff hinzufügen");
+        setValue(NM_L.LABEL_PLANNED, "Geplant");
+        setValue(NM_L.LABEL_MARK_EATEN, "Als gegessen markieren");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Deinstalliert");
@@ -807,6 +809,8 @@ public class NomdLocalizationBundleDE extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_UNIT_SWITCH_HINT, "Diesen Nährstoff in einer anderen Einheit anzeigen und eingeben");
         setValue(NM_L.MSG_OWN_NUTRIENTS_HINT, "Nährstoffe, die Sie zusätzlich zur Liste unten für sich verfolgen (Hyaluronsäure, Kollagen…). Tragen Sie ihre Werte unter Weitere Nährstoffe Ihrer Lebensmittel und Supplements ein; das Tagebuch zählt sie gegen die hier gesetzten Ziele. Niemand sonst sieht sie.");
         setValue(NM_L.MSG_OWN_NUTRIENT_REMOVE_CONFIRM, "%s kommt in den Papierkorb. Die Werte bleiben an Ihren Lebensmitteln und zählen wieder, wenn Sie ihn wiederherstellen. Entfernen?");
+        setValue(NM_L.MSG_PLANNED_AHEAD, "Essen an einem späteren Tag ist geplant, bis du es isst.");
+        setValue(NM_L.MSG_SUMMARY_PLANNED, "Davon %d geplant (%s kcal), noch nicht gegessen.");
         setValue(NM_L.DESC_USERNAME, "Dein Name: der vollständige Name deines Kontos, sonst der Login.");
         setValue(NM_L.DESC_LANGUAGE, "Die Sprache der Oberfläche, in der geantwortet werden soll.");
         setValue(NM_L.DESC_TODAY, "Das heutige Datum.");

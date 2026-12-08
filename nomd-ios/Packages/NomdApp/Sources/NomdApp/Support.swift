@@ -100,6 +100,11 @@ enum Days {
     }
 
     /// The time now, `08:15`.
+    /// Whether the day is after today on this phone: what is logged on it is planned.
+    static func isAhead(_ day: String) -> Bool {
+        day > local(Date())
+    }
+
     static func timeNow() -> String {
         let parts = Foundation.Calendar.current.dateComponents([.hour, .minute], from: Date())
         return String(format: "%02d:%02d", parts.hour ?? 0, parts.minute ?? 0)

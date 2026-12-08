@@ -96,6 +96,9 @@ The window **Add food** has:
   amount's share of your daily limit**, with its calories in the hole. The second ring is full and in a warning colour when the
   amount alone is more than your whole limit, and says **no daily limit** when you have not set one in [Settings](../settings.md).
 
+- **Planned**: tick it for food you mean to eat later, a meal you plan ahead (see [Planned food](#planned-food)). On a day after
+  today it is ticked and cannot be unticked.
+
 **Save** adds the entry at the end of the group, **Cancel** closes the window. The window asks you to **Pick a food first** when
 there is none.
 
@@ -104,9 +107,31 @@ A food of a database that has no value for a nutrient counts as unknown, never a
 
 ### Changing an entry
 
-Double-click an entry, or right-click it and choose **Edit**: the window **Change the entry** has the amount, the unit and the
-time. The food and the group are not changed there: move an entry to another group by dragging it (below); to change the food,
+Double-click an entry, or right-click it and choose **Edit**: the window **Change the entry** has the amount, the unit, the
+time and **Planned**. The food and the group are not changed there: move an entry to another group by dragging it (below); to change the food,
 delete the entry and add another.
+
+### Planned food
+
+A planned entry is food you mean to eat and have not eaten yet: tomorrow's lunch, the dinner you have in mind. Everything you
+log on a day after today is planned; on today or an earlier day, tick **Planned** when you add it. In the table a planned
+entry is in italics with a **Planned** mark beside its name.
+
+The day counts planned food in its totals, its bars and its budget, as the plan, and the summary says how much of it is
+planned: `2 of them planned (640 kcal), not eaten yet.` The [evaluation](chat.md#the-evaluation) weighs the plan against
+what you have eaten and your targets and says whether it fits or what to change. Webhooks and the HTTP API mark the entry
+`planned`.
+
+When you have eaten it:
+
+- the **check mark** at the end of its row, or **Mark as eaten** in the right-click menu (for every selected planned entry),
+  makes it an ordinary entry at the time now (on today; on an earlier day it keeps its time);
+- or open it with **Edit**, untick **Planned** and change the amount or the time to what you really ate: unticking it on today
+  puts the time to now.
+
+**Finishing the day** makes all its planned entries ordinary ones: what was planned and not changed counts as eaten. Delete a
+plan you did not eat before you finish. A planned entry copied to today or later stays planned; copied to an earlier day it is
+eaten there.
 
 ### Moving entries
 
@@ -140,6 +165,7 @@ Right-click a row (it is selected first) for:
 |---|---|
 | **Open** *name* | on a food, a recipe or one of a recipe's ingredients: shows it on its page in its section (Recipes, Custom foods or Food database), also on a finished day. When that section has a food with changes not saved, it stays there and nomd says so |
 | **Edit** | changes the entry, measurement or exercise, as a double-click |
+| **Mark as eaten** | on planned entries: makes them ordinary entries, see [Planned food](#planned-food) |
 | **Copy** | copies the selected entries. nomd says `N entries copied: paste them into a group from the right-click menu` |
 | **Paste** | pastes the copied entries into the group of the row you right-clicked (**Other** for a row that is not in a group), at its end |
 | **Break down into ingredients** | on an entry of a recipe, see above |
@@ -166,7 +192,7 @@ badge, the calendar a mark, and the button becomes **Open the day again**.
 
 ![A finished day](../../images/diary-finished-day.png)
 
-A finished day cannot be changed by you: the **+** and camera buttons, the move arrows of the entries, **Paste** and **Delete
+Finishing the day makes its [planned](#planned-food) entries ordinary ones. A finished day cannot be changed by you: the **+** and camera buttons, the move arrows of the entries, **Paste** and **Delete
 selected** are off, and **Edit** answers `The day is finished: open it again to change it.` Open the day again to change it. Two things still reach a
 finished day: a change of a food's values or portion weights (when you save the food, your diary entries that use it follow
 it), and importing a data file that has the day. The evaluation of the day can also be asked again on a finished day.
@@ -255,7 +281,8 @@ language model, which uses them when it evaluates your day or answers a question
 !!!
 
 **Summary** in words: `12 foods logged, the day is not finished.`, `1,820 of 2,100 kcal eaten (87 %).` (when you have a limit) and
-`Energy from protein 22 %, carbohydrates 45 %, fat 33 %, alcohol 0 %.`
+`Energy from protein 22 %, carbohydrates 45 %, fat 33 %, alcohol 0 %.`, and with [planned food](#planned-food)
+`2 of them planned (640 kcal), not eaten yet.`
 
 **AI evaluation**: the language model's comment on the day, with **Evaluate**; see [Chat and evaluation](chat.md).
 

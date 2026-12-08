@@ -15,6 +15,8 @@ public struct WebhookData: Codable, Hashable, Sendable {
     public var portion: WebhookPortion?
     /// The entry's time, HH:mm.
     public var time: String?
+    /// The entry is planned, not eaten yet; entry.changed follows when it is marked eaten or its day is finished.
+    public var planned: Bool?
     /// kcal.
     public var energy: Double?
     /// Grams.
@@ -73,13 +75,14 @@ public struct WebhookData: Codable, Hashable, Sendable {
     /// ping: a text.
     public var message: String?
 
-    public init(entryId: String? = nil, mealGroup: WebhookMealGroup? = nil, food: WebhookFood? = nil, grams: Double? = nil, portion: WebhookPortion? = nil, time: String? = nil, energy: Double? = nil, protein: Double? = nil, carbs: Double? = nil, fat: Double? = nil, eaten: Double? = nil, burned: Double? = nil, limit: Double? = nil, budget: Double? = nil, left: Double? = nil, macros: [WebhookMacro]? = nil, water: Double? = nil, waterGoal: Double? = nil, text: String? = nil, id: String? = nil, metric: String? = nil, value: Double? = nil, unit: String? = nil, measuredAt: String? = nil, origin: String? = nil, from: String? = nil, to: String? = nil, daysLogged: Int? = nil, daysFinished: Int? = nil, average: WebhookAverages? = nil, weightStart: Double? = nil, weightEnd: Double? = nil, weightChange: Double? = nil, webhook: String? = nil, message: String? = nil) {
+    public init(entryId: String? = nil, mealGroup: WebhookMealGroup? = nil, food: WebhookFood? = nil, grams: Double? = nil, portion: WebhookPortion? = nil, time: String? = nil, planned: Bool? = nil, energy: Double? = nil, protein: Double? = nil, carbs: Double? = nil, fat: Double? = nil, eaten: Double? = nil, burned: Double? = nil, limit: Double? = nil, budget: Double? = nil, left: Double? = nil, macros: [WebhookMacro]? = nil, water: Double? = nil, waterGoal: Double? = nil, text: String? = nil, id: String? = nil, metric: String? = nil, value: Double? = nil, unit: String? = nil, measuredAt: String? = nil, origin: String? = nil, from: String? = nil, to: String? = nil, daysLogged: Int? = nil, daysFinished: Int? = nil, average: WebhookAverages? = nil, weightStart: Double? = nil, weightEnd: Double? = nil, weightChange: Double? = nil, webhook: String? = nil, message: String? = nil) {
         self.entryId = entryId
         self.mealGroup = mealGroup
         self.food = food
         self.grams = grams
         self.portion = portion
         self.time = time
+        self.planned = planned
         self.energy = energy
         self.protein = protein
         self.carbs = carbs

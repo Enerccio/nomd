@@ -24,6 +24,8 @@ import org.junit.jupiter.api.BeforeEach;
 import com.github.enerccio.nomd.domain.collections.NutrientUnit;
 import com.github.enerccio.nomd.domain.model.impl.OwnNutrient;
 import com.github.enerccio.nomd.domain.service.OwnNutrientService;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
@@ -307,6 +309,31 @@ class NomdApiTest extends NomdTestBase {
                 """).object();
         assertThat(changed.getAsJsonArray("nutrients")).noneSatisfy(item ->
                 assertThat(item.getAsJsonObject().get("code").getAsString()).isEqualTo(code));
+    }
+
+    @Test
+    void aPlannedEntryIsMarkedAndEaten() throws Exception {
+        String oats = food(uniqueName("oats"), 380, 13);
+        LocalDate today = settingService.getOrCreate(UserSetting.class).dayOf(LocalDateTime.now());
+        JsonObject ahead = ok("POST", "/days/" + today.plusDays(2) + "/entries",
+                "{\"food\": \"" + oats + "\", \"amount\": 50}").object();
+        assertThat(ahead.get("planned").getAsBoolean()).isTrue();
+
+        JsonObject plan = ok("POST", "/days/" + today + "/entries",
+                "{\"food\": \"" + oats + "\", \"amount\": 50, \"planned\": true}").object();
+        assertThat(plan.get("planned").getAsBoolean()).isTrue();
+        JsonObject eaten = ok("POST", "/entries/" + plan.get("id").getAsString() + "/eaten", null).object();
+        assertThat(eaten.has("planned")).isFalse();
+        assertThat(eaten.get("time").getAsString()).matches("\\d{2}:\\d{2}");
+
+        JsonObject again = ok("PUT", "/entries/" + eaten.get("id").getAsString(), "{\"planned\": true}").object();
+        assertThat(again.get("planned").getAsBoolean()).isTrue();
+        JsonObject atNine = ok("PUT", "/entries/" + eaten.get("id").getAsString(), "{\"planned\": false, \"time\": \"9:00\"}")
+                .object();
+        assertThat(atNine.has("planned")).isFalse();
+        assertThat(atNine.get("time").getAsString()).isEqualTo("09:00");
+        assertThat(call("POST", "/entries/" + ahead.get("id").getAsString() + "/eaten", null).status())
+                .as("a day ahead can't be eaten yet").isEqualTo(400);
     }
 
     @Test

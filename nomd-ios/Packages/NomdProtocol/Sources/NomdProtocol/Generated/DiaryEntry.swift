@@ -17,6 +17,8 @@ public struct DiaryEntry: Codable, Hashable, Sendable {
     /// The group's key; none: Other.
     public var mealGroup: String?
     public var time: String?
+    /// Planned, not eaten yet (always on a day after the user's today); counted in the day's totals as the plan. Marking it eaten or finishing the day makes it an ordinary entry. Missing: eaten.
+    public var planned: Bool?
     /// Logged by a supplement stack.
     public var fromStack: Bool?
     /// kcal
@@ -28,7 +30,7 @@ public struct DiaryEntry: Codable, Hashable, Sendable {
     /// g
     public var fat: Double?
 
-    public init(id: String, day: String, food: FoodSummary, amount: Double? = nil, portion: String? = nil, unitLabel: String? = nil, grams: Double? = nil, mealGroup: String? = nil, time: String? = nil, fromStack: Bool? = nil, energy: Double? = nil, protein: Double? = nil, carbs: Double? = nil, fat: Double? = nil) {
+    public init(id: String, day: String, food: FoodSummary, amount: Double? = nil, portion: String? = nil, unitLabel: String? = nil, grams: Double? = nil, mealGroup: String? = nil, time: String? = nil, planned: Bool? = nil, fromStack: Bool? = nil, energy: Double? = nil, protein: Double? = nil, carbs: Double? = nil, fat: Double? = nil) {
         self.id = id
         self.day = day
         self.food = food
@@ -38,6 +40,7 @@ public struct DiaryEntry: Codable, Hashable, Sendable {
         self.grams = grams
         self.mealGroup = mealGroup
         self.time = time
+        self.planned = planned
         self.fromStack = fromStack
         self.energy = energy
         self.protein = protein

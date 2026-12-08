@@ -41,6 +41,10 @@
       "type": "string",
       "pattern": "^\\d{1,2}:\\d{2}$"
     },
+    "planned": {
+      "type": "boolean",
+      "description": "Planned, not eaten yet (always on a day after the user's today); counted in the day's totals as the plan. Marking it eaten or finishing the day makes it an ordinary entry. Missing: eaten."
+    },
     "fromStack": {
       "type": "boolean",
       "description": "Logged by a supplement stack."

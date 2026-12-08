@@ -66,6 +66,9 @@ The diary of a day, as a list. The arrows at the top move a day back and forward
   screen has **Copy to another day or meal** and **Delete**; swiping an entry to the left deletes it too.
   Hold an entry and drag it to put it elsewhere in its meal or into another meal (an empty meal takes it on its **Add food** row).
   Swiping an entry to the right shows **Copy**: pick a day (this one at first) and a meal (its own at first, for a second helping).
+  A [planned](../diary/index.md#planned-food) entry is in italics with **Planned** under its name; swiping it to the right shows
+  **Eaten** too (at the time now), and its screen has **Planned** to untick (the time becomes now on today). **Log** has
+  **Planned** as well, ticked and fixed on a day after today.
   The **…** button beside a meal's name copies the whole meal into a meal of the same day, or to **Another day…** (a day and a meal).
 - **Supplements** has a switch for each supplement stack planned that day. Turn it on to log the stack, off to take it out. Stacks that log themselves show *logs itself*.
 - **Exercise** and **Measurements** list the day's, each with **Add exercise** and **Add a measurement**. An exercise is an activity you search for (*running, cycling...*), the

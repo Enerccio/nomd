@@ -370,6 +370,10 @@
           "type": "string",
           "description": "The words it was logged from, when logged by language."
         },
+        "planned": {
+          "type": "boolean",
+          "description": "Logged ahead, not eaten yet; missing: eaten."
+        },
         "origin": {
           "type": "object",
           "description": "What the entry was in the program it came from, so a later, better export of that program can replace it.",

@@ -309,6 +309,8 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_MERGE, "Merge");
         setValue(NM_L.LABEL_OWN_NUTRIENTS, "My nutrients");
         setValue(NM_L.LABEL_ADD_OWN_NUTRIENT, "Add a nutrient");
+        setValue(NM_L.LABEL_PLANNED, "Planned");
+        setValue(NM_L.LABEL_MARK_EATEN, "Mark as eaten");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Uninstalled");
@@ -806,6 +808,8 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_UNIT_SWITCH_HINT, "Show and type this nutrient in another unit");
         setValue(NM_L.MSG_OWN_NUTRIENTS_HINT, "Nutrients you track for yourself beyond the list below (hyaluronic acid, collagen…). Fill in their values under Other nutrients of your foods and supplements; the diary counts them against the targets set here. Nobody else sees them.");
         setValue(NM_L.MSG_OWN_NUTRIENT_REMOVE_CONFIRM, "%s goes to the trash. Its values stay on your foods and count again if you restore it. Remove it?");
+        setValue(NM_L.MSG_PLANNED_AHEAD, "Food on a later day is planned until you eat it.");
+        setValue(NM_L.MSG_SUMMARY_PLANNED, "%d of them planned (%s kcal), not eaten yet.");
         setValue(NM_L.DESC_USERNAME, "Your name: the full name of your account, else the login.");
         setValue(NM_L.DESC_LANGUAGE, "The language of the interface, the one to answer in.");
         setValue(NM_L.DESC_TODAY, "Today's date.");

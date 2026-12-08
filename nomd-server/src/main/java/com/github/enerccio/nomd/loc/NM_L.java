@@ -300,6 +300,8 @@ public enum NM_L implements LocalizationKey {
     LABEL_MERGE,
     LABEL_OWN_NUTRIENTS,
     LABEL_ADD_OWN_NUTRIENT,
+    LABEL_PLANNED,
+    LABEL_MARK_EATEN,
     // --- ENUM ---
     ENUM_BUNDLE_STATE_UNINSTALLED,
     ENUM_BUNDLE_STATE_INSTALLED,
@@ -797,6 +799,8 @@ public enum NM_L implements LocalizationKey {
     MSG_UNIT_SWITCH_HINT,
     MSG_OWN_NUTRIENTS_HINT,
     MSG_OWN_NUTRIENT_REMOVE_CONFIRM,
+    MSG_PLANNED_AHEAD,
+    MSG_SUMMARY_PLANNED,
     // --- template variables ---
     DESC_USERNAME,
     DESC_LANGUAGE,

@@ -53,7 +53,7 @@ starts:
 
 | Class | What it covers |
 |---|---|
-| `DiaryApi` | a day (entries, exercise, measurements, supplement ticks, the budget, the water, finishing, the note, the evaluation), the calendar, entries (edit, copy, arrange: `POST /days/{day}/arrange` puts entries into a group in an order, the day's entries come in each group's order), biometrics, exercises |
+| `DiaryApi` | a day (entries, exercise, measurements, supplement ticks, the budget, the water, finishing, the note, the evaluation), the calendar, entries (`planned` on adding and changing, `POST /entries/{entry}/eaten` for a planned one, edit, copy, arrange: `POST /days/{day}/arrange` puts entries into a group in an order, the day's entries come in each group's order), biometrics, exercises |
 | `FoodsApi` | food search, barcode lookup, own foods with their photos (`carbsWithoutFiber`: carbs sent as a European label prints them, stored as the total by `Carbs`), duplicating, recipes with a preview |
 | `SupplementsApi` | supplement stacks, kitchenware (cookware) |
 | `ProfileApi` | the profile (body and daily energy), targets (read only), statistics, the catalog of nutrients (the user's own ones last, with `own` and their targets; `units` where a nutrient can be shown in more than one, from `InputUnit`), metrics and activities |
@@ -188,7 +188,7 @@ the protocol). nomd gives its tools with the bean `NomdMcpTools` (an `McpToolPro
   is left out, as the web's selection means nothing to an agent).
 - **Routes of the API** (`McpTool.route`, JSON answers), so a tool and its route can't drift apart: reading `day_entries`
   (`GET /days/{day}`, the ids to change entries), `calendar`, `find_barcode`, `targets`, `catalog`, `find_activity`; logging
-  `log_food`, `change_entry`, `remove_entry`, `log_exercise`, `record_measurement`, `take_supplements`, `log_water`, `finish_day`. A key
+  `log_food` and `change_entry` (both take `planned`), `mark_eaten`, `remove_entry`, `log_exercise`, `record_measurement`, `take_supplements`, `log_water`, `finish_day`. A key
   with `READ` sees the reading ones, `WRITE` all.
 
 The tools name foods by a number (`DiaryAssistantService.foodId`) and the API by a uuid; `ApiViews.food` takes both, and

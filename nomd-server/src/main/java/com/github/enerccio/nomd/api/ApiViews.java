@@ -177,6 +177,9 @@ public class ApiViews {
         ApiJson.put(json, "grams", entry.getGrams());
         ApiJson.put(json, "mealGroup", entry.getMealGroup());
         ApiJson.put(json, "time", entry.getTime());
+        if (entry.isPlanned()) {
+            json.addProperty("planned", true);
+        }
         if (entry.getStack() != null) {
             json.addProperty("fromStack", true);
         }

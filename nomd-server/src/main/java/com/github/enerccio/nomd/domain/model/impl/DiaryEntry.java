@@ -103,6 +103,14 @@ public class DiaryEntry extends ExtendableEntity {
     @Transient
     private String originId;
 
+    /**
+     * Planned, not eaten yet: logged ahead (on a later day always), counted in the day's totals as the plan; it becomes
+     * an ordinary entry when the user marks it eaten or finishes the day.
+     */
+    @ExtendedAttribute
+    @Transient
+    private Boolean planned;
+
     /** The id of the supplement stack whose taking logged the entry, {@code null} for an entry logged on its own. */
     @ExtendedAttribute
     @Transient
@@ -170,6 +178,14 @@ public class DiaryEntry extends ExtendableEntity {
 
     private Kept kept() {
         return keptValues == null || keptValues.isBlank() ? null : GSON.fromJson(keptValues, Kept.class);
+    }
+
+    public boolean isPlanned() {
+        return Boolean.TRUE.equals(planned);
+    }
+
+    public void setPlanned(boolean planned) {
+        this.planned = planned ? Boolean.TRUE : null;
     }
 
     public Long getStack() {

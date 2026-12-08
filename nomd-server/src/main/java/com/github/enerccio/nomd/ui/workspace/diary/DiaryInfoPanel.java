@@ -8,6 +8,7 @@ import com.github.enerccio.nomd.domain.model.MacroTargets;
 import com.github.enerccio.nomd.domain.service.DiaryDayService;
 import com.github.enerccio.nomd.domain.service.EnergyProfileService;
 import com.github.enerccio.nomd.domain.service.NutrientTargetService;
+import com.github.enerccio.nomd.domain.model.impl.DiaryEntry;
 import com.github.enerccio.nomd.domain.model.impl.NutrientTarget;
 import com.github.enerccio.nomd.domain.model.impl.OwnNutrient;
 import com.github.enerccio.nomd.domain.service.OwnNutrientService;
@@ -108,6 +109,9 @@ public class DiaryInfoPanel extends Div {
 
     @Autowired
     private OwnNutrientService ownNutrientService;
+
+    @Autowired
+    private com.github.enerccio.nomd.domain.service.FoodService foodService;
 
     // whether the day shown is finished (a minimum warns only then)
     private boolean completed;
@@ -461,6 +465,33 @@ public class DiaryInfoPanel extends Div {
                     loc.getValue(NM_L.MSG_UPPER_LIMITS_PASSED), String.join(", ", passed))));
             warning.addClassName(NomdCssStyles.DIARY_UPPER_WARNING);
             bars.add(warning);
+        }
+    }
+
+    /** After {@link #show}: how many of the entries are planned and their energy, in the summary; nothing without any. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "entries", type = List.class)},
+            locals = {@APILocals(name = "entry", type = DiaryEntry.class),
+                    @APILocals(name = "kcal", type = Double.class),
+                    @APILocals(name = "e", type = Exception.class)})
+    public void showPlanned(List<DiaryEntry> entries) {
+        try {
+            int count = 0;
+            double energy = 0;
+            for (DiaryEntry entry : entries) {
+                if (entry.isPlanned()) {
+                    count++;
+                    Double kcal = foodService.getEntryNutrients(entry).get(Nutrient.ENERGY);
+                    energy += kcal == null ? 0 : kcal * entry.getFactor();
+                }
+            }
+            if (count > 0) {
+                summary.add(new Paragraph(String.format(loc.getLocale(), loc.getValue(NM_L.MSG_SUMMARY_PLANNED), count,
+                        NutrientFormat.format((double) Math.round(energy), loc.getLocale()))));
+            }
+        } catch (Exception e) {
+            UIUtils.internalServerError(loc, e);
         }
     }
 

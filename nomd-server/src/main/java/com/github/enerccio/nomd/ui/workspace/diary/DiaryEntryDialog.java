@@ -29,6 +29,8 @@ import com.vaadin.flow.component.timepicker.TimePicker;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Configurable;
 
+import com.vaadin.flow.component.checkbox.Checkbox;
+import com.github.enerccio.nomd.domain.collections.MatchMethod;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -73,6 +75,7 @@ public class DiaryEntryDialog extends Dialog {
     private final FormulaField amount = new FormulaField();
     private final Select<String> unit = new Select<>();
     private final TimePicker time = new TimePicker();
+    private final Checkbox planned = new Checkbox();
     private final Span weight = new Span();
     private final MacroRings rings = new MacroRings();
     private final Map<Nutrient, Double> values = new EnumMap<>(Nutrient.class);
@@ -140,7 +143,9 @@ public class DiaryEntryDialog extends Dialog {
         Div amountRow = new Div(amount, unit, time);
         amountRow.addClassName(NomdCssStyles.DIARY_DIALOG_ROW);
         rings.setVisible(false);
-        fields.add(amountRow, weight, rings);
+        planned.setLabel(loc.getValue(NM_L.LABEL_PLANNED));
+        planned.addClassName(NomdCssStyles.DIARY_DIALOG_PLANNED);
+        fields.add(amountRow, planned, weight, rings);
         add(fields);
         if (entry != null) {
             readValues();
@@ -150,6 +155,7 @@ public class DiaryEntryDialog extends Dialog {
             amount.setValue(entry.getAmount() != null ? entry.getAmount()
                     : entry.getGrams() != null ? entry.getGrams() : entry.getFactor());
             time.setValue(entry.getTime() == null ? null : LocalTime.parse(entry.getTime()));
+            planned.setValue(entry.isPlanned());
         } else {
             try {
                 UserSetting setting = settingService.getOrCreate(UserSetting.class);
@@ -160,6 +166,7 @@ public class DiaryEntryDialog extends Dialog {
                 // no time then
             }
         }
+        initPlanned();
         Button save = new Button(loc.getValue(L.LABEL_SAVE), e -> save());
         save.setThemeName("primary");
         Button cancel = new Button(loc.getValue(L.LABEL_CANCEL), e -> close());
@@ -170,6 +177,37 @@ public class DiaryEntryDialog extends Dialog {
         } else {
             amount.focus();
         }
+    }
+
+    /**
+     * The Planned box: ticked and fixed on a day ahead (what is logged there is planned); unticking it on today (the
+     * food was eaten) puts the time to now, to be changed if it was eaten earlier.
+     */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class))
+    private void initPlanned() {
+        try {
+            if (diaryService.isAhead(day)) {
+                planned.setValue(true);
+                planned.setEnabled(false);
+                planned.setTooltipText(loc.getValue(NM_L.MSG_PLANNED_AHEAD));
+                return;
+            }
+        } catch (Exception e) {
+            // as any day then
+        }
+        planned.addValueChangeListener(e -> {
+            if (!e.isFromClient() || e.getValue()) {
+                return;
+            }
+            try {
+                if (settingService.getOrCreate(UserSetting.class).dayOf(LocalDateTime.now()).equals(day)) {
+                    time.setValue(LocalTime.now().withSecond(0).withNano(0));
+                }
+            } catch (Exception ex) {
+                // the time stays
+            }
+        });
     }
 
     /** Starts with the food picked (a food's Log). */
@@ -358,9 +396,10 @@ public class DiaryEntryDialog extends Dialog {
         String timeText = time.getValue() == null ? null : time.getValue().withSecond(0).toString();
         try {
             if (entry == null) {
-                diaryService.add(day, food, amount.getValue(), portion, group, timeText);
+                diaryService.add(day, food, amount.getValue(), portion, group, timeText, MatchMethod.MANUAL,
+                        planned.getValue());
             } else {
-                diaryService.change(entry, amount.getValue(), portion, timeText);
+                diaryService.change(entry, amount.getValue(), portion, timeText, planned.getValue());
             }
             close();
             onSaved.run();

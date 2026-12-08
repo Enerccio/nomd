@@ -89,7 +89,9 @@ messages of the conversation go along with each question, so it can follow what 
 The **AI evaluation** box in the [information panel](index.md#the-information-panel) holds the model's comment on the day.
 **Evaluate** (the button with the circling arrows) asks for one. By default it asks the model how the calories and the
 macronutrients look against your budget and target weight, which nutrients are low or over their targets and which foods gave the
-most of them, what would round the day off when it is not finished, and for two or three concrete suggestions, in under 250 words.
+most of them, what would round the day off when it is not finished, whether the [planned food](index.md#planned-food) fits
+with what you have eaten (or what to change in it), and for two or three concrete suggestions, in under 250 words. The model
+sees planned entries marked as such in the day.
 
 While it works, the box says `Evaluating the day…` and what the model is looking up. Closing the page cancels it.
 When it is done the comment (Markdown) is shown with `Evaluated <date and time>`.

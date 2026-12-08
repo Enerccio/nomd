@@ -806,6 +806,17 @@ Extensions) and nomd's Food databases; **Update** works with the update watcher 
   ((MET − 1) × kg × hours, with the latest weight measured by the end of the day), shown while typed; a watch's number
   can be entered instead. Exercise shows as negative calories, is summed into Burned and is not counted as eaten. A
   finished day refuses it like the food.
+- **Planned food** (`DiaryEntry.planned`, an extended attribute; `DiaryEntryService.add(…, planned)`, `change(…, planned)`,
+  `eaten`, `convertPlanned`, `isAhead`): an entry the user means to eat and has not eaten yet. Everything logged on a day
+  after the user's today (their day start counts) is planned and stays so until that day comes; on today or earlier the
+  Planned box of the dialog (and `planned` of the API, MCP's `log_food`) plans it. Planned entries count in the totals,
+  bars and budget as the plan (italics and a Planned mark in the table; the summary says how many and their kcal). Marked
+  eaten (the row's check mark, the menu, `POST /entries/{entry}/eaten`, MCP `mark_eaten`, a swipe on iOS) it becomes an
+  ordinary entry at the time now on today; unticking Planned in the dialog puts the time to now, to be changed. Finishing
+  the day makes its planned entries ordinary (what was not deleted was eaten). A copy is planned ahead, stays planned
+  from a plan to today or later and is eaten into an earlier day. The diary's model sees `[planned]` entries and their
+  sum; the default evaluation prompt weighs the plan against what was eaten and the targets and suggests changes or says
+  it fits. Webhooks carry `planned` on entries; the data file keeps it.
 
 Not yet: the day boundary applied to logging, weight entered in pounds.
 

@@ -428,6 +428,7 @@ public class DiaryPart implements WorkspaceComponent {
         info.show(new DiaryInfoPanel.DayInfo(burned, profile.limit(), profile.exerciseAddsToBudget(), dayTotals,
                 byGroup, byCategory, entries.size(), completed, setting, diaryDayService.water(day),
                 waterEstimateService.missingWater(entries), profile.dailyEnergy()));
+        info.showPlanned(entries);
         info.showOwn(day);
         showHeader();
         showSelection(List.of());

@@ -28,6 +28,8 @@ public final class DiaryPrompts {
             calories and macronutrients per food); never guess.
             - A food the user describes ("the user describes it: ...") is what the description says, even when its \
             name suggests something else.
+            - An entry marked [planned] is food the user means to eat and has not eaten yet. The day's totals \
+            include it, as the plan; tell what was eaten and what is planned apart when it matters.
             - The country is where the user lives, or spent the day: think of its foods, products and the way meals \
             go there (a name may mean another food there than elsewhere).
             - You are not a doctor: for anything medical, say to ask one.
@@ -69,8 +71,10 @@ public final class DiaryPrompts {
     public static final String EVALUATION = """
             Evaluate my day {{day}}. How do the calories and the macronutrients look against my budget and my target \
             weight? Did I drink enough water? Which nutrients are low or over their targets, and which foods of the day gave the most of them (look \
-            into the recipes when it matters)? If the day is not finished, what would round it off? End with two or three \
-            concrete suggestions. Keep it under 250 words.
+            into the recipes when it matters)? If the day is not finished, what would round it off? If food is planned \
+            ([planned]), weigh the plan against what I have already eaten, my budget and my targets: say plainly whether \
+            it fits as it is, or suggest concrete changes to it (a smaller or larger portion, a swap, something to add \
+            or leave out). End with two or three concrete suggestions. Keep it under 250 words.
             """;
 
     /** The system message of a review of a period: who the user is, the period day by day, and the tools. */

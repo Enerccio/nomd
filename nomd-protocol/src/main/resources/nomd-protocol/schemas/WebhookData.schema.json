@@ -26,6 +26,10 @@
       "type": "string",
       "description": "The entry's time, HH:mm."
     },
+    "planned": {
+      "type": "boolean",
+      "description": "The entry is planned, not eaten yet; entry.changed follows when it is marked eaten or its day is finished."
+    },
     "energy": {
       "type": "number",
       "description": "kcal."

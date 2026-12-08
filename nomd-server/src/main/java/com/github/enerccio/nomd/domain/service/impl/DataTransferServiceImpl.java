@@ -177,7 +177,7 @@ public class DataTransferServiceImpl implements DataTransferService {
                     : new NomdFile.Origin(entry.getOriginName(), entry.getOriginId());
             byDay.computeIfAbsent(entry.getDay(), d -> new ArrayList<>()).add(new NomdFile.DiaryItem(ref(food),
                     entry.getAmount(), entry.getPortion(), entry.getGrams(), portion ? null : entry.getUnitLabel(),
-                    entry.getTime(), entry.getMealGroup(), entry.getPhrase(), origin));
+                    entry.getTime(), entry.getMealGroup(), entry.getPhrase(), origin, entry.isPlanned() ? true : null));
         }
         List<NomdFile.DayEntry> days = new ArrayList<>();
         for (Map.Entry<LocalDate, List<NomdFile.DiaryItem>> day : byDay.entrySet()) {
@@ -409,6 +409,7 @@ public class DataTransferServiceImpl implements DataTransferService {
         entry.setMealGroup(trim(item.meal()));
         entry.setPhrase(trim(item.phrase()));
         entry.setMatchMethod(MatchMethod.IMPORT);
+        entry.setPlanned(Boolean.TRUE.equals(item.planned()));
         if (item.origin() != null) {
             entry.setOriginName(trim(item.origin().name()));
             entry.setOriginId(trim(item.origin().id()));

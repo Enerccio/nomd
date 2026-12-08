@@ -99,12 +99,18 @@ public class NomdMcpTools implements McpToolProvider {
                         .string("mealGroup", "The meal group's name or key (catalog lists them); none: the group the time "
                                 + "falls in, or Other")
                         .string("time", TIME)
+                        .bool("planned", "Planned, not eaten yet (food the user means to eat later); a day after today is "
+                                + "always planned")
                         .required("day", "food", "amount")));
         tools.add(tool("PUT", "/entries/{entry}", "change_entry", "Changes an entry (ids from day_entries): a field left out "
                         + "keeps its value.",
                 schema().string("entry", "The entry's id").number("amount", "Grams, or portions with portion")
                         .string("portion", "A portion of the food").string("mealGroup", "The meal group").string("time", TIME)
+                        .bool("planned", "false: eaten (give the time it was eaten), true: planned again")
                         .required("entry")));
+        tools.add(tool("POST", "/entries/{entry}/eaten", "mark_eaten", "Marks a planned entry eaten (ids from day_entries), "
+                        + "at the time now when its day is today; change_entry with planned false sets another time.",
+                schema().string("entry", "The entry's id from day_entries").required("entry")));
         tools.add(tool("DELETE", "/entries/{entry}", "remove_entry", "Removes an entry from the diary (to the trash).",
                 schema().string("entry", "The entry's id from day_entries").required("entry")));
         tools.add(tool("POST", "/days/{day}/exercises", "log_exercise", "Logs exercise on a day; the calories burned come from "

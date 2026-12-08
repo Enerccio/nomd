@@ -7,6 +7,7 @@ import com.github.enerccio.llm.commons.api.ApiRoute;
 import com.github.enerccio.llm.commons.domain.model.impl.Resource;
 import com.github.enerccio.llm.commons.domain.service.ResourceService;
 import com.github.enerccio.llm.commons.domain.service.SettingService;
+import com.github.enerccio.nomd.domain.collections.MatchMethod;
 import com.github.enerccio.nomd.domain.collections.Nutrient;
 import com.github.enerccio.nomd.domain.model.MacroTargets;
 import com.github.enerccio.nomd.domain.model.MealGroup;
@@ -85,6 +86,8 @@ public class DiaryApi implements NomdApi.Area {
                 .get("/calendar", "The days logged and finished between from and to", this::calendar)
                 .post("/days/{day}/entries", "Logs a food on the day", this::addEntry)
                 .put("/entries/{entry}", "Changes an entry's amount, portion, time or group", this::changeEntry)
+                .post("/entries/{entry}/eaten", "Marks a planned entry eaten, at the time now when its day is today",
+                        this::eatenEntry)
                 .delete("/entries/{entry}", "Removes an entry", this::removeEntry)
                 .post("/entries/copy", "Copies entries to a day and group", this::copyEntries)
                 .post("/days/{day}/arrange", "Puts entries of the day into a group in this order", this::arrange)
@@ -257,7 +260,8 @@ public class DiaryApi implements NomdApi.Area {
         JsonObject body = ApiJson.body(call);
         Food food = views.food(ApiJson.requiredString(body, "food"));
         DiaryEntry entry = diaryService.add(day(call), food, ApiJson.requiredNumber(body, "amount"),
-                portionKey(food, ApiJson.string(body, "portion")), group(body), time(ApiJson.string(body, "time")));
+                portionKey(food, ApiJson.string(body, "portion")), group(body), time(ApiJson.string(body, "time")),
+                MatchMethod.MANUAL, Boolean.TRUE.equals(ApiJson.bool(body, "planned")));
         return ApiJson.ok(views.entry(entry));
     }
 
@@ -300,7 +304,7 @@ public class DiaryApi implements NomdApi.Area {
         String portion = ApiJson.has(body, "amount") ? portionKey(entry.getFood(), ApiJson.string(body, "portion")) : entry.getPortion();
         String time = ApiJson.has(body, "time") ? time(ApiJson.string(body, "time")) : entry.getTime();
         entry = diaryService.change(entry, amount == null ? entry.getAmount() == null ? 0 : entry.getAmount() : amount,
-                portion, time);
+                portion, time, ApiJson.bool(body, "planned"));
         if (body.has("mealGroup")) {
             String group = group(body);
             if (!java.util.Objects.equals(group, MealGroup.resolve(setting().getMealGroups(), entry.getMealGroup()))) {
@@ -310,6 +314,10 @@ public class DiaryApi implements NomdApi.Area {
             }
         }
         return ApiJson.ok(views.entry(entry));
+    }
+
+    private ApiResponse eatenEntry(ApiCall call) throws Exception {
+        return ApiJson.ok(views.entry(diaryService.eaten(entry(call))));
     }
 
     private ApiResponse removeEntry(ApiCall call) throws Exception {

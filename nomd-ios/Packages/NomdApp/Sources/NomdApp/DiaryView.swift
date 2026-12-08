@@ -108,6 +108,12 @@ struct DiaryView: View {
                         }
                         .swipeActions(edge: .leading) {
                             if !diary.completed {
+                                if entry.planned == true && !Days.isAhead(diary.day) {
+                                    Button { Task { await change { _ = try await model.api.eatEntry(entry.id) } } } label: {
+                                        Label("Eaten", systemImage: "checkmark")
+                                    }
+                                    .tint(.green)
+                                }
                                 Button { sheet = .copy(entries: [entry.id], group: group.key) } label: {
                                     Label("Copy", systemImage: "doc.on.doc")
                                 }
@@ -447,16 +453,24 @@ struct DiaryView: View {
 struct EntryRow: View {
     let entry: DiaryEntry
 
+    private var planned: Bool { entry.planned == true }
+
     var body: some View {
         HStack {
             VStack(alignment: .leading, spacing: 2) {
-                Text(entry.food.name).lineLimit(2)
-                Text([entry.amountText, entry.time].compactMap { $0 }.joined(separator: " · "))
-                    .font(.caption).foregroundStyle(.secondary)
+                Text(entry.food.name).lineLimit(2).italic(planned)
+                HStack(spacing: 4) {
+                    if planned {
+                        Label("Planned", systemImage: "calendar.badge.clock").labelStyle(.titleAndIcon)
+                    }
+                    Text([entry.amountText, entry.time].compactMap { $0 }.joined(separator: " · "))
+                }
+                .font(.caption).foregroundStyle(.secondary)
             }
             Spacer()
             if let energy = entry.energy {
-                Text(Format.number(energy, decimals: 0)).monospacedDigit()
+                Text(Format.number(energy, decimals: 0)).monospacedDigit().italic(planned)
+                    .foregroundStyle(planned ? .secondary : .primary)
             }
         }
         .contentShape(Rectangle())
@@ -719,6 +733,7 @@ struct EntryEditView: View {
     @State private var portion: String?
     @State private var group: String
     @State private var time: String
+    @State private var planned: Bool
     @State private var copying = false
 
     init(entry: DiaryEntry, groups: [MealGroup]) {
@@ -728,6 +743,7 @@ struct EntryEditView: View {
         _portion = State(initialValue: entry.portion)
         _group = State(initialValue: entry.mealGroup ?? "")
         _time = State(initialValue: entry.time ?? "")
+        _planned = State(initialValue: entry.planned == true)
     }
 
     var body: some View {
@@ -743,6 +759,11 @@ struct EntryEditView: View {
                 Section {
                     GroupPicker(groups: groups, group: $group)
                     TimeField(time: $time)
+                    PlannedToggle(planned: Binding(get: { planned }, set: { now in
+                        // eaten now: the time is now on today, to be changed if it was earlier
+                        if !now && planned && entry.day == Days.local(Date()) { time = Days.timeNow() }
+                        planned = now
+                    }), ahead: Days.isAhead(entry.day))
                 }
                 Section {
                     NavigationLink("The food") { FoodDetailView(id: entry.food.id) }
@@ -772,7 +793,8 @@ struct EntryEditView: View {
 
     private func save() async {
         guard let amount else { return }
-        let change = EntryChange(amount: amount, portion: portion ?? "", time: time.isEmpty ? "" : time, mealGroup: group)
+        let change = EntryChange(amount: amount, portion: portion ?? "", time: time.isEmpty ? "" : time, mealGroup: group,
+                                 planned: planned)
         if await model.attempt({ _ = try await model.api.changeEntry(entry.id, change) }) {
             dismiss()
         }
@@ -806,6 +828,20 @@ struct AmountSection: View {
                 }
             }
         }
+    }
+}
+
+/// Whether an entry is planned, not eaten yet: always on a day ahead.
+struct PlannedToggle: View {
+    @Binding var planned: Bool
+    let ahead: Bool
+
+    var body: some View {
+        Toggle(isOn: Binding(get: { planned || ahead }, set: { planned = $0 })) {
+            Text("Planned")
+            if ahead { Text("Food on a later day is planned until you eat it.") }
+        }
+        .disabled(ahead)
     }
 }
 

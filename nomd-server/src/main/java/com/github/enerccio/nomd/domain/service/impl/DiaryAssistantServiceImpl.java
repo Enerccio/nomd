@@ -2086,6 +2086,8 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
         }
         Map<Long, Map<Nutrient, Double>> values = new LinkedHashMap<>();
         StringBuilder text = new StringBuilder();
+        Map<Nutrient, Double> planned = new EnumMap<>(Nutrient.class);
+        int plannedCount = 0;
         for (Map.Entry<String, List<DiaryEntry>> group : byGroup.entrySet()) {
             String name = group.getKey() == null ? "Other" : groups.stream()
                     .filter(g -> g.key().equals(group.getKey())).findFirst().map(MealGroup::name).orElse("Other");
@@ -2101,7 +2103,12 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
                 Map<Nutrient, Double> eaten = new EnumMap<>(Nutrient.class);
                 per.forEach((nutrient, amount) -> eaten.put(nutrient, amount * entry.getFactor()));
                 eaten.forEach((nutrient, amount) -> sum.merge(nutrient, amount, Double::sum));
-                lines.append("- ").append(entry.getTime() == null ? "" : entry.getTime() + " ").append(describe(food))
+                if (entry.isPlanned()) {
+                    plannedCount++;
+                    eaten.forEach((nutrient, amount) -> planned.merge(nutrient, amount, Double::sum));
+                }
+                lines.append("- ").append(entry.isPlanned() ? "[planned] " : "")
+                        .append(entry.getTime() == null ? "" : entry.getTime() + " ").append(describe(food))
                         .append(", ").append(amountOf(entry)).append(": ").append(macros(eaten)).append('\n');
             }
             sum.forEach((nutrient, amount) -> totals.merge(nutrient, amount, Double::sum));
@@ -2112,6 +2119,10 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
             } else {
                 text.append("**").append(name).append("** (").append(macros(sum)).append(")\n").append(lines);
             }
+        }
+        if (plannedCount > 0) {
+            text.append("\nPlanned, not eaten yet: ").append(plannedCount).append(plannedCount == 1 ? " entry" : " entries")
+                    .append(" (").append(macros(planned)).append("); the day's totals include them.\n");
         }
         return text.isEmpty() ? "Nothing is logged on this day." : text.toString().strip();
     }

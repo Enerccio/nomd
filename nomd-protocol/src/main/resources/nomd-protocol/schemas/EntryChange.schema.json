@@ -18,6 +18,10 @@
     },
     "mealGroup": {
       "type": "string"
+    },
+    "planned": {
+      "type": "boolean",
+      "description": "false: eaten (set the time with it when it was eaten); true: planned again. An entry of a day after the user's today stays planned."
     }
   }
 }

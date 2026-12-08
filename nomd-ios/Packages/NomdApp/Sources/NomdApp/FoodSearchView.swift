@@ -198,6 +198,8 @@ struct AddEntryView: View {
     @State private var group: String
     @State private var time = ""
 
+    @State private var planned = false
+
     init(food: FoodSummary, day: String, group: String, groups: [MealGroup], done: @escaping () -> Void) {
         self.food = food
         self.day = day
@@ -228,6 +230,7 @@ struct AddEntryView: View {
                     LabeledContent("Day", value: Days.title(day, today: Days.local(Date())))
                     GroupPicker(groups: groups, group: $group)
                     TimeField(time: $time)
+                    PlannedToggle(planned: $planned, ahead: Days.isAhead(day))
                 }
             }
             .navigationTitle("Log")
@@ -238,7 +241,7 @@ struct AddEntryView: View {
                     AsyncButton("Log") {
                         guard let amount else { return }
                         let input = EntryInput(food: food.id, amount: amount, portion: portion, mealGroup: group.isEmpty ? nil : group,
-                                               time: time.isEmpty ? nil : time)
+                                               time: time.isEmpty ? nil : time, planned: planned || Days.isAhead(day) ? true : nil)
                         if await model.attempt({ _ = try await model.api.addEntry(day, input) }) {
                             model.diaryChanged()
                             done()

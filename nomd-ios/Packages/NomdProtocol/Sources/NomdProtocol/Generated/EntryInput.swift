@@ -13,12 +13,15 @@ public struct EntryInput: Codable, Hashable, Sendable {
     public var portion: String?
     public var mealGroup: String?
     public var time: String?
+    /// Logs it as planned, not eaten yet. On a day after the user's today it is planned anyway.
+    public var planned: Bool?
 
-    public init(food: String, amount: Double, portion: String? = nil, mealGroup: String? = nil, time: String? = nil) {
+    public init(food: String, amount: Double, portion: String? = nil, mealGroup: String? = nil, time: String? = nil, planned: Bool? = nil) {
         self.food = food
         self.amount = amount
         self.portion = portion
         self.mealGroup = mealGroup
         self.time = time
+        self.planned = planned
     }
 }

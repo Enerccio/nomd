@@ -554,6 +554,22 @@ paths:
           content:
             application/json: {schema: {$ref: "#/components/schemas/Done"}}
         default: {$ref: "#/components/responses/Error"}
+  /entries/{entry}/eaten:
+    post:
+      tags: [Diary]
+      summary: "Marks a planned entry eaten, at the time now when its day is today"
+      security: [{bearer: [write]}]
+      parameters:
+        - name: entry
+          in: path
+          required: true
+          schema: {type: string}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/DiaryEntry"}}
+        default: {$ref: "#/components/responses/Error"}
   /exercises/{exercise}:
     put:
       tags: [Diary]

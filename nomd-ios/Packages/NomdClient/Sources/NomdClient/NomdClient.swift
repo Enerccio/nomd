@@ -59,6 +59,11 @@ public actor NomdClient {
         try await call("PUT", "/entries/" + escaped(id), body: change)
     }
 
+    /// Marks a planned entry eaten, at the time now when its day is today.
+    public func eatEntry(_ id: String) async throws -> DiaryEntry {
+        try await call("POST", "/entries/" + escaped(id) + "/eaten", body: EmptyBody?.none)
+    }
+
     public func removeEntry(_ id: String) async throws {
         let _: Done = try await call("DELETE", "/entries/" + escaped(id), body: EmptyBody?.none)
     }

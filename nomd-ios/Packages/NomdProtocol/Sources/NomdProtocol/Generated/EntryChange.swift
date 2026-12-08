@@ -11,11 +11,14 @@ public struct EntryChange: Codable, Hashable, Sendable {
     public var portion: String?
     public var time: String?
     public var mealGroup: String?
+    /// false: eaten (set the time with it when it was eaten); true: planned again. An entry of a day after the user's today stays planned.
+    public var planned: Bool?
 
-    public init(amount: Double? = nil, portion: String? = nil, time: String? = nil, mealGroup: String? = nil) {
+    public init(amount: Double? = nil, portion: String? = nil, time: String? = nil, mealGroup: String? = nil, planned: Bool? = nil) {
         self.amount = amount
         self.portion = portion
         self.time = time
         self.mealGroup = mealGroup
+        self.planned = planned
     }
 }

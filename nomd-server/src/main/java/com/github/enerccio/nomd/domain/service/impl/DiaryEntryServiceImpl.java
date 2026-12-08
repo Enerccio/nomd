@@ -26,6 +26,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Lazy;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
@@ -68,6 +69,13 @@ public class DiaryEntryServiceImpl extends ExtendableServiceImpl<DiaryEntry, Dia
     @CommonTx
     public DiaryEntry add(LocalDate day, Food food, double amount, String portionKey, String mealGroup, String time,
                           MatchMethod method) throws Exception {
+        return add(day, food, amount, portionKey, mealGroup, time, method, false);
+    }
+
+    @Override
+    @CommonTx
+    public DiaryEntry add(LocalDate day, Food food, double amount, String portionKey, String mealGroup, String time,
+                          MatchMethod method, boolean planned) throws Exception {
         checkOpen(day);
         Food current = food == null ? null : foodService.find(foodService.cache(food));
         if (current == null || !(current.isShared() || current.getOwner().getId().equals(currentUser.getId()))) {
@@ -91,6 +99,7 @@ public class DiaryEntryServiceImpl extends ExtendableServiceImpl<DiaryEntry, Dia
         entry.setTime(time);
         entry.setPosition(nextPosition(day, mealGroup));
         entry.setMatchMethod(method);
+        entry.setPlanned(planned || isAhead(day));
         DiaryEntry saved = save(entry);
         if (!current.isShared()) {
             // the suggestion for next time; a shared food has no per-user place for it yet
@@ -140,6 +149,13 @@ public class DiaryEntryServiceImpl extends ExtendableServiceImpl<DiaryEntry, Dia
     @Override
     @CommonTx
     public DiaryEntry change(DiaryEntry entry, double amount, String portionKey, String time) throws Exception {
+        return change(entry, amount, portionKey, time, null);
+    }
+
+    @Override
+    @CommonTx
+    public DiaryEntry change(DiaryEntry entry, double amount, String portionKey, String time, Boolean planned)
+            throws Exception {
         DiaryEntry current = own(entry);
         checkOpen(current.getDay());
         Amounts.Resolved resolved = Amounts.resolve(current.getFood(), amount, portionKey);
@@ -149,9 +165,54 @@ public class DiaryEntryServiceImpl extends ExtendableServiceImpl<DiaryEntry, Dia
         current.setGrams(resolved.grams());
         current.setFactor(resolved.factor());
         current.setTime(time == null || time.isBlank() ? null : time);
+        if (planned != null) {
+            current.setPlanned(planned || isAhead(current.getDay()));
+        }
         DiaryEntry saved = save(current);
         webhookEvents.entryChanged(saved);
         return saved;
+    }
+
+    @Override
+    @CommonTx
+    public DiaryEntry eaten(DiaryEntry entry) throws Exception {
+        DiaryEntry current = own(entry);
+        checkOpen(current.getDay());
+        if (isAhead(current.getDay())) {
+            throw new IllegalArgumentException("The day " + current.getDay() + " has not come yet");
+        }
+        if (!current.isPlanned()) {
+            return current;
+        }
+        current.setPlanned(false);
+        LocalDateTime now = LocalDateTime.now();
+        if (setting().dayOf(now).equals(current.getDay())) {
+            current.setTime(now.toLocalTime().withSecond(0).withNano(0).toString());
+        }
+        DiaryEntry saved = save(current);
+        webhookEvents.entryChanged(saved);
+        return saved;
+    }
+
+    @Override
+    @CommonTx
+    public void convertPlanned(LocalDate day) throws Exception {
+        for (DiaryEntry entry : findDay(day)) {
+            if (entry.isPlanned()) {
+                entry.setPlanned(false);
+                webhookEvents.entryChanged(save(entry));
+            }
+        }
+    }
+
+    @Override
+    @CommonTxReadOnly
+    public boolean isAhead(LocalDate day) throws Exception {
+        return day.isAfter(setting().dayOf(LocalDateTime.now()));
+    }
+
+    private UserSetting setting() throws Exception {
+        return settingService.getOrCreate(UserSetting.class);
     }
 
     @Override
@@ -209,6 +270,8 @@ public class DiaryEntryServiceImpl extends ExtendableServiceImpl<DiaryEntry, Dia
             copy.setMealGroup(mealGroup);
             copy.setPosition(position++);
             copy.setMatchMethod(MatchMethod.MANUAL);
+            // a copy ahead is a plan, a plan copied to today stays one; into a day before today it is eaten there
+            copy.setPlanned(isAhead(day) || source.isPlanned() && !day.isBefore(setting().dayOf(LocalDateTime.now())));
             DiaryEntry saved = save(copy);
             copies.add(saved);
             webhookEvents.entryAdded(saved);
@@ -250,6 +313,7 @@ public class DiaryEntryServiceImpl extends ExtendableServiceImpl<DiaryEntry, Dia
             part.setTime(entry.getTime());
             part.setMealGroup(group);
             part.setMatchMethod(MatchMethod.MANUAL);
+            part.setPlanned(entry.isPlanned());
             parts.add(save(part));
         }
         // the ingredients take the recipe's place in its group

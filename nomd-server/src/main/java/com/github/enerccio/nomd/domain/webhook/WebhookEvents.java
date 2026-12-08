@@ -384,6 +384,9 @@ public class WebhookEvents {
         if (entry.getTime() != null) {
             data.addProperty("time", entry.getTime());
         }
+        if (entry.isPlanned()) {
+            data.addProperty("planned", true);
+        }
         put(data, "energy", times(values.get(Nutrient.ENERGY), factor));
         put(data, "protein", times(values.get(Nutrient.PROTEIN), factor));
         put(data, "carbs", times(values.get(Nutrient.CARBS), factor));

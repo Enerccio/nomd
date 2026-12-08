@@ -38,6 +38,10 @@ public class DiaryDayServiceImpl extends ExtendableServiceImpl<DiaryDay, DiaryDa
     @Autowired
     private TrackingStartService trackingStart;
 
+    @Autowired
+    @Lazy
+    private com.github.enerccio.nomd.domain.service.DiaryEntryService diaryEntryService;
+
     @Override
     @CommonTxReadOnly
     public DiaryDay findDay(LocalDate day) throws Exception {
@@ -49,6 +53,10 @@ public class DiaryDayServiceImpl extends ExtendableServiceImpl<DiaryDay, DiaryDa
     public DiaryDay setCompleted(LocalDate day, boolean completed) throws Exception {
         DiaryDay row = dayRow(day);
         boolean finishing = completed && !row.isCompleted();
+        if (finishing) {
+            // what was planned and not marked eaten counts as eaten once the day is finished
+            diaryEntryService.convertPlanned(day);
+        }
         row.setCompleted(completed);
         DiaryDay saved = save(row);
         if (finishing) {

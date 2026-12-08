@@ -48,8 +48,33 @@ public interface DiaryEntryService extends ExtendableService<DiaryEntry, DiaryEn
     DiaryEntry add(LocalDate day, Food food, double amount, String portionKey, String mealGroup, String time,
                    MatchMethod method) throws Exception;
 
+    /**
+     * As {@link #add}, planned or not: an entry on a day after the user's today is planned whatever is asked
+     * ({@link DiaryEntry#isPlanned()}).
+     */
+    DiaryEntry add(LocalDate day, Food food, double amount, String portionKey, String mealGroup, String time,
+                   MatchMethod method, boolean planned) throws Exception;
+
     /** Changes an entry's amount, unit and time. */
     DiaryEntry change(DiaryEntry entry, double amount, String portionKey, String time) throws Exception;
+
+    /**
+     * Changes an entry's amount, unit and time, and whether it is planned ({@code null}: as it is). An entry of a day
+     * after the user's today stays planned.
+     */
+    DiaryEntry change(DiaryEntry entry, double amount, String portionKey, String time, Boolean planned) throws Exception;
+
+    /**
+     * Marks a planned entry eaten: an ordinary entry from then on, at the time now when its day is the user's today (it
+     * keeps its time on another day). An entry of a later day can't be eaten yet ({@link IllegalArgumentException}).
+     */
+    DiaryEntry eaten(DiaryEntry entry) throws Exception;
+
+    /** Makes the day's planned entries ordinary ones (when the day is finished). */
+    void convertPlanned(LocalDate day) throws Exception;
+
+    /** Whether the day is after the user's today: what is logged on it is planned. */
+    boolean isAhead(LocalDate day) throws Exception;
 
     /** Deletes the entries (to the trash). */
     void remove(List<DiaryEntry> entries) throws Exception;

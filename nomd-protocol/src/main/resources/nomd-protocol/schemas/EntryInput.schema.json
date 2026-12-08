@@ -26,6 +26,10 @@
     "time": {
       "type": "string",
       "pattern": "^\\d{1,2}:\\d{2}$"
+    },
+    "planned": {
+      "type": "boolean",
+      "description": "Logs it as planned, not eaten yet. On a day after the user's today it is planned anyway."
     }
   }
 }
