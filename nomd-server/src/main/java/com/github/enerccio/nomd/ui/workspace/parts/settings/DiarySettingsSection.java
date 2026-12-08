@@ -25,7 +25,7 @@ import com.vaadin.flow.component.checkbox.Checkbox;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.VaadinIcon;
-import com.vaadin.flow.component.textfield.NumberField;
+import com.github.enerccio.nomd.ui.components.FormulaField;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.data.value.ValueChangeMode;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -57,17 +57,17 @@ public class DiarySettingsSection {
 
     private final List<MealGroup> groups = new ArrayList<>();
     private final Div groupRows = new Div();
-    private final NumberField energyBelow = new NumberField();
-    private final NumberField energyAbove = new NumberField();
-    private final Map<Nutrient, NumberField> belowFields = new EnumMap<>(Nutrient.class);
-    private final Map<Nutrient, NumberField> aboveFields = new EnumMap<>(Nutrient.class);
+    private final FormulaField energyBelow = new FormulaField();
+    private final FormulaField energyAbove = new FormulaField();
+    private final Map<Nutrient, FormulaField> belowFields = new EnumMap<>(Nutrient.class);
+    private final Map<Nutrient, FormulaField> aboveFields = new EnumMap<>(Nutrient.class);
     private final Checkbox macrosAutomatic = new Checkbox();
-    private final NumberField proteinPercent = new NumberField();
-    private final NumberField carbsPercent = new NumberField();
-    private final NumberField fatPercent = new NumberField();
-    private final NumberField macroTolerance = new NumberField();
-    private final NumberField waterGoal = new NumberField();
-    private final NumberField waterGlass = new NumberField();
+    private final FormulaField proteinPercent = new FormulaField();
+    private final FormulaField carbsPercent = new FormulaField();
+    private final FormulaField fatPercent = new FormulaField();
+    private final FormulaField macroTolerance = new FormulaField();
+    private final FormulaField waterGoal = new FormulaField();
+    private final FormulaField waterGlass = new FormulaField();
     private final Span sharesSum = new Span();
     private final Div sharesRows = new Div();
     private final Div gramRows = new Div();
@@ -91,8 +91,8 @@ public class DiarySettingsSection {
                     @APILocals(name = "sharesRow", type = Div.class),
                     @APILocals(name = "fiberHint", type = Span.class),
                     @APILocals(name = "nutrient", type = Nutrient.class),
-                    @APILocals(name = "below", type = NumberField.class),
-                    @APILocals(name = "above", type = NumberField.class),
+                    @APILocals(name = "below", type = FormulaField.class),
+                    @APILocals(name = "above", type = FormulaField.class),
                     @APILocals(name = "row", type = Div.class),
                     @APILocals(name = "waterTitle", type = Span.class),
                     @APILocals(name = "waterHint", type = Span.class),
@@ -136,8 +136,8 @@ public class DiarySettingsSection {
         sharesRows.add(sharesRow, new Div(sharesSum), new Div(fiberHint));
         layout.add(macrosAutomatic, sharesRows, gramRows);
         for (Nutrient nutrient : NutrientWarning.MACROS) {
-            NumberField below = new NumberField();
-            NumberField above = new NumberField();
+            FormulaField below = new FormulaField();
+            FormulaField above = new FormulaField();
             limitField(below, NM_L.LABEL_WARN_BELOW, nutrient.getUnit().getSymbol());
             limitField(above, NM_L.LABEL_WARN_ABOVE, nutrient.getUnit().getSymbol());
             belowFields.put(nutrient, below);
@@ -184,9 +184,9 @@ public class DiarySettingsSection {
     /** A share of the energy budget, in percent. */
     @PublicAPI(from = "0.1.0",
             returns = @APIReturn(type = void.class),
-            parameters = {@APIParameter(name = "field", type = NumberField.class),
+            parameters = {@APIParameter(name = "field", type = FormulaField.class),
                     @APIParameter(name = "label", type = NM_L.class)})
-    private void shareField(NumberField field, NM_L label) {
+    private void shareField(FormulaField field, NM_L label) {
         field.setLabel(loc.getValue(label));
         field.setMin(0);
         field.setMax(100);
@@ -216,7 +216,7 @@ public class DiarySettingsSection {
         }
     }
 
-    private static double value(NumberField field) {
+    private static double value(FormulaField field) {
         return field.getValue() == null ? 0 : field.getValue();
     }
 
@@ -267,10 +267,10 @@ public class DiarySettingsSection {
 
     @PublicAPI(from = "0.1.0",
             returns = @APIReturn(type = void.class),
-            parameters = {@APIParameter(name = "field", type = NumberField.class),
+            parameters = {@APIParameter(name = "field", type = FormulaField.class),
                     @APIParameter(name = "label", type = NM_L.class),
                     @APIParameter(name = "unit", type = String.class)})
-    private void limitField(NumberField field, NM_L label, String unit) {
+    private void limitField(FormulaField field, NM_L label, String unit) {
         field.setLabel(loc.getValue(label));
         field.setMin(0);
         field.setClearButtonVisible(true);
@@ -281,11 +281,11 @@ public class DiarySettingsSection {
     @PublicAPI(from = "0.1.0",
             returns = @APIReturn(type = Div.class),
             parameters = {@APIParameter(name = "name", type = String.class),
-                    @APIParameter(name = "below", type = NumberField.class),
-                    @APIParameter(name = "above", type = NumberField.class)},
+                    @APIParameter(name = "below", type = FormulaField.class),
+                    @APIParameter(name = "above", type = FormulaField.class)},
             locals = {@APILocals(name = "label", type = Span.class),
                     @APILocals(name = "row", type = Div.class)})
-    private Div warningRow(String name, NumberField below, NumberField above) {
+    private Div warningRow(String name, FormulaField below, FormulaField above) {
         Span label = new Span(name);
         label.addClassName(NomdCssStyles.DIARY_SETTINGS_NAME);
         Div row = new Div(label, below, above);

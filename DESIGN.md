@@ -671,7 +671,11 @@ Extensions) and nomd's Food databases; **Update** works with the update watcher 
 - **A food** opens in place of its section's list, with an arrow back (`FoodItemView`): the name (a field when the
   food is the user's own, the title follows it as it is typed) and the category (picked from the user's categories or
   typed), Duplicate (a copy named "… [copy]", a new food beside the original), on a database food Edit for me (My
-  version once there is one), on the user's version Back to the original, and Save (only when something changed). Under it:
+  version once there is one), on the user's version Back to the original, Save (only when something changed), and on
+  the user's own food Merge into… (not a recipe: entries, ingredients and stack items move to a food of the same kind,
+  `FoodEditService.merge`, then the food goes to the trash) and Delete (to the trash). Every number field of the web UI
+  is a `FormulaField`: it also takes a calculation (`Formula`: `144/30`, `3*60`, + − × ÷, parentheses, a decimal
+  comma), shown as the result once the field is left. Under it:
   - the **barcodes**, typed in a small field (space-separated) and drawn (EAN-13, UPC-A, EAN-8; other codes as text);
   - the **portions** in a small table (+ adds one, name and grams typed in place) and the **default portion**:
     Default (the user's setting), Grams, or one of the portions. The selected portion is what "per portion" means

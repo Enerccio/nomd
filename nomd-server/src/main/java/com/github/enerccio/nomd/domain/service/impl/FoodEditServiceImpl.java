@@ -19,6 +19,7 @@ import com.github.enerccio.nomd.domain.service.DiaryEntryService;
 import com.github.enerccio.nomd.domain.service.FoodEditService;
 import com.github.enerccio.nomd.domain.service.FoodDescriptionService;
 import com.github.enerccio.nomd.domain.service.FoodService;
+import com.github.enerccio.nomd.domain.service.SupplementStackService;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import java.util.ArrayList;
@@ -51,6 +52,9 @@ public class FoodEditServiceImpl implements FoodEditService {
 
     @Autowired
     private ReferenceStore referenceStore;
+
+    @Autowired
+    private SupplementStackService supplementStackService;
 
     @Override
     @CommonTxReadOnly
@@ -377,6 +381,39 @@ public class FoodEditServiceImpl implements FoodEditService {
         int[] counts = {0, 0};
         recomputeUsing(original, Set.of(), false, new HashSet<>(), counts);
         return original;
+    }
+
+    @Override
+    @CommonTx
+    public Food merge(Food food, Food into) throws Exception {
+        Food from = food == null || food.getId() == null ? null : foodService.find(food.getId());
+        if (from == null || from.isDeleted() || !ownedByUser(from) || from.isRecipe()) {
+            throw new IllegalArgumentException("Not a food of the user");
+        }
+        Food target = into == null ? null : into.getId() == null ? foodService.cache(into)
+                : foodService.findVisible(into.getUuid());
+        Food version = foodService.versionOf(target);
+        if (version != null) {
+            target = version;
+        }
+        if (target == null || target.isRecipe() || target.getId().equals(from.getId())
+                || target.isPerUnit() != from.isPerUnit()) {
+            throw new IllegalArgumentException("Not a food to merge into");
+        }
+        moveEntries(from, target);
+        foodService.moveIngredients(from, target);
+        supplementStackService.replaceFood(from, target);
+        if (!target.isShared() && !from.getBarcodes().isEmpty()) {
+            Set<String> barcodes = new LinkedHashSet<>(target.getBarcodes());
+            if (barcodes.addAll(from.getBarcodes())) {
+                target.setBarcodes(new ArrayList<>(barcodes));
+                target = foodService.save(target);
+            }
+        }
+        foodService.delete(from, false);
+        int[] counts = {0, 0};
+        recomputeUsing(target, Set.of(), false, new HashSet<>(), counts);
+        return foodService.find(target.getId());
     }
 
     /** The user's diary entries of one food become entries of the other; the values an entry kept stay its own. */

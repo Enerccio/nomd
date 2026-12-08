@@ -30,7 +30,7 @@ import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.select.Select;
-import com.vaadin.flow.component.textfield.NumberField;
+import com.github.enerccio.nomd.ui.components.FormulaField;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.component.timepicker.TimePicker;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -279,9 +279,9 @@ public class SupplementsPart implements WorkspaceComponent {
     @PublicAPI(from = "0.1.0",
             returns = @APIReturn(type = Component.class),
             parameters = {@APIParameter(name = "line", type = SupplementsPart.Line.class)},
-            locals = {@APILocals(name = "field", type = NumberField.class)})
+            locals = {@APILocals(name = "field", type = FormulaField.class)})
     private Component amountField(Line line) {
-        NumberField field = new NumberField();
+        FormulaField field = new FormulaField();
         field.setValue(line.amount);
         field.setMin(0);
         field.setStep(0.5);

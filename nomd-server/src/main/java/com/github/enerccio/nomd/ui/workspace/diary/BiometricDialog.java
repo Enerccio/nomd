@@ -18,7 +18,7 @@ import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.component.select.Select;
-import com.vaadin.flow.component.textfield.NumberField;
+import com.github.enerccio.nomd.ui.components.FormulaField;
 import com.vaadin.flow.component.timepicker.TimePicker;
 import com.vaadin.flow.component.upload.Upload;
 import com.vaadin.flow.server.streams.InMemoryUploadHandler;
@@ -56,7 +56,7 @@ public class BiometricDialog extends Dialog {
     private final Biometric biometric;
     private final Runnable onSaved;
     private final Select<String> metric = new Select<>();
-    private final NumberField value = new NumberField();
+    private final FormulaField value = new FormulaField();
     private final TimePicker time = new TimePicker();
     private final Span unit = new Span();
     private final Upload upload = new Upload();

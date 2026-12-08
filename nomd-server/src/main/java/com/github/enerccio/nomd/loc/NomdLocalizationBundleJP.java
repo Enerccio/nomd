@@ -304,6 +304,10 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_EDIT_FOR_ME, "自分用に編集");
         setValue(NM_L.LABEL_MY_VERSION, "自分のバージョン");
         setValue(NM_L.LABEL_BACK_TO_ORIGINAL, "元に戻す");
+        setValue(NM_L.LABEL_MERGE_INTO_BUTTON, "統合先…");
+        setValue(NM_L.LABEL_MERGE_FOOD_TITLE, "%s を統合");
+        setValue(NM_L.LABEL_MERGE_INTO, "統合先の食品");
+        setValue(NM_L.LABEL_MERGE, "統合");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "アンインストール済み");
@@ -575,6 +579,7 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.ERROR_REVIEW_FAILED, "振り返りに失敗しました：%s");
         setValue(NM_L.ERROR_REVIEW_DAYS, "期間の最初と最後の日を選んでください。");
         setValue(NM_L.ERROR_REVIEW_TOO_LONG, "振り返りの対象は最大 %d 日です。");
+        setValue(NM_L.ERROR_NOT_A_NUMBER, "数値でも計算式でもありません（144/30、3*60）");
 
         // --- MSG ---
         setValue(NM_L.MSG_EXTENSION_INSTALLED_SUCCESS, "拡張機能を読み込みました。");
@@ -791,6 +796,11 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_BACK_TO_ORIGINAL_HINT, "%s の自分用バージョン：元の食品に戻す");
         setValue(NM_L.MSG_BACK_TO_ORIGINAL_CONFIRM, "日記の記録とレシピは元の %s に戻り、このバージョンはゴミ箱に移ります。戻しますか？");
         setValue(NM_L.MSG_BACK_TO_ORIGINAL_DONE, "元の食品に戻しました。");
+        setValue(NM_L.MSG_MERGE_INTO_HINT, "この食品（重複）を別の食品に統合します。日記の記録、レシピ、スタックはそちらに移り、この食品はゴミ箱に移ります");
+        setValue(NM_L.MSG_MERGE_FOOD_HINT, "この食品を含む日記の記録、レシピ、サプリメントのスタックは選んだ食品に移り、この食品はゴミ箱に移ります。サプリメントの記録は記録したときの値を保ちます。");
+        setValue(NM_L.MSG_FOOD_MERGED, "%s に統合しました。");
+        setValue(NM_L.MSG_DELETE_FOOD_CONFIRM, "%s はゴミ箱に移ります。記録された日は引き続き計算に含まれ、レシピでは材料として残ります。削除しますか？");
+        setValue(NM_L.MSG_FOOD_DELETED, "ゴミ箱に移しました。");
         setValue(NM_L.DESC_USERNAME, "あなたの名前：アカウントの氏名。ない場合はログイン名。");
         setValue(NM_L.DESC_LANGUAGE, "インターフェースの言語。回答に使う言語です。");
         setValue(NM_L.DESC_TODAY, "今日の日付。");

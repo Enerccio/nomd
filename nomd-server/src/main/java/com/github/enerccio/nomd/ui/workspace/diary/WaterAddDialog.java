@@ -7,7 +7,7 @@ import com.github.enerccio.nomd.loc.NM_L;
 import com.github.enerccio.nomd.ui.NomdCssStyles;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.dialog.Dialog;
-import com.vaadin.flow.component.textfield.NumberField;
+import com.github.enerccio.nomd.ui.components.FormulaField;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Configurable;
 
@@ -26,7 +26,7 @@ public class WaterAddDialog extends Dialog {
     private final DoubleConsumer onChange;
     private final boolean remove;
     private final double max;
-    private final NumberField amount = new NumberField();
+    private final FormulaField amount = new FormulaField();
 
     /**
      * @param initial  the ml offered first (the glass, at most what can be taken off)

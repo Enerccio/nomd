@@ -88,6 +88,8 @@ weights of the portions by count. Like a food, a recipe that is already in the d
 before, and the entries logged in a portion whose weight changed get the new grams. The recipes that use this one are computed
 again, and the ones that use them in turn.
 
+**Delete** at the top sends the recipe to the [trash](../trash.md) after you confirm; the days it is logged on still count it.
+
 ## The recipe assistant
 
 **Assistant** (in the header of a recipe of yours) opens a chat beside the recipe. It does not block the page, so you see the recipe

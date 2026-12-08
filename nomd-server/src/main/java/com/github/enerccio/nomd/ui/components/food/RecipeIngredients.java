@@ -26,7 +26,7 @@ import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.component.select.Select;
-import com.vaadin.flow.component.textfield.NumberField;
+import com.github.enerccio.nomd.ui.components.FormulaField;
 import com.vaadin.flow.component.treegrid.TreeGrid;
 import com.vaadin.flow.data.provider.hierarchy.TreeData;
 import com.vaadin.flow.data.provider.hierarchy.TreeDataProvider;
@@ -119,7 +119,7 @@ public class RecipeIngredients extends Div {
     private final TreeGrid<Row> grid = new TreeGrid<>();
     private final Map<Food, Map<Nutrient, Double>> nutrients = new HashMap<>();
     private ComboBox<Food> search;
-    private NumberField finalWeight;
+    private FormulaField finalWeight;
     // the piece the dish is weighed in: its weight is taken off the final weight (not saved with the recipe)
     private ComboBox<Cookware> container;
     private Checkbox withLid;
@@ -165,7 +165,7 @@ public class RecipeIngredients extends Div {
         grid.addItemDoubleClickListener(e -> onOpen.accept(e.getItem().food));
         grid.getElement().setAttribute("title", loc.getValue(NM_L.MSG_INGREDIENT_OPEN_HINT));
 
-        finalWeight = new NumberField(loc.getValue(NM_L.LABEL_FINAL_WEIGHT));
+        finalWeight = new FormulaField(loc.getValue(NM_L.LABEL_FINAL_WEIGHT));
         finalWeight.setMin(0);
         finalWeight.setSuffixComponent(new Span("g"));
         finalWeight.setClearButtonVisible(editable);
@@ -479,7 +479,7 @@ public class RecipeIngredients extends Div {
             returns = @APIReturn(type = Component.class),
             parameters = {@APIParameter(name = "row", type = RecipeIngredients.Row.class)},
             locals = {@APILocals(name = "line", type = RecipeIngredients.Line.class),
-                    @APILocals(name = "amount", type = NumberField.class),
+                    @APILocals(name = "amount", type = FormulaField.class),
                     @APILocals(name = "unit", type = Select.class),
                     @APILocals(name = "keys", type = List.class),
                     @APILocals(name = "portion", type = Portion.class),
@@ -489,7 +489,7 @@ public class RecipeIngredients extends Div {
         if (line == null || !editable) {
             return new Span(line == null ? row.amountText : amountText(line));
         }
-        NumberField amount = new NumberField();
+        FormulaField amount = new FormulaField();
         amount.setMin(0);
         amount.setValue(line.amount);
         amount.setValueChangeMode(ValueChangeMode.ON_CHANGE);

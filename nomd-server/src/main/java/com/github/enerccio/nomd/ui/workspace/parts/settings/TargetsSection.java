@@ -13,7 +13,7 @@ import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.grid.GridVariant;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Span;
-import com.vaadin.flow.component.textfield.NumberField;
+import com.github.enerccio.nomd.ui.components.FormulaField;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.data.value.ValueChangeMode;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -196,9 +196,9 @@ public class TargetsSection {
             parameters = {@APIParameter(name = "line", type = TargetsSection.Line.class),
                     @APIParameter(name = "value", type = Double.class),
                     @APIParameter(name = "set", type = Consumer.class)},
-            locals = {@APILocals(name = "field", type = NumberField.class)})
+            locals = {@APILocals(name = "field", type = FormulaField.class)})
     private Component field(Line line, Double value, Consumer<Double> set) {
-        NumberField field = new NumberField();
+        FormulaField field = new FormulaField();
         field.setValue(value);
         field.setMin(0);
         field.setClearButtonVisible(true);

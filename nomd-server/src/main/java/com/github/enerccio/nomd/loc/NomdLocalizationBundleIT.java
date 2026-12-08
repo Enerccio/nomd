@@ -304,6 +304,10 @@ public class NomdLocalizationBundleIT extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_EDIT_FOR_ME, "Modifica per me");
         setValue(NM_L.LABEL_MY_VERSION, "La mia versione");
         setValue(NM_L.LABEL_BACK_TO_ORIGINAL, "Torna all'originale");
+        setValue(NM_L.LABEL_MERGE_INTO_BUTTON, "Unisci a…");
+        setValue(NM_L.LABEL_MERGE_FOOD_TITLE, "Unisci %s");
+        setValue(NM_L.LABEL_MERGE_INTO, "All'alimento");
+        setValue(NM_L.LABEL_MERGE, "Unisci");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Disinstallato");
@@ -575,6 +579,7 @@ public class NomdLocalizationBundleIT extends TextBundleBase<NM_L> {
         setValue(NM_L.ERROR_REVIEW_FAILED, "Il resoconto non è riuscito: %s");
         setValue(NM_L.ERROR_REVIEW_DAYS, "Scegli il primo e l'ultimo giorno del periodo.");
         setValue(NM_L.ERROR_REVIEW_TOO_LONG, "Un resoconto copre al massimo %d giorni.");
+        setValue(NM_L.ERROR_NOT_A_NUMBER, "Non è un numero né un calcolo (144/30, 3*60)");
 
         // --- MSG ---
         setValue(NM_L.MSG_EXTENSION_INSTALLED_SUCCESS, "Estensione caricata con successo.");
@@ -791,6 +796,11 @@ public class NomdLocalizationBundleIT extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_BACK_TO_ORIGINAL_HINT, "La tua versione di %s: torna all'originale");
         setValue(NM_L.MSG_BACK_TO_ORIGINAL_CONFIRM, "Le tue voci del diario e le tue ricette tornano all'originale %s e questa versione va nel cestino. Tornare?");
         setValue(NM_L.MSG_BACK_TO_ORIGINAL_DONE, "Tornato all'originale.");
+        setValue(NM_L.MSG_MERGE_INTO_HINT, "Unisci questo alimento (un doppione) a un altro: le tue voci del diario, ricette e stack passano a esso, e questo va nel cestino");
+        setValue(NM_L.MSG_MERGE_FOOD_HINT, "Le tue voci del diario, ricette e stack di integratori con questo alimento passano a quello che scegli, e questo va nel cestino. Le voci di un integratore mantengono i valori con cui sono state registrate.");
+        setValue(NM_L.MSG_FOOD_MERGED, "Unito a %s.");
+        setValue(NM_L.MSG_DELETE_FOOD_CONFIRM, "%s va nel cestino. I giorni in cui è registrato continuano a contarlo e le ricette lo mantengono come ingrediente. Eliminarlo?");
+        setValue(NM_L.MSG_FOOD_DELETED, "Nel cestino.");
         setValue(NM_L.DESC_USERNAME, "Il tuo nome: il nome completo del tuo account, altrimenti il nome di accesso.");
         setValue(NM_L.DESC_LANGUAGE, "La lingua dell'interfaccia, quella in cui rispondere.");
         setValue(NM_L.DESC_TODAY, "La data di oggi.");

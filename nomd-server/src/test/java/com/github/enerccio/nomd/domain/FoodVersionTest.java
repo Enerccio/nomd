@@ -171,4 +171,42 @@ class FoodVersionTest extends NomdTestBase {
         foodEditService.setValue(foodService.find(zinc.getId()), Nutrient.ZINC, 50.0, null);
         assertThat(diaryService.totals(DAY.plusDays(2), DAY.plusDays(2)).get(Nutrient.ZINC)).isCloseTo(25, within(0.001));
     }
+
+    @Test
+    void aDuplicateIsMergedIntoTheFoodItRepeatsWithItsEntriesRecipesAndStacks() throws Exception {
+        login();
+        Food made = new Food();
+        made.setName(uniqueName("vitamin D3"));
+        made.setKind(FoodKind.SUPPLEMENT);
+        made.setUnitName("tablet");
+        Food kept = foodEditService.save(made, Map.of(Nutrient.VITAMIN_D, 50.0)).food();
+        Food duplicate = new Food();
+        duplicate.setName(uniqueName("vitamin D3 2000 IU"));
+        duplicate.setKind(FoodKind.SUPPLEMENT);
+        duplicate.setUnitName("tablet");
+        duplicate.setBarcodes(List.of("8594001234567"));
+        duplicate = foodEditService.save(duplicate, Map.of(Nutrient.VITAMIN_D, 50.0)).food();
+        diaryService.log(DAY, duplicate, 1, null, null);
+        SupplementStack stack = new SupplementStack();
+        stack.setName("Morning");
+        stack.setDays(Set.of());
+        stack = stackService.saveStack(stack, List.of(new SupplementStackService.Item(duplicate, 1, null)));
+
+        Food into = foodEditService.merge(duplicate, kept);
+        assertThat(into.getId()).isEqualTo(kept.getId());
+        assertThat(into.getBarcodes()).contains("8594001234567");
+        assertThat(foodService.find(duplicate.getId()).isDeleted()).isTrue();
+        assertThat(diaryService.findDay(DAY)).singleElement()
+                .satisfies(e -> assertThat(e.getFood().getId()).isEqualTo(kept.getId()));
+        assertThat(diaryService.totals(DAY, DAY).get(Nutrient.VITAMIN_D)).isCloseTo(50, within(0.001));
+        assertThat(stackService.items(stackService.find(stack.getId()))).singleElement()
+                .satisfies(i -> assertThat(i.food().getId()).isEqualTo(kept.getId()));
+
+        // a supplement does not go into a food, nor a food into itself
+        Food bread = new Food();
+        bread.setName(uniqueName("bread"));
+        Food savedBread = foodEditService.save(bread, Map.of(Nutrient.ENERGY, 250.0)).food();
+        assertThatThrownBy(() -> foodEditService.merge(kept, savedBread)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> foodEditService.merge(kept, kept)).isInstanceOf(IllegalArgumentException.class);
+    }
 }

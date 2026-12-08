@@ -31,6 +31,9 @@ public interface SupplementStackService extends ExtendableService<SupplementStac
     /** The stacks planned on the day, in their order. */
     List<SupplementStack> plannedOn(LocalDate day) throws Exception;
 
+    /** Puts the food {@code to} in place of {@code from} in the user's stacks; returns how many items changed. */
+    int replaceFood(Food from, Food to) throws Exception;
+
     /**
      * Takes the stack on the day: an entry of each item (at the stack's time, none in a group), marked with the stack.
      * Taking it again changes nothing. The day must not be completed.

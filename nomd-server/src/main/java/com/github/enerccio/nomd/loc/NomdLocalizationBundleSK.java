@@ -304,6 +304,10 @@ public class NomdLocalizationBundleSK extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_EDIT_FOR_ME, "Upraviť pre mňa");
         setValue(NM_L.LABEL_MY_VERSION, "Moja verzia");
         setValue(NM_L.LABEL_BACK_TO_ORIGINAL, "Späť k originálu");
+        setValue(NM_L.LABEL_MERGE_INTO_BUTTON, "Zlúčiť do…");
+        setValue(NM_L.LABEL_MERGE_FOOD_TITLE, "Zlúčiť %s");
+        setValue(NM_L.LABEL_MERGE_INTO, "Do potraviny");
+        setValue(NM_L.LABEL_MERGE, "Zlúčiť");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Odinštalované");
@@ -575,6 +579,7 @@ public class NomdLocalizationBundleSK extends TextBundleBase<NM_L> {
         setValue(NM_L.ERROR_REVIEW_FAILED, "Zhodnotenie zlyhalo: %s");
         setValue(NM_L.ERROR_REVIEW_DAYS, "Vyberte prvý a posledný deň obdobia.");
         setValue(NM_L.ERROR_REVIEW_TOO_LONG, "Zhodnotenie zahŕňa najviac %d dní.");
+        setValue(NM_L.ERROR_NOT_A_NUMBER, "Nie je číslo ani výpočet (144/30, 3*60)");
 
         // --- MSG ---
         setValue(NM_L.MSG_EXTENSION_INSTALLED_SUCCESS, "Rozšírenie bolo úspešne načítané.");
@@ -791,6 +796,11 @@ public class NomdLocalizationBundleSK extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_BACK_TO_ORIGINAL_HINT, "Vaša verzia potraviny %s: späť k originálu");
         setValue(NM_L.MSG_BACK_TO_ORIGINAL_CONFIRM, "Vaše záznamy v denníku a recepty sa vrátia k originálu %s a táto verzia pôjde do koša. Vrátiť sa?");
         setValue(NM_L.MSG_BACK_TO_ORIGINAL_DONE, "Späť pri origináli.");
+        setValue(NM_L.MSG_MERGE_INTO_HINT, "Zlúčiť túto potravinu (duplikát) do inej: vaše záznamy v denníku, recepty a sady prejdú na ňu a táto pôjde do koša");
+        setValue(NM_L.MSG_MERGE_FOOD_HINT, "Vaše záznamy v denníku, recepty a sady doplnkov s touto potravinou prejdú na tú, ktorú vyberiete, a táto pôjde do koša. Záznamy doplnku si ponechajú hodnoty, s ktorými boli zapísané.");
+        setValue(NM_L.MSG_FOOD_MERGED, "Zlúčené do %s.");
+        setValue(NM_L.MSG_DELETE_FOOD_CONFIRM, "%s pôjde do koša. Dni, keď je zapísaná, ju ďalej počítajú a recepty si ju ponechajú ako surovinu. Zmazať?");
+        setValue(NM_L.MSG_FOOD_DELETED, "V koši.");
         setValue(NM_L.DESC_USERNAME, "Vaše meno: celé meno vášho účtu, inak prihlasovacie meno.");
         setValue(NM_L.DESC_LANGUAGE, "Jazyk rozhrania, v ktorom sa má odpovedať.");
         setValue(NM_L.DESC_TODAY, "Dnešný dátum.");

@@ -245,7 +245,58 @@ public class FoodItemView {
             saveButton.setEnabled(false);
             header.add(saveButton);
         }
+        addRemoveButtons(header);
         return header;
+    }
+
+    /** The user's own food gets Merge into… (not a recipe) and Delete. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "header", type = Div.class)},
+            locals = {@APILocals(name = "name", type = String.class),
+                    @APILocals(name = "merge", type = Button.class),
+                    @APILocals(name = "delete", type = Button.class)})
+    private void addRemoveButtons(Div header) {
+        if (!editable || food.getId() == null || food.isTransient()) {
+            return;
+        }
+        String name = food.displayName(loc.getCurrentLanguage().code());
+        if (!food.isRecipe()) {
+            Button merge = new Button(loc.getValue(NM_L.LABEL_MERGE_INTO_BUTTON), VaadinIcon.COMPRESS_SQUARE.create(),
+                    e -> leave(() -> new MergeFoodDialog(food, this::merged).open()));
+            merge.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
+            merge.setTooltipText(loc.getValue(NM_L.MSG_MERGE_INTO_HINT));
+            header.add(merge);
+        }
+        Button delete = new Button(loc.getValue(L.LABEL_DELETE), VaadinIcon.TRASH.create(),
+                e -> ConfirmDialog.show(String.format(loc.getLocale(), loc.getValue(NM_L.MSG_DELETE_FOOD_CONFIRM), name),
+                        this::delete, () -> { }));
+        delete.addThemeVariants(ButtonVariant.LUMO_TERTIARY, ButtonVariant.LUMO_ERROR);
+        header.add(delete);
+    }
+
+    /** After a merge: the food it went into. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "into", type = Food.class)})
+    private void merged(Food into) {
+        Notification.success(String.format(loc.getLocale(), loc.getValue(NM_L.MSG_FOOD_MERGED),
+                into.displayName(loc.getCurrentLanguage().code())));
+        onOpen.accept(into);
+    }
+
+    /** The food to the trash, back to the list. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            locals = {@APILocals(name = "e", type = Exception.class)})
+    private void delete() {
+        try {
+            foodService.delete(foodService.find(food.getId()), false);
+            Notification.success(loc.getValue(NM_L.MSG_FOOD_DELETED));
+            onBack.run();
+        } catch (Exception e) {
+            UIUtils.internalServerError(loc, e);
+        }
     }
 
     @PublicAPI(from = "0.1.0",

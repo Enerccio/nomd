@@ -33,7 +33,7 @@ import com.vaadin.flow.component.html.H4;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.select.Select;
 import com.vaadin.flow.component.textfield.IntegerField;
-import com.vaadin.flow.component.textfield.NumberField;
+import com.github.enerccio.nomd.ui.components.FormulaField;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Configurable;
 
@@ -85,15 +85,15 @@ public class UserProfileSection {
     private WeightField targetWeight;
     private WeightField leanMass;
     private Select<BmrFormula> formula;
-    private NumberField customBmr;
+    private FormulaField customBmr;
     private Checkbox computeTdee;
     private Select<ActivityLevel> activityLevel;
     private Checkbox exerciseNotBudgeted;
     private Span exerciseHint;
-    private NumberField limit;
+    private FormulaField limit;
     private Checkbox automatic;
     private Span automaticHint;
-    private NumberField change;
+    private FormulaField change;
     private Span bmrValue;
     private Span tdeeValue;
     private Span limitValue;
@@ -161,7 +161,7 @@ public class UserProfileSection {
         formula.setItems(BmrFormula.values());
         formula.setItemLabelGenerator(this::formulaLabel);
         formula.addValueChangeListener(e -> changed());
-        customBmr = new NumberField(loc.getValue(NM_L.LABEL_CUSTOM_BMR));
+        customBmr = new FormulaField(loc.getValue(NM_L.LABEL_CUSTOM_BMR));
         customBmr.setMin(1);
         customBmr.setSuffixComponent(new Span("kcal"));
         customBmr.addValueChangeListener(e -> changed());
@@ -177,14 +177,14 @@ public class UserProfileSection {
         exerciseNotBudgeted.addValueChangeListener(e -> changed());
         exerciseHint = hint();
 
-        limit = new NumberField(loc.getValue(NM_L.LABEL_DAILY_CALORIE_LIMIT));
+        limit = new FormulaField(loc.getValue(NM_L.LABEL_DAILY_CALORIE_LIMIT));
         limit.setMin(1);
         limit.setSuffixComponent(new Span("kcal"));
         limit.addValueChangeListener(e -> changed());
         automatic = new Checkbox(loc.getValue(L.LABEL_AUTOMATIC));
         automatic.addValueChangeListener(e -> changed());
         automaticHint = hint();
-        change = new NumberField();
+        change = new FormulaField();
         change.setMin(EnergyProfileService.MIN_CHANGE);
         change.setStep(50);
         change.setStepButtonsVisible(true);
@@ -621,21 +621,21 @@ public class UserProfileSection {
     @PublicAPI(from = "0.1.0",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "dialog", type = Dialog.class),
-                    @APILocals(name = "weight", type = NumberField.class),
-                    @APILocals(name = "bodyFat", type = NumberField.class),
+                    @APILocals(name = "weight", type = FormulaField.class),
+                    @APILocals(name = "bodyFat", type = FormulaField.class),
                     @APILocals(name = "save", type = Button.class),
                     @APILocals(name = "cancel", type = Button.class)})
     private void openWeightDialog() {
         Dialog dialog = new Dialog();
         dialog.setHeaderTitle(loc.getValue(NM_L.LABEL_ENTER_WEIGHT));
-        NumberField weight = new NumberField(loc.getValue(NM_L.LABEL_WEIGHT));
+        FormulaField weight = new FormulaField(loc.getValue(NM_L.LABEL_WEIGHT));
         weight.setMin(1);
         weight.setRequiredIndicatorVisible(true);
         weight.setSuffixComponent(new Span(loc.getValue(shownWeightUnit.getLabel())));
         if (profile != null && profile.weight() != null) {
             weight.setValue(round(toShown(profile.weight().getValue())));
         }
-        NumberField bodyFat = new NumberField(loc.getValue(NM_L.LABEL_BODY_FAT));
+        FormulaField bodyFat = new FormulaField(loc.getValue(NM_L.LABEL_BODY_FAT));
         bodyFat.setMin(1);
         bodyFat.setMax(80);
         bodyFat.setSuffixComponent(new Span("%"));

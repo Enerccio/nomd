@@ -304,6 +304,10 @@ public class NomdLocalizationBundleCZ extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_EDIT_FOR_ME, "Upravit pro mě");
         setValue(NM_L.LABEL_MY_VERSION, "Moje verze");
         setValue(NM_L.LABEL_BACK_TO_ORIGINAL, "Zpět k originálu");
+        setValue(NM_L.LABEL_MERGE_INTO_BUTTON, "Sloučit do…");
+        setValue(NM_L.LABEL_MERGE_FOOD_TITLE, "Sloučit %s");
+        setValue(NM_L.LABEL_MERGE_INTO, "Do potraviny");
+        setValue(NM_L.LABEL_MERGE, "Sloučit");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Odinstalováno");
@@ -575,6 +579,7 @@ public class NomdLocalizationBundleCZ extends TextBundleBase<NM_L> {
         setValue(NM_L.ERROR_REVIEW_FAILED, "Zhodnocení se nezdařilo: %s");
         setValue(NM_L.ERROR_REVIEW_DAYS, "Vyberte první a poslední den období.");
         setValue(NM_L.ERROR_REVIEW_TOO_LONG, "Zhodnocení zahrne nejvýše %d dní.");
+        setValue(NM_L.ERROR_NOT_A_NUMBER, "Není číslo ani výpočet (144/30, 3*60)");
 
         // --- MSG ---
         setValue(NM_L.MSG_EXTENSION_INSTALLED_SUCCESS, "Rozšíření bylo úspěšně načteno.");
@@ -791,6 +796,11 @@ public class NomdLocalizationBundleCZ extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_BACK_TO_ORIGINAL_HINT, "Vaše verze potraviny %s: zpět k originálu");
         setValue(NM_L.MSG_BACK_TO_ORIGINAL_CONFIRM, "Vaše záznamy v deníku a recepty se vrátí k originálu %s a tato verze půjde do koše. Vrátit se?");
         setValue(NM_L.MSG_BACK_TO_ORIGINAL_DONE, "Zpět u originálu.");
+        setValue(NM_L.MSG_MERGE_INTO_HINT, "Sloučit tuto potravinu (duplikát) do jiné: vaše záznamy v deníku, recepty a sady přejdou na ni a tato půjde do koše");
+        setValue(NM_L.MSG_MERGE_FOOD_HINT, "Vaše záznamy v deníku, recepty a sady doplňků s touto potravinou přejdou na tu, kterou vyberete, a tato půjde do koše. Záznamy doplňku si ponechají hodnoty, se kterými byly zapsány.");
+        setValue(NM_L.MSG_FOOD_MERGED, "Sloučeno do %s.");
+        setValue(NM_L.MSG_DELETE_FOOD_CONFIRM, "%s půjde do koše. Dny, kdy je zapsaná, ji dál počítají a recepty si ji ponechají jako surovinu. Smazat?");
+        setValue(NM_L.MSG_FOOD_DELETED, "V koši.");
         setValue(NM_L.DESC_USERNAME, "Vaše jméno: celé jméno účtu, jinak přihlašovací jméno.");
         setValue(NM_L.DESC_LANGUAGE, "Jazyk rozhraní, ve kterém se má odpovídat.");
         setValue(NM_L.DESC_TODAY, "Dnešní datum.");

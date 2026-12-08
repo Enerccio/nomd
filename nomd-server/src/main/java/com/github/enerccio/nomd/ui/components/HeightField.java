@@ -6,7 +6,7 @@ import com.vaadin.flow.component.customfield.CustomField;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.select.Select;
 import com.vaadin.flow.component.textfield.IntegerField;
-import com.vaadin.flow.component.textfield.NumberField;
+import com.github.enerccio.nomd.ui.components.FormulaField;
 
 import java.util.function.Function;
 
@@ -16,9 +16,9 @@ import java.util.function.Function;
  */
 public class HeightField extends CustomField<Double> {
 
-    private final NumberField cm = new NumberField();
+    private final FormulaField cm = new FormulaField();
     private final IntegerField feet = new IntegerField();
-    private final NumberField inches = new NumberField();
+    private final FormulaField inches = new FormulaField();
     private final Select<HeightUnit> unit = new Select<>();
 
     public HeightField(String label, Function<HeightUnit, String> unitLabel, String feetSuffix, String inchesSuffix) {

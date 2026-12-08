@@ -32,7 +32,7 @@ database) keeps the sort you left it in, also the next time you log in. A click 
 ## A food's view
 
 A food opens in place of the list. At the top are the arrow **Back**, the food's name, **Duplicate** (a copy named *name
-[copy]*, opened at once) and **Save**, which is dimmed until you change something.
+[copy]*, opened at once), **Save**, which is dimmed until you change something, and [Merge into… and Delete](#merging-and-deleting).
 
 ![A custom food open: portions, rings and label](../../images/foods-custom-food.png)
 
@@ -146,6 +146,17 @@ Saving a food that is already used changes the past too, and nomd tells you befo
 
 Confirm with **Save the food?** or go back to editing. A change of only the name or the category changes nothing in the diary.
 After saving you are told *Food saved.*, and how many diary entries follow the new portion weights.
+
+## Merging and deleting
+
+**Merge into…** is for a food you have twice, for example a supplement the assistant made again under a slightly different
+name. Pick the food to keep (yours, or a database's, of the same kind: a supplement goes into a supplement) and press
+**Merge**: your diary entries, the recipes and the supplement stacks with this food move to it, the barcodes it lacked are
+added to it, and this one goes to the [trash](../trash.md). An entry logged in a portion the kept food does not have keeps
+its grams; a supplement's entries keep the values they were logged with.
+
+**Delete** sends the food to the [trash](../trash.md) after you confirm. The days it is logged on still count it, and your
+recipes keep it as an ingredient; to move those to another food, merge it instead.
 
 ## Foods from photos
 

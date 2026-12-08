@@ -106,6 +106,17 @@ public interface FoodEditService {
      */
     Food revert(Food version) throws Exception;
 
+    /**
+     * Merges the user's own food (not a recipe) into another one of the same kind (the user's or a database's, the user's
+     * version of it when they have one): the user's diary entries, recipe ingredients and stack items move to it (an
+     * entry in a portion it does not have keeps its grams; a supplement's entry keeps the values it was logged with), an
+     * own target gets the barcodes it lacked, the recipes are computed again and the food goes to the trash. Returns the
+     * target.
+     *
+     * @throws IllegalArgumentException when either is not such a food, or they are the same
+     */
+    Food merge(Food food, Food into) throws Exception;
+
     /** The categories of the user's foods, sorted, for picking one. */
     List<String> categories() throws Exception;
 

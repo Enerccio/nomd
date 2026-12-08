@@ -29,7 +29,7 @@ import com.vaadin.flow.component.html.Image;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.component.notification.Notification;
-import com.vaadin.flow.component.textfield.NumberField;
+import com.github.enerccio.nomd.ui.components.FormulaField;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.component.upload.Upload;
 import com.vaadin.flow.server.StreamResource;
@@ -69,8 +69,8 @@ public class KitchenwarePart implements WorkspaceComponent {
     private final Div photoBox = new Div();
     private final Upload upload = new Upload();
     private final TextField name = new TextField();
-    private final NumberField emptyWeight = new NumberField();
-    private final NumberField lidWeight = new NumberField();
+    private final FormulaField emptyWeight = new FormulaField();
+    private final FormulaField lidWeight = new FormulaField();
     private final Button delete = new Button();
     private Cookware edited;
     private String photoName;
@@ -159,9 +159,9 @@ public class KitchenwarePart implements WorkspaceComponent {
 
     @PublicAPI(from = "0.1.0",
             returns = @APIReturn(type = void.class),
-            parameters = {@APIParameter(name = "field", type = NumberField.class),
+            parameters = {@APIParameter(name = "field", type = FormulaField.class),
                     @APIParameter(name = "label", type = NM_L.class)})
-    private void weightField(NumberField field, NM_L label) {
+    private void weightField(FormulaField field, NM_L label) {
         field.setLabel(loc.getValue(label));
         field.setMin(0);
         field.setSuffixComponent(new Span("g"));

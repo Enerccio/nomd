@@ -66,6 +66,9 @@ Below the tabs:
   that ends your other sessions and saved logins.
 - **Logout**.
 
+A number field also takes a calculation: type *144/30* or *3\*60* (also with **+**, **−**, parentheses and a decimal comma)
+and it becomes the result when you leave the field. Something that is neither a number nor a calculation marks the field red.
+
 Most tabs save what you do as you do it. **Settings** has a **Save** button and a **Discard Changes** button: with changes you
 did not save, nomd tells you to save or discard them before you can leave the tab.
 

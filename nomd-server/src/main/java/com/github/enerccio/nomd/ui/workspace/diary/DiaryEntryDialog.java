@@ -24,7 +24,7 @@ import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.select.Select;
-import com.vaadin.flow.component.textfield.NumberField;
+import com.github.enerccio.nomd.ui.components.FormulaField;
 import com.vaadin.flow.component.timepicker.TimePicker;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Configurable;
@@ -70,7 +70,7 @@ public class DiaryEntryDialog extends Dialog {
     private final Runnable onSaved;
 
     private final ComboBox<Food> search = new ComboBox<>();
-    private final NumberField amount = new NumberField();
+    private final FormulaField amount = new FormulaField();
     private final Select<String> unit = new Select<>();
     private final TimePicker time = new TimePicker();
     private final Span weight = new Span();

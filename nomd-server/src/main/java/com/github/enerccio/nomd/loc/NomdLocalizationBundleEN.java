@@ -303,6 +303,10 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_EDIT_FOR_ME, "Edit for me");
         setValue(NM_L.LABEL_MY_VERSION, "My version");
         setValue(NM_L.LABEL_BACK_TO_ORIGINAL, "Back to the original");
+        setValue(NM_L.LABEL_MERGE_INTO_BUTTON, "Merge into…");
+        setValue(NM_L.LABEL_MERGE_FOOD_TITLE, "Merge %s");
+        setValue(NM_L.LABEL_MERGE_INTO, "Into the food");
+        setValue(NM_L.LABEL_MERGE, "Merge");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Uninstalled");
@@ -574,6 +578,7 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.ERROR_REVIEW_FAILED, "The review failed: %s");
         setValue(NM_L.ERROR_REVIEW_DAYS, "Pick the first and the last day of the period.");
         setValue(NM_L.ERROR_REVIEW_TOO_LONG, "A review covers at most %d days.");
+        setValue(NM_L.ERROR_NOT_A_NUMBER, "Not a number or a calculation (144/30, 3*60)");
 
         // --- MSG ---
         setValue(NM_L.MSG_EXTENSION_INSTALLED_SUCCESS, "Extension loaded successfully.");
@@ -790,6 +795,11 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_BACK_TO_ORIGINAL_HINT, "Your version of %s: go back to the original");
         setValue(NM_L.MSG_BACK_TO_ORIGINAL_CONFIRM, "Your diary entries and recipes go back to the original %s and this version goes to the trash. Go back?");
         setValue(NM_L.MSG_BACK_TO_ORIGINAL_DONE, "Back to the original.");
+        setValue(NM_L.MSG_MERGE_INTO_HINT, "Merge this food (a duplicate) into another one: your diary entries, recipes and stacks move to it, and this one goes to the trash");
+        setValue(NM_L.MSG_MERGE_FOOD_HINT, "Your diary entries, recipes and supplement stacks with this food move to the food you pick, and this one goes to the trash. A supplement's entries keep the values they were logged with.");
+        setValue(NM_L.MSG_FOOD_MERGED, "Merged into %s.");
+        setValue(NM_L.MSG_DELETE_FOOD_CONFIRM, "%s goes to the trash. The days it is logged on still count it, and recipes keep it as an ingredient. Delete it?");
+        setValue(NM_L.MSG_FOOD_DELETED, "In the trash.");
         setValue(NM_L.DESC_USERNAME, "Your name: the full name of your account, else the login.");
         setValue(NM_L.DESC_LANGUAGE, "The language of the interface, the one to answer in.");
         setValue(NM_L.DESC_TODAY, "Today's date.");

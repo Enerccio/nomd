@@ -304,6 +304,10 @@ public class NomdLocalizationBundleDE extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_EDIT_FOR_ME, "Für mich bearbeiten");
         setValue(NM_L.LABEL_MY_VERSION, "Meine Version");
         setValue(NM_L.LABEL_BACK_TO_ORIGINAL, "Zurück zum Original");
+        setValue(NM_L.LABEL_MERGE_INTO_BUTTON, "Zusammenführen mit…");
+        setValue(NM_L.LABEL_MERGE_FOOD_TITLE, "%s zusammenführen");
+        setValue(NM_L.LABEL_MERGE_INTO, "Mit dem Lebensmittel");
+        setValue(NM_L.LABEL_MERGE, "Zusammenführen");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Deinstalliert");
@@ -575,6 +579,7 @@ public class NomdLocalizationBundleDE extends TextBundleBase<NM_L> {
         setValue(NM_L.ERROR_REVIEW_FAILED, "Der Rückblick ist fehlgeschlagen: %s");
         setValue(NM_L.ERROR_REVIEW_DAYS, "Wähle den ersten und den letzten Tag des Zeitraums.");
         setValue(NM_L.ERROR_REVIEW_TOO_LONG, "Ein Rückblick umfasst höchstens %d Tage.");
+        setValue(NM_L.ERROR_NOT_A_NUMBER, "Keine Zahl und keine Rechnung (144/30, 3*60)");
 
         // --- MSG ---
         setValue(NM_L.MSG_EXTENSION_INSTALLED_SUCCESS, "Erweiterung erfolgreich geladen.");
@@ -791,6 +796,11 @@ public class NomdLocalizationBundleDE extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_BACK_TO_ORIGINAL_HINT, "Ihre Version von %s: zurück zum Original");
         setValue(NM_L.MSG_BACK_TO_ORIGINAL_CONFIRM, "Ihre Tagebucheinträge und Rezepte gehen zurück auf das Original %s, und diese Version kommt in den Papierkorb. Zurück?");
         setValue(NM_L.MSG_BACK_TO_ORIGINAL_DONE, "Zurück beim Original.");
+        setValue(NM_L.MSG_MERGE_INTO_HINT, "Dieses Lebensmittel (ein Duplikat) mit einem anderen zusammenführen: Ihre Tagebucheinträge, Rezepte und Stacks gehen auf es über, und dieses kommt in den Papierkorb");
+        setValue(NM_L.MSG_MERGE_FOOD_HINT, "Ihre Tagebucheinträge, Rezepte und Supplement-Stacks mit diesem Lebensmittel gehen auf das gewählte über, und dieses kommt in den Papierkorb. Die Einträge eines Supplements behalten die Werte, mit denen sie eingetragen wurden.");
+        setValue(NM_L.MSG_FOOD_MERGED, "Zusammengeführt mit %s.");
+        setValue(NM_L.MSG_DELETE_FOOD_CONFIRM, "%s kommt in den Papierkorb. Die Tage, an denen es eingetragen ist, zählen es weiter, und Rezepte behalten es als Zutat. Löschen?");
+        setValue(NM_L.MSG_FOOD_DELETED, "Im Papierkorb.");
         setValue(NM_L.DESC_USERNAME, "Dein Name: der vollständige Name deines Kontos, sonst der Login.");
         setValue(NM_L.DESC_LANGUAGE, "Die Sprache der Oberfläche, in der geantwortet werden soll.");
         setValue(NM_L.DESC_TODAY, "Das heutige Datum.");

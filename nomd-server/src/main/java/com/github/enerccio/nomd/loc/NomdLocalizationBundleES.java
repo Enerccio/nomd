@@ -304,6 +304,10 @@ public class NomdLocalizationBundleES extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_EDIT_FOR_ME, "Editar para mí");
         setValue(NM_L.LABEL_MY_VERSION, "Mi versión");
         setValue(NM_L.LABEL_BACK_TO_ORIGINAL, "Volver al original");
+        setValue(NM_L.LABEL_MERGE_INTO_BUTTON, "Fusionar con…");
+        setValue(NM_L.LABEL_MERGE_FOOD_TITLE, "Fusionar %s");
+        setValue(NM_L.LABEL_MERGE_INTO, "Con el alimento");
+        setValue(NM_L.LABEL_MERGE, "Fusionar");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Desinstalado");
@@ -575,6 +579,7 @@ public class NomdLocalizationBundleES extends TextBundleBase<NM_L> {
         setValue(NM_L.ERROR_REVIEW_FAILED, "La revisión ha fallado: %s");
         setValue(NM_L.ERROR_REVIEW_DAYS, "Elige el primer y el último día del periodo.");
         setValue(NM_L.ERROR_REVIEW_TOO_LONG, "Una revisión abarca como máximo %d días.");
+        setValue(NM_L.ERROR_NOT_A_NUMBER, "No es un número ni un cálculo (144/30, 3*60)");
 
         // --- MSG ---
         setValue(NM_L.MSG_EXTENSION_INSTALLED_SUCCESS, "Extensión cargada correctamente.");
@@ -791,6 +796,11 @@ public class NomdLocalizationBundleES extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_BACK_TO_ORIGINAL_HINT, "Tu versión de %s: volver al original");
         setValue(NM_L.MSG_BACK_TO_ORIGINAL_CONFIRM, "Tus entradas del diario y tus recetas vuelven al original %s y esta versión va a la papelera. ¿Volver?");
         setValue(NM_L.MSG_BACK_TO_ORIGINAL_DONE, "De vuelta al original.");
+        setValue(NM_L.MSG_MERGE_INTO_HINT, "Fusiona este alimento (un duplicado) con otro: tus entradas del diario, recetas y pilas pasan a él, y este va a la papelera");
+        setValue(NM_L.MSG_MERGE_FOOD_HINT, "Tus entradas del diario, recetas y pilas de suplementos con este alimento pasan al que elijas, y este va a la papelera. Las entradas de un suplemento conservan los valores con los que se registraron.");
+        setValue(NM_L.MSG_FOOD_MERGED, "Fusionado con %s.");
+        setValue(NM_L.MSG_DELETE_FOOD_CONFIRM, "%s va a la papelera. Los días en que está registrado lo siguen contando y las recetas lo conservan como ingrediente. ¿Eliminarlo?");
+        setValue(NM_L.MSG_FOOD_DELETED, "En la papelera.");
         setValue(NM_L.DESC_USERNAME, "Tu nombre: el nombre completo de tu cuenta o, si no, el nombre de usuario.");
         setValue(NM_L.DESC_LANGUAGE, "El idioma de la interfaz, el que se debe usar para responder.");
         setValue(NM_L.DESC_TODAY, "La fecha de hoy.");

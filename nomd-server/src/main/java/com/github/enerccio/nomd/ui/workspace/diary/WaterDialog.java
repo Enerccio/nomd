@@ -11,7 +11,7 @@ import com.github.enerccio.nomd.loc.NM_L;
 import com.github.enerccio.nomd.ui.NomdCssStyles;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.dialog.Dialog;
-import com.vaadin.flow.component.textfield.NumberField;
+import com.github.enerccio.nomd.ui.components.FormulaField;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Configurable;
 
@@ -29,7 +29,7 @@ public class WaterDialog extends Dialog {
 
     private final LocalDate day;
     private final Runnable onSaved;
-    private final NumberField amount = new NumberField();
+    private final FormulaField amount = new FormulaField();
 
     /**
      * @param current the ml drunk on the day now

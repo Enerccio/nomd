@@ -21,7 +21,7 @@ import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.select.Select;
-import com.vaadin.flow.component.textfield.NumberField;
+import com.github.enerccio.nomd.ui.components.FormulaField;
 import com.vaadin.flow.component.timepicker.TimePicker;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Configurable;
@@ -60,9 +60,9 @@ public class ExerciseDialog extends Dialog {
     private final Runnable onSaved;
     private final ComboBox<ActivityCatalog.Family> family = new ComboBox<>();
     private final Select<Activity> effort = new Select<>();
-    private final NumberField minutes = new NumberField();
+    private final FormulaField minutes = new FormulaField();
     private final TimePicker time = new TimePicker();
-    private final NumberField energy = new NumberField();
+    private final FormulaField energy = new FormulaField();
     private final Span estimate = new Span();
     private Double weight;
 

@@ -4,7 +4,7 @@ import com.github.enerccio.nomd.domain.collections.WeightUnit;
 import com.github.enerccio.nomd.ui.NomdCssStyles;
 import com.vaadin.flow.component.customfield.CustomField;
 import com.vaadin.flow.component.select.Select;
-import com.vaadin.flow.component.textfield.NumberField;
+import com.github.enerccio.nomd.ui.components.FormulaField;
 
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -15,7 +15,7 @@ import java.util.function.Function;
  */
 public class WeightField extends CustomField<Double> {
 
-    private final NumberField number = new NumberField();
+    private final FormulaField number = new FormulaField();
     private final Select<WeightUnit> unit = new Select<>();
     private Consumer<WeightUnit> unitListener = u -> { };
 

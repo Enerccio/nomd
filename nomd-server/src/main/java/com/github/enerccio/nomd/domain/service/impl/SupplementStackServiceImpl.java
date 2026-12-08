@@ -99,6 +99,30 @@ public class SupplementStackServiceImpl extends ExtendableServiceImpl<Supplement
 
     @Override
     @CommonTx
+    public int replaceFood(Food from, Food to) throws Exception {
+        int count = 0;
+        for (SupplementStack stack : findStacks()) {
+            boolean changed = false;
+            List<SupplementStack.Item> items = new ArrayList<>();
+            for (SupplementStack.Item item : stack.getItems()) {
+                if (from.getId().equals(item.food())) {
+                    items.add(new SupplementStack.Item(to.getId(), item.amount(), item.portion()));
+                    changed = true;
+                    count++;
+                } else {
+                    items.add(item);
+                }
+            }
+            if (changed) {
+                stack.setItems(items);
+                save(stack);
+            }
+        }
+        return count;
+    }
+
+    @Override
+    @CommonTx
     public List<DiaryEntry> take(SupplementStack stack, LocalDate day) throws Exception {
         trackingStart.checkOpen(day);
         List<DiaryEntry> taken = entries(stack, day);

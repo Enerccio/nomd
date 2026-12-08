@@ -10,7 +10,7 @@ import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.VaadinIcon;
-import com.vaadin.flow.component.textfield.NumberField;
+import com.github.enerccio.nomd.ui.components.FormulaField;
 import com.vaadin.flow.data.value.ValueChangeMode;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Configurable;
@@ -141,12 +141,12 @@ public class NutrientDetails extends Div {
     @PublicAPI(from = "0.1.0",
             returns = @APIReturn(type = Div.class),
             parameters = {@APIParameter(name = "nutrient", type = Nutrient.class)},
-            locals = {@APILocals(name = "field", type = NumberField.class),
+            locals = {@APILocals(name = "field", type = FormulaField.class),
                     @APILocals(name = "amount", type = Double.class),
                     @APILocals(name = "name", type = Span.class),
                     @APILocals(name = "line", type = Div.class)})
     private Div field(Nutrient nutrient) {
-        NumberField field = new NumberField();
+        FormulaField field = new FormulaField();
         field.addThemeName("small");
         field.setMin(0);
         field.setSuffixComponent(new Span(nutrient.getUnit().getSymbol()));

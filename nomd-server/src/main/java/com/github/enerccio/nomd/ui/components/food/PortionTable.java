@@ -13,7 +13,7 @@ import com.vaadin.flow.component.grid.GridVariant;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.VaadinIcon;
-import com.vaadin.flow.component.textfield.NumberField;
+import com.github.enerccio.nomd.ui.components.FormulaField;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.data.value.ValueChangeMode;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -44,7 +44,7 @@ public class PortionTable extends Div {
     private final boolean recipe;
     private Double finalWeight;
     // the grams fields of the rows, to show the weight a count gives as the final weight changes
-    private final Map<String, NumberField> gramsFields = new HashMap<>();
+    private final Map<String, FormulaField> gramsFields = new HashMap<>();
     // rows are the portions' keys, so a portion edited (a new record) stays the same row
     private final Grid<String> grid = new Grid<>();
     private List<Portion> portions = new ArrayList<>();
@@ -135,14 +135,14 @@ public class PortionTable extends Div {
             parameters = {@APIParameter(name = "weight", type = Double.class)},
             locals = {@APILocals(name = "selected", type = Portion.class),
                     @APILocals(name = "now", type = Portion.class),
-                    @APILocals(name = "field", type = NumberField.class)})
+                    @APILocals(name = "field", type = FormulaField.class)})
     public void setFinalWeight(Double weight) {
         finalWeight = weight;
         Portion selected = getSelected();
         for (int i = 0; i < portions.size(); i++) {
             Portion now = portions.get(i).forFinalWeight(weight);
             portions.set(i, now);
-            NumberField field = gramsFields.get(now.key());
+            FormulaField field = gramsFields.get(now.key());
             if (field != null && now.isByCount()) {
                 field.setValue(now.grams() == null ? null : NutrientFormat.round(now.grams()));
             }
@@ -280,11 +280,11 @@ public class PortionTable extends Div {
     }
 
     @PublicAPI(from = "0.1.0",
-            returns = @APIReturn(type = NumberField.class),
+            returns = @APIReturn(type = FormulaField.class),
             parameters = {@APIParameter(name = "portion", type = Portion.class)},
-            locals = {@APILocals(name = "field", type = NumberField.class)})
-    private NumberField gramsField(Portion portion) {
-        NumberField field = new NumberField();
+            locals = {@APILocals(name = "field", type = FormulaField.class)})
+    private FormulaField gramsField(Portion portion) {
+        FormulaField field = new FormulaField();
         field.setValue(portion.grams() == null ? null : NutrientFormat.round(portion.grams()));
         field.setMin(0);
         field.setWidthFull();
@@ -304,11 +304,11 @@ public class PortionTable extends Div {
 
     /** A recipe's portion by count: how many such portions the dish is; empty for a fixed weight. */
     @PublicAPI(from = "0.1.0",
-            returns = @APIReturn(type = NumberField.class),
+            returns = @APIReturn(type = FormulaField.class),
             parameters = {@APIParameter(name = "portion", type = Portion.class)},
-            locals = {@APILocals(name = "field", type = NumberField.class)})
-    private NumberField countField(Portion portion) {
-        NumberField field = new NumberField();
+            locals = {@APILocals(name = "field", type = FormulaField.class)})
+    private FormulaField countField(Portion portion) {
+        FormulaField field = new FormulaField();
         field.setValue(portion.servings());
         field.setMin(0);
         field.setWidthFull();
@@ -323,7 +323,7 @@ public class PortionTable extends Div {
             Double count = e.getValue() != null && e.getValue() > 0 ? e.getValue() : null;
             Portion now = count == null ? new Portion(current.key(), current.name(), current.grams())
                     : new Portion(current.key(), current.name(), null, count).forFinalWeight(finalWeight);
-            NumberField grams = gramsFields.get(current.key());
+            FormulaField grams = gramsFields.get(current.key());
             if (grams != null) {
                 grams.setReadOnly(now.isByCount());
                 grams.setValue(now.grams() == null ? null : NutrientFormat.round(now.grams()));

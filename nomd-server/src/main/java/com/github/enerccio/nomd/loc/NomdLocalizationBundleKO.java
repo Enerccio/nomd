@@ -304,6 +304,10 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_EDIT_FOR_ME, "내 버전으로 편집");
         setValue(NM_L.LABEL_MY_VERSION, "내 버전");
         setValue(NM_L.LABEL_BACK_TO_ORIGINAL, "원래대로");
+        setValue(NM_L.LABEL_MERGE_INTO_BUTTON, "병합 대상…");
+        setValue(NM_L.LABEL_MERGE_FOOD_TITLE, "%s 병합");
+        setValue(NM_L.LABEL_MERGE_INTO, "병합할 식품");
+        setValue(NM_L.LABEL_MERGE, "병합");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "설치 제거됨");
@@ -575,6 +579,7 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.ERROR_REVIEW_FAILED, "리뷰에 실패했습니다: %s");
         setValue(NM_L.ERROR_REVIEW_DAYS, "기간의 첫날과 마지막 날을 고르세요.");
         setValue(NM_L.ERROR_REVIEW_TOO_LONG, "리뷰는 최대 %d일까지입니다.");
+        setValue(NM_L.ERROR_NOT_A_NUMBER, "숫자나 계산식이 아닙니다 (144/30, 3*60)");
 
         // --- MSG ---
         setValue(NM_L.MSG_EXTENSION_INSTALLED_SUCCESS, "확장 기능을 불러왔습니다.");
@@ -791,6 +796,11 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_BACK_TO_ORIGINAL_HINT, "%s의 내 버전: 원래 식품으로 돌아가기");
         setValue(NM_L.MSG_BACK_TO_ORIGINAL_CONFIRM, "일기 기록과 레시피가 원래의 %s(으)로 돌아가고 이 버전은 휴지통으로 갑니다. 돌아갈까요?");
         setValue(NM_L.MSG_BACK_TO_ORIGINAL_DONE, "원래 식품으로 돌아갔습니다.");
+        setValue(NM_L.MSG_MERGE_INTO_HINT, "이 식품(중복)을 다른 식품에 병합합니다. 일기 기록, 레시피, 스택이 그쪽으로 옮겨지고 이 식품은 휴지통으로 갑니다");
+        setValue(NM_L.MSG_MERGE_FOOD_HINT, "이 식품이 들어간 일기 기록, 레시피, 보충제 스택이 선택한 식품으로 옮겨지고 이 식품은 휴지통으로 갑니다. 보충제 기록은 기록할 때의 값을 유지합니다.");
+        setValue(NM_L.MSG_FOOD_MERGED, "%s에 병합했습니다.");
+        setValue(NM_L.MSG_DELETE_FOOD_CONFIRM, "%s은(는) 휴지통으로 갑니다. 기록된 날에는 계속 계산되고 레시피에는 재료로 남습니다. 삭제할까요?");
+        setValue(NM_L.MSG_FOOD_DELETED, "휴지통으로 옮겼습니다.");
         setValue(NM_L.DESC_USERNAME, "사용자의 이름: 계정의 전체 이름이며, 없으면 로그인 이름.");
         setValue(NM_L.DESC_LANGUAGE, "인터페이스 언어이자 답변에 사용할 언어.");
         setValue(NM_L.DESC_TODAY, "오늘 날짜.");

@@ -26,7 +26,7 @@ import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.VaadinIcon;
-import com.vaadin.flow.component.textfield.NumberField;
+import com.github.enerccio.nomd.ui.components.FormulaField;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.component.textfield.TextFieldVariant;
 import com.vaadin.flow.data.value.ValueChangeMode;
@@ -73,7 +73,7 @@ public class NutrientEstimateDialog extends Dialog {
     private final class Row {
         final NutrientEstimateService.Candidate candidate;
         final Checkbox keep = new Checkbox();
-        final Map<Nutrient, NumberField> fields = new EnumMap<>(Nutrient.class);
+        final Map<Nutrient, FormulaField> fields = new EnumMap<>(Nutrient.class);
         final Span reason = new Span();
         final TextField note = new TextField();
         /** The user's description of the food as saved, "" for none. */
@@ -83,7 +83,7 @@ public class NutrientEstimateDialog extends Dialog {
         Row(NutrientEstimateService.Candidate candidate) {
             this.candidate = candidate;
             for (Nutrient nutrient : NutrientEstimateService.ESTIMABLE) {
-                NumberField field = new NumberField();
+                FormulaField field = new FormulaField();
                 field.setMin(0);
                 field.setMax(100);
                 field.setStep(0.1);

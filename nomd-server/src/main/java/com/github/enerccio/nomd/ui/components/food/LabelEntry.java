@@ -15,7 +15,7 @@ import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.radiobutton.RadioButtonGroup;
 import com.vaadin.flow.component.radiobutton.RadioGroupVariant;
-import com.vaadin.flow.component.textfield.NumberField;
+import com.github.enerccio.nomd.ui.components.FormulaField;
 import com.vaadin.flow.data.value.ValueChangeMode;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Configurable;
@@ -182,13 +182,13 @@ public class LabelEntry extends Div {
             parameters = {@APIParameter(name = "row", type = LabelRow.class)},
             locals = {@APILocals(name = "item", type = String.class),
                     @APILocals(name = "nutrient", type = Nutrient.class),
-                    @APILocals(name = "field", type = NumberField.class)})
+                    @APILocals(name = "field", type = FormulaField.class)})
     private void itemField(LabelRow row) {
         String item = row.item();
         Nutrient nutrient = LabelItems.nutrientOf(item);
         // a European label's carbohydrates are without fiber; nomd's are the total (Carbs)
         boolean european = template.style() == LabelStyle.EUROPE;
-        NumberField field = numberField(LabelItems.unitOf(item));
+        FormulaField field = numberField(LabelItems.unitOf(item));
         field.addValueChangeListener(e -> {
             if (showing || !e.isFromClient()) {
                 return;
@@ -244,11 +244,11 @@ public class LabelEntry extends Div {
     @PublicAPI(from = "0.1.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "withKj", type = boolean.class)},
-            locals = {@APILocals(name = "kcal", type = NumberField.class),
-                    @APILocals(name = "kj", type = NumberField.class)})
+            locals = {@APILocals(name = "kcal", type = FormulaField.class),
+                    @APILocals(name = "kj", type = FormulaField.class)})
     private void energyFields(boolean withKj) {
-        NumberField kcal = numberField("kcal");
-        NumberField kj = withKj ? numberField("kJ") : null;
+        FormulaField kcal = numberField("kcal");
+        FormulaField kj = withKj ? numberField("kJ") : null;
         kcal.addValueChangeListener(e -> {
             if (showing || !e.isFromClient()) {
                 return;
@@ -303,11 +303,11 @@ public class LabelEntry extends Div {
     }
 
     @PublicAPI(from = "0.1.0",
-            returns = @APIReturn(type = NumberField.class),
+            returns = @APIReturn(type = FormulaField.class),
             parameters = {@APIParameter(name = "unit", type = String.class)},
-            locals = {@APILocals(name = "field", type = NumberField.class)})
-    private NumberField numberField(String unit) {
-        NumberField field = new NumberField();
+            locals = {@APILocals(name = "field", type = FormulaField.class)})
+    private FormulaField numberField(String unit) {
+        FormulaField field = new FormulaField();
         field.setMin(0);
         field.setSuffixComponent(new Span(unit));
         field.setValueChangeMode(ValueChangeMode.LAZY);
@@ -321,11 +321,11 @@ public class LabelEntry extends Div {
             returns = @APIReturn(type = Div.class),
             parameters = {@APIParameter(name = "name", type = String.class),
                     @APIParameter(name = "indent", type = int.class),
-                    @APIParameter(name = "lineFields", type = NumberField[].class)},
+                    @APIParameter(name = "lineFields", type = FormulaField[].class)},
             locals = {@APILocals(name = "nameSpan", type = Span.class),
                     @APILocals(name = "inputs", type = Div.class),
                     @APILocals(name = "line", type = Div.class)})
-    private Div line(String name, int indent, NumberField... lineFields) {
+    private Div line(String name, int indent, FormulaField... lineFields) {
         Span nameSpan = new Span(name);
         nameSpan.addClassName(NomdCssStyles.NUTRITION_LABEL_NAME);
         Div inputs = new Div(lineFields);
