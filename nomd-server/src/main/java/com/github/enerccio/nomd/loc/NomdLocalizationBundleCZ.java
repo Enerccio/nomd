@@ -301,6 +301,9 @@ public class NomdLocalizationBundleCZ extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_AI_DESCRIPTION, "Popis pro AI");
         setValue(NM_L.LABEL_COUNTRY, "Země bydliště");
         setValue(NM_L.LABEL_DAY_COUNTRY, "Země dne");
+        setValue(NM_L.LABEL_EDIT_FOR_ME, "Upravit pro mě");
+        setValue(NM_L.LABEL_MY_VERSION, "Moje verze");
+        setValue(NM_L.LABEL_BACK_TO_ORIGINAL, "Zpět k originálu");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Odinstalováno");
@@ -783,6 +786,11 @@ public class NomdLocalizationBundleCZ extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_COUNTRY_HINT, "Kde žijete. AI myslí na tamní jídla a stravování; den strávený jinde dostane v deníku vlastní zemi.");
         setValue(NM_L.MSG_DAY_COUNTRY_HINT, "Kde jste tento den strávili, pokud ne tam, kde žijete. Prázdné: kde žijete (%s).");
         setValue(NM_L.MSG_COUNTRY_NOT_SET, "nenastaveno");
+        setValue(NM_L.MSG_EDIT_FOR_ME_HINT, "Vytvořit si vlastní verzi této potraviny a upravit ji: všude vám nahradí originál a vaše záznamy v deníku i recepty přejdou na ni");
+        setValue(NM_L.MSG_MY_VERSION_HINT, "Otevřít vaši vlastní verzi této potraviny, která ji pro vás nahrazuje");
+        setValue(NM_L.MSG_BACK_TO_ORIGINAL_HINT, "Vaše verze potraviny %s: zpět k originálu");
+        setValue(NM_L.MSG_BACK_TO_ORIGINAL_CONFIRM, "Vaše záznamy v deníku a recepty se vrátí k originálu %s a tato verze půjde do koše. Vrátit se?");
+        setValue(NM_L.MSG_BACK_TO_ORIGINAL_DONE, "Zpět u originálu.");
         setValue(NM_L.DESC_USERNAME, "Vaše jméno: celé jméno účtu, jinak přihlašovací jméno.");
         setValue(NM_L.DESC_LANGUAGE, "Jazyk rozhraní, ve kterém se má odpovídat.");
         setValue(NM_L.DESC_TODAY, "Dnešní datum.");

@@ -26,6 +26,10 @@ public struct Food: Codable, Hashable, Sendable {
     public var category: String?
     public var barcodes: [String]
     public var notes: String?
+    /// On the user's own version of a database's food: the id of the original it takes the place of (DELETE /foods/{food}/version goes back to it).
+    public var basedOn: String?
+    /// On a database's food the user has their own version of: the id of that version, which search, barcodes and logging give instead.
+    public var version: String?
     /// The user's own description of the food for the AI (what it is when the name does not say enough); only theirs, of any food they see.
     public var aiDescription: String?
     public var sourceUrl: String?
@@ -41,7 +45,7 @@ public struct Food: Codable, Hashable, Sendable {
     /// What a recipe weighs cooked, g.
     public var finalWeight: Double?
 
-    public init(id: String, name: String, brand: String? = nil, kind: FoodKind, own: Bool, perUnit: Bool, unitName: String? = nil, source: String? = nil, energy: Double? = nil, protein: Double? = nil, carbs: Double? = nil, fat: Double? = nil, portions: [Portion], defaultPortion: String? = nil, lastAmount: Double? = nil, lastPortion: String? = nil, hasPhoto: Bool, category: String? = nil, barcodes: [String], notes: String? = nil, aiDescription: String? = nil, sourceUrl: String? = nil, provenance: String? = nil, carbsWithoutFiber: Bool? = nil, nutrients: [NutrientValue], ingredients: [Ingredient]? = nil, rawWeight: Double? = nil, finalWeight: Double? = nil) {
+    public init(id: String, name: String, brand: String? = nil, kind: FoodKind, own: Bool, perUnit: Bool, unitName: String? = nil, source: String? = nil, energy: Double? = nil, protein: Double? = nil, carbs: Double? = nil, fat: Double? = nil, portions: [Portion], defaultPortion: String? = nil, lastAmount: Double? = nil, lastPortion: String? = nil, hasPhoto: Bool, category: String? = nil, barcodes: [String], notes: String? = nil, basedOn: String? = nil, version: String? = nil, aiDescription: String? = nil, sourceUrl: String? = nil, provenance: String? = nil, carbsWithoutFiber: Bool? = nil, nutrients: [NutrientValue], ingredients: [Ingredient]? = nil, rawWeight: Double? = nil, finalWeight: Double? = nil) {
         self.id = id
         self.name = name
         self.brand = brand
@@ -62,6 +66,8 @@ public struct Food: Codable, Hashable, Sendable {
         self.category = category
         self.barcodes = barcodes
         self.notes = notes
+        self.basedOn = basedOn
+        self.version = version
         self.aiDescription = aiDescription
         self.sourceUrl = sourceUrl
         self.provenance = provenance

@@ -805,6 +805,39 @@ paths:
           content:
             application/json: {schema: {$ref: "#/components/schemas/Food"}}
         default: {$ref: "#/components/responses/Error"}
+  /foods/{food}/version:
+    post:
+      tags: [Foods]
+      summary: "The user's own version of a database's food to edit, made when they have none; their entries and recipes move to it"
+      security: [{bearer: [write]}]
+      parameters:
+        - name: food
+          in: path
+          required: true
+          schema: {type: string}
+          description: "A food: its id (uuid), or source:id of a food database"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/Food"}}
+        default: {$ref: "#/components/responses/Error"}
+    delete:
+      tags: [Foods]
+      summary: "Back from the user's version to the original: entries and recipes move back, the version goes to the trash"
+      security: [{bearer: [write]}]
+      parameters:
+        - name: food
+          in: path
+          required: true
+          schema: {type: string}
+          description: "The user's version (its id)"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/Food"}}
+        default: {$ref: "#/components/responses/Error"}
   /health/sync:
     post:
       tags: [Health]

@@ -39,6 +39,14 @@ public class JpaFoodRepository extends JpaExtendableRepository<Food> implements 
     }
 
     @Override
+    public List<Food> findVersions(User user) throws Exception {
+        return hydrateAll(entityManager.createQuery("SELECT e FROM Food e WHERE e.deleted = false"
+                        + " AND e.owner.id = :owner AND e.basedOn IS NOT NULL ORDER BY e.id", Food.class)
+                .setParameter("owner", user.getId())
+                .getResultList());
+    }
+
+    @Override
     public List<Food> findByBarcode(User user, String barcode) throws Exception {
         String code = Food.normalizeBarcode(barcode);
         if (code == null) {

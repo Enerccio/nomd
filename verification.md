@@ -113,3 +113,4 @@ is unverified, whatever wrote it.
 | `65fc22a` |  | `claude-opus-5-5` | yes (auto) |
 | `1d014cf` |  | `claude-opus-5-5` | yes (auto) |
 | `dcd5b68` |  | `claude-opus-5-5` | yes (auto) |
+| `b9c139c` |  | `claude-opus-5-5` | yes (auto) |

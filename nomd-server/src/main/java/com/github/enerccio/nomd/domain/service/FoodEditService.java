@@ -87,6 +87,25 @@ public interface FoodEditService {
      */
     Food duplicate(Food food, String name) throws Exception;
 
+    /**
+     * The user's own version of a shared food (a database's food they edit for themselves), made when they have none:
+     * a copy of it with its values, portions and the user's description, which takes the original's place for the user
+     * (search, barcodes, logging, recipes, stacks, the assistant). The user's diary entries and the ingredients of their
+     * recipes move to the version, so a change of it changes their past days too.
+     *
+     * @throws IllegalArgumentException when the food is not a shared one
+     */
+    Food personalize(Food food) throws Exception;
+
+    /**
+     * Goes back from the user's version to the shared food it is based on: the user's diary entries and recipe
+     * ingredients move back to the original (an entry in a portion it does not have keeps its grams), the recipes are
+     * computed again and the version goes to the trash. Returns the original.
+     *
+     * @throws IllegalArgumentException when the food is not the user's version of a shared food that still exists
+     */
+    Food revert(Food version) throws Exception;
+
     /** The categories of the user's foods, sorted, for picking one. */
     List<String> categories() throws Exception;
 

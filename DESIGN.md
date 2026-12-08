@@ -670,8 +670,8 @@ Extensions) and nomd's Food databases; **Update** works with the update watcher 
 - The diary stays a part of its own (see [The diary](#the-diary)).
 - **A food** opens in place of its section's list, with an arrow back (`FoodItemView`): the name (a field when the
   food is the user's own, the title follows it as it is typed) and the category (picked from the user's categories or
-  typed), Duplicate (a copy named "… [copy]"; for a database food it is how the user gets a custom food to change) and
-  Save (only when something changed). Under it:
+  typed), Duplicate (a copy named "… [copy]", a new food beside the original), on a database food Edit for me (My
+  version once there is one), on the user's version Back to the original, and Save (only when something changed). Under it:
   - the **barcodes**, typed in a small field (space-separated) and drawn (EAN-13, UPC-A, EAN-8; other codes as text);
   - the **portions** in a small table (+ adds one, name and grams typed in place) and the **default portion**:
     Default (the user's setting), Grams, or one of the portions. The selected portion is what "per portion" means
@@ -824,6 +824,19 @@ Not yet: the day boundary applied to logging, weight entered in pounds.
   `{{country}}` says "Slovakia (where the user lives)" or "Japan on this day (the user lives in Slovakia)", and the
   prompts tell the model to think of that country's foods and meals; a review is told where the user lives and the days
   of the period spent elsewhere.
+- **The user's own version of a database food** (`Food.basedOn`, V5; `FoodEditService.personalize` / `revert`): a
+  database food lacking values (an Open Food Facts product with only its label's macronutrients) or with a wrong or
+  missing portion is corrected by the user for themselves. Edit for me copies it (values, portions, barcodes, names,
+  the user's description) into an own food with `basedOn` = the original's uuid, and moves the user's diary entries and
+  recipe ingredients to it, so a change counts on past days too (day sums are SQL over `food_id`, hence a real copy, not
+  an overlay). For its user the version takes the original's place: search, barcodes, `source:id` lookups of the
+  assistant and the API, logging (`DiaryEntryService.save` swaps a shared food for the version), stack items. Back to the
+  original moves entries and ingredients back and trashes the version. Other users see the original.
+- **A supplement's entry keeps its values** (`DiaryEntry.keptValues`, V5): supplements change (a product is
+  reformulated), foods and recipes are not expected to, so a supplement's entry copies the supplement's values when it is
+  logged, and a later change of the supplement leaves the past days alone. The day sums add the kept values to the SQL
+  sum of the rest; every reader of an entry's values goes through `FoodService.getEntryNutrients`. Entries logged before
+  V5 keep the values they were counted with when the supplement's values first change.
 - **The user's descriptions of foods** (`FoodDescription`, table `food_descriptions` from V4, `FoodDescriptionService`):
   a user may describe any food they see, their own or a database's, for the model ("dried onion flakes" for a food
   named Onion), at most 500 characters, theirs only (keyed by owner and the food's uuid; a copy of a food keeps it).

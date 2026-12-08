@@ -301,6 +301,9 @@ public class NomdLocalizationBundleDE extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_AI_DESCRIPTION, "Beschreibung für die KI");
         setValue(NM_L.LABEL_COUNTRY, "Wohnsitzland");
         setValue(NM_L.LABEL_DAY_COUNTRY, "Land des Tages");
+        setValue(NM_L.LABEL_EDIT_FOR_ME, "Für mich bearbeiten");
+        setValue(NM_L.LABEL_MY_VERSION, "Meine Version");
+        setValue(NM_L.LABEL_BACK_TO_ORIGINAL, "Zurück zum Original");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Deinstalliert");
@@ -783,6 +786,11 @@ public class NomdLocalizationBundleDE extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_COUNTRY_HINT, "Wo du lebst. Die KI denkt an die dortigen Lebensmittel und Mahlzeiten; ein Tag anderswo bekommt im Tagebuch sein eigenes Land.");
         setValue(NM_L.MSG_DAY_COUNTRY_HINT, "Wo du diesen Tag verbracht hast, wenn nicht dort, wo du lebst. Leer: wo du lebst (%s).");
         setValue(NM_L.MSG_COUNTRY_NOT_SET, "nicht festgelegt");
+        setValue(NM_L.MSG_EDIT_FOR_ME_HINT, "Eine eigene Version dieses Lebensmittels zum Ändern anlegen: Sie ersetzt für Sie überall das Original, und Ihre Tagebucheinträge und Rezepte gehen auf sie über");
+        setValue(NM_L.MSG_MY_VERSION_HINT, "Ihre eigene Version dieses Lebensmittels öffnen, die für Sie an seine Stelle tritt");
+        setValue(NM_L.MSG_BACK_TO_ORIGINAL_HINT, "Ihre Version von %s: zurück zum Original");
+        setValue(NM_L.MSG_BACK_TO_ORIGINAL_CONFIRM, "Ihre Tagebucheinträge und Rezepte gehen zurück auf das Original %s, und diese Version kommt in den Papierkorb. Zurück?");
+        setValue(NM_L.MSG_BACK_TO_ORIGINAL_DONE, "Zurück beim Original.");
         setValue(NM_L.DESC_USERNAME, "Dein Name: der vollständige Name deines Kontos, sonst der Login.");
         setValue(NM_L.DESC_LANGUAGE, "Die Sprache der Oberfläche, in der geantwortet werden soll.");
         setValue(NM_L.DESC_TODAY, "Das heutige Datum.");

@@ -1,6 +1,7 @@
 package com.github.enerccio.nomd.domain.repository.impl;
 
 import com.github.enerccio.llm.commons.domain.repository.impl.JpaExtendableRepository;
+import com.github.enerccio.llm.commons.domain.security.model.User;
 import com.github.enerccio.nomd.domain.model.impl.Food;
 import com.github.enerccio.nomd.domain.model.impl.RecipeIngredient;
 import com.github.enerccio.nomd.domain.repository.RecipeIngredientRepository;
@@ -35,6 +36,16 @@ public class JpaRecipeIngredientRepository extends JpaExtendableRepository<Recip
                         + " AND e.recipe.deleted = false AND e.food.id = :food", Long.class)
                 .setParameter("food", food.getId())
                 .getResultList();
+    }
+
+    @Override
+    public List<RecipeIngredient> findOfUserUsing(User user, Food food) throws Exception {
+        return hydrateAll(entityManager.createQuery("SELECT e FROM RecipeIngredient e WHERE e.deleted = false"
+                        + " AND e.recipe.deleted = false AND e.recipe.owner.id = :owner AND e.food.id = :food ORDER BY e.id",
+                        RecipeIngredient.class)
+                .setParameter("owner", user.getId())
+                .setParameter("food", food.getId())
+                .getResultList());
     }
 
     /** Hydrates the loaded rows (their extended attributes). */

@@ -8,7 +8,7 @@ order: 300
 
 The **Food database** section is a search of the shared foods: the national tables, USDA and Open Food Facts that the
 administrator of your server imported. All users of the server see the same foods, and nobody can change them here. To
-get a food you can change, make a copy of it with [Duplicate](#duplicate).
+correct one for yourself, use [Edit for me](#edit-for-me); to make a new food from one, [Duplicate](#duplicate).
 
 If the section stays empty whatever you type, no database has been imported yet: ask the administrator, who does it in
 [Admin → Food databases](../administration/food-databases.md).
@@ -65,10 +65,24 @@ read only:
 Values the database does not have are simply not there. A branded database (USDA Branded, Open Food Facts) has only what is
 on the label, so such a product shows the label's nutrients and no vitamins or amino acids.
 
+## Edit for me
+
+A database food can be wrong or incomplete: a product of Open Food Facts often has only the label's energy and
+macronutrients, no vitamins or minerals, and a portion can be missing or weigh wrong. **Edit for me** on the food's page
+makes your own version of it and opens it ready to edit: add the values it lacks, correct the wrong ones, fix a portion's
+weight or add a portion. Your version has the same name, and for you it takes the place of the original everywhere: the
+search, the barcode scanner, the assistant, the [iPhone app](../phone/ios.md) and your stacks find it instead, and logging the
+original logs it. Your diary entries of the food and the recipes that use it move to it at once, so what you change counts
+on the days you already logged too (an entry in a portion whose weight you change gets the new weight). Other users still see
+the original.
+
+When you already have a version, the original's page has **My version**, which opens it. Your version's page has **Back to
+the original**: your entries and recipes go back to the database's food, and the version goes to the [trash](../trash.md).
+
 ## Duplicate
 
 **Duplicate** makes a copy of the food in your [Custom foods](custom-foods.md), named *name [copy]*, and opens it ready to
-edit. Use it to correct a value, to add a portion that you use, or to keep the food as it is today when a newer release of the
+edit: a new food of its own, beside the original, for example to keep the food as it is today when a newer release of the
 database would change it. The copy is yours: later releases of the database do not touch it.
 
 ## When a database food is used

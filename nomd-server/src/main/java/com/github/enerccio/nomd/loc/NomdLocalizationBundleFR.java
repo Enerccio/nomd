@@ -301,6 +301,9 @@ public class NomdLocalizationBundleFR extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_AI_DESCRIPTION, "Description pour l'IA");
         setValue(NM_L.LABEL_COUNTRY, "Pays de résidence");
         setValue(NM_L.LABEL_DAY_COUNTRY, "Pays du jour");
+        setValue(NM_L.LABEL_EDIT_FOR_ME, "Modifier pour moi");
+        setValue(NM_L.LABEL_MY_VERSION, "Ma version");
+        setValue(NM_L.LABEL_BACK_TO_ORIGINAL, "Revenir à l'original");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Désinstallé");
@@ -783,6 +786,11 @@ public class NomdLocalizationBundleFR extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_COUNTRY_HINT, "Où vous vivez. L'IA pense à ses aliments et à ses repas ; un jour passé ailleurs reçoit son propre pays dans le journal.");
         setValue(NM_L.MSG_DAY_COUNTRY_HINT, "Où vous avez passé ce jour, si ce n'est pas là où vous vivez. Vide : là où vous vivez (%s).");
         setValue(NM_L.MSG_COUNTRY_NOT_SET, "non défini");
+        setValue(NM_L.MSG_EDIT_FOR_ME_HINT, "Créer votre propre version de cet aliment pour la modifier : elle remplace l'original pour vous partout, et vos entrées du journal et vos recettes passent à elle");
+        setValue(NM_L.MSG_MY_VERSION_HINT, "Ouvrir votre propre version de cet aliment, qui le remplace pour vous");
+        setValue(NM_L.MSG_BACK_TO_ORIGINAL_HINT, "Votre version de %s : revenir à l'original");
+        setValue(NM_L.MSG_BACK_TO_ORIGINAL_CONFIRM, "Vos entrées du journal et vos recettes reviennent à l'original %s et cette version va à la corbeille. Revenir ?");
+        setValue(NM_L.MSG_BACK_TO_ORIGINAL_DONE, "Retour à l'original.");
         setValue(NM_L.DESC_USERNAME, "Votre nom : le nom complet de votre compte, sinon l'identifiant.");
         setValue(NM_L.DESC_LANGUAGE, "La langue de l'interface, celle dans laquelle répondre.");
         setValue(NM_L.DESC_TODAY, "La date d'aujourd'hui.");

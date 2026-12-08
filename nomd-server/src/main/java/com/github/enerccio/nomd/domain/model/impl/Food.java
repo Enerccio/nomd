@@ -59,6 +59,13 @@ public class Food extends ExtendableEntity {
     @Column(length = 512)
     private String barcodes;
 
+    /**
+     * The uuid of the shared food this one is the user's own version of (a database's food they edited for
+     * themselves); it takes the original's place for its user. {@code null} for any other food.
+     */
+    @Column(length = 36)
+    private String basedOn;
+
     @Fulltextable
     @ExtendedAttribute
     @Transient
@@ -494,6 +501,14 @@ public class Food extends ExtendableEntity {
 
     public void setCookedOn(LocalDate cookedOn) {
         this.cookedOn = DayKeys.of(cookedOn);
+    }
+
+    public String getBasedOn() {
+        return basedOn;
+    }
+
+    public void setBasedOn(String basedOn) {
+        this.basedOn = basedOn;
     }
 
     public String getCopiedFrom() {

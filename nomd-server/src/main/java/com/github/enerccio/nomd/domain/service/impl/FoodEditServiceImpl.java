@@ -103,6 +103,9 @@ public class FoodEditServiceImpl implements FoodEditService {
             food.setCarbsWithoutFiber(Carbs.fiberKnown(values, true));
         }
         boolean valuesChanged = values != null && (stored == null || !values.equals(foodService.getNutrients(stored)));
+        if (valuesChanged && stored != null) {
+            keepPastValues(stored, false);
+        }
         Food saved = foodService.save(food);
         if (valuesChanged) {
             foodService.setNutrients(saved, values, null);
@@ -167,6 +170,7 @@ public class FoodEditServiceImpl implements FoodEditService {
         if (!stored.isShared() && !ownedByUser(stored)) {
             throw new SecurityException("Not a food of the user");
         }
+        keepPastValues(stored, stored.isShared());
         for (Map.Entry<Nutrient, Double> amount : amounts.entrySet()) {
             foodService.setNutrient(stored, amount.getKey(), amount.getValue(), valueSource);
         }
@@ -186,6 +190,7 @@ public class FoodEditServiceImpl implements FoodEditService {
         if (!stored.isShared() && !ownedByUser(stored)) {
             throw new SecurityException("Not a food of the user");
         }
+        keepPastValues(stored, stored.isShared());
         // a shared food is checked by the food service: administrators only
         foodService.setNutrient(stored, nutrient, amount, valueSource);
         completeCarbs(stored);
@@ -330,6 +335,84 @@ public class FoodEditServiceImpl implements FoodEditService {
             foodDescriptionService.setDescription(saved, description);
         }
         return foodService.find(saved.getId());
+    }
+
+    @Override
+    @CommonTx
+    public Food personalize(Food food) throws Exception {
+        Food original = food == null ? null : food.getId() == null ? foodService.cache(food)
+                : foodService.findVisible(food.getUuid());
+        if (original == null || !original.isShared()) {
+            throw new IllegalArgumentException("Not a shared food");
+        }
+        Food existing = foodService.versionOf(original);
+        if (existing != null) {
+            return existing;
+        }
+        Food version = duplicate(original, original.getName());
+        version.setBasedOn(original.getUuid());
+        // found by the same names as the original
+        version.setAliases(original.getAliases());
+        version.setTranslatedNames(original.getTranslatedNames());
+        version = foodService.save(version);
+        moveEntries(original, version);
+        foodService.moveIngredients(original, version);
+        return foodService.find(version.getId());
+    }
+
+    @Override
+    @CommonTx
+    public Food revert(Food version) throws Exception {
+        Food stored = version == null || version.getId() == null ? null : foodService.find(version.getId());
+        if (stored == null || stored.isDeleted() || !ownedByUser(stored)) {
+            throw new IllegalArgumentException("Not a food of the user");
+        }
+        Food original = foodService.original(stored);
+        if (original == null) {
+            throw new IllegalArgumentException("Not a version of a shared food");
+        }
+        moveEntries(stored, original);
+        foodService.moveIngredients(stored, original);
+        foodService.delete(stored, false);
+        int[] counts = {0, 0};
+        recomputeUsing(original, Set.of(), false, new HashSet<>(), counts);
+        return original;
+    }
+
+    /** The user's diary entries of one food become entries of the other; the values an entry kept stay its own. */
+    private void moveEntries(Food from, Food to) throws Exception {
+        for (DiaryEntry entry : diaryEntryRepository.findByFood(currentUser, from)) {
+            if (from.getId().equals(entry.getKeptFood())) {
+                entry.setKeptValues(to.getId(), entry.getKeptValues());
+            }
+            entry.setFood(to);
+            if (entry.getPortion() != null && to.getPortion(entry.getPortion()) == null) {
+                follow(entry, to);
+            }
+            diaryEntryRepository.save(entry);
+        }
+    }
+
+    /**
+     * Before a supplement's values change: its entries that keep no values yet (logged before entries kept them) keep
+     * the values they were counted with until now (the user's entries, or everyone's for a shared supplement).
+     */
+    private void keepPastValues(Food supplement, boolean everyone) throws Exception {
+        if (supplement.getKind() != FoodKind.SUPPLEMENT) {
+            return;
+        }
+        Map<Nutrient, Double> before = null;
+        List<DiaryEntry> entries = everyone ? diaryEntryRepository.findAllByFood(supplement)
+                : diaryEntryRepository.findByFood(currentUser, supplement);
+        for (DiaryEntry entry : entries) {
+            if (entry.getKeptValues() == null) {
+                if (before == null) {
+                    before = foodService.getNutrients(supplement);
+                }
+                entry.setKeptValues(supplement.getId(), before);
+                diaryEntryRepository.save(entry);
+            }
+        }
     }
 
     @Override

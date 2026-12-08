@@ -29,6 +29,9 @@ Vitamins, minerals and the other nutrients that a supplement has go into the fol
 all of them. Fill in every one the package lists: it is what makes the totals of the day right, and what the
 [upper limits](#upper-limits) are checked against.
 
+A supplement's entry in the diary keeps the values the supplement had when it was logged. When the product changes and you
+change its values, the days already logged stay as they were, and only what you log from then on counts the new values.
+
 ## The Supplements tab
 
 The tab **Supplements** lists your stacks with their **Name**, **Days** and **Time**; *No stacks yet.* says there are none. A

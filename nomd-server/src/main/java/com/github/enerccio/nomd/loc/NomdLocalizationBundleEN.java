@@ -300,6 +300,9 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_AI_DESCRIPTION, "Description for the AI");
         setValue(NM_L.LABEL_COUNTRY, "Country of residence");
         setValue(NM_L.LABEL_DAY_COUNTRY, "Country of the day");
+        setValue(NM_L.LABEL_EDIT_FOR_ME, "Edit for me");
+        setValue(NM_L.LABEL_MY_VERSION, "My version");
+        setValue(NM_L.LABEL_BACK_TO_ORIGINAL, "Back to the original");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Uninstalled");
@@ -782,6 +785,11 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_COUNTRY_HINT, "Where you live. The AI thinks of its foods and meals; a day spent elsewhere gets its own country in the diary.");
         setValue(NM_L.MSG_DAY_COUNTRY_HINT, "Where you spent this day, when not where you live. Empty: where you live (%s).");
         setValue(NM_L.MSG_COUNTRY_NOT_SET, "not set");
+        setValue(NM_L.MSG_EDIT_FOR_ME_HINT, "Make your own version of this food to change it: it takes the place of the original for you everywhere, and your diary entries and recipes move to it");
+        setValue(NM_L.MSG_MY_VERSION_HINT, "Open your own version of this food, which takes its place for you");
+        setValue(NM_L.MSG_BACK_TO_ORIGINAL_HINT, "Your version of %s: go back to the original");
+        setValue(NM_L.MSG_BACK_TO_ORIGINAL_CONFIRM, "Your diary entries and recipes go back to the original %s and this version goes to the trash. Go back?");
+        setValue(NM_L.MSG_BACK_TO_ORIGINAL_DONE, "Back to the original.");
         setValue(NM_L.DESC_USERNAME, "Your name: the full name of your account, else the login.");
         setValue(NM_L.DESC_LANGUAGE, "The language of the interface, the one to answer in.");
         setValue(NM_L.DESC_TODAY, "Today's date.");

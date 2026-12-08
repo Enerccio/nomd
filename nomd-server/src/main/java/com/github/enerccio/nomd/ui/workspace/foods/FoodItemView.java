@@ -214,6 +214,7 @@ public class FoodItemView {
         duplicateButton = duplicate;
         Div header = new Div(back, title, duplicate);
         header.addClassName(NomdCssStyles.FOOD_ITEM_HEADER);
+        addVersionButtons(header);
         if (!food.isDeleted() && (food.getId() != null || food.isTransient())) {
             // to the day the diary is on (today, or the day it was left on)
             Button log = new Button(loc.getValue(NM_L.LABEL_LOG_FOOD), VaadinIcon.PLUS.create(), e -> leave(this::logFood));
@@ -924,6 +925,69 @@ public class FoodItemView {
             Food copy = foodEditService.duplicate(food, name);
             Notification.success(loc.getValue(NM_L.MSG_FOOD_DUPLICATED));
             onOpen.accept(copy);
+        } catch (Exception e) {
+            UIUtils.internalServerError(loc, e);
+        }
+    }
+
+    /**
+     * A database's (shared) food gets Edit for me (or My version, when the user has one), the user's version of one gets
+     * Back to the original.
+     */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "header", type = Div.class)},
+            locals = {@APILocals(name = "edit", type = Button.class),
+                    @APILocals(name = "original", type = Food.class),
+                    @APILocals(name = "name", type = String.class),
+                    @APILocals(name = "back", type = Button.class),
+                    @APILocals(name = "e", type = Exception.class)})
+    private void addVersionButtons(Div header) {
+        try {
+            if (food.isShared() && !food.isDeleted() && (food.getId() != null || food.isTransient())) {
+                boolean has = foodService.versionOf(food) != null;
+                Button edit = new Button(loc.getValue(has ? NM_L.LABEL_MY_VERSION : NM_L.LABEL_EDIT_FOR_ME),
+                        VaadinIcon.EDIT.create(), e -> leave(this::personalize));
+                edit.setTooltipText(loc.getValue(has ? NM_L.MSG_MY_VERSION_HINT : NM_L.MSG_EDIT_FOR_ME_HINT));
+                header.add(edit);
+            } else if (editable && food.getId() != null && food.getBasedOn() != null) {
+                Food original = foodService.original(food);
+                if (original != null) {
+                    String name = original.displayName(loc.getCurrentLanguage().code());
+                    Button back = new Button(loc.getValue(NM_L.LABEL_BACK_TO_ORIGINAL), VaadinIcon.ROTATE_LEFT.create(),
+                            e -> ConfirmDialog.show(String.format(loc.getLocale(),
+                                    loc.getValue(NM_L.MSG_BACK_TO_ORIGINAL_CONFIRM), name), this::revert, () -> { }));
+                    back.setTooltipText(String.format(loc.getLocale(), loc.getValue(NM_L.MSG_BACK_TO_ORIGINAL_HINT), name));
+                    header.add(back);
+                }
+            }
+        } catch (Exception e) {
+            UIUtils.internalServerError(loc, e);
+        }
+    }
+
+    /** Opens the user's own version of this database's food, made now when they have none. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            locals = {@APILocals(name = "e", type = Exception.class)})
+    private void personalize() {
+        try {
+            onOpen.accept(foodEditService.personalize(food));
+        } catch (Exception e) {
+            UIUtils.internalServerError(loc, e);
+        }
+    }
+
+    /** Goes back from the user's version to the original and shows it. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            locals = {@APILocals(name = "original", type = Food.class),
+                    @APILocals(name = "e", type = Exception.class)})
+    private void revert() {
+        try {
+            Food original = foodEditService.revert(food);
+            Notification.success(loc.getValue(NM_L.MSG_BACK_TO_ORIGINAL_DONE));
+            onOpen.accept(original);
         } catch (Exception e) {
             UIUtils.internalServerError(loc, e);
         }

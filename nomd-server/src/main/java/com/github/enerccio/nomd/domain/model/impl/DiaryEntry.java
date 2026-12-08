@@ -9,7 +9,13 @@ import com.github.enerccio.nomd.domain.collections.MatchMethod;
 import com.github.enerccio.nomd.domain.model.DayKeys;
 import jakarta.persistence.*;
 
+import com.github.enerccio.nomd.domain.collections.Nutrient;
+import com.google.gson.Gson;
+
 import java.time.LocalDate;
+import java.util.EnumMap;
+import java.util.Map;
+import java.util.TreeMap;
 
 /**
  * Something eaten: a food on a day, with the amount as entered and resolved. {@code factor} is what the food's
@@ -35,6 +41,13 @@ public class DiaryEntry extends ExtendableEntity {
 
     @Column(nullable = false)
     private double factor;
+
+    /**
+     * A supplement's values as they were when it was logged (JSON {@code {"food": id, "values": {code: amount}}}), so a
+     * later change of the supplement leaves the day alone; {@code null}: the food's values count (every other food).
+     */
+    @Column(columnDefinition = "clob")
+    private String keptValues;
 
     /** The batch the food was taken from, which then weighs less. */
     @ManyToOne(fetch = FetchType.LAZY)
@@ -94,6 +107,59 @@ public class DiaryEntry extends ExtendableEntity {
     @ExtendedAttribute
     @Transient
     private Long stack;
+
+    private static final class Kept {
+        Long food;
+        Map<String, Double> values;
+
+        Kept(Long food, Map<String, Double> values) {
+            this.food = food;
+            this.values = values;
+        }
+    }
+
+    private static final Gson GSON = new Gson();
+
+    /** The values kept when the entry was logged (per 100 g, per unit for a supplement), {@code null} when none are. */
+    public Map<Nutrient, Double> getKeptValues() {
+        Kept kept = kept();
+        if (kept == null || kept.values == null) {
+            return null;
+        }
+        Map<Nutrient, Double> values = new EnumMap<>(Nutrient.class);
+        kept.values.forEach((code, amount) -> {
+            Nutrient nutrient = Nutrient.ofCode(code);
+            if (nutrient != null && amount != null) {
+                values.put(nutrient, amount);
+            }
+        });
+        return values;
+    }
+
+    /** The id of the food whose values are kept, {@code null} when none are. */
+    public Long getKeptFood() {
+        Kept kept = kept();
+        return kept == null ? null : kept.food;
+    }
+
+    /** Keeps the food's values in the entry ({@code null}: none, the food's own count). */
+    public void setKeptValues(Long food, Map<Nutrient, Double> values) {
+        if (values == null) {
+            keptValues = null;
+            return;
+        }
+        Map<String, Double> codes = new TreeMap<>();
+        values.forEach((nutrient, amount) -> {
+            if (nutrient != null && amount != null) {
+                codes.put(nutrient.getCode(), amount);
+            }
+        });
+        keptValues = GSON.toJson(new Kept(food, codes));
+    }
+
+    private Kept kept() {
+        return keptValues == null || keptValues.isBlank() ? null : GSON.fromJson(keptValues, Kept.class);
+    }
 
     public Long getStack() {
         return stack;

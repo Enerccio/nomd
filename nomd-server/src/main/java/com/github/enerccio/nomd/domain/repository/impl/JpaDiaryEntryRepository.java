@@ -94,11 +94,23 @@ public class JpaDiaryEntryRepository extends JpaExtendableRepository<DiaryEntry>
                 .getResultList());
     }
 
+    /** The user's entries of the days that keep their values, not deleted. */
+    private List<DiaryEntry> findKept(User user, LocalDate from, LocalDate to) {
+        return entityManager.createQuery("SELECT e FROM DiaryEntry e WHERE e.deleted = false"
+                        + " AND e.keptValues IS NOT NULL AND e.owner.id = :owner AND e.day >= :from AND e.day <= :to",
+                        DiaryEntry.class)
+                .setParameter("owner", user.getId())
+                .setParameter("from", DayKeys.of(from))
+                .setParameter("to", DayKeys.of(to))
+                .getResultList();
+    }
+
     @Override
     public Map<String, Double> sumNutrients(User user, LocalDate from, LocalDate to) throws Exception {
         // the food's values count even when the food was deleted later: the entry still says what was eaten
         List<Object[]> rows = entityManager.createQuery("SELECT n.nutrient, SUM(n.amount * e.factor)"
                         + " FROM DiaryEntry e, FoodNutrient n WHERE n.food = e.food AND e.deleted = false"
+                        + " AND e.keptValues IS NULL"
                         + " AND n.deleted = false AND e.owner.id = :owner AND e.day >= :from AND e.day <= :to"
                         + " GROUP BY n.nutrient", Object[].class)
                 .setParameter("owner", user.getId())
@@ -108,6 +120,11 @@ public class JpaDiaryEntryRepository extends JpaExtendableRepository<DiaryEntry>
         Map<String, Double> sums = new LinkedHashMap<>();
         for (Object[] row : rows) {
             sums.put((String) row[0], ((Number) row[1]).doubleValue());
+        }
+        // the entries that keep their values (supplements as they were when logged) count those
+        for (DiaryEntry entry : findKept(user, from, to)) {
+            entry.getKeptValues().forEach((nutrient, amount) ->
+                    sums.merge(nutrient.getCode(), amount * entry.getFactor(), Double::sum));
         }
         return sums;
     }
@@ -121,6 +138,7 @@ public class JpaDiaryEntryRepository extends JpaExtendableRepository<DiaryEntry>
         }
         List<Object[]> rows = entityManager.createQuery("SELECT e.day, n.nutrient, SUM(n.amount * e.factor)"
                         + " FROM DiaryEntry e, FoodNutrient n WHERE n.food = e.food AND e.deleted = false"
+                        + " AND e.keptValues IS NULL"
                         + " AND n.deleted = false AND e.owner.id = :owner AND e.day >= :from AND e.day <= :to"
                         + " AND n.nutrient IN :codes GROUP BY e.day, n.nutrient", Object[].class)
                 .setParameter("owner", user.getId())
@@ -131,6 +149,14 @@ public class JpaDiaryEntryRepository extends JpaExtendableRepository<DiaryEntry>
         for (Object[] row : rows) {
             sums.computeIfAbsent(DayKeys.parse((String) row[0]), k -> new LinkedHashMap<>())
                     .put((String) row[1], ((Number) row[2]).doubleValue());
+        }
+        for (DiaryEntry entry : findKept(user, from, to)) {
+            entry.getKeptValues().forEach((nutrient, amount) -> {
+                if (codes.contains(nutrient.getCode())) {
+                    sums.computeIfAbsent(entry.getDay(), k -> new LinkedHashMap<>())
+                            .merge(nutrient.getCode(), amount * entry.getFactor(), Double::sum);
+                }
+            });
         }
         // a day logged with foods of no value of these nutrients still counts as logged
         for (LocalDate day : findLoggedDays(user, from, to)) {

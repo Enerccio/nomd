@@ -301,6 +301,9 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_AI_DESCRIPTION, "AI에 대한 설명");
         setValue(NM_L.LABEL_COUNTRY, "거주 국가");
         setValue(NM_L.LABEL_DAY_COUNTRY, "이날의 국가");
+        setValue(NM_L.LABEL_EDIT_FOR_ME, "내 버전으로 편집");
+        setValue(NM_L.LABEL_MY_VERSION, "내 버전");
+        setValue(NM_L.LABEL_BACK_TO_ORIGINAL, "원래대로");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "설치 제거됨");
@@ -783,6 +786,11 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_COUNTRY_HINT, "사는 곳입니다. AI는 그 나라의 음식과 식사를 고려합니다. 다른 곳에서 보낸 날은 일지에서 그날의 국가를 정합니다.");
         setValue(NM_L.MSG_DAY_COUNTRY_HINT, "사는 곳이 아닌 곳에서 이날을 보냈다면 그 국가. 비워 두면: 사는 곳(%s).");
         setValue(NM_L.MSG_COUNTRY_NOT_SET, "설정 안 됨");
+        setValue(NM_L.MSG_EDIT_FOR_ME_HINT, "이 식품의 내 버전을 만들어 수정합니다. 어디서나 원래 식품을 대신하며, 일기 기록과 레시피가 그쪽으로 옮겨집니다");
+        setValue(NM_L.MSG_MY_VERSION_HINT, "이 식품을 대신하는 내 버전을 엽니다");
+        setValue(NM_L.MSG_BACK_TO_ORIGINAL_HINT, "%s의 내 버전: 원래 식품으로 돌아가기");
+        setValue(NM_L.MSG_BACK_TO_ORIGINAL_CONFIRM, "일기 기록과 레시피가 원래의 %s(으)로 돌아가고 이 버전은 휴지통으로 갑니다. 돌아갈까요?");
+        setValue(NM_L.MSG_BACK_TO_ORIGINAL_DONE, "원래 식품으로 돌아갔습니다.");
         setValue(NM_L.DESC_USERNAME, "사용자의 이름: 계정의 전체 이름이며, 없으면 로그인 이름.");
         setValue(NM_L.DESC_LANGUAGE, "인터페이스 언어이자 답변에 사용할 언어.");
         setValue(NM_L.DESC_TODAY, "오늘 날짜.");

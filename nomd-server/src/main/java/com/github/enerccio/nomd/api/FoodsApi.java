@@ -69,6 +69,12 @@ public class FoodsApi implements NomdApi.Area {
                 .put("/foods/{food}/photo", "Sets the food's photo (base64 in photo; none removes it)", this::setPhoto)
                 .put("/foods/{food}/description", "Sets the user's own description of a food for the AI, of any food"
                         + " they see (empty removes it)", this::setDescription)
+                .post("/foods/{food}/version", "The user's own version of a database's food to edit, made when they have"
+                        + " none; their entries and recipes move to it", call ->
+                        ApiJson.ok(views.food(foodEditService.personalize(views.food(call.parameter("food"))))))
+                .delete("/foods/{food}/version", "Back from the user's version to the original: entries and recipes move"
+                        + " back, the version goes to the trash", call ->
+                        ApiJson.ok(views.food(foodEditService.revert(views.ownFood(call.parameter("food"))))))
                 .post("/recipes", "Creates a recipe of the user's", this::createRecipe)
                 .put("/recipes/{food}", "Changes a recipe of the user's", this::changeRecipe)
                 .post("/recipes/preview", "The values a recipe would have, not saved", this::preview)

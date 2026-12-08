@@ -57,6 +57,11 @@ public class SupplementStackServiceImpl extends ExtendableServiceImpl<Supplement
         List<Item> items = new ArrayList<>();
         for (SupplementStack.Item item : stack.getItems()) {
             Food food = item.food() == null ? null : foodService.findVisible(item.food());
+            // a database's food the user has their own version of is that version
+            Food version = foodService.versionOf(food);
+            if (version != null) {
+                food = version;
+            }
             items.add(new Item(food == null || food.isDeleted() ? null : food,
                     item.amount() == null ? 0 : item.amount(), item.portion()));
         }

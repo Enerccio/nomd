@@ -4,6 +4,7 @@ import com.github.enerccio.llm.commons.domain.service.SettingService;
 import com.github.enerccio.llm.commons.domain.service.impl.ExtendableServiceImpl;
 import com.github.enerccio.llm.commons.domain.traits.CommonTx;
 import com.github.enerccio.llm.commons.domain.traits.CommonTxReadOnly;
+import com.github.enerccio.nomd.domain.collections.FoodKind;
 import com.github.enerccio.nomd.domain.collections.MatchMethod;
 import com.github.enerccio.nomd.domain.collections.Nutrient;
 import com.github.enerccio.nomd.domain.model.Amounts;
@@ -72,6 +73,11 @@ public class DiaryEntryServiceImpl extends ExtendableServiceImpl<DiaryEntry, Dia
         if (current == null || !(current.isShared() || current.getOwner().getId().equals(currentUser.getId()))) {
             throw new IllegalArgumentException("Not a food of the user");
         }
+        // a database's food the user has their own version of is logged as that version
+        Food version = foodService.versionOf(current);
+        if (version != null) {
+            current = version;
+        }
         Amounts.Resolved resolved = Amounts.resolve(current, amount, portionKey);
         DiaryEntry entry = new DiaryEntry();
         entry.setDay(day);
@@ -94,6 +100,41 @@ public class DiaryEntryServiceImpl extends ExtendableServiceImpl<DiaryEntry, Dia
         }
         webhookEvents.entryAdded(saved);
         return saved;
+    }
+
+    /**
+     * Saves the entry. A database's food the user has their own version of becomes that version; a supplement's entry
+     * keeps the supplement's values as they are when it is first saved with it, so a later change of the supplement
+     * leaves the day alone; any other food's entry keeps none (the food's values count).
+     */
+    @Override
+    @CommonTx
+    public DiaryEntry save(DiaryEntry entry) throws Exception {
+        // the food as stored (the entry's may be a proxy of a closed session; its id is known without loading it)
+        Long foodId = entry.getFood() == null ? null : entry.getFood().getId();
+        Food food = foodId == null ? null : foodService.find(foodId);
+        if (food != null && food.isShared()) {
+            Food version = foodService.versionOf(food);
+            if (version != null) {
+                entry.setFood(version);
+                food = version;
+            }
+        }
+        keepValues(entry, food);
+        return super.save(entry);
+    }
+
+    /** Keeps a supplement's values in its entry when it has none of this food yet; drops them for any other food. */
+    static void keepValues(DiaryEntry entry, Food food, FoodService foodService) throws Exception {
+        if (food == null || food.getKind() != FoodKind.SUPPLEMENT || food.getId() == null) {
+            entry.setKeptValues(null, null);
+        } else if (entry.getKeptValues() == null || !food.getId().equals(entry.getKeptFood())) {
+            entry.setKeptValues(food.getId(), foodService.getNutrients(food));
+        }
+    }
+
+    private void keepValues(DiaryEntry entry, Food food) throws Exception {
+        keepValues(entry, food, foodService);
     }
 
     @Override

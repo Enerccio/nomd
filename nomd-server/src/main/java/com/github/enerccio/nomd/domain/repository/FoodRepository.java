@@ -36,4 +36,7 @@ public interface FoodRepository extends ExtendableRepository<Food> {
     /** How many shared foods, not deleted, each source has. */
     Map<String, Long> countSharedBySource() throws Exception;
 
+    /** The user's own versions of shared foods (with {@code basedOn}), not deleted. */
+    List<Food> findVersions(User user) throws Exception;
+
 }

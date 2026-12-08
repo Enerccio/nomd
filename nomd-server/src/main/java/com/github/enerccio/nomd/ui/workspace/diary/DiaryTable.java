@@ -569,7 +569,11 @@ public class DiaryTable extends Div {
                     @APIParameter(name = "factor", type = double.class)},
             locals = {@APILocals(name = "values", type = Map.class)})
     private void scaled(Row row, Food food, double factor) throws Exception {
-        Map<Nutrient, Double> values = foodValues.get(food.getId());
+        // an entry that kept its values when it was logged (a supplement's) shows those
+        Map<Nutrient, Double> values = row.kind == Kind.ENTRY && row.entry != null ? row.entry.getKeptValues() : null;
+        if (values == null) {
+            values = foodValues.get(food.getId());
+        }
         if (values == null) {
             values = foodService.getNutrients(food);
             foodValues.put(food.getId(), values);

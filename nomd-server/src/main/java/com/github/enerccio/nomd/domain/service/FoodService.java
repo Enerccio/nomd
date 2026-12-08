@@ -4,6 +4,7 @@ import com.github.enerccio.llm.commons.domain.model.impl.Resource;
 import com.github.enerccio.llm.commons.domain.service.ExtendableService;
 import com.github.enerccio.nomd.domain.collections.Nutrient;
 import com.github.enerccio.nomd.domain.importer.ImportedFood;
+import com.github.enerccio.nomd.domain.model.impl.DiaryEntry;
 import com.github.enerccio.nomd.domain.model.impl.Food;
 import com.github.enerccio.nomd.domain.model.impl.RecipeIngredient;
 import com.github.enerccio.nomd.domain.repository.FoodRepository;
@@ -114,6 +115,27 @@ public interface FoodService extends ExtendableService<Food, FoodRepository> {
 
     /** The food's values, per 100 g (per unit for a supplement), in catalog order. */
     Map<Nutrient, Double> getNutrients(Food food) throws Exception;
+
+    /**
+     * The values of a diary entry's food per 100 g (per unit): those the entry kept when it was logged (a supplement's),
+     * else the food's.
+     */
+    Map<Nutrient, Double> getEntryNutrients(DiaryEntry entry) throws Exception;
+
+    /** The user's own version of a shared food (stored or a database's transient one), {@code null} when they have none. */
+    Food versionOf(Food food) throws Exception;
+
+    /** The shared food a version of the user's is based on, {@code null} for any other food or when it is gone. */
+    Food original(Food version) throws Exception;
+
+    /**
+     * Puts the food {@code to} in place of {@code from} in the user's recipes (their values are not computed here); returns
+     * how many ingredients changed.
+     */
+    int moveIngredients(Food from, Food to) throws Exception;
+
+    /** The foods with the user's versions in place of their originals, each once, in the same order. */
+    List<Food> withVersions(List<Food> foods) throws Exception;
 
     /** Where the food's values came from: the source all of them share, {@code null} when there are none or they differ. */
     String getValueSource(Food food) throws Exception;

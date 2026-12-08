@@ -1497,7 +1497,10 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
             return foodService.findVisible(text);
         }
         int colon = text.indexOf(':');
-        return colon <= 0 ? null : foodService.findReference(text.substring(0, colon), text.substring(colon + 1));
+        Food food = colon <= 0 ? null : foodService.findReference(text.substring(0, colon), text.substring(colon + 1));
+        // a database's food the user has their own version of is that version
+        Food version = foodService.versionOf(food);
+        return version != null ? version : food;
     }
 
     // --- other days ---
@@ -1574,7 +1577,8 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
         Map<Long, Map<Nutrient, Double>> per100 = new LinkedHashMap<>();
         for (DiaryEntry entry : diaryEntryService.findDays(from, to)) {
             Food food = entry.getFood();
-            Map<Nutrient, Double> values = per100.get(food.getId());
+            // a supplement's entry counts the values it kept when it was logged
+            Map<Nutrient, Double> values = entry.getKeptValues() != null ? entry.getKeptValues() : per100.get(food.getId());
             if (values == null) {
                 values = foodService.getNutrients(food);
                 per100.put(food.getId(), values);
@@ -1778,7 +1782,8 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
         Set<LocalDate> logged = new HashSet<>();
         for (DiaryEntry entry : diaryEntryService.findDays(from, to)) {
             Food food = entry.getFood();
-            Map<Nutrient, Double> values = per100.get(food.getId());
+            // a supplement's entry counts the values it kept when it was logged
+            Map<Nutrient, Double> values = entry.getKeptValues() != null ? entry.getKeptValues() : per100.get(food.getId());
             if (values == null) {
                 values = foodService.getNutrients(food);
                 per100.put(food.getId(), values);
@@ -2084,7 +2089,7 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
             StringBuilder lines = new StringBuilder();
             for (DiaryEntry entry : DiaryOrder.sort(group.getValue())) {
                 Food food = entry.getFood();
-                Map<Nutrient, Double> per = values.get(food.getId());
+                Map<Nutrient, Double> per = entry.getKeptValues() != null ? entry.getKeptValues() : values.get(food.getId());
                 if (per == null) {
                     per = foodService.getNutrients(food);
                     values.put(food.getId(), per);

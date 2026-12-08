@@ -301,6 +301,9 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_AI_DESCRIPTION, "AIへの説明");
         setValue(NM_L.LABEL_COUNTRY, "居住国");
         setValue(NM_L.LABEL_DAY_COUNTRY, "この日の国");
+        setValue(NM_L.LABEL_EDIT_FOR_ME, "自分用に編集");
+        setValue(NM_L.LABEL_MY_VERSION, "自分のバージョン");
+        setValue(NM_L.LABEL_BACK_TO_ORIGINAL, "元に戻す");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "アンインストール済み");
@@ -783,6 +786,11 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_COUNTRY_HINT, "お住まいの国です。AIはその国の食品や食事を考慮します。よそで過ごした日は日記でその日の国を設定できます。");
         setValue(NM_L.MSG_DAY_COUNTRY_HINT, "この日を住んでいる国以外で過ごした場合の国。空欄：お住まいの国（%s）。");
         setValue(NM_L.MSG_COUNTRY_NOT_SET, "未設定");
+        setValue(NM_L.MSG_EDIT_FOR_ME_HINT, "この食品の自分用バージョンを作って変更します。どこでも元の食品の代わりになり、日記の記録とレシピはそちらに移ります");
+        setValue(NM_L.MSG_MY_VERSION_HINT, "この食品の代わりになる自分用バージョンを開きます");
+        setValue(NM_L.MSG_BACK_TO_ORIGINAL_HINT, "%s の自分用バージョン：元の食品に戻す");
+        setValue(NM_L.MSG_BACK_TO_ORIGINAL_CONFIRM, "日記の記録とレシピは元の %s に戻り、このバージョンはゴミ箱に移ります。戻しますか？");
+        setValue(NM_L.MSG_BACK_TO_ORIGINAL_DONE, "元の食品に戻しました。");
         setValue(NM_L.DESC_USERNAME, "あなたの名前：アカウントの氏名。ない場合はログイン名。");
         setValue(NM_L.DESC_LANGUAGE, "インターフェースの言語。回答に使う言語です。");
         setValue(NM_L.DESC_TODAY, "今日の日付。");

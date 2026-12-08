@@ -355,7 +355,7 @@ public class WebhookEvents {
 
     JsonObject entry(DiaryEntry entry) throws Exception {
         Food food = (Food) Hibernate.unproxy(entry.getFood());
-        Map<Nutrient, Double> values = foodService.getNutrients(food);
+        Map<Nutrient, Double> values = foodService.getEntryNutrients(entry);
         double factor = entry.getFactor();
         JsonObject data = new JsonObject();
         data.addProperty("entryId", entry.getUuid());

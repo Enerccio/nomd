@@ -58,8 +58,14 @@ public class ApiViews {
             String text = id.strip();
             int colon = text.indexOf(':');
             // source:id of a database, the uuid, or the number the assistant's tools name foods by (MCP clients get both)
-            food = colon > 0 ? foodService.findReference(text.substring(0, colon), text.substring(colon + 1))
-                    : text.matches("\\d{1,18}") ? foodService.findVisible(Long.parseLong(text)) : foodService.findVisible(text);
+            if (colon > 0) {
+                // a database's food the user has their own version of is that version
+                food = foodService.findReference(text.substring(0, colon), text.substring(colon + 1));
+                Food version = foodService.versionOf(food);
+                food = version != null ? version : food;
+            } else {
+                food = text.matches("\\d{1,18}") ? foodService.findVisible(Long.parseLong(text)) : foodService.findVisible(text);
+            }
         }
         if (food == null || food.isDeleted()) {
             throw new ApiException(404, "No food " + id);
@@ -111,6 +117,10 @@ public class ApiViews {
         json.add("barcodes", ApiJson.strings(food.getBarcodes() == null ? java.util.List.<String>of() : food.getBarcodes(),
                 code -> code));
         ApiJson.put(json, "notes", food.getNotes());
+        Food original = foodService.original(food);
+        ApiJson.put(json, "basedOn", original == null ? null : foodId(original));
+        Food version = foodService.versionOf(food);
+        ApiJson.put(json, "version", version == null ? null : foodId(version));
         ApiJson.put(json, "aiDescription", foodDescriptionService.describe(food));
         ApiJson.put(json, "sourceUrl", food.getSourceUrl());
         json.addProperty("provenance", ApiJson.enumName(food.getProvenance()));
@@ -152,7 +162,7 @@ public class ApiViews {
     // --- the diary ---
 
     public JsonObject entry(DiaryEntry entry) throws Exception {
-        Map<Nutrient, Double> values = foodService.getNutrients(entry.getFood());
+        Map<Nutrient, Double> values = foodService.getEntryNutrients(entry);
         double factor = entry.getFactor();
         JsonObject json = new JsonObject();
         json.addProperty("id", entry.getUuid());

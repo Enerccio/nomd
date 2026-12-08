@@ -42,10 +42,10 @@ Every entity is an `ExtendableEntity`: owner (`userId`), `uuid`, `creation`, `mo
 
 | Entity (table) | Columns | Extended attributes (the main ones) |
 |---|---|---|
-| `Food` (`foods`) | `name`, `kind`, `source`, `sourceId`, `barcodes` | brand, category, source URL, photo, density, aliases, translated names, state, provenance, notes, portions (a JSON list of `Portion`), default portion, last amount, unit name, and a recipe's raw weight, cooked weight, cooked-on day and the recipe it was copied from |
+| `Food` (`foods`) | `name`, `kind`, `source`, `sourceId`, `barcodes`, `basedOn` (V5: on a user's own version of a shared food, the original's uuid; `FoodService.versionOf` / `withVersions` put it in the original's place for its user) | brand, category, source URL, photo, density, aliases, translated names, state, provenance, notes, portions (a JSON list of `Portion`), default portion, last amount, unit name, and a recipe's raw weight, cooked weight, cooked-on day and the recipe it was copied from |
 | `FoodNutrient` (`food_nutrients`) | `food_id`, `nutrient` (the code), `amount` | the source of the value |
 | `RecipeIngredient` (`recipe_ingredients`) | `recipe_id`, `food_id` | amount, portion, resolved grams, position |
-| `DiaryEntry` (`diary_entries`) | `day`, `food_id`, `grams`, `factor`, `batch_id` | time, meal group, position, amount and portion as entered, the portion's name then, the phrase, how it was matched (`MatchMethod`), origin name and id, the supplement stack |
+| `DiaryEntry` (`diary_entries`) | `day`, `food_id`, `grams`, `factor`, `batch_id`, `keptValues` (V5: a supplement's values when it was logged, JSON; the day sums take them instead of the food's, `FoodService.getEntryNutrients`) | time, meal group, position, amount and portion as entered, the portion's name then, the phrase, how it was matched (`MatchMethod`), origin name and id, the supplement stack |
 | `DiaryDay` (`diary_days`) | `day`, `completed` | note, `aiNote`, `aiNoteAt`, skipped stacks |
 | `NutrientTarget` (`nutrient_targets`) | `nutrient` | minimum, maximum, upper limit |
 | `Biometric` (`biometrics`) | `metric`, `measuredAt`, `value` | unit, origin, photo (a body photo is metric `body_photo` with a resource), whether the photo is private (no thumbnail) |

@@ -82,6 +82,14 @@
     "notes": {
       "type": "string"
     },
+    "basedOn": {
+      "description": "On the user's own version of a database's food: the id of the original it takes the place of (DELETE /foods/{food}/version goes back to it).",
+      "type": "string"
+    },
+    "version": {
+      "description": "On a database's food the user has their own version of: the id of that version, which search, barcodes and logging give instead.",
+      "type": "string"
+    },
     "aiDescription": {
       "description": "The user's own description of the food for the AI (what it is when the name does not say enough); only theirs, of any food they see.",
       "type": "string",

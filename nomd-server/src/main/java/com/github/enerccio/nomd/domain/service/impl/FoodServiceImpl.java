@@ -13,6 +13,7 @@ import com.github.enerccio.nomd.domain.collections.Provenance;
 import com.github.enerccio.nomd.domain.importer.ImportedFood;
 import com.github.enerccio.nomd.domain.model.Amounts;
 import com.github.enerccio.nomd.domain.model.Portion;
+import com.github.enerccio.nomd.domain.model.impl.DiaryEntry;
 import com.github.enerccio.nomd.domain.model.impl.Food;
 import com.github.enerccio.nomd.domain.model.impl.FoodNutrient;
 import com.github.enerccio.nomd.domain.model.impl.RecipeIngredient;
@@ -72,13 +73,14 @@ public class FoodServiceImpl extends ExtendableServiceImpl<Food, FoodRepository>
         String query = FoodTextQuery.of(text, FoodTextQuery.Mode.ALL);
         // the stored foods are read in a window of their own, so the latest used is found among all of them
         int window = limit <= 0 ? limit : Math.max(limit, STORED_WINDOW);
+        // a database's food the user has their own version of is that version
         if (query == null) {
             // blank, or only punctuation: the stored foods, or what contains it
-            return merge(limit, byUse(text, getRepository().findVisible(currentUser, text, window)));
+            return withVersions(merge(limit, byUse(text, getRepository().findVisible(currentUser, text, window))));
         }
         // the user's own and the stored shared foods (the used ones of the databases) first, then the databases'
-        return merge(limit, byUse(text, getRepository().findRanked(currentUser, query, false, window)),
-                reference(referenceStore.search(query, limit)));
+        return withVersions(merge(limit, byUse(text, getRepository().findRanked(currentUser, query, false, window)),
+                reference(referenceStore.search(query, limit))));
     }
 
     /** How many stored foods a search orders by their use before it is cut to its limit. */
@@ -215,7 +217,7 @@ public class FoodServiceImpl extends ExtendableServiceImpl<Food, FoodRepository>
                 }
             }
         }
-        return foods;
+        return withVersions(foods);
     }
 
     @Override
@@ -458,6 +460,114 @@ public class FoodServiceImpl extends ExtendableServiceImpl<Food, FoodRepository>
             }
         }
         return values;
+    }
+
+    @Override
+    @CommonTxReadOnly
+    public Map<Nutrient, Double> getEntryNutrients(DiaryEntry entry) throws Exception {
+        Map<Nutrient, Double> kept = entry.getKeptValues();
+        return kept != null ? kept : getNutrients(entry.getFood());
+    }
+
+    @Override
+    @CommonTxReadOnly
+    public Food versionOf(Food food) throws Exception {
+        if (food == null || !food.isShared()) {
+            return null;
+        }
+        Map<String, Food> versions = versions();
+        if (versions.isEmpty()) {
+            return null;
+        }
+        for (String key : keys(food)) {
+            Food version = versions.get(key);
+            if (version != null) {
+                return version;
+            }
+        }
+        return null;
+    }
+
+    @Override
+    @CommonTxReadOnly
+    public Food original(Food version) throws Exception {
+        if (version == null || version.getBasedOn() == null) {
+            return null;
+        }
+        Food original = findVisible(version.getBasedOn());
+        return original != null && original.isShared() ? original : null;
+    }
+
+    @Override
+    @CommonTxReadOnly
+    public List<Food> withVersions(List<Food> foods) throws Exception {
+        if (foods.isEmpty()) {
+            return foods;
+        }
+        Map<String, Food> versions = versions();
+        if (versions.isEmpty()) {
+            return foods;
+        }
+        List<Food> result = new ArrayList<>();
+        Set<Food> added = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
+        Set<Long> ids = new HashSet<>();
+        for (Food food : foods) {
+            Food shown = food;
+            if (food.isShared()) {
+                for (String key : keys(food)) {
+                    if (versions.containsKey(key)) {
+                        shown = versions.get(key);
+                        break;
+                    }
+                }
+            }
+            if (shown.getId() != null ? ids.add(shown.getId()) : added.add(shown)) {
+                result.add(shown);
+            }
+        }
+        return result;
+    }
+
+    @Override
+    @CommonTx
+    public int moveIngredients(Food from, Food to) throws Exception {
+        if (from == null || from.getId() == null || to == null || to.getId() == null) {
+            return 0;
+        }
+        int count = 0;
+        for (RecipeIngredient ingredient : ingredientRepository.findOfUserUsing(currentUser, from)) {
+            ingredient.setFood(to);
+            ingredientRepository.save(ingredient);
+            count++;
+        }
+        return count;
+    }
+
+    /** The user's versions by the keys of their originals ({@link #keys}). */
+    private Map<String, Food> versions() throws Exception {
+        Map<String, Food> versions = new java.util.HashMap<>();
+        for (Food version : getRepository().findVersions(currentUser)) {
+            Long id = find(version.getBasedOn());
+            Food original = id == null ? null : find(id);
+            if (original != null && original.isShared()) {
+                for (String key : keys(original)) {
+                    versions.putIfAbsent(key, version);
+                }
+            }
+        }
+        return versions;
+    }
+
+    /** A shared food's keys: its uuid when stored, its database's id when it has one. */
+    private static List<String> keys(Food food) {
+        List<String> keys = new ArrayList<>(2);
+        if (food.getId() != null) {
+            keys.add(food.getUuid());
+        }
+        if (food.getSourceId() != null) {
+            keys.add(food.getSource() + ":" + food.getSourceId());
+        }
+        return keys;
     }
 
     @Override
