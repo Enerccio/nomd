@@ -767,9 +767,9 @@ Extensions) and nomd's Food databases; **Update** works with the update watcher 
   (`UserSetting.waterGoal`, Settings → Diary → Water) or **recommended from the body**: 33 ml per kg of the latest weight (rounded
   to 50 ml, kept within 1500–4500 ml), else from the height at BMI 22, else from the sex (2500 / 2000 ml), else 2000 ml. Its lower
   line warns once the day is finished, as the macros' targets. It is in the language model's day (`{{water}}`, `day`, `week`, `days`
-  tools, the evaluation asks about it), in the API (`DiaryDay.water` = `DayWater`; `PUT /days/{day}` takes `water` and `waterAdd`;
+  tools, the evaluation asks about it), in the API (`DiaryDay.water` = `DayWater`: `amount` drunk, `food` and `estimated` in the food, as the bar's whole; `PUT /days/{day}` takes `water` and `waterAdd`;
   `Profile.waterGoal`, `waterRecommended`, `waterGlass`), in the MCP tool `log_water`, in the webhooks (`diary.day.finished` and
-  `targets.short` carry `water`, `waterGoal`; `targets.short` also fires when only the water is short) and on the iPhone (a water
+  `targets.short` carry `water`, `waterFood`, `waterEstimated`, `waterGoal`; the water is short when all three are below the goal, and `targets.short` also fires when only the water is short) and on the iPhone (a water
   card under the budget, the goal under Profile).
   **Foods without a water value** (labels do not print it: most Cronometer and label foods) are counted **by difference**
   (`WaterEstimateService`: 100 g − protein − fat − carbohydrates − alcohol − ash, salt where ash is unknown; unknown

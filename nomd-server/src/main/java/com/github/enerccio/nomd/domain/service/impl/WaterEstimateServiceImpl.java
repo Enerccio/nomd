@@ -6,6 +6,7 @@ import com.github.enerccio.nomd.domain.model.Amounts;
 import com.github.enerccio.nomd.domain.model.impl.DiaryEntry;
 import com.github.enerccio.nomd.domain.model.impl.Food;
 import com.github.enerccio.nomd.domain.model.impl.RecipeIngredient;
+import com.github.enerccio.nomd.domain.service.DiaryEntryService;
 import com.github.enerccio.nomd.domain.service.FoodService;
 import com.github.enerccio.nomd.domain.service.WaterEstimateService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -22,6 +23,16 @@ public class WaterEstimateServiceImpl implements WaterEstimateService {
 
     @Autowired
     private FoodService foodService;
+
+    @Autowired
+    private DiaryEntryService diaryEntryService;
+
+    @Override
+    @CommonTxReadOnly
+    public InFood inFood(LocalDate day) throws Exception {
+        double food = diaryEntryService.totals(day, day).getOrDefault(Nutrient.WATER, 0.0);
+        return new InFood(Math.max(0, food), Math.max(0, missingWater(diaryEntryService.findDay(day))));
+    }
 
     @Override
     @CommonTxReadOnly

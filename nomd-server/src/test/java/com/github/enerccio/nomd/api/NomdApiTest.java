@@ -382,6 +382,23 @@ class NomdApiTest extends NomdTestBase {
     }
 
     @Test
+    void theWaterOfADayCountsTheFoodsKnownAndEstimated() {
+        // without a water value: 100 - 5 - 1 - 10 = 84 g in 100 g by difference
+        String bread = food(uniqueName("bread"), 100, 5);
+        String soup = ok("POST", "/foods", """
+                {"name": "%s", "nutrients": [{"code": "energy", "value": 40}, {"code": "water", "value": 90}]}
+                """.formatted(uniqueName("soup"))).object().get("id").getAsString();
+        ok("POST", "/days/" + DAY + "/entries", "{\"food\": \"" + bread + "\", \"amount\": 200}");
+        ok("POST", "/days/" + DAY + "/entries", "{\"food\": \"" + soup + "\", \"amount\": 300}");
+        ok("PUT", "/days/" + DAY, "{\"water\": 500}");
+
+        JsonObject water = ok("GET", "/days/" + DAY, null).object().getAsJsonObject("water");
+        assertThat(water.get("amount").getAsDouble()).isEqualTo(500);
+        assertThat(water.get("food").getAsDouble()).isEqualTo(270);
+        assertThat(water.get("estimated").getAsDouble()).isEqualTo(168);
+    }
+
+    @Test
     void aFoodsDescriptionForTheAiIsSetKeptAndRemoved() {
         String onion = food(uniqueName("onion"), 350, 9);
         JsonObject food = ok("PUT", "/foods/" + onion + "/description", "{\"aiDescription\": \"dried onion flakes\"}")

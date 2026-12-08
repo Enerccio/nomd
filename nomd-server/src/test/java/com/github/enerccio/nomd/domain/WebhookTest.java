@@ -366,6 +366,8 @@ class WebhookTest extends NomdTestBase {
         assertThat(finished.get("budget").getAsDouble()).isEqualTo(1000);
         assertThat(finished.getAsJsonArray("macros")).isNotEmpty();
         assertThat(finished.get("water").getAsDouble()).isEqualTo(750);
+        assertThat(finished.has("waterFood")).isTrue();
+        assertThat(finished.has("waterEstimated")).isTrue();
         assertThat(finished.get("waterGoal").getAsDouble()).isEqualTo(2000);
         // finishing a finished day again is no event
         dayService.setCompleted(today, true);
@@ -419,6 +421,9 @@ class WebhookTest extends NomdTestBase {
         // no water was drunk: the water is short of its goal (recommended: 2000 ml without a body) as well
         JsonObject shortData = shortOf.getFirst().json().getAsJsonObject("data");
         assertThat(shortData.get("water").getAsDouble()).isZero();
+        assertThat(shortData.get("waterFood").getAsDouble()).isZero();
+        // the food has no water value: 100 - 5 - 1 - 10 g of its 100 g by difference
+        assertThat(shortData.get("waterEstimated").getAsDouble()).isEqualTo(84);
         assertThat(shortData.get("waterGoal").getAsDouble()).isEqualTo(2000);
 
         // the next day: again; a webhook that is off: nothing

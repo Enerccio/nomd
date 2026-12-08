@@ -195,7 +195,7 @@ agent.
   wants. The secret is shown **once** after saving: copy it into the receiving program, which uses it to check that a message
   really comes from your nomd.
 - The events: a food logged, an entry changed or deleted, the day finished, the evaluation of the day written, the calorie budget
-  passed (once a day), the macronutrients and the water still below their targets at an hour you set (20:00 unless you change it), nothing logged
+  passed (once a day), the macronutrients and the water (drunk and in your food, as in the diary) still below their targets at an hour you set (20:00 unless you change it), nothing logged
   yet at an hour you set (14:00), a measurement recorded (a private body photo never, and never a photo itself), and a summary of
   the week before once your week starts.
 - In the table, the paper plane is **Send test** (a test message, sent at once, and you are told whether it arrived), the pencil

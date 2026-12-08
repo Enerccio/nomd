@@ -47,4 +47,20 @@ public interface WaterEstimateService {
 
     /** As {@link #missingWater}, for the entries of several days: day → grams (days with none missing are left out). */
     Map<java.time.LocalDate, Double> missingWaterByDay(List<DiaryEntry> entries) throws Exception;
+
+    /**
+     * The water a day's food brings, ml (a gram of water is about a millilitre): {@code food} from the values of the
+     * day's totals, {@code estimated} what foods without a water value bring by difference ({@link #missingWater}). With
+     * the water drunk it is the whole the diary's water bar shows.
+     */
+    record InFood(double food, double estimated) {
+
+        /** Both together. */
+        public double total() {
+            return food + estimated;
+        }
+    }
+
+    /** The water in the current user's food of the day. */
+    InFood inFood(java.time.LocalDate day) throws Exception;
 }

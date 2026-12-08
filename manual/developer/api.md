@@ -53,7 +53,7 @@ starts:
 
 | Class | What it covers |
 |---|---|
-| `DiaryApi` | a day (entries, exercise, measurements, supplement ticks, the budget, the water, finishing, the note, the evaluation), the calendar, entries (`planned` on adding and changing, `POST /entries/{entry}/eaten` for a planned one, edit, copy, arrange: `POST /days/{day}/arrange` puts entries into a group in an order, the day's entries come in each group's order), biometrics, exercises |
+| `DiaryApi` | a day (entries, exercise, measurements, supplement ticks, the budget, the water: drunk, in the food and estimated for foods without a value (`WaterEstimateService.inFood`), finishing, the note, the evaluation), the calendar, entries (`planned` on adding and changing, `POST /entries/{entry}/eaten` for a planned one, edit, copy, arrange: `POST /days/{day}/arrange` puts entries into a group in an order, the day's entries come in each group's order), biometrics, exercises |
 | `FoodsApi` | food search, barcode lookup, own foods with their photos (`carbsWithoutFiber`: carbs sent as a European label prints them, stored as the total by `Carbs`), duplicating, recipes with a preview |
 | `SupplementsApi` | supplement stacks, kitchenware (cookware) |
 | `ProfileApi` | the profile (body and daily energy), targets (read only), statistics, the catalog of nutrients (the user's own ones last, with `own` and their targets; `units` where a nutrient can be shown in more than one, from `InputUnit`), metrics and activities |
@@ -160,7 +160,8 @@ schemas `WebhookEvent` (the envelope), `WebhookActor`, `WebhookEventType` and `W
   `actor`. A device's access token is a new credential every time it is refreshed (`kind` `oauth`, `local` for a client on the
   server's machine), so only a key the user made (`kind` `key`) is a stable identity: give such a receiver a key of its own.
 - **Events** (`WebhookEvent` enum, `WebhookEvents` makes their data): `diary.entry.added` / `changed` / `deleted`,
-  `diary.day.finished`, `diary.evaluation.ready`, `budget.exceeded` (today only, once a day), `targets.short` (macronutrients and water) and
+  `diary.day.finished`, `diary.evaluation.ready`, `budget.exceeded` (today only, once a day), `targets.short` (macronutrients and water; the water drunk and in the food
+  together, as the diary's water bar) and
   `diary.nothing_logged` (at the webhook's hours of the user's day), `biometric.recorded` (manual measurements and a phone's weight
   and body measurements; never a private body photo or a picture), `summary.weekly` (once the week of the user's language has
   started, about the week before), `ping` (Send test). They are made in the services (`DiaryEntryServiceImpl`,

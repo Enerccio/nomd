@@ -22,6 +22,7 @@ import com.github.enerccio.nomd.domain.model.impl.settings.UserSetting;
 import com.github.enerccio.nomd.domain.service.BiometricService;
 import com.github.enerccio.nomd.domain.service.DiaryDayService;
 import com.github.enerccio.nomd.domain.service.DiaryEntryService;
+import com.github.enerccio.nomd.domain.service.WaterEstimateService;
 import com.github.enerccio.nomd.domain.service.EnergyProfileService;
 import com.github.enerccio.nomd.domain.service.ExerciseService;
 import com.github.enerccio.nomd.domain.service.SupplementStackService;
@@ -55,6 +56,9 @@ public class DiaryApi implements NomdApi.Area {
 
     @Autowired
     private SettingService settingService;
+
+    @Autowired
+    private WaterEstimateService waterEstimateService;
 
     @Autowired
     private DiaryEntryService diaryService;
@@ -171,15 +175,19 @@ public class DiaryApi implements NomdApi.Area {
         }
         budget.add("macros", macros);
         json.add("budget", budget);
-        json.add("water", water(dayService.water(day)));
+        json.add("water", water(dayService.water(day), waterEstimateService.inFood(day)));
         json.add("mealGroups", mealGroups(setting));
         return json;
     }
 
-    /** The day's water against its goal, ml. */
-    static JsonObject water(DiaryDayService.Water water) {
+    /** The day's water against its goal, ml: drunk, and in the food (known and estimated) when given. */
+    static JsonObject water(DiaryDayService.Water water, WaterEstimateService.InFood inFood) {
         JsonObject json = new JsonObject();
         json.addProperty("amount", ApiJson.round(water.amount()));
+        if (inFood != null) {
+            json.addProperty("food", ApiJson.round(inFood.food()));
+            json.addProperty("estimated", ApiJson.round(inFood.estimated()));
+        }
         json.addProperty("goal", ApiJson.round(water.goal().amount()));
         json.addProperty("goalAutomatic", water.goal().automatic());
         json.addProperty("goalSource", water.goal().source().name().toLowerCase(java.util.Locale.ROOT));

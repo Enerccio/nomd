@@ -15,6 +15,14 @@
       "type": "number",
       "description": "Millilitres drunk on the day."
     },
+    "food": {
+      "type": "number",
+      "description": "Millilitres of water in the day's food and drinks, from their values (the water of the totals)."
+    },
+    "estimated": {
+      "type": "number",
+      "description": "Millilitres of water estimated for the day's foods without a water value (by difference). amount + food + estimated is the whole the diary's water bar shows against the goal."
+    },
     "goal": {
       "type": "number",
       "description": "Millilitres aimed at."

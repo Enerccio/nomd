@@ -8,6 +8,10 @@ import Foundation
 public struct DayWater: Codable, Hashable, Sendable {
     /// Millilitres drunk on the day.
     public var amount: Double
+    /// Millilitres of water in the day's food and drinks, from their values (the water of the totals).
+    public var food: Double?
+    /// Millilitres of water estimated for the day's foods without a water value (by difference). amount + food + estimated is the whole the diary's water bar shows against the goal.
+    public var estimated: Double?
     /// Millilitres aimed at.
     public var goal: Double
     /// Whether the goal is recommended from the body, not set by the user.
@@ -17,8 +21,10 @@ public struct DayWater: Codable, Hashable, Sendable {
     /// Millilitres the quick button adds.
     public var glass: Double
 
-    public init(amount: Double, goal: Double, goalAutomatic: Bool, goalSource: String? = nil, glass: Double) {
+    public init(amount: Double, food: Double? = nil, estimated: Double? = nil, goal: Double, goalAutomatic: Bool, goalSource: String? = nil, glass: Double) {
         self.amount = amount
+        self.food = food
+        self.estimated = estimated
         self.goal = goal
         self.goalAutomatic = goalAutomatic
         self.goalSource = goalSource

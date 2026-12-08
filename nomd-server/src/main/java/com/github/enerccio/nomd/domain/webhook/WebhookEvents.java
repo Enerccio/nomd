@@ -78,6 +78,9 @@ public class WebhookEvents {
     private SettingService settingService;
 
     @Autowired
+    private WaterEstimateService waterEstimateService;
+
+    @Autowired
     private UserLanguage userLanguage;
 
     @Autowired
@@ -161,7 +164,10 @@ public class WebhookEvents {
             }
             data.add("macros", macros);
             DiaryDayService.Water water = dayService.water(day);
+            WaterEstimateService.InFood inFood = waterEstimateService.inFood(day);
             put(data, "water", water.amount());
+            put(data, "waterFood", inFood.food());
+            put(data, "waterEstimated", inFood.estimated());
             put(data, "waterGoal", water.goal().amount());
             return data;
         });
@@ -217,12 +223,16 @@ public class WebhookEvents {
             if (!targets.isEmpty()) {
                 JsonArray shortOf = shortMacros(today, setting);
                 DiaryDayService.Water water = dayService.water(today);
-                boolean waterShort = water.amount() < water.goal().amount();
+                // the water in the food counts toward the goal, as in the diary's water bar
+                WaterEstimateService.InFood inFood = waterEstimateService.inFood(today);
+                boolean waterShort = water.amount() + inFood.total() < water.goal().amount();
                 if (!shortOf.isEmpty() || waterShort) {
                     JsonObject data = new JsonObject();
                     data.add("macros", shortOf);
                     if (waterShort) {
                         put(data, "water", water.amount());
+                        put(data, "waterFood", inFood.food());
+                        put(data, "waterEstimated", inFood.estimated());
                         put(data, "waterGoal", water.goal().amount());
                     }
                     webhookService.publish(WebhookEvent.TARGETS_SHORT, today, data, targets);
