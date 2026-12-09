@@ -1,12 +1,13 @@
 package com.github.enerccio.nomd.domain.collections;
 
+import com.github.enerccio.llm.commons.domain.webhook.WebhookEventType;
 import com.github.enerccio.nomd.loc.NM_L;
 
 /**
- * The events nomd tells a user's webhooks about ({@code WebhookService}). The code is the envelope's {@code type} and the
+ * The events nomd tells a user's webhooks about (the platform's {@code WebhookService}; the test {@code ping} is the platform's). The code is the envelope's {@code type} and the
  * {@code X-Nomd-Event} header, stored in a webhook's events and in the deliveries: never rename one.
  */
-public enum WebhookEvent {
+public enum WebhookEvent implements WebhookEventType {
 
     ENTRY_ADDED("diary.entry.added", NM_L.ENUM_WEBHOOK_EVENT_ENTRY_ADDED),
     ENTRY_CHANGED("diary.entry.changed", NM_L.ENUM_WEBHOOK_EVENT_ENTRY_CHANGED),
@@ -14,36 +15,39 @@ public enum WebhookEvent {
     DAY_FINISHED("diary.day.finished", NM_L.ENUM_WEBHOOK_EVENT_DAY_FINISHED),
     EVALUATION_READY("diary.evaluation.ready", NM_L.ENUM_WEBHOOK_EVENT_EVALUATION_READY),
     BUDGET_EXCEEDED("budget.exceeded", NM_L.ENUM_WEBHOOK_EVENT_BUDGET_EXCEEDED),
-    TARGETS_SHORT("targets.short", NM_L.ENUM_WEBHOOK_EVENT_TARGETS_SHORT),
-    NOTHING_LOGGED("diary.nothing_logged", NM_L.ENUM_WEBHOOK_EVENT_NOTHING_LOGGED),
+    TARGETS_SHORT("targets.short", NM_L.ENUM_WEBHOOK_EVENT_TARGETS_SHORT, 20),
+    NOTHING_LOGGED("diary.nothing_logged", NM_L.ENUM_WEBHOOK_EVENT_NOTHING_LOGGED, 14),
     BIOMETRIC_RECORDED("biometric.recorded", NM_L.ENUM_WEBHOOK_EVENT_BIOMETRIC_RECORDED),
-    WEEKLY_SUMMARY("summary.weekly", NM_L.ENUM_WEBHOOK_EVENT_WEEKLY_SUMMARY),
-    /** The test of the settings' Send test; always sent, whatever events the webhook has. */
-    PING("ping", NM_L.ENUM_WEBHOOK_EVENT_PING);
+    WEEKLY_SUMMARY("summary.weekly", NM_L.ENUM_WEBHOOK_EVENT_WEEKLY_SUMMARY);
 
     private final String code;
     private final NM_L label;
+    private final Integer defaultHour;
 
     WebhookEvent(String code, NM_L label) {
-        this.code = code;
-        this.label = label;
+        this(code, label, null);
     }
 
+    WebhookEvent(String code, NM_L label, Integer defaultHour) {
+        this.code = code;
+        this.label = label;
+        this.defaultHour = defaultHour;
+    }
+
+    @Override
     public String getCode() {
         return code;
     }
 
+    @Override
     public NM_L getLabel() {
         return label;
     }
 
-    /** The event of the code, {@code null} for an unknown one. */
-    public static WebhookEvent ofCode(String code) {
-        for (WebhookEvent event : values()) {
-            if (event.code.equals(code)) {
-                return event;
-            }
-        }
-        return null;
+    /** The hour of the user's day of a scheduled event (a webhook may set its own), {@code null} for the others. */
+    @Override
+    public Integer getDefaultHour() {
+        return defaultHour;
     }
+
 }

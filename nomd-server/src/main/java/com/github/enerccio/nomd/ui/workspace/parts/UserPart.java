@@ -3,6 +3,7 @@ package com.github.enerccio.nomd.ui.workspace.parts;
 import com.github.enerccio.nomd.loc.NM_L;
 
 import com.github.enerccio.llm.commons.CssStyles;
+import com.github.enerccio.llm.commons.ui.components.WebhooksView;
 import com.github.enerccio.llm.commons.domain.model.impl.AI;
 import com.github.enerccio.nomd.domain.model.impl.settings.UserSetting;
 import com.github.enerccio.nomd.domain.service.EnergyProfileService;
@@ -11,7 +12,6 @@ import com.github.enerccio.nomd.ui.workspace.parts.settings.DiarySettingsSection
 import com.github.enerccio.nomd.ui.workspace.parts.settings.LabelTemplatesSection;
 import com.github.enerccio.nomd.ui.workspace.parts.settings.TargetsSection;
 import com.github.enerccio.nomd.ui.workspace.parts.settings.UserProfileSection;
-import com.github.enerccio.nomd.ui.workspace.parts.settings.WebhooksView;
 import com.github.enerccio.llm.commons.domain.service.AIService;
 import com.github.enerccio.llm.commons.domain.service.SettingService;
 import com.github.enerccio.llm.commons.domain.traits.*;
@@ -174,7 +174,7 @@ public class UserPart implements WorkspaceComponent {
         tabSheet.add(loc.getValue(NM_L.LABEL_EXTENSION_SETTINGS), extensionSettings);
 
         tabSheet.add(loc.getValue(L.LABEL_API_KEYS), new ApiKeysView());
-        tabSheet.add(loc.getValue(NM_L.LABEL_WEBHOOKS), new WebhooksView());
+        tabSheet.add(loc.getValue(L.LABEL_WEBHOOKS), new WebhooksView());
 
         mainLayout.add(headerLayout, tabSheet);
         mainLayout.setFlexGrow(1, tabSheet);

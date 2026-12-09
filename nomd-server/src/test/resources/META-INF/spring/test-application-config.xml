@@ -11,7 +11,7 @@
     <bean class="com.github.enerccio.llm.commons.test.TestContextPostProcessor" />
 
     <!-- the tests send the webhooks' deliveries and make their scheduled events themselves -->
-    <bean id="webhookWorker" class="com.github.enerccio.nomd.domain.webhook.WebhookWorker">
+    <bean id="webhookWorker" class="com.github.enerccio.llm.commons.domain.webhook.WebhookWorker">
         <property name="autoStart" value="false" />
     </bean>
 

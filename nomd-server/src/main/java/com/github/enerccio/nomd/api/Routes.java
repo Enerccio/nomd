@@ -5,7 +5,6 @@ import com.github.enerccio.llm.commons.api.ApiDocs;
 import com.github.enerccio.llm.commons.api.ApiResponse;
 import com.github.enerccio.llm.commons.api.ApiRoute;
 import com.github.enerccio.llm.commons.domain.security.model.ApiScope;
-import com.github.enerccio.nomd.domain.webhook.WebhookActor;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -85,10 +84,7 @@ public final class Routes {
 
             @Override
             public ApiResponse handle(ApiCall call) throws Exception {
-                // what the call changes tells the webhooks who made it (the key's uuid in the event's actor)
-                try (WebhookActor.Scope _ = WebhookActor.enter(call.principal())) {
-                    return handler.handle(call);
-                }
+                return handler.handle(call);
             }
         });
         return this;

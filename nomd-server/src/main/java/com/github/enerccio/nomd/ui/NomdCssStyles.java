@@ -299,8 +299,6 @@ public final class NomdCssStyles {
     public static final String KITCHENWARE_PHOTO_LARGE = "kitchenware-photo-large";
     public static final String RECIPE_CONTAINER = "recipe-container";
     public static final String RECIPE_CONTAINER_ITEM = "recipe-container-item";
-    public static final String WEBHOOKS = "webhooks";
-    public static final String WEBHOOK_HINT = "webhook-hint";
     public static final String NUTRIENT_ESTIMATE_DIALOG = "nutrient-estimate-dialog";
     public static final String NUTRIENT_ESTIMATE_INTRO = "nutrient-estimate-intro";
     public static final String NUTRIENT_ESTIMATE_GRID = "nutrient-estimate-grid";

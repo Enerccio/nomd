@@ -11,8 +11,8 @@ covers:
   - nomd-server/src/main/java/com/github/enerccio/nomd/domain/service/HealthSyncService.java
   - nomd-server/src/test/java/com/github/enerccio/nomd/api
   - nomd-server/src/main/java/com/github/enerccio/nomd/domain/webhook
-  - nomd-server/src/main/java/com/github/enerccio/nomd/domain/service/WebhookService.java
-  - nomd-server/src/main/java/com/github/enerccio/nomd/domain/service/impl/WebhookServiceImpl.java
+  - nomd-server/src/main/java/com/github/enerccio/nomd/domain/collections/WebhookEvent.java
+  - nomd-server/src/main/java/migration
 verified: d234179
 ---
 
@@ -135,8 +135,10 @@ Measurements are keyed by metric and time (origin `apple_health`), workouts by t
 
 ## Webhooks
 
-nomd tells other programs about a user's diary as it happens: the user's webhooks (Settings → Webhooks, `WebhooksView`) get a
-`POST` of each event. The format is in `nomd-protocol`: the `webhooks` section of `openapi.yaml` (one entry per event) and the
+nomd tells other programs about a user's diary as it happens: the user's webhooks (Settings → Webhooks, the platform's
+`WebhooksView`) get a `POST` of each event. The webhooks are the platform's (llm-vaadin-commons, its manual's page *Webhooks*:
+storing, signing, sending, retrying, the settings' tab); nomd gives the events: `WebhookEvent` (a `WebhookEventType`) and
+`WebhookEvents` (the `WebhookEventSource` bean, which makes their data and the scheduled ones). The format is in `nomd-protocol`: the `webhooks` section of `openapi.yaml` (one entry per event) and the
 schemas `WebhookEvent` (the envelope), `WebhookActor`, `WebhookEventType` and `WebhookData` (the fields of every event, with which event has which).
 
 ```json
@@ -154,23 +156,23 @@ schemas `WebhookEvent` (the envelope), `WebhookActor`, `WebhookEventType` and `W
 - **Actor** (`WebhookActor`, the schema `WebhookActor`): an event of a change made by a call of this API or of the MCP server has
   `actor` (`key`, `name`, `kind`: the credential that made it), so a receiver that changes things itself, with its own key, can
   tell its own changes from the others' and not hear of them: it reads its key's uuid once from `GET /me` (`key.uuid`) and ignores
-  the events with that `actor.key` (Joi's nomd extension does). `Routes` sets the actor for the time of a route's call on the
-  thread that runs it (the MCP tools of routes go through the same routes) and `WebhookServiceImpl.queue` writes it into the
-  envelope, on the request's thread, before the delivery is stored. A change in the web app, by a schedule or by nomd itself has no
+  the events with that `actor.key` (Joi's nomd extension does). The platform's `ApiDispatcher` sets the actor for the time of a call (an API route or an MCP
+  tool) on the thread that runs it and `WebhookServiceImpl` writes it into the envelope, on the request's thread, before the delivery is stored. A change in the web app, by a schedule or by nomd itself has no
   `actor`. A device's access token is a new credential every time it is refreshed (`kind` `oauth`, `local` for a client on the
   server's machine), so only a key the user made (`kind` `key`) is a stable identity: give such a receiver a key of its own.
 - **Events** (`WebhookEvent` enum, `WebhookEvents` makes their data): `diary.entry.added` / `changed` / `deleted`,
   `diary.day.finished`, `diary.evaluation.ready`, `budget.exceeded` (today only, once a day), `targets.short` (macronutrients and water; the water drunk and in the food
   together, as the diary's water bar) and
-  `diary.nothing_logged` (at the webhook's hours of the user's day), `biometric.recorded` (manual measurements and a phone's weight
+  `diary.nothing_logged` (at the webhook's hours of the user's day: 20 and 14 unless the user sets others, kept in the
+  webhook's `hours` by event code), `biometric.recorded` (manual measurements and a phone's weight
   and body measurements; never a private body photo or a picture), `summary.weekly` (once the week of the user's language has
-  started, about the week before), `ping` (Send test). They are made in the services (`DiaryEntryServiceImpl`,
+  started, about the week before), and the platform's `ping` (Send test). They are made in the services (`DiaryEntryServiceImpl`,
   `DiaryDayServiceImpl`, `BiometricServiceImpl`, `HealthSyncServiceImpl`), so the web, the API, MCP and the phone all fire them; an
   import of the data file does not.
 - **Delivery:** `WebhookService.publish` stores a `WebhookDelivery` per webhook in the transaction of the change; after it commits
-  `WebhookWorker` (one daemon thread) sends it with `WebhookSender`. A 2xx answer delivers it; otherwise it is tried again with the
+  the platform's `WebhookWorker` (one daemon thread) sends it with `WebhookSender`. A 2xx answer delivers it; otherwise it is tried again with the
   same id after 1, 5 and 30 minutes, 2 and 12 hours (`RETRY_MINUTES`), then marked failed. The thread also looks every 20 seconds
-  (retries, deliveries a restart left), makes the scheduled events every minute as each user (`ApiRequestAttributes`), and deletes
+  (retries, deliveries a restart left), makes the scheduled events every minute as each user (`ApiRequestAttributes`; it calls `WebhookEvents.runScheduled`), and deletes
   deliveries older than 30 days. The HTTP call is never inside a transaction.
 - **Who and where:** only an administrator or a user with the platform's permission `NOTIFICATIONS` has webhooks; the address is
   checked with the platform's `OutboundAddressGuard` (public addresses only, connected to the address that was checked) unless the

@@ -1910,16 +1910,6 @@
     flex: 0 1 16em;
 }
 
-/* Settings → Webhooks: the deliveries' grid takes the rest of the tab */
-.webhooks {
-    min-height: 0;
-}
-
-.webhook-hint {
-    color: var(--lumo-secondary-text-color);
-    font-size: var(--lumo-font-size-s);
-}
-
 /* estimating the water of foods without one */
 .nutrient-estimate-dialog {
     width: min(1100px, 95vw);

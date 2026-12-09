@@ -46,8 +46,8 @@
         <class>com.github.enerccio.nomd.domain.model.impl.NutrientTarget</class>
         <class>com.github.enerccio.nomd.domain.model.impl.Biometric</class>
         <class>com.github.enerccio.nomd.domain.model.impl.Exercise</class>
-        <class>com.github.enerccio.nomd.domain.model.impl.Webhook</class>
-        <class>com.github.enerccio.nomd.domain.model.impl.WebhookDelivery</class>
+        <class>com.github.enerccio.llm.commons.domain.model.impl.Webhook</class>
+        <class>com.github.enerccio.llm.commons.domain.model.impl.WebhookDelivery</class>
         <exclude-unlisted-classes>true</exclude-unlisted-classes>
 
         <properties>

@@ -7,6 +7,7 @@ covers:
   - nomd-server/src/main/java/com/github/enerccio/nomd/domain/collections
   - nomd-server/src/main/java/com/github/enerccio/nomd/domain/repository
   - nomd-server/src/main/resources/migration/V1__initial.sql
+  - nomd-server/src/main/java/migration
   - nomd-server/src/main/webapp/config/persistence.xml
   - nomd-protocol/src/main/resources/nomd-protocol/schemas/Nutrient.schema.json
 verified: d234179
@@ -60,8 +61,8 @@ Every entity is an `ExtendableEntity`: owner (`userId`), `uuid`, `creation`, `mo
 | `FoodDescription` (`food_descriptions`) | `foodUuid` (any food the user sees, own or shared) | the text, at most 500 characters; the user's own description of the food for the language model, see [language model](language-model.md) |
 | `Review` (`reviews`) | `fromDay`, `toDay`, `period` (`ReviewPeriod`: WEEK, MONTH, DAYS) | the text (Markdown), the user's question, the model's name; see [language model](language-model.md) |
 | `Batch` (`batches`) | recipe, cookware, status (`BatchStatus`: open, finished, discarded) | remaining grams, cooked-on day, keep-for days, closed-on day |
-| `Webhook` (`webhooks`) | name, `enabled`, `secret` (encrypted, `EncryptedStringConverter`) | URL, events (codes of `WebhookEvent`), the hours of `targets.short` and `diary.nothing_logged`, the day each scheduled event was last sent for |
-| `WebhookDelivery` (`webhook_deliveries`) | `webhook_id`, `eventId`, `type`, `status` (`DeliveryStatus`), `attempts`, `nextAttempt` (epoch ms) | the body as signed, the last status code, error and attempt time; see [HTTP API](api.md#webhooks) |
+| `Webhook` (`webhooks`, the platform's) | name, `enabled`, `secret` (encrypted, `EncryptedStringConverter`) | URL, events (codes of `WebhookEvent`), `hours` (the hour of `targets.short` and `diary.nothing_logged` the user set, by code), the day each scheduled event was last sent for |
+| `WebhookDelivery` (`webhook_deliveries`, the platform's) | `webhook_id`, `eventId`, `type`, `status` (`WebhookDeliveryStatus`), `attempts`, `nextAttempt` (epoch ms) | the body as signed, the last status code, error and attempt time; see [HTTP API](api.md#webhooks) |
 
 `UserSetting` (per user) and `NomdAppSettings` (per installation, one row; the AI that translates names and the language it
 was last translated into) are `Setting` subclasses with extended attributes only. The user's diary groups (`MealGroup`), the
@@ -112,6 +113,10 @@ release, V1 is edited instead of adding `V2__*.sql`.** When you change an entity
    indexes the queries need);
 3. patch a live `~/.nomd` database with `ALTER` instead of wiping it, because the first start on the old file fails validation;
 4. run the CRUD test of the entity (see [Testing](testing.md)).
+
+A change of extended attributes that must rewrite stored data is a Java migration in the package `migration`
+(`nomd-server/src/main/java/migration`, found in the same `classpath:migration`): the extended content is JSON, gzipped when long
+(`ExtendableEntity.plain` / `compress`). `V7__webhook_hours` moves the old hours of the webhooks into the platform's `hours`.
 
 `NomdDatabase` names the migration folder and the core tables (`foods`, `diary_entries`, plus the platform's) that the start, a
 restore and the backup before a migration check.

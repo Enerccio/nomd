@@ -1,6 +1,10 @@
 package com.github.enerccio.nomd.domain.webhook;
 
+import com.github.enerccio.llm.commons.domain.model.impl.Webhook;
 import com.github.enerccio.llm.commons.domain.service.SettingService;
+import com.github.enerccio.llm.commons.domain.service.WebhookService;
+import com.github.enerccio.llm.commons.domain.webhook.WebhookEventSource;
+import com.github.enerccio.llm.commons.domain.webhook.WebhookEventType;
 import com.github.enerccio.llm.commons.loc.Localization;
 import com.github.enerccio.nomd.domain.collections.Nutrient;
 import com.github.enerccio.nomd.domain.collections.WebhookEvent;
@@ -10,7 +14,6 @@ import com.github.enerccio.nomd.domain.model.impl.Biometric;
 import com.github.enerccio.nomd.domain.model.impl.DiaryEntry;
 import com.github.enerccio.nomd.domain.model.impl.Exercise;
 import com.github.enerccio.nomd.domain.model.impl.Food;
-import com.github.enerccio.nomd.domain.model.impl.Webhook;
 import com.github.enerccio.nomd.domain.model.impl.settings.UserSetting;
 import com.github.enerccio.nomd.domain.service.*;
 import com.github.enerccio.nomd.loc.NM_L;
@@ -35,7 +38,7 @@ import java.util.*;
  * makes the scheduled ones. Called by the services, for the current user, inside their transactions: an event never
  * breaks what caused it, a failure is only logged. Without a webhook that wants the event nothing is computed.
  */
-public class WebhookEvents {
+public class WebhookEvents implements WebhookEventSource {
 
     private static final Logger log = LoggerFactory.getLogger(WebhookEvents.class);
 
@@ -85,6 +88,11 @@ public class WebhookEvents {
 
     @Autowired
     private Localization loc;
+
+    @Override
+    public List<? extends WebhookEventType> eventTypes() {
+        return List.of(WebhookEvent.values());
+    }
 
     /** What the event needs: the webhooks that want it, then the data. */
     @FunctionalInterface
@@ -213,13 +221,15 @@ public class WebhookEvents {
     /**
      * The scheduled events of the current user's webhooks that are due at the time: {@code targets.short} (the macronutrients and the water) and
      * {@code diary.nothing_logged} at their hour of the user's day, {@code summary.weekly} once the week has started
-     * (the first day of the week of the user's language). Each goes once a day (a week) to a webhook.
+     * (the first day of the week of the user's language). Each goes once a day (a week) to a webhook. The platform's
+     * worker calls it as each user with a webhook on.
      */
+    @Override
     public void runScheduled(LocalDateTime now) {
         try {
             UserSetting setting = setting();
             LocalDate today = setting.dayOf(now);
-            List<Webhook> targets = due(WebhookEvent.TARGETS_SHORT, today, w -> !now.isBefore(at(setting, today, w.getTargetsHour())));
+            List<Webhook> targets = due(WebhookEvent.TARGETS_SHORT, today, w -> !now.isBefore(at(setting, today, w.getHour(WebhookEvent.TARGETS_SHORT))));
             if (!targets.isEmpty()) {
                 JsonArray shortOf = shortMacros(today, setting);
                 DiaryDayService.Water water = dayService.water(today);
@@ -240,7 +250,7 @@ public class WebhookEvents {
                 mark(targets, WebhookEvent.TARGETS_SHORT, today);
             }
             List<Webhook> nothing = due(WebhookEvent.NOTHING_LOGGED, today,
-                    w -> !now.isBefore(at(setting, today, w.getNothingLoggedHour())));
+                    w -> !now.isBefore(at(setting, today, w.getHour(WebhookEvent.NOTHING_LOGGED))));
             if (!nothing.isEmpty()) {
                 if (diaryService.findDay(today).isEmpty()) {
                     webhookService.publish(WebhookEvent.NOTHING_LOGGED, today, new JsonObject(), nothing);

@@ -1,18 +1,19 @@
 package com.github.enerccio.nomd.domain;
 
-import com.github.enerccio.llm.commons.api.ApiCall;
+import com.github.enerccio.llm.commons.api.ApiDispatcher;
 import com.github.enerccio.llm.commons.api.ApiRequest;
 import com.github.enerccio.llm.commons.api.ApiResponse;
-import com.github.enerccio.llm.commons.domain.security.model.ApiKey;
-import com.github.enerccio.llm.commons.domain.security.model.ApiKeyKind;
 import com.github.enerccio.llm.commons.domain.security.model.ApiScope;
 import com.github.enerccio.llm.commons.domain.security.model.User;
 import com.github.enerccio.llm.commons.domain.security.service.ApiKeyService;
-import com.github.enerccio.nomd.api.Routes;
-import com.github.enerccio.nomd.domain.webhook.WebhookActor;
 import com.github.enerccio.llm.commons.domain.security.permissions.PermissionType;
 import com.github.enerccio.llm.commons.domain.service.SettingService;
-import com.github.enerccio.nomd.domain.collections.DeliveryStatus;
+import com.github.enerccio.llm.commons.domain.model.impl.Webhook;
+import com.github.enerccio.llm.commons.domain.model.impl.WebhookDelivery;
+import com.github.enerccio.llm.commons.domain.service.WebhookService;
+import com.github.enerccio.llm.commons.domain.webhook.WebhookDeliveryStatus;
+import com.github.enerccio.llm.commons.domain.webhook.WebhookSender;
+import com.github.enerccio.llm.commons.domain.webhook.WebhookWorker;
 import com.github.enerccio.nomd.domain.collections.FoodKind;
 import com.github.enerccio.nomd.domain.collections.Nutrient;
 import com.github.enerccio.nomd.domain.collections.WebhookEvent;
@@ -20,12 +21,8 @@ import com.github.enerccio.nomd.domain.model.Portion;
 import com.github.enerccio.nomd.domain.model.impl.Biometric;
 import com.github.enerccio.nomd.domain.model.impl.DiaryEntry;
 import com.github.enerccio.nomd.domain.model.impl.Food;
-import com.github.enerccio.nomd.domain.model.impl.Webhook;
-import com.github.enerccio.nomd.domain.model.impl.WebhookDelivery;
 import com.github.enerccio.nomd.domain.model.impl.settings.UserSetting;
 import com.github.enerccio.nomd.domain.service.*;
-import com.github.enerccio.nomd.domain.webhook.WebhookSender;
-import com.github.enerccio.nomd.domain.webhook.WebhookWorker;
 import com.github.enerccio.nomd.test.NomdTestBase;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -60,6 +57,12 @@ class WebhookTest extends NomdTestBase {
 
     @Autowired
     private WebhookWorker worker;
+
+    @Autowired
+    private ApiKeyService apiKeyService;
+
+    @Autowired
+    private ApiDispatcher dispatcher;
 
     @Autowired
     private FoodService foodService;
@@ -137,7 +140,11 @@ class WebhookTest extends NomdTestBase {
     }
 
     private WebhookService.Created hook(Set<WebhookEvent> events) throws Exception {
-        return webhookService.create(uniqueName("hook"), url(), true, events, null, null);
+        return webhookService.create(uniqueName("hook"), url(), true, codes(events), null);
+    }
+
+    private static Set<String> codes(Set<WebhookEvent> events) {
+        return events.stream().map(WebhookEvent::getCode).collect(java.util.stream.Collectors.toSet());
     }
 
     private List<Received> of(WebhookEvent event) {
@@ -175,7 +182,7 @@ class WebhookTest extends NomdTestBase {
 
         WebhookDelivery delivery = webhookService.sendTest(created.webhook());
 
-        assertThat(delivery.getStatus()).isEqualTo(DeliveryStatus.DELIVERED);
+        assertThat(delivery.getStatus()).isEqualTo(WebhookDeliveryStatus.DELIVERED);
         assertThat(delivery.getStatusCode()).isEqualTo(200);
         assertThat(received).hasSize(1);
         Received ping = received.getFirst();
@@ -203,28 +210,19 @@ class WebhookTest extends NomdTestBase {
 
     @Test
     void aChangeOfAnApiKeyCarriesTheKeyAsItsActor() throws Exception {
-        User user = localUser();
+        localUser();
         hook(Set.of(WebhookEvent.ENTRY_ADDED, WebhookEvent.ENTRY_DELETED));
         Food food = food(100, 5);
-
-        ApiKey key = new ApiKey();
-        key.setUuid("0b4f4f56-0000-4000-8000-00000000a001");
-        key.setName("Joi");
-        key.setKind(ApiKeyKind.KEY);
-        ApiKeyService.Principal principal = new ApiKeyService.Principal(key, user, Set.of(ApiScope.READ, ApiScope.WRITE));
+        ApiKeyService.CreatedKey key = apiKeyService.create("Joi", Set.of(ApiScope.WRITE), null);
 
         // a change in the web app: no actor
         diaryService.log(LocalDate.of(2026, 3, 1), food, 10, null, null);
-        // a call of the API, as its routes run: the key that made it
-        Routes routes = new Routes("Test").post("/log", "Logs", call -> {
-            diaryService.log(LocalDate.of(2026, 3, 1), food, 20, null, null);
-            assertThat(WebhookActor.current()).isNotNull();
-            return ApiResponse.json(200, new JsonObject());
-        });
-        ApiRequest request = new ApiRequest("POST", "/api/v1/log", Map.of(), null, new byte[0]);
-        routes.list().getFirst().handle(new ApiCall(request, Map.of(), principal));
-        // the actor ends with the call
-        assertThat(WebhookActor.current()).isNull();
+        // a call of the API: the key that made it
+        ApiResponse response = dispatcher.handle(new ApiRequest("POST", ApiDispatcher.PREFIX + "/days/2026-03-01/entries", Map.of(),
+                "Bearer " + key.token(), """
+                {"food": "%s", "amount": 1, "portion": "slice"}
+                """.formatted(food.getUuid()).getBytes(StandardCharsets.UTF_8)));
+        assertThat(response.status()).as(response.bodyText()).isLessThan(300);
         diaryService.log(LocalDate.of(2026, 3, 1), food, 30, null, null);
 
         assertThat(worker.deliverDue(System.currentTimeMillis() + 1000)).isEqualTo(3);
@@ -233,7 +231,7 @@ class WebhookTest extends NomdTestBase {
         assertThat(added.stream().map(r -> r.json().get("actor")).toList()).filteredOn(Objects::nonNull).hasSize(1);
         JsonObject actor = added.stream().map(r -> r.json()).filter(j -> j.has("actor")).findFirst().orElseThrow()
                 .getAsJsonObject("actor");
-        assertThat(actor.get("key").getAsString()).isEqualTo("0b4f4f56-0000-4000-8000-00000000a001");
+        assertThat(actor.get("key").getAsString()).isEqualTo(key.key().getUuid());
         assertThat(actor.get("name").getAsString()).isEqualTo("Joi");
         assertThat(actor.get("kind").getAsString()).isEqualTo("key");
     }
@@ -258,7 +256,7 @@ class WebhookTest extends NomdTestBase {
         // the permission for local addresses taken back: refused when it is called
         updatePermission(user, PermissionType.NOTIFICATIONS, permission -> permission.setNotificationsAllowLocal(false));
         WebhookDelivery delivery = webhookService.sendTest(created.webhook());
-        assertThat(delivery.getStatus()).isEqualTo(DeliveryStatus.FAILED);
+        assertThat(delivery.getStatus()).isEqualTo(WebhookDeliveryStatus.FAILED);
         assertThat(delivery.getError()).isEqualTo(WebhookSender.ONLY_PUBLIC);
 
         // no permission at all: an event waiting is given up, nothing reaches the address
@@ -269,7 +267,7 @@ class WebhookTest extends NomdTestBase {
         assertThat(worker.deliverDue(System.currentTimeMillis() + 1000)).isEqualTo(1);
         WebhookDelivery given = webhookService.recentDeliveries(created.webhook(), 1).getFirst();
         assertThat(given.getType()).isEqualTo("diary.entry.added");
-        assertThat(given.getStatus()).isEqualTo(DeliveryStatus.FAILED);
+        assertThat(given.getStatus()).isEqualTo(WebhookDeliveryStatus.FAILED);
         assertThat(given.getAttempts()).isZero();
         assertThat(received).isEmpty();
     }
@@ -284,7 +282,7 @@ class WebhookTest extends NomdTestBase {
         long now = System.currentTimeMillis() + 1000;
         assertThat(worker.deliverDue(now)).isEqualTo(1);
         WebhookDelivery delivery = webhookService.findDue(Long.MAX_VALUE, 10).getFirst();
-        assertThat(delivery.getStatus()).isEqualTo(DeliveryStatus.PENDING);
+        assertThat(delivery.getStatus()).isEqualTo(WebhookDeliveryStatus.PENDING);
         assertThat(delivery.getAttempts()).isEqualTo(1);
         assertThat(delivery.getStatusCode()).isEqualTo(500);
         assertThat(delivery.getNextAttempt()).isEqualTo(now + 60_000);
@@ -297,7 +295,7 @@ class WebhookTest extends NomdTestBase {
             assertThat(worker.deliverDue(at)).isEqualTo(1);
         }
         WebhookDelivery last = webhookService.findDelivery(delivery.getId());
-        assertThat(last.getStatus()).isEqualTo(DeliveryStatus.FAILED);
+        assertThat(last.getStatus()).isEqualTo(WebhookDeliveryStatus.FAILED);
         assertThat(last.getAttempts()).isEqualTo(1 + WebhookService.RETRY_MINUTES.length);
         assertThat(received).hasSize(6);
         assertThat(received.stream().map(r -> r.headers().get("X-Nomd-Delivery")).distinct()).hasSize(1);
@@ -313,9 +311,9 @@ class WebhookTest extends NomdTestBase {
     @Test
     void theDiaryFiresItsEvents() throws Exception {
         localUser();
-        hook(EnumSet.complementOf(EnumSet.of(WebhookEvent.PING)));
+        hook(EnumSet.allOf(WebhookEvent.class));
         // a webhook that is off gets nothing
-        webhookService.create(uniqueName("off"), url(), false, Set.of(WebhookEvent.ENTRY_ADDED), null, null);
+        webhookService.create(uniqueName("off"), url(), false, Set.of(WebhookEvent.ENTRY_ADDED.getCode()), null);
         energyProfileService.save(settingService.getOrCreate(UserSetting.class), 1000.0);
         LocalDate today = today();
         Food bread = food(250, 8);
@@ -385,7 +383,7 @@ class WebhookTest extends NomdTestBase {
     void theScheduledEventsComeAtTheirHourOnce() throws Exception {
         localUser();
         WebhookService.Created created = webhookService.create(uniqueName("hook"), url(), true,
-                Set.of(WebhookEvent.TARGETS_SHORT, WebhookEvent.NOTHING_LOGGED, WebhookEvent.WEEKLY_SUMMARY), 20, 14);
+                codes(Set.of(WebhookEvent.TARGETS_SHORT, WebhookEvent.NOTHING_LOGGED, WebhookEvent.WEEKLY_SUMMARY)), null);
         energyProfileService.save(settingService.getOrCreate(UserSetting.class), 2000.0);
         LocalDate day = LocalDate.of(2026, 5, 13);
 
@@ -428,7 +426,7 @@ class WebhookTest extends NomdTestBase {
 
         // the next day: again; a webhook that is off: nothing
         webhookService.update(created.webhook(), created.webhook().getName(), url(), false,
-                Set.of(WebhookEvent.TARGETS_SHORT), 20, 14);
+                codes(Set.of(WebhookEvent.TARGETS_SHORT)), java.util.Map.of());
         worker.runScheduled(day.plusDays(1).atTime(22, 0));
         worker.deliverDue(System.currentTimeMillis() + 1000);
         assertThat(of(WebhookEvent.TARGETS_SHORT)).hasSize(1);
