@@ -45,6 +45,7 @@ import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.Icon;
 import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.component.treegrid.TreeGrid;
+import com.github.enerccio.llm.commons.ui.dialogs.TextInputDialog;
 import com.vaadin.flow.data.provider.hierarchy.TreeData;
 import com.vaadin.flow.data.provider.hierarchy.TreeDataProvider;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -100,7 +101,9 @@ public class DiaryTable extends Div {
         /** The group of the day's supplement stacks. */
         SUPPLEMENTS,
         /** A supplement stack planned for the day or taken on it; its entries under it. */
-        STACK
+        STACK,
+        /** The user's group of foods in a meal (eaten as one dish, "salad"); its entries under it. */
+        BUNDLE
     }
 
     /** A row of the table, with the amounts of the nutrients it stands for (a group's are its entries'). */
@@ -115,6 +118,7 @@ public class DiaryTable extends Div {
         private final Biometric biometric;
         private Exercise exercise;
         private SupplementStack stack;
+        private String bundle;
         private final Map<Nutrient, Double> values = new EnumMap<>(Nutrient.class);
         private final List<Row> children = new ArrayList<>();
         private Row parent;
@@ -168,6 +172,11 @@ public class DiaryTable extends Div {
 
         public Exercise getExercise() {
             return exercise;
+        }
+
+        /** The key of a group of foods' row ({@link DiaryEntry#getBundle()}). */
+        public String getBundle() {
+            return bundle;
         }
 
         /** The stack of a stack's row. */
@@ -255,6 +264,7 @@ public class DiaryTable extends Div {
                 .setWidth("10.5em");
         grid.addComponentColumn(this::actions).setFlexGrow(0).setWidth("5.5em");
         grid.setPartNameGenerator(row -> isGroup(row) ? NomdCssStyles.DIARY_GROUP_ROW
+                : row.kind == Kind.BUNDLE ? NomdCssStyles.DIARY_BUNDLE_ROW
                 : planned(row) ? (row.kind == Kind.INGREDIENT ? NomdCssStyles.DIARY_INGREDIENT_ROW + " " : "")
                         + NomdCssStyles.DIARY_PLANNED_ROW
                 : row.kind == Kind.INGREDIENT ? NomdCssStyles.DIARY_INGREDIENT_ROW : null);
@@ -283,11 +293,14 @@ public class DiaryTable extends Div {
                 expanded.remove(row.entry.getId());
             }
         }));
-        grid.setDragFilter(row -> !completed && row.kind == Kind.ENTRY && row.entry.getStack() == null);
-        grid.setDropFilter(row -> !completed && (row.kind == Kind.GROUP || row.kind == Kind.ENTRY
-                && row.entry.getStack() == null || row.kind == Kind.INGREDIENT && row.entry.getStack() == null));
+        grid.setDragFilter(row -> !completed && (row.kind == Kind.ENTRY && row.entry.getStack() == null
+                || row.kind == Kind.BUNDLE));
+        grid.setDropFilter(row -> !completed && (row.kind == Kind.GROUP || row.kind == Kind.BUNDLE
+                || row.kind == Kind.ENTRY && row.entry.getStack() == null
+                || row.kind == Kind.INGREDIENT && row.entry.getStack() == null));
         grid.addDragStartListener(e -> dragged = e.getDraggedItems().stream()
-                .filter(row -> row.kind == Kind.ENTRY && row.entry.getStack() == null).toList());
+                .filter(row -> row.kind == Kind.ENTRY && row.entry.getStack() == null || row.kind == Kind.BUNDLE)
+                .toList());
         grid.addDragEndListener(e -> dragged = List.of());
         grid.addDropListener(e -> e.getDropTargetItem().ifPresent(target -> drop(target, e.getDropLocation())));
         createMenu();
@@ -411,6 +424,9 @@ public class DiaryTable extends Div {
         }
         grid.setDataProvider(new TreeDataProvider<>(data));
         grid.expand(roots);
+        // a group of foods shows its foods
+        grid.expand(roots.stream().filter(root -> root.kind == Kind.GROUP).flatMap(root -> root.children.stream())
+                .filter(row -> row.kind == Kind.BUNDLE).toList());
         // a stack's items show under it
         grid.expand(roots.stream().filter(root -> root.kind == Kind.SUPPLEMENTS)
                 .flatMap(root -> root.children.stream()).filter(row -> row.kind == Kind.STACK).toList());
@@ -426,20 +442,44 @@ public class DiaryTable extends Div {
                     @APIParameter(name = "name", type = String.class),
                     @APIParameter(name = "entries", type = List.class)},
             locals = {@APILocals(name = "row", type = DiaryTable.Row.class),
+                    @APILocals(name = "sorted", type = List.class),
+                    @APILocals(name = "sizes", type = Map.class),
                     @APILocals(name = "entry", type = DiaryEntry.class),
-                    @APILocals(name = "child", type = DiaryTable.Row.class)})
+                    @APILocals(name = "bundles", type = Map.class),
+                    @APILocals(name = "child", type = DiaryTable.Row.class),
+                    @APILocals(name = "bundle", type = DiaryTable.Row.class)})
     private Row groupRow(String key, String name, List<DiaryEntry> entries) throws Exception {
         Row row = new Row(Kind.GROUP, key, name, null, null, null, null, null);
-        for (DiaryEntry entry : DiaryOrder.sort(entries)) {
+        List<DiaryEntry> sorted = DiaryOrder.sort(entries);
+        Map<String, Integer> sizes = new HashMap<>();
+        for (DiaryEntry entry : sorted) {
+            if (entry.getBundle() != null) {
+                sizes.merge(entry.getBundle(), 1, Integer::sum);
+            }
+        }
+        // a group of foods stands at the place of its first entry, its entries under it
+        Map<String, Row> bundles = new HashMap<>();
+        for (DiaryEntry entry : sorted) {
             Row child = new Row(Kind.ENTRY, key, entry.getFood().displayName(loc.getCurrentLanguage().code()), entry, entry.getFood(), entry.getGrams(),
                     amountText(entry), null);
             scaled(child, entry.getFood(), entry.getFactor());
-            addChild(row, child);
+            if (entry.getBundle() != null && sizes.get(entry.getBundle()) >= 2) {
+                Row bundle = bundles.get(entry.getBundle());
+                if (bundle == null) {
+                    bundle = new Row(Kind.BUNDLE, key, entry.getBundleName() == null
+                            ? loc.getValue(NM_L.LABEL_BUNDLE) : entry.getBundleName(), null, null, null, null, null);
+                    bundle.bundle = entry.getBundle();
+                    bundles.put(entry.getBundle(), bundle);
+                    addChild(row, bundle);
+                }
+                addChild(bundle, child);
+            } else {
+                addChild(row, child);
+            }
             addIngredients(child, 1);
         }
-        for (Row child : row.children) {
-            child.values.forEach((nutrient, amount) -> row.values.merge(nutrient, amount, Double::sum));
-        }
+        bundles.values().forEach(DiaryTable::sumChildren);
+        sumChildren(row);
         return row;
     }
 
@@ -625,7 +665,8 @@ public class DiaryTable extends Div {
                     @APILocals(name = "badge", type = Span.class),
                     @APILocals(name = "amount", type = Span.class)})
     private Component nameCell(Row row) {
-        Span name = new Span(isGroup(row) ? row.name + " (" + row.children.size() + ")" : row.name);
+        Span name = new Span(isGroup(row) || row.kind == Kind.BUNDLE ? row.name + " (" + row.children.size() + ")"
+                : row.name);
         name.addClassName(NomdCssStyles.DIARY_ROW_NAME);
         Div cell = new Div(name);
         cell.addClassName(NomdCssStyles.DIARY_NAME_CELL);
@@ -691,7 +732,7 @@ public class DiaryTable extends Div {
                     : "−" + NutrientFormat.format((double) Math.round(burned), loc.getLocale());
         }
         if (row.kind == Kind.BIOMETRICS || row.kind == Kind.BIOMETRIC || row.values.get(Nutrient.ENERGY) == null
-                && row.kind != Kind.GROUP && row.kind != Kind.SUPPLEMENTS) {
+                && row.kind != Kind.GROUP && row.kind != Kind.SUPPLEMENTS && row.kind != Kind.BUNDLE) {
             return "";
         }
         return NutrientFormat.format((double) Math.round(row.energy()), loc.getLocale());
@@ -702,7 +743,7 @@ public class DiaryTable extends Div {
             parameters = {@APIParameter(name = "row", type = DiaryTable.Row.class)})
     private String macrosText(Row row) {
         if (row.kind != Kind.GROUP && row.kind != Kind.ENTRY && row.kind != Kind.INGREDIENT
-                && row.kind != Kind.STACK && row.kind != Kind.SUPPLEMENTS
+                && row.kind != Kind.STACK && row.kind != Kind.SUPPLEMENTS && row.kind != Kind.BUNDLE
                 || row.kind != Kind.GROUP && row.values.isEmpty()) {
             return "";
         }
@@ -717,7 +758,7 @@ public class DiaryTable extends Div {
             locals = {@APILocals(name = "amount", type = Double.class)})
     private String macro(Row row, Nutrient nutrient) {
         Double amount = row.values.get(nutrient);
-        if (amount == null && row.kind == Kind.GROUP) {
+        if (amount == null && (row.kind == Kind.GROUP || row.kind == Kind.BUNDLE)) {
             amount = 0.0;
         }
         return amount == null ? "–" : NutrientFormat.format((double) Math.round(amount), loc.getLocale());
@@ -808,7 +849,7 @@ public class DiaryTable extends Div {
             photo.setEnabled(!completed);
             return new Div(add, photo);
         }
-        if (row.kind != Kind.ENTRY || row.entry.getStack() != null) {
+        if (row.kind != Kind.BUNDLE && (row.kind != Kind.ENTRY || row.entry.getStack() != null)) {
             return new Span();
         }
         List<Row> siblings = row.parent.children;
@@ -819,7 +860,7 @@ public class DiaryTable extends Div {
         Button down = smallButton(VaadinIcon.ARROW_DOWN, null, () -> move(row, 1));
         down.setTooltipText(loc.getValue(L.LABEL_MOVE_DOWN));
         down.setEnabled(!completed && index < siblings.size() - 1);
-        if (row.entry.isPlanned() && !completed && !ahead) {
+        if (row.kind == Kind.ENTRY && row.entry.isPlanned() && !completed && !ahead) {
             Button eaten = smallButton(VaadinIcon.CHECK, NM_L.LABEL_MARK_EATEN, () -> run(() -> diaryService.eaten(row.entry)));
             return new Div(eaten, up, down);
         }
@@ -910,7 +951,9 @@ public class DiaryTable extends Div {
         for (Row selected : selected()) {
             if (selected.kind == Kind.ENTRY) {
                 entries.add(selected.entry);
-            } else if (selected.kind == Kind.GROUP || selected.kind == Kind.STACK) {
+            } else if (selected.kind == Kind.GROUP || selected.kind == Kind.BUNDLE) {
+                entries.addAll(entriesOf(selected));
+            } else if (selected.kind == Kind.STACK) {
                 selected.children.forEach(child -> entries.add(child.entry));
             } else if (selected.kind == Kind.SUPPLEMENTS) {
                 selected.children.forEach(child -> {
@@ -926,6 +969,26 @@ public class DiaryTable extends Div {
             entries.add(row.entry);
         }
         return entries.stream().distinct().toList();
+    }
+
+    /** The entries a row of a meal stands for: an entry's, a group of foods' or the meal's, in their order. */
+    private static List<DiaryEntry> entriesOf(Row row) {
+        List<DiaryEntry> entries = new ArrayList<>();
+        if (row.kind == Kind.ENTRY) {
+            entries.add(row.entry);
+        } else if (row.kind == Kind.GROUP || row.kind == Kind.BUNDLE) {
+            row.children.forEach(child -> entries.addAll(entriesOf(child)));
+        }
+        return entries;
+    }
+
+    /** The meal's row the row stands in, {@code null} outside the meals. */
+    private static Row mealOf(Row row) {
+        Row meal = row;
+        while (meal != null && meal.kind != Kind.GROUP) {
+            meal = meal.parent;
+        }
+        return meal;
     }
 
     // --- the right-click menu ---
@@ -999,12 +1062,89 @@ public class DiaryTable extends Div {
         GridMenuItem<Row> pastePlanned = menu.addItem(loc.getValue(NM_L.LABEL_PASTE_PLANNED), e -> paste(group, true));
         pastePlanned.setEnabled(!clipboard.isEmpty() && !completed);
         pastePlanned.setVisible(!ahead);
+        addBundleItems(menu, row, entries);
         GridMenuItem<Row> breakDown = menu.addItem(loc.getValue(NM_L.LABEL_BREAK_DOWN), e -> breakDown(row));
         breakDown.setEnabled(row != null && row.kind == Kind.ENTRY && row.food.isRecipe() && row.grams != null
                 && !completed);
         GridMenuItem<Row> delete = menu.addItem(loc.getValue(L.LABEL_DELETE_SELECTED),
                 e -> delete(entries, biometrics, exercises));
         delete.setEnabled(!completed && (!entries.isEmpty() || !biometrics.isEmpty() || !exercises.isEmpty()));
+    }
+
+    /**
+     * Group (the entries selected, of one meal), Rename group and Disband group (of the group of foods the row is or is
+     * in), Remove from group (the entries selected that are in one).
+     */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "menu", type = GridContextMenu.class),
+                    @APIParameter(name = "row", type = DiaryTable.Row.class),
+                    @APIParameter(name = "entries", type = List.class)},
+            locals = {@APILocals(name = "meals", type = Set.class),
+                    @APILocals(name = "selected", type = DiaryTable.Row.class),
+                    @APILocals(name = "meal", type = DiaryTable.Row.class),
+                    @APILocals(name = "group", type = GridMenuItem.class),
+                    @APILocals(name = "bundle", type = DiaryTable.Row.class),
+                    @APILocals(name = "rename", type = GridMenuItem.class),
+                    @APILocals(name = "disband", type = GridMenuItem.class),
+                    @APILocals(name = "grouped", type = List.class),
+                    @APILocals(name = "remove", type = GridMenuItem.class)})
+    private void addBundleItems(GridContextMenu<Row> menu, Row row, List<DiaryEntry> entries) {
+        Set<Row> meals = new HashSet<>();
+        boolean groupable = true;
+        for (Row selected : selected()) {
+            Row meal = mealOf(selected);
+            if (meal == null || selected.kind == Kind.GROUP || selected.kind == Kind.INGREDIENT) {
+                groupable = false;
+            }
+            meals.add(meal);
+        }
+        if (groupable && meals.size() == 1 && entries.size() >= 2 && !completed) {
+            GridMenuItem<Row> group = menu.addItem(loc.getValue(NM_L.LABEL_BUNDLE_ITEMS), e -> askName(null,
+                    name -> run(() -> diaryService.bundle(entries, name))));
+            group.setEnabled(entries.stream().map(DiaryEntry::getBundle).distinct().count() > 1
+                    || entries.getFirst().getBundle() == null);
+        }
+        Row bundle = row == null ? null : row.kind == Kind.BUNDLE ? row
+                : row.kind == Kind.ENTRY && row.parent != null && row.parent.kind == Kind.BUNDLE ? row.parent : null;
+        if (bundle != null && !completed) {
+            GridMenuItem<Row> rename = menu.addItem(loc.getValue(NM_L.LABEL_RENAME_BUNDLE), e -> rename(bundle));
+            rename.setEnabled(!completed);
+            GridMenuItem<Row> disband = menu.addItem(loc.getValue(NM_L.LABEL_DISBAND_BUNDLE),
+                    e -> run(() -> diaryService.disband(day, bundle.bundle)));
+            disband.setEnabled(!completed);
+        }
+        List<DiaryEntry> grouped = selected().stream()
+                .filter(r -> r.kind == Kind.ENTRY && r.parent != null && r.parent.kind == Kind.BUNDLE)
+                .map(r -> r.entry).toList();
+        if (!grouped.isEmpty() && !completed) {
+            GridMenuItem<Row> remove = menu.addItem(loc.getValue(NM_L.LABEL_UNBUNDLE),
+                    e -> run(() -> diaryService.unbundle(grouped)));
+            remove.setEnabled(!completed);
+        }
+    }
+
+    /** Asks for the name of a group of foods (empty: none). */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "current", type = String.class),
+                    @APIParameter(name = "then", type = Consumer.class)})
+    private void askName(String current, Consumer<String> then) {
+        new TextInputDialog.Builder(loc.getValue(NM_L.MSG_BUNDLE_NAME), then::accept)
+                .showCancel(true)
+                .inputMessageLabel(loc.getValue(L.LABEL_NAME))
+                .initialValue(current == null ? "" : current)
+                .build()
+                .open();
+    }
+
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "bundle", type = DiaryTable.Row.class)},
+            locals = {@APILocals(name = "named", type = String.class)})
+    private void rename(Row bundle) {
+        String named = bundle.children.isEmpty() ? null : bundle.children.getFirst().entry.getBundleName();
+        askName(named, name -> run(() -> diaryService.renameBundle(day, bundle.bundle, name)));
     }
 
     // --- changes ---
@@ -1020,6 +1160,7 @@ public class DiaryTable extends Div {
         switch (row.kind) {
             case EXERCISE -> new ExerciseDialog(day, row.exercise, onChanged).open();
             case BIOMETRIC -> new BiometricDialog(day, row.biometric, onChanged).open();
+            case BUNDLE -> rename(row);
             default -> new DiaryEntryDialog(day, row.group, row.entry, portionsFirst, onChanged).open();
         }
     }
@@ -1035,7 +1176,8 @@ public class DiaryTable extends Div {
     }
 
     private static boolean editable(Row row) {
-        return row.kind == Kind.ENTRY || row.kind == Kind.EXERCISE || row.kind == Kind.BIOMETRIC;
+        return row.kind == Kind.ENTRY || row.kind == Kind.EXERCISE || row.kind == Kind.BIOMETRIC
+                || row.kind == Kind.BUNDLE;
     }
 
     /** The photo of a body photo's measurement; {@code null} when its image is gone. */
@@ -1129,27 +1271,40 @@ public class DiaryTable extends Div {
         }));
     }
 
-    /** Moves the entry one place up or down in its group. */
+    /** Moves the entry (or the group of foods) one place up or down in its meal or its group of foods. */
     @PublicAPI(from = "0.1.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "row", type = DiaryTable.Row.class),
                     @APIParameter(name = "by", type = int.class)},
-            locals = {@APILocals(name = "order", type = List.class)})
+            locals = {@APILocals(name = "siblings", type = List.class),
+                    @APILocals(name = "meal", type = DiaryTable.Row.class),
+                    @APILocals(name = "order", type = List.class),
+                    @APILocals(name = "unit", type = DiaryTable.Row.class)})
     private void move(Row row, int by) {
-        List<DiaryEntry> order = new ArrayList<>(row.parent.children.stream().map(child -> child.entry).toList());
-        int index = order.indexOf(row.entry);
+        List<Row> siblings = new ArrayList<>(row.parent.children);
+        int index = siblings.indexOf(row);
         int target = index + by;
-        if (index < 0 || target < 0 || target >= order.size()) {
+        if (index < 0 || target < 0 || target >= siblings.size()) {
             return;
         }
-        order.add(target, order.remove(index));
-        run(() -> diaryService.arrange(day, row.group, order));
+        siblings.add(target, siblings.remove(index));
+        Row meal = mealOf(row);
+        List<DiaryEntry> order = new ArrayList<>();
+        for (Row unit : meal == row.parent ? siblings : meal.children) {
+            if (unit == row.parent) {
+                siblings.forEach(child -> order.addAll(entriesOf(child)));
+            } else {
+                order.addAll(entriesOf(unit));
+            }
+        }
+        run(() -> diaryService.arrange(day, meal.group, order));
     }
 
     /**
-     * The dragged entries dropped on a row: on a group they go to its end (just under its row: to its start), above or
-     * below an entry before or after it, onto an entry in its place (an entry of the same group dragged down after it,
-     * else before it), on an ingredient after its recipe's entry.
+     * The dragged entries dropped on a row: on a meal they go to its end (just under its row: to its start), above or
+     * below an entry (or a group of foods) before or after it, onto one in its place (one of the same meal dragged down
+     * after it, else before it), on an ingredient after its recipe's entry. Entries of one group of foods dropped on
+     * another of its entries are put in that place within the group; a group dropped into another meal goes whole.
      */
     @PublicAPI(from = "0.1.0",
             returns = @APIReturn(type = void.class),
@@ -1157,12 +1312,13 @@ public class DiaryTable extends Div {
                     @APIParameter(name = "location", type = GridDropLocation.class)},
             locals = {@APILocals(name = "moving", type = List.class),
                     @APILocals(name = "anchor", type = DiaryTable.Row.class),
-                    @APILocals(name = "groupRow", type = DiaryTable.Row.class),
+                    @APILocals(name = "meal", type = DiaryTable.Row.class),
+                    @APILocals(name = "within", type = DiaryTable.Row.class),
                     @APILocals(name = "order", type = List.class),
-                    @APILocals(name = "child", type = DiaryTable.Row.class),
-                    @APILocals(name = "current", type = List.class)})
+                    @APILocals(name = "placed", type = List.class),
+                    @APILocals(name = "unit", type = DiaryTable.Row.class)})
     private void drop(Row target, GridDropLocation location) {
-        List<DiaryEntry> moving = dragged.stream().map(row -> row.entry).toList();
+        List<DiaryEntry> moving = dragged.stream().flatMap(row -> entriesOf(row).stream()).distinct().toList();
         dragged = List.of();
         if (moving.isEmpty() || completed) {
             return;
@@ -1171,31 +1327,76 @@ public class DiaryTable extends Div {
         while (anchor.kind == Kind.INGREDIENT) {
             anchor = anchor.parent;
         }
-        Row groupRow = anchor.kind == Kind.GROUP ? anchor : anchor.parent;
-        if (groupRow == null || groupRow.kind != Kind.GROUP) {
+        Row meal = mealOf(anchor);
+        if (meal == null) {
             return;
         }
+        Row within = anchor.kind == Kind.ENTRY && anchor.parent.kind == Kind.BUNDLE ? anchor.parent : null;
+        boolean onTop = location == GridDropLocation.ON_TOP && target == anchor;
         List<DiaryEntry> order = new ArrayList<>();
-        for (Row child : groupRow.children) {
-            if (!moving.contains(child.entry)) {
-                order.add(child.entry);
+        if (within != null && new HashSet<>(entriesOf(within)).containsAll(moving)) {
+            // within its group of foods
+            List<DiaryEntry> placed = placed(within.children, within, anchor, onTop, location, moving);
+            if (placed == null) {
+                return;
+            }
+            for (Row unit : meal.children) {
+                order.addAll(unit == within ? placed : entriesOf(unit));
+            }
+        } else {
+            if (within != null) {
+                anchor = within;
+            }
+            List<DiaryEntry> placed = placed(meal.children, meal, anchor, onTop || location == GridDropLocation.ON_TOP
+                    && target.parent == anchor && anchor.kind == Kind.BUNDLE, location, moving);
+            if (placed == null) {
+                return;
+            }
+            order.addAll(placed);
+        }
+        run(() -> diaryService.arrange(day, meal.group, order));
+    }
+
+    /**
+     * The entries of the rows (in their order) with the moving ones put as one block where they were dropped, relative
+     * to the anchor (one of the rows, or their parent: the start or the end); {@code null} when nothing moves.
+     */
+    private static List<DiaryEntry> placed(List<Row> rows, Row parent, Row anchor, boolean onTop,
+                                           GridDropLocation location, List<DiaryEntry> moving) {
+        List<List<DiaryEntry>> units = new ArrayList<>();
+        List<Row> kept = new ArrayList<>();
+        int from = -1;
+        for (int i = 0; i < rows.size(); i++) {
+            List<DiaryEntry> unit = new ArrayList<>(entriesOf(rows.get(i)));
+            if (from < 0 && unit.stream().anyMatch(moving::contains)) {
+                from = i;
+            }
+            unit.removeAll(moving);
+            if (!unit.isEmpty()) {
+                units.add(unit);
+                kept.add(rows.get(i));
             }
         }
         int index;
-        if (anchor == groupRow) {
-            index = location == GridDropLocation.BELOW ? 0 : order.size();
-        } else if (moving.contains(anchor.entry)) {
-            return;
-        } else if (location == GridDropLocation.ON_TOP && target == anchor) {
-            // on an entry: its place, so in its own group an entry dragged up goes before it and one dragged down after
-            List<DiaryEntry> current = groupRow.children.stream().map(child -> child.entry).toList();
-            int from = current.indexOf(moving.getFirst());
-            index = order.indexOf(anchor.entry) + (from >= 0 && from < current.indexOf(anchor.entry) ? 1 : 0);
+        if (anchor == parent) {
+            index = location == GridDropLocation.BELOW ? 0 : units.size();
         } else {
-            index = order.indexOf(anchor.entry) + (location == GridDropLocation.ABOVE ? 0 : 1);
+            int at = kept.indexOf(anchor);
+            if (at < 0) {
+                // the anchor is all of what moves
+                return null;
+            }
+            if (onTop) {
+                // its place: one dragged down goes after it, one dragged up before it
+                index = at + (from >= 0 && from < rows.indexOf(anchor) ? 1 : 0);
+            } else {
+                index = at + (location == GridDropLocation.ABOVE ? 0 : 1);
+            }
         }
-        order.addAll(Math.max(0, Math.min(index, order.size())), moving);
-        run(() -> diaryService.arrange(day, groupRow.group, order));
+        units.add(Math.max(0, Math.min(index, units.size())), moving);
+        List<DiaryEntry> order = new ArrayList<>();
+        units.forEach(order::addAll);
+        return order;
     }
 
     /** A change of the diary, then the day shown again; a completed day is said to be so. */

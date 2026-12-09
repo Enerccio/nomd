@@ -116,6 +116,19 @@ public class DiaryEntry extends ExtendableEntity {
     @Transient
     private Long stack;
 
+    /**
+     * The key of the user's group of foods in the meal the entry is in ("salad": vegetables and a sauce), which the diary
+     * shows and moves as one; {@code null}: not in one. A group has at least two entries, all of one day and meal.
+     */
+    @ExtendedAttribute
+    @Transient
+    private String bundle;
+
+    /** The name the user gave the group (every entry of the group holds it), {@code null} for none. */
+    @ExtendedAttribute
+    @Transient
+    private String bundleName;
+
     private static final class Kept {
         Long food;
         Map<String, Double> values;
@@ -186,6 +199,22 @@ public class DiaryEntry extends ExtendableEntity {
 
     public void setPlanned(boolean planned) {
         this.planned = planned ? Boolean.TRUE : null;
+    }
+
+    public String getBundle() {
+        return bundle;
+    }
+
+    public void setBundle(String bundle) {
+        this.bundle = bundle;
+    }
+
+    public String getBundleName() {
+        return bundleName;
+    }
+
+    public void setBundleName(String bundleName) {
+        this.bundleName = bundleName;
     }
 
     public Long getStack() {

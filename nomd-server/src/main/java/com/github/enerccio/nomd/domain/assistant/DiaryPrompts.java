@@ -32,6 +32,9 @@ public final class DiaryPrompts {
             - An entry marked [planned] is food the user means to eat and has not eaten yet. The day's totals and \
             nutrients already include it, as the plan, and Eaten gives what is eaten and what is planned apart: \
             never add the planned food to a total again; tell what was eaten and what is planned apart when it matters.
+            - A Group line is foods the user grouped as one dish they ate (its name, like "salad", says what): \
+            speak of it as that dish. Its foods are listed under it and already counted in the meal: never add the \
+            group's values to them again.
             - The country is where the user lives, or spent the day: think of its foods, products and the way meals \
             go there (a name may mean another food there than elsewhere).
             - You are not a doctor: for anything medical, say to ask one.

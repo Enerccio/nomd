@@ -313,6 +313,11 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_PLANNED, "予定");
         setValue(NM_L.LABEL_MARK_EATEN, "食べた");
         setValue(NM_L.LABEL_PASTE_PLANNED, "予定として貼り付け");
+        setValue(NM_L.LABEL_BUNDLE, "グループ");
+        setValue(NM_L.LABEL_BUNDLE_ITEMS, "グループにまとめる");
+        setValue(NM_L.LABEL_RENAME_BUNDLE, "グループ名を変更");
+        setValue(NM_L.LABEL_DISBAND_BUNDLE, "グループを解除");
+        setValue(NM_L.LABEL_UNBUNDLE, "グループから外す");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "アンインストール済み");
@@ -812,6 +817,7 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_OWN_NUTRIENT_REMOVE_CONFIRM, "%s はゴミ箱に移ります。値は食品に残り、元に戻すと再び集計されます。削除しますか？");
         setValue(NM_L.MSG_PLANNED_AHEAD, "後の日の食品は、食べるまで予定のままです。");
         setValue(NM_L.MSG_SUMMARY_PLANNED, "うち %d 件は予定（%s kcal）で、まだ食べていません。");
+        setValue(NM_L.MSG_BUNDLE_NAME, "グループの名前（任意）、例：サラダ");
         setValue(NM_L.DESC_USERNAME, "あなたの名前：アカウントの氏名。ない場合はログイン名。");
         setValue(NM_L.DESC_LANGUAGE, "インターフェースの言語。回答に使う言語です。");
         setValue(NM_L.DESC_TODAY, "今日の日付。");

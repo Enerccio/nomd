@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/BundleChange.schema.json",
+  "title": "BundleChange",
+  "description": "Names a group of entries.",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "The new name; none (or empty): no name."
+    }
+  }
+}

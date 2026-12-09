@@ -187,6 +187,8 @@ public class ApiViews {
         if (entry.getStack() != null) {
             json.addProperty("fromStack", true);
         }
+        ApiJson.put(json, "bundle", entry.getBundle());
+        ApiJson.put(json, "bundleName", entry.getBundleName());
         ApiJson.put(json, "energy", times(values.get(Nutrient.ENERGY), factor));
         ApiJson.put(json, "protein", times(values.get(Nutrient.PROTEIN), factor));
         ApiJson.put(json, "carbs", times(values.get(Nutrient.CARBS), factor));

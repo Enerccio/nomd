@@ -142,6 +142,8 @@ public final class NomdCssStyles {
     public static final String DIARY_TABLE = "diary-table";
     public static final String DIARY_TABLE_GRID = "diary-table-grid";
     public static final String DIARY_GROUP_ROW = "diary-group-row";
+    /** A row of a group of foods the user made in a meal (part name). */
+    public static final String DIARY_BUNDLE_ROW = "diary-bundle-row";
     public static final String DIARY_INGREDIENT_ROW = "diary-ingredient-row";
     public static final String DIARY_PLANNED_ROW = "diary-planned-row";
     public static final String DIARY_PLANNED_BADGE = "diary-planned-badge";

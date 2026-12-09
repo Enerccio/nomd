@@ -718,10 +718,12 @@ public class DiaryPart implements WorkspaceComponent {
                     || parent.getKind() == DiaryTable.Kind.BIOMETRICS || parent.getKind() == DiaryTable.Kind.EXERCISES
                     || parent.getKind() == DiaryTable.Kind.SUPPLEMENTS ? parent.getName()
                     : parent.getKind() == DiaryTable.Kind.STACK ? "supplement stack " + parent.getName()
+                    : parent.getKind() == DiaryTable.Kind.BUNDLE ? "the user's group of foods (one dish) "
+                    + parent.getName() + " in " + (parent.getParent() == null ? "" : parent.getParent().getName())
                     : "ingredient of " + parent.getName();
             boolean food = row.getKind() == DiaryTable.Kind.ENTRY || row.getKind() == DiaryTable.Kind.INGREDIENT
                     || row.getKind() == DiaryTable.Kind.GROUP || row.getKind() == DiaryTable.Kind.STACK
-                    || row.getKind() == DiaryTable.Kind.SUPPLEMENTS;
+                    || row.getKind() == DiaryTable.Kind.SUPPLEMENTS || row.getKind() == DiaryTable.Kind.BUNDLE;
             list.add(new DiaryAssistantService.Selected(row.getKind().name().toLowerCase(Locale.ROOT), row.getName(),
                     DiaryAssistantService.foodId(row.getFood()), row.getAmountText(), within,
                     food ? Map.copyOf(row.getValues()) : Map.of()));

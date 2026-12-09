@@ -437,6 +437,98 @@ paths:
           content:
             application/json: {schema: {$ref: "#/components/schemas/DiaryDay"}}
         default: {$ref: "#/components/responses/Error"}
+  /days/{day}/bundles:
+    post:
+      tags: [Diary]
+      summary: "Groups entries of a meal as one dish; the answer is the day"
+      security: [{bearer: [write]}]
+      parameters:
+        - name: day
+          in: path
+          required: true
+          schema: {type: string}
+          description: "A day, ISO (2026-12-04)"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/EntryBundle"}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/DiaryDay"}}
+        default: {$ref: "#/components/responses/Error"}
+  /days/{day}/bundles/{bundle}:
+    put:
+      tags: [Diary]
+      summary: "Names a group of entries; the answer is the day"
+      security: [{bearer: [write]}]
+      parameters:
+        - name: day
+          in: path
+          required: true
+          schema: {type: string}
+          description: "A day, ISO (2026-12-04)"
+        - name: bundle
+          in: path
+          required: true
+          schema: {type: string}
+          description: "The group's key (an entry's bundle)"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/BundleChange"}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/DiaryDay"}}
+        default: {$ref: "#/components/responses/Error"}
+    delete:
+      tags: [Diary]
+      summary: "Disbands a group of entries (they stay in the meal); the answer is the day"
+      security: [{bearer: [write]}]
+      parameters:
+        - name: day
+          in: path
+          required: true
+          schema: {type: string}
+          description: "A day, ISO (2026-12-04)"
+        - name: bundle
+          in: path
+          required: true
+          schema: {type: string}
+          description: "The group's key (an entry's bundle)"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/DiaryDay"}}
+        default: {$ref: "#/components/responses/Error"}
+  /days/{day}/unbundle:
+    post:
+      tags: [Diary]
+      summary: "Takes entries out of their groups; the answer is the day"
+      security: [{bearer: [write]}]
+      parameters:
+        - name: day
+          in: path
+          required: true
+          schema: {type: string}
+          description: "A day, ISO (2026-12-04)"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/EntryUnbundle"}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/DiaryDay"}}
+        default: {$ref: "#/components/responses/Error"}
   /days/{day}/evaluate:
     post:
       tags: [Assistant]
@@ -1386,6 +1478,12 @@ components:
       $ref: "schemas/EntryChange.schema.json"
     EntryArrange:
       $ref: "schemas/EntryArrange.schema.json"
+    EntryBundle:
+      $ref: "schemas/EntryBundle.schema.json"
+    BundleChange:
+      $ref: "schemas/BundleChange.schema.json"
+    EntryUnbundle:
+      $ref: "schemas/EntryUnbundle.schema.json"
     EntryCopy:
       $ref: "schemas/EntryCopy.schema.json"
     EntryInput:

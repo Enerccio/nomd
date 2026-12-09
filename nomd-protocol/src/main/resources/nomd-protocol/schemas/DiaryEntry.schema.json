@@ -49,6 +49,14 @@
       "type": "boolean",
       "description": "Logged by a supplement stack."
     },
+    "bundle": {
+      "type": "string",
+      "description": "The key of the user's group of foods in the meal (eaten as one dish), shown and moved as one; its entries stand together in the meal's order. Missing: in none."
+    },
+    "bundleName": {
+      "type": "string",
+      "description": "The name of the entry's group (\"salad\"); missing: none."
+    },
     "energy": {
       "type": "number",
       "description": "kcal"

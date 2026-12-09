@@ -54,7 +54,8 @@ how many diary entries change. Leaving with unsaved changes asks.
 ### The diary
 
 `DiaryPart` (in `ui.workspace.diary` and `parts`): `DiaryTable` (a `TreeGrid`: biometrics, exercise, the user's groups, Other,
-supplements; drag and drop, multiselect, a context menu), `DiaryCalendar`, `DiaryInfoPanel` (eaten, burned, budget, bars, summary,
+supplements; a group of foods is a `Kind.BUNDLE` row in its meal with its entries under it, moved as one; drag and drop,
+multiselect, a context menu), `DiaryCalendar`, `DiaryInfoPanel` (eaten, burned, budget, bars, summary,
 the AI evaluation, rings), `DiaryChat`, and the dialogs `DiaryEntryDialog`, `ExerciseDialog`, `BiometricDialog`, `PhotoLogDialog`. A
 finished day refuses user changes (`DiaryEntryService.DayCompletedException`); changes by the system (a food's new values, an import)
 still reach it. The Dashboard shows `DiaryInfoPanel` in its compact form. Statistics uses `LineChart` over the platform's `ChartJs`

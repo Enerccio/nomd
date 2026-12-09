@@ -78,6 +78,26 @@ public actor NomdClient {
         try await call("POST", "/days/" + escaped(day) + "/arrange", body: arrange)
     }
 
+    /// Groups entries of a meal as one dish (entries in a group bring it whole); the answer is the day.
+    public func bundleEntries(_ day: String, _ bundle: EntryBundle) async throws -> DiaryDay {
+        try await call("POST", "/days/" + escaped(day) + "/bundles", body: bundle)
+    }
+
+    /// Names a group of entries (none or empty: no name); the answer is the day.
+    public func renameBundle(_ day: String, _ bundle: String, _ change: BundleChange) async throws -> DiaryDay {
+        try await call("PUT", "/days/" + escaped(day) + "/bundles/" + escaped(bundle), body: change)
+    }
+
+    /// Disbands a group of entries (they stay in the meal); the answer is the day.
+    public func disbandBundle(_ day: String, _ bundle: String) async throws -> DiaryDay {
+        try await call("DELETE", "/days/" + escaped(day) + "/bundles/" + escaped(bundle), body: EmptyBody?.none)
+    }
+
+    /// Takes entries out of their groups; the answer is the day.
+    public func unbundleEntries(_ day: String, _ unbundle: EntryUnbundle) async throws -> DiaryDay {
+        try await call("POST", "/days/" + escaped(day) + "/unbundle", body: unbundle)
+    }
+
     public func addExercise(_ day: String, _ exercise: ExerciseInput) async throws -> Exercise {
         try await call("POST", "/days/" + escaped(day) + "/exercises", body: exercise)
     }

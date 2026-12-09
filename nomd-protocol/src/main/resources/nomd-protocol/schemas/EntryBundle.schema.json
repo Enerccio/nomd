@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/EntryBundle.schema.json",
+  "title": "EntryBundle",
+  "description": "Entries of one day and meal grouped as one dish (a salad of chopped vegetables and a sauce): the diary shows them together under the name and moves them as one. Entries already in a group bring their whole group in. At least two entries; none of a supplement stack.",
+  "type": "object",
+  "required": [
+    "entries"
+  ],
+  "properties": {
+    "entries": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "The entries' ids."
+    },
+    "name": {
+      "type": "string",
+      "description": "The group's name; none (or empty): no name, or the name of a group joined."
+    }
+  }
+}

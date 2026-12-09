@@ -313,6 +313,11 @@ public class NomdLocalizationBundleFR extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_PLANNED, "Prévu");
         setValue(NM_L.LABEL_MARK_EATEN, "Marquer comme mangé");
         setValue(NM_L.LABEL_PASTE_PLANNED, "Coller comme prévu");
+        setValue(NM_L.LABEL_BUNDLE, "Groupe");
+        setValue(NM_L.LABEL_BUNDLE_ITEMS, "Grouper");
+        setValue(NM_L.LABEL_RENAME_BUNDLE, "Renommer le groupe");
+        setValue(NM_L.LABEL_DISBAND_BUNDLE, "Dissoudre le groupe");
+        setValue(NM_L.LABEL_UNBUNDLE, "Retirer du groupe");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Désinstallé");
@@ -812,6 +817,7 @@ public class NomdLocalizationBundleFR extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_OWN_NUTRIENT_REMOVE_CONFIRM, "%s va à la corbeille. Ses valeurs restent sur vos aliments et comptent à nouveau si vous le restaurez. Le retirer ?");
         setValue(NM_L.MSG_PLANNED_AHEAD, "Un aliment d'un jour à venir est prévu jusqu'à ce que vous le mangiez.");
         setValue(NM_L.MSG_SUMMARY_PLANNED, "Dont %d prévus (%s kcal), pas encore mangés.");
+        setValue(NM_L.MSG_BUNDLE_NAME, "Nom du groupe (facultatif), p. ex. Salade");
         setValue(NM_L.DESC_USERNAME, "Votre nom : le nom complet de votre compte, sinon l'identifiant.");
         setValue(NM_L.DESC_LANGUAGE, "La langue de l'interface, celle dans laquelle répondre.");
         setValue(NM_L.DESC_TODAY, "La date d'aujourd'hui.");

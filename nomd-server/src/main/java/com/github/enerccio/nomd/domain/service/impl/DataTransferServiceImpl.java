@@ -164,7 +164,9 @@ public class DataTransferServiceImpl implements DataTransferService {
                 byDay.computeIfAbsent(row.getDay(), d -> new ArrayList<>());
             }
         }
-        for (DiaryEntry entry : diaryEntryService.findDays(FIRST_DAY, LAST_DAY)) {
+        // in the diary's order, so a group's entries stand together
+        for (DiaryEntry entry : com.github.enerccio.nomd.domain.model.DiaryOrder.sort(
+                diaryEntryService.findDays(FIRST_DAY, LAST_DAY))) {
             if (entry.isDeleted()) {
                 continue;
             }
@@ -177,7 +179,8 @@ public class DataTransferServiceImpl implements DataTransferService {
                     : new NomdFile.Origin(entry.getOriginName(), entry.getOriginId());
             byDay.computeIfAbsent(entry.getDay(), d -> new ArrayList<>()).add(new NomdFile.DiaryItem(ref(food),
                     entry.getAmount(), entry.getPortion(), entry.getGrams(), portion ? null : entry.getUnitLabel(),
-                    entry.getTime(), entry.getMealGroup(), entry.getPhrase(), origin, entry.isPlanned() ? true : null));
+                    entry.getTime(), entry.getMealGroup(), entry.getPhrase(), origin, entry.isPlanned() ? true : null,
+                    entry.getBundle(), entry.getBundleName()));
         }
         List<NomdFile.DayEntry> days = new ArrayList<>();
         for (Map.Entry<LocalDate, List<NomdFile.DiaryItem>> day : byDay.entrySet()) {
@@ -348,8 +351,10 @@ public class DataTransferServiceImpl implements DataTransferService {
             if (row != null || !blank(entry.note())) {
                 diaryDayService.setNote(day.getKey(), entry.note());
             }
+            // a group's key of the file is a new key here
+            Map<String, String> bundles = new HashMap<>();
             for (NomdFile.DiaryItem item : entry.entries() == null ? List.<NomdFile.DiaryItem>of() : entry.entries()) {
-                if (item != null && importEntry(run, day.getKey(), item, resolved)) {
+                if (item != null && importEntry(run, day.getKey(), item, resolved, bundles)) {
                     run.diaryEntries++;
                 }
             }
@@ -357,7 +362,8 @@ public class DataTransferServiceImpl implements DataTransferService {
         }
     }
 
-    private boolean importEntry(Run run, LocalDate day, NomdFile.DiaryItem item, Map<String, Food> resolved) throws Exception {
+    private boolean importEntry(Run run, LocalDate day, NomdFile.DiaryItem item, Map<String, Food> resolved,
+                                Map<String, String> bundles) throws Exception {
         String what = day + " " + (item.origin() != null && item.origin().name() != null ? "\"" + item.origin().name() + "\"" : "an entry");
         Food food = entryFood(run, what, item.food(), resolved);
         if (food == null) {
@@ -410,6 +416,10 @@ public class DataTransferServiceImpl implements DataTransferService {
         entry.setPhrase(trim(item.phrase()));
         entry.setMatchMethod(MatchMethod.IMPORT);
         entry.setPlanned(Boolean.TRUE.equals(item.planned()));
+        if (trim(item.bundle()) != null) {
+            entry.setBundle(bundles.computeIfAbsent(trim(item.bundle()), key -> java.util.UUID.randomUUID().toString()));
+            entry.setBundleName(trim(item.bundleName()));
+        }
         if (item.origin() != null) {
             entry.setOriginName(trim(item.origin().name()));
             entry.setOriginId(trim(item.origin().id()));

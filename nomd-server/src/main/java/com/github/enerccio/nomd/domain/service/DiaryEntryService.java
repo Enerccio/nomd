@@ -85,6 +85,25 @@ public interface DiaryEntryService extends ExtendableService<DiaryEntry, DiaryEn
      */
     void arrange(LocalDate day, String mealGroup, List<DiaryEntry> ordered) throws Exception;
 
+    /**
+     * Groups the entries (of one day and meal, none of a supplement stack) as one: the diary shows them together under
+     * the name and moves them as one. Entries already in a group bring their whole group in, and its name when no name
+     * is given. The group takes the place of its first entry. At least two entries.
+     *
+     * @param name the group's name, {@code null} or blank for none (or the joined group's)
+     * @return the group's key
+     */
+    String bundle(List<DiaryEntry> entries, String name) throws Exception;
+
+    /** Names the group of the day ({@code null} or blank: no name). */
+    void renameBundle(LocalDate day, String bundle, String name) throws Exception;
+
+    /** Takes the entries out of their groups (they stay in the meal); a group left with one entry is no group. */
+    void unbundle(List<DiaryEntry> entries) throws Exception;
+
+    /** Disbands the group of the day: its entries stay in the meal, in its place. */
+    void disband(LocalDate day, String bundle) throws Exception;
+
     /** Copies the entries to the end of the group of the day; the copies, in the same order. */
     List<DiaryEntry> copy(List<DiaryEntry> entries, LocalDate day, String mealGroup) throws Exception;
 

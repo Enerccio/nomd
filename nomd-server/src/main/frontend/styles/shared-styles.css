@@ -812,6 +812,12 @@
     background: var(--lumo-contrast-5pct);
 }
 
+/* the user's group of foods in a meal (a dish): its foods under it */
+.diary-table-grid::part(diary-bundle-row) {
+    font-weight: 500;
+    color: var(--lumo-primary-text-color);
+}
+
 .diary-table-grid::part(diary-ingredient-row) {
     color: var(--lumo-secondary-text-color);
     font-size: var(--lumo-font-size-s);

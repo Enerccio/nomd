@@ -49,9 +49,13 @@ public final class NomdFile {
     public record DayEntry(String day, Boolean completed, String note, List<DiaryItem> entries) {
     }
 
-    /** {@code planned}: logged ahead, not eaten yet ({@code null}: eaten). */
+    /**
+     * {@code planned}: logged ahead, not eaten yet ({@code null}: eaten); {@code bundle}: the key of the user's group of
+     * foods in the meal (the items of a day with the same key are one group), {@code bundleName} its name.
+     */
     public record DiaryItem(FoodRef food, Double amount, String portion, Double grams, String unitLabel, String time,
-                            String meal, String phrase, Origin origin, Boolean planned) {
+                            String meal, String phrase, Origin origin, Boolean planned, String bundle,
+                            String bundleName) {
     }
 
     /** What an entry was in the program it came from. */

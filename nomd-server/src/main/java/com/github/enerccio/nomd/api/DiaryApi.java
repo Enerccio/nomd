@@ -95,6 +95,11 @@ public class DiaryApi implements NomdApi.Area {
                 .delete("/entries/{entry}", "Removes an entry", this::removeEntry)
                 .post("/entries/copy", "Copies entries to a day and group", this::copyEntries)
                 .post("/days/{day}/arrange", "Puts entries of the day into a group in this order", this::arrange)
+                .post("/days/{day}/bundles", "Groups entries of a meal as one dish; the answer is the day", this::bundle)
+                .put("/days/{day}/bundles/{bundle}", "Names a group of entries; the answer is the day", this::renameBundle)
+                .delete("/days/{day}/bundles/{bundle}", "Disbands a group of entries (they stay in the meal); the answer "
+                        + "is the day", this::disband)
+                .post("/days/{day}/unbundle", "Takes entries out of their groups; the answer is the day", this::unbundle)
                 .post("/days/{day}/exercises", "Logs exercise on the day", this::addExercise)
                 .put("/exercises/{exercise}", "Changes exercise", this::changeExercise)
                 .delete("/exercises/{exercise}", "Removes exercise", this::removeExercise)
@@ -363,6 +368,47 @@ public class DiaryApi implements NomdApi.Area {
             throw new IllegalArgumentException("entries is empty");
         }
         diaryService.arrange(day, group(body), entries);
+        return ApiJson.ok(day(day));
+    }
+
+    /** The entries of the body's list, of the day. */
+    private List<DiaryEntry> dayEntries(LocalDate day, JsonObject body) throws Exception {
+        List<DiaryEntry> entries = new ArrayList<>();
+        for (String id : ApiJson.strings(body, "entries")) {
+            DiaryEntry entry = entry(id);
+            if (!entry.getDay().equals(day)) {
+                throw new IllegalArgumentException("Not an entry of " + day + ": " + id);
+            }
+            entries.add(entry);
+        }
+        if (entries.isEmpty()) {
+            throw new IllegalArgumentException("entries is empty");
+        }
+        return entries;
+    }
+
+    private ApiResponse bundle(ApiCall call) throws Exception {
+        LocalDate day = day(call);
+        JsonObject body = ApiJson.body(call);
+        diaryService.bundle(dayEntries(day, body), ApiJson.string(body, "name"));
+        return ApiJson.ok(day(day));
+    }
+
+    private ApiResponse renameBundle(ApiCall call) throws Exception {
+        LocalDate day = day(call);
+        diaryService.renameBundle(day, call.parameter("bundle"), ApiJson.string(ApiJson.body(call), "name"));
+        return ApiJson.ok(day(day));
+    }
+
+    private ApiResponse disband(ApiCall call) throws Exception {
+        LocalDate day = day(call);
+        diaryService.disband(day, call.parameter("bundle"));
+        return ApiJson.ok(day(day));
+    }
+
+    private ApiResponse unbundle(ApiCall call) throws Exception {
+        LocalDate day = day(call);
+        diaryService.unbundle(dayEntries(day, ApiJson.body(call)));
         return ApiJson.ok(day(day));
     }
 

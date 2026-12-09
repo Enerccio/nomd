@@ -374,6 +374,14 @@
           "type": "boolean",
           "description": "Logged ahead, not eaten yet; missing: eaten."
         },
+        "bundle": {
+          "type": "string",
+          "description": "The key of the user's group of foods in the meal (eaten as one dish): the entries of a day with the same key are one group. Missing: in none."
+        },
+        "bundleName": {
+          "type": "string",
+          "description": "The group's name; missing: none."
+        },
         "origin": {
           "type": "object",
           "description": "What the entry was in the program it came from, so a later, better export of that program can replace it.",

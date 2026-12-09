@@ -21,6 +21,10 @@ public struct DiaryEntry: Codable, Hashable, Sendable {
     public var planned: Bool?
     /// Logged by a supplement stack.
     public var fromStack: Bool?
+    /// The key of the user's group of foods in the meal (eaten as one dish), shown and moved as one; its entries stand together in the meal's order. Missing: in none.
+    public var bundle: String?
+    /// The name of the entry's group ("salad"); missing: none.
+    public var bundleName: String?
     /// kcal
     public var energy: Double?
     /// g
@@ -30,7 +34,7 @@ public struct DiaryEntry: Codable, Hashable, Sendable {
     /// g
     public var fat: Double?
 
-    public init(id: String, day: String, food: FoodSummary, amount: Double? = nil, portion: String? = nil, unitLabel: String? = nil, grams: Double? = nil, mealGroup: String? = nil, time: String? = nil, planned: Bool? = nil, fromStack: Bool? = nil, energy: Double? = nil, protein: Double? = nil, carbs: Double? = nil, fat: Double? = nil) {
+    public init(id: String, day: String, food: FoodSummary, amount: Double? = nil, portion: String? = nil, unitLabel: String? = nil, grams: Double? = nil, mealGroup: String? = nil, time: String? = nil, planned: Bool? = nil, fromStack: Bool? = nil, bundle: String? = nil, bundleName: String? = nil, energy: Double? = nil, protein: Double? = nil, carbs: Double? = nil, fat: Double? = nil) {
         self.id = id
         self.day = day
         self.food = food
@@ -42,6 +46,8 @@ public struct DiaryEntry: Codable, Hashable, Sendable {
         self.time = time
         self.planned = planned
         self.fromStack = fromStack
+        self.bundle = bundle
+        self.bundleName = bundleName
         self.energy = energy
         self.protein = protein
         self.carbs = carbs

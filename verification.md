@@ -129,3 +129,4 @@ is unverified, whatever wrote it.
 | `5a02fad` |  | `claude-opus-5-5` | yes (auto) |
 | `229491b` |  | `claude-opus-5-5` | yes (auto) |
 | `05efaf1` |  | `claude-opus-5-5` | yes (auto) |
+| `67a5de4` |  | `claude-opus-5-5` | yes (auto) |

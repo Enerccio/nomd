@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/EntryUnbundle.schema.json",
+  "title": "EntryUnbundle",
+  "description": "Entries taken out of their groups; they stay in their meal. A group left with one entry is no group.",
+  "type": "object",
+  "required": [
+    "entries"
+  ],
+  "properties": {
+    "entries": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "The entries' ids."
+    }
+  }
+}

@@ -141,6 +141,24 @@ eaten there.
   it and one dragged down after it. Several selected entries move together.
 - The entries of a supplement stack are not dragged or moved: see [Supplements](../supplements.md).
 
+### Groups of foods
+
+Foods of one meal that you eat as one dish (chopped vegetables and a sauce: a salad) can be **grouped**. Select them (Ctrl-click or
+the checkboxes) and choose **Group together** in the right-click menu; nomd asks for a name (*Salad*), which you may leave
+empty. The group is a row of its own in the meal, with its foods under it and their calories and macronutrients summed, at the
+place of its first food.
+
+- A group moves as one: its **arrows**, or **drag** its row into another place or another meal. The arrows of a food in the group
+  move it within the group; a food dragged alone into another meal leaves the group.
+- **Group together** with a group selected (or one of its foods) and other foods adds them to that group; it keeps its name.
+- **Rename group** (or a double-click on the group's row) changes its name; **Disband group** leaves its foods in the meal as
+  they are; **Remove from group** takes the selected foods out. A group left with one food is no group.
+- **Copy** of a group's row copies its foods, and pasted they are a group again, with its name; deleting the row deletes its foods.
+- The [chat and the evaluation](chat.md) see the groups: each with its name, as one dish, and its foods under it.
+
+A group is only in the diary: the foods stay as they are (to keep a dish with its recipe, make it a
+[recipe](../foods/recipes.md)). Supplements of a stack are not grouped.
+
 ### Selecting
 
 A click selects a row; Ctrl-click (⌘-click on a Mac) adds a row to the selection or takes it away; the checkboxes select several
@@ -169,7 +187,10 @@ Right-click a row (it is selected first) for:
 | **Copy** | copies the selected entries. nomd says `N entries copied: paste them into a group from the right-click menu` |
 | **Paste** | pastes the copied entries into the group of the row you right-clicked (**Other** for a row that is not in a group), at its end |
 | **Paste as planned** | pastes them the same way as [planned](#planned-food) food: what you mean to eat, not eaten yet (not offered on a later day, where everything is planned) |
-| **Break down into ingredients** | on an entry of a recipe, see above |
+| **Group together** | groups the selected foods of one meal as one dish, see [Groups of foods](#groups-of-foods) |
+| **Rename group**, **Disband group** | on a group or one of its foods |
+| **Remove from group** | takes the selected foods out of their group |
+| **Break down into ingredients** | on an entry of a recipe, see above; in a group its ingredients stay in the group |
 | **Delete selected** | deletes the selected entries, measurements and exercise, after a question |
 
 **Copy** works on entries of food, not on measurements or exercise. Paste keeps the amount, the unit and the time of each, and works across days: copy, go to

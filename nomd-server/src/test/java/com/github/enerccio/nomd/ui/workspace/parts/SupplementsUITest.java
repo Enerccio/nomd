@@ -5,6 +5,7 @@ import com.github.enerccio.llm.commons.test.PlatformUITestBase;
 import com.github.enerccio.nomd.domain.collections.ActivityLevel;
 import com.github.enerccio.nomd.domain.collections.FoodKind;
 import com.github.enerccio.nomd.domain.collections.Nutrient;
+import com.github.enerccio.nomd.domain.model.impl.DiaryEntry;
 import com.github.enerccio.nomd.domain.model.impl.Food;
 import com.github.enerccio.nomd.domain.model.impl.SupplementStack;
 import com.github.enerccio.nomd.domain.model.impl.settings.UserSetting;
@@ -117,6 +118,30 @@ class SupplementsUITest extends PlatformUITestBase {
         assertThat(table.getRoots().get(table.getRoots().size() - 2).getChildren()).isEmpty();
         assertThat(supplements.getChildren().getFirst().getChildren()).hasSize(1);
         assertThat(supplements.getValues().get(Nutrient.ZINC)).isCloseTo(50, within(0.001));
+    }
+
+    @Test
+    void theDiaryShowsAGroupOfFoodsAsOneRowWithItsFoodsUnderIt() throws Exception {
+        login();
+        Food zinc = zinc();
+        DiaryEntry a = diaryService.log(DAY, zinc, 1, null, null);
+        DiaryEntry b = diaryService.log(DAY, zinc, 2, null, null);
+        DiaryEntry c = diaryService.log(DAY, zinc, 3, null, null);
+        diaryService.bundle(List.of(a, c), "Salad");
+        DiaryTable table = new DiaryTable().create();
+        UI.getCurrent().add(table);
+
+        table.show(DAY, false, List.of(), false, diaryService.findDay(DAY), List.of(), List.of(), List.of());
+        DiaryTable.Row other = table.getRoots().getLast();
+        assertThat(other.getChildren()).extracting(DiaryTable.Row::getKind)
+                .containsExactly(DiaryTable.Kind.BUNDLE, DiaryTable.Kind.ENTRY);
+        DiaryTable.Row salad = other.getChildren().getFirst();
+        assertThat(salad.getName()).isEqualTo("Salad");
+        assertThat(salad.getBundle()).isEqualTo(a.getBundle() == null ? diaryService.findForUser(a.getUuid()).getBundle()
+                : a.getBundle());
+        assertThat(salad.getChildren()).extracting(row -> row.getEntry().getAmount()).containsExactly(1.0, 3.0);
+        assertThat(salad.getValues().get(Nutrient.ZINC)).isCloseTo(100, within(0.001));
+        assertThat(other.getValues().get(Nutrient.ZINC)).isCloseTo(150, within(0.001));
     }
 
     @Test

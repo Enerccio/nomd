@@ -2116,7 +2116,10 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
                     .filter(g -> g.key().equals(group.getKey())).findFirst().map(MealGroup::name).orElse("Other");
             Map<Nutrient, Double> sum = new EnumMap<>(Nutrient.class);
             StringBuilder lines = new StringBuilder();
-            for (DiaryEntry entry : DiaryOrder.sort(group.getValue())) {
+            List<DiaryEntry> sorted = DiaryOrder.sort(group.getValue());
+            Map<DiaryEntry, Map<Nutrient, Double>> eatenOf = new HashMap<>();
+            Map<String, Map<Nutrient, Double>> bundles = new HashMap<>();
+            for (DiaryEntry entry : sorted) {
                 Food food = entry.getFood();
                 Map<Nutrient, Double> per = entry.getKeptValues() != null ? entry.getKeptValues() : values.get(food.getId());
                 if (per == null) {
@@ -2125,14 +2128,30 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
                 }
                 Map<Nutrient, Double> eaten = new EnumMap<>(Nutrient.class);
                 per.forEach((nutrient, amount) -> eaten.put(nutrient, amount * entry.getFactor()));
+                eatenOf.put(entry, eaten);
                 eaten.forEach((nutrient, amount) -> sum.merge(nutrient, amount, Double::sum));
+                if (entry.getBundle() != null) {
+                    Map<Nutrient, Double> bundle = bundles.computeIfAbsent(entry.getBundle(),
+                            key -> new EnumMap<>(Nutrient.class));
+                    eaten.forEach((nutrient, amount) -> bundle.merge(nutrient, amount, Double::sum));
+                }
                 if (entry.isPlanned()) {
                     plannedCount++;
                     eaten.forEach((nutrient, amount) -> planned.merge(nutrient, amount, Double::sum));
                 }
-                lines.append("- ").append(entry.isPlanned() ? "[planned] " : "")
-                        .append(entry.getTime() == null ? "" : entry.getTime() + " ").append(describe(food))
-                        .append(", ").append(amountOf(entry)).append(": ").append(macros(eaten)).append('\n');
+            }
+            Set<String> named = new HashSet<>();
+            for (DiaryEntry entry : sorted) {
+                // the user's group of foods eaten as one dish ("salad"): its line, then its foods under it
+                if (entry.getBundle() != null && named.add(entry.getBundle())) {
+                    lines.append("- Group ").append(entry.getBundleName() == null ? "(no name)"
+                            : "\"" + entry.getBundleName() + "\"").append(" (eaten together as one dish; ")
+                            .append(macros(bundles.get(entry.getBundle()))).append("):\n");
+                }
+                lines.append(entry.getBundle() != null ? "  - " : "- ").append(entry.isPlanned() ? "[planned] " : "")
+                        .append(entry.getTime() == null ? "" : entry.getTime() + " ").append(describe(entry.getFood()))
+                        .append(", ").append(amountOf(entry)).append(": ").append(macros(eatenOf.get(entry)))
+                        .append('\n');
             }
             sum.forEach((nutrient, amount) -> totals.merge(nutrient, amount, Double::sum));
             if (group.getValue().isEmpty()) {

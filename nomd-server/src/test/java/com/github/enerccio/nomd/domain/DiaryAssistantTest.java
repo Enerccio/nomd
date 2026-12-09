@@ -11,6 +11,7 @@ import com.github.enerccio.nomd.domain.collections.FoodKind;
 import com.github.enerccio.nomd.domain.collections.Nutrient;
 import com.github.enerccio.nomd.domain.collections.Sex;
 import com.github.enerccio.nomd.domain.model.impl.Biometric;
+import com.github.enerccio.nomd.domain.model.impl.DiaryEntry;
 import com.github.enerccio.nomd.domain.model.impl.Food;
 import com.github.enerccio.nomd.domain.model.impl.RecipeIngredient;
 import com.github.enerccio.nomd.domain.model.impl.settings.UserSetting;
@@ -354,5 +355,23 @@ class DiaryAssistantTest extends NomdTestBase {
         String result = llm.lastCompletionRequest().getMessages("tool").getFirst();
         assertThat(result).contains("# Monday " + DAY.minusDays(1)).contains("The user's note: Ate out.")
                 .contains(DAY + "").contains("A light day, little protein.");
+    }
+
+    @Test
+    void theDayShowsTheUsersGroupsOfFoods() throws Exception {
+        login();
+        AI ai = createAI();
+        Food cheese = food("cheese", 400, 25);
+        Food apple = food("apple", 50, 0.3);
+        DiaryEntry a = diaryService.log(DAY, cheese, 50, null, "Lunch");
+        DiaryEntry b = diaryService.log(DAY, apple, 100, null, "Lunch");
+        diaryService.bundle(List.of(a, b), "Plate");
+        llm.reply("Fine.");
+
+        assistantService.evaluate(ai, DAY, List.of(), (n, x) -> { }, () -> false);
+        String system = llm.lastCompletionRequest().getMessages("system").getFirst();
+        assertThat(system).contains("- Group \"Plate\" (eaten together as one dish; 250 kcal")
+                .contains("  - " + cheese.getName()).contains("  - " + apple.getName())
+                .contains("never add the group's values to them again");
     }
 }

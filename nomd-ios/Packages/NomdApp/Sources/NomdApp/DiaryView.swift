@@ -22,6 +22,8 @@ struct DiaryView: View {
         case note
         case chat
         case copy(entries: [String], group: String)
+        /// A group of foods of a meal: a new one starting with the entries chosen, or the group of the key.
+        case bundle(group: String, key: String?, chosen: [String], name: String)
 
         var id: String {
             switch self {
@@ -33,6 +35,7 @@ struct DiaryView: View {
             case .note: "note"
             case .chat: "chat"
             case .copy(let entries, _): "copy-" + entries.joined(separator: ",")
+            case .bundle(_, let key, let chosen, _): "bundle-" + (key ?? chosen.joined(separator: ","))
             }
         }
     }
@@ -99,32 +102,23 @@ struct DiaryView: View {
         let allGroups = groups(diary)
         ForEach(allGroups, id: \.key) { group in
             let entries = groupEntries(diary, group.key)
+            let units = EntryUnit.units(entries)
+            let rows = MealRow.rows(units)
             Section {
-                ForEach(entries, id: \.id) { entry in
-                    Button { sheet = .edit(entry) } label: { EntryRow(entry: entry) }
-                        .buttonStyle(.plain)
-                        .swipeActions {
-                            Button("Delete", role: .destructive) { Task { await remove(entry) } }
-                        }
-                        .swipeActions(edge: .leading) {
-                            if !diary.completed {
-                                if entry.planned == true && !Days.isAhead(diary.day) {
-                                    Button { Task { await change { _ = try await model.api.eatEntry(entry.id) } } } label: {
-                                        Label("Eaten", systemImage: "checkmark")
-                                    }
-                                    .tint(.green)
-                                }
-                                Button { sheet = .copy(entries: [entry.id], group: group.key) } label: {
-                                    Label("Copy", systemImage: "doc.on.doc")
-                                }
-                                .tint(.accentColor)
-                            }
-                        }
-                        // held, the entry lifts and moves within its meal or into another (no menu: it would take the hold)
-                        .draggable(EntryDrag.text(entry.id)) { EntryRow(entry: entry).padding().frame(width: 300) }
+                ForEach(rows) { row in
+                    switch row {
+                    case .single(let entry):
+                        entryRow(entry, group: group.key, inBundle: false, diary: diary)
+                    case .member(let entry):
+                        entryRow(entry, group: group.key, inBundle: true, diary: diary)
+                            .padding(.leading, 20)
+                    case .bundle(let key, let name, let members):
+                        bundleRow(key: key, name: name, members: members, group: group.key, diary: diary)
+                    }
                 }
                 .dropDestination(for: String.self) { items, offset in
-                    Task { await arrange(EntryDrag.ids(items), into: group.key, at: offset) }
+                    Task { await arrange(EntryDrag.ids(items), into: group.key, units: units,
+                                         at: MealRow.unitOffset(rows, offset)) }
                 }
                 if !diary.completed {
                     Button {
@@ -134,7 +128,7 @@ struct DiaryView: View {
                     }
                     // an empty meal takes entries here
                     .dropDestination(for: String.self) { items, _ in
-                        Task { await arrange(EntryDrag.ids(items), into: group.key, at: entries.count) }
+                        Task { await arrange(EntryDrag.ids(items), into: group.key, units: units, at: units.count) }
                         return true
                     }
                 }
@@ -251,6 +245,73 @@ struct DiaryView: View {
         }
     }
 
+    /// An entry of a meal (on its own or in a group of foods): tapped it is edited, held it moves.
+    @ViewBuilder
+    private func entryRow(_ entry: DiaryEntry, group: String, inBundle: Bool, diary: DiaryDay) -> some View {
+        Button { sheet = .edit(entry) } label: { EntryRow(entry: entry) }
+            .buttonStyle(.plain)
+            .swipeActions {
+                Button("Delete", role: .destructive) { Task { await remove(entry) } }
+            }
+            .swipeActions(edge: .leading) {
+                if !diary.completed {
+                    if entry.planned == true && !Days.isAhead(diary.day) {
+                        Button { Task { await change { _ = try await model.api.eatEntry(entry.id) } } } label: {
+                            Label("Eaten", systemImage: "checkmark")
+                        }
+                        .tint(.green)
+                    }
+                    Button { sheet = .copy(entries: [entry.id], group: group) } label: {
+                        Label("Copy", systemImage: "doc.on.doc")
+                    }
+                    .tint(.accentColor)
+                    if inBundle {
+                        Button {
+                            Task { await change { _ = try await model.api.unbundleEntries(diary.day, EntryUnbundle(entries: [entry.id])) } }
+                        } label: {
+                            Label("Remove from group", systemImage: "square.slash")
+                        }
+                        .tint(.orange)
+                    } else {
+                        Button { sheet = .bundle(group: group, key: nil, chosen: [entry.id], name: "") } label: {
+                            Label("Group", systemImage: "square.on.square")
+                        }
+                        .tint(.purple)
+                    }
+                }
+            }
+            // held, the entry lifts and moves within its meal or into another (no menu: it would take the hold)
+            .draggable(EntryDrag.text(entry.id)) { EntryRow(entry: entry).padding().frame(width: 300) }
+    }
+
+    /// A group of foods of a meal: its name and its calories; tapped it is changed, held it moves whole.
+    @ViewBuilder
+    private func bundleRow(key: String, name: String?, members: [DiaryEntry], group: String, diary: DiaryDay) -> some View {
+        Button {
+            if !diary.completed {
+                sheet = .bundle(group: group, key: key, chosen: members.map(\.id), name: name ?? "")
+            }
+        } label: {
+            BundleRow(name: name, members: members)
+        }
+        .buttonStyle(.plain)
+        .swipeActions(edge: .leading) {
+            if !diary.completed {
+                Button { sheet = .copy(entries: members.map(\.id), group: group) } label: {
+                    Label("Copy", systemImage: "doc.on.doc")
+                }
+                .tint(.accentColor)
+                Button {
+                    Task { await change { _ = try await model.api.disbandBundle(diary.day, key) } }
+                } label: {
+                    Label("Disband", systemImage: "square.split.2x1")
+                }
+                .tint(.orange)
+            }
+        }
+        .draggable(EntryDrag.text(members.map(\.id))) { BundleRow(name: name, members: members).padding().frame(width: 300) }
+    }
+
     /// The entries of a meal group (not the supplements' own), in their order.
     private func groupEntries(_ diary: DiaryDay, _ group: String) -> [DiaryEntry] {
         diary.entries.filter { ($0.mealGroup ?? "") == group && $0.fromStack != true }
@@ -358,6 +419,9 @@ struct DiaryView: View {
             DayChatView(day: day)
         case .copy(let entries, let group):
             CopyEntriesView(entries: entries, day: day, group: group, groups: groups)
+        case .bundle(let group, let key, let chosen, let name):
+            BundleEditView(day: day, meal: (diary?.entries ?? []).filter { ($0.mealGroup ?? "") == group && $0.fromStack != true },
+                           key: key, original: chosen, chosen: Set(chosen), name: name, originalName: name)
         }
     }
 
@@ -424,18 +488,14 @@ struct DiaryView: View {
         }
     }
 
-    /// Puts entries into a group at a place (its end when none); the rest of the group keeps its order. Entries of other
-    /// groups leave theirs.
-    private func arrange(_ ids: [String], into group: String, at offset: Int?) async {
+    /// Puts entries into a meal before the unit (an entry or a group of foods) at the place; the rest of the meal keeps
+    /// its order. Entries of other meals leave theirs (a group goes whole).
+    private func arrange(_ ids: [String], into group: String, units: [EntryUnit], at offset: Int) async {
         guard let diary, !diary.completed else { return }
         let moving = ids.filter { id in diary.entries.contains { $0.id == id && $0.fromStack != true } }
         guard !moving.isEmpty else { return }
-        let current = groupEntries(diary, group).map(\.id)
-        // the place counts the entries before it, the moving ones of this group among them
-        let place = min(offset ?? current.count, current.count)
-        let before = current[..<place].filter { moving.contains($0) }.count
-        var ordered = current.filter { !moving.contains($0) }
-        ordered.insert(contentsOf: moving, at: place - before)
+        let current = units.flatMap(\.entries).map(\.id)
+        let ordered = EntryUnit.placed(units, moving: moving, at: offset)
         guard ordered != current else { return }
         await model.attempt {
             self.diary = try await model.api.arrangeEntries(diary.day, EntryArrange(entries: ordered, mealGroup: group))
@@ -517,8 +577,138 @@ enum EntryDrag {
 
     static func text(_ id: String) -> String { prefix + id }
 
+    /// Several entries dragged together (a group of foods).
+    static func text(_ ids: [String]) -> String { prefix + ids.joined(separator: ",") }
+
     static func ids(_ items: [String]) -> [String] {
-        items.filter { $0.hasPrefix(prefix) }.map { String($0.dropFirst(prefix.count)) }
+        items.filter { $0.hasPrefix(prefix) }.flatMap { $0.dropFirst(prefix.count).split(separator: ",").map(String.init) }
+    }
+}
+
+/// A row of a meal's list: an entry on its own, a group of foods, or an entry under its group.
+enum MealRow: Identifiable {
+    case single(DiaryEntry)
+    case bundle(key: String, name: String?, members: [DiaryEntry])
+    case member(DiaryEntry)
+
+    var id: String {
+        switch self {
+        case .single(let entry), .member(let entry): entry.id
+        case .bundle(let key, _, _): "bundle-" + key
+        }
+    }
+
+    static func rows(_ units: [EntryUnit]) -> [MealRow] {
+        units.flatMap { unit -> [MealRow] in
+            switch unit {
+            case .entry(let entry): [.single(entry)]
+            case .bundle(let key, let name, let entries): [.bundle(key: key, name: name, members: entries)] + entries.map { .member($0) }
+            }
+        }
+    }
+
+    /// The unit before which something dropped at a row's place goes: between a group's entries is after the group.
+    static func unitOffset(_ rows: [MealRow], _ offset: Int) -> Int {
+        rows.prefix(offset).filter { if case .member = $0 { false } else { true } }.count
+    }
+}
+
+/// A group of foods' row: its name (or Group) and the calories of its foods.
+struct BundleRow: View {
+    let name: String?
+    let members: [DiaryEntry]
+
+    var body: some View {
+        HStack {
+            Label {
+                (name.map { Text(verbatim: $0) } ?? Text("Group")).fontWeight(.medium)
+            } icon: {
+                Image(systemName: "square.on.square")
+            }
+            .foregroundStyle(Color.accentColor)
+            Spacer()
+            Text(Format.number(members.compactMap(\.energy).reduce(0, +), decimals: 0)).monospacedDigit()
+        }
+        .contentShape(Rectangle())
+    }
+}
+
+/// A group of foods of a meal: its name and which of the meal's foods are in it. A new group starts with the foods
+/// chosen; a food of another group brings that group in.
+struct BundleEditView: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.dismiss) private var dismiss
+    let day: String
+    let meal: [DiaryEntry]
+    let key: String?
+    let original: [String]
+    @State var chosen: Set<String>
+    @State var name: String
+    let originalName: String
+
+    var body: some View {
+        NomdNavigation {
+            Form {
+                Section {
+                    TextField("Name (optional), e.g. Salad", text: $name)
+                }
+                Section {
+                    ForEach(meal, id: \.id) { entry in
+                        Toggle(isOn: Binding(get: { chosen.contains(entry.id) },
+                                             set: { on in if on { chosen.insert(entry.id) } else { chosen.remove(entry.id) } })) {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(entry.food.name)
+                                Text([entry.amountText, entry.bundle != nil && entry.bundle != key
+                                      ? entry.bundleName ?? String(localized: "Group") : nil].compactMap { $0 }.joined(separator: " · "))
+                                    .font(.caption).foregroundStyle(.secondary)
+                            }
+                        }
+                    }
+                } header: {
+                    Text("Foods of the meal")
+                } footer: {
+                    if chosen.count < 2 { Text("A group needs two foods of the meal.") }
+                }
+                if let key {
+                    Section {
+                        Button("Disband the group", role: .destructive) {
+                            Task {
+                                if await model.attempt({ _ = try await model.api.disbandBundle(day, key) }) { dismiss() }
+                            }
+                        }
+                    }
+                }
+            }
+            .navigationTitle(key == nil ? "Group foods" : "Group")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) {
+                    AsyncButton("Save") {
+                        if await model.attempt({ try await save() }) { dismiss() }
+                    }
+                    .disabled(chosen.count < 2)
+                }
+            }
+        }
+    }
+
+    private func save() async throws {
+        let ids = meal.map(\.id).filter { chosen.contains($0) }
+        guard let key else {
+            _ = try await model.api.bundleEntries(day, EntryBundle(entries: ids, name: name))
+            return
+        }
+        let removed = original.filter { !chosen.contains($0) }
+        let added = ids.filter { !original.contains($0) }
+        if !removed.isEmpty {
+            _ = try await model.api.unbundleEntries(day, EntryUnbundle(entries: removed))
+        }
+        if !added.isEmpty {
+            _ = try await model.api.bundleEntries(day, EntryBundle(entries: ids, name: name))
+        } else if name != originalName {
+            _ = try await model.api.renameBundle(day, key, BundleChange(name: name))
+        }
     }
 }
 

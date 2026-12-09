@@ -818,6 +818,19 @@ Extensions) and nomd's Food databases; **Update** works with the update watcher 
   `POST /entries/copy`, the iPhone's **This day, as planned** and **Planned** of Copy) makes the copies planned on any day. The diary's model sees `[planned]` entries and their
   sum; the default evaluation prompt weighs the plan against what was eaten and the targets and suggests changes or says
   it fits. Webhooks carry `planned` on entries; the data file keeps it.
+- **Groups of foods** (`DiaryEntry.bundle` and `bundleName`, extended attributes; "bundle" in code and the API, so as
+  not to be taken for the meal groups): foods of one day and meal the user eats as one dish ("salad"), shown and moved as
+  one. Every entry of a group holds its key and name; a group has two entries at least and its entries stand together in
+  the meal's order, at its first one's place. `DiaryEntryService.bundle` (entries already in a group bring it whole, and
+  its name), `renameBundle`, `unbundle`, `disband`; every change of a meal (`arrange`, `remove`, `copy`, `breakDown`)
+  tidies it (a group of one is none, a group's entries are put together). Into another meal a group goes whole, else the
+  entry leaves it; copied entries of one group are a new group of the copies; the ingredients of a recipe broken down stay
+  in its group. Web: a row of the meal (`DiaryTable.Kind.BUNDLE`) with its entries under it, the menu's **Group
+  together**, **Rename group**, **Disband group**, **Remove from group**, arrows and dragging by the row. API: `bundle` and
+  `bundleName` on entries, `POST /days/{day}/bundles`, `PUT` and `DELETE /days/{day}/bundles/{bundle}`,
+  `POST /days/{day}/unbundle`. iOS: the group's row (tap: its sheet of name and foods; swipe: Copy, Disband; drag) and
+  **Group** and **Remove from group** on an entry's swipe. The diary's model sees each group named, as one dish, with its
+  foods under it. The data file keeps them (`bundle`, `bundleName`).
 
 Not yet: the day boundary applied to logging, weight entered in pounds.
 

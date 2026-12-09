@@ -30,6 +30,12 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.HashSet;
+import java.util.Set;
+import java.util.UUID;
 import java.util.Map;
 import java.util.Objects;
 
@@ -224,9 +230,16 @@ public class DiaryEntryServiceImpl extends ExtendableServiceImpl<DiaryEntry, Dia
             checkOpen(own.getDay());
             current.add(own);
         }
+        Set<Meal> meals = new LinkedHashSet<>();
         for (DiaryEntry entry : current) {
             delete(entry, false);
             webhookEvents.entryDeleted(entry);
+            if (entry.getBundle() != null) {
+                meals.add(new Meal(entry.getDay(), resolvedGroup(entry)));
+            }
+        }
+        for (Meal meal : meals) {
+            tidy(meal.day(), meal.group());
         }
     }
 
@@ -234,11 +247,28 @@ public class DiaryEntryServiceImpl extends ExtendableServiceImpl<DiaryEntry, Dia
     @CommonTx
     public void arrange(LocalDate day, String mealGroup, List<DiaryEntry> ordered) throws Exception {
         checkOpen(day);
-        int position = 0;
+        List<DiaryEntry> currents = new ArrayList<>();
         for (DiaryEntry entry : ordered) {
             DiaryEntry current = own(entry);
             if (!current.getDay().equals(day)) {
                 throw new IllegalArgumentException("Not an entry of " + day);
+            }
+            currents.add(current);
+        }
+        Set<Long> moving = new HashSet<>();
+        currents.forEach(current -> moving.add(current.getId()));
+        String target = MealGroup.resolve(groups(), mealGroup);
+        Set<String> left = new LinkedHashSet<>();
+        int position = 0;
+        for (DiaryEntry current : currents) {
+            String from = resolvedGroup(current);
+            if (!Objects.equals(from, target)) {
+                left.add(from == null ? "" : from);
+                // into another meal a group goes whole, else the entry leaves it
+                if (current.getBundle() != null && !wholeBundle(day, current.getBundle(), moving)) {
+                    current.setBundle(null);
+                    current.setBundleName(null);
+                }
             }
             boolean moved = !Objects.equals(current.getMealGroup(), mealGroup);
             current.setMealGroup(mealGroup);
@@ -248,7 +278,197 @@ public class DiaryEntryServiceImpl extends ExtendableServiceImpl<DiaryEntry, Dia
                 webhookEvents.entryChanged(saved);
             }
         }
+        tidy(day, target);
+        for (String group : left) {
+            tidy(day, group.isEmpty() ? null : group);
+        }
     }
+
+    /** Whether every entry of the day's group of foods is among the ids. */
+    private boolean wholeBundle(LocalDate day, String bundle, Set<Long> ids) throws Exception {
+        for (DiaryEntry entry : findDay(day)) {
+            if (bundle.equals(entry.getBundle()) && !ids.contains(entry.getId())) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    @Override
+    @CommonTx
+    public String bundle(List<DiaryEntry> entries, String name) throws Exception {
+        List<DiaryEntry> chosen = new ArrayList<>();
+        for (DiaryEntry entry : entries) {
+            DiaryEntry own = own(entry);
+            if (chosen.stream().noneMatch(other -> other.getId().equals(own.getId()))) {
+                chosen.add(own);
+            }
+        }
+        if (chosen.isEmpty()) {
+            throw new IllegalArgumentException("No entries to group");
+        }
+        LocalDate day = chosen.getFirst().getDay();
+        checkOpen(day);
+        String meal = resolvedGroup(chosen.getFirst());
+        Set<Long> members = new HashSet<>();
+        Set<String> joined = new HashSet<>();
+        for (DiaryEntry entry : chosen) {
+            if (!entry.getDay().equals(day) || !Objects.equals(resolvedGroup(entry), meal)) {
+                throw new IllegalArgumentException("A group is of entries of one day and meal");
+            }
+            if (entry.getStack() != null) {
+                throw new IllegalArgumentException("An entry of a supplement stack is not grouped");
+            }
+            members.add(entry.getId());
+            if (entry.getBundle() != null) {
+                joined.add(entry.getBundle());
+            }
+        }
+        List<DiaryEntry> mealEntries = groupEntries(day, meal);
+        String joinedName = null;
+        for (DiaryEntry entry : mealEntries) {
+            if (entry.getBundle() != null && joined.contains(entry.getBundle())) {
+                members.add(entry.getId());
+                if (joinedName == null && entry.getBundleName() != null) {
+                    joinedName = entry.getBundleName();
+                }
+            }
+        }
+        if (members.size() < 2) {
+            throw new IllegalArgumentException("A group needs two entries");
+        }
+        String key = UUID.randomUUID().toString();
+        String finalName = name == null || name.isBlank() ? joinedName : name.strip();
+        List<DiaryEntry> together = mealEntries.stream().filter(entry -> members.contains(entry.getId())).toList();
+        List<DiaryEntry> order = new ArrayList<>();
+        boolean placed = false;
+        for (DiaryEntry entry : mealEntries) {
+            if (!members.contains(entry.getId())) {
+                order.add(entry);
+            } else if (!placed) {
+                order.addAll(together);
+                placed = true;
+            }
+        }
+        for (DiaryEntry entry : together) {
+            entry.setBundle(key);
+            entry.setBundleName(finalName);
+        }
+        renumber(order, new HashSet<>(together));
+        return key;
+    }
+
+    @Override
+    @CommonTx
+    public void renameBundle(LocalDate day, String bundle, String name) throws Exception {
+        checkOpen(day);
+        List<DiaryEntry> members = bundleEntries(day, bundle);
+        for (DiaryEntry entry : members) {
+            entry.setBundleName(name == null || name.isBlank() ? null : name.strip());
+            save(entry);
+        }
+    }
+
+    @Override
+    @CommonTx
+    public void unbundle(List<DiaryEntry> entries) throws Exception {
+        Set<Meal> meals = new LinkedHashSet<>();
+        for (DiaryEntry entry : entries) {
+            DiaryEntry own = own(entry);
+            checkOpen(own.getDay());
+            if (own.getBundle() != null) {
+                own.setBundle(null);
+                own.setBundleName(null);
+                save(own);
+                meals.add(new Meal(own.getDay(), resolvedGroup(own)));
+            }
+        }
+        for (Meal meal : meals) {
+            tidy(meal.day(), meal.group());
+        }
+    }
+
+    @Override
+    @CommonTx
+    public void disband(LocalDate day, String bundle) throws Exception {
+        checkOpen(day);
+        List<DiaryEntry> members = bundleEntries(day, bundle);
+        for (DiaryEntry entry : members) {
+            entry.setBundle(null);
+            entry.setBundleName(null);
+            save(entry);
+        }
+    }
+
+    /** The entries of the day's group of foods; none is an error. */
+    private List<DiaryEntry> bundleEntries(LocalDate day, String bundle) throws Exception {
+        List<DiaryEntry> members = new ArrayList<>();
+        for (DiaryEntry entry : findDay(day)) {
+            if (bundle != null && bundle.equals(entry.getBundle())) {
+                members.add(entry);
+            }
+        }
+        if (members.isEmpty()) {
+            throw new IllegalArgumentException("No group " + bundle + " on " + day);
+        }
+        return members;
+    }
+
+    /** A meal of a day: the day and the key of its group ({@code null}: Other). */
+    private record Meal(LocalDate day, String group) {
+    }
+
+    /**
+     * Keeps the meal's groups of foods whole: a group left with one entry (or an entry of a stack) is no group, and the
+     * entries of a group stand together at the place of its first one.
+     */
+    private void tidy(LocalDate day, String meal) throws Exception {
+        List<DiaryEntry> entries = groupEntries(day, meal);
+        Map<String, List<DiaryEntry>> byBundle = new LinkedHashMap<>();
+        Set<DiaryEntry> changed = new HashSet<>();
+        for (DiaryEntry entry : entries) {
+            if (entry.getBundle() != null && entry.getStack() != null) {
+                entry.setBundle(null);
+                entry.setBundleName(null);
+                changed.add(entry);
+            }
+            if (entry.getBundle() != null) {
+                byBundle.computeIfAbsent(entry.getBundle(), key -> new ArrayList<>()).add(entry);
+            }
+        }
+        for (List<DiaryEntry> members : byBundle.values()) {
+            if (members.size() < 2) {
+                members.forEach(entry -> {
+                    entry.setBundle(null);
+                    entry.setBundleName(null);
+                    changed.add(entry);
+                });
+            }
+        }
+        List<DiaryEntry> order = new ArrayList<>();
+        Set<String> placed = new HashSet<>();
+        for (DiaryEntry entry : entries) {
+            if (entry.getBundle() == null) {
+                order.add(entry);
+            } else if (placed.add(entry.getBundle())) {
+                order.addAll(byBundle.get(entry.getBundle()));
+            }
+        }
+        renumber(order, changed);
+    }
+
+    /** Gives the entries their places in this order; saves those whose place changed and the changed ones. */
+    private void renumber(List<DiaryEntry> order, Set<DiaryEntry> changed) throws Exception {
+        int position = 0;
+        for (DiaryEntry entry : order) {
+            int place = position++;
+            if (changed.contains(entry) || entry.getPosition() == null || entry.getPosition() != place) {
+                entry.setPosition(place);
+                save(entry);
+            }
+        }
+    }
+
 
     @Override
     @CommonTx
@@ -263,8 +483,19 @@ public class DiaryEntryServiceImpl extends ExtendableServiceImpl<DiaryEntry, Dia
         checkOpen(day);
         int position = nextPosition(day, mealGroup);
         List<DiaryEntry> copies = new ArrayList<>();
+        List<DiaryEntry> sources = new ArrayList<>();
         for (DiaryEntry entry : entries) {
-            DiaryEntry source = own(entry);
+            sources.add(own(entry));
+        }
+        // a group copied (two or more of its entries) is a new group of the copies
+        Map<String, Integer> copiedOf = new HashMap<>();
+        sources.forEach(source -> {
+            if (source.getBundle() != null) {
+                copiedOf.merge(source.getBundle(), 1, Integer::sum);
+            }
+        });
+        Map<String, String> newKeys = new HashMap<>();
+        for (DiaryEntry source : sources) {
             DiaryEntry copy = new DiaryEntry();
             copy.setDay(day);
             copy.setFood(source.getFood());
@@ -277,12 +508,19 @@ public class DiaryEntryServiceImpl extends ExtendableServiceImpl<DiaryEntry, Dia
             copy.setMealGroup(mealGroup);
             copy.setPosition(position++);
             copy.setMatchMethod(MatchMethod.MANUAL);
+            if (source.getBundle() != null && copiedOf.get(source.getBundle()) >= 2) {
+                copy.setBundle(newKeys.computeIfAbsent(source.getBundle(), key -> UUID.randomUUID().toString()));
+                copy.setBundleName(source.getBundleName());
+            }
             // a copy ahead is a plan, a plan copied to today stays one; into a day before today it is eaten there
             copy.setPlanned(planned || isAhead(day)
                     || source.isPlanned() && !day.isBefore(setting().dayOf(LocalDateTime.now())));
             DiaryEntry saved = save(copy);
             copies.add(saved);
             webhookEvents.entryAdded(saved);
+        }
+        if (!newKeys.isEmpty()) {
+            tidy(day, MealGroup.resolve(groups(), mealGroup));
         }
         return copies;
     }
@@ -322,6 +560,8 @@ public class DiaryEntryServiceImpl extends ExtendableServiceImpl<DiaryEntry, Dia
             part.setMealGroup(group);
             part.setMatchMethod(MatchMethod.MANUAL);
             part.setPlanned(entry.isPlanned());
+            part.setBundle(entry.getBundle());
+            part.setBundleName(entry.getBundleName());
             parts.add(save(part));
         }
         // the ingredients take the recipe's place in its group
@@ -343,6 +583,9 @@ public class DiaryEntryServiceImpl extends ExtendableServiceImpl<DiaryEntry, Dia
             other.setMealGroup(group);
             other.setPosition(position++);
             save(other);
+        }
+        if (entry.getBundle() != null) {
+            tidy(day, group);
         }
         return parts;
     }

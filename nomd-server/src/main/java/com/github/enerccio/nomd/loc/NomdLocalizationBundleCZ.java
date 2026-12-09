@@ -313,6 +313,11 @@ public class NomdLocalizationBundleCZ extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_PLANNED, "Plánováno");
         setValue(NM_L.LABEL_MARK_EATEN, "Označit jako snědené");
         setValue(NM_L.LABEL_PASTE_PLANNED, "Vložit jako plánované");
+        setValue(NM_L.LABEL_BUNDLE, "Skupina");
+        setValue(NM_L.LABEL_BUNDLE_ITEMS, "Seskupit");
+        setValue(NM_L.LABEL_RENAME_BUNDLE, "Přejmenovat skupinu");
+        setValue(NM_L.LABEL_DISBAND_BUNDLE, "Zrušit skupinu");
+        setValue(NM_L.LABEL_UNBUNDLE, "Odebrat ze skupiny");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Odinstalováno");
@@ -812,6 +817,7 @@ public class NomdLocalizationBundleCZ extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_OWN_NUTRIENT_REMOVE_CONFIRM, "%s půjde do koše. Hodnoty zůstanou u vašich potravin a budou se znovu počítat, když ji obnovíte. Odebrat?");
         setValue(NM_L.MSG_PLANNED_AHEAD, "Jídlo na pozdější den je plánované, dokud ho nesníte.");
         setValue(NM_L.MSG_SUMMARY_PLANNED, "Z toho %d plánováno (%s kcal), ještě nesnědeno.");
+        setValue(NM_L.MSG_BUNDLE_NAME, "Název skupiny (nepovinný), např. Salát");
         setValue(NM_L.DESC_USERNAME, "Vaše jméno: celé jméno účtu, jinak přihlašovací jméno.");
         setValue(NM_L.DESC_LANGUAGE, "Jazyk rozhraní, ve kterém se má odpovídat.");
         setValue(NM_L.DESC_TODAY, "Dnešní datum.");

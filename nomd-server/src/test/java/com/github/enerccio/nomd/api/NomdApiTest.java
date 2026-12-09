@@ -129,7 +129,8 @@ class NomdApiTest extends NomdTestBase {
         if (path.equals("/recipes/preview")) {
             return "RecipePreview";
         }
-        if (path.matches("/days/[^/]+") || path.matches("/days/[^/]+/stacks/.+") || path.matches("/days/[^/]+/arrange")) {
+        if (path.matches("/days/[^/]+") || path.matches("/days/[^/]+/stacks/.+") || path.matches("/days/[^/]+/arrange")
+                || path.matches("/days/[^/]+/bundles(/.+)?") || path.matches("/days/[^/]+/unbundle")) {
             return "DiaryDay";
         }
         if (path.matches("/days/[^/]+/entries") || path.startsWith("/entries/copy") || path.equals("/assistant/log/accept")) {
@@ -263,6 +264,28 @@ class NomdApiTest extends NomdTestBase {
         assertThat(arrangedEntries.get(1).getAsJsonObject().get("mealGroup").getAsString()).isEqualTo("Breakfast");
         assertThat(call("POST", "/days/2026-07-03/arrange", "{\"entries\": [\"" + copy + "\"]}").status())
                 .as("only the day's entries").isEqualTo(400);
+
+        // the two grouped as one dish, named, then disbanded
+        JsonObject grouped = ok("POST", "/days/" + DAY + "/bundles", "{\"entries\": [\"" + copy + "\", \""
+                + changed.get("id").getAsString() + "\"], \"name\": \"Salad\"}").object();
+        JsonObject first = grouped.getAsJsonArray("entries").get(0).getAsJsonObject();
+        String bundle = first.get("bundle").getAsString();
+        assertThat(first.get("bundleName").getAsString()).isEqualTo("Salad");
+        assertThat(grouped.getAsJsonArray("entries").get(1).getAsJsonObject().get("bundle").getAsString())
+                .isEqualTo(bundle);
+        assertThat(ok("PUT", "/days/" + DAY + "/bundles/" + bundle, "{\"name\": \"Bowl\"}").object()
+                .getAsJsonArray("entries").get(0).getAsJsonObject().get("bundleName").getAsString()).isEqualTo("Bowl");
+        JsonObject left = ok("POST", "/days/" + DAY + "/unbundle", "{\"entries\": [\"" + copy + "\"]}").object();
+        assertThat(left.getAsJsonArray("entries")).allSatisfy(item -> assertThat(item.getAsJsonObject().has("bundle"))
+                .as("a group of one is none").isFalse());
+        ok("POST", "/days/" + DAY + "/bundles", "{\"entries\": [\"" + copy + "\", \""
+                + changed.get("id").getAsString() + "\"]}");
+        String again = ok("GET", "/days/" + DAY, null).object().getAsJsonArray("entries").get(0).getAsJsonObject()
+                .get("bundle").getAsString();
+        assertThat(ok("DELETE", "/days/" + DAY + "/bundles/" + again, null).object().getAsJsonArray("entries"))
+                .allSatisfy(item -> assertThat(item.getAsJsonObject().has("bundle")).isFalse());
+        assertThat(call("POST", "/days/" + DAY + "/bundles", "{\"entries\": [\"" + copy + "\"]}").status())
+                .as("a group needs two").isEqualTo(400);
         ok("DELETE", "/entries/" + copy, null);
         ok("DELETE", "/entries/" + changed.get("id").getAsString(), null);
         assertThat(ok("GET", "/days/" + DAY, null).object().getAsJsonArray("entries")).isEmpty();
