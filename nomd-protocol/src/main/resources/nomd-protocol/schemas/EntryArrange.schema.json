@@ -17,6 +17,17 @@
     "mealGroup": {
       "description": "The group's key or name; none (or empty) is Other.",
       "type": "string"
+    },
+    "bundle": {
+      "type": "string",
+      "description": "A group of foods of the day (an entry's bundle), in this meal, that the entries of join are dropped into."
+    },
+    "join": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Entries of the list that join the group bundle (they leave any other group); none: nothing joins."
     }
   }
 }

@@ -246,7 +246,32 @@ public class DiaryEntryServiceImpl extends ExtendableServiceImpl<DiaryEntry, Dia
     @Override
     @CommonTx
     public void arrange(LocalDate day, String mealGroup, List<DiaryEntry> ordered) throws Exception {
+        arrange(day, mealGroup, ordered, null, List.of());
+    }
+
+    @Override
+    @CommonTx
+    public void arrange(LocalDate day, String mealGroup, List<DiaryEntry> ordered, String bundle,
+                        List<DiaryEntry> joining) throws Exception {
         checkOpen(day);
+        Set<String> joiningIds = new HashSet<>();
+        String bundleName = null;
+        if (bundle != null && joining != null && !joining.isEmpty()) {
+            List<DiaryEntry> members = bundleEntries(day, bundle);
+            bundleName = members.getFirst().getBundleName();
+            joining.forEach(entry -> joiningIds.add(entry.getUuid()));
+            Set<String> listed = new HashSet<>();
+            ordered.forEach(entry -> listed.add(entry.getUuid()));
+            if (!listed.containsAll(joiningIds)) {
+                throw new IllegalArgumentException("The entries joining the group are not among those arranged");
+            }
+            String target = MealGroup.resolve(groups(), mealGroup);
+            for (DiaryEntry member : members) {
+                if (!listed.contains(member.getUuid()) && !Objects.equals(resolvedGroup(member), target)) {
+                    throw new IllegalArgumentException("The group is not in that meal");
+                }
+            }
+        }
         List<DiaryEntry> currents = new ArrayList<>();
         for (DiaryEntry entry : ordered) {
             DiaryEntry current = own(entry);
@@ -262,7 +287,16 @@ public class DiaryEntryServiceImpl extends ExtendableServiceImpl<DiaryEntry, Dia
         int position = 0;
         for (DiaryEntry current : currents) {
             String from = resolvedGroup(current);
-            if (!Objects.equals(from, target)) {
+            if (joiningIds.contains(current.getUuid())) {
+                if (current.getStack() != null) {
+                    throw new IllegalArgumentException("An entry of a supplement stack is not grouped");
+                }
+                if (current.getBundle() != null && !current.getBundle().equals(bundle)) {
+                    left.add(from == null ? "" : from);
+                }
+                current.setBundle(bundle);
+                current.setBundleName(bundleName);
+            } else if (!Objects.equals(from, target)) {
                 left.add(from == null ? "" : from);
                 // into another meal a group goes whole, else the entry leaves it
                 if (current.getBundle() != null && !wholeBundle(day, current.getBundle(), moving)) {

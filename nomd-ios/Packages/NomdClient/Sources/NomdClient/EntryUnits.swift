@@ -45,6 +45,18 @@ public enum EntryUnit: Identifiable, Sendable {
         return units
     }
 
+    /// The entries' ids with the moving ones put into the group `bundle` as one block before its entry at `index` (its
+    /// end when it is past the last); the rest keep their order.
+    public static func joined(_ units: [EntryUnit], moving: [String], bundle: String, at index: Int) -> [String] {
+        units.flatMap { unit -> [String] in
+            var ids = unit.entries.map(\.id).filter { !moving.contains($0) }
+            if case .bundle(let key, _, _) = unit, key == bundle {
+                ids.insert(contentsOf: moving, at: min(max(index, 0), ids.count))
+            }
+            return ids
+        }
+    }
+
     /// The entries' ids with the moving ones put as one block before the unit at `offset` (the end when it is past the
     /// last); the rest keep their order.
     public static func placed(_ units: [EntryUnit], moving: [String], at offset: Int) -> [String] {

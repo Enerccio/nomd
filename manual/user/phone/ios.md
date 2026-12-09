@@ -75,7 +75,8 @@ The diary of a day, as a list. The arrows at the top move a day back and forward
   **Groups of foods** (as in the web's [diary](../diary/index.md#groups-of-foods)): swiping an entry to the right shows **Group**,
   which lists the meal's foods to tick (that one ticked) and a name (*Salad*, optional). The group is a row with its name and
   calories, its foods under it; tap it to rename it, change its foods or **Disband the group**, swipe it to the right for
-  **Copy** and **Disband**, hold it to drag it whole. Swiping a food of a group to the right shows **Remove from group**.
+  **Copy** and **Disband**, hold it to drag it whole. A food dropped among a group's foods (under its row, or between two of
+  them) joins the group there. Swiping a food of a group to the right shows **Remove from group**.
   The **…** button beside a meal's name copies the whole meal into a meal of the same day, into one of its meals as planned (**This day, as planned**, on today and earlier days), or to **Another day…** (a day, a meal and **Planned**).
 - **Supplements** has a switch for each supplement stack planned that day. Turn it on to log the stack, off to take it out. Stacks that log themselves show *logs itself*.
 - **Exercise** and **Measurements** list the day's, each with **Add exercise** and **Add a measurement**. An exercise is an activity you search for (*running, cycling...*), the

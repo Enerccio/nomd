@@ -26,4 +26,10 @@ import Testing
         #expect(EntryUnit.placed(units, moving: ["b", "c"], at: 0) == ["b", "c", "a", "d"])
         #expect(EntryUnit.placed(units, moving: ["x"], at: 9) == ["a", "b", "c", "d", "x"])
     }
+
+    @Test func entriesDroppedIntoAGroupGoInItsPlace() {
+        let units = EntryUnit.units([entry("a"), entry("b", bundle: "s"), entry("c", bundle: "s"), entry("d")])
+        #expect(EntryUnit.joined(units, moving: ["d"], bundle: "s", at: 1) == ["a", "b", "d", "c"])
+        #expect(EntryUnit.joined(units, moving: ["a", "c"], bundle: "s", at: 0) == ["a", "c", "b", "d"])
+    }
 }

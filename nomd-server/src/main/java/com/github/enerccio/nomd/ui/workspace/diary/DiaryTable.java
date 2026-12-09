@@ -1302,9 +1302,10 @@ public class DiaryTable extends Div {
 
     /**
      * The dragged entries dropped on a row: on a meal they go to its end (just under its row: to its start), above or
-     * below an entry (or a group of foods) before or after it, onto one in its place (one of the same meal dragged down
-     * after it, else before it), on an ingredient after its recipe's entry. Entries of one group of foods dropped on
-     * another of its entries are put in that place within the group; a group dropped into another meal goes whole.
+     * below an entry (or above a group of foods) before or after it, onto one in its place (one of the same meal dragged
+     * down after it, else before it), on an ingredient after its recipe's entry. Dropped onto a group of foods' row (to
+     * its end), just under it (to its start) or by one of its entries, they go into the group: its own entries in that
+     * place, the others join it. A group dropped into another meal goes whole.
      */
     @PublicAPI(from = "0.1.0",
             returns = @APIReturn(type = void.class),
@@ -1316,7 +1317,10 @@ public class DiaryTable extends Div {
                     @APILocals(name = "within", type = DiaryTable.Row.class),
                     @APILocals(name = "order", type = List.class),
                     @APILocals(name = "placed", type = List.class),
-                    @APILocals(name = "unit", type = DiaryTable.Row.class)})
+                    @APILocals(name = "unit", type = DiaryTable.Row.class),
+                    @APILocals(name = "members", type = List.class),
+                    @APILocals(name = "joining", type = List.class),
+                    @APILocals(name = "bundle", type = String.class)})
     private void drop(Row target, GridDropLocation location) {
         List<DiaryEntry> moving = dragged.stream().flatMap(row -> entriesOf(row).stream()).distinct().toList();
         dragged = List.of();
@@ -1331,29 +1335,36 @@ public class DiaryTable extends Div {
         if (meal == null) {
             return;
         }
-        Row within = anchor.kind == Kind.ENTRY && anchor.parent.kind == Kind.BUNDLE ? anchor.parent : null;
+        Row within = anchor.kind == Kind.ENTRY && anchor.parent.kind == Kind.BUNDLE ? anchor.parent
+                // onto a group's row (to its end) or just under it (to its start): into the group
+                : anchor.kind == Kind.BUNDLE && location != GridDropLocation.ABOVE ? anchor : null;
         boolean onTop = location == GridDropLocation.ON_TOP && target == anchor;
         List<DiaryEntry> order = new ArrayList<>();
-        if (within != null && new HashSet<>(entriesOf(within)).containsAll(moving)) {
-            // within its group of foods
-            List<DiaryEntry> placed = placed(within.children, within, anchor, onTop, location, moving);
+        if (within != null) {
+            // into the group of foods (its own entries are put in another place in it), the others join it
+            List<DiaryEntry> placed = placed(within.children, within, anchor, onTop && anchor != within, location,
+                    moving);
             if (placed == null) {
                 return;
             }
             for (Row unit : meal.children) {
-                order.addAll(unit == within ? placed : entriesOf(unit));
+                if (unit == within) {
+                    order.addAll(placed);
+                } else {
+                    entriesOf(unit).stream().filter(entry -> !moving.contains(entry)).forEach(order::add);
+                }
             }
-        } else {
-            if (within != null) {
-                anchor = within;
-            }
-            List<DiaryEntry> placed = placed(meal.children, meal, anchor, onTop || location == GridDropLocation.ON_TOP
-                    && target.parent == anchor && anchor.kind == Kind.BUNDLE, location, moving);
-            if (placed == null) {
-                return;
-            }
-            order.addAll(placed);
+            List<DiaryEntry> members = entriesOf(within);
+            List<DiaryEntry> joining = moving.stream().filter(entry -> !members.contains(entry)).toList();
+            String bundle = within.bundle;
+            run(() -> diaryService.arrange(day, meal.group, order, bundle, joining));
+            return;
         }
+        List<DiaryEntry> placed = placed(meal.children, meal, anchor, onTop, location, moving);
+        if (placed == null) {
+            return;
+        }
+        order.addAll(placed);
         run(() -> diaryService.arrange(day, meal.group, order));
     }
 

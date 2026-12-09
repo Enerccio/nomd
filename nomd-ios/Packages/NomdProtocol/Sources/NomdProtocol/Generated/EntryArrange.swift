@@ -9,9 +9,15 @@ public struct EntryArrange: Codable, Hashable, Sendable {
     public var entries: [String]
     /// The group's key or name; none (or empty) is Other.
     public var mealGroup: String?
+    /// A group of foods of the day (an entry's bundle), in this meal, that the entries of join are dropped into.
+    public var bundle: String?
+    /// Entries of the list that join the group bundle (they leave any other group); none: nothing joins.
+    public var join: [String]?
 
-    public init(entries: [String], mealGroup: String? = nil) {
+    public init(entries: [String], mealGroup: String? = nil, bundle: String? = nil, join: [String]? = nil) {
         self.entries = entries
         self.mealGroup = mealGroup
+        self.bundle = bundle
+        self.join = join
     }
 }

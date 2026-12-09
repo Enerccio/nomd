@@ -275,6 +275,15 @@ class NomdApiTest extends NomdTestBase {
                 .isEqualTo(bundle);
         assertThat(ok("PUT", "/days/" + DAY + "/bundles/" + bundle, "{\"name\": \"Bowl\"}").object()
                 .getAsJsonArray("entries").get(0).getAsJsonObject().get("bundleName").getAsString()).isEqualTo("Bowl");
+        String third = ok("POST", "/entries/copy", "{\"entries\": [\"" + copy + "\"], \"day\": \"" + DAY
+                + "\", \"mealGroup\": \"Breakfast\"}").array().get(0).getAsJsonObject().get("id").getAsString();
+        JsonObject joined = ok("POST", "/days/" + DAY + "/arrange", "{\"entries\": [\"" + copy + "\", \"" + third
+                + "\", \"" + changed.get("id").getAsString() + "\"], \"mealGroup\": \"Breakfast\", \"bundle\": \""
+                + bundle + "\", \"join\": [\"" + third + "\"]}").object();
+        assertThat(joined.getAsJsonArray("entries")).hasSize(3).allSatisfy(item ->
+                assertThat(item.getAsJsonObject().get("bundle").getAsString()).isEqualTo(bundle));
+        assertThat(joined.getAsJsonArray("entries").get(1).getAsJsonObject().get("id").getAsString()).isEqualTo(third);
+        ok("DELETE", "/entries/" + third, null);
         JsonObject left = ok("POST", "/days/" + DAY + "/unbundle", "{\"entries\": [\"" + copy + "\"]}").object();
         assertThat(left.getAsJsonArray("entries")).allSatisfy(item -> assertThat(item.getAsJsonObject().has("bundle"))
                 .as("a group of one is none").isFalse());

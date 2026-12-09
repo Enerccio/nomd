@@ -86,6 +86,13 @@ public interface DiaryEntryService extends ExtendableService<DiaryEntry, DiaryEn
     void arrange(LocalDate day, String mealGroup, List<DiaryEntry> ordered) throws Exception;
 
     /**
+     * As {@link #arrange(LocalDate, String, List)}, and the {@code joining} entries (dropped into a group of foods) join
+     * the group {@code bundle} of the day, which ends in this meal; {@code null} joins none.
+     */
+    void arrange(LocalDate day, String mealGroup, List<DiaryEntry> ordered, String bundle, List<DiaryEntry> joining)
+            throws Exception;
+
+    /**
      * Groups the entries (of one day and meal, none of a supplement stack) as one: the diary shows them together under
      * the name and moves them as one. Entries already in a group bring their whole group in, and its name when no name
      * is given. The group takes the place of its first entry. At least two entries.

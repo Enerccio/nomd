@@ -824,7 +824,8 @@ Extensions) and nomd's Food databases; **Update** works with the update watcher 
   the meal's order, at its first one's place. `DiaryEntryService.bundle` (entries already in a group bring it whole, and
   its name), `renameBundle`, `unbundle`, `disband`; every change of a meal (`arrange`, `remove`, `copy`, `breakDown`)
   tidies it (a group of one is none, a group's entries are put together). Into another meal a group goes whole, else the
-  entry leaves it; copied entries of one group are a new group of the copies; the ingredients of a recipe broken down stay
+  entry leaves it; dropped into a group (`arrange(…, bundle, joining)`, `bundle` and `join` of
+  `POST /days/{day}/arrange`) entries join it in their place; copied entries of one group are a new group of the copies; the ingredients of a recipe broken down stay
   in its group. Web: a row of the meal (`DiaryTable.Kind.BUNDLE`) with its entries under it, the menu's **Group
   together**, **Rename group**, **Disband group**, **Remove from group**, arrows and dragging by the row. API: `bundle` and
   `bundleName` on entries, `POST /days/{day}/bundles`, `PUT` and `DELETE /days/{day}/bundles/{bundle}`,

@@ -131,4 +131,30 @@ class DiaryBundleTest extends NomdTestBase {
         assertThat(current(copies.getLast()).getBundle()).isNull();
         assertThat(next).isNotNull();
     }
+
+    @Test
+    void anEntryDroppedIntoAGroupJoinsItInItsPlace() throws Exception {
+        login();
+        Food rice = food("rice");
+        Food curry = food("curry");
+        Food raita = food("raita");
+        DiaryEntry a = diaryService.log(DAY, rice, 100, null, "Lunch");
+        DiaryEntry b = diaryService.log(DAY, curry, 200, null, "Lunch");
+        DiaryEntry c = diaryService.log(DAY, raita, 50, null, "Dinner");
+        String bowl = diaryService.bundle(List.of(a, b), "Bowl");
+
+        // the raita dragged from dinner between the rice and the curry
+        diaryService.arrange(DAY, "Lunch", List.of(current(a), c, current(b)), bowl, List.of(c));
+        assertThat(names(meal(DAY, "Lunch"))).containsExactly(rice.getName(), raita.getName(), curry.getName());
+        assertThat(meal(DAY, "Lunch")).allSatisfy(entry -> {
+            assertThat(entry.getBundle()).isEqualTo(bowl);
+            assertThat(entry.getBundleName()).isEqualTo("Bowl");
+        });
+        assertThat(meal(DAY, "Dinner")).isEmpty();
+
+        // a group not in the meal takes nothing
+        DiaryEntry d = diaryService.log(DAY, food("tea"), 200, null, "Snacks");
+        assertThatThrownBy(() -> diaryService.arrange(DAY, "Snacks", List.of(d), bowl, List.of(d)))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
 }

@@ -367,7 +367,17 @@ public class DiaryApi implements NomdApi.Area {
         if (entries.isEmpty()) {
             throw new IllegalArgumentException("entries is empty");
         }
-        diaryService.arrange(day, group(body), entries);
+        List<DiaryEntry> joining = new ArrayList<>();
+        if (ApiJson.has(body, "join")) {
+            for (String id : ApiJson.strings(body, "join")) {
+                joining.add(entry(id));
+            }
+        }
+        String bundle = ApiJson.string(body, "bundle");
+        if (!joining.isEmpty() && bundle == null) {
+            throw new IllegalArgumentException("join needs the bundle the entries join");
+        }
+        diaryService.arrange(day, group(body), entries, bundle, joining);
         return ApiJson.ok(day(day));
     }
 

@@ -117,8 +117,13 @@ struct DiaryView: View {
                     }
                 }
                 .dropDestination(for: String.self) { items, offset in
-                    Task { await arrange(EntryDrag.ids(items), into: group.key, units: units,
-                                         at: MealRow.unitOffset(rows, offset)) }
+                    // between a group's row and its last food: into the group
+                    if let into = MealRow.into(rows, offset) {
+                        Task { await join(EntryDrag.ids(items), into: group.key, units: units, bundle: into.bundle, at: into.index) }
+                    } else {
+                        Task { await arrange(EntryDrag.ids(items), into: group.key, units: units,
+                                             at: MealRow.unitOffset(rows, offset)) }
+                    }
                 }
                 if !diary.completed {
                     Button {
@@ -502,6 +507,22 @@ struct DiaryView: View {
         }
     }
 
+    /// Puts entries into a group of foods of the meal at a place among its foods; those not in it join it.
+    private func join(_ ids: [String], into group: String, units: [EntryUnit], bundle: String, at index: Int) async {
+        guard let diary, !diary.completed else { return }
+        let moving = ids.filter { id in diary.entries.contains { $0.id == id && $0.fromStack != true } }
+        guard !moving.isEmpty else { return }
+        let members = units.first { $0.id == "bundle-" + bundle }?.entries.map(\.id) ?? []
+        let joining = moving.filter { !members.contains($0) }
+        let current = units.flatMap(\.entries).map(\.id)
+        let ordered = EntryUnit.joined(units, moving: moving, bundle: bundle, at: index)
+        guard ordered != current || !joining.isEmpty else { return }
+        await model.attempt {
+            self.diary = try await model.api.arrangeEntries(diary.day, EntryArrange(entries: ordered, mealGroup: group,
+                bundle: joining.isEmpty ? nil : bundle, join: joining.isEmpty ? nil : joining))
+        }
+    }
+
     /// Copies entries into a group of a day (this one when none), at its end.
     private func copy(_ ids: [String], day: String?, group: String, planned: Bool = false) async {
         guard let diary else { return }
@@ -605,6 +626,21 @@ enum MealRow: Identifiable {
             case .bundle(let key, let name, let entries): [.bundle(key: key, name: name, members: entries)] + entries.map { .member($0) }
             }
         }
+    }
+
+    /// The group of foods something dropped at a row's place goes into, and its place among the group's foods: a place
+    /// just before one of its foods (after its row or between them); `nil` elsewhere.
+    static func into(_ rows: [MealRow], _ offset: Int) -> (bundle: String, index: Int)? {
+        guard offset < rows.count, case .member = rows[offset] else { return nil }
+        var index = 0
+        for row in rows[..<offset].reversed() {
+            switch row {
+            case .member: index += 1
+            case .bundle(let key, _, _): return (key, index)
+            case .single: return nil
+            }
+        }
+        return nil
     }
 
     /// The unit before which something dropped at a row's place goes: between a group's entries is after the group.

@@ -177,7 +177,7 @@ import Testing
 
     @Test func entryArrange() throws {
         let json = #"""
-{"entries":["text"],"mealGroup":"text"}
+{"entries":["text"],"mealGroup":"text","bundle":"text","join":["text"]}
 """#
         try roundTrip(EntryArrange.self, json)
     }

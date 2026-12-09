@@ -150,6 +150,9 @@ place of its first food.
 
 - A group moves as one: its **arrows**, or **drag** its row into another place or another meal. The arrows of a food in the group
   move it within the group; a food dragged alone into another meal leaves the group.
+- A food **dragged into a group** joins it: dropped onto the group's row (it goes to the group's end), just under it (to its
+  start) or above, below or onto one of its foods (in that place). A group dragged into another group joins it too. To put
+  a food after a group without joining it, drop it above the food that follows the group.
 - **Group together** with a group selected (or one of its foods) and other foods adds them to that group; it keeps its name.
 - **Rename group** (or a double-click on the group's row) changes its name; **Disband group** leaves its foods in the meal as
   they are; **Remove from group** takes the selected foods out. A group left with one food is no group.
