@@ -1450,6 +1450,11 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
                     limit == null || limit <= 0 ? 10 : Math.min(limit, 30)));
         }
 
+        @Override
+        public void evaluations(FunctionContinuation continuation, String from, String to) {
+            run(continuation, "evaluations", () -> evaluationsText(parseDay(from), parseDay(to)));
+        }
+
         /** Answers with the text, or with what was wrong with the call (the model may correct it). */
         private void run(FunctionContinuation continuation, String name, Callable<String> text) {
             try {
@@ -1487,11 +1492,6 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
         @Override
         public void review(FunctionContinuation continuation, String id) {
             lookups.run(continuation, "review", () -> reviewText(id));
-        }
-
-        @Override
-        public void evaluations(FunctionContinuation continuation, String from, String to) {
-            lookups.run(continuation, "evaluations", () -> evaluationsText(parseDay(from), parseDay(to)));
         }
     }
 

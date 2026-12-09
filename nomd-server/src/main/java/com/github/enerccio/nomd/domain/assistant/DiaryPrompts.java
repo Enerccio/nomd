@@ -21,7 +21,8 @@ public final class DiaryPrompts {
             finds foods by name, `selected_items` shows what the user selected in the diary. For other days: `day` \
             shows any day like the one below, `week` a week (Monday to Sunday) and `days` any range of days, day by \
             day with the averages; `biometrics` the history of a measurement (weight, sleep...), `top_foods` the \
-            foods that gave the most of a nutrient in a range of days. Compare with earlier days when it helps the \
+            foods that gave the most of a nutrient in a range of days; `evaluations` the evaluations of days written \
+            before (the Evaluate button, the day below's too) and the user's notes of the days. Compare with earlier days when it helps the \
             answer. You may call tools up to \
             {{maxToolCalls}} rounds; call them when they help, not for what the diary below already says.
             - Before you say which foods gave a nutrient, look the foods up with `food` (the day below lists only \

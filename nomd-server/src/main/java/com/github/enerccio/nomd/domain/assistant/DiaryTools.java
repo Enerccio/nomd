@@ -66,4 +66,10 @@ public interface DiaryTools {
                   @LLMParam(description = "The first day, an ISO date") String from,
                   @LLMParam(description = "The last day (included), an ISO date") String to,
                   @LLMParam(description = "How many foods (default 10, at most 30)", required = false) Integer limit);
+
+    @LLMFunction(name = "evaluations", description = "The evaluations of single days written by the language model "
+            + "(the Evaluate button) and the user's own notes of the days, between two days (at most 92).")
+    void evaluations(FunctionContinuation continuation,
+                     @LLMParam(description = "The first day, an ISO date") String from,
+                     @LLMParam(description = "The last day (included), an ISO date") String to);
 }

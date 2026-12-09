@@ -337,4 +337,22 @@ class DiaryAssistantTest extends NomdTestBase {
                 .contains("[planned] " + apple.getName()).contains("never add them to a total again")
                 .contains("(The amounts include the planned food.)");
     }
+
+    @Test
+    void theChatReadsTheEvaluationsOfTheDays() throws Exception {
+        login();
+        AI ai = createAI();
+        diaryDayService.setAiNote(DAY, "A light day, little protein.");
+        diaryDayService.setNote(DAY.minusDays(1), "Ate out.");
+        List<LLMChatMessage> conversation = new ArrayList<>();
+        conversation.add(LLMChatMessage.of(LLMRole.USER, "What did the evaluation say?"));
+        llm.enqueue(MockLLMResponse.toolCall("evaluations", "{\"from\": \"" + DAY.minusDays(1) + "\", \"to\": \""
+                + DAY + "\"}"), MockLLMResponse.text("Little protein."));
+
+        assertThat(assistantService.chat(ai, DAY, List.of(), conversation, (n, a) -> { }, () -> false))
+                .isEqualTo("Little protein.");
+        String result = llm.lastCompletionRequest().getMessages("tool").getFirst();
+        assertThat(result).contains("# Monday " + DAY.minusDays(1)).contains("The user's note: Ate out.")
+                .contains(DAY + "").contains("A light day, little protein.");
+    }
 }

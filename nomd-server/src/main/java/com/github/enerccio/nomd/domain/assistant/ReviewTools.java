@@ -36,10 +36,4 @@ public interface ReviewTools {
     @LLMFunction(name = "review", description = "An earlier review whole, by its id from `reviews`.")
     void review(FunctionContinuation continuation,
                 @LLMParam(description = "The review's id") String id);
-
-    @LLMFunction(name = "evaluations", description = "The evaluations of single days written by the language model "
-            + "(the Evaluate button) and the user's own notes of the days, between two days (at most 92).")
-    void evaluations(FunctionContinuation continuation,
-                     @LLMParam(description = "The first day, an ISO date") String from,
-                     @LLMParam(description = "The last day (included), an ISO date") String to);
 }

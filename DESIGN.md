@@ -869,7 +869,8 @@ Not yet: the day boundary applied to logging, weight entered in pounds.
   range up to 92 days), each day's calories, macronutrients, burned, weight and finished, then the averages of the
   days logged and their average nutrients against the targets; `biometrics` (a measurement's history with its first,
   last, lowest and highest, thinned to about 120 values) and `top_foods` (the foods, recipes as eaten, that gave the
-  most of a nutrient in a range, with their share). A call with a wrong date or nutrient answers with the error, so
+  most of a nutrient in a range, with their share); `evaluations` (the days' evaluations and the user's notes in a
+  range, also in the review). A call with a wrong date or nutrient answers with the error, so
   the model can correct it.
 - **The tool loop is nomd's own** (the platform's `round`, one request at a time), so that a request may make up to
   40 rounds of calls (the platform's own loop stops at 10); the last round offers no tools and the model has to answer.

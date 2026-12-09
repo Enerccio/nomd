@@ -48,8 +48,9 @@ For each question the model is given:
 
 It can also look things up while it answers: a food or a recipe by its id (its portions, every known nutrient and, for a recipe,
 its ingredients, which it can go down into), a search of your foods and the databases, any other day, a week (Monday to Sunday)
-or a range of days (up to 92 at a time) with each day's totals and the averages, the history of a measurement, and which foods
-gave you the most of a nutrient in a range. It can make up to 40 rounds of such lookups for one answer.
+or a range of days (up to 92 at a time) with each day's totals and the averages, the history of a measurement, which foods
+gave you the most of a nutrient in a range, and the evaluations written with **Evaluate** and your notes of the days (the
+day shown and any other), so you can ask about an evaluation or follow up on it. It can make up to 40 rounds of such lookups for one answer.
 
 The model is told never to invent a nutrient value: every number comes from your diary or from a lookup, and a value nobody knows
 is *unknown*. It is also told it is not a doctor. It answers in the language of your interface, in Markdown.
