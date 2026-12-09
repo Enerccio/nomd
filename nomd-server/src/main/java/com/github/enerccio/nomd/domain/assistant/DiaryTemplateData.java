@@ -17,6 +17,8 @@ public class DiaryTemplateData extends TemplateData {
 
     private String today = "";
 
+    private String now = "";
+
     private String day = "";
 
     private String dayOfWeek = "";
@@ -116,6 +118,15 @@ public class DiaryTemplateData extends TemplateData {
 
     public void setToday(String today) {
         this.today = today;
+    }
+
+    @NomdTemplateDescription(loc = NM_L.DESC_NOW)
+    public String getNow() {
+        return now;
+    }
+
+    public void setNow(String now) {
+        this.now = now;
     }
 
     @NomdTemplateDescription(loc = NM_L.DESC_DAY)

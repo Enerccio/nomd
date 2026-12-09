@@ -853,5 +853,6 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.DESC_PAST_REVIEWS, "리뷰: 최근의 이전 리뷰와 그 ID, 기간.");
         setValue(NM_L.DESC_ENERGY_SETUP, "하루 에너지와 한도의 설정: BMR 또는 TDEE(활동 수준 포함), 자동 또는 수동 한도, 기록한 운동이 그날의 예산에 더해지는지 여부.");
         setValue(NM_L.DESC_COUNTRY, "사는 국가, 또는 일지에 그날의 국가가 있으면 그 국가.");
+        setValue(NM_L.DESC_NOW, "현재 시각(HH:mm), 일기의 시각과 같은 형식.");
     }
 }

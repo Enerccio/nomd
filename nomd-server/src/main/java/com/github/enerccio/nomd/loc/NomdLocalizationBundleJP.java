@@ -853,5 +853,6 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.DESC_PAST_REVIEWS, "振り返り：直近の以前の振り返り（IDと期間）。");
         setValue(NM_L.DESC_ENERGY_SETUP, "1日のエネルギーと上限の設定：BMRかTDEE（活動レベル付き）、自動または手動の上限、記録した運動がその日の予算に加わるかどうか。");
         setValue(NM_L.DESC_COUNTRY, "お住まいの国、または日記にその日の国がある場合はその国。");
+        setValue(NM_L.DESC_NOW, "現在の時刻（HH:mm）、日記の時刻と同じ形式。");
     }
 }

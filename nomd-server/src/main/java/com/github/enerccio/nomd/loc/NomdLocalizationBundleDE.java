@@ -853,5 +853,6 @@ public class NomdLocalizationBundleDE extends TextBundleBase<NM_L> {
         setValue(NM_L.DESC_PAST_REVIEWS, "Rückblicke: die letzten früheren Rückblicke mit ihren IDs und Zeiträumen.");
         setValue(NM_L.DESC_ENERGY_SETUP, "Wie dein Tagesenergiebedarf und dein Limit eingestellt sind: BMR oder TDEE (mit dem Aktivitätsniveau), automatisches oder manuelles Limit und ob erfasstes Training das Tagesbudget erhöht.");
         setValue(NM_L.DESC_COUNTRY, "Das Land, in dem du lebst, oder das, in dem du den Tag verbracht hast, wenn das Tagebuch es angibt.");
+        setValue(NM_L.DESC_NOW, "Die Uhrzeit jetzt (HH:mm), wie die Zeiten des Tagebuchs.");
     }
 }

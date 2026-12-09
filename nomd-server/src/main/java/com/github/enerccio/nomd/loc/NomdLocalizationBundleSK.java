@@ -853,5 +853,6 @@ public class NomdLocalizationBundleSK extends TextBundleBase<NM_L> {
         setValue(NM_L.DESC_PAST_REVIEWS, "Zhodnotenia: posledné predchádzajúce zhodnotenia s ich id a obdobiami.");
         setValue(NM_L.DESC_ENERGY_SETUP, "Ako je nastavená vaša denná energia a limit: BMR alebo TDEE (s úrovňou aktivity), automatický alebo ručný limit a či zaznamenané cvičenie pridáva k dennému rozpočtu.");
         setValue(NM_L.DESC_COUNTRY, "Krajina, kde žijete, alebo tá, kde ste strávili deň, ak to denník uvádza.");
+        setValue(NM_L.DESC_NOW, "Aktuálny čas (HH:mm), ako časy denníka.");
     }
 }

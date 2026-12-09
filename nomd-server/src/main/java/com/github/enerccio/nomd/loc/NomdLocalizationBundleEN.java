@@ -852,5 +852,6 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.DESC_PAST_REVIEWS, "Reviews: the latest earlier reviews with their ids and periods.");
         setValue(NM_L.DESC_ENERGY_SETUP, "How your daily energy and limit are set up: BMR or TDEE (with the activity level), automatic or manual limit, and whether logged exercise adds to the day's budget.");
         setValue(NM_L.DESC_COUNTRY, "The country you live in, or the one you spent the day in when the diary says so.");
+        setValue(NM_L.DESC_NOW, "The time now (HH:mm), as the diary's times.");
     }
 }

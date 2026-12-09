@@ -853,5 +853,6 @@ public class NomdLocalizationBundleFR extends TextBundleBase<NM_L> {
         setValue(NM_L.DESC_PAST_REVIEWS, "Bilans : les derniers bilans précédents avec leurs identifiants et périodes.");
         setValue(NM_L.DESC_ENERGY_SETUP, "Comment votre énergie quotidienne et votre limite sont réglées : BMR ou TDEE (avec le niveau d'activité), limite automatique ou manuelle, et si l'exercice enregistré s'ajoute au budget du jour.");
         setValue(NM_L.DESC_COUNTRY, "Le pays où vous vivez, ou celui où vous avez passé la journée quand le journal l'indique.");
+        setValue(NM_L.DESC_NOW, "L'heure actuelle (HH:mm), comme les heures du journal.");
     }
 }

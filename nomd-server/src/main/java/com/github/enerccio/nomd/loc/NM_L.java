@@ -844,5 +844,6 @@ public enum NM_L implements LocalizationKey {
     DESC_PAST_REVIEWS,
     DESC_ENERGY_SETUP,
     DESC_COUNTRY,
+    DESC_NOW,
     ;
 }

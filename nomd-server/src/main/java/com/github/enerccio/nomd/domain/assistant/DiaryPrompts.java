@@ -46,7 +46,7 @@ public final class DiaryPrompts {
             - BMR: {{bmr}}; TDEE: {{tdee}}; daily calorie limit: {{dailyLimit}}
             - Energy setup: {{energySetup}}
 
-            ## The day: {{dayOfWeek}} {{day}} (today is {{today}}; finished: {{dayFinished}})
+            ## The day: {{dayOfWeek}} {{day}} (today is {{today}}, the time now {{now}}; finished: {{dayFinished}})
             - Eaten: {{eaten}} of a budget of {{budget}}; burned by exercise: {{burned}}; left: {{left}}
             - Protein {{protein}}, carbohydrates {{carbs}}, fat {{fat}}, fiber {{fiber}}
             - Energy split: {{macroSplit}}
@@ -114,7 +114,7 @@ public final class DiaryPrompts {
             - BMR: {{bmr}}; TDEE: {{tdee}}; daily calorie limit: {{dailyLimit}}
             - Energy setup: {{energySetup}}
 
-            ## The period: {{reviewPeriod}} {{reviewFrom}} to {{reviewTo}} (today is {{today}})
+            ## The period: {{reviewPeriod}} {{reviewFrom}} to {{reviewTo}} (today is {{today}}, the time now {{now}})
             {{reviewDays}}
 
             ## Earlier reviews

@@ -114,7 +114,8 @@ class DiaryAssistantTest extends NomdTestBase {
         assertThat(requests).hasSize(4);
         String system = requests.getFirst().getMessages("system").getFirst();
         assertThat(system).contains(pancakes.getName() + " [food " + pancakes.getId() + "]")
-                .contains("Tuesday 2026-07-14").contains("**Dinner** (50 kcal").doesNotContain("{{");
+                .contains("Tuesday 2026-07-14").contains("**Dinner** (50 kcal").doesNotContain("{{")
+                .containsPattern("today is \\d{4}-\\d{2}-\\d{2}, the time now \\d{2}:\\d{2};");
         assertThat(requests.getFirst().getMessages("user").getFirst()).startsWith("Evaluate my day 2026-07-14.");
         // the recipe shows its ingredient with its id, the model looks into it in the next round
         String recipeAnswer = requests.get(1).getLastMessage().content();

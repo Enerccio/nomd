@@ -235,12 +235,15 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
     @Override
     public DiaryTemplateData data(LocalDate day, List<Selected> selection) throws Exception {
         UserSetting setting = setting();
-        LocalDate today = LocalDate.now();
+        // the user's day (it starts at their hour) and the time now, as the diary's times are
+        LocalDateTime now = LocalDateTime.now();
+        LocalDate today = setting.dayOf(now);
         DiaryTemplateData data = new DiaryTemplateData();
         String fullName = currentUser.getFullName();
         data.setUsername(fullName == null || fullName.isBlank() ? currentUser.getLogin() : fullName);
         data.setLanguage(loc.getLocale().getDisplayLanguage(Locale.ENGLISH));
         data.setToday(today.toString());
+        data.setNow(now.toLocalTime().format(DateTimeFormatter.ofPattern("HH:mm")));
         data.setDay(day.toString());
         data.setDayOfWeek(day.getDayOfWeek().getDisplayName(TextStyle.FULL, Locale.ENGLISH));
         data.setDayFinished(diaryEntryService.isCompleted(day) ? "yes" : "no");
@@ -355,7 +358,7 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
     public DiaryTemplateData reviewData(ReviewPeriod period, LocalDate from, LocalDate to, String question)
             throws Exception {
         checkRange(from, to);
-        LocalDate today = LocalDate.now();
+        LocalDate today = setting().dayOf(LocalDateTime.now());
         DiaryTemplateData data = data(to.isAfter(today) ? today : to, List.of());
         data.setReviewPeriod(periodName(period));
         data.setReviewFrom(from.toString());
@@ -439,7 +442,7 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
             throw new IllegalArgumentException("Reading foods from photos needs a model");
         }
         List<LLMChatMessage> payload = new ArrayList<>();
-        payload.add(LLMChatMessage.of(LLMRole.SYSTEM, render(foodPhotoPromptSource(), data(LocalDate.now(), List.of()))));
+        payload.add(LLMChatMessage.of(LLMRole.SYSTEM, render(foodPhotoPromptSource(), data(setting().dayOf(LocalDateTime.now()), List.of()))));
         List<LLMChatMessage> turns = turns(conversation);
         payload.addAll(turns);
         PhotoToolsImpl tools = new PhotoToolsImpl(List.of(), images(turns));
@@ -456,7 +459,7 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
             throw new IllegalArgumentException("Reading cookware from photos needs a model");
         }
         List<LLMChatMessage> payload = new ArrayList<>();
-        payload.add(LLMChatMessage.of(LLMRole.SYSTEM, render(DiaryPrompts.COOKWARE, data(LocalDate.now(), List.of()))));
+        payload.add(LLMChatMessage.of(LLMRole.SYSTEM, render(DiaryPrompts.COOKWARE, data(setting().dayOf(LocalDateTime.now()), List.of()))));
         payload.add(message);
         List<Cookware> saved = new ArrayList<>();
         CookwareTools tools = (continuation, name, withoutLid, withLid, lid) -> {
@@ -598,7 +601,7 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
         List<LLMChatMessage> turns = turns(conversation);
         RecipeToolsImpl tools = new RecipeToolsImpl(recipe, draft, images(turns));
         List<LLMChatMessage> payload = new ArrayList<>();
-        payload.add(LLMChatMessage.of(LLMRole.SYSTEM, render(DiaryPrompts.RECIPE, data(LocalDate.now(), List.of()))
+        payload.add(LLMChatMessage.of(LLMRole.SYSTEM, render(DiaryPrompts.RECIPE, data(setting().dayOf(LocalDateTime.now()), List.of()))
                 + "\n\n" + tools.recipeText() + "\n\n" + containersText()));
         payload.addAll(turns);
         String text = converse(ai, payload, inferenceServices.getFunctionRegistry().bind(RecipeTools.class, tools),
