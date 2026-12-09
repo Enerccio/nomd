@@ -127,3 +127,4 @@ is unverified, whatever wrote it.
 | `63bb08a` |  | `claude-opus-5-5` | yes (auto) |
 | `b246cf5` |  | `claude-opus-5-5` | yes (auto) |
 | `5a02fad` |  | `claude-opus-5-5` | yes (auto) |
+| `229491b` |  | `claude-opus-5-5` | yes (auto) |

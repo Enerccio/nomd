@@ -848,11 +848,12 @@ Not yet: the day boundary applied to logging, weight entered in pounds.
   an overlay). For its user the version takes the original's place: search, barcodes, `source:id` lookups of the
   assistant and the API, logging (`DiaryEntryService.save` swaps a shared food for the version), stack items. Back to the
   original moves entries and ingredients back and trashes the version. Other users see the original.
-- **A supplement's entry keeps its values** (`DiaryEntry.keptValues`, V5): supplements change (a product is
-  reformulated), foods and recipes are not expected to, so a supplement's entry copies the supplement's values when it is
-  logged, and a later change of the supplement leaves the past days alone. The day sums add the kept values to the SQL
-  sum of the rest; every reader of an entry's values goes through `FoodService.getEntryNutrients`. Entries logged before
-  V5 keep the values they were counted with when the supplement's values first change.
+- **A supplement's entry keeps its values** (`DiaryEntry.keptValues`, V5): a supplement's entry copies the supplement's
+  values when it is logged, so a change of a stack (another supplement or dose) leaves the logged days alone. A change of
+  the supplement's own values is a correction: it drops the copies of its entries (`FoodServiceImpl.followValues`, on every
+  write of its catalog or own values), so the logged days count the new values, as a food's do; a new formula is a new
+  supplement. The day sums add the kept values to the SQL
+  sum of the rest; every reader of an entry's values goes through `FoodService.getEntryNutrients`.
 - **The user's descriptions of foods** (`FoodDescription`, table `food_descriptions` from V4, `FoodDescriptionService`):
   a user may describe any food they see, their own or a database's, for the model ("dried onion flakes" for a food
   named Onion), at most 500 characters, theirs only (keyed by owner and the food's uuid; a copy of a food keeps it).

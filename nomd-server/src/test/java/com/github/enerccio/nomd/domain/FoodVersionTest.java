@@ -28,7 +28,7 @@ import static org.assertj.core.api.Assertions.within;
 
 /**
  * A user's own version of a database's food takes the original's place for them, with their past entries; going back
- * moves them back. A supplement's entry keeps the values it was logged with.
+ * moves them back. A supplement's changed values count on the days it was logged, as a food's.
  */
 class FoodVersionTest extends NomdTestBase {
 
@@ -145,7 +145,7 @@ class FoodVersionTest extends NomdTestBase {
     }
 
     @Test
-    void aSupplementsEntryKeepsTheValuesItWasLoggedWith() throws Exception {
+    void aSupplementsChangedValuesCountOnTheDaysLogged() throws Exception {
         login();
         Food zinc = new Food();
         zinc.setName(uniqueName("zinc"));
@@ -153,23 +153,25 @@ class FoodVersionTest extends NomdTestBase {
         zinc.setUnitName("tablet");
         zinc = foodEditService.save(zinc, Map.of(Nutrient.ZINC, 15.0)).food();
         diaryService.log(DAY, zinc, 2, null, null);
+        assertThat(diaryService.findDay(DAY)).singleElement().satisfies(e -> assertThat(e.getKeptValues()).isNotNull());
 
-        // the product changes: the past day stays, the next one counts the new values
+        // the values were wrong: corrected, the day logged counts the new ones (as a food's)
         foodEditService.save(foodService.find(zinc.getId()), Map.of(Nutrient.ZINC, 25.0));
         diaryService.log(DAY.plusDays(1), zinc, 1, null, null);
-        assertThat(diaryService.totals(DAY, DAY).get(Nutrient.ZINC)).isCloseTo(30, within(0.001));
+        assertThat(diaryService.totals(DAY, DAY).get(Nutrient.ZINC)).isCloseTo(50, within(0.001));
         assertThat(diaryService.totals(DAY.plusDays(1), DAY.plusDays(1)).get(Nutrient.ZINC)).isCloseTo(25, within(0.001));
         assertThat(diaryService.findDay(DAY)).singleElement()
-                .satisfies(e -> assertThat(foodService.getEntryNutrients(e)).containsEntry(Nutrient.ZINC, 15.0));
+                .satisfies(e -> assertThat(foodService.getEntryNutrients(e)).containsEntry(Nutrient.ZINC, 25.0));
 
-        // a stack's taking keeps them too
+        // a stack's taking follows a change of one value too
         SupplementStack stack = new SupplementStack();
         stack.setName("Morning");
         stack.setDays(Set.of());
         stack = stackService.saveStack(stack, List.of(new SupplementStackService.Item(foodService.find(zinc.getId()), 1, null)));
         stackService.take(stack, DAY.plusDays(2));
         foodEditService.setValue(foodService.find(zinc.getId()), Nutrient.ZINC, 50.0, null);
-        assertThat(diaryService.totals(DAY.plusDays(2), DAY.plusDays(2)).get(Nutrient.ZINC)).isCloseTo(25, within(0.001));
+        assertThat(diaryService.totals(DAY.plusDays(2), DAY.plusDays(2)).get(Nutrient.ZINC)).isCloseTo(50, within(0.001));
+        assertThat(diaryService.totals(DAY, DAY).get(Nutrient.ZINC)).isCloseTo(100, within(0.001));
     }
 
     @Test

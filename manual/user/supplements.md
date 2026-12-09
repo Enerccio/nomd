@@ -30,8 +30,10 @@ all of them. Fill in every one the package lists: it is what makes the totals of
 [upper limits](#upper-limits) are checked against. A nutrient the list lacks (hyaluronic acid, say) you add yourself in
 [My nutrients](settings.md#my-nutrients); its field then comes last in the fold.
 
-A supplement's entry in the diary keeps the values the supplement had when it was logged. When the product changes and you
-change its values, the days already logged stay as they were, and only what you log from then on counts the new values.
+When you change a supplement's values, the days it was already logged on count the new values, as with a food: correct a
+wrongly entered supplement and the past days are corrected too. Changing a stack in the Supplements tab (another
+supplement, another dose) leaves the days already logged as they were. When the product itself changes (a new formula),
+make it a new supplement, so the days logged with the old one keep its values.
 
 ## The Supplements tab
 

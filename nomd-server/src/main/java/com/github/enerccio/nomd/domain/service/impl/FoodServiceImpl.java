@@ -496,6 +496,26 @@ public class FoodServiceImpl extends ExtendableServiceImpl<Food, FoodRepository>
         }
         checkOwner(current);
         writeOwnValues(current, values);
+        followValues(current);
+    }
+
+    /**
+     * A supplement's values changed: its diary entries count them from now on, the days already logged too (as a food's
+     * do). Its entries keep the values they were logged with only so that a change of a stack leaves the logged days
+     * alone; a change of the supplement's own values is a correction, so they let go of them.
+     */
+    private void followValues(Food food) throws Exception {
+        if (food.getKind() != FoodKind.SUPPLEMENT || food.getId() == null) {
+            return;
+        }
+        List<DiaryEntry> entries = food.isShared() ? diaryEntryRepository.findAllByFood(food)
+                : diaryEntryRepository.findByFood(currentUser, food);
+        for (DiaryEntry entry : entries) {
+            if (entry.getKeptValues() != null) {
+                entry.setKeptValues(null, null);
+                diaryEntryRepository.save(entry);
+            }
+        }
     }
 
     private void writeOwnValues(Food current, Map<String, Double> values) throws Exception {
@@ -660,6 +680,7 @@ public class FoodServiceImpl extends ExtendableServiceImpl<Food, FoodRepository>
         checkSharedWrite(current);
         checkOwner(current);
         writeNutrients(current, values, valueSource);
+        followValues(current);
     }
 
     @Override
@@ -671,6 +692,7 @@ public class FoodServiceImpl extends ExtendableServiceImpl<Food, FoodRepository>
         }
         checkSharedWrite(current);
         checkOwner(current);
+        followValues(current);
         FoodNutrient row = null;
         for (FoodNutrient existing : nutrientRepository.findByFood(current)) {
             if (existing.getNutrient() == nutrient) {

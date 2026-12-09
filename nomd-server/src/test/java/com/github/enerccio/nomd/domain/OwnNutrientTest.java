@@ -75,9 +75,9 @@ class OwnNutrientTest extends NomdTestBase {
         diaryService.log(DAY, capsule, 2, null, null);
         assertThat(ownNutrientService.totals(DAY, DAY).get(code)).isCloseTo(240, within(0.001));
 
-        // a supplement's entry keeps what it was logged with
+        // a supplement's changed value counts on the day logged too, as a food's
         ownNutrientService.setValues(foodService.find(capsule.getId()), Map.of(code, 200.0));
-        assertThat(ownNutrientService.totals(DAY, DAY).get(code)).isCloseTo(240, within(0.001));
+        assertThat(ownNutrientService.totals(DAY, DAY).get(code)).isCloseTo(400, within(0.001));
         diaryService.log(DAY.plusDays(1), capsule, 1, null, null);
         assertThat(ownNutrientService.totals(DAY.plusDays(1), DAY.plusDays(1)).get(code)).isCloseTo(200, within(0.001));
 
