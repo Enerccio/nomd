@@ -125,3 +125,4 @@ is unverified, whatever wrote it.
 | `0edf4ac` |  | `claude-opus-5-5` | yes (auto) |
 | `e17ee15` |  | `claude-opus-5-5` | yes (auto) |
 | `63bb08a` |  | `claude-opus-5-5` | yes (auto) |
+| `b246cf5` |  | `claude-opus-5-5` | yes (auto) |

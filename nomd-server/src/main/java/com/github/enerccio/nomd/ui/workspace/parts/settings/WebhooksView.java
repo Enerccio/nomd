@@ -1,6 +1,7 @@
 package com.github.enerccio.nomd.ui.workspace.parts.settings;
 
 import com.flowingcode.vaadin.addons.fontawesome.FontAwesome.Solid;
+import com.github.enerccio.llm.commons.ui.widgets.DialogShortcuts;
 import com.github.enerccio.llm.commons.UIConstants;
 import com.github.enerccio.llm.commons.domain.security.model.User;
 import com.github.enerccio.llm.commons.loc.L;
@@ -255,6 +256,8 @@ public class WebhooksView extends VerticalLayout {
         content.setPadding(false);
         dialog.add(content);
         dialog.getFooter().add(cancel, save);
+        // disabled once the dialog closes: a double click runs it once
+        DialogShortcuts.submitWith(save);
         DialogFocus.onOpen(dialog, name);
         dialog.open();
     }

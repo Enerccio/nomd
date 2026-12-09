@@ -4,6 +4,7 @@ import com.github.enerccio.nomd.ui.workspace.diary.DiaryEntryDialog;
 import com.github.enerccio.nomd.ui.workspace.diary.DiaryDayMemory;
 import java.time.LocalDateTime;
 import java.time.LocalDate;
+import com.github.enerccio.llm.commons.ui.widgets.DialogShortcuts;
 import com.github.enerccio.llm.commons.domain.security.model.User;
 import com.github.enerccio.llm.commons.domain.service.SettingService;
 import com.github.enerccio.llm.commons.domain.traits.*;
@@ -871,6 +872,9 @@ public class FoodItemView {
         saveAndGo.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
         Button stay = new Button(loc.getValue(NM_L.LABEL_RETURN_TO_EDITING), e -> dialog.close());
         dialog.getFooter().add(discard, stay, saveAndGo);
+        // disabled once the dialog closes: a double click runs it once
+        DialogShortcuts.submitWith(discard);
+        DialogShortcuts.submitWith(saveAndGo);
         dialog.open();
     }
 

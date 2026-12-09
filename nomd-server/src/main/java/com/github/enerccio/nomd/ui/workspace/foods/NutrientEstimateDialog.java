@@ -1,5 +1,6 @@
 package com.github.enerccio.nomd.ui.workspace.foods;
 
+import com.github.enerccio.llm.commons.ui.widgets.DialogShortcuts;
 import com.github.enerccio.llm.commons.bound.ThreadCopyRequestAttributes;
 import com.github.enerccio.llm.commons.domain.model.impl.AI;
 import com.github.enerccio.llm.commons.domain.service.InferenceErrors;
@@ -216,6 +217,8 @@ public class NutrientEstimateDialog extends Dialog {
         save.setEnabled(false);
         Button close = new Button(loc.getValue(L.LABEL_CLOSE), e -> close());
         getFooter().add(ask, stop, close, save);
+        // disabled once the dialog closes: a double click runs it once
+        DialogShortcuts.submitWith(save);
         addDialogCloseActionListener(e -> {
             cancelled = true;
             close();

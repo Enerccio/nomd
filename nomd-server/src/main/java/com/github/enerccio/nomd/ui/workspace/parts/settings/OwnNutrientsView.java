@@ -1,5 +1,6 @@
 package com.github.enerccio.nomd.ui.workspace.parts.settings;
 
+import com.github.enerccio.llm.commons.ui.widgets.DialogShortcuts;
 import com.github.enerccio.llm.commons.loc.L;
 import com.github.enerccio.llm.commons.loc.Localization;
 import com.github.enerccio.llm.commons.ui.dialogs.ConfirmDialog;
@@ -149,6 +150,8 @@ public class OwnNutrientsView {
         save.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
         Button cancel = new Button(loc.getValue(L.LABEL_CANCEL), e -> dialog.close());
         dialog.getFooter().add(cancel, save);
+        // disabled once the dialog closes: a double click runs it once
+        DialogShortcuts.submitWith(save);
         dialog.open();
         name.focus();
     }

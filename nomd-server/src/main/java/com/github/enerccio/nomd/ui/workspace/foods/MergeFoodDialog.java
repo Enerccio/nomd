@@ -1,5 +1,6 @@
 package com.github.enerccio.nomd.ui.workspace.foods;
 
+import com.github.enerccio.llm.commons.ui.widgets.DialogShortcuts;
 import com.github.enerccio.llm.commons.loc.L;
 import com.github.enerccio.llm.commons.loc.Localization;
 import com.github.enerccio.llm.commons.utils.UIUtils;
@@ -61,6 +62,8 @@ public class MergeFoodDialog extends Dialog {
         merge.addClickListener(e -> merge());
         Button cancel = new Button(loc.getValue(L.LABEL_CANCEL), e -> close());
         getFooter().add(cancel, merge);
+        // disabled once the dialog closes: a double click runs it once
+        DialogShortcuts.submitWith(merge);
         target.focus();
     }
 

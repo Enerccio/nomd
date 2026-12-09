@@ -1,5 +1,6 @@
 package com.github.enerccio.nomd.ui.workspace.parts.settings;
 
+import com.github.enerccio.llm.commons.ui.widgets.DialogShortcuts;
 import com.github.enerccio.llm.commons.domain.traits.*;
 import com.github.enerccio.llm.commons.loc.L;
 import com.github.enerccio.llm.commons.loc.Localization;
@@ -644,6 +645,8 @@ public class UserProfileSection {
         Button cancel = new Button(loc.getValue(L.LABEL_CANCEL), e -> dialog.close());
         dialog.add(new FormLayout(weight, bodyFat));
         dialog.getFooter().add(cancel, save);
+        // disabled once the dialog closes: a double click runs it once
+        DialogShortcuts.submitWith(save);
         dialog.open();
         weight.focus();
     }

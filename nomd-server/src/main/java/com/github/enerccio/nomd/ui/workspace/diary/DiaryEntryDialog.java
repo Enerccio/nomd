@@ -1,5 +1,6 @@
 package com.github.enerccio.nomd.ui.workspace.diary;
 
+import com.github.enerccio.llm.commons.ui.widgets.DialogShortcuts;
 import com.github.enerccio.llm.commons.domain.service.SettingService;
 import com.github.enerccio.llm.commons.domain.traits.*;
 import com.github.enerccio.llm.commons.loc.L;
@@ -171,6 +172,8 @@ public class DiaryEntryDialog extends Dialog {
         save.setThemeName("primary");
         Button cancel = new Button(loc.getValue(L.LABEL_CANCEL), e -> close());
         getFooter().add(cancel, save);
+        // disabled once the dialog closes: a double click runs it once
+        DialogShortcuts.submitWith(save);
         setWidth("32em");
         if (entry == null) {
             search.focus();

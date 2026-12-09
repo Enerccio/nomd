@@ -1,5 +1,6 @@
 package com.github.enerccio.nomd.ui.workspace.diary;
 
+import com.github.enerccio.llm.commons.ui.widgets.DialogShortcuts;
 import com.github.enerccio.llm.commons.loc.L;
 import com.github.enerccio.llm.commons.loc.Localization;
 import com.github.enerccio.llm.commons.utils.UIUtils;
@@ -51,6 +52,8 @@ public class DayCountryDialog extends Dialog {
         save.setThemeName("primary");
         Button cancel = new Button(loc.getValue(L.LABEL_CANCEL), e -> close());
         getFooter().add(cancel, save);
+        // disabled once the dialog closes: a double click runs it once
+        DialogShortcuts.submitWith(save);
         country.focus();
     }
 

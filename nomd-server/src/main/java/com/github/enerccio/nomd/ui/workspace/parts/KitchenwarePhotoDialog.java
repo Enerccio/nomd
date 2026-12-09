@@ -1,5 +1,6 @@
 package com.github.enerccio.nomd.ui.workspace.parts;
 
+import com.github.enerccio.llm.commons.ui.widgets.DialogShortcuts;
 import com.github.enerccio.llm.commons.bound.ThreadCopyRequestAttributes;
 import com.github.enerccio.llm.commons.domain.model.impl.AI;
 import com.github.enerccio.llm.commons.domain.service.InferenceErrors;
@@ -103,6 +104,8 @@ public class KitchenwarePhotoDialog extends Dialog {
             close();
         });
         getFooter().add(close, read);
+        // disabled once the dialog closes: a double click runs it once
+        DialogShortcuts.submitWith(read);
         addDialogCloseActionListener(e -> {
             cancelled = true;
             close();

@@ -1,5 +1,6 @@
 package com.github.enerccio.nomd.ui.workspace.diary;
 
+import com.github.enerccio.llm.commons.ui.widgets.DialogShortcuts;
 import com.github.enerccio.llm.commons.bound.ThreadCopyRequestAttributes;
 import com.github.enerccio.llm.commons.domain.model.impl.AI;
 import com.github.enerccio.llm.commons.domain.security.model.User;
@@ -295,6 +296,8 @@ public class PhotoLogDialog extends Dialog {
             actions.setAlignItems(FlexComponent.Alignment.BASELINE);
             getFooter().add(actions);
         }
+        // disabled once the dialog closes: a double click logs the proposal once
+        DialogShortcuts.submitWith(accept);
         addDialogCloseActionListener(e -> closeDialog());
         updateButtons();
     }
