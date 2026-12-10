@@ -305,6 +305,7 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
                 + ownNutrients(day));
         data.setSelection(selection(selection));
         data.setMaxToolCalls(String.valueOf(MAX_TOOL_ROUNDS));
+        data.setCustomInstructions(setting.getCustomInstructions() == null ? "" : setting.getCustomInstructions());
         return data;
     }
 

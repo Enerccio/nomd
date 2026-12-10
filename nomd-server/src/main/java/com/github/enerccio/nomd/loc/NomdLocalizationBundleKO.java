@@ -308,6 +308,7 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_ESTIMATE_MICRO, "비타민과 미네랄…");
         setValue(NM_L.LABEL_OFF_SYNC_ENABLED, "자동으로 업데이트");
         setValue(NM_L.LABEL_UPDATE_NOW, "지금 업데이트");
+        setValue(NM_L.LABEL_CUSTOM_INSTRUCTIONS, "어시스턴트에 대한 내 지시");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "설치 제거됨");
@@ -812,6 +813,7 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_OFF_SYNC_SAVED, "업데이트 일정이 저장되었습니다.");
         setValue(NM_L.MSG_OFF_SYNC_STARTED, "내보내기를 확인하는 중…");
         setValue(NM_L.MSG_OFF_SYNC_DOWNLOADING, "내보내기 다운로드 중: %d / %d MB");
+        setValue(NM_L.MSG_CUSTOM_INSTRUCTIONS_HINT, "어시스턴트가 항상 알고 있거나 해야 할 것을 내 말로 적습니다(예: 채식주의자입니다, 마라톤을 준비 중입니다, 짧게 답해 주세요). 일기와 리뷰의 시스템 프롬프트에 {{customInstructions}}로 들어가며, 프롬프트와 별도라서 nomd의 프롬프트가 업데이트되어도 유지됩니다.");
         setValue(NM_L.DESC_USERNAME, "사용자의 이름: 계정의 전체 이름이며, 없으면 로그인 이름.");
         setValue(NM_L.DESC_LANGUAGE, "인터페이스 언어이자 답변에 사용할 언어.");
         setValue(NM_L.DESC_TODAY, "오늘 날짜.");
@@ -854,5 +856,6 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.DESC_ENERGY_SETUP, "하루 에너지와 한도의 설정: BMR 또는 TDEE(활동 수준 포함), 자동 또는 수동 한도, 기록한 운동이 그날의 예산에 더해지는지 여부.");
         setValue(NM_L.DESC_COUNTRY, "사는 국가, 또는 일지에 그날의 국가가 있으면 그 국가.");
         setValue(NM_L.DESC_NOW, "현재 시각(HH:mm), 일기의 시각과 같은 형식.");
+        setValue(NM_L.DESC_CUSTOM_INSTRUCTIONS, "사용자가 어시스턴트에 준 지시(설정 → 일기). 없으면 비어 있습니다.");
     }
 }

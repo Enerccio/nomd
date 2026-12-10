@@ -308,6 +308,7 @@ public class NomdLocalizationBundleES extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_ESTIMATE_MICRO, "Vitaminas y minerales…");
         setValue(NM_L.LABEL_OFF_SYNC_ENABLED, "Actualizar automáticamente");
         setValue(NM_L.LABEL_UPDATE_NOW, "Actualizar ahora");
+        setValue(NM_L.LABEL_CUSTOM_INSTRUCTIONS, "Tus instrucciones al asistente");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Desinstalado");
@@ -812,6 +813,7 @@ public class NomdLocalizationBundleES extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_OFF_SYNC_SAVED, "Calendario de actualización guardado.");
         setValue(NM_L.MSG_OFF_SYNC_STARTED, "Comprobando la exportación…");
         setValue(NM_L.MSG_OFF_SYNC_DOWNLOADING, "Descargando la exportación: %d de %d MB");
+        setValue(NM_L.MSG_CUSTOM_INSTRUCTIONS_HINT, "Lo que el asistente debe saber o hacer siempre, con tus palabras (por ejemplo: soy vegetariano; entreno para un maratón; responde brevemente). Entran en los prompts de sistema del diario y de los resúmenes como {{customInstructions}}, aparte de los prompts, así que se mantienen cuando se actualizan los prompts de nomd.");
         setValue(NM_L.DESC_USERNAME, "Tu nombre: el nombre completo de tu cuenta o, si no, el nombre de usuario.");
         setValue(NM_L.DESC_LANGUAGE, "El idioma de la interfaz, el que se debe usar para responder.");
         setValue(NM_L.DESC_TODAY, "La fecha de hoy.");
@@ -854,5 +856,6 @@ public class NomdLocalizationBundleES extends TextBundleBase<NM_L> {
         setValue(NM_L.DESC_ENERGY_SETUP, "Cómo están configurados tu energía diaria y tu límite: BMR o TDEE (con el nivel de actividad), límite automático o manual y si el ejercicio registrado se suma al presupuesto del día.");
         setValue(NM_L.DESC_COUNTRY, "El país donde vives, o aquel donde pasaste el día si el diario lo indica.");
         setValue(NM_L.DESC_NOW, "La hora actual (HH:mm), como las horas del diario.");
+        setValue(NM_L.DESC_CUSTOM_INSTRUCTIONS, "Las instrucciones propias del usuario al asistente (Ajustes → Diario), vacías si no hay ninguna.");
     }
 }

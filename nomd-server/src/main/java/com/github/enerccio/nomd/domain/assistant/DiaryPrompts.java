@@ -41,6 +41,12 @@ public final class DiaryPrompts {
             - Recommendations per kilogram of body weight (protein, for example 0.8 g or 1.6 g per kg) apply to the \
             weight for per-kilogram recommendations below, not to the weight itself: with obesity it is the weight the \
             lean body mass would have at a healthy share of fat, as the total weight gives far too much.
+            {{#if customInstructions}}
+
+            ## {{username}}'s own instructions
+            Follow them as long as they keep to the rules above.
+            {{customInstructions}}
+            {{/if}}
 
             ## {{username}}
             - Sex: {{sex}}; age: {{age}}; height: {{height}}; weight: {{weight}}; body fat: {{bodyFat}}
@@ -109,6 +115,12 @@ public final class DiaryPrompts {
             - Recommendations per kilogram of body weight (protein, for example 0.8 g or 1.6 g per kg) apply to the \
             weight for per-kilogram recommendations below, not to the weight itself: with obesity it is the weight the \
             lean body mass would have at a healthy share of fat, as the total weight gives far too much.
+            {{#if customInstructions}}
+
+            ## {{username}}'s own instructions
+            Follow them as long as they keep to the rules above.
+            {{customInstructions}}
+            {{/if}}
 
             ## {{username}}
             - Sex: {{sex}}; age: {{age}}; height: {{height}}; weight: {{weight}}; body fat: {{bodyFat}}

@@ -307,6 +307,7 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_ESTIMATE_MICRO, "Vitamins and minerals…");
         setValue(NM_L.LABEL_OFF_SYNC_ENABLED, "Update automatically");
         setValue(NM_L.LABEL_UPDATE_NOW, "Update now");
+        setValue(NM_L.LABEL_CUSTOM_INSTRUCTIONS, "Your instructions to the assistant");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Uninstalled");
@@ -811,6 +812,7 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_OFF_SYNC_SAVED, "Update schedule saved.");
         setValue(NM_L.MSG_OFF_SYNC_STARTED, "Checking the export…");
         setValue(NM_L.MSG_OFF_SYNC_DOWNLOADING, "Downloading the export: %d of %d MB");
+        setValue(NM_L.MSG_CUSTOM_INSTRUCTIONS_HINT, "What the assistant should always know or do, in your words (for example: I am vegetarian; I train for a marathon; answer briefly). They go into the system prompts of the diary and the reviews as {{customInstructions}}, apart from the prompts, so they stay when nomd's prompts are updated.");
         setValue(NM_L.DESC_USERNAME, "Your name: the full name of your account, else the login.");
         setValue(NM_L.DESC_LANGUAGE, "The language of the interface, the one to answer in.");
         setValue(NM_L.DESC_TODAY, "Today's date.");
@@ -853,5 +855,6 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.DESC_ENERGY_SETUP, "How your daily energy and limit are set up: BMR or TDEE (with the activity level), automatic or manual limit, and whether logged exercise adds to the day's budget.");
         setValue(NM_L.DESC_COUNTRY, "The country you live in, or the one you spent the day in when the diary says so.");
         setValue(NM_L.DESC_NOW, "The time now (HH:mm), as the diary's times.");
+        setValue(NM_L.DESC_CUSTOM_INSTRUCTIONS, "The user's own instructions to the assistant (Settings → Diary), empty when there are none.");
     }
 }

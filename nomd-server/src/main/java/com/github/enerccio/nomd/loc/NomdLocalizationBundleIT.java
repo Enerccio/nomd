@@ -308,6 +308,7 @@ public class NomdLocalizationBundleIT extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_ESTIMATE_MICRO, "Vitamine e minerali…");
         setValue(NM_L.LABEL_OFF_SYNC_ENABLED, "Aggiorna automaticamente");
         setValue(NM_L.LABEL_UPDATE_NOW, "Aggiorna ora");
+        setValue(NM_L.LABEL_CUSTOM_INSTRUCTIONS, "Le tue istruzioni all'assistente");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Disinstallato");
@@ -812,6 +813,7 @@ public class NomdLocalizationBundleIT extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_OFF_SYNC_SAVED, "Pianificazione dell'aggiornamento salvata.");
         setValue(NM_L.MSG_OFF_SYNC_STARTED, "Controllo dell'esportazione…");
         setValue(NM_L.MSG_OFF_SYNC_DOWNLOADING, "Download dell'esportazione: %d di %d MB");
+        setValue(NM_L.MSG_CUSTOM_INSTRUCTIONS_HINT, "Ciò che l'assistente deve sempre sapere o fare, con parole tue (per esempio: sono vegetariano; mi alleno per una maratona; rispondi in breve). Entrano nei prompt di sistema del diario e dei resoconti come {{customInstructions}}, separate dai prompt, quindi restano quando i prompt di nomd vengono aggiornati.");
         setValue(NM_L.DESC_USERNAME, "Il tuo nome: il nome completo del tuo account, altrimenti il nome di accesso.");
         setValue(NM_L.DESC_LANGUAGE, "La lingua dell'interfaccia, quella in cui rispondere.");
         setValue(NM_L.DESC_TODAY, "La data di oggi.");
@@ -854,5 +856,6 @@ public class NomdLocalizationBundleIT extends TextBundleBase<NM_L> {
         setValue(NM_L.DESC_ENERGY_SETUP, "Come sono impostati la tua energia giornaliera e il tuo limite: BMR o TDEE (con il livello di attività), limite automatico o manuale e se l'esercizio registrato si aggiunge al budget del giorno.");
         setValue(NM_L.DESC_COUNTRY, "Il paese in cui vivi, o quello in cui hai passato la giornata quando il diario lo indica.");
         setValue(NM_L.DESC_NOW, "L'ora attuale (HH:mm), come gli orari del diario.");
+        setValue(NM_L.DESC_CUSTOM_INSTRUCTIONS, "Le istruzioni dell'utente all'assistente (Impostazioni → Diario), vuote se non ce ne sono.");
     }
 }

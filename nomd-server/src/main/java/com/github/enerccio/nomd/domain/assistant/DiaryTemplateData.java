@@ -7,7 +7,7 @@ import com.github.enerccio.nomd.loc.NM_L;
  * The variables of the diary's prompts (the system prompt, the evaluation of a day and the review of a period; the
  * review's variables are empty in the others): who the user is, their body and energy, and the day or the period as
  * text the model reads. Every value is text, "unknown" when it is not known, so a prompt can say "Weight: {{weight}}"
- * without conditions. {@code DiaryAssistantService} fills it in.
+ * without conditions; only the user's own instructions are empty when there are none. {@code DiaryAssistantService} fills it in.
  */
 public class DiaryTemplateData extends TemplateData {
 
@@ -92,6 +92,8 @@ public class DiaryTemplateData extends TemplateData {
     private String reviewQuestion = "";
 
     private String pastReviews = "";
+
+    private String customInstructions = "";
 
     @NomdTemplateDescription(loc = NM_L.DESC_USERNAME)
     public String getUsername() {
@@ -469,6 +471,15 @@ public class DiaryTemplateData extends TemplateData {
 
     public void setPastReviews(String pastReviews) {
         this.pastReviews = pastReviews;
+    }
+
+    @NomdTemplateDescription(loc = NM_L.DESC_CUSTOM_INSTRUCTIONS)
+    public String getCustomInstructions() {
+        return customInstructions;
+    }
+
+    public void setCustomInstructions(String customInstructions) {
+        this.customInstructions = customInstructions;
     }
 
     /** {@code {{user}}} of SillyTavern prompts is the user's name. */

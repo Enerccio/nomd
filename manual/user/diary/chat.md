@@ -106,7 +106,11 @@ When it is done the comment (Markdown) is shown with `Evaluated <date and time>`
 
 ## Your own prompts
 
-**Settings → Diary**, under **Language model**, has the prompts behind all of this:
+**Settings → Diary**, under **Language model**, has **Your instructions to the assistant** first: what the model should always
+know or do, in your words. They go into the system prompts of the chat, the evaluation and the reviews, and stay when nomd's
+built-in prompts change, so for a standing wish (*I am vegetarian*, *answer briefly*) they are simpler than a prompt of your own.
+
+Below them are the prompts behind all of this:
 
 | Prompt | What it is |
 |---|---|

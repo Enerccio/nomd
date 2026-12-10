@@ -308,6 +308,7 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_ESTIMATE_MICRO, "ビタミンとミネラル…");
         setValue(NM_L.LABEL_OFF_SYNC_ENABLED, "自動的に更新");
         setValue(NM_L.LABEL_UPDATE_NOW, "今すぐ更新");
+        setValue(NM_L.LABEL_CUSTOM_INSTRUCTIONS, "アシスタントへのあなたの指示");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "アンインストール済み");
@@ -812,6 +813,7 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_OFF_SYNC_SAVED, "更新スケジュールを保存しました。");
         setValue(NM_L.MSG_OFF_SYNC_STARTED, "エクスポートを確認しています…");
         setValue(NM_L.MSG_OFF_SYNC_DOWNLOADING, "エクスポートをダウンロード中：%d / %d MB");
+        setValue(NM_L.MSG_CUSTOM_INSTRUCTIONS_HINT, "アシスタントに常に知っておいてほしいこと、してほしいことをあなたの言葉で（例：ベジタリアンです、マラソンに向けてトレーニング中、短く答えて）。日記と振り返りのシステムプロンプトに {{customInstructions}} として入り、プロンプトとは別なので、nomd のプロンプトが更新されても残ります。");
         setValue(NM_L.DESC_USERNAME, "あなたの名前：アカウントの氏名。ない場合はログイン名。");
         setValue(NM_L.DESC_LANGUAGE, "インターフェースの言語。回答に使う言語です。");
         setValue(NM_L.DESC_TODAY, "今日の日付。");
@@ -854,5 +856,6 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.DESC_ENERGY_SETUP, "1日のエネルギーと上限の設定：BMRかTDEE（活動レベル付き）、自動または手動の上限、記録した運動がその日の予算に加わるかどうか。");
         setValue(NM_L.DESC_COUNTRY, "お住まいの国、または日記にその日の国がある場合はその国。");
         setValue(NM_L.DESC_NOW, "現在の時刻（HH:mm）、日記の時刻と同じ形式。");
+        setValue(NM_L.DESC_CUSTOM_INSTRUCTIONS, "ユーザー自身のアシスタントへの指示（設定 → 日記）。ない場合は空。");
     }
 }

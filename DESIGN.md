@@ -915,7 +915,8 @@ Not yet: the day boundary applied to logging, weight entered in pounds.
   why. The conversation lasts as long as the page and is not stored. Vaadin's `AIOrchestrator` (a preview in 25.1+)
   is not used: it runs its own tool calls and memory through Spring AI or LangChain4j, past the platform's inference
   and nomd's 40-round loop.
-- **Settings → Diary → Language model**: the system prompt, the evaluation prompt, the prompt of logging from
+- **Settings → Diary → Language model**: the user's own instructions (`{{customInstructions}}`, put by the built-in
+  system prompts of the diary and the reviews after their rules, so they outlive updates of the prompts), the system prompt, the evaluation prompt, the prompt of logging from
   photos and the prompt of foods from photos (the Foods section), empty for the built-in ones (`DiaryPrompts`, shown as the placeholder); the hints list the variables and
   fill the built-in text in to be changed. A prompt that is not a valid template is not saved.
 

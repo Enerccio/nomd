@@ -308,6 +308,7 @@ public class NomdLocalizationBundleCZ extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_ESTIMATE_MICRO, "Vitamíny a minerály…");
         setValue(NM_L.LABEL_OFF_SYNC_ENABLED, "Aktualizovat automaticky");
         setValue(NM_L.LABEL_UPDATE_NOW, "Aktualizovat nyní");
+        setValue(NM_L.LABEL_CUSTOM_INSTRUCTIONS, "Vaše pokyny pro asistenta");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Odinstalováno");
@@ -812,6 +813,7 @@ public class NomdLocalizationBundleCZ extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_OFF_SYNC_SAVED, "Plán aktualizací uložen.");
         setValue(NM_L.MSG_OFF_SYNC_STARTED, "Kontroluje se export…");
         setValue(NM_L.MSG_OFF_SYNC_DOWNLOADING, "Stahuje se export: %d z %d MB");
+        setValue(NM_L.MSG_CUSTOM_INSTRUCTIONS_HINT, "Co má asistent vždy vědět nebo dělat, vašimi slovy (například: jsem vegetarián; trénuji na maraton; odpovídej stručně). Vkládají se do systémových promptů deníku a přehledů jako {{customInstructions}}, odděleně od promptů, takže zůstanou i po aktualizaci promptů nomd.");
         setValue(NM_L.DESC_USERNAME, "Vaše jméno: celé jméno účtu, jinak přihlašovací jméno.");
         setValue(NM_L.DESC_LANGUAGE, "Jazyk rozhraní, ve kterém se má odpovídat.");
         setValue(NM_L.DESC_TODAY, "Dnešní datum.");
@@ -854,5 +856,6 @@ public class NomdLocalizationBundleCZ extends TextBundleBase<NM_L> {
         setValue(NM_L.DESC_ENERGY_SETUP, "Jak je nastavena vaše denní energie a limit: BMR nebo TDEE (s úrovní aktivity), automatický nebo ruční limit a zda zaznamenané cvičení přidává k dennímu rozpočtu.");
         setValue(NM_L.DESC_COUNTRY, "Země, kde žijete, nebo ta, kde jste strávili den, když to deník uvádí.");
         setValue(NM_L.DESC_NOW, "Aktuální čas (HH:mm), jako časy deníku.");
+        setValue(NM_L.DESC_CUSTOM_INSTRUCTIONS, "Vlastní pokyny uživatele pro asistenta (Nastavení → Deník), prázdné, když žádné nejsou.");
     }
 }

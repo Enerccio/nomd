@@ -119,7 +119,13 @@ instead, without a target.
 empty and it is recommended from your body, as the grey number in the field shows: 33 ml for each kilogram of your latest weight, from your height when
 you have no weight, else from your sex. Type a number to set your own. See [Water](diary/index.md#water).
 
-**Language model** holds the prompts of the language model that works on your diary. Leave a field empty to use the built-in prompt,
+**Language model** starts with **Your instructions to the assistant**: what the model should always know or do, in your own words
+(for example *I am vegetarian*, *I train for a marathon*, *answer briefly*). They are added to the system prompt of the diary (the
+chat and the evaluation) and of the reviews, after nomd's rules, so they can't override those rules (for example, nomd never
+invents nutrient values). They are kept apart from the prompts, so they stay when a new version of nomd brings new built-in
+prompts. Leave the field empty for none.
+
+Below them are the prompts of the language model that works on your diary. Leave a field empty to use the built-in prompt,
 shown grey in the field:
 
 | Prompt | What it is |
@@ -132,7 +138,8 @@ shown grey in the field:
 | **Review request prompt** | what **Review** asks the model, with the period and your question |
 
 A prompt is a template with `{{variables}}` that are filled in from your day, for example `{{weight}}`, `{{water}}` or `{{dayOverview}}`. The hint of each field lists the variables and
-can write the built-in text into the field for you to change. A prompt that is not a valid template is not saved: *A prompt of the diary's language model is
+can write the built-in text into the field for you to change. `{{customInstructions}}` is your instructions: a prompt of your own
+includes them only where it says so. A prompt that is not a valid template is not saved: *A prompt of the diary's language model is
 not a valid template: see Diary.*
 
 ## Nutrient targets

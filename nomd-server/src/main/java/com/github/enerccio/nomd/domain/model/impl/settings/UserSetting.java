@@ -229,6 +229,14 @@ public class UserSetting extends BaseUserSetting {
     @Transient
     private String reviewPrompt;
 
+    /**
+     * The user's own instructions to the language model of the diary ({@code {{customInstructions}}} of the system
+     * prompts), {@code null} for none. They are apart from the prompts, so a prompt's update keeps them.
+     */
+    @ExtendedAttribute
+    @Transient
+    private String customInstructions;
+
     // --- nutrition labels (LabelTemplates) ---
 
     /** JSON of the user's labels; built-in ones as they ship are not stored. */
@@ -583,6 +591,15 @@ public class UserSetting extends BaseUserSetting {
 
     public void setReviewPrompt(String reviewPrompt) {
         this.reviewPrompt = reviewPrompt;
+    }
+
+    public String getCustomInstructions() {
+        return customInstructions;
+    }
+
+    public void setCustomInstructions(String customInstructions) {
+        this.customInstructions = customInstructions == null || customInstructions.isBlank() ? null
+                : customInstructions.strip();
     }
 
     /** The key of the unit the user types and reads the nutrient of the code in ({@code InputUnit}), {@code null}: the stored one. */

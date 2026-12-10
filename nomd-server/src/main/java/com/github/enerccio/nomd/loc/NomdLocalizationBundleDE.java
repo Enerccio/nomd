@@ -308,6 +308,7 @@ public class NomdLocalizationBundleDE extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_ESTIMATE_MICRO, "Vitamine und Mineralstoffe…");
         setValue(NM_L.LABEL_OFF_SYNC_ENABLED, "Automatisch aktualisieren");
         setValue(NM_L.LABEL_UPDATE_NOW, "Jetzt aktualisieren");
+        setValue(NM_L.LABEL_CUSTOM_INSTRUCTIONS, "Ihre Anweisungen an den Assistenten");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Deinstalliert");
@@ -812,6 +813,7 @@ public class NomdLocalizationBundleDE extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_OFF_SYNC_SAVED, "Zeitplan der Aktualisierung gespeichert.");
         setValue(NM_L.MSG_OFF_SYNC_STARTED, "Export wird geprüft…");
         setValue(NM_L.MSG_OFF_SYNC_DOWNLOADING, "Export wird heruntergeladen: %d von %d MB");
+        setValue(NM_L.MSG_CUSTOM_INSTRUCTIONS_HINT, "Was der Assistent immer wissen oder tun soll, in Ihren Worten (zum Beispiel: Ich bin Vegetarier; ich trainiere für einen Marathon; antworte kurz). Sie kommen als {{customInstructions}} in die Systemprompts des Tagebuchs und der Rückblicke, getrennt von den Prompts, und bleiben daher, wenn die Prompts von nomd aktualisiert werden.");
         setValue(NM_L.DESC_USERNAME, "Dein Name: der vollständige Name deines Kontos, sonst der Login.");
         setValue(NM_L.DESC_LANGUAGE, "Die Sprache der Oberfläche, in der geantwortet werden soll.");
         setValue(NM_L.DESC_TODAY, "Das heutige Datum.");
@@ -854,5 +856,6 @@ public class NomdLocalizationBundleDE extends TextBundleBase<NM_L> {
         setValue(NM_L.DESC_ENERGY_SETUP, "Wie dein Tagesenergiebedarf und dein Limit eingestellt sind: BMR oder TDEE (mit dem Aktivitätsniveau), automatisches oder manuelles Limit und ob erfasstes Training das Tagesbudget erhöht.");
         setValue(NM_L.DESC_COUNTRY, "Das Land, in dem du lebst, oder das, in dem du den Tag verbracht hast, wenn das Tagebuch es angibt.");
         setValue(NM_L.DESC_NOW, "Die Uhrzeit jetzt (HH:mm), wie die Zeiten des Tagebuchs.");
+        setValue(NM_L.DESC_CUSTOM_INSTRUCTIONS, "Die eigenen Anweisungen des Benutzers an den Assistenten (Einstellungen → Tagebuch), leer, wenn es keine gibt.");
     }
 }

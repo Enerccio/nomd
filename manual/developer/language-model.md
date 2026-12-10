@@ -83,7 +83,10 @@ for the hints of the prompt field. The built-in prompts are `DiaryPrompts` (syst
 system prompt and request); the user can replace each in Settings → Diary → Language model (`UserSetting.diarySystemPrompt`,
 `diaryEvaluationPrompt`, `diaryPhotoPrompt`, `foodPhotoPrompt`, `reviewSystemPrompt`, `reviewPrompt`; empty means the built-in
 one). The review's variables (`reviewPeriod`, `reviewFrom`, `reviewTo`, `reviewDays`, `reviewQuestion`, `pastReviews`) are empty
-in the other prompts. A prompt that is not a valid template is not saved. The
+in the other prompts. `customInstructions` is the user's own instructions (`UserSetting.customInstructions`, a text area above the
+prompts, blank stored as `null`), empty when there are none: the built-in system prompts (`SYSTEM`, `REVIEW_SYSTEM`) put them
+after the rules inside `{{#if customInstructions}}`, so they survive changes of the built-in prompts that a user's own copy of a
+prompt would not. A prompt that is not a valid template is not saved. The
 prompts of translating names are `TranslationPrompts`.
 
 **Tools** are Java interfaces with `@LLMFunction` and `@LLMParam` annotations, bound with

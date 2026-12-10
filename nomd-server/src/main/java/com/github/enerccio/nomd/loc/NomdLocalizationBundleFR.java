@@ -308,6 +308,7 @@ public class NomdLocalizationBundleFR extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_ESTIMATE_MICRO, "Vitamines et minéraux…");
         setValue(NM_L.LABEL_OFF_SYNC_ENABLED, "Mettre à jour automatiquement");
         setValue(NM_L.LABEL_UPDATE_NOW, "Mettre à jour maintenant");
+        setValue(NM_L.LABEL_CUSTOM_INSTRUCTIONS, "Vos instructions à l'assistant");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Désinstallé");
@@ -812,6 +813,7 @@ public class NomdLocalizationBundleFR extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_OFF_SYNC_SAVED, "Calendrier de mise à jour enregistré.");
         setValue(NM_L.MSG_OFF_SYNC_STARTED, "Vérification de l'export…");
         setValue(NM_L.MSG_OFF_SYNC_DOWNLOADING, "Téléchargement de l'export : %d sur %d Mo");
+        setValue(NM_L.MSG_CUSTOM_INSTRUCTIONS_HINT, "Ce que l'assistant doit toujours savoir ou faire, avec vos mots (par exemple : je suis végétarien ; je m'entraîne pour un marathon ; réponds brièvement). Elles entrent dans les prompts système du journal et des bilans comme {{customInstructions}}, à part des prompts, et restent donc quand les prompts de nomd sont mis à jour.");
         setValue(NM_L.DESC_USERNAME, "Votre nom : le nom complet de votre compte, sinon l'identifiant.");
         setValue(NM_L.DESC_LANGUAGE, "La langue de l'interface, celle dans laquelle répondre.");
         setValue(NM_L.DESC_TODAY, "La date d'aujourd'hui.");
@@ -854,5 +856,6 @@ public class NomdLocalizationBundleFR extends TextBundleBase<NM_L> {
         setValue(NM_L.DESC_ENERGY_SETUP, "Comment votre énergie quotidienne et votre limite sont réglées : BMR ou TDEE (avec le niveau d'activité), limite automatique ou manuelle, et si l'exercice enregistré s'ajoute au budget du jour.");
         setValue(NM_L.DESC_COUNTRY, "Le pays où vous vivez, ou celui où vous avez passé la journée quand le journal l'indique.");
         setValue(NM_L.DESC_NOW, "L'heure actuelle (HH:mm), comme les heures du journal.");
+        setValue(NM_L.DESC_CUSTOM_INSTRUCTIONS, "Les instructions de l'utilisateur à l'assistant (Paramètres → Journal), vides s'il n'y en a pas.");
     }
 }

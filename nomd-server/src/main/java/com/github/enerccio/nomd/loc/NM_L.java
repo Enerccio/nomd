@@ -298,6 +298,7 @@ public enum NM_L implements LocalizationKey {
     LABEL_ESTIMATE_MICRO,
     LABEL_OFF_SYNC_ENABLED,
     LABEL_UPDATE_NOW,
+    LABEL_CUSTOM_INSTRUCTIONS,
     // --- ENUM ---
     ENUM_BUNDLE_STATE_UNINSTALLED,
     ENUM_BUNDLE_STATE_INSTALLED,
@@ -802,6 +803,7 @@ public enum NM_L implements LocalizationKey {
     MSG_OFF_SYNC_SAVED,
     MSG_OFF_SYNC_STARTED,
     MSG_OFF_SYNC_DOWNLOADING,
+    MSG_CUSTOM_INSTRUCTIONS_HINT,
     // --- template variables ---
     DESC_USERNAME,
     DESC_LANGUAGE,
@@ -845,5 +847,6 @@ public enum NM_L implements LocalizationKey {
     DESC_ENERGY_SETUP,
     DESC_COUNTRY,
     DESC_NOW,
+    DESC_CUSTOM_INSTRUCTIONS,
     ;
 }

@@ -26,6 +26,7 @@ import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.VaadinIcon;
 import com.github.enerccio.nomd.ui.components.FormulaField;
+import com.vaadin.flow.component.textfield.TextArea;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.data.value.ValueChangeMode;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -71,6 +72,7 @@ public class DiarySettingsSection {
     private final Span sharesSum = new Span();
     private final Div sharesRows = new Div();
     private final Div gramRows = new Div();
+    private final TextArea customInstructions = new TextArea();
     private TextAreaPopoverComponent systemPrompt;
     private TextAreaPopoverComponent evaluationPrompt;
     private TextAreaPopoverComponent photoPrompt;
@@ -98,7 +100,8 @@ public class DiarySettingsSection {
                     @APILocals(name = "waterHint", type = Span.class),
                     @APILocals(name = "waterRow", type = Div.class),
                     @APILocals(name = "promptsTitle", type = Span.class),
-                    @APILocals(name = "promptsHint", type = Span.class)})
+                    @APILocals(name = "promptsHint", type = Span.class),
+                    @APILocals(name = "instructionsHint", type = Span.class)})
     public Component create() {
         Span groupsTitle = new Span(loc.getValue(NM_L.LABEL_DIARY_GROUPS));
         groupsTitle.addClassName(NomdCssStyles.DIARY_SECTION_TITLE);
@@ -162,13 +165,25 @@ public class DiarySettingsSection {
         promptsTitle.addClassName(NomdCssStyles.DIARY_SECTION_TITLE);
         Span promptsHint = new Span(loc.getValue(NM_L.MSG_DIARY_PROMPTS_HINT));
         promptsHint.addClassName(NomdCssStyles.PROFILE_HINT);
+        customInstructions.setLabel(loc.getValue(NM_L.LABEL_CUSTOM_INSTRUCTIONS));
+        customInstructions.setWidthFull();
+        customInstructions.setMinRows(3);
+        customInstructions.setValueChangeMode(ValueChangeMode.LAZY);
+        customInstructions.addValueChangeListener(e -> {
+            if (e.isFromClient()) {
+                onChange.run();
+            }
+        });
+        customInstructions.addClassName(NomdCssStyles.DIARY_SETTINGS_PROMPT);
+        Span instructionsHint = new Span(loc.getValue(NM_L.MSG_CUSTOM_INSTRUCTIONS_HINT));
+        instructionsHint.addClassName(NomdCssStyles.PROFILE_HINT);
         systemPrompt = promptField(NM_L.LABEL_DIARY_SYSTEM_PROMPT, DiaryPrompts.SYSTEM);
         evaluationPrompt = promptField(NM_L.LABEL_DIARY_EVALUATION_PROMPT, DiaryPrompts.EVALUATION);
         photoPrompt = promptField(NM_L.LABEL_DIARY_PHOTO_PROMPT, DiaryPrompts.PHOTO);
         foodPhotoPrompt = promptField(NM_L.LABEL_FOOD_PHOTO_PROMPT, DiaryPrompts.FOOD_PHOTO);
         reviewSystemPrompt = promptField(NM_L.LABEL_REVIEW_SYSTEM_PROMPT, DiaryPrompts.REVIEW_SYSTEM);
         reviewPrompt = promptField(NM_L.LABEL_REVIEW_PROMPT, DiaryPrompts.REVIEW);
-        layout.add(promptsTitle, promptsHint, systemPrompt, evaluationPrompt, photoPrompt, foodPhotoPrompt,
+        layout.add(promptsTitle, customInstructions, instructionsHint, promptsHint, systemPrompt, evaluationPrompt, photoPrompt, foodPhotoPrompt,
                 reviewSystemPrompt, reviewPrompt);
         layout.addClassName(NomdCssStyles.DIARY_SETTINGS);
         return layout;
@@ -335,6 +350,7 @@ public class DiarySettingsSection {
         waterGoal.setValue(setting.getWaterGoal());
         waterGlass.setValue(setting.getWaterGlass() == WaterTargets.DEFAULT_GLASS ? null : setting.getWaterGlass());
         waterGoal.setPlaceholder(String.valueOf(Math.round(recommendedWater(setting))));
+        customInstructions.setValue(setting.getCustomInstructions() == null ? "" : setting.getCustomInstructions());
         systemPrompt.setValue(setting.getDiarySystemPrompt() == null ? "" : setting.getDiarySystemPrompt());
         evaluationPrompt.setValue(setting.getDiaryEvaluationPrompt() == null ? "" : setting.getDiaryEvaluationPrompt());
         photoPrompt.setValue(setting.getDiaryPhotoPrompt() == null ? "" : setting.getDiaryPhotoPrompt());
@@ -378,6 +394,7 @@ public class DiarySettingsSection {
         setting.setMacroTolerance(macroTolerance.getValue());
         setting.setWaterGoal(waterGoal.getValue());
         setting.setWaterGlass(waterGlass.getValue());
+        setting.setCustomInstructions(customInstructions.getValue());
         setting.setDiarySystemPrompt(prompt(systemPrompt, DiaryPrompts.SYSTEM));
         setting.setDiaryEvaluationPrompt(prompt(evaluationPrompt, DiaryPrompts.EVALUATION));
         setting.setDiaryPhotoPrompt(prompt(photoPrompt, DiaryPrompts.PHOTO));
