@@ -58,7 +58,7 @@ row. Its rows, from the top:
 |---|---|
 | **Biometrics** | the day's measurements: weight, body fat, waist, sleep, heart rate... See [Measurements](biometrics.md) |
 | **Exercise** | the day's exercise, with its calories as a negative number. See [Exercise](exercise.md) |
-| your groups | **Breakfast**, **Lunch**, **Dinner** and **Snacks** at first, with the entries you logged in each. A group's row shows how many entries it has, and its calories and macronutrients |
+| your groups | **Breakfast**, **Lunch**, **Dinner** and **Snacks** at first, with the entries you logged in each. A group's row shows how many entries it has, the weight of its foods (`460 g`, foods logged per unit not counted), and its calories and macronutrients |
 | **Other** | always there: entries without a group, and entries of a group you later removed |
 | **Supplements** | there only when a [supplement stack](../supplements.md) is planned for the day or was taken on it |
 
@@ -145,7 +145,7 @@ eaten there.
 
 Foods of one meal that you eat as one dish (chopped vegetables and a sauce: a salad) can be **grouped**. Select them (Ctrl-click or
 the checkboxes) and choose **Group together** in the right-click menu; nomd asks for a name (*Salad*), which you may leave
-empty. The group is a row of its own in the meal, with its foods under it and their calories and macronutrients summed, at the
+empty. The group is a row of its own in the meal, with its foods under it and their weight, calories and macronutrients summed, at the
 place of its first food.
 
 - A group moves as one: its **arrows**, or **drag** its row into another place or another meal. The arrows of a food in the group

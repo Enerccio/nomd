@@ -114,7 +114,7 @@ public class DiaryTable extends Div {
         private final DiaryEntry entry;
         private final Food food;
         private final Double grams;
-        private final String amountText;
+        private String amountText;
         private final Biometric biometric;
         private Exercise exercise;
         private SupplementStack stack;
@@ -480,6 +480,11 @@ public class DiaryTable extends Div {
         }
         bundles.values().forEach(DiaryTable::sumChildren);
         sumChildren(row);
+        // the meal's and each group's weight: the grams of their foods
+        for (Row bundle : bundles.values()) {
+            bundle.amountText = gramsText(bundle);
+        }
+        row.amountText = gramsText(row);
         return row;
     }
 
@@ -546,6 +551,27 @@ public class DiaryTable extends Div {
         scaled(child, entry.getFood(), entry.getFactor());
         addIngredients(child, 1);
         return child;
+    }
+
+    /** "450 g", the grams of the foods under the row (a group's included), {@code null} when none has grams. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = String.class),
+            parameters = {@APIParameter(name = "row", type = DiaryTable.Row.class)})
+    private String gramsText(Row row) {
+        double grams = totalGrams(row);
+        return grams <= 0 ? null : NutrientFormat.format((double) Math.round(grams), "g", loc.getLocale());
+    }
+
+    private static double totalGrams(Row row) {
+        double grams = 0;
+        for (Row child : row.children) {
+            if (child.kind == Kind.ENTRY) {
+                grams += child.grams == null || child.food == null || child.food.isPerUnit() ? 0 : child.grams;
+            } else if (child.kind == Kind.BUNDLE) {
+                grams += totalGrams(child);
+            }
+        }
+        return grams;
     }
 
     private static void sumChildren(Row row) {

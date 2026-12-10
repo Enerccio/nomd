@@ -11,6 +11,8 @@ struct DiaryView: View {
     @State private var sheet: Sheet?
     @State private var picking = false
     @State private var pickedDate = Date()
+    /// Entries being moved to another meal (an entry, or a group of foods whole) and the meal they are in.
+    @State private var moving: (ids: [String], from: String)?
     @Environment(\.scenePhase) private var scenePhase
 
     enum Sheet: Identifiable {
@@ -63,6 +65,15 @@ struct DiaryView: View {
             .sheet(item: $sheet, onDismiss: { Task { await load() } }) { sheet in
                 sheetView(sheet)
             }
+            .confirmationDialog("Move to another meal",
+                                isPresented: Binding(get: { moving != nil }, set: { if !$0 { moving = nil } }),
+                                titleVisibility: .visible) {
+                if let moving, let diary {
+                    ForEach(groups(diary).filter { $0.key != moving.from }, id: \.key) { target in
+                        Button(target.name) { Task { await move(moving.ids, to: target.key) } }
+                    }
+                }
+            }
             .sheet(isPresented: $picking) {
                 NomdNavigation {
                     DatePicker("Day", selection: $pickedDate, displayedComponents: .date)
@@ -103,10 +114,16 @@ struct DiaryView: View {
         ForEach(allGroups, id: \.key) { group in
             let entries = groupEntries(diary, group.key)
             let units = EntryUnit.units(entries)
-            let rows = MealRow.rows(units)
+            let rows = MealRow.rows(units) + (diary.completed ? [] : [.add])
             Section {
                 ForEach(rows) { row in
                     switch row {
+                    case .add:
+                        Button {
+                            sheet = .add(group: group.key.isEmpty ? nil : group.key)
+                        } label: {
+                            Label("Add food", systemImage: "plus")
+                        }
                     case .single(let entry):
                         entryRow(entry, group: group.key, inBundle: false, diary: diary)
                     case .member(let entry):
@@ -123,18 +140,6 @@ struct DiaryView: View {
                     } else {
                         Task { await arrange(EntryDrag.ids(items), into: group.key, units: units,
                                              at: MealRow.unitOffset(rows, offset)) }
-                    }
-                }
-                if !diary.completed {
-                    Button {
-                        sheet = .add(group: group.key.isEmpty ? nil : group.key)
-                    } label: {
-                        Label("Add food", systemImage: "plus")
-                    }
-                    // an empty meal takes entries here
-                    .dropDestination(for: String.self) { items, _ in
-                        Task { await arrange(EntryDrag.ids(items), into: group.key, units: units, at: units.count) }
-                        return true
                     }
                 }
             } header: {
@@ -257,6 +262,12 @@ struct DiaryView: View {
             .buttonStyle(.plain)
             .swipeActions {
                 Button("Delete", role: .destructive) { Task { await remove(entry) } }
+                if !diary.completed {
+                    Button { moving = ([entry.id], group) } label: {
+                        Label("Move", systemImage: "arrow.up.arrow.down")
+                    }
+                    .tint(.indigo)
+                }
             }
             .swipeActions(edge: .leading) {
                 if !diary.completed {
@@ -300,6 +311,14 @@ struct DiaryView: View {
             BundleRow(name: name, members: members)
         }
         .buttonStyle(.plain)
+        .swipeActions {
+            if !diary.completed {
+                Button { moving = (members.map(\.id), group) } label: {
+                    Label("Move", systemImage: "arrow.up.arrow.down")
+                }
+                .tint(.indigo)
+            }
+        }
         .swipeActions(edge: .leading) {
             if !diary.completed {
                 Button { sheet = .copy(entries: members.map(\.id), group: group) } label: {
@@ -507,6 +526,13 @@ struct DiaryView: View {
         }
     }
 
+    /// Moves entries (a group of foods whole) to the end of another meal.
+    private func move(_ ids: [String], to group: String) async {
+        guard let diary else { return }
+        let units = EntryUnit.units(groupEntries(diary, group))
+        await arrange(ids, into: group, units: units, at: units.count)
+    }
+
     /// Puts entries into a group of foods of the meal at a place among its foods; those not in it join it.
     private func join(_ ids: [String], into group: String, units: [EntryUnit], bundle: String, at index: Int) async {
         guard let diary, !diary.completed else { return }
@@ -585,6 +611,9 @@ private struct GroupHeader<Trailing: View>: View {
             Text(name)
             Spacer()
             if !entries.isEmpty {
+                if let grams = MealGrams.total(entries) {
+                    Text(Format.number(grams, decimals: 0) + " g").monospacedDigit().foregroundStyle(.secondary)
+                }
                 Text(Format.kcal(entries.compactMap(\.energy).reduce(0, +))).monospacedDigit()
             }
             trailing
@@ -606,16 +635,19 @@ enum EntryDrag {
     }
 }
 
-/// A row of a meal's list: an entry on its own, a group of foods, or an entry under its group.
+/// A row of a meal's list: an entry on its own, a group of foods, an entry under its group, or Add food at the end
+/// (a row of the list too, so that a meal without foods takes a food dropped on it).
 enum MealRow: Identifiable {
     case single(DiaryEntry)
     case bundle(key: String, name: String?, members: [DiaryEntry])
     case member(DiaryEntry)
+    case add
 
     var id: String {
         switch self {
         case .single(let entry), .member(let entry): entry.id
         case .bundle(let key, _, _): "bundle-" + key
+        case .add: "add"
         }
     }
 
@@ -637,7 +669,7 @@ enum MealRow: Identifiable {
             switch row {
             case .member: index += 1
             case .bundle(let key, _, _): return (key, index)
-            case .single: return nil
+            case .single, .add: return nil
             }
         }
         return nil
@@ -645,7 +677,12 @@ enum MealRow: Identifiable {
 
     /// The unit before which something dropped at a row's place goes: between a group's entries is after the group.
     static func unitOffset(_ rows: [MealRow], _ offset: Int) -> Int {
-        rows.prefix(offset).filter { if case .member = $0 { false } else { true } }.count
+        rows.prefix(offset).filter {
+            switch $0 {
+            case .member, .add: false
+            default: true
+            }
+        }.count
     }
 }
 
@@ -663,9 +700,20 @@ struct BundleRow: View {
             }
             .foregroundStyle(Color.accentColor)
             Spacer()
+            if let grams = MealGrams.total(members) {
+                Text(Format.number(grams, decimals: 0) + " g").monospacedDigit().foregroundStyle(.secondary)
+            }
             Text(Format.number(members.compactMap(\.energy).reduce(0, +), decimals: 0)).monospacedDigit()
         }
         .contentShape(Rectangle())
+    }
+}
+
+/// The weight of foods eaten together (a meal, a group of foods): the sum of their grams, `nil` when none has grams.
+enum MealGrams {
+    static func total(_ entries: [DiaryEntry]) -> Double? {
+        let grams = entries.compactMap(\.grams).reduce(0, +)
+        return grams > 0 ? grams : nil
     }
 }
 
