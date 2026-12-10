@@ -1,6 +1,7 @@
 package com.github.enerccio.nomd.ui.workspace.parts;
 
 import com.github.enerccio.llm.commons.domain.model.impl.AI;
+import com.github.enerccio.llm.commons.domain.model.impl.Resource;
 import com.github.enerccio.llm.commons.domain.service.AIService;
 import com.github.enerccio.llm.commons.test.PlatformUITestBase;
 import com.github.enerccio.llm.commons.test.llm.MockLLMResponse;
@@ -19,6 +20,8 @@ import org.apache.pdfbox.pdmodel.font.Standard14Fonts;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
 import java.time.LocalDate;
 import java.util.List;
@@ -84,6 +87,35 @@ class BloodworkUITest extends PlatformUITestBase {
     }
 
     @Test
+    void filesAddedInTheEditorAreKeptWithTheReportAndRemoved() throws Exception {
+        login();
+        BloodworkPart part = new BloodworkPart(null);
+        UI.getCurrent().add(part.create());
+        part.editForTest(new LabReport());
+        part.addFileForTest("page 1.png", png());
+        part.addFileForTest("report.pdf", pdf("S_Natrium 143 mmol/l"));
+        // neither a PDF nor a picture: refused
+        part.addFileForTest("notes.txt", "not a picture".getBytes());
+        part.saveForTest(LocalDate.of(2026, 6, 1), "sodium", "143");
+
+        LabReport saved = part.editedForTest();
+        assertThat(saved.getId()).isNotNull();
+        assertThat(labReportService.files(saved)).extracting(Resource::getMimeType)
+                .containsExactly("image/jpeg", "application/pdf");
+
+        String first = saved.getFiles().getFirst();
+        LabReport less = labReportService.removeFile(saved, first);
+        assertThat(less.getFiles()).doesNotContain(first).hasSize(1);
+        assertThat(labReportService.files(labReportService.reports().getFirst())).hasSize(1);
+    }
+
+    private static byte[] png() throws Exception {
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        ImageIO.write(new BufferedImage(40, 30, BufferedImage.TYPE_INT_RGB), "png", out);
+        return out.toByteArray();
+    }
+
+    @Test
     void resultsKeepTheirRangeAndTheHistoryIsInOrder() throws Exception {
         login();
         labReportService.saveReport(report(LocalDate.of(2026, 5, 1),
@@ -140,8 +172,11 @@ class BloodworkUITest extends PlatformUITestBase {
                           {"marker": "nonsense", "name": "S_Other", "text": "negative"}
                         ]}"""),
                 MockLLMResponse.text("Filled 4 results."));
-        AtomicReference<LabReport> filled = new AtomicReference<>();
-        BloodworkFilesDialog dialog = new BloodworkFilesDialog(filled::set);
+        record Filled(LabReport report, List<LabReportService.NewFile> files) {
+        }
+        AtomicReference<Filled> filled = new AtomicReference<>();
+        BloodworkFilesDialog dialog = new BloodworkFilesDialog((report, files) -> filled.set(new Filled(report,
+                files)));
         dialog.open();
 
         dialog.readForTest(Map.of("report.pdf", pdf("S_Natrium 143 mmol/l 137 - 145")), "");
@@ -151,7 +186,7 @@ class BloodworkUITest extends PlatformUITestBase {
         }
         MockVaadin.clientRoundtrip();
 
-        LabReport report = filled.get();
+        LabReport report = filled.get().report();
         assertThat(report).isNotNull();
         assertThat(report.getId()).isNull();
         assertThat(report.getDay()).isEqualTo(LocalDate.of(2026, 4, 22));
@@ -166,8 +201,15 @@ class BloodworkUITest extends PlatformUITestBase {
         // nothing is saved until the user saves it
         assertThat(labReportService.reports()).isEmpty();
 
-        // saved, the tests without a marker become the user's own markers
-        LabReport saved = labReportService.saveReport(report);
+        // the PDF read comes along, to be kept with the report
+        assertThat(filled.get().files()).extracting(LabReportService.NewFile::name).containsExactly("report.pdf");
+
+        // saved, the tests without a marker become the user's own markers, and the PDF is kept
+        LabReport saved = labReportService.saveReport(report, filled.get().files());
+        assertThat(labReportService.files(saved)).singleElement().satisfies(file -> {
+            assertThat(file.getOriginalName()).isEqualTo("report.pdf");
+            assertThat(file.getMimeType()).isEqualTo("application/pdf");
+        });
         assertThat(saved.getResults()).allSatisfy(result -> assertThat(result.marker()).isNotNull());
         assertThat(labReportService.ownMarkers()).extracting(OwnLabMarker::name)
                 .containsExactly("S_Made-up marker", "S_Other");

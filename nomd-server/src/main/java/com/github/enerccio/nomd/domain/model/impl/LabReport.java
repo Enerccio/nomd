@@ -48,6 +48,11 @@ public class LabReport extends ExtendableEntity {
     @Transient
     private String results;
 
+    /** JSON array of the uuids of the report's files (the lab's PDF, photos of its pages), resources of the user. */
+    @ExtendedAttribute
+    @Transient
+    private String files;
+
     public LocalDate getDay() {
         return day == null ? null : DayKeys.parse(day);
     }
@@ -86,5 +91,14 @@ public class LabReport extends ExtendableEntity {
 
     public void setResults(List<LabResult> results) {
         this.results = JsonLists.write(results);
+    }
+
+    /** The uuids of the report's files, in the order added. */
+    public List<String> getFiles() {
+        return JsonLists.read(files, String.class);
+    }
+
+    public void setFiles(List<String> files) {
+        this.files = JsonLists.write(files);
     }
 }

@@ -1448,14 +1448,14 @@ the question micronutrient tracking exists to answer. Interpretation stays with 
 each other.
 
 **Built** (the Bloodwork tab, `BloodworkPart`): a report per blood draw (`LabReport`: the day the blood was taken,
-required, a column; the time, the lab, a note and the results as JSON), typed in or read by the language model from the
+required, a column; the time, the lab, a note, the results as JSON and the uuids of its files: the lab's PDF and photos, resources linked to it), typed in or read by the language model from the
 lab's PDF or photos (`BloodworkFilesDialog`, `labReportFromDocuments`, the tool `fill_report`). The model's report comes
 back unsaved: the user checks it and saves it. A result keeps the marker's code, the printed name, the value (or a text
 such as "<0.5"), the unit and the lab's range; the flag low/high is computed from that range. Markers are a catalog
 (`LabMarker`, 63 common ones in 13 groups, translated) plus the user's own (`OwnLabMarker` in the user's settings: a
 test the catalog lacks becomes one when its report is saved; renamed, given a unit and group, removed when unused). A
 graph shows one marker over the reports with its range, in the unit of its latest result. Not built yet from the plan
-below: keeping the PDF with the report, remembering a lab's names without the model, LOINC codes, a canonical unit
+below: remembering a lab's names without the model, LOINC codes, a canonical unit
 across labs, the links to nutrition, and the API, MCP, iPhone and data file for reports.
 
 **Input: the lab's PDF.** Czech labs send a report like this (sections Biochemie, Endokrinologie, Hematologie →

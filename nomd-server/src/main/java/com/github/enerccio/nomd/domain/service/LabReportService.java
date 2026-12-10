@@ -1,5 +1,6 @@
 package com.github.enerccio.nomd.domain.service;
 
+import com.github.enerccio.llm.commons.domain.model.impl.Resource;
 import com.github.enerccio.llm.commons.domain.service.ExtendableService;
 import com.github.enerccio.nomd.domain.collections.LabCategory;
 import com.github.enerccio.nomd.domain.collections.LabMarker;
@@ -28,6 +29,10 @@ public interface LabReportService extends ExtendableService<LabReport, LabReport
         public String unit() {
             return catalog != null ? catalog.getUnit() : own.unit();
         }
+    }
+
+    /** A file added to a report: the lab's PDF or a photo of a page. */
+    record NewFile(String name, byte[] content) {
     }
 
     /** A marker's value in one report. */
@@ -65,6 +70,20 @@ public interface LabReportService extends ExtendableService<LabReport, LabReport
      * @throws IllegalArgumentException when the day is missing or a result's marker is unknown
      */
     LabReport saveReport(LabReport report) throws Exception;
+
+    /**
+     * Saves the report as {@link #saveReport(LabReport)} and keeps the files added with it (a PDF as it is, an image
+     * as a picture), linked to it.
+     *
+     * @throws IllegalArgumentException when a file is neither a PDF nor an image
+     */
+    LabReport saveReport(LabReport report, List<NewFile> added) throws Exception;
+
+    /** The report's files that are still there, in the order added. */
+    List<Resource> files(LabReport report) throws Exception;
+
+    /** Takes the file off the report and moves it to the trash. */
+    LabReport removeFile(LabReport report, String uuid) throws Exception;
 
     /** The marker's results in the user's reports, the earliest day first. */
     List<Point> history(String marker) throws Exception;

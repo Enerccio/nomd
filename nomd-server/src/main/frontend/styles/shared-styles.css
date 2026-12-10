@@ -2094,3 +2094,26 @@
     flex-direction: column;
     gap: var(--lumo-space-s);
 }
+
+.bloodwork-files-title {
+    font-size: var(--lumo-font-size-s);
+    color: var(--lumo-secondary-text-color);
+}
+
+.bloodwork-files {
+    display: flex;
+    flex-direction: column;
+    gap: var(--lumo-space-xs);
+}
+
+.bloodwork-file {
+    display: flex;
+    align-items: center;
+    gap: var(--lumo-space-s);
+}
+
+.bloodwork-file vaadin-icon {
+    flex: none;
+    color: var(--lumo-secondary-text-color);
+}
+

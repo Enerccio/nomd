@@ -15,6 +15,7 @@ import com.github.enerccio.llm.commons.utils.UIUtils;
 import com.github.enerccio.nomd.domain.assistant.Documents;
 import com.github.enerccio.nomd.domain.model.impl.LabReport;
 import com.github.enerccio.nomd.domain.service.DiaryAssistantService;
+import com.github.enerccio.nomd.domain.service.LabReportService;
 import com.github.enerccio.nomd.loc.NM_L;
 import com.github.enerccio.nomd.ui.NomdCssStyles;
 import com.github.enerccio.nomd.ui.workspace.diary.PhotoLogDialog;
@@ -41,7 +42,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.function.Consumer;
+import java.util.function.BiConsumer;
 
 /**
  * Reading a blood test report from the lab's PDF or photos of its pages: the language model fills a report, which the
@@ -60,9 +61,11 @@ public class BloodworkFilesDialog extends Dialog {
     @Autowired
     private DiaryAssistantService assistantService;
 
-    private final Consumer<LabReport> onFilled;
+    private final BiConsumer<LabReport, List<LabReportService.NewFile>> onFilled;
     private final Map<String, byte[]> photos = new LinkedHashMap<>();
     private final Map<String, Documents.Document> documents = new LinkedHashMap<>();
+    /** The PDFs as uploaded, kept with the report. */
+    private final Map<String, byte[]> pdfs = new LinkedHashMap<>();
     private final Upload upload = new Upload();
     private final Div picked = new Div();
     private final TextArea description = new TextArea();
@@ -71,7 +74,8 @@ public class BloodworkFilesDialog extends Dialog {
     private volatile boolean working;
     private volatile boolean cancelled;
 
-    public BloodworkFilesDialog(Consumer<LabReport> onFilled) {
+    /** @param onFilled gets the report filled (not saved) and the files read, to keep with it */
+    public BloodworkFilesDialog(BiConsumer<LabReport, List<LabReportService.NewFile>> onFilled) {
         this.onFilled = onFilled;
         create();
     }
@@ -124,6 +128,7 @@ public class BloodworkFilesDialog extends Dialog {
         if (Documents.isPdf(data)) {
             try {
                 documents.put(name, Documents.read(name, data));
+                pdfs.put(name, data);
             } catch (IOException e) {
                 Notification.show(loc.getValue(NM_L.ERROR_NOT_A_PDF).formatted(name));
                 return;
@@ -217,7 +222,8 @@ public class BloodworkFilesDialog extends Dialog {
 
     @PublicAPI(from = "0.1.0",
             returns = @APIReturn(type = void.class),
-            parameters = {@APIParameter(name = "answer", type = DiaryAssistantService.LabReportAnswer.class)})
+            parameters = {@APIParameter(name = "answer", type = DiaryAssistantService.LabReportAnswer.class)},
+            locals = {@APILocals(name = "files", type = List.class)})
     private void finish(DiaryAssistantService.LabReportAnswer answer) {
         setWorking(false);
         if (answer.report() == null) {
@@ -228,7 +234,10 @@ public class BloodworkFilesDialog extends Dialog {
             Notification.show(answer.text(), 8000, Notification.Position.BOTTOM_START);
         }
         close();
-        onFilled.accept(answer.report());
+        List<LabReportService.NewFile> files = new ArrayList<>();
+        pdfs.forEach((name, data) -> files.add(new LabReportService.NewFile(name, data)));
+        photos.forEach((name, data) -> files.add(new LabReportService.NewFile(name, data)));
+        onFilled.accept(answer.report(), files);
     }
 
     @PublicAPI(from = "0.1.0",

@@ -1,6 +1,11 @@
 package com.github.enerccio.nomd.ui.workspace.parts;
 
 import com.github.enerccio.llm.commons.CssStyles;
+import com.github.enerccio.llm.commons.domain.model.impl.Resource;
+import com.github.enerccio.llm.commons.domain.service.ResourceService;
+import com.github.enerccio.llm.commons.ui.JavascriptLibrary;
+import com.github.enerccio.nomd.domain.assistant.Documents;
+import com.github.enerccio.nomd.ui.workspace.diary.PhotoLogDialog;
 import com.github.enerccio.llm.commons.domain.traits.*;
 import com.github.enerccio.llm.commons.loc.L;
 import com.github.enerccio.llm.commons.loc.Localization;
@@ -24,6 +29,8 @@ import com.vaadin.flow.component.combobox.ComboBox;
 import com.vaadin.flow.component.datepicker.DatePicker;
 import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.grid.GridVariant;
+import com.vaadin.flow.component.html.Anchor;
+import com.vaadin.flow.component.html.AnchorTarget;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H3;
 import com.vaadin.flow.component.html.Span;
@@ -32,9 +39,16 @@ import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.textfield.TextArea;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.component.timepicker.TimePicker;
+import com.vaadin.flow.component.upload.Upload;
+import com.vaadin.flow.server.streams.DownloadResponse;
+import com.vaadin.flow.server.streams.InMemoryUploadHandler;
+import com.vaadin.flow.server.streams.InputStreamDownloadCallback;
+import com.vaadin.flow.server.streams.InputStreamDownloadHandler;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Configurable;
 
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
 import java.time.LocalDate;
@@ -66,6 +80,9 @@ public class BloodworkPart implements WorkspaceComponent {
     @Autowired
     private LabReportService labReportService;
 
+    @Autowired
+    private ResourceService resourceService;
+
     private final Workspace workspace;
     private final Grid<LabReport> reports = new Grid<>();
     private final Span empty = new Span();
@@ -80,6 +97,10 @@ public class BloodworkPart implements WorkspaceComponent {
     private final TextField lab = new TextField();
     private final TextArea note = new TextArea();
     private final Div rows = new Div();
+    private final Div files = new Div();
+    private final Upload fileUpload = new Upload();
+    /** Files added to the report in the editor and not saved yet, by name (a PDF as it is, a photo as a picture). */
+    private final Map<String, byte[]> pending = new LinkedHashMap<>();
     private final Button delete = new Button();
     private final List<ResultRow> resultRows = new ArrayList<>();
     private List<LabReportService.Marker> markers = List.of();
@@ -152,6 +173,7 @@ public class BloodworkPart implements WorkspaceComponent {
     @PublicAPI(from = "0.1.0",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "fields", type = Div.class),
+                    @APILocals(name = "filesTitle", type = Span.class),
                     @APILocals(name = "headings", type = Div.class),
                     @APILocals(name = "heading", type = NM_L.class),
                     @APILocals(name = "add", type = Button.class),
@@ -171,6 +193,16 @@ public class BloodworkPart implements WorkspaceComponent {
         fields.addClassName(NomdCssStyles.SUPPLEMENTS_FIELDS);
         note.setLabel(loc.getValue(NM_L.LABEL_NOTE));
         note.setWidthFull();
+        Span filesTitle = new Span(loc.getValue(NM_L.LABEL_REPORT_FILES));
+        filesTitle.addClassName(NomdCssStyles.BLOODWORK_FILES_TITLE);
+        files.addClassName(NomdCssStyles.BLOODWORK_FILES);
+        fileUpload.setUploadHandler(new InMemoryUploadHandler((metadata, data) -> addFile(metadata.fileName(),
+                data)));
+        fileUpload.setAcceptedFileExtensions(".pdf", ".jpg", ".jpeg", ".png", ".webp", ".gif");
+        fileUpload.setUploadButton(new Button(loc.getValue(NM_L.LABEL_ADD_PHOTOS_OR_PDF),
+                VaadinIcon.UPLOAD.create()));
+        fileUpload.addClassName(NomdCssStyles.DIARY_PHOTO_UPLOAD);
+        JavascriptLibrary.forwardPastedImages(editor.getElement(), fileUpload.getElement(), true);
 
         Div headings = new Div();
         headings.addClassNames(NomdCssStyles.BLOODWORK_ROW, NomdCssStyles.BLOODWORK_HEADINGS);
@@ -191,7 +223,7 @@ public class BloodworkPart implements WorkspaceComponent {
         Div buttons = new Div(delete, save);
         buttons.addClassName(NomdCssStyles.SUPPLEMENTS_BUTTONS);
 
-        editor.add(title, fields, note, rows, add, buttons);
+        editor.add(title, fields, note, filesTitle, files, fileUpload, rows, add, buttons);
         editor.addClassName(NomdCssStyles.SUPPLEMENTS_EDITOR);
         editor.setVisible(false);
     }
@@ -400,8 +432,111 @@ public class BloodworkPart implements WorkspaceComponent {
         if (report.getResults().isEmpty()) {
             addRow(null);
         }
+        pending.clear();
+        fileUpload.clearFileList();
+        showFiles();
         delete.setVisible(report.getId() != null);
         editor.setVisible(true);
+    }
+
+    /** A file added in the editor: kept with the report when it is saved. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "name", type = String.class),
+                    @APIParameter(name = "data", type = byte[].class)},
+            locals = {@APILocals(name = "e", type = IOException.class)})
+    private void addFile(String name, byte[] data) {
+        if (Documents.isPdf(data)) {
+            pending.put(name, data);
+        } else {
+            try {
+                pending.put(name, PhotoLogDialog.scaled(data, PhotoLogDialog.MAX_SIDE));
+            } catch (IOException e) {
+                Notification.show(loc.getValue(NM_L.ERROR_NOT_AN_IMAGE).formatted(name));
+                return;
+            }
+        }
+        showFiles();
+    }
+
+    /** The report's files (each opens in a new tab) and the ones added but not saved yet, each with a remove button. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            locals = {@APILocals(name = "resource", type = Resource.class),
+                    @APILocals(name = "e", type = Exception.class),
+                    @APILocals(name = "name", type = String.class)})
+    private void showFiles() {
+        files.removeAll();
+        try {
+            if (edited != null && edited.getId() != null) {
+                for (Resource resource : labReportService.files(edited)) {
+                    files.add(fileLine(fileLink(resource), () -> removeSaved(resource)));
+                }
+            }
+        } catch (Exception e) {
+            UIUtils.internalServerError(loc, e);
+        }
+        for (String name : List.copyOf(pending.keySet())) {
+            files.add(fileLine(new Span(loc.getValue(NM_L.MSG_FILE_NOT_SAVED).formatted(name)), () -> {
+                pending.remove(name);
+                showFiles();
+            }));
+        }
+        files.setVisible(files.getComponentCount() > 0);
+    }
+
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = Component.class),
+            parameters = {@APIParameter(name = "shown", type = Component.class),
+                    @APIParameter(name = "remove", type = Runnable.class)},
+            locals = {@APILocals(name = "button", type = Button.class),
+                    @APILocals(name = "line", type = Div.class)})
+    private Component fileLine(Component shown, Runnable remove) {
+        Button button = new Button(VaadinIcon.CLOSE_SMALL.create(), e -> remove.run());
+        button.addThemeVariants(ButtonVariant.LUMO_TERTIARY_INLINE, ButtonVariant.LUMO_ERROR);
+        button.setTooltipText(loc.getValue(L.LABEL_REMOVE));
+        Div line = new Div(VaadinIcon.FILE_TEXT_O.create(), shown, button);
+        line.addClassName(NomdCssStyles.BLOODWORK_FILE);
+        return line;
+    }
+
+    /** A link that opens the file in a new tab. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = Anchor.class),
+            parameters = {@APIParameter(name = "resource", type = Resource.class)},
+            locals = {@APILocals(name = "name", type = String.class),
+                    @APILocals(name = "link", type = Anchor.class)})
+    private Anchor fileLink(Resource resource) {
+        String name = resource.getOriginalName() == null || resource.getOriginalName().isBlank() ? resource.getUuid()
+                : resource.getOriginalName();
+        Anchor link = new Anchor(new InputStreamDownloadHandler((InputStreamDownloadCallback) event -> {
+            byte[] data;
+            try {
+                data = resourceService.getResourceData(resource);
+            } catch (IOException e) {
+                throw e;
+            } catch (Exception e) {
+                throw new IOException(e);
+            }
+            return new DownloadResponse(new ByteArrayInputStream(data),
+                    name.replaceAll("[\\\\/:*?\"<>|\\p{Cntrl}]", "_"),
+                    resource.getMimeType() == null ? "application/octet-stream" : resource.getMimeType(), data.length);
+        }).inline(), name);
+        link.setTarget(AnchorTarget.BLANK);
+        return link;
+    }
+
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "resource", type = Resource.class)},
+            locals = {@APILocals(name = "e", type = Exception.class)})
+    private void removeSaved(Resource resource) {
+        try {
+            edited = labReportService.removeFile(edited, resource.getUuid());
+            showFiles();
+        } catch (Exception e) {
+            UIUtils.internalServerError(loc, e);
+        }
     }
 
     @PublicAPI(from = "0.1.0",
@@ -448,6 +583,7 @@ public class BloodworkPart implements WorkspaceComponent {
             locals = {@APILocals(name = "results", type = List.class),
                     @APILocals(name = "row", type = BloodworkPart.ResultRow.class),
                     @APILocals(name = "result", type = LabResult.class),
+                    @APILocals(name = "added", type = List.class),
                     @APILocals(name = "e", type = Exception.class)})
     private void save() {
         try {
@@ -473,7 +609,9 @@ public class BloodworkPart implements WorkspaceComponent {
             edited.setLab(lab.getValue());
             edited.setNote(note.getValue());
             edited.setResults(results);
-            edited = labReportService.saveReport(edited);
+            List<LabReportService.NewFile> added = new ArrayList<>();
+            pending.forEach((name, data) -> added.add(new LabReportService.NewFile(name, data)));
+            edited = labReportService.saveReport(edited, added);
             Notification.show(loc.getValue(NM_L.MSG_LAB_REPORT_SAVED));
             refresh();
             edit(edited);
@@ -500,12 +638,18 @@ public class BloodworkPart implements WorkspaceComponent {
         });
     }
 
-    /** The report the model filled from files: opened unsaved, for the user to check and save. */
+    /** The report the model filled from files: opened unsaved with its files, for the user to check and save. */
     @PublicAPI(from = "0.1.0",
             returns = @APIReturn(type = void.class),
-            parameters = {@APIParameter(name = "report", type = LabReport.class)})
-    private void filled(LabReport report) {
+            parameters = {@APIParameter(name = "report", type = LabReport.class),
+                    @APIParameter(name = "read", type = List.class)},
+            locals = {@APILocals(name = "file", type = LabReportService.NewFile.class)})
+    private void filled(LabReport report, List<LabReportService.NewFile> read) {
         edit(report);
+        for (LabReportService.NewFile file : read) {
+            pending.put(file.name(), file.content());
+        }
+        showFiles();
         Notification.show(loc.getValue(NM_L.MSG_LAB_REPORT_FILLED));
     }
 
@@ -547,6 +691,22 @@ public class BloodworkPart implements WorkspaceComponent {
             resultRows.getFirst().fillForTest(marker, value);
         }
         save();
+    }
+
+    /** For tests: adds a file as if uploaded in the editor. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "name", type = String.class),
+                    @APIParameter(name = "data", type = byte[].class)})
+    public void addFileForTest(String name, byte[] data) {
+        addFile(name, data);
+    }
+
+    /** For tests: the report in the editor. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = LabReport.class))
+    public LabReport editedForTest() {
+        return edited;
     }
 
     /** For tests: the marker graphed and whether the graph is shown. */

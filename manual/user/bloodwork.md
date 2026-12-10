@@ -38,6 +38,10 @@ results it left out because they were in other units.
 | **Lab** | the lab |
 | **Note** | anything else: fasting, a cold, a new supplement |
 
+**The lab's report** lists the files kept with the report: the lab's PDF or photos of its pages. A click opens one in
+a new tab. Add more with **Add photos or PDF** (or paste a picture); they are kept when you **Save**, and until then they
+say *(not saved yet)*. The × next to a file takes it off the report and moves it to the [Trash](trash.md).
+
 Below these come the **results**, one per row. Each row has:
 
 - **Marker**: what was measured. Pick it from nomd's list, which is grouped as blood count, white cell differential,
@@ -68,7 +72,7 @@ The model transcribes the report:
 
 A test nomd has no marker for keeps the name the report printed, and becomes one of your own markers when you save.
 
-The report opens in the editor **unsaved**. Check it against the lab's report, correct what needs it, and **Save**.
+The report opens in the editor **unsaved**, with the files you gave it under **The lab's report**. Check it against the lab's report, correct what needs it, and **Save**.
 
 The model only copies what the report prints; it never fills in a value. A PDF with text works with any model with tool
 calls. Photos and scanned PDFs need a **Multimodal** model.

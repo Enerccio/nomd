@@ -326,6 +326,7 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_BELOW_RANGE, "基準値未満");
         setValue(NM_L.LABEL_ABOVE_RANGE, "基準値超過");
         setValue(NM_L.LABEL_READ_REPORT, "結果を読み取る");
+        setValue(NM_L.LABEL_REPORT_FILES, "検査機関の結果");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "アンインストール済み");
@@ -925,6 +926,7 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_NO_MARKER_RESULTS, "まだ描くデータがありません。");
         setValue(NM_L.MSG_MARKER_OTHER_UNITS, "他の単位の結果 %d 件は描画されません。");
         setValue(NM_L.MSG_LAB_WORKING, "検査結果を読み取っています…");
+        setValue(NM_L.MSG_FILE_NOT_SAVED, "%s（未保存）");
         setValue(NM_L.DESC_USERNAME, "あなたの名前：アカウントの氏名。ない場合はログイン名。");
         setValue(NM_L.DESC_LANGUAGE, "インターフェースの言語。回答に使う言語です。");
         setValue(NM_L.DESC_TODAY, "今日の日付。");

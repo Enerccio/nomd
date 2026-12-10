@@ -326,6 +326,7 @@ public class NomdLocalizationBundleSK extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_BELOW_RANGE, "Pod rozsahom");
         setValue(NM_L.LABEL_ABOVE_RANGE, "Nad rozsahom");
         setValue(NM_L.LABEL_READ_REPORT, "Prečítať správu");
+        setValue(NM_L.LABEL_REPORT_FILES, "Správa z laboratória");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Odinštalované");
@@ -925,6 +926,7 @@ public class NomdLocalizationBundleSK extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_NO_MARKER_RESULTS, "Zatiaľ žiadne hodnoty na vykreslenie.");
         setValue(NM_L.MSG_MARKER_OTHER_UNITS, "%d výsledkov v iných jednotkách nie je vykreslených.");
         setValue(NM_L.MSG_LAB_WORKING, "Čítam správu…");
+        setValue(NM_L.MSG_FILE_NOT_SAVED, "%s (zatiaľ neuložené)");
         setValue(NM_L.DESC_USERNAME, "Vaše meno: celé meno vášho účtu, inak prihlasovacie meno.");
         setValue(NM_L.DESC_LANGUAGE, "Jazyk rozhrania, v ktorom sa má odpovedať.");
         setValue(NM_L.DESC_TODAY, "Dnešný dátum.");

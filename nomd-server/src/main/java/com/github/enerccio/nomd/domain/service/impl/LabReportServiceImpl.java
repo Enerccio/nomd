@@ -1,6 +1,9 @@
 package com.github.enerccio.nomd.domain.service.impl;
 
+import com.github.enerccio.llm.commons.domain.model.impl.Resource;
+import com.github.enerccio.llm.commons.domain.service.ResourceService;
 import com.github.enerccio.llm.commons.domain.service.SettingService;
+import com.github.enerccio.nomd.domain.assistant.Documents;
 import com.github.enerccio.llm.commons.domain.service.impl.ExtendableServiceImpl;
 import com.github.enerccio.llm.commons.domain.traits.CommonTx;
 import com.github.enerccio.llm.commons.domain.traits.CommonTxReadOnly;
@@ -25,6 +28,9 @@ public class LabReportServiceImpl extends ExtendableServiceImpl<LabReport, LabRe
 
     @Autowired
     private SettingService settingService;
+
+    @Autowired
+    private ResourceService resourceService;
 
     @Override
     @CommonTxReadOnly
@@ -125,6 +131,57 @@ public class LabReportServiceImpl extends ExtendableServiceImpl<LabReport, LabRe
             setting.setLabMarkers(markers);
             settingService.save(setting);
         }
+    }
+
+    @Override
+    @CommonTx
+    public LabReport saveReport(LabReport report, List<NewFile> added) throws Exception {
+        List<Resource> uploaded = new ArrayList<>();
+        for (NewFile file : added == null ? List.<NewFile>of() : added) {
+            if (Documents.isPdf(file.content())) {
+                uploaded.add(resourceService.upload(file.name(), file.content(), "application/pdf"));
+            } else {
+                uploaded.add(resourceService.uploadImage(file.name(), file.content()));
+            }
+        }
+        List<String> files = report.getFiles();
+        for (Resource resource : uploaded) {
+            if (!files.contains(resource.getUuid())) {
+                files.add(resource.getUuid());
+            }
+        }
+        report.setFiles(files);
+        LabReport saved = saveReport(report);
+        for (Resource resource : uploaded) {
+            resourceService.link(resource, LabReport.class, saved.getId());
+        }
+        return saved;
+    }
+
+    @Override
+    @CommonTxReadOnly
+    public List<Resource> files(LabReport report) throws Exception {
+        List<Resource> found = new ArrayList<>();
+        for (String uuid : report.getFiles()) {
+            Resource resource = resourceService.findForUser(uuid);
+            if (resource != null) {
+                found.add(resource);
+            }
+        }
+        return found;
+    }
+
+    @Override
+    @CommonTx
+    public LabReport removeFile(LabReport report, String uuid) throws Exception {
+        List<String> files = report.getFiles();
+        if (!files.remove(uuid)) {
+            return report;
+        }
+        report.setFiles(files);
+        LabReport saved = report.getId() == null ? report : save(report);
+        resourceService.softDelete(List.of(uuid));
+        return saved;
     }
 
     @Override

@@ -316,6 +316,7 @@ public enum NM_L implements LocalizationKey {
     LABEL_BELOW_RANGE,
     LABEL_ABOVE_RANGE,
     LABEL_READ_REPORT,
+    LABEL_REPORT_FILES,
     // --- ENUM ---
     ENUM_BUNDLE_STATE_UNINSTALLED,
     ENUM_BUNDLE_STATE_INSTALLED,
@@ -915,6 +916,7 @@ public enum NM_L implements LocalizationKey {
     MSG_NO_MARKER_RESULTS,
     MSG_MARKER_OTHER_UNITS,
     MSG_LAB_WORKING,
+    MSG_FILE_NOT_SAVED,
     // --- template variables ---
     DESC_USERNAME,
     DESC_LANGUAGE,

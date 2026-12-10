@@ -326,6 +326,7 @@ public class NomdLocalizationBundleIT extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_BELOW_RANGE, "Sotto il range");
         setValue(NM_L.LABEL_ABOVE_RANGE, "Sopra il range");
         setValue(NM_L.LABEL_READ_REPORT, "Leggi il referto");
+        setValue(NM_L.LABEL_REPORT_FILES, "Referto del laboratorio");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Disinstallato");
@@ -925,6 +926,7 @@ public class NomdLocalizationBundleIT extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_NO_MARKER_RESULTS, "Nessun valore da disegnare ancora.");
         setValue(NM_L.MSG_MARKER_OTHER_UNITS, "%d risultati in altre unità non sono disegnati.");
         setValue(NM_L.MSG_LAB_WORKING, "Lettura del referto…");
+        setValue(NM_L.MSG_FILE_NOT_SAVED, "%s (non ancora salvato)");
         setValue(NM_L.DESC_USERNAME, "Il tuo nome: il nome completo del tuo account, altrimenti il nome di accesso.");
         setValue(NM_L.DESC_LANGUAGE, "La lingua dell'interfaccia, quella in cui rispondere.");
         setValue(NM_L.DESC_TODAY, "La data di oggi.");

@@ -330,4 +330,7 @@ public final class NomdCssStyles {
     public static final String BLOODWORK_FLAG_HIGH = "bloodwork-flag-high";
     public static final String BLOODWORK_FLAGGED = "bloodwork-flagged";
     public static final String BLOODWORK_MARKERS = "bloodwork-markers";
+    public static final String BLOODWORK_FILES_TITLE = "bloodwork-files-title";
+    public static final String BLOODWORK_FILES = "bloodwork-files";
+    public static final String BLOODWORK_FILE = "bloodwork-file";
 }

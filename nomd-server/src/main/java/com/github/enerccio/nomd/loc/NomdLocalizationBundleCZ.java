@@ -326,6 +326,7 @@ public class NomdLocalizationBundleCZ extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_BELOW_RANGE, "Pod mezí");
         setValue(NM_L.LABEL_ABOVE_RANGE, "Nad mezí");
         setValue(NM_L.LABEL_READ_REPORT, "Přečíst zprávu");
+        setValue(NM_L.LABEL_REPORT_FILES, "Zpráva z laboratoře");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Odinstalováno");
@@ -925,6 +926,7 @@ public class NomdLocalizationBundleCZ extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_NO_MARKER_RESULTS, "Zatím žádné hodnoty k vykreslení.");
         setValue(NM_L.MSG_MARKER_OTHER_UNITS, "%d výsledků v jiných jednotkách není vykresleno.");
         setValue(NM_L.MSG_LAB_WORKING, "Čtu zprávu…");
+        setValue(NM_L.MSG_FILE_NOT_SAVED, "%s (zatím neuloženo)");
         setValue(NM_L.DESC_USERNAME, "Vaše jméno: celé jméno účtu, jinak přihlašovací jméno.");
         setValue(NM_L.DESC_LANGUAGE, "Jazyk rozhraní, ve kterém se má odpovídat.");
         setValue(NM_L.DESC_TODAY, "Dnešní datum.");

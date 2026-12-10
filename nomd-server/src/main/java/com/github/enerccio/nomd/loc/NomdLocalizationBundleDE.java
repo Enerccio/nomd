@@ -326,6 +326,7 @@ public class NomdLocalizationBundleDE extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_BELOW_RANGE, "Unter dem Referenzbereich");
         setValue(NM_L.LABEL_ABOVE_RANGE, "Über dem Referenzbereich");
         setValue(NM_L.LABEL_READ_REPORT, "Befund lesen");
+        setValue(NM_L.LABEL_REPORT_FILES, "Befund des Labors");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Deinstalliert");
@@ -925,6 +926,7 @@ public class NomdLocalizationBundleDE extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_NO_MARKER_RESULTS, "Noch keine Werte zum Zeichnen.");
         setValue(NM_L.MSG_MARKER_OTHER_UNITS, "%d Ergebnisse in anderen Einheiten werden nicht gezeichnet.");
         setValue(NM_L.MSG_LAB_WORKING, "Der Befund wird gelesen…");
+        setValue(NM_L.MSG_FILE_NOT_SAVED, "%s (noch nicht gespeichert)");
         setValue(NM_L.DESC_USERNAME, "Dein Name: der vollständige Name deines Kontos, sonst der Login.");
         setValue(NM_L.DESC_LANGUAGE, "Die Sprache der Oberfläche, in der geantwortet werden soll.");
         setValue(NM_L.DESC_TODAY, "Das heutige Datum.");
