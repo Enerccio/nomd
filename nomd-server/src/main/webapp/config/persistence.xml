@@ -39,6 +39,7 @@
         <class>com.github.enerccio.nomd.domain.model.impl.FoodDescription</class>
         <class>com.github.enerccio.nomd.domain.model.impl.OwnNutrient</class>
         <class>com.github.enerccio.nomd.domain.model.impl.Review</class>
+        <class>com.github.enerccio.nomd.domain.model.impl.LabReport</class>
         <class>com.github.enerccio.nomd.domain.model.impl.SupplementStack</class>
         <class>com.github.enerccio.nomd.domain.model.impl.Batch</class>
         <class>com.github.enerccio.nomd.domain.model.impl.DiaryEntry</class>

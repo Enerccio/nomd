@@ -7,6 +7,7 @@ import com.github.enerccio.nomd.domain.collections.Nutrient;
 import com.github.enerccio.nomd.domain.collections.ReviewPeriod;
 import com.github.enerccio.nomd.domain.model.impl.DiaryEntry;
 import com.github.enerccio.nomd.domain.model.impl.Cookware;
+import com.github.enerccio.nomd.domain.model.impl.LabReport;
 import com.github.enerccio.nomd.domain.model.impl.Food;
 import com.github.enerccio.nomd.domain.model.impl.RecipeIngredient;
 import com.github.enerccio.nomd.domain.model.impl.Review;
@@ -156,6 +157,19 @@ public interface DiaryAssistantService {
      * the model only finding foods and creating the missing ones from their labels.
      */
     PhotoAnswer foodsFromPhotos(AI ai, List<LLMChatMessage> conversation, Progress progress, BooleanSupplier cancelled)
+            throws Exception;
+
+    /** What reading a blood test report gave: the model's answer and the report it filled, {@code null} for none. */
+    record LabReportAnswer(String text, LabReport report) {
+    }
+
+    /**
+     * Reads a blood test report from documents or photos: the message has the photos and the pages of scanned PDFs as
+     * image attachments, the text of other PDFs and the user's words; the model fills the report (day, time, lab and
+     * results with their markers), which is not saved: the user checks it first. Waits for the answer (call it off the
+     * page's thread).
+     */
+    LabReportAnswer labReportFromDocuments(AI ai, LLMChatMessage message, Progress progress, BooleanSupplier cancelled)
             throws Exception;
 
     /** What reading cookware from photos gave: the model's answer and the pieces it saved. */

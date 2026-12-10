@@ -2028,3 +2028,69 @@
     width: 100%;
     padding-top: 0;
 }
+
+/* Bloodwork */
+.bloodwork-history {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.bloodwork-lab {
+    flex: 1 1 14em;
+}
+
+.bloodwork-results {
+    display: flex;
+    flex-direction: column;
+    gap: var(--lumo-space-xs);
+}
+
+.bloodwork-row {
+    display: grid;
+    grid-template-columns: minmax(12em, 3fr) minmax(6em, 1.3fr) minmax(5em, 1fr) minmax(4.5em, 1fr) minmax(4.5em, 1fr) 2em;
+    gap: var(--lumo-space-s);
+    align-items: center;
+}
+
+.bloodwork-row vaadin-combo-box,
+.bloodwork-row vaadin-text-field {
+    width: 100%;
+    min-width: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+}
+
+.bloodwork-headings {
+    font-size: var(--lumo-font-size-s);
+    color: var(--lumo-secondary-text-color);
+}
+
+.bloodwork-value {
+    display: flex;
+    align-items: center;
+    gap: var(--lumo-space-xs);
+    min-width: 0;
+}
+
+.bloodwork-number {
+    --vaadin-input-field-value-text-align: end;
+}
+
+.bloodwork-flag {
+    flex: 0 0 1em;
+    font-weight: 600;
+    text-align: center;
+}
+
+.bloodwork-flag-low,
+.bloodwork-flag-high,
+.bloodwork-flagged {
+    color: var(--lumo-error-text-color);
+    font-weight: 600;
+}
+
+.bloodwork-markers {
+    display: flex;
+    flex-direction: column;
+    gap: var(--lumo-space-s);
+}

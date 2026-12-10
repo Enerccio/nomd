@@ -8,7 +8,7 @@ boots to the login and a workspace with the diary and the food sections (see [Wo
 services, tests; see [Data model](#data-model)). A food opens in its section with its label, portions and values, editable when it is the user's own; a recipe is edited there by its ingredients (a tree that opens recipes in recipes), final weight (the difference counted as water) and portions by count or weight (see [Workspace](#workspace)). The settings have the user's body and daily energy (BMR, TDEE, the daily calorie limit, see [Body and daily energy](#body-and-daily-energy-settings--general)). nomd's own data file (export and import of a user's foods, recipes, diary, biometrics, exercise and targets, an
 upload in the Diary part, see [Data file](#data-file)) and the shared foods: reference databases (one read-only SQLite file each; the foods in use are cached in the main database, see [Reference databases](#reference-databases-and-the-cache-of-used-foods-decided)): imports for USDA FoodData Central (with Branded Foods), the German BLS 4.0, the Czech NutriDatabáze, the Canadian Nutrient File, the Swiss Food Composition Database, the Swedish Food Agency's database, the Japanese standard tables, Ciqual, CoFID, Fineli and Open Food Facts (Admin
 → Food databases, see [USDA import](#usda-import), [BLS import](#bls-import) and
-[NutriDatabáze import](#nutridatabáze-import), [CNF import](#cnf-import), [Swiss import](#swiss-import), [Swedish import](#swedish-import), [Japanese import](#japanese-import), [Ciqual import](#ciqual-import), [CoFID import](#cofid-import), [Fineli import](#fineli-import), [Open Food Facts import](#open-food-facts-import)). The diary is built, with its AI evaluation of the day (see [The diary](#the-diary) and [The diary's language model](#the-diarys-language-model)), and so are the Dashboard and the Statistics with the language model's reviews of weeks and months (see [Dashboard and statistics](#dashboard-and-statistics)), logging and creating foods from photos, foods' photos and the recipe assistant (see [Logging from photos](#logging-from-photos)), and supplement stacks with nutrient targets and their upper limits (see [Supplements](#supplements)); the HTTP API for the phone apps, the MCP server for agents and outgoing webhooks (see [API and MCP](#api-and-mcp)), and the iOS app on the API, with the sync with Apple Health (see [Phone apps](#phone-apps)); matching and language logging are not yet. The manual (user and developer guide, Retype, English) is in `manual/`, its pictures taken by `screenshots/`. Personal data
+[NutriDatabáze import](#nutridatabáze-import), [CNF import](#cnf-import), [Swiss import](#swiss-import), [Swedish import](#swedish-import), [Japanese import](#japanese-import), [Ciqual import](#ciqual-import), [CoFID import](#cofid-import), [Fineli import](#fineli-import), [Open Food Facts import](#open-food-facts-import)). The diary is built, with its AI evaluation of the day (see [The diary](#the-diary) and [The diary's language model](#the-diarys-language-model)), and so are the Dashboard and the Statistics with the language model's reviews of weeks and months (see [Dashboard and statistics](#dashboard-and-statistics)), logging and creating foods from photos, foods' photos and the recipe assistant (see [Logging from photos](#logging-from-photos)), supplement stacks with nutrient targets and their upper limits (see [Supplements](#supplements)), and blood tests with their markers over time (see [Lab results](#lab-results)); the HTTP API for the phone apps, the MCP server for agents and outgoing webhooks (see [API and MCP](#api-and-mcp)), and the iOS app on the API, with the sync with Apple Health (see [Phone apps](#phone-apps)); matching and language logging are not yet. The manual (user and developer guide, Retype, English) is in `manual/`, its pictures taken by `screenshots/`. Personal data
 used during development (Cronometer exports, foods and recipes read from Cronometer) lives in `private/`, never in
 git.
 
@@ -1447,6 +1447,17 @@ Blood tests belong on the same timeline as intake: "the diary says iron is fine,
 the question micronutrient tracking exists to answer. Interpretation stays with a doctor; nomd shows the numbers next to
 each other.
 
+**Built** (the Bloodwork tab, `BloodworkPart`): a report per blood draw (`LabReport`: the day the blood was taken,
+required, a column; the time, the lab, a note and the results as JSON), typed in or read by the language model from the
+lab's PDF or photos (`BloodworkFilesDialog`, `labReportFromDocuments`, the tool `fill_report`). The model's report comes
+back unsaved: the user checks it and saves it. A result keeps the marker's code, the printed name, the value (or a text
+such as "<0.5"), the unit and the lab's range; the flag low/high is computed from that range. Markers are a catalog
+(`LabMarker`, 63 common ones in 13 groups, translated) plus the user's own (`OwnLabMarker` in the user's settings: a
+test the catalog lacks becomes one when its report is saved; renamed, given a unit and group, removed when unused). A
+graph shows one marker over the reports with its range, in the unit of its latest result. Not built yet from the plan
+below: keeping the PDF with the report, remembering a lab's names without the model, LOINC codes, a canonical unit
+across labs, the links to nutrition, and the API, MCP, iPhone and data file for reports.
+
 **Input: the lab's PDF.** Czech labs send a report like this (sections Biochemie, Endokrinologie, Hematologie →
 Krevní obraz; the values below are made up):
 
@@ -1504,7 +1515,7 @@ The rules are in `CLAUDE.md`. The model id is not written into commit messages, 
 4. **API and MCP**: routes, `nomd-protocol` (done: the HTTP API and its schemas), the MCP endpoint (done: `NomdMcpTools` on the platform's endpoint, the authorization code grant for agents' apps), outgoing webhooks (done: signed events of the diary, retried, Settings → Webhooks).
 5. **Kitchen**: cookware (done: the kitchenware section, reading a piece from photos, a recipe weighed in a container), the weighing calculator, batches and their expiry.
 6. **Phone apps**: logging, scanner, calculator (done on iOS: every feature but the advanced settings), HealthKit (done: Apple Health read and nutrition written), Android.
-7. **Supplements and labs**: stacks with upper limits (done), lab PDFs.
+7. **Supplements and labs**: stacks with upper limits (done), blood tests (done: the Bloodwork tab, typed in or read from the lab's PDF or photos, markers graphed over time; the API, iPhone and links to intake later).
 8. **Analysis**: weight trend and energy estimate, nutrient gaps from the user's own food, labs next to intake,
    correlations with sleep, HRV and weight.
 9. **AI evaluation of the day** (done): the diary's Evaluate sends the day to the language model with the user's

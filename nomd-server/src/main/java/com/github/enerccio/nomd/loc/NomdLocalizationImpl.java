@@ -4,6 +4,7 @@ import com.github.enerccio.llm.commons.loc.LocalizationImpl;
 import com.github.enerccio.nomd.domain.model.impl.Food;
 import com.github.enerccio.nomd.domain.model.impl.FoodNutrient;
 import com.github.enerccio.nomd.domain.model.impl.RecipeIngredient;
+import com.github.enerccio.nomd.domain.model.impl.LabReport;
 import com.github.enerccio.nomd.domain.model.impl.Review;
 import com.github.enerccio.nomd.domain.model.impl.Cookware;
 import com.github.enerccio.nomd.domain.model.impl.SupplementStack;
@@ -33,5 +34,6 @@ public class NomdLocalizationImpl extends LocalizationImpl {
         putDomainObject(Biometric.class, NM_L.ENUM_DOMAIN_BIOMETRIC);
         putDomainObject(Exercise.class, NM_L.ENUM_DOMAIN_EXERCISE);
         putDomainObject(Review.class, NM_L.ENUM_DOMAIN_REVIEW);
+        putDomainObject(LabReport.class, NM_L.ENUM_DOMAIN_LAB_REPORT);
     }
 }

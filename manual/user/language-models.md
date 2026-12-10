@@ -24,6 +24,7 @@ Foods made from a label are the one place where a model writes values, and it co
 | **Foods from photos**: foods made from packages and labels | [Custom foods](foods/custom-foods.md#foods-from-photos) | tool calls and **Multimodal** |
 | The **recipe assistant** | [a recipe](foods/recipes.md#the-recipe-assistant) | tool calls, **Multimodal** for photos |
 | **From photos** for kitchenware | [Kitchenware](kitchenware.md#from-photos) | tool calls and **Multimodal** |
+| **Read a report** of a blood test | [Bloodwork](bloodwork.md#reading-a-report-from-files) | tool calls, **Multimodal** for photos and scanned PDFs |
 | **Translating the names** of the food databases | Admin → [Food databases](administration/food-databases.md#translated-names) | structured output; a small, cheap model does it well |
 
 The same features are in the [iPhone app](phone/ios.md) and go through your server and the same model.

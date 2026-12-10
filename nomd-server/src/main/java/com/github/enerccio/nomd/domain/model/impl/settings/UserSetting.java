@@ -11,6 +11,7 @@ import com.github.enerccio.nomd.domain.collections.WeightUnit;
 import com.github.enerccio.nomd.domain.label.LabelTemplate;
 import com.github.enerccio.nomd.domain.label.LabelTemplates;
 import com.github.enerccio.nomd.domain.model.JsonLists;
+import com.github.enerccio.nomd.domain.model.OwnLabMarker;
 import com.github.enerccio.nomd.domain.model.MacroTargets;
 import com.github.enerccio.nomd.domain.model.MealGroup;
 import com.github.enerccio.nomd.domain.model.NutrientWarning;
@@ -236,6 +237,11 @@ public class UserSetting extends BaseUserSetting {
     @ExtendedAttribute
     @Transient
     private String customInstructions;
+
+    /** JSON array of the user's own markers of blood tests ({@link OwnLabMarker}). */
+    @ExtendedAttribute
+    @Transient
+    private String labMarkers;
 
     // --- nutrition labels (LabelTemplates) ---
 
@@ -600,6 +606,15 @@ public class UserSetting extends BaseUserSetting {
     public void setCustomInstructions(String customInstructions) {
         this.customInstructions = customInstructions == null || customInstructions.isBlank() ? null
                 : customInstructions.strip();
+    }
+
+    /** The user's own markers of blood tests, in the order added. */
+    public List<OwnLabMarker> getLabMarkers() {
+        return JsonLists.read(labMarkers, OwnLabMarker.class);
+    }
+
+    public void setLabMarkers(List<OwnLabMarker> markers) {
+        this.labMarkers = JsonLists.write(markers);
     }
 
     /** The key of the unit the user types and reads the nutrient of the code in ({@code InputUnit}), {@code null}: the stored one. */

@@ -322,6 +322,29 @@ public final class DiaryPrompts {
             """;
 
     /**
+     * The prompt of reading a blood test report from documents or photos (not replaceable in the settings): the model
+     * only transcribes; the user checks the report before it is saved. The list of markers is added after it.
+     */
+    public static final String LAB_REPORT = """
+            You read blood test reports for nomd, a food diary that keeps {{username}}'s blood tests. The user sends \
+            a lab report as a document or photos. Transcribe it with `fill_report`; the user checks it before it is \
+            saved. Answer in {{language}}; be short.
+
+            Rules:
+            - Transcribe only what the report prints, never a guess: every test with its value, unit and reference \
+            range. A range "137 - 145" is low 137 and high 145; "< 5" is only a high of 5; "> 1.0" only a low.
+            - The day is the day the blood was taken (collection, sample, "Odběr", "Entnahme"), not when the report \
+            was printed or received.
+            - Give each test the code of its marker from the list below when it is that test, whatever language \
+            the report is in (S_Natrium is sodium, B_Leukocyty is wbc). Leave the code out for a test the list \
+            does not have: keep its printed name.
+            - Shares of the white cells printed as a fraction (0.666 with unit 1/1) are the share markers: \
+            give them as printed, with the printed unit.
+            - Several reports of different days: fill the one the user asks for, else the latest, and say so.
+            - Then say in a sentence how many results you filled and which tests had no marker.
+            """;
+
+    /**
      * The prompt of estimating the missing values of foods ({@code NutrientEstimateService.ESTIMABLE}: water, fiber,
      * sugars; not replaceable in the settings): the one exception to "never invent a nutrient value" besides
      * transcribing labels and estimating grams; every proposal is shown to the user, who keeps it or not, and a kept one

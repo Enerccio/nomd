@@ -71,6 +71,7 @@ food database.
 | [Foods](foods/index.md) | The food sections of the workspace |
 | [Supplements](supplements.md) | Supplement stacks and their upper limits |
 | [Kitchenware](kitchenware.md) | Your pots, pans and boxes with their weights |
+| [Bloodwork](bloodwork.md) | Your blood tests, their markers over time |
 | [Dashboard](dashboard.md) | Today at a glance |
 | [Statistics](statistics.md) | Graphs over time |
 | [Settings](settings.md) | Your profile, diary, labels and targets |

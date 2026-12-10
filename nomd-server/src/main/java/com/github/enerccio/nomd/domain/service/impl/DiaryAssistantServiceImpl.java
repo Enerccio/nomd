@@ -18,6 +18,7 @@ import com.github.enerccio.llm.commons.domain.traits.NoTx;
 import com.github.enerccio.llm.commons.loc.Localization;
 import com.github.enerccio.nomd.domain.assistant.CookwareTools;
 import com.github.enerccio.nomd.domain.assistant.DiaryPrompts;
+import com.github.enerccio.nomd.domain.assistant.LabTools;
 import com.github.enerccio.nomd.domain.assistant.DiaryTemplateData;
 import com.github.enerccio.nomd.domain.assistant.DiaryTools;
 import com.github.enerccio.nomd.domain.assistant.LabelTools;
@@ -41,7 +42,10 @@ import com.github.enerccio.nomd.domain.model.Portion;
 import com.github.enerccio.nomd.domain.model.impl.Biometric;
 import com.github.enerccio.nomd.domain.model.impl.DiaryEntry;
 import com.github.enerccio.nomd.domain.model.impl.Exercise;
+import com.github.enerccio.nomd.domain.model.LabResult;
 import com.github.enerccio.nomd.domain.model.impl.Cookware;
+import com.github.enerccio.nomd.domain.model.impl.LabReport;
+import com.github.enerccio.nomd.domain.service.LabReportService;
 import com.github.enerccio.nomd.domain.model.impl.Food;
 import com.github.enerccio.nomd.domain.model.impl.NutrientTarget;
 import com.github.enerccio.nomd.domain.model.impl.OwnNutrient;
@@ -130,6 +134,9 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
 
     @Autowired
     private SettingService settingService;
+
+    @Autowired
+    private LabReportService labReportService;
 
     @Autowired
     private TemplateService templateService;
@@ -485,6 +492,82 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
         String text = converse(ai, payload, inferenceServices.getFunctionRegistry().bind(CookwareTools.class, tools),
                 progress, cancelled);
         return new CookwareAnswer(text, saved);
+    }
+
+    @Override
+    @NoTx
+    public LabReportAnswer labReportFromDocuments(AI ai, LLMChatMessage message, Progress progress,
+                                                  BooleanSupplier cancelled) throws Exception {
+        if (ai == null) {
+            throw new IllegalArgumentException("Reading a report needs a model");
+        }
+        StringBuilder system = new StringBuilder(render(DiaryPrompts.LAB_REPORT,
+                data(setting().dayOf(LocalDateTime.now()), List.of())).strip());
+        system.append("\n\nThe markers (code: unit, group):\n");
+        for (LabReportService.Marker marker : labReportService.markers()) {
+            system.append("- ").append(marker.code()).append(": ");
+            if (marker.own() != null) {
+                system.append("\"").append(marker.own().name()).append("\" ");
+            }
+            system.append(marker.unit() == null ? "" : marker.unit()).append(", ")
+                    .append(marker.category().name().toLowerCase(Locale.ROOT)).append("\n");
+        }
+        List<LLMChatMessage> payload = new ArrayList<>();
+        payload.add(LLMChatMessage.of(LLMRole.SYSTEM, system.toString().strip()));
+        payload.add(message);
+        LabReport[] filled = new LabReport[1];
+        LabTools tools = (continuation, day, time, lab, results) -> {
+            try {
+                LabReport report = new LabReport();
+                try {
+                    report.setDay(LocalDate.parse(day == null ? "" : day.strip()));
+                } catch (DateTimeParseException e) {
+                    continuation.complete("Nothing was filled: the day must be YYYY-MM-DD, not " + day + ".");
+                    return;
+                }
+                if (time != null && !time.isBlank()) {
+                    try {
+                        report.setTime(LocalTime.parse(time.strip().length() == 4 ? "0" + time.strip() : time.strip()));
+                    } catch (DateTimeParseException e) {
+                        // the time is not needed
+                    }
+                }
+                report.setLab(lab);
+                List<LabResult> kept = new ArrayList<>();
+                List<String> unmatched = new ArrayList<>();
+                for (LabTools.ResultRequest result : results == null ? List.<LabTools.ResultRequest>of() : results) {
+                    if (result == null || result.value() == null && (result.text() == null || result.text().isBlank())) {
+                        continue;
+                    }
+                    String code = result.marker() == null || result.marker().isBlank() ? null : result.marker().strip();
+                    if (code != null && labReportService.marker(code) == null) {
+                        code = null;
+                    }
+                    if (code == null) {
+                        unmatched.add(result.name());
+                    }
+                    kept.add(new LabResult(code, result.name() == null ? null : result.name().strip(), result.value(),
+                            result.text() == null || result.text().isBlank() ? null : result.text().strip(),
+                            result.unit() == null || result.unit().isBlank() ? null : result.unit().strip(),
+                            result.low(), result.high()));
+                }
+                if (kept.isEmpty()) {
+                    continuation.complete("Nothing was filled: no result has a value.");
+                    return;
+                }
+                report.setResults(kept);
+                filled[0] = report;
+                continuation.complete("Filled the report of " + report.getDay() + " with " + kept.size()
+                        + " results" + (unmatched.isEmpty() ? "." : "; without a marker (kept by their names): "
+                        + String.join(", ", unmatched) + "."));
+            } catch (Exception e) {
+                log.warn("fill_report failed", e);
+                continuation.fail(e);
+            }
+        };
+        String text = converse(ai, payload, inferenceServices.getFunctionRegistry().bind(LabTools.class, tools),
+                progress, cancelled);
+        return new LabReportAnswer(text, filled[0]);
     }
 
     /** The images the user sent in a conversation, in their order (photo 1 first). */

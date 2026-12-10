@@ -56,6 +56,7 @@ entry are the food's own for the amount.
 | **foods from label photos** (Foods section) | `PhotoLogDialog` without a day; `/assistant/foods` | `foodsFromPhotos` |
 | the **recipe assistant** | `RecipeAssistantDialog`; `/assistant/recipe`, `/assistant/recipe/chat/{recipe}` (kept conversation) | `recipeTurn` (stores the conversation through `RecipeChatService`) |
 | **cookware from photos** | `KitchenwarePhotoDialog`; `/assistant/cookware` | `cookwareFromPhotos` |
+| **a blood test report** from a PDF or photos | `BloodworkFilesDialog` (the Bloodwork tab) | `labReportFromDocuments` (`LabTools`: `fill_report`; `DiaryPrompts.LAB_REPORT` with the list of markers after it); the report comes back unsaved, the user saves it |
 | **missing water, fiber and sugars** | `NutrientEstimateDialog` (the water bar's menu, the Foods section, a food's page) | `estimateNutrients` (`EstimateTools`: `search_foods`, `food`, `propose_value`; `DiaryPrompts.ESTIMATE`, at most `ESTIMATE_CHUNK` foods a request); stored by `NutrientEstimateService.save` |
 | **missing vitamins and minerals** | `MicroEstimateDialog` (the water bar's menu, the Foods section, a food's page), a conversation per food | `microTurn` (`MicroTools`: `search_foods`, `food`, `propose_references`; `DiaryPrompts.MICRO`); values by `NutrientEstimateService.referenceValues`, stored by `saveReferenced` |
 | translating names of food databases and activities | Admin → Food databases | `NameTranslationService` (see [Food databases](food-databases.md)) |
@@ -100,6 +101,7 @@ prompts of translating names are `TranslationPrompts`.
 | `PhotoTools` (extends `LabelTools`) | `propose_entries` |
 | `RecipeTools` (extends `LabelTools`) | `add_ingredient`, `change_ingredient`, `remove_ingredient`, `set_final_weight`, `set_portion`, `set_recipe_name` |
 | `CookwareTools` | `save_cookware` |
+| `LabTools` | `fill_report` |
 
 A food is known to the model by its id: a number, or `source:sourceId` for a database food not used yet. `food` shows a recipe's
 ingredients with their ids, so the model goes down a recipe in a recipe one call at a time.

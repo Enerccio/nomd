@@ -27,7 +27,7 @@ After login `Main` reads the width of the browser (`ExtendedClientDetails`): und
 `PhoneWorkspace`, else `DesktopWorkspace`.
 
 - `DesktopWorkspace`: a vertical tab sheet (the platform's `HTabSheet`) on the left with Dashboard, Diary, the food sections,
-  Supplements, Kitchenware, Statistics, then Settings, Models, Resources, Trash; Admin (for administrators), the language selector,
+  Supplements, Kitchenware, Bloodwork, Statistics, then Settings, Models, Resources, Trash; Admin (for administrators), the language selector,
   the theme switch, Change password and Logout under it.
 - `PhoneWorkspace`: the parts are reached from a drawer, the active part fills the screen. It has the diary, `PhoneSettingsPart`,
   `PhoneAIPart`, `ResourcesPart` and `PhoneTrashPart`: nomd's web on a phone is a small version; the native apps are the phone

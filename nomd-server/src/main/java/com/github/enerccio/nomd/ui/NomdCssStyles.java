@@ -318,4 +318,16 @@ public final class NomdCssStyles {
     public static final String MICRO_ESTIMATE_PROPOSAL = "micro-estimate-proposal";
     public static final String MICRO_ESTIMATE_REFERENCES = "micro-estimate-references";
     public static final String MICRO_ESTIMATE_GRID = "micro-estimate-grid";
+    public static final String BLOODWORK_HISTORY = "bloodwork-history";
+    public static final String BLOODWORK_LAB = "bloodwork-lab";
+    public static final String BLOODWORK_RESULTS = "bloodwork-results";
+    public static final String BLOODWORK_ROW = "bloodwork-row";
+    public static final String BLOODWORK_HEADINGS = "bloodwork-headings";
+    public static final String BLOODWORK_VALUE = "bloodwork-value";
+    public static final String BLOODWORK_NUMBER = "bloodwork-number";
+    public static final String BLOODWORK_FLAG = "bloodwork-flag";
+    public static final String BLOODWORK_FLAG_LOW = "bloodwork-flag-low";
+    public static final String BLOODWORK_FLAG_HIGH = "bloodwork-flag-high";
+    public static final String BLOODWORK_FLAGGED = "bloodwork-flagged";
+    public static final String BLOODWORK_MARKERS = "bloodwork-markers";
 }

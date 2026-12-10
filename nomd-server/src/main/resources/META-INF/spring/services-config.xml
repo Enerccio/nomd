@@ -220,6 +220,10 @@
         <property name="entityManager" ref="em"/>
     </bean>
 
+    <bean id="labReportRepository" class="com.github.enerccio.nomd.domain.repository.impl.JpaLabReportRepository">
+        <property name="entityManager" ref="em"/>
+    </bean>
+
     <bean id="reviewRepository" class="com.github.enerccio.nomd.domain.repository.impl.JpaReviewRepository">
         <property name="entityManager" ref="em"/>
     </bean>
@@ -288,6 +292,10 @@
 
     <bean class="com.github.enerccio.nomd.domain.service.impl.OwnNutrientServiceImpl">
         <property name="repository" ref="ownNutrientRepository" />
+    </bean>
+
+    <bean class="com.github.enerccio.nomd.domain.service.impl.LabReportServiceImpl">
+        <property name="repository" ref="labReportRepository" />
     </bean>
 
     <bean class="com.github.enerccio.nomd.domain.service.impl.ReviewServiceImpl">
