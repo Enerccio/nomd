@@ -141,6 +141,7 @@ public class CofidReader implements FoodDatabaseReader {
     static final String AVAILABLE_CARBS = "CHO";
     static final String FIBER_NSP = "ENGFIB";
     static final String VITAMIN_E_EQUIVALENTS = "VITE";
+    static final String CAROTENE_EQUIVALENTS = "CAREQU";
 
     /**
      * Used otherwise (kJ, available carbohydrates, NSP fiber, vitamin E equivalents) or another expression of a mapped
@@ -149,7 +150,7 @@ public class CofidReader implements FoodDatabaseReader {
      */
     static final Set<String> HANDLED = Set.of(ENERGY_KJ, AVAILABLE_CARBS, FIBER_NSP, VITAMIN_E_EQUIVALENTS, "TOTNIT",
             "SATFAC", "TOTn6PFAC", "TOTn3PFAC", "MONOFACc", "MONOFODc", "MONOFAC", "POLYFACc", "POLYFODc", "POLYFAC",
-            "SATFACx6", "SATFODx6", "TOTBRFAC", "FACTRANS", "RETEQU", "CAREQU", "TRYP60", "NIACEQU", "ALTRET",
+            "SATFACx6", "SATFODx6", "TOTBRFAC", "FACTRANS", "RETEQU", CAROTENE_EQUIVALENTS, "TRYP60", "NIACEQU", "ALTRET",
             "13CISRET", "DEHYRET", "RETALD", "25OHD3", "VITD3", "5METHF", "PHYTO", "Other CHOL and PHYTO");
 
     /** A food of the workbook, gathered across the sheets. */
@@ -217,6 +218,10 @@ public class CofidReader implements FoodDatabaseReader {
         if (!values.containsKey(Nutrient.VITAMIN_E)) {
             put(values, Nutrient.VITAMIN_E, VITAMIN_E_EQUIVALENTS, entry, units, sink);
         }
+        // vitamin A as RAE: retinol and the carotene (beta-carotene equivalents) / 12; CoFID's own is retinol equivalents
+        Double carotene = entry.values.get(CAROTENE_EQUIVALENTS);
+        NutrientUnits.addVitaminA(values, carotene == null ? null
+                : NutrientUnits.convert(carotene, units.get(CAROTENE_EQUIVALENTS), Nutrient.BETA_CAROTENE));
         // available carbohydrates; the catalog's are the total, fiber included (net carbs are computed)
         Double available = entry.values.get(AVAILABLE_CARBS);
         if (available != null && values.containsKey(Nutrient.FIBER)) {

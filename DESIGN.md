@@ -465,9 +465,10 @@ used: the export holds everything in one file.
 - **Foods** are shared foods, source `swedish`, source id the food number, named as in the export, the group as the
   category. No portions; the waste share is not used. The search tool has no stable page per food, so no link.
 - **Values.** Columns are matched by their English or Swedish header. Carbohydrates are the available ones plus fiber
-  (every food has fiber), kJ only where kcal is missing, salt for sodium only where sodium is missing. Retinol
-  equivalents are left out (not the catalog's RAE; retinol and beta-carotene are imported), as are niacin equivalents
-  and vitamin D with 25-OH-D3. Folate is total folate.
+  (every food has fiber), kJ only where kcal is missing, salt for sodium only where sodium is missing. Vitamin A is
+  the RAE computed from retinol + beta-carotene / 12 (the database's retinol equivalents are not the RAE and are left
+  out; it has no alpha-carotene or beta-cryptoxanthin, so a food rich in them comes out a little low). Niacin
+  equivalents and vitamin D with 25-OH-D3 are left out. Folate is total folate.
 - **Licence.** CC BY 4.0; the values may not be changed, and the source is named with its version.
 - **Tests** on made-up workbooks in both languages; both real exports import 2,606 foods in about 5 s, all with energy
   and carbohydrates. Not in the catalog: the single fatty acids (12:0 to 20:0, 16:1, 18:1, DPA), mono- and
@@ -509,7 +510,9 @@ check; its layout is not verified.
   site's food pages could not be checked).
 - **Values** are per 100 g edible portion, matched by constituent code: energy by the EU regulation (kcal, kJ where
   kcal is missing; the Jones-factor energy and protein are left out), carbohydrates are the available ones plus fiber
-  (only where fiber is known), salt for sodium only where sodium is missing, vitamin K is K1. "-" is unknown,
+  (only where fiber is known), salt for sodium only where sodium is missing, vitamin K is K1, vitamin A is the RAE computed from retinol +
+  beta-carotene / 12 (Ciqual has no RAE, alpha-carotene or beta-cryptoxanthin: a food rich in them comes out a little
+  low). "-" is unknown,
   "traces" and "< x" are 0, decimal commas.
 - **Licence.** Licence Ouverte / Etalab; name the source with its year.
 - **Tests** on a made-up package; the real 2020 package imports 3,185 foods in about 6 s. 887 foods have no energy:
@@ -535,7 +538,9 @@ monounsaturated fatty acids and the organic acids are skipped.
   portion of 100 g. Carbohydrates are the available ones (CoFID's are in
   monosaccharide equivalents) plus fiber, only where fiber is known; fiber is AOAC fibre, else NSP (Englyst); vitamin
   E is alpha-tocopherol, else the main table's vitamin E (alpha-tocopherol equivalents); kJ only where kcal is
-  missing. Vitamin A is not imported: CoFID has retinol equivalents, not RAE (retinol and the carotenes are).
+  missing. Vitamin A is the RAE computed from retinol + carotene / 12: CoFID's carotene is beta-carotene equivalents
+  (beta-carotene and half the alpha-carotene and beta-cryptoxanthin), so this is the RAE exactly; its own retinol
+  equivalents (carotene / 6) are left out.
   "Tr" is 0, "N" (present, no reliable figure) and empty are unknown.
 - **Licence.** Open Government Licence v3.0; name the source (Public Health England, CoFID).
 - **Tests** on a made-up workbook; the real 2021 workbook imports 2,887 foods in about 6 s (the 31 drinks with 1 ml as 1 g). 33

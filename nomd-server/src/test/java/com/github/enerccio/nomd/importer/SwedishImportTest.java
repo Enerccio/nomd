@@ -32,13 +32,13 @@ class SwedishImportTest extends NomdTestBase {
 
     private static final List<String> ENGLISH = List.of("Food Name", "Food Number", "Filter group", "Energy (kcal)",
             "Energy (kJ)", "Fat, total (g)", "Protein (g)", "Carbohydrates, available (g)", "Fibre (g)", "Water (g)",
-            "Sugar total (g)", "Fatty acids, total saturated (g)", "Fatty acid 12:0 (g)", "Retinol equivalents (RE/µg)",
+            "Sugar total (g)", "Fatty acids, total saturated (g)", "Fatty acid 12:0 (g)", "Retinol equivalents (RE/µg)", "Retinol (µg)", "Beta-carotene (µg)",
             "Vitamin D (µg)", "Niacin equivalents (NE/mg)", "Vitamin B-6 (mg)", "Iodide, I (µg)", "Sodium, Na (mg)",
             "Salt, NaCl (g)", "Waste (e.g. peel) (%)");
 
     private static final List<String> SWEDISH = List.of("Livsmedelsnamn", "Livsmedelsnummer", "Gruppering", "Energi (kcal)",
             "Energi (kJ)", "Fett, totalt (g)", "Protein (g)", "Kolhydrater, tillgängliga (g)", "Fiber (g)", "Vatten (g)",
-            "Sockerarter, totalt (g)", "Summa mättade fettsyror (g)", "Laurinsyra C12:0 (g)", "Vitamin A (RE/µg)",
+            "Sockerarter, totalt (g)", "Summa mättade fettsyror (g)", "Laurinsyra C12:0 (g)", "Vitamin A (RE/µg)", "Retinol (µg)", "Betakaroten/β-Karoten (µg)",
             "Vitamin D (µg)", "Niacinekvivalenter (NE/mg)", "Vitamin B6 (mg)", "Jod, I (µg)", "Natrium, Na (mg)",
             "Salt, NaCl (g)", "Avfall (skal etc.) (%)");
 
@@ -55,12 +55,12 @@ class SwedishImportTest extends NomdTestBase {
     void foodsOfTheEnglishExportAreShared() throws Exception {
         loginAdmin();
         Path file = workbook("en.xlsx", "The Swedish Food Agency food database, version 2026-07-01", ENGLISH, List.of(
-                // kcal kJ fat protein carbs fiber water sugars sat 12:0 RE D NE B6 I Na salt waste
+                // kcal kJ fat protein carbs fiber water sugars sat 12:0 RE retinol beta-carotene D NE B6 I Na salt waste
                 List.of("Test rye bread", 99701.0, "Bread", 230.0, 965.0, 1.5, 7.0, 40.0, 8.0, 40.0, 3.0, 0.2, 0.0,
-                        0.0, 0.1, 2.5, 0.15, 3.0, 450.0, 1.1, 0.0),
+                        65.0, 40.0, 300.0, 0.1, 2.5, 0.15, 3.0, 450.0, 1.1, 0.0),
                 // no kcal, no fiber, no sodium but salt
                 List.of("Test broth", 99702.0, "Soups", "", 50.0, 0.3, 1.0, 0.5, "", 97.0, "", "", "", "", "", "", "",
-                        "", "", 0.75, "")));
+                        "", "", "", "", 0.75, "")));
         FoodDatabaseImportService.Result result = importService.importFile(FoodDatabase.SWEDISH, file, null);
 
         assertThat(result.foods()).isEqualTo(2);
@@ -80,12 +80,13 @@ class SwedishImportTest extends NomdTestBase {
         assertThat(values.get(Nutrient.VITAMIN_B6)).isEqualTo(0.15);
         assertThat(values.get(Nutrient.IODINE)).isEqualTo(3.0);
         assertThat(values.get(Nutrient.SODIUM)).isEqualTo(450.0);
-        // retinol equivalents are not the catalog's RAE
-        assertThat(values).doesNotContainKey(Nutrient.VITAMIN_A);
+        // vitamin A as RAE from retinol and beta-carotene / 12, not the retinol equivalents
+        assertThat(values.get(Nutrient.VITAMIN_A)).isCloseTo(65.0, within(1e-9));
+        assertThat(values.get(Nutrient.RETINOL)).isEqualTo(40.0);
 
         Map<Nutrient, Double> broth = foodService.getNutrients(foodService.findBySource(FoodSources.SWEDISH, "99702"));
         assertThat(broth.get(Nutrient.ENERGY)).isCloseTo(50 / 4.184, within(1e-9));
-        assertThat(broth).doesNotContainKeys(Nutrient.CARBS, Nutrient.FIBER);
+        assertThat(broth).doesNotContainKeys(Nutrient.CARBS, Nutrient.FIBER, Nutrient.VITAMIN_A);
         assertThat(broth.get(Nutrient.SODIUM)).isCloseTo(300.0, within(1e-9));
     }
 
@@ -93,8 +94,8 @@ class SwedishImportTest extends NomdTestBase {
     void theSwedishExportIsReadToo() throws Exception {
         loginAdmin();
         Path file = workbook("sv.xlsx", "Livsmedelsverkets livsmedelsdatabas version 2026-07-01", SWEDISH, List.of(
-                List.of("Testrågbröd", 99711.0, "Bröd", 230.0, 965.0, 1.5, 7.0, 40.0, 8.0, 40.0, 3.0, 0.2, 0.0, 0.0,
-                        0.1, 2.5, 0.15, 3.0, 450.0, 1.1, 0.0)));
+                List.of("Testrågbröd", 99711.0, "Bröd", 230.0, 965.0, 1.5, 7.0, 40.0, 8.0, 40.0, 3.0, 0.2, 0.0, 65.0,
+                        40.0, 300.0, 0.1, 2.5, 0.15, 3.0, 450.0, 1.1, 0.0)));
         FoodDatabaseImportService.Result result = importService.importFile(FoodDatabase.SWEDISH, file, null);
 
         assertThat(result.warnings()).noneMatch(w -> w.contains("vitamin a") || w.contains("niacinekvivalenter") || w.contains("avfall"));
@@ -104,6 +105,7 @@ class SwedishImportTest extends NomdTestBase {
         assertThat(values.get(Nutrient.CARBS)).isEqualTo(48.0);
         assertThat(values.get(Nutrient.VITAMIN_B6)).isEqualTo(0.15);
         assertThat(values.get(Nutrient.SATURATED)).isEqualTo(0.2);
+        assertThat(values.get(Nutrient.VITAMIN_A)).isCloseTo(65.0, within(1e-9));
     }
 
     @Test

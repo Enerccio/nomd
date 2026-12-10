@@ -71,12 +71,13 @@ class CofidImportTest extends NomdTestBase {
                                 "99-002|Test cress, raw|DG|40|100|Tr|N",
                                 "99-003|Test ale, bitter|QA|8|30|Tr|N")),
                 new Table("1.5 Vitamins", List.of(new String[]{"Retinol (µg)", "RET"},
+                        new String[]{"Carotene (µg)", "CAREQU"},
                         new String[]{"Retinol Equivalent (µg)", "RETEQU"}, new String[]{"Vitamin D (µg)", "VITD"},
                         new String[]{"Vitamin E (mg)", "VITE"}, new String[]{"Vitamin B12 (µg)", "VITB12"}),
-                        foods("99-001|Test beans, boiled|DG|0|N|0.0|0.40|0",
-                                "99-002|Test bread, toasted|AB|0|0|0.0|0.30|N",
-                                "99-002|Test cress, raw|DG|0|300|0.0|1.20|0",
-                                "99-003|Test ale, bitter|QA|0|0|0.0|0.00|0.1")),
+                        foods("99-001|Test beans, boiled|DG|0|N|N|0.0|0.40|0",
+                                "99-002|Test bread, toasted|AB|N|0|0|0.0|0.30|N",
+                                "99-002|Test cress, raw|DG|0|1800|300|0.0|1.20|0",
+                                "99-003|Test ale, bitter|QA|0|0|0|0.0|0.00|0.1")),
                 new Table("1.6 Vitamin Fractions", List.of(new String[]{"Alpha-tocopherol (mg)", "ATOPH"},
                         new String[]{"Lutein (µg)", "LUT"}),
                         foods("99-001|Test beans, boiled|DG|0.25|80",
@@ -117,6 +118,7 @@ class CofidImportTest extends NomdTestBase {
         // alpha-tocopherol over the main table's vitamin E
         assertThat(values.get(Nutrient.VITAMIN_E)).isEqualTo(0.25);
         assertThat(values.get(Nutrient.ALA)).isEqualTo(0.15);
+        // retinol without the carotene: vitamin A is unknown
         assertThat(values).doesNotContainKeys(Nutrient.VITAMIN_A, Nutrient.LA, Nutrient.LUTEIN_ZEAXANTHIN);
 
         Food bread = foodService.findBySource(FoodSources.COFID, "99-002 Test bread, toasted");
@@ -129,7 +131,7 @@ class CofidImportTest extends NomdTestBase {
         assertThat(breadValues.get(Nutrient.SODIUM)).isEqualTo(450.0);
         assertThat(breadValues.get(Nutrient.VITAMIN_E)).isEqualTo(0.3);
         assertThat(breadValues.get(Nutrient.SATURATED)).isEqualTo(0.4);
-        assertThat(breadValues).doesNotContainKeys(Nutrient.SELENIUM, Nutrient.VITAMIN_B12);
+        assertThat(breadValues).doesNotContainKeys(Nutrient.SELENIUM, Nutrient.VITAMIN_B12, Nutrient.VITAMIN_A);
 
         Food cress = foodService.findBySource(FoodSources.COFID, "99-002 Test cress, raw");
         Map<Nutrient, Double> cressValues = foodService.getNutrients(cress);
@@ -138,10 +140,13 @@ class CofidImportTest extends NomdTestBase {
         assertThat(cressValues.get(Nutrient.VITAMIN_D)).isZero();
         // a trace of available carbohydrates and NSP fiber
         assertThat(cressValues.get(Nutrient.CARBS)).isEqualTo(1.5);
+        // vitamin A as RAE: retinol and the carotene (beta-carotene equivalents) / 12, not CoFID's retinol equivalents
+        assertThat(cressValues.get(Nutrient.VITAMIN_A)).isCloseTo(150.0, within(1e-9));
 
         // per 100 ml, taken as per 100 g, with a 100 ml portion
         Food ale = foodService.findBySource(FoodSources.COFID, "99-003");
         assertThat(foodService.getNutrients(ale).get(Nutrient.ENERGY)).isEqualTo(30.0);
+        assertThat(foodService.getNutrients(ale).get(Nutrient.VITAMIN_A)).isZero();
         assertThat(ale.getPortions()).extracting(p -> p.name() + "=" + p.grams()).containsExactly("100 ml=100.0");
     }
 

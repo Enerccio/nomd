@@ -80,13 +80,16 @@ class CiqualImportTest extends NomdTestBase {
                 record("CONST", "const_code", "25000", "const_nom_fr", "Protéines (g/100 g)", "const_nom_eng", "Protein (g/100g)"),
                 record("CONST", "const_code", "31000", "const_nom_fr", "Glucides (g/100 g)", "const_nom_eng", "Carbohydrate (g/100g)"),
                 record("CONST", "const_code", "34100", "const_nom_fr", "Fibres (g/100 g)", "const_nom_eng", "Fibres (g/100g)"),
+                record("CONST", "const_code", "51200", "const_nom_fr", "Rétinol (µg/100 g)", "const_nom_eng", "Retinol (µg/100g)"),
+                record("CONST", "const_code", "51330", "const_nom_fr", "Beta-Carotène (µg/100 g)", "const_nom_eng", "Beta-carotene (µg/100g)"),
                 record("CONST", "const_code", "52100", "const_nom_fr", "Vitamine D (µg/100 g)", "const_nom_eng", "Vitamin D (µg/100g)"),
                 record("CONST", "const_code", "56600", "const_nom_fr", "Vitamine B12 (µg/100 g)", "const_nom_eng", "Vitamin B12 (µg/100g)")));
         tables.put("compo_2020_07_07.xml", table(
                 compo("99801", "327", "1640"), compo("99801", "328", "395"), compo("99801", "10110", "620"),
                 compo("99801", "10170", "900"), compo("99801", "10340", "7,5"), compo("99801", "25000", "28,1"),
                 compo("99801", "31000", "traces"), compo("99801", "34100", "0"), compo("99801", "52100", "< 0,5"),
-                compo("99801", "56600", "-"),
+                compo("99801", "56600", "-"), compo("99801", "51200", "250"), compo("99801", "51330", "120"),
+                compo("99802", "51330", "600"),
                 compo("99802", "327", "600"), compo("99802", "328", "-"), compo("99802", "10004", "1,5"),
                 compo("99802", "31000", "30,2")));
         return tables;
@@ -115,6 +118,8 @@ class CiqualImportTest extends NomdTestBase {
         // below a limit is 0
         assertThat(values.get(Nutrient.VITAMIN_D)).isZero();
         assertThat(values).doesNotContainKey(Nutrient.VITAMIN_B12);
+        // vitamin A as RAE from retinol and beta-carotene / 12
+        assertThat(values.get(Nutrient.VITAMIN_A)).isCloseTo(260.0, within(1e-9));
 
         Food sauce = foodService.findBySource(FoodSources.CIQUAL, "99802");
         // no English name: the French one, with its bare "&"; the group without a known subgroup
@@ -123,7 +128,8 @@ class CiqualImportTest extends NomdTestBase {
         Map<Nutrient, Double> sauceValues = foodService.getNutrients(sauce);
         assertThat(sauceValues.get(Nutrient.ENERGY)).isCloseTo(600 / 4.184, within(1e-9));
         // without fiber, total carbohydrates are unknown
-        assertThat(sauceValues).doesNotContainKey(Nutrient.CARBS);
+        // without retinol, vitamin A is unknown too
+        assertThat(sauceValues).doesNotContainKeys(Nutrient.CARBS, Nutrient.VITAMIN_A);
         assertThat(sauceValues.get(Nutrient.SODIUM)).isCloseTo(600.0, within(1e-9));
     }
 

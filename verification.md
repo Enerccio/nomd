@@ -142,3 +142,4 @@ is unverified, whatever wrote it.
 | `3195c68` |  | `claude-opus-5-5` | yes (auto) |
 | `3a5f633` |  | `claude-opus-5-5` | yes (auto) |
 | `423bbf2` |  | `claude-opus-5-5` | yes (auto) |
+| `5232f34` |  | `claude-opus-5-5` | yes (auto) |

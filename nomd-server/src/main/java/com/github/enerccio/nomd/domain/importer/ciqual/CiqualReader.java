@@ -185,6 +185,9 @@ public class CiqualReader implements FoodDatabaseReader {
         if (!values.containsKey(Nutrient.ENERGY) && byCode.containsKey(ENERGY_KJ)) {
             values.put(Nutrient.ENERGY, byCode.get(ENERGY_KJ) / NutrientUnits.KJ_PER_KCAL);
         }
+        // vitamin A as RAE from retinol and beta-carotene (the database has no RAE; alpha-carotene and beta-cryptoxanthin
+        // are not in it, so a food rich in them, carrot or squash, comes out a little low)
+        NutrientUnits.addVitaminA(values, null);
         // available carbohydrates; the catalog's are the total, fiber included (net carbs are computed)
         Double available = byCode.get(AVAILABLE_CARBS);
         if (available != null && values.containsKey(Nutrient.FIBER)) {

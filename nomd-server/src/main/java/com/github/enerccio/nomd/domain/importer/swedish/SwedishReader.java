@@ -239,6 +239,9 @@ public class SwedishReader implements FoodDatabaseReader {
             if (!values.containsKey(Nutrient.ENERGY) && kj != null) {
                 values.put(Nutrient.ENERGY, kj / NutrientUnits.KJ_PER_KCAL);
             }
+            // vitamin A as RAE from retinol and beta-carotene (the database has no RAE; alpha-carotene and
+            // beta-cryptoxanthin are not in it, so a food rich in them, carrot or squash, comes out a little low)
+            NutrientUnits.addVitaminA(values, null);
             // available carbohydrates; the catalog's are the total, fiber included (net carbs are computed)
             if (available != null && values.containsKey(Nutrient.FIBER)) {
                 values.put(Nutrient.CARBS, available + values.get(Nutrient.FIBER));
