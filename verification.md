@@ -145,3 +145,4 @@ is unverified, whatever wrote it.
 | `5232f34` |  | `claude-opus-5-5` | yes (auto) |
 | `ca172ef` |  | `claude-opus-5-5` | yes (auto) |
 | `6ec3481` |  | `claude-opus-5-5` | yes (auto) |
+| `63bbba5` |  | `claude-opus-5-5` | yes (auto) |

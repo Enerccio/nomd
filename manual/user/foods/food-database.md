@@ -31,8 +31,8 @@ the best matches of all the databases at once, at most 200.
 The best matches come first. A click on a column's header sorts the list by it instead, and the table keeps that sort until you
 change it.
 
-Accents and case do not matter. The search reads the name and what goes with it (brand, other names). Several words must all
-be found. The more precise the words, the shorter and better the list: "milk" matches tens of thousands of products, "milk
+Accents and case do not matter, and neither does an English plural: "pancakes" finds *Pancake mix*, "strawberries"
+*Strawberry*. The search reads the name and what goes with it (brand, other names). Several words must all be found. The more precise the words, the shorter and better the list: "milk" matches tens of thousands of products, "milk
 semi-skimmed 1.5" far fewer.
 
 When no food has every word you typed, the list shows the foods with all of them but one, the most specific first: a word

@@ -549,7 +549,8 @@ monounsaturated fatty acids and the organic acids are skipped.
 
 **Search** uses SQLite FTS5 over names, brands and aliases. **Built:** `foods_fts` in V1, an external-content index
 over `foods` (name, and the fulltext column with name, brand and aliases) kept by triggers, unicode61 without
-diacritics. `FoodService.search` needs every word as a word prefix ("sunk" finds "Šunka"), the user's own foods first,
+diacritics. `FoodService.search` needs every word as a word prefix ("sunk" finds "Šunka"), an English plural cut to the
+start it shares with its singular (`FoodTextQuery.singular`: "pancakes" → "pancake", "berries" → "berr"), the user's own foods first,
 then bm25 with the name weighing ten times the rest. When no food has every word, the search (and `searchShared`) takes
 the foods with every word but one (`FoodTextQuery.withoutOneWord`, 2 to 6 words), the omission that finds the fewest
 foods first (the most telling words kept), else any word; text of 8 to 14 digits finds the foods with that barcode

@@ -164,6 +164,24 @@ class FoodSearchTest extends NomdTestBase {
         assertThat(FoodTextQuery.of(" ,; ", FoodTextQuery.Mode.ANY)).isNull();
     }
 
+    @Test
+    void aPluralFindsTheSingular() throws Exception {
+        loginAdmin();
+        String tag = tag();
+        Food mix = shared(tag + " protein pancake mix");
+        Food berry = shared(tag + " Strawberry");
+        Food tomato = shared(tag + " Tomato, raw");
+        Food glass = shared(tag + " glass noodles");
+
+        assertThat(foodService.search(tag + " protein pancakes", 10)).extracting(Food::getId).containsExactly(mix.getId());
+        assertThat(foodService.search(tag + " strawberries", 10)).extracting(Food::getId).containsExactly(berry.getId());
+        assertThat(foodService.search(tag + " tomatoes", 10)).extracting(Food::getId).containsExactly(tomato.getId());
+        assertThat(foodService.search(tag + " glass", 10)).extracting(Food::getId).containsExactly(glass.getId());
+        assertThat(FoodTextQuery.of("pancakes glass hummus 2s", FoodTextQuery.Mode.ALL))
+                .isEqualTo("\"pancake\"* \"glass\"* \"hummus\"* \"2s\"*");
+        assertThat(FoodTextQuery.of("oats", FoodTextQuery.Mode.ANY)).isEqualTo("\"oats\" OR \"oat\"*");
+    }
+
     private Food own(String name, java.time.LocalDate made) throws Exception {
         Food food = new Food();
         food.setName(name);
