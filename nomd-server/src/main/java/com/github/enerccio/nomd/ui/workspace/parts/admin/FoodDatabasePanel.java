@@ -619,7 +619,7 @@ public class FoodDatabasePanel {
         } else {
             String when = loc.getDateHourFormat().format(status.lastRun());
             last = switch (status.lastOutcome()) {
-                case IMPORTED -> loc.getValue(NM_L.MSG_OFF_SYNC_IMPORTED).formatted(when, status.lastDetail());
+                case IMPORTED -> loc.getValue(NM_L.MSG_OFF_SYNC_IMPORTED).formatted(when, foodCount(status.lastDetail()));
                 case UNCHANGED -> loc.getValue(NM_L.MSG_OFF_SYNC_UNCHANGED).formatted(when);
                 case FAILED -> loc.getValue(NM_L.MSG_OFF_SYNC_FAILED).formatted(when, status.lastDetail());
             };
@@ -627,6 +627,19 @@ public class FoodDatabasePanel {
         syncStatus.setText(status.enabled() ? last : last + " " + loc.getValue(NM_L.MSG_OFF_SYNC_OFF));
         syncNow.setEnabled(!status.running());
         previewSync();
+    }
+
+    /** "3,513,338": the number of foods in the user's language; the text as it is when it is not a number. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = String.class),
+            parameters = {@APIParameter(name = "detail", type = String.class)},
+            locals = {@APILocals(name = "e", type = NumberFormatException.class)})
+    private String foodCount(String detail) {
+        try {
+            return java.text.NumberFormat.getIntegerInstance(loc.getLocale()).format(Long.parseLong(detail));
+        } catch (NumberFormatException e) {
+            return detail;
+        }
     }
 
     /** Updates Open Food Facts now, showing the download's and the import's progress on the card. */
