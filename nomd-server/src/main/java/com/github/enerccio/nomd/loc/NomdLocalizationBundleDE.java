@@ -327,6 +327,9 @@ public class NomdLocalizationBundleDE extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_ABOVE_RANGE, "Über dem Referenzbereich");
         setValue(NM_L.LABEL_READ_REPORT, "Befund lesen");
         setValue(NM_L.LABEL_REPORT_FILES, "Befund des Labors");
+        setValue(NM_L.LABEL_TOTAL, "Gesamt");
+        setValue(NM_L.LABEL_SHARE_OF_TOTAL, "Anteil");
+        setValue(NM_L.LABEL_NOT_ACCOUNTED_FOR, "Nicht durch die Zutaten erklärt");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Deinstalliert");
@@ -927,6 +930,9 @@ public class NomdLocalizationBundleDE extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_MARKER_OTHER_UNITS, "%d Ergebnisse in anderen Einheiten werden nicht gezeichnet.");
         setValue(NM_L.MSG_LAB_WORKING, "Der Befund wird gelesen…");
         setValue(NM_L.MSG_FILE_NOT_SAVED, "%s (noch nicht gespeichert)");
+        setValue(NM_L.MSG_FOODS_WITHOUT_VALUE, "%d Lebensmittel haben keinen Wert dafür, die Summe kann also höher sein.");
+        setValue(NM_L.MSG_NO_SOURCES, "Keines der Lebensmittel enthält etwas davon.");
+        setValue(NM_L.MSG_NUTRIENT_SOURCES_HINT, "Doppelklick auf einen Nährstoff zeigt, aus welchen Lebensmitteln er stammt.");
         setValue(NM_L.DESC_USERNAME, "Dein Name: der vollständige Name deines Kontos, sonst der Login.");
         setValue(NM_L.DESC_LANGUAGE, "Die Sprache der Oberfläche, in der geantwortet werden soll.");
         setValue(NM_L.DESC_TODAY, "Das heutige Datum.");

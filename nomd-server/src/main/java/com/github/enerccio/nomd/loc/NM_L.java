@@ -317,6 +317,9 @@ public enum NM_L implements LocalizationKey {
     LABEL_ABOVE_RANGE,
     LABEL_READ_REPORT,
     LABEL_REPORT_FILES,
+    LABEL_TOTAL,
+    LABEL_SHARE_OF_TOTAL,
+    LABEL_NOT_ACCOUNTED_FOR,
     // --- ENUM ---
     ENUM_BUNDLE_STATE_UNINSTALLED,
     ENUM_BUNDLE_STATE_INSTALLED,
@@ -917,6 +920,9 @@ public enum NM_L implements LocalizationKey {
     MSG_MARKER_OTHER_UNITS,
     MSG_LAB_WORKING,
     MSG_FILE_NOT_SAVED,
+    MSG_FOODS_WITHOUT_VALUE,
+    MSG_NO_SOURCES,
+    MSG_NUTRIENT_SOURCES_HINT,
     // --- template variables ---
     DESC_USERNAME,
     DESC_LANGUAGE,

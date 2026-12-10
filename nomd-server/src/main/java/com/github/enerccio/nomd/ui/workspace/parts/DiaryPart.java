@@ -53,6 +53,7 @@ import com.github.enerccio.nomd.ui.workspace.diary.DiaryDayMemory;
 import com.github.enerccio.nomd.ui.workspace.diary.DiaryChat;
 import com.github.enerccio.nomd.ui.workspace.diary.DiaryInfoPanel;
 import com.github.enerccio.nomd.ui.workspace.diary.DiaryTable;
+import com.github.enerccio.nomd.ui.workspace.diary.NutrientSourcesDialog;
 import com.github.enerccio.nomd.ui.workspace.diary.WaterDialog;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.shared.Registration;
@@ -170,6 +171,7 @@ public class DiaryPart implements WorkspaceComponent {
     private Registration dataChanges;
     private Map<Nutrient, Double> dayTotals = new EnumMap<>(Nutrient.class);
     private List<DiaryTable.Row> selectedRows = List.of();
+    private String selectedBasis = "";
     // the day being evaluated, null when no evaluation runs
     private volatile LocalDate evaluating;
 
@@ -233,6 +235,7 @@ public class DiaryPart implements WorkspaceComponent {
         content.addClassName(NomdCssStyles.DIARY_CONTENT);
         selectionTitle.addClassName(NomdCssStyles.DIARY_SECTION_TITLE);
         details.create();
+        details.setOnOpen(this::showSources);
         estimatedShare.addClassName(NomdCssStyles.NUTRIENT_ESTIMATED_SHARE);
         Div selection = new Div(selectionTitle, label, estimatedShare, details);
         selection.addClassName(NomdCssStyles.DIARY_SELECTION);
@@ -555,6 +558,7 @@ public class DiaryPart implements WorkspaceComponent {
             basis = rows.size() == 1 ? rows.getFirst().getName()
                     : String.format(loc.getLocale(), loc.getValue(NM_L.MSG_SELECTED_ITEMS), rows.size());
         }
+        selectedBasis = basis;
         selectionTitle.setText(loc.getValue(NM_L.LABEL_CALORIES_AND_MACROS) + " · " + basis);
         LabelTemplate template = setting.getLabelTemplate();
         label.show(template, selectedValues, 1, basis);
@@ -747,6 +751,19 @@ public class DiaryPart implements WorkspaceComponent {
                     food ? Map.copyOf(row.getValues()) : Map.of()));
         }
         return list;
+    }
+
+    /** Where the nutrient of the selected rows (else of the whole day) comes from, food by food. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "nutrient", type = Nutrient.class)},
+            locals = {@APILocals(name = "chosen", type = Set.class),
+                    @APILocals(name = "rows", type = List.class)})
+    private void showSources(Nutrient nutrient) {
+        Set<DiaryTable.Row> chosen = new HashSet<>(selectedRows);
+        List<DiaryTable.Row> rows = selectedRows.isEmpty() ? table.getRoots()
+                : selectedRows.stream().filter(row -> !underChosen(row, chosen)).toList();
+        new NutrientSourcesDialog(nutrient, rows, selectedBasis).open();
     }
 
     private static boolean underChosen(DiaryTable.Row row, Set<DiaryTable.Row> chosen) {

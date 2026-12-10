@@ -812,6 +812,11 @@ Extensions) and nomd's Food databases; **Update** works with the update watcher 
   assistant's (`RecipeChatService`, key `micro:<uuid>`).
 - Under the panel the nutrition label and the other tracked nutrients of the selected rows (a row under a selected one is not
   counted twice), or of the whole day when nothing is selected; a selected group counts its entries.
+  A double click on one of the other nutrients opens where it comes from (`NutrientSourcesDialog`, built from the
+  table's rows, nothing loaded again): the foods (entries, supplements included) with their amount and share of the
+  total, the largest first, a recipe opened into its ingredients in the share eaten (an ingredient without a value shown
+  as such; what the ingredients do not account for, as a recipe's values imported with it, a line of its own), and how
+  many foods have no value for it.
 - Settings → Diary: the groups (rename, move, add, remove), the warning thresholds and the prompts of the language
   model.
 

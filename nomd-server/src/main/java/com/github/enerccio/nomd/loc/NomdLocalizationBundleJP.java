@@ -327,6 +327,9 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_ABOVE_RANGE, "基準値超過");
         setValue(NM_L.LABEL_READ_REPORT, "結果を読み取る");
         setValue(NM_L.LABEL_REPORT_FILES, "検査機関の結果");
+        setValue(NM_L.LABEL_TOTAL, "合計");
+        setValue(NM_L.LABEL_SHARE_OF_TOTAL, "割合");
+        setValue(NM_L.LABEL_NOT_ACCOUNTED_FOR, "材料で説明できない分");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "アンインストール済み");
@@ -927,6 +930,9 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_MARKER_OTHER_UNITS, "他の単位の結果 %d 件は描画されません。");
         setValue(NM_L.MSG_LAB_WORKING, "検査結果を読み取っています…");
         setValue(NM_L.MSG_FILE_NOT_SAVED, "%s（未保存）");
+        setValue(NM_L.MSG_FOODS_WITHOUT_VALUE, "%d 件の食品には値がないため、合計はこれより多い可能性があります。");
+        setValue(NM_L.MSG_NO_SOURCES, "どの食品にも含まれていません。");
+        setValue(NM_L.MSG_NUTRIENT_SOURCES_HINT, "栄養素をダブルクリックすると、どの食品から来ているかが表示されます。");
         setValue(NM_L.DESC_USERNAME, "あなたの名前：アカウントの氏名。ない場合はログイン名。");
         setValue(NM_L.DESC_LANGUAGE, "インターフェースの言語。回答に使う言語です。");
         setValue(NM_L.DESC_TODAY, "今日の日付。");

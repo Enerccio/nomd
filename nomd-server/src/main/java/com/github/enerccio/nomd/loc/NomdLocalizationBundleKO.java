@@ -327,6 +327,9 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_ABOVE_RANGE, "참고치 초과");
         setValue(NM_L.LABEL_READ_REPORT, "결과 읽기");
         setValue(NM_L.LABEL_REPORT_FILES, "검사 기관 결과지");
+        setValue(NM_L.LABEL_TOTAL, "합계");
+        setValue(NM_L.LABEL_SHARE_OF_TOTAL, "비율");
+        setValue(NM_L.LABEL_NOT_ACCOUNTED_FOR, "재료로 설명되지 않는 양");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "설치 제거됨");
@@ -927,6 +930,9 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_MARKER_OTHER_UNITS, "다른 단위의 결과 %d개는 그리지 않습니다.");
         setValue(NM_L.MSG_LAB_WORKING, "검사 결과를 읽는 중…");
         setValue(NM_L.MSG_FILE_NOT_SAVED, "%s (아직 저장 안 됨)");
+        setValue(NM_L.MSG_FOODS_WITHOUT_VALUE, "%d개 식품에는 값이 없어 합계가 더 높을 수 있습니다.");
+        setValue(NM_L.MSG_NO_SOURCES, "어떤 식품에도 들어 있지 않습니다.");
+        setValue(NM_L.MSG_NUTRIENT_SOURCES_HINT, "영양소를 더블클릭하면 어떤 식품에서 왔는지 볼 수 있습니다.");
         setValue(NM_L.DESC_USERNAME, "사용자의 이름: 계정의 전체 이름이며, 없으면 로그인 이름.");
         setValue(NM_L.DESC_LANGUAGE, "인터페이스 언어이자 답변에 사용할 언어.");
         setValue(NM_L.DESC_TODAY, "오늘 날짜.");

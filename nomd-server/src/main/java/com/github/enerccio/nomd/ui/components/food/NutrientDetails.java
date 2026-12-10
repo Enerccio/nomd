@@ -59,6 +59,7 @@ public class NutrientDetails extends Div {
     private Set<Nutrient> excluded = Set.of();
     private double factor = 1;
     private Runnable onChange = () -> { };
+    private Consumer<Nutrient> onOpen;
 
     /** @param values the food's values per 100 g (per unit); changed as the user types when editable */
     public NutrientDetails(boolean editable, Map<Nutrient, Double> values) {
@@ -99,6 +100,17 @@ public class NutrientDetails extends Div {
             parameters = {@APIParameter(name = "onChange", type = Runnable.class)})
     public void setOnChange(Runnable onChange) {
         this.onChange = onChange;
+    }
+
+    /**
+     * What a double click on a catalog nutrient's line does (not editable): the diary shows where the nutrient comes
+     * from. {@code null} for nothing.
+     */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "onOpen", type = Consumer.class)})
+    public void setOnOpen(Consumer<Nutrient> onOpen) {
+        this.onOpen = onOpen;
     }
 
     /**
@@ -161,10 +173,21 @@ public class NutrientDetails extends Div {
 
     @PublicAPI(from = "0.1.0",
             returns = @APIReturn(type = Div.class),
-            parameters = {@APIParameter(name = "nutrient", type = Nutrient.class)})
+            parameters = {@APIParameter(name = "nutrient", type = Nutrient.class)},
+            locals = {@APILocals(name = "line", type = Div.class)})
     private Div line(Nutrient nutrient) {
-        return item(nutrient.getCode(), loc.getValue(nutrient.getLabel()), nutrient.getUnit(), depth(nutrient),
+        Div line = item(nutrient.getCode(), loc.getValue(nutrient.getLabel()), nutrient.getUnit(), depth(nutrient),
                 () -> values.get(nutrient), null);
+        if (onOpen != null) {
+            line.addClassName(NomdCssStyles.NUTRIENT_DETAILS_OPENS);
+            line.getElement().setAttribute("title", loc.getValue(NM_L.MSG_NUTRIENT_SOURCES_HINT));
+            line.addClickListener(e -> {
+                if (e.getClickCount() == 2) {
+                    onOpen.accept(nutrient);
+                }
+            });
+        }
+        return line;
     }
 
     @PublicAPI(from = "0.1.0",

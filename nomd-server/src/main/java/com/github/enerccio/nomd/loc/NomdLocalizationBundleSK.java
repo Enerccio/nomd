@@ -327,6 +327,9 @@ public class NomdLocalizationBundleSK extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_ABOVE_RANGE, "Nad rozsahom");
         setValue(NM_L.LABEL_READ_REPORT, "Prečítať správu");
         setValue(NM_L.LABEL_REPORT_FILES, "Správa z laboratória");
+        setValue(NM_L.LABEL_TOTAL, "Spolu");
+        setValue(NM_L.LABEL_SHARE_OF_TOTAL, "Podiel");
+        setValue(NM_L.LABEL_NOT_ACCOUNTED_FOR, "Nevysvetlené surovinami");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Odinštalované");
@@ -927,6 +930,9 @@ public class NomdLocalizationBundleSK extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_MARKER_OTHER_UNITS, "%d výsledkov v iných jednotkách nie je vykreslených.");
         setValue(NM_L.MSG_LAB_WORKING, "Čítam správu…");
         setValue(NM_L.MSG_FILE_NOT_SAVED, "%s (zatiaľ neuložené)");
+        setValue(NM_L.MSG_FOODS_WITHOUT_VALUE, "%d potravín preň nemá hodnotu, súčet teda môže byť vyšší.");
+        setValue(NM_L.MSG_NO_SOURCES, "Žiadna z potravín ho neobsahuje.");
+        setValue(NM_L.MSG_NUTRIENT_SOURCES_HINT, "Dvojklikom na živinu uvidíte, z ktorých potravín pochádza.");
         setValue(NM_L.DESC_USERNAME, "Vaše meno: celé meno vášho účtu, inak prihlasovacie meno.");
         setValue(NM_L.DESC_LANGUAGE, "Jazyk rozhrania, v ktorom sa má odpovedať.");
         setValue(NM_L.DESC_TODAY, "Dnešný dátum.");

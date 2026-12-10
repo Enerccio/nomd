@@ -327,6 +327,9 @@ public class NomdLocalizationBundleES extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_ABOVE_RANGE, "Por encima del rango");
         setValue(NM_L.LABEL_READ_REPORT, "Leer el informe");
         setValue(NM_L.LABEL_REPORT_FILES, "Informe del laboratorio");
+        setValue(NM_L.LABEL_TOTAL, "Total");
+        setValue(NM_L.LABEL_SHARE_OF_TOTAL, "Del total");
+        setValue(NM_L.LABEL_NOT_ACCOUNTED_FOR, "No explicado por los ingredientes");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Desinstalado");
@@ -927,6 +930,9 @@ public class NomdLocalizationBundleES extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_MARKER_OTHER_UNITS, "%d resultados en otras unidades no se dibujan.");
         setValue(NM_L.MSG_LAB_WORKING, "Leyendo el informe…");
         setValue(NM_L.MSG_FILE_NOT_SAVED, "%s (aún sin guardar)");
+        setValue(NM_L.MSG_FOODS_WITHOUT_VALUE, "%d alimentos no tienen valor para él, así que el total puede ser mayor.");
+        setValue(NM_L.MSG_NO_SOURCES, "Ninguno de los alimentos lo contiene.");
+        setValue(NM_L.MSG_NUTRIENT_SOURCES_HINT, "Haz doble clic en un nutriente para ver de qué alimentos procede.");
         setValue(NM_L.DESC_USERNAME, "Tu nombre: el nombre completo de tu cuenta o, si no, el nombre de usuario.");
         setValue(NM_L.DESC_LANGUAGE, "El idioma de la interfaz, el que se debe usar para responder.");
         setValue(NM_L.DESC_TODAY, "La fecha de hoy.");

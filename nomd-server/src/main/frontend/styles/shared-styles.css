@@ -633,6 +633,27 @@
 .nutrient-details-line.nutrition-label-indent-1 { padding-left: 1em; }
 .nutrient-details-line.nutrition-label-indent-2 { padding-left: 2em; }
 
+.nutrient-details-opens {
+    cursor: pointer;
+    user-select: none;
+    border-radius: var(--lumo-border-radius-s);
+}
+
+.nutrient-details-opens:hover {
+    background: var(--lumo-contrast-5pct);
+}
+
+.nutrient-sources-dialog::part(overlay) {
+    width: min(44rem, 95vw);
+}
+
+.nutrient-sources-total {
+    display: flex;
+    justify-content: space-between;
+    font-weight: 600;
+    padding: var(--lumo-space-s) var(--lumo-space-m) 0;
+}
+
 .nutrient-details-field {
     width: 8.5em;
     flex: 0 0 auto;

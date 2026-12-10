@@ -352,6 +352,12 @@ recipe is not counted twice. The label is in the style you chose in **Settings â
 Under it **Other nutrients (N entered)** unfolds every other nutrient with a value: vitamins, minerals, amino acids and so on.
 A nutrient no food of the selection has a value for is not shown.
 
+Double-click one of these nutrients to see where it comes from. A window lists the foods of the selection (or of the whole
+day) that have some of it, the largest first, each with its amount and its share of the total. Unfold a recipe to see its
+ingredients in the share you ate. An ingredient without a value for the nutrient shows a dash. When the recipe has more
+than its ingredients account for (its values came with an import, or an ingredient has no value), the difference is a line
+**Not accounted for by the ingredients**. Under the list, the total and how many foods have no value for the nutrient, so the real amount may be higher.
+
 ## The day's note
 
 The phone app has a **Notes** field for a day. The web page does not show or edit it. What the web page keeps on the day is the

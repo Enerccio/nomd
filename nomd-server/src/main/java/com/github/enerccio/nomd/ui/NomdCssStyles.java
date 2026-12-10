@@ -333,4 +333,7 @@ public final class NomdCssStyles {
     public static final String BLOODWORK_FILES_TITLE = "bloodwork-files-title";
     public static final String BLOODWORK_FILES = "bloodwork-files";
     public static final String BLOODWORK_FILE = "bloodwork-file";
+    public static final String NUTRIENT_DETAILS_OPENS = "nutrient-details-opens";
+    public static final String NUTRIENT_SOURCES_DIALOG = "nutrient-sources-dialog";
+    public static final String NUTRIENT_SOURCES_TOTAL = "nutrient-sources-total";
 }
