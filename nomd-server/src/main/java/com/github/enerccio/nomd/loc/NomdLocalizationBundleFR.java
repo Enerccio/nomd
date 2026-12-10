@@ -211,7 +211,7 @@ public class NomdLocalizationBundleFR extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_FOOD_PHOTO_PROMPT, "Prompt des aliments à partir de photos");
         setValue(NM_L.LABEL_FOODS_FROM_PHOTOS, "Aliments à partir de photos");
         setValue(NM_L.LABEL_FIND_FOODS, "Trouver les aliments");
-        setValue(NM_L.LABEL_CREATED_FOODS, "Aliments créés");
+        setValue(NM_L.LABEL_CREATED_FOODS, "Aliments créés ou corrigés");
         setValue(NM_L.LABEL_UNIT_NAME, "Unité");
         setValue(NM_L.LABEL_ALL_KINDS, "Tous les genres");
         setValue(NM_L.LABEL_NEW_SUPPLEMENT, "Nouveau complément");
@@ -799,11 +799,11 @@ public class NomdLocalizationBundleFR extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_PROPOSAL_EMPTY, "Rien de proposé.");
         setValue(NM_L.MSG_PROPOSAL_TOTAL, "Total : %s kcal");
         setValue(NM_L.MSG_ENTRIES_ADDED, "%d entrées ajoutées au journal.");
-        setValue(NM_L.MSG_FOOD_PHOTO_HINT, "Ajoutez des photos d'emballages alimentaires : leur nom, code-barres et tableau nutritionnel. Le modèle retrouve chaque produit parmi vos aliments et les bases de données, et crée ceux qui manquent à partir de leurs étiquettes (vérifiez-les ensuite).");
+        setValue(NM_L.MSG_FOOD_PHOTO_HINT, "Ajoutez des photos d'emballages alimentaires : leur nom, code-barres et tableau nutritionnel. Le modèle retrouve chaque produit parmi vos aliments et les bases de données, crée ceux qui manquent à partir de leurs étiquettes et corrige ceux trouvés dont l'étiquette montre des valeurs fausses ou manquantes (vérifiez-les ensuite).");
         setValue(NM_L.MSG_FOOD_PHOTO_DESCRIPTION_PLACEHOLDER, "p. ex. l'étiquette est sur la deuxième photo");
         setValue(NM_L.MSG_FOOD_PHOTO_REPLY_PLACEHOLDER, "Posez une question ou dites quoi corriger");
-        setValue(NM_L.MSG_NO_FOODS_CREATED, "Aucun aliment créé.");
-        setValue(NM_L.MSG_FOOD_PHOTO_CREATED_HINT, "Créés à partir des étiquettes dans Aliments personnalisés ; ils restent même si vous abandonnez les entrées.");
+        setValue(NM_L.MSG_NO_FOODS_CREATED, "Aucun aliment créé ni corrigé.");
+        setValue(NM_L.MSG_FOOD_PHOTO_CREATED_HINT, "Créés ou corrigés à partir des étiquettes dans Aliments personnalisés ; ils restent même si vous abandonnez les entrées.");
         setValue(NM_L.MSG_UNIT_PLACEHOLDER, "comprimé, gélule, mesure");
         setValue(NM_L.MSG_STACKS_HINT, "Une combinaison est un ensemble de compléments pris ensemble : chacun avec sa dose, aux jours et à l'heure où vous les prenez. Le journal affiche les combinaisons prévues pour un jour sous Compléments ; cochez-en une pour l'enregistrer, ou laissez-la s'enregistrer toute seule.");
         setValue(NM_L.MSG_NO_STACKS, "Aucune combinaison pour l'instant.");

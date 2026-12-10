@@ -134,14 +134,30 @@ is where a model could make a number up:
 - **You have the last word.** Ask for a new food although a similar one exists, or for one without energy and macronutrients,
   and the model creates it, still only with the values printed or that you gave.
 
-The foods created appear under **Foods created** in the window. They **stay even when you discard the entries**. Open them later
+## Correcting a food from its label
+
+A product the model finds may have values that its label shows to be wrong or missing: a database entry without protein,
+fiber or salt, an energy that differs. The model then corrects the food from the label (it gives every value the label prints;
+nomd changes only those that differ, and a European label's carbohydrates get its fiber, as when creating):
+
+- A food of a **database** is not changed. You get **your own version** of it, with the label's values and the database's
+  others; from then on your diary and recipes use your version, as when you edit a database food yourself
+  (see [Edit for me](../foods/food-database.md#edit-for-me)).
+- **Your own food** is changed in place.
+- A **recipe** is never corrected: its values come from its ingredients.
+
+The model tells you what changed, value by value (*protein: none → 32 g*), and the food's note records it. The corrected food
+appears in the list with the created ones.
+
+The foods created or corrected appear under **Foods created or corrected** in the window. They **stay even when you discard the entries**. Open them later
 in **Custom foods** and check them against the package: a label read from a photo can still be misread.
 
 ## Foods from photos, without a diary
 
 In the **Custom foods** section, **Foods from photos** opens the same window without a day. It is for stocking up on foods: photograph
 the packages of what you bought (name, barcode, nutrition label), press **Find the foods**, and the model finds each product among
-your foods and the databases and creates the missing ones from their labels. Nothing is logged. **Foods created** lists them, and a
+your foods and the databases, creates the missing ones from their labels and corrects found ones whose values the labels show
+wrong or missing. Nothing is logged. **Foods created or corrected** lists them, and a
 click on one opens it in the section; **Close** ends the window. It has its own prompt in **Settings → Diary → Language model**,
 **Prompt of foods from photos**, see [Chat and evaluation](chat.md#your-own-prompts).
 

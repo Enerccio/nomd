@@ -211,7 +211,7 @@ public class NomdLocalizationBundleSK extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_FOOD_PHOTO_PROMPT, "Prompt potravín z fotiek");
         setValue(NM_L.LABEL_FOODS_FROM_PHOTOS, "Potraviny z fotiek");
         setValue(NM_L.LABEL_FIND_FOODS, "Nájsť potraviny");
-        setValue(NM_L.LABEL_CREATED_FOODS, "Vytvorené potraviny");
+        setValue(NM_L.LABEL_CREATED_FOODS, "Vytvorené alebo opravené potraviny");
         setValue(NM_L.LABEL_UNIT_NAME, "Jednotka");
         setValue(NM_L.LABEL_ALL_KINDS, "Všetky druhy");
         setValue(NM_L.LABEL_NEW_SUPPLEMENT, "Nový doplnok");
@@ -799,11 +799,11 @@ public class NomdLocalizationBundleSK extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_PROPOSAL_EMPTY, "Nič nebolo navrhnuté.");
         setValue(NM_L.MSG_PROPOSAL_TOTAL, "Spolu: %s kcal");
         setValue(NM_L.MSG_ENTRIES_ADDED, "Do denníka bolo pridaných záznamov: %d.");
-        setValue(NM_L.MSG_FOOD_PHOTO_HINT, "Pridajte fotky obalov potravín: ich názov, čiarový kód a tabuľku výživových údajov. Model nájde každý produkt medzi vašimi potravinami a v databázach a chýbajúce vytvorí z ich etikiet (potom ich skontrolujte).");
+        setValue(NM_L.MSG_FOOD_PHOTO_HINT, "Pridajte fotky obalov potravín: ich názov, čiarový kód a tabuľku výživových údajov. Model nájde každý produkt medzi vašimi potravinami a v databázach, chýbajúce vytvorí z ich etikiet a nájdené opraví, keď etiketa ukáže chybné alebo chýbajúce hodnoty (potom ich skontrolujte).");
         setValue(NM_L.MSG_FOOD_PHOTO_DESCRIPTION_PLACEHOLDER, "napr. etiketa je na druhej fotke");
         setValue(NM_L.MSG_FOOD_PHOTO_REPLY_PLACEHOLDER, "Opýtajte sa alebo povedzte, čo opraviť");
-        setValue(NM_L.MSG_NO_FOODS_CREATED, "Nebola vytvorená žiadna potravina.");
-        setValue(NM_L.MSG_FOOD_PHOTO_CREATED_HINT, "Vytvorené z etikiet do Vlastných potravín; zostanú aj vtedy, keď záznamy zahodíte.");
+        setValue(NM_L.MSG_NO_FOODS_CREATED, "Nebola vytvorená ani opravená žiadna potravina.");
+        setValue(NM_L.MSG_FOOD_PHOTO_CREATED_HINT, "Vytvorené alebo opravené z etikiet vo Vlastných potravinách; zostanú aj vtedy, keď záznamy zahodíte.");
         setValue(NM_L.MSG_UNIT_PLACEHOLDER, "tableta, kapsula, odmerka");
         setValue(NM_L.MSG_STACKS_HINT, "Kombinácia je skupina doplnkov užívaných spolu: každý s dávkou, v dňoch a v čase, keď ich užívate. Denník zobrazuje kombinácie naplánované na daný deň v časti Doplnky; zaškrtnutím ju zaznamenáte alebo ju nechajte zaznamenať automaticky.");
         setValue(NM_L.MSG_NO_STACKS, "Zatiaľ žiadne kombinácie.");

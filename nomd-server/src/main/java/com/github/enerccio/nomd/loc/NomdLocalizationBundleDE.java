@@ -211,7 +211,7 @@ public class NomdLocalizationBundleDE extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_FOOD_PHOTO_PROMPT, "Prompt für Lebensmittel aus Fotos");
         setValue(NM_L.LABEL_FOODS_FROM_PHOTOS, "Lebensmittel aus Fotos");
         setValue(NM_L.LABEL_FIND_FOODS, "Lebensmittel finden");
-        setValue(NM_L.LABEL_CREATED_FOODS, "Erstellte Lebensmittel");
+        setValue(NM_L.LABEL_CREATED_FOODS, "Erstellte oder korrigierte Lebensmittel");
         setValue(NM_L.LABEL_UNIT_NAME, "Einheit");
         setValue(NM_L.LABEL_ALL_KINDS, "Alle Arten");
         setValue(NM_L.LABEL_NEW_SUPPLEMENT, "Neues Supplement");
@@ -799,11 +799,11 @@ public class NomdLocalizationBundleDE extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_PROPOSAL_EMPTY, "Nichts vorgeschlagen.");
         setValue(NM_L.MSG_PROPOSAL_TOTAL, "Gesamt: %s kcal");
         setValue(NM_L.MSG_ENTRIES_ADDED, "%d Einträge zum Tagebuch hinzugefügt.");
-        setValue(NM_L.MSG_FOOD_PHOTO_HINT, "Füge Fotos von Lebensmittelverpackungen hinzu: Name, Barcode und Nährwerttabelle. Das Modell findet jedes Produkt unter deinen Lebensmitteln und in den Datenbanken und legt die fehlenden anhand ihrer Etiketten an (prüfe sie danach).");
+        setValue(NM_L.MSG_FOOD_PHOTO_HINT, "Füge Fotos von Lebensmittelverpackungen hinzu: Name, Barcode und Nährwerttabelle. Das Modell findet jedes Produkt unter deinen Lebensmitteln und in den Datenbanken, legt die fehlenden anhand ihrer Etiketten an und korrigiert gefundene, deren Werte das Etikett als falsch oder fehlend zeigt (prüfe sie danach).");
         setValue(NM_L.MSG_FOOD_PHOTO_DESCRIPTION_PLACEHOLDER, "z. B. das Etikett ist auf dem zweiten Foto");
         setValue(NM_L.MSG_FOOD_PHOTO_REPLY_PLACEHOLDER, "Frag nach oder sag, was korrigiert werden soll");
-        setValue(NM_L.MSG_NO_FOODS_CREATED, "Kein Lebensmittel angelegt.");
-        setValue(NM_L.MSG_FOOD_PHOTO_CREATED_HINT, "Aus Etiketten in Eigene Lebensmittel angelegt; sie bleiben erhalten, auch wenn du die Einträge verwirfst.");
+        setValue(NM_L.MSG_NO_FOODS_CREATED, "Kein Lebensmittel angelegt oder korrigiert.");
+        setValue(NM_L.MSG_FOOD_PHOTO_CREATED_HINT, "Aus Etiketten in Eigenen Lebensmitteln angelegt oder korrigiert; sie bleiben erhalten, auch wenn Sie die Einträge verwerfen.");
         setValue(NM_L.MSG_UNIT_PLACEHOLDER, "Tablette, Kapsel, Messlöffel");
         setValue(NM_L.MSG_STACKS_HINT, "Ein Stack sind Nahrungsergänzungsmittel, die zusammen eingenommen werden: jedes mit seiner Dosis, an den Tagen und zu der Zeit, zu der du sie einnimmst. Das Tagebuch zeigt die für einen Tag geplanten Stacks unter Nahrungsergänzungsmittel; hake einen ab, um ihn zu erfassen, oder lass ihn sich selbst erfassen.");
         setValue(NM_L.MSG_NO_STACKS, "Noch keine Stacks.");

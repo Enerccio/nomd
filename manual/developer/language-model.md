@@ -97,7 +97,7 @@ prompts of translating names are `TranslationPrompts`.
 |---|---|
 | `DiaryTools` | `search_foods`, `selected_items`, `food`, `day`, `week`, `days` (up to 92), `biometrics`, `top_foods` |
 | `ReviewTools` | `usual_meals` (each meal group's days, averages and most frequent foods with their usual amount), `periods` (the averages of up to 26 weeks or 12 months, one line each), `reviews`, `review`, `evaluations` (the days' `aiNote` and note) |
-| `LabelTools` | `search_foods`, `food`, `find_barcode`, `create_food` |
+| `LabelTools` | `search_foods`, `food`, `find_barcode`, `create_food`, `correct_food` |
 | `PhotoTools` (extends `LabelTools`) | `propose_entries` |
 | `RecipeTools` (extends `LabelTools`) | `add_ingredient`, `change_ingredient`, `remove_ingredient`, `set_final_weight`, `set_portion`, `set_recipe_name` |
 | `CookwareTools` | `save_cookware` |
@@ -129,6 +129,12 @@ attributes); a deleted one goes to the trash.
 energy, fat, carbs and protein; an unknown nutrient code refuses the whole food; fat, carbs and protein that do not add up to the
 energy ask the model to check its reading; salt is kept as sodium; a barcode is kept only when its check digit fits; a product
 that already exists (a barcode, a same name, the same label values) is refused and the existing food named.
+`correct_food` corrects a found food (not a recipe) from a label: the values given (every one the label prints, read as for
+`create_food`, a European label's carbohydrates with the fiber) replace the food's, the rest stay, a missing barcode is
+added; a database's food gets the user's own version (`FoodEditService.personalize`, a transient one cached first) and the
+user's own food changes in place; the note records the change and the model is told each value that changed. The dialog
+lists the corrected foods with the created ones (`PhotoAnswer.created`). The `food` tool says what a food's carbohydrates are (the total
+with the fiber and without it, or that the fiber is unknown), so the model compares them rightly with a European label.
 
 ## Testing
 

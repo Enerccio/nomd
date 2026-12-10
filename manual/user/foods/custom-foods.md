@@ -174,11 +174,12 @@ restaurant lists in a PDF. Photos need a [language model](../language-models.md)
    be on the photos. A PDF goes there too, see [Foods from a PDF](#foods-from-a-pdf).
 2. Write in **Description** what helps: *the label is on the second photo*.
 3. Press **Find the foods**. The model finds each product among your foods and the databases, by its name, brand or barcode,
-   and makes the missing ones from the label it reads.
+   and makes the missing ones from the label it reads. A product it finds whose values the label shows wrong or missing (a
+   database entry without protein, say) is corrected, see [Correcting a food from its label](../diary/photos.md#correcting-a-food-from-its-label).
 
 ![The Foods from photos dialog](../../images/foods-from-photos.png)
 
-The list **Foods created** shows what was made: the food, its brand and its energy. Click one to open it. Write to the model
+The list **Foods created or corrected** shows what was made or changed: the food, its brand and its energy. Click one to open it. Write to the model
 in the field under the photos to have it fix something (*the second one is per 100 ml*), or **Start over**.
 
 The model reads numbers, it does not guess them. It copies the label's values per 100 g (or per the serving it reads, converted),

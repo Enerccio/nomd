@@ -211,7 +211,7 @@ public class NomdLocalizationBundleIT extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_FOOD_PHOTO_PROMPT, "Prompt degli alimenti da foto");
         setValue(NM_L.LABEL_FOODS_FROM_PHOTOS, "Alimenti da foto");
         setValue(NM_L.LABEL_FIND_FOODS, "Trova gli alimenti");
-        setValue(NM_L.LABEL_CREATED_FOODS, "Alimenti creati");
+        setValue(NM_L.LABEL_CREATED_FOODS, "Alimenti creati o corretti");
         setValue(NM_L.LABEL_UNIT_NAME, "Unità");
         setValue(NM_L.LABEL_ALL_KINDS, "Tutti i tipi");
         setValue(NM_L.LABEL_NEW_SUPPLEMENT, "Nuovo integratore");
@@ -799,11 +799,11 @@ public class NomdLocalizationBundleIT extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_PROPOSAL_EMPTY, "Nessuna proposta.");
         setValue(NM_L.MSG_PROPOSAL_TOTAL, "Totale: %s kcal");
         setValue(NM_L.MSG_ENTRIES_ADDED, "%d voci aggiunte al diario.");
-        setValue(NM_L.MSG_FOOD_PHOTO_HINT, "Aggiungi foto delle confezioni degli alimenti: nome, codice a barre ed etichetta nutrizionale. Il modello trova ogni prodotto tra i tuoi alimenti e i database, e crea quelli mancanti a partire dalle etichette (controllali dopo).");
+        setValue(NM_L.MSG_FOOD_PHOTO_HINT, "Aggiungi foto delle confezioni degli alimenti: nome, codice a barre ed etichetta nutrizionale. Il modello trova ogni prodotto tra i tuoi alimenti e i database, crea quelli mancanti a partire dalle etichette e corregge quelli trovati i cui valori l'etichetta mostra errati o mancanti (controllali dopo).");
         setValue(NM_L.MSG_FOOD_PHOTO_DESCRIPTION_PLACEHOLDER, "ad es. l'etichetta è nella seconda foto");
         setValue(NM_L.MSG_FOOD_PHOTO_REPLY_PLACEHOLDER, "Fai una domanda o di' cosa correggere");
-        setValue(NM_L.MSG_NO_FOODS_CREATED, "Nessun alimento creato.");
-        setValue(NM_L.MSG_FOOD_PHOTO_CREATED_HINT, "Creati dalle etichette in Alimenti personalizzati; restano anche se scarti le voci.");
+        setValue(NM_L.MSG_NO_FOODS_CREATED, "Nessun alimento creato o corretto.");
+        setValue(NM_L.MSG_FOOD_PHOTO_CREATED_HINT, "Creati o corretti dalle etichette in Alimenti personalizzati; restano anche se scarti le voci.");
         setValue(NM_L.MSG_UNIT_PLACEHOLDER, "compressa, capsula, misurino");
         setValue(NM_L.MSG_STACKS_HINT, "Uno stack è un insieme di integratori assunti insieme: ciascuno con la sua dose, nei giorni e all'ora in cui li assumi. Il diario mostra gli stack previsti per un giorno sotto Integratori; spuntane uno per registrarlo, oppure lascia che si registri da solo.");
         setValue(NM_L.MSG_NO_STACKS, "Nessuno stack ancora.");

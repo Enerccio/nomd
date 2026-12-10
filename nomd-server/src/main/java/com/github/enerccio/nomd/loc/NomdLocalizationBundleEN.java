@@ -210,7 +210,7 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_FOOD_PHOTO_PROMPT, "Prompt of foods from photos");
         setValue(NM_L.LABEL_FOODS_FROM_PHOTOS, "Foods from photos");
         setValue(NM_L.LABEL_FIND_FOODS, "Find the foods");
-        setValue(NM_L.LABEL_CREATED_FOODS, "Foods created");
+        setValue(NM_L.LABEL_CREATED_FOODS, "Foods created or corrected");
         setValue(NM_L.LABEL_UNIT_NAME, "Unit");
         setValue(NM_L.LABEL_ALL_KINDS, "All kinds");
         setValue(NM_L.LABEL_NEW_SUPPLEMENT, "New supplement");
@@ -798,11 +798,11 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_PROPOSAL_EMPTY, "Nothing proposed.");
         setValue(NM_L.MSG_PROPOSAL_TOTAL, "Total: %s kcal");
         setValue(NM_L.MSG_ENTRIES_ADDED, "%d entries added to the diary.");
-        setValue(NM_L.MSG_FOOD_PHOTO_HINT, "Add photos of food packages: their name, barcode and nutrition label. The model finds each product among your foods and the databases, and creates the missing ones from their labels (check them after).");
+        setValue(NM_L.MSG_FOOD_PHOTO_HINT, "Add photos of food packages: their name, barcode and nutrition label. The model finds each product among your foods and the databases, creates the missing ones from their labels and corrects found ones whose values the label shows wrong or missing (check them after).");
         setValue(NM_L.MSG_FOOD_PHOTO_DESCRIPTION_PLACEHOLDER, "e.g. the label is on the second photo");
         setValue(NM_L.MSG_FOOD_PHOTO_REPLY_PLACEHOLDER, "Ask or say what to fix");
-        setValue(NM_L.MSG_NO_FOODS_CREATED, "No food created.");
-        setValue(NM_L.MSG_FOOD_PHOTO_CREATED_HINT, "Created from labels into Custom foods; they stay even when you discard the entries.");
+        setValue(NM_L.MSG_NO_FOODS_CREATED, "No food created or corrected.");
+        setValue(NM_L.MSG_FOOD_PHOTO_CREATED_HINT, "Created or corrected from labels in Custom foods; they stay even when you discard the entries.");
         setValue(NM_L.MSG_UNIT_PLACEHOLDER, "tablet, capsule, scoop");
         setValue(NM_L.MSG_STACKS_HINT, "A stack is supplements taken together: each with its dose, on the days and at the time you take them. The diary shows the stacks planned for a day under Supplements; tick one to log it, or let it log itself.");
         setValue(NM_L.MSG_NO_STACKS, "No stacks yet.");

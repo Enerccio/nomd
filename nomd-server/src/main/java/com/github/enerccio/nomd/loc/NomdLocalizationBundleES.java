@@ -211,7 +211,7 @@ public class NomdLocalizationBundleES extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_FOOD_PHOTO_PROMPT, "Prompt de alimentos desde fotos");
         setValue(NM_L.LABEL_FOODS_FROM_PHOTOS, "Alimentos desde fotos");
         setValue(NM_L.LABEL_FIND_FOODS, "Buscar los alimentos");
-        setValue(NM_L.LABEL_CREATED_FOODS, "Alimentos creados");
+        setValue(NM_L.LABEL_CREATED_FOODS, "Alimentos creados o corregidos");
         setValue(NM_L.LABEL_UNIT_NAME, "Unidad");
         setValue(NM_L.LABEL_ALL_KINDS, "Todas las clases");
         setValue(NM_L.LABEL_NEW_SUPPLEMENT, "Nuevo suplemento");
@@ -799,11 +799,11 @@ public class NomdLocalizationBundleES extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_PROPOSAL_EMPTY, "No se ha propuesto nada.");
         setValue(NM_L.MSG_PROPOSAL_TOTAL, "Total: %s kcal");
         setValue(NM_L.MSG_ENTRIES_ADDED, "%d entradas añadidas al diario.");
-        setValue(NM_L.MSG_FOOD_PHOTO_HINT, "Añade fotos de envases de alimentos: su nombre, código de barras y etiqueta nutricional. El modelo encuentra cada producto entre tus alimentos y las bases de datos, y crea los que faltan a partir de sus etiquetas (revísalos después).");
+        setValue(NM_L.MSG_FOOD_PHOTO_HINT, "Añade fotos de envases de alimentos: su nombre, código de barras y etiqueta nutricional. El modelo encuentra cada producto entre tus alimentos y las bases de datos, crea los que faltan a partir de sus etiquetas y corrige los encontrados cuyos valores la etiqueta muestra erróneos o ausentes (revísalos después).");
         setValue(NM_L.MSG_FOOD_PHOTO_DESCRIPTION_PLACEHOLDER, "p. ej. la etiqueta está en la segunda foto");
         setValue(NM_L.MSG_FOOD_PHOTO_REPLY_PLACEHOLDER, "Pregunta o indica qué corregir");
-        setValue(NM_L.MSG_NO_FOODS_CREATED, "No se ha creado ningún alimento.");
-        setValue(NM_L.MSG_FOOD_PHOTO_CREATED_HINT, "Creados a partir de etiquetas en Alimentos personalizados; permanecen aunque descartes las entradas.");
+        setValue(NM_L.MSG_NO_FOODS_CREATED, "No se ha creado ni corregido ningún alimento.");
+        setValue(NM_L.MSG_FOOD_PHOTO_CREATED_HINT, "Creados o corregidos a partir de etiquetas en Alimentos personalizados; permanecen aunque descartes las entradas.");
         setValue(NM_L.MSG_UNIT_PLACEHOLDER, "comprimido, cápsula, cacito");
         setValue(NM_L.MSG_STACKS_HINT, "Un combinado es un conjunto de suplementos que se toman juntos: cada uno con su dosis, en los días y a la hora en que los tomas. El diario muestra los combinados previstos para un día en Suplementos; márcalo para registrarlo o deja que se registre solo.");
         setValue(NM_L.MSG_NO_STACKS, "Aún no hay combinados.");

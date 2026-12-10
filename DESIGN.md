@@ -971,7 +971,12 @@ diary (matched as `LLM`) or discards them. Nothing is logged before that.
   values per unit and needs no energy or macronutrients; an ingredient that is a nutrient, its amount printed
   (glucomannan, inulin, psyllium, beta-glucan as fiber; a vitamin or mineral by its elemental amount), is that nutrient.
   The user has the last word: asked for a new food anyway, the model passes `override`, which skips the duplicate
-  check and the required values (nothing is filled in). Foods created stay even when the entries are discarded; the dialog lists them. The model names the photo
+  check and the required values (nothing is filled in). Foods created stay even when the entries are discarded; the dialog lists them.
+  A found product whose label shows its values wrong or missing is corrected with `correct_food`: the model gives every
+  value the label prints, nomd keeps the food's others and changes what differs (a European label's carbohydrates get
+  the fiber), adds a missing barcode and notes the change; a database's food gets the user's own version (the database
+  is never changed by the model), the user's own food changes, a recipe is refused. The dialog lists corrected foods with
+  the created ones. The model names the photo
   that shows the product best (`photo` of `create_food`, 1 the first); it becomes the food's photo.
 - **In the Foods section** (Custom foods, **Foods from photos**) the same dialog without a day: the model gets the
   foods-from-photos prompt and the tools without `propose_entries`, finds each product of the photos and creates the

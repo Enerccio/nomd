@@ -211,7 +211,7 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_FOOD_PHOTO_PROMPT, "사진으로 음식 만들기 프롬프트");
         setValue(NM_L.LABEL_FOODS_FROM_PHOTOS, "사진으로 음식 만들기");
         setValue(NM_L.LABEL_FIND_FOODS, "음식 찾기");
-        setValue(NM_L.LABEL_CREATED_FOODS, "생성된 음식");
+        setValue(NM_L.LABEL_CREATED_FOODS, "만들거나 고친 식품");
         setValue(NM_L.LABEL_UNIT_NAME, "단위");
         setValue(NM_L.LABEL_ALL_KINDS, "모든 종류");
         setValue(NM_L.LABEL_NEW_SUPPLEMENT, "새 보충제");
@@ -799,11 +799,11 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_PROPOSAL_EMPTY, "제안된 항목이 없습니다.");
         setValue(NM_L.MSG_PROPOSAL_TOTAL, "합계: %s kcal");
         setValue(NM_L.MSG_ENTRIES_ADDED, "항목 %d개를 다이어리에 추가했습니다.");
-        setValue(NM_L.MSG_FOOD_PHOTO_HINT, "식품 포장 사진을 추가하세요. 이름, 바코드, 영양 성분표가 보여야 합니다. 모델이 내 식품과 데이터베이스에서 각 제품을 찾고, 없는 제품은 라벨을 보고 만듭니다(나중에 확인하세요).");
+        setValue(NM_L.MSG_FOOD_PHOTO_HINT, "식품 포장 사진을 추가하세요. 이름, 바코드, 영양 성분표가 보여야 합니다. 모델이 내 식품과 데이터베이스에서 각 제품을 찾고, 없는 제품은 라벨을 보고 만들고, 라벨과 값이 다르거나 빠진 제품은 고칩니다(나중에 확인하세요).");
         setValue(NM_L.MSG_FOOD_PHOTO_DESCRIPTION_PLACEHOLDER, "예: 라벨은 두 번째 사진에 있음");
         setValue(NM_L.MSG_FOOD_PHOTO_REPLY_PLACEHOLDER, "질문하거나 고칠 내용을 말하세요");
-        setValue(NM_L.MSG_NO_FOODS_CREATED, "만들어진 식품이 없습니다.");
-        setValue(NM_L.MSG_FOOD_PHOTO_CREATED_HINT, "라벨을 바탕으로 사용자 지정 식품에 만들어졌으며, 항목을 취소해도 그대로 남습니다.");
+        setValue(NM_L.MSG_NO_FOODS_CREATED, "만들거나 고친 식품이 없습니다.");
+        setValue(NM_L.MSG_FOOD_PHOTO_CREATED_HINT, "라벨을 바탕으로 사용자 지정 식품에 만들거나 고쳤으며, 항목을 버려도 남습니다.");
         setValue(NM_L.MSG_UNIT_PLACEHOLDER, "정, 캡슐, 스쿱");
         setValue(NM_L.MSG_STACKS_HINT, "스택은 함께 복용하는 보충제 묶음입니다. 각 보충제의 용량과 복용하는 요일 및 시간을 지정합니다. 다이어리의 보충제 아래에 그날 예정된 스택이 표시되며, 체크하면 기록되고 자동으로 기록되게 할 수도 있습니다.");
         setValue(NM_L.MSG_NO_STACKS, "아직 스택이 없습니다.");

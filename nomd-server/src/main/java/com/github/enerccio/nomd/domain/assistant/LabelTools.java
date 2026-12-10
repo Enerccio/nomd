@@ -8,8 +8,9 @@ import com.github.enerccio.llm.commons.domain.traits.LLMParam;
 import java.util.List;
 
 /**
- * What a model reading food photos can do: find foods (by name or barcode), look into one, and create a food from a
- * nutrition label it sees. The Foods section uses these alone; logging to the diary adds {@link PhotoTools}.
+ * What a model reading food photos can do: find foods (by name or barcode), look into one, create a food from a
+ * nutrition label it sees, and correct a found food whose values the label shows wrong or missing. The Foods section
+ * uses these alone; logging to the diary adds {@link PhotoTools}.
  */
 public interface LabelTools {
     /** A value read from a nutrition label. */
@@ -58,6 +59,23 @@ public interface LabelTools {
                     + "the values given)") Boolean override) {
     }
 
+    /** Values of a stored food that a nutrition label shows to be wrong or missing. */
+    record FoodCorrection(
+            @JsonPropertyDescription("The food's id (from search_foods or find_barcode)") String id,
+            @JsonPropertyDescription("Every value the label prints, each as printed (the same codes as create_food), "
+                    + "also those the food already has: nomd works out what changes (a European label's carbohydrates "
+                    + "get the fiber); the food's values the label does not print stay") List<LabelValue> values,
+            @JsonPropertyDescription("How many grams the values are given for: 100 for a 'per 100 g' table (default), "
+                    + "or the serving's grams when the label gives values per serving only; not for a supplement")
+            Double perGrams,
+            @JsonPropertyDescription("A supplement: how many units the values are given for (default 1)")
+            Double perUnits,
+            @JsonPropertyDescription("Whether the label's carbohydrates include the fiber (a US 'Total "
+                    + "Carbohydrate'); false or left out for a European label") Boolean carbsIncludeFiber,
+            @JsonPropertyDescription("The barcode digits when the photo shows all of them and the food lacks it")
+            String barcode) {
+    }
+
     @LLMFunction(name = "search_foods", description = "Finds foods by name in the user's own foods, recipes and the food "
             + "databases. Returns each food's id, name, brand, category and energy per 100 g; the other tools take "
             + "the id.")
@@ -81,6 +99,16 @@ public interface LabelTools {
             + "when a label (or a supplement's) prints such values, so that each goes into create_food with its code, "
             + "in its unit.")
     void nutrientCodes(FunctionContinuation continuation);
+
+    @LLMFunction(name = "correct_food", description = "Corrects a food that search_foods or find_barcode found "
+            + "when a nutrition label in a photo or a document shows the same product (its barcode, or its brand and "
+            + "name) and the food has values wrong or missing (protein, fiber, salt left out of a database's entry). "
+            + "Give every value the label prints, transcribed exactly as for create_food, also those that already "
+            + "match (nomd stores the total carbohydrates, so a European label's need its fiber); never estimate. A database's food is not changed: the user gets their own version of it (their diary and "
+            + "recipes use it from then on); the user's own food is changed. Not for a recipe. Answers with what "
+            + "changed, value by value (or with what was wrong: then nothing changed).")
+    void correctFood(FunctionContinuation continuation,
+                     @LLMParam(description = "The food and the label's values") FoodCorrection correction);
 
     @LLMFunction(name = "create_food", description = "Creates a food of the user's from a nutrition label that a photo "
             + "or a document (a PDF's nutrition table) shows, when neither search_foods nor find_barcode found the product, "

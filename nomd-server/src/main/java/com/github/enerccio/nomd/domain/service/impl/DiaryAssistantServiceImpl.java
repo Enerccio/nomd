@@ -93,6 +93,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.HashMap;
 import java.util.Locale;
+import java.util.Objects;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
@@ -885,6 +886,11 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
         }
 
         @Override
+        public void correctFood(FunctionContinuation continuation, LabelTools.FoodCorrection correction) {
+            photos.correctFood(continuation, correction);
+        }
+
+        @Override
         public void nutrientCodes(FunctionContinuation continuation) {
             photos.nutrientCodes(continuation);
         }
@@ -1218,6 +1224,63 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
     private static final double KJ_PER_KCAL = 4.184;
 
     /** A food of the user's from what the model read on a label, or why it is not one. */
+    /** A label's values per 100 g (per unit), the catalog's and the user's own nutrients'. */
+    private record LabelReading(Map<Nutrient, Double> values, Map<String, Double> ownValues) {
+    }
+
+    /**
+     * Reads a label's values given for {@code per} grams (units) into values per {@code basis}: energy from kJ where
+     * kcal is missing, sodium from salt where sodium is.
+     *
+     * @throws IllegalArgumentException for a negative value or an unknown code
+     */
+    private LabelReading readLabel(List<LabelTools.LabelValue> given, double basis, double per) throws Exception {
+        Map<Nutrient, Double> values = new EnumMap<>(Nutrient.class);
+        Double kj = null;
+        Double salt = null;
+        List<String> unknown = new ArrayList<>();
+        Map<String, Double> ownValues = new HashMap<>();
+        Set<String> ownCodes = new HashSet<>();
+        for (OwnNutrient nutrient : ownNutrientService.findOwn()) {
+            ownCodes.add(nutrient.getCode());
+        }
+        for (LabelTools.LabelValue value : given == null ? List.<LabelTools.LabelValue>of() : given) {
+            if (value == null || value.nutrient() == null || value.value() == null) {
+                continue;
+            }
+            if (value.value() < 0) {
+                throw new IllegalArgumentException(value.nutrient() + " is negative");
+            }
+            String code = value.nutrient().strip().toLowerCase(Locale.ROOT);
+            double scaled = value.value() * basis / per;
+            switch (code) {
+                case "energy_kj", "kj" -> kj = scaled;
+                case "salt" -> salt = scaled;
+                default -> {
+                    Nutrient nutrient = Nutrient.ofCode(code);
+                    if (nutrient == null && ownCodes.contains(code)) {
+                        ownValues.put(code, scaled);
+                    } else if (nutrient == null) {
+                        unknown.add(value.nutrient());
+                    } else {
+                        values.put(nutrient, scaled);
+                    }
+                }
+            }
+        }
+        if (!unknown.isEmpty()) {
+            throw new IllegalArgumentException("unknown nutrient codes: " + String.join(", ", unknown)
+                    + " (nutrient_codes lists them)");
+        }
+        if (!values.containsKey(Nutrient.ENERGY) && kj != null) {
+            values.put(Nutrient.ENERGY, kj / KJ_PER_KCAL);
+        }
+        if (!values.containsKey(Nutrient.SODIUM) && salt != null) {
+            values.put(Nutrient.SODIUM, salt * 1000 / SALT_PER_SODIUM);
+        }
+        return new LabelReading(values, ownValues);
+    }
+
     /** The catalog's nutrients with their codes and units, then the user's own, for the model reading a label. */
     private String nutrientCodesText() throws Exception {
         StringBuilder text = new StringBuilder("Give each value in the unit here; convert when the label prints "
@@ -1265,49 +1328,9 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
             throw new IllegalArgumentException((supplement ? "perUnits" : "perGrams") + " must be more than 0");
         }
         double basis = supplement ? 1 : 100;
-        Map<Nutrient, Double> values = new EnumMap<>(Nutrient.class);
-        Double kj = null;
-        Double salt = null;
-        List<String> unknown = new ArrayList<>();
-        Map<String, Double> ownValues = new HashMap<>();
-        Set<String> ownCodes = new HashSet<>();
-        for (OwnNutrient nutrient : ownNutrientService.findOwn()) {
-            ownCodes.add(nutrient.getCode());
-        }
-        for (LabelTools.LabelValue value : request.values() == null ? List.<LabelTools.LabelValue>of() : request.values()) {
-            if (value == null || value.nutrient() == null || value.value() == null) {
-                continue;
-            }
-            if (value.value() < 0) {
-                throw new IllegalArgumentException(value.nutrient() + " is negative");
-            }
-            String code = value.nutrient().strip().toLowerCase(Locale.ROOT);
-            double scaled = value.value() * basis / per;
-            switch (code) {
-                case "energy_kj", "kj" -> kj = scaled;
-                case "salt" -> salt = scaled;
-                default -> {
-                    Nutrient nutrient = Nutrient.ofCode(code);
-                    if (nutrient == null && ownCodes.contains(code)) {
-                        ownValues.put(code, scaled);
-                    } else if (nutrient == null) {
-                        unknown.add(value.nutrient());
-                    } else {
-                        values.put(nutrient, scaled);
-                    }
-                }
-            }
-        }
-        if (!unknown.isEmpty()) {
-            throw new IllegalArgumentException("unknown nutrient codes: " + String.join(", ", unknown)
-                    + " (nutrient_codes lists them)");
-        }
-        if (!values.containsKey(Nutrient.ENERGY) && kj != null) {
-            values.put(Nutrient.ENERGY, kj / KJ_PER_KCAL);
-        }
-        if (!values.containsKey(Nutrient.SODIUM) && salt != null) {
-            values.put(Nutrient.SODIUM, salt * 1000 / SALT_PER_SODIUM);
-        }
+        LabelReading reading = readLabel(request.values(), basis, per);
+        Map<Nutrient, Double> values = reading.values();
+        Map<String, Double> ownValues = reading.ownValues();
         // nomd's carbohydrates are the total: a European label's get the fiber (marked when it has none)
         boolean carbsWithoutFiber = !Boolean.TRUE.equals(request.carbsIncludeFiber())
                 && values.containsKey(Nutrient.CARBS) && Carbs.storeAvailable(values, values.get(Nutrient.CARBS));
@@ -1361,6 +1384,110 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
             ownNutrientService.setValues(saved, ownValues);
         }
         return saved;
+    }
+
+    /** A value as the model reads it: at most 3 decimals, no trailing zeros. */
+    private static String number(double value) {
+        return java.math.BigDecimal.valueOf(Math.round(value * 1000) / 1000.0).stripTrailingZeros().toPlainString();
+    }
+
+    /** A food corrected from a label, and what the model is told about it. */
+    private record Correction(Food food, String text) {
+    }
+
+    /**
+     * Corrects a found food from a label: the values the label gives replace the food's (the others stay), a missing
+     * barcode is added. A database's food gets the user's own version, which takes the change; the user's own food
+     * changes. Nothing changes when the label agrees with the food.
+     *
+     * @throws IllegalArgumentException when the food is not there, is a recipe, or the values are wrong
+     */
+    private Correction correctFromLabel(LabelTools.FoodCorrection request) throws Exception {
+        Food food = request == null ? null : lookUp(request.id());
+        if (food == null) {
+            throw new IllegalArgumentException("no food " + (request == null ? "" : request.id())
+                    + ": give the id search_foods or find_barcode answered with");
+        }
+        if (food.isRecipe()) {
+            throw new IllegalArgumentException("a recipe's values come from its ingredients: correct the ingredient");
+        }
+        if (food.getId() == null) {
+            // a database's food nobody used yet: stored first, as logging it would
+            food = foodService.cache(food);
+        }
+        boolean perUnit = food.isPerUnit();
+        double per = perUnit ? (request.perUnits() == null ? 1 : request.perUnits())
+                : request.perGrams() == null ? 100 : request.perGrams();
+        if (!(per > 0)) {
+            throw new IllegalArgumentException((perUnit ? "perUnits" : "perGrams") + " must be more than 0");
+        }
+        LabelReading reading = readLabel(request.values(), perUnit ? 1 : 100, per);
+        String barcode = request.barcode() == null ? null : Food.normalizeBarcode(request.barcode());
+        if (barcode != null && !validGtin(barcode)) {
+            throw new IllegalArgumentException("the barcode " + barcode + " is not a valid EAN (its check digit does "
+                    + "not fit): read it again, or leave it out");
+        }
+        boolean newBarcode = barcode != null && !food.getBarcodes().contains(barcode);
+        if (reading.values().isEmpty() && reading.ownValues().isEmpty() && !newBarcode) {
+            throw new IllegalArgumentException("no values given");
+        }
+        Map<Nutrient, Double> stored = foodService.getNutrients(food);
+        Map<Nutrient, Double> values = new EnumMap<>(Nutrient.class);
+        values.putAll(stored);
+        values.putAll(reading.values());
+        // nomd's carbohydrates are the total: a European label's get the fiber (the label's, else the food's)
+        boolean withoutFiber = food.isCarbsWithoutFiber();
+        Double carbs = reading.values().get(Nutrient.CARBS);
+        if (carbs != null) {
+            withoutFiber = !Boolean.TRUE.equals(request.carbsIncludeFiber()) && Carbs.storeAvailable(values, carbs);
+        } else if (reading.values().containsKey(Nutrient.FIBER)) {
+            withoutFiber = Carbs.fiberKnown(values, withoutFiber);
+        }
+        List<String> changes = new ArrayList<>();
+        for (Map.Entry<Nutrient, Double> value : values.entrySet()) {
+            Double before = stored.get(value.getKey());
+            double after = value.getValue();
+            if (before == null || Math.abs(before - after) > Math.max(0.005, Math.abs(after) * 0.005)) {
+                changes.add(value.getKey().getCode() + ": " + (before == null ? "none" : number(before)) + " → "
+                        + number(after) + " "
+                        + value.getKey().getUnit().getSymbol());
+            }
+        }
+        Map<String, Double> own = new HashMap<>(ownNutrientService.values(food));
+        for (Map.Entry<String, Double> value : reading.ownValues().entrySet()) {
+            Double before = own.get(value.getKey());
+            if (before == null || Math.abs(before - value.getValue()) > 1e-9) {
+                changes.add(value.getKey() + ": " + (before == null ? "none" : number(before)) + " → "
+                        + number(value.getValue()));
+            }
+        }
+        if (changes.isEmpty() && !newBarcode) {
+            return new Correction(null, "Nothing changed: the food " + describe(food) + " already has the label's "
+                    + "values.");
+        }
+        boolean version = food.isShared();
+        Food target = version ? foodEditService.personalize(food) : food;
+        target.setCarbsWithoutFiber(withoutFiber);
+        if (newBarcode) {
+            List<String> codes = new ArrayList<>(target.getBarcodes());
+            codes.add(barcode);
+            target.setBarcodes(codes);
+            changes.add("barcode " + barcode + " added");
+        }
+        String note = "Values corrected from a label by the language model on " + LocalDate.now() + ": "
+                + String.join("; ", changes) + ".";
+        target.setNotes(target.getNotes() == null || target.getNotes().isBlank() ? note
+                : target.getNotes().strip() + "\n" + note);
+        Food saved = foodEditService.save(target, values).food();
+        if (!reading.ownValues().isEmpty()) {
+            own.putAll(reading.ownValues());
+            ownNutrientService.setValues(saved, own);
+        }
+        StringBuilder text = new StringBuilder("Corrected ");
+        text.append(version ? "the user's own version of the database food (the database stays as it is; the "
+                + "user's diary and recipes use the version) " : "the user's food ").append(describe(saved))
+                .append(":\n- ").append(String.join("\n- ", changes));
+        return new Correction(saved, text.toString());
     }
 
     /**
@@ -1509,6 +1636,23 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
                 continuation.complete("Nothing was created: " + e.getMessage());
             } catch (Exception e) {
                 log.warn("create_food failed", e);
+                continuation.fail(e);
+            }
+        }
+
+        @Override
+        public void correctFood(FunctionContinuation continuation, LabelTools.FoodCorrection correction) {
+            try {
+                Correction done = correctFromLabel(correction);
+                if (done.food() != null) {
+                    created.removeIf(food -> Objects.equals(food.getId(), done.food().getId()));
+                    created.add(done.food());
+                }
+                continuation.complete(done.text());
+            } catch (IllegalArgumentException e) {
+                continuation.complete("Nothing was changed: " + e.getMessage());
+            } catch (Exception e) {
+                log.warn("correct_food failed", e);
                 continuation.fail(e);
             }
         }
@@ -2281,6 +2425,23 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
         return text.toString();
     }
 
+    /**
+     * What the carbohydrates are, for comparing with a label: nomd's are the total, a European label prints them without
+     * the fiber.
+     */
+    private static String carbsNote(Food food, Map<Nutrient, Double> values) {
+        if (food.isCarbsWithoutFiber()) {
+            return " (without the fiber, which is unknown)";
+        }
+        Double fiber = values.get(Nutrient.FIBER);
+        if (fiber == null) {
+            return " (the total with the fiber, but the fiber is unknown: if this equals a European label's "
+                    + "carbohydrates, which are without the fiber, the fiber is missing here)";
+        }
+        return " (the total with the fiber; without it " + num(Math.max(0, values.get(Nutrient.CARBS) - fiber))
+                + " g, as a European label prints them)";
+    }
+
     private String details(Food food) throws Exception {
         StringBuilder text = new StringBuilder("# ").append(describe(food)).append('\n');
         text.append("Kind: ").append(food.isRecipe() ? "recipe" : food.getKind() == null ? "food"
@@ -2309,7 +2470,8 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
             Double amount = values.get(nutrient);
             if (amount != null) {
                 text.append("- ").append(name(nutrient)).append(": ").append(num(amount)).append(' ')
-                        .append(nutrient.getUnit().getSymbol()).append('\n');
+                        .append(nutrient.getUnit().getSymbol()).append(nutrient == Nutrient.CARBS
+                                ? carbsNote(food, values) : "").append('\n');
             }
         }
         if (food.isRecipe() && food.getId() != null) {

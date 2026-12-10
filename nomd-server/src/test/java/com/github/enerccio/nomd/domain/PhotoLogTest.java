@@ -393,6 +393,87 @@ class PhotoLogTest extends NomdTestBase {
     }
 
     @Test
+    void aDatabaseFoodMissingValuesIsCorrectedAsTheUsersOwnVersion() throws Exception {
+        loginAdmin();
+        AI ai = createAI();
+        Food shared = new Food();
+        shared.setName(uniqueName("protein pancake mix"));
+        shared.setBrand("Example Mill");
+        shared.setSource("test");
+        shared.setSourceId(java.util.UUID.randomUUID().toString());
+        shared = foodService.saveShared(shared);
+        foodService.setNutrients(shared, Map.of(Nutrient.ENERGY, 372.0, Nutrient.FAT, 3.3, Nutrient.CARBS, 50.0),
+                null);
+        String correction = "{\"correction\": {\"id\": \"" + shared.getId() + "\", \"values\": ["
+                + "{\"nutrient\": \"protein\", \"value\": 32}, {\"nutrient\": \"fiber\", \"value\": 5}, "
+                + "{\"nutrient\": \"salt\", \"value\": 0.375}, {\"nutrient\": \"energy\", \"value\": 372}, "
+                + "{\"nutrient\": \"carbs\", \"value\": 50}]}}";
+        llm.enqueue(MockLLMResponse.toolCall("correct_food", correction),
+                MockLLMResponse.text("Added the protein, fiber and salt."));
+
+        DiaryAssistantService.PhotoAnswer answer = assistantService.foodsFromPhotos(ai, List.of(photo("")),
+                (n, a) -> { }, () -> false);
+
+        // the database's food stays; the user's version has the label's values besides the others
+        assertThat(foodService.getNutrients(shared)).doesNotContainKey(Nutrient.PROTEIN);
+        Food original = shared;
+        assertThat(answer.created()).singleElement().satisfies(version -> {
+            assertThat(version.isShared()).isFalse();
+            assertThat(foodService.original(version).getId()).isEqualTo(original.getId());
+            Map<Nutrient, Double> values = foodService.getNutrients(version);
+            assertThat(values.get(Nutrient.PROTEIN)).isEqualTo(32.0);
+            assertThat(values.get(Nutrient.FIBER)).isEqualTo(5.0);
+            assertThat(values.get(Nutrient.SODIUM)).isCloseTo(150, within(0.01));
+            // a European label's carbohydrates get its fiber (nomd's are the total); the energy stays
+            assertThat(values.get(Nutrient.CARBS)).isEqualTo(55.0);
+            assertThat(values.get(Nutrient.ENERGY)).isEqualTo(372.0);
+            assertThat(values.get(Nutrient.FAT)).isEqualTo(3.3);
+            assertThat(version.getNotes()).contains("Values corrected from a label");
+        });
+        // the model is told what changed, value by value (the energy as it was is no change)
+        assertThat(llm.getCompletionRequests().get(1).getLastMessage().content())
+                .startsWith("Corrected the user's own version of the database food").contains("protein: none → 32 g")
+                .contains("fiber: none → 5 g").contains("carbs: 50 → 55 g").doesNotContain("energy:");
+        assertThat(llm.getCompletionRequests().getFirst().getMessages("system").getFirst()).contains("correct_food");
+    }
+
+    @Test
+    void theUsersOwnFoodIsCorrectedInPlaceButNotARecipe() throws Exception {
+        login();
+        AI ai = createAI();
+        Food own = new Food();
+        own.setName(uniqueName("granola"));
+        own = foodEditService.save(own, Map.of(Nutrient.ENERGY, 400.0, Nutrient.FAT, 15.0, Nutrient.CARBS, 60.0,
+                Nutrient.PROTEIN, 9.0)).food();
+        Food recipe = new Food();
+        recipe.setName(uniqueName("granola bowl"));
+        recipe.setKind(FoodKind.RECIPE);
+        recipe = foodService.save(recipe);
+        String correction = "{\"correction\": {\"id\": \"%s\", \"values\": [{\"nutrient\": \"energy\", "
+                + "\"value\": 450}], \"barcode\": \"4006381333931\"}}";
+        llm.enqueue(MockLLMResponse.toolCall("correct_food", correction.formatted(own.getId())),
+                MockLLMResponse.toolCall("correct_food", correction.formatted(own.getId())),
+                MockLLMResponse.toolCall("correct_food", correction.formatted(recipe.getId())),
+                MockLLMResponse.text("Corrected the energy."));
+
+        DiaryAssistantService.PhotoAnswer answer = assistantService.logFromPhotos(ai, DAY, List.of(photo("")),
+                List.of(), (n, a) -> { }, () -> false);
+
+        Long id = own.getId();
+        assertThat(answer.created()).singleElement().satisfies(food -> {
+            assertThat(food.getId()).isEqualTo(id);
+            assertThat(foodService.getNutrients(food).get(Nutrient.ENERGY)).isEqualTo(450.0);
+            assertThat(foodService.getNutrients(food).get(Nutrient.PROTEIN)).isEqualTo(9.0);
+            assertThat(food.getBarcodes()).containsExactly("4006381333931");
+        });
+        assertThat(llm.getCompletionRequests().get(1).getLastMessage().content())
+                .startsWith("Corrected the user's food").contains("energy: 400 → 450 kcal").contains("barcode");
+        assertThat(llm.getCompletionRequests().get(2).getLastMessage().content()).startsWith("Nothing changed");
+        assertThat(llm.getCompletionRequests().get(3).getLastMessage().content())
+                .startsWith("Nothing was changed: a recipe's values come from its ingredients");
+    }
+
+    @Test
     void aDatabaseFoodOfTheBrandWithTheLabelsValuesIsNotCreatedAgain() throws Exception {
         loginAdmin();
         AI ai = createAI();

@@ -211,7 +211,7 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_FOOD_PHOTO_PROMPT, "写真から食品を作成するプロンプト");
         setValue(NM_L.LABEL_FOODS_FROM_PHOTOS, "写真から食品を作成");
         setValue(NM_L.LABEL_FIND_FOODS, "食品を検索");
-        setValue(NM_L.LABEL_CREATED_FOODS, "作成した食品");
+        setValue(NM_L.LABEL_CREATED_FOODS, "作成・修正した食品");
         setValue(NM_L.LABEL_UNIT_NAME, "単位");
         setValue(NM_L.LABEL_ALL_KINDS, "すべての種類");
         setValue(NM_L.LABEL_NEW_SUPPLEMENT, "新しいサプリメント");
@@ -799,11 +799,11 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_PROPOSAL_EMPTY, "提案はありません。");
         setValue(NM_L.MSG_PROPOSAL_TOTAL, "合計：%s kcal");
         setValue(NM_L.MSG_ENTRIES_ADDED, "%d 件の記録を日記に追加しました。");
-        setValue(NM_L.MSG_FOOD_PHOTO_HINT, "食品パッケージの写真（名前、バーコード、栄養成分表示）を追加してください。モデルが登録済みの食品やデータベースから各商品を探し、見つからないものはラベルから作成します（作成後に内容を確認してください）。");
+        setValue(NM_L.MSG_FOOD_PHOTO_HINT, "食品パッケージの写真（名前、バーコード、栄養成分表示）を追加してください。モデルが登録済みの食品やデータベースから各商品を探し、見つからないものはラベルから作成し、ラベルと値が違う・欠けている食品は修正します（後で内容を確認してください）。");
         setValue(NM_L.MSG_FOOD_PHOTO_DESCRIPTION_PLACEHOLDER, "例：ラベルは2枚目の写真です");
         setValue(NM_L.MSG_FOOD_PHOTO_REPLY_PLACEHOLDER, "質問するか、修正点を伝えてください");
-        setValue(NM_L.MSG_NO_FOODS_CREATED, "作成された食品はありません。");
-        setValue(NM_L.MSG_FOOD_PHOTO_CREATED_HINT, "ラベルからカスタム食品として作成されました。記録を破棄しても残ります。");
+        setValue(NM_L.MSG_NO_FOODS_CREATED, "作成・修正された食品はありません。");
+        setValue(NM_L.MSG_FOOD_PHOTO_CREATED_HINT, "ラベルからカスタム食品に作成・修正されました。記録を破棄しても残ります。");
         setValue(NM_L.MSG_UNIT_PLACEHOLDER, "錠、カプセル、スクープ");
         setValue(NM_L.MSG_STACKS_HINT, "スタックとは、一緒に摂るサプリメントのまとまりです。それぞれの用量と、摂る曜日・時間を設定できます。日記では、その日に予定されているスタックが「サプリメント」に表示されます。チェックを入れて記録するか、自動で記録させることもできます。");
         setValue(NM_L.MSG_NO_STACKS, "スタックはまだありません。");
