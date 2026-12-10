@@ -72,6 +72,25 @@ login:
   follows a redirect with the same request: method, body, form and headers; the credentials go along only to the same host.
   `RedirectTests` covers it.
 - The assistant calls have a longer timeout (`assistantTimeout`, 300 s).
+- **Offline** (`Offline.swift`), when the app gives the client an `offlineFolder` (Application Support/offline/<server>):
+  - `OfflineStore` keeps the answer of every read (`get`, by path, at most 400, the oldest dropped) and the day read last. A read the
+    server does not answer (`Offline.unreachable`: no connection, a timeout) returns the kept answer; `day` puts the changes waiting
+    onto it (a day never read: empty in the frame of the last one).
+  - The diary's changes (`addEntry`, `changeEntry`, `eatEntry`, `removeEntry`, `changeDay`, `takeStack`, `addExercise`,
+    `addBiometric`) go through `mutate`: sent at once, or, when the request surely did not reach the server
+    (`Offline.undelivered`: no network, the host can't be found or connected; not a timeout, which may have arrived) or changes
+    made before still wait, kept as a `PendingChange` (method, path, body, day, the food of an entry) in `outbox.json`, and
+    `OfflineQueued` is thrown instead of the answer. An entry still waiting has the change's id (`pending-…`); changing, eating or
+    removing it changes or drops that change.
+  - `OfflineOverlay.apply` puts the changes onto a day: entries with their grams, calories and macronutrients from the food's values
+    (a changed amount scales the entry's own), the totals and the budget by the same amounts, the water, note, finishing, stacks,
+    exercise with its energy.
+  - `sendWaiting` sends them in order before any read or change and when the app asks; a 4xx (not 401) drops the change into
+    `takeRefused`, no connection or a 5xx stops until the next try. `onStatus` tells the app whether the server was reached and
+    what waits; `signOut` clears the folder.
+  - The app (`AppModel`) shows the status (`OfflineBanner` over the diary, `EntryRow`'s cloud for an entry waiting), treats
+    `OfflineQueued` as done in `attempt`, and sends when `NWPathMonitor` sees a network, when the app becomes active, every minute
+    while changes wait and with **Try again**. `OfflineTests` covers the client.
 
 ## Texts: String Catalogs
 
@@ -158,4 +177,4 @@ external testers need Apple's beta review, a privacy policy (HealthKit) and a de
 `FakeServer`), `RedirectTests`, `HealthSyncLogicTests`. `NomdProtocol`'s tests are the generated fixtures plus `HandWrittenTests` and
 `RoundTrip`. `NomdApp` has no tests: it is built by the Simulator build. See [Testing](testing.md).
 
-Not built yet: an offline queue, voice logging, the Android app.
+Not built yet: voice logging, the Android app.

@@ -22,6 +22,8 @@ struct FoodSearchView: View {
     @State private var results: [FoodSummary] = []
     @State private var recent: [FoodSummary] = []
     @State private var searching = false
+    /// The search could not reach the server: the foods logged before are searched instead.
+    @State private var offline = false
     @State private var scanning = false
     @State private var chosen: FoodSummary?
     @State private var barcode: String?
@@ -33,6 +35,12 @@ struct FoodSearchView: View {
     var body: some View {
         NomdNavigation {
             List {
+                if offline || model.offline && query.isEmpty {
+                    Section {
+                        Text("No connection to the server: only the foods logged before can be found.")
+                            .foregroundStyle(.secondary)
+                    }
+                }
                 if let barcode, results.isEmpty, !searching {
                     Section {
                         Text("No food has the barcode \(barcode). Make it from photos of its label in Foods, or search by its name.")
@@ -88,8 +96,16 @@ struct FoodSearchView: View {
                 defer { searching = false }
                 do {
                     results = try await model.api.search(query)
+                    offline = false
                 } catch {
-                    if !(error is CancellationError) { model.report(error) }
+                    if model.offline {
+                        // no connection: the foods logged before with those words
+                        offline = true
+                        let words = query.lowercased().split(separator: " ")
+                        results = recent.filter { food in words.allSatisfy { food.name.lowercased().contains($0) } }
+                    } else if !(error is CancellationError) {
+                        model.report(error)
+                    }
                 }
             }
             .task {
@@ -242,7 +258,7 @@ struct AddEntryView: View {
                         guard let amount else { return }
                         let input = EntryInput(food: food.id, amount: amount, portion: portion, mealGroup: group.isEmpty ? nil : group,
                                                time: time.isEmpty ? nil : time, planned: planned || Days.isAhead(day) ? true : nil)
-                        if await model.attempt({ _ = try await model.api.addEntry(day, input) }) {
+                        if await model.attempt({ _ = try await model.api.addEntry(day, input, food: food) }) {
                             model.diaryChanged()
                             done()
                         }

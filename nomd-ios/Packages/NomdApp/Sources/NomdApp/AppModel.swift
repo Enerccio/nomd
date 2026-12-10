@@ -1,4 +1,5 @@
 import Foundation
+import Network
 import NomdClient
 import NomdProtocol
 import Observation
@@ -27,6 +28,11 @@ public final class AppModel {
     private var diaryShownToday: String?
     /// The sync with Apple Health.
     public let health: AppleHealth
+    /// The server could not be reached at the last call: the diary shows what was read last, with the changes kept here.
+    public private(set) var offline = false
+    /// Changes of the diary made without a connection, sent in their order when the server can be reached.
+    public private(set) var pending: [PendingChange] = []
+    private let network = NWPathMonitor()
 
     private let store: CredentialStore
     private let defaults: UserDefaults
@@ -46,6 +52,12 @@ public final class AppModel {
             signedIn = store.load().authorization != nil
         }
         health.model = self
+        // the network is back: the changes waiting go
+        network.pathUpdateHandler = { [weak self] path in
+            guard path.status == .satisfied else { return }
+            Task { @MainActor in await self?.sendWaiting() }
+        }
+        network.start(queue: DispatchQueue(label: "nomd.network"))
     }
 
     /// The client of a signed-in session.
@@ -55,7 +67,47 @@ public final class AppModel {
     }
 
     private func makeClient(_ url: URL) -> NomdClient {
-        NomdClient(server: url, store: store, transport: transport, clientID: "nomd-ios", clientName: Self.deviceName)
+        let client = NomdClient(server: url, store: store, transport: transport, clientID: "nomd-ios", clientName: Self.deviceName,
+                                offlineFolder: Self.offlineFolder(url))
+        Task { [weak self] in
+            await client.onStatus { status in
+                Task { @MainActor in self?.show(status, of: client) }
+            }
+        }
+        return client
+    }
+
+    /// The folder of a server's copy for working offline (the days and foods read, the changes waiting).
+    private static func offlineFolder(_ url: URL) -> URL? {
+        guard let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first else { return nil }
+        let name = (url.host() ?? "server") + "-" + String(url.port ?? 0) + url.path().replacingOccurrences(of: "/", with: "_")
+        return support.appendingPathComponent("offline", isDirectory: true).appendingPathComponent(name, isDirectory: true)
+    }
+
+    private func show(_ status: OfflineStatus, of client: NomdClient) {
+        guard client === self.client else { return }
+        offline = status.offline
+        pending = status.pending
+    }
+
+    /// Sends the changes made without a connection; the diary loads again once they are on the server, and the ones the
+    /// server refused are told.
+    public func sendWaiting() async {
+        guard let client, signedIn, !pending.isEmpty else { return }
+        await client.sendWaiting()
+        let refused = await client.takeRefused()
+        if !refused.isEmpty {
+            let reasons = refused.map(\.message).joined(separator: "\n")
+            error = String(localized: "The server refused changes made without a connection:\n\(reasons)")
+        }
+        if pending.isEmpty || !refused.isEmpty {
+            diaryChanged()
+        }
+    }
+
+    /// Whether an entry is not on the server yet, or has changes waiting.
+    public func waiting(_ entry: DiaryEntry) -> Bool {
+        pending.contains { $0.id == entry.id || $0.target == entry.id }
     }
 
     private static var deviceName: String {
@@ -258,6 +310,10 @@ public final class AppModel {
         do {
             try await work()
             return true
+        } catch is OfflineQueued {
+            // kept to be sent later: done for the user, and the diary shows it
+            diaryChanged()
+            return true
         } catch {
             report(error)
             return false
@@ -266,7 +322,7 @@ public final class AppModel {
 
     public func report(_ error: Error) {
         // a call given up (the screen closed, the words of a search changed) is no error
-        if error is CancellationError || (error as? URLError)?.code == .cancelled { return }
+        if error is CancellationError || error is OfflineQueued || (error as? URLError)?.code == .cancelled { return }
         if let error = error as? ServerError, error.status == 401 || error.code == "invalid_grant" && signedIn {
             // the login ended (removed in the web, or the refresh token was refused): log in again
             signOut()

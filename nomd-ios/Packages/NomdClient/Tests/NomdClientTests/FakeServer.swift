@@ -11,6 +11,12 @@ final class FakeServer: HTTPTransport, @unchecked Sendable {
     private let lock = NSLock()
     private var answers: [String: [Answer]] = [:]
     private(set) var requests: [URLRequest] = []
+    private var downWith: URLError.Code?
+
+    /// The server can't be reached (`.notConnectedToInternet`, `.timedOut`...); nil: it answers again.
+    func down(_ code: URLError.Code?) {
+        lock.withLock { downWith = code }
+    }
 
     /// The answers of `method path`, one per call (the last one repeats).
     func on(_ method: String, _ path: String, _ status: Int = 200, _ body: String) {
@@ -18,6 +24,7 @@ final class FakeServer: HTTPTransport, @unchecked Sendable {
     }
 
     func send(_ request: URLRequest) async throws -> (Data, HTTPURLResponse) {
+        if let code = lock.withLock({ downWith }) { throw URLError(code) }
         let key = (request.httpMethod ?? "GET") + " " + (request.url?.path ?? "")
         let answer: Answer? = lock.withLock {
             requests.append(request)

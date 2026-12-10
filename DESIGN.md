@@ -1239,11 +1239,16 @@ tests, `mvn -Pswift`), `NomdClient` (the HTTP client, an actor; the session in t
 no Xcode window). Internal testers are App Store Connect users; external ones need Apple's beta review, a privacy
 policy (HealthKit) and a demo server with a login for the reviewers.
 
-Still to do: an offline queue, voice logging, the Android app (Health Connect there).
+- **Offline**: without a connection the diary shows the days as they were last read on the iPhone, and its changes (logging, editing,
+  removing, eating planned food, water, note, finishing, supplements, exercise, measurements) are kept in a queue on the device,
+  shown on the day at once (calories and macronutrients from the foods' values) and sent in order when the server answers; a change
+  the server refuses is told and dropped. Only a request that surely never reached the server is queued, so nothing is logged twice.
+  Searching the databases needs the server; the foods logged before are found offline.
+
+Still to do: voice logging, the Android app (Health Connect there).
 
 - Barcode scanner (native camera), label photo, voice logging.
 - Quick re-log: favourites, "same as yesterday", recent items per meal group.
-- Offline queue, synced when the server is reachable.
 - Health Connect on Android, as Apple Health on iOS.
 
 ### Garmin, through the iPhone

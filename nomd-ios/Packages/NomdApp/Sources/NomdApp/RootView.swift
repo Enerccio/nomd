@@ -21,6 +21,13 @@ public struct RootView: View {
         }
         .environment(model)
         .onOpenURL { model.handle(url: $0) }
+        .task(id: model.pending.isEmpty) {
+            // changes waiting: tried again every minute (the network may be there and the server not)
+            while !model.pending.isEmpty && !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(60))
+                await model.sendWaiting()
+            }
+        }
         .task(id: model.signedIn) {
             if model.signedIn && model.catalog == nil {
                 await model.loadCatalog()
@@ -32,7 +39,10 @@ public struct RootView: View {
         }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active && model.signedIn {
-                Task { await model.health.syncIfDue() }
+                Task {
+                    await model.sendWaiting()
+                    await model.health.syncIfDue()
+                }
             }
         }
     }

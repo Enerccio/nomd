@@ -102,6 +102,9 @@ struct DiaryView: View {
 
     @ViewBuilder
     private func content(_ diary: DiaryDay) -> some View {
+        if model.offline || !model.pending.isEmpty {
+            Section { OfflineBanner(reload: { await load() }) }
+        }
         Section {
             BudgetView(diary: diary)
         }
@@ -165,7 +168,7 @@ struct DiaryView: View {
                     .disabled(diary.completed)
                 }
                 ForEach(entries, id: \.id) { entry in
-                    Button { sheet = .edit(entry) } label: { EntryRow(entry: entry) }
+                    Button { sheet = .edit(entry) } label: { EntryRow(entry: entry, waiting: model.waiting(entry)) }
                         .buttonStyle(.plain)
                         .swipeActions {
                             Button("Delete", role: .destructive) { Task { await remove(entry) } }
@@ -258,7 +261,7 @@ struct DiaryView: View {
     /// An entry of a meal (on its own or in a group of foods): tapped it is edited, held it moves.
     @ViewBuilder
     private func entryRow(_ entry: DiaryEntry, group: String, inBundle: Bool, diary: DiaryDay) -> some View {
-        Button { sheet = .edit(entry) } label: { EntryRow(entry: entry) }
+        Button { sheet = .edit(entry) } label: { EntryRow(entry: entry, waiting: model.waiting(entry)) }
             .buttonStyle(.plain)
             .swipeActions {
                 Button("Delete", role: .destructive) { Task { await remove(entry) } }
@@ -570,6 +573,8 @@ struct DiaryView: View {
 
 struct EntryRow: View {
     let entry: DiaryEntry
+    /// Not on the server yet, or changed without a connection.
+    var waiting = false
 
     private var planned: Bool { entry.planned == true }
 
@@ -578,6 +583,9 @@ struct EntryRow: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(entry.food.name).lineLimit(2).italic(planned)
                 HStack(spacing: 4) {
+                    if waiting {
+                        Image(systemName: "icloud.slash").accessibilityLabel("Not sent yet")
+                    }
                     if planned {
                         Label("Planned", systemImage: "calendar.badge.clock").labelStyle(.titleAndIcon)
                     }
@@ -1444,5 +1452,35 @@ struct BodyPhotoView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: 420)
         .task(id: id) { data = await model.photo(biometric: id) }
+    }
+}
+
+/// Over the diary while the server can't be reached or changes wait: what the diary shows, how many changes wait, and
+/// a button that tries to send them now.
+struct OfflineBanner: View {
+    @Environment(AppModel.self) private var model
+    let reload: () async -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Label(model.offline ? "No connection to the server" : "Sending changes",
+                  systemImage: model.offline ? "wifi.slash" : "arrow.triangle.2.circlepath")
+                .font(.subheadline.weight(.semibold))
+            if model.offline {
+                Text("The diary shows the day as it was last loaded, with your changes. They are kept on this iPhone and sent when the connection is back.")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+            if !model.pending.isEmpty {
+                HStack {
+                    Text("Changes waiting: \(model.pending.count)").font(.caption)
+                    Spacer()
+                    AsyncButton("Try again") {
+                        await model.sendWaiting()
+                        await reload()
+                    }
+                    .font(.caption)
+                }
+            }
+        }
     }
 }

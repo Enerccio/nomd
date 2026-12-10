@@ -160,6 +160,26 @@ left moves it to the trash.
 | **Server** | the server you are logged in to |
 | **Log out** | leaves the server, after asking |
 
+## Without a connection
+
+When the server can't be reached (no signal, the server is off), the **Diary** keeps working. A box over the day says
+**No connection to the server** and shows the day as it was last loaded on this iPhone; a day never opened here is empty, with your meals and
+your water goal. These changes are kept on the iPhone and shown on the day at once, with their calories and macronutrients:
+
+- logging a food, changing an entry (amount, portion, meal, time) and removing it;
+- marking planned food as eaten, and planning it;
+- the water, the day's note, finishing the day, and ticking a supplement stack;
+- logging exercise and a measurement.
+
+An entry not on the server yet carries a crossed-out cloud. The box counts the **Changes waiting**. They are sent in the order you made them as
+soon as the server answers again: when the network comes back, when you open the app, every minute while some are waiting, or with
+**Try again**. Then the diary loads the day from the server, with all its nutrients. If the server refuses a change (the day was finished
+on another device meanwhile, the entry was removed there), the app tells you why and drops that change.
+
+**Add food** finds only the foods logged before while there is no connection: searching the databases, the barcode scanner and the
+assistant need the server. Foods, recipes, statistics and the other screens show what was loaded last where they can; changing them
+needs the connection. Logging out removes what the iPhone kept, changes still waiting included.
+
 ## Not in the app yet
 
-An offline queue (the app needs the server to work), voice logging, and an Android app.
+Voice logging and an Android app.

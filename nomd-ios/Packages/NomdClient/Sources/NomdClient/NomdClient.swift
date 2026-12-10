@@ -16,6 +16,12 @@ public actor NomdClient {
     private let encoder = NomdJSON.makeEncoder()
     private var refreshing: Task<Void, Error>?
     private let now: @Sendable () -> Date
+    /// The copy for working offline (the reads' answers, the changes waiting); none: every call needs the server.
+    private let offline: OfflineStore?
+    private var unreachable = false
+    private var flushing = false
+    private var refused: [RefusedChange] = []
+    private var statusHandler: (@Sendable (OfflineStatus) -> Void)?
 
     /// Seconds a call of the language model may take (a photo, a recipe turn): far more than a call of the diary.
     public static let assistantTimeout: TimeInterval = 300
@@ -24,26 +30,69 @@ public actor NomdClient {
     ///   - server: its address (`https://nomd.example.com`), without the path of the API.
     ///   - clientID: what the server lists the device under (the OAuth `client_id`).
     ///   - clientName: what the user sees in their list of devices (`nomd on iPhone`).
+    ///   - offlineFolder: where the device keeps what it read and the changes made without a connection; none: no offline work.
     public init(server: URL, store: CredentialStore, transport: HTTPTransport = URLSessionTransport(), clientID: String = "nomd-ios",
-                clientName: String = "nomd iOS", now: @escaping @Sendable () -> Date = { Date() }) {
+                clientName: String = "nomd iOS", offlineFolder: URL? = nil, now: @escaping @Sendable () -> Date = { Date() }) {
         self.server = server
         self.store = store
         self.transport = transport
         self.clientID = clientID
         self.clientName = clientName
         self.now = now
+        offline = offlineFolder.map { OfflineStore(folder: $0) }
     }
 
     // MARK: the diary
 
     /// A day: entries, exercise, measurements, supplements (stacks that log themselves are logged when it is read), totals, budget.
+    ///
+    /// Without a connection, the day as it was read last (a day never read: empty, in the frame of the last day read), with
+    /// the changes waiting put onto it (`OfflineOverlay`).
     public func day(_ day: String) async throws -> DiaryDay {
-        try await get("/days/" + escaped(day))
+        let path = "/days/" + escaped(day)
+        do {
+            let data = try await read(path)
+            offline?.keepLastDay(data)
+            return try decoder.decode(DiaryDay.self, from: data)
+        } catch let error where offline != nil && Offline.unreachable(error) {
+            noConnection()
+            let pending = offline?.pending ?? []
+            if let data = offline?.answer(for: path), let read = try? decoder.decode(DiaryDay.self, from: data) {
+                return OfflineOverlay.apply(read, pending, now: now())
+            }
+            if let data = offline?.lastDay(), let frame = try? decoder.decode(DiaryDay.self, from: data) {
+                return OfflineOverlay.apply(Self.empty(frame, day: day), pending, now: now())
+            }
+            throw error
+        }
     }
 
-    /// Finishes or reopens a day, sets its note.
+    /// A day nothing is known of, in the frame of another: its meals, water goal and budget.
+    private static func empty(_ frame: DiaryDay, day: String) -> DiaryDay {
+        var empty = frame
+        empty.day = day
+        empty.completed = false
+        empty.note = nil
+        empty.country = nil
+        empty.aiNote = nil
+        empty.entries = []
+        empty.exercises = []
+        empty.biometrics = []
+        empty.stacks = []
+        empty.totals = []
+        empty.budget.eaten = 0
+        empty.budget.burned = 0
+        empty.budget.left = empty.budget.limit
+        empty.budget.budget = empty.budget.limit
+        empty.water.amount = 0
+        empty.water.food = nil
+        empty.water.estimated = nil
+        return empty
+    }
+
+    /// Finishes or reopens a day, sets its note or its water. Kept to be sent later without a connection.
     public func changeDay(_ day: String, _ change: DayChange) async throws -> DiaryDay {
-        try await call("PUT", "/days/" + escaped(day), body: change)
+        try await mutate(.changeDay, "PUT", "/days/" + escaped(day), body: change, day: day)
     }
 
     /// The days logged and finished between `from` and `to` (days, ISO).
@@ -51,21 +100,47 @@ public actor NomdClient {
         try await get("/calendar" + query(["from": from, "to": to]))
     }
 
-    public func addEntry(_ day: String, _ entry: EntryInput) async throws -> DiaryEntry {
-        try await call("POST", "/days/" + escaped(day) + "/entries", body: entry)
+    /// Logs a food; without a connection kept to be sent later (`food` shows it on the day meanwhile).
+    public func addEntry(_ day: String, _ entry: EntryInput, food: FoodSummary? = nil) async throws -> DiaryEntry {
+        try await mutate(.addEntry, "POST", "/days/" + escaped(day) + "/entries", body: entry, day: day, food: food)
     }
 
+    /// Changes an entry; without a connection kept to be sent later (an entry still waiting itself takes the change).
     public func changeEntry(_ id: String, _ change: EntryChange) async throws -> DiaryEntry {
-        try await call("PUT", "/entries/" + escaped(id), body: change)
+        if PendingChange.isPending(id) {
+            try changePending(id) { input in
+                if let amount = change.amount { input.amount = amount }
+                if let portion = change.portion { input.portion = portion.isEmpty ? nil : portion }
+                if let time = change.time { input.time = time.isEmpty ? nil : time }
+                if let group = change.mealGroup { input.mealGroup = group }
+                if let planned = change.planned { input.planned = planned ? true : nil }
+            }
+        }
+        return try await mutate(.changeEntry, "PUT", "/entries/" + escaped(id), body: change, target: id)
     }
 
-    /// Marks a planned entry eaten, at the time now when its day is today.
+    /// Marks a planned entry eaten, at the time now when its day is today; without a connection kept to be sent later.
     public func eatEntry(_ id: String) async throws -> DiaryEntry {
-        try await call("POST", "/entries/" + escaped(id) + "/eaten", body: EmptyBody?.none)
+        if PendingChange.isPending(id) {
+            let clock = OfflineOverlay.clock(now())
+            let today = Self.isoDay(now())
+            try changePending(id) { input in
+                input.planned = nil
+                if input.time == nil { input.time = clock }
+            } day: { $0 == today }
+        }
+        return try await mutate(.eatEntry, "POST", "/entries/" + escaped(id) + "/eaten", body: EmptyBody?.none, target: id)
     }
 
+    /// Removes an entry; without a connection kept to be sent later (an entry still waiting is just dropped).
     public func removeEntry(_ id: String) async throws {
-        let _: Done = try await call("DELETE", "/entries/" + escaped(id), body: EmptyBody?.none)
+        if PendingChange.isPending(id), let offline {
+            guard offline.pending.contains(where: { $0.id == id }) else { throw Self.sentMeanwhile }
+            offline.setPending(offline.pending.filter { $0.id != id })
+            statusChanged()
+            return
+        }
+        let _: Done = try await mutate(.removeEntry, "DELETE", "/entries/" + escaped(id), body: EmptyBody?.none, target: id)
     }
 
     /// Copies entries to a day (and a group; none keeps each one's).
@@ -98,8 +173,9 @@ public actor NomdClient {
         try await call("POST", "/days/" + escaped(day) + "/unbundle", body: unbundle)
     }
 
+    /// Logs exercise; without a connection kept to be sent later.
     public func addExercise(_ day: String, _ exercise: ExerciseInput) async throws -> Exercise {
-        try await call("POST", "/days/" + escaped(day) + "/exercises", body: exercise)
+        try await mutate(.addExercise, "POST", "/days/" + escaped(day) + "/exercises", body: exercise, day: day)
     }
 
     public func changeExercise(_ id: String, _ exercise: ExerciseInput) async throws -> Exercise {
@@ -110,8 +186,9 @@ public actor NomdClient {
         let _: Done = try await call("DELETE", "/exercises/" + escaped(id), body: EmptyBody?.none)
     }
 
+    /// Records a measurement; without a connection kept to be sent later.
     public func addBiometric(_ day: String, _ biometric: BiometricInput) async throws -> Biometric {
-        try await call("POST", "/days/" + escaped(day) + "/biometrics", body: biometric)
+        try await mutate(.addBiometric, "POST", "/days/" + escaped(day) + "/biometrics", body: biometric, day: day)
     }
 
     public func changeBiometric(_ id: String, _ biometric: BiometricInput) async throws -> Biometric {
@@ -128,8 +205,10 @@ public actor NomdClient {
     }
 
     /// Ticks (taken) or unticks a supplement stack on a day; the day as it is then.
+    /// Without a connection kept to be sent later.
     public func takeStack(_ day: String, stack: String, taken: Bool) async throws -> DiaryDay {
-        try await call("PUT", "/days/" + escaped(day) + "/stacks/" + escaped(stack), body: StackTake(taken: taken))
+        try await mutate(.takeStack, "PUT", "/days/" + escaped(day) + "/stacks/" + escaped(stack), body: StackTake(taken: taken),
+                         day: day, target: stack)
     }
 
     // MARK: foods
@@ -386,9 +465,13 @@ public actor NomdClient {
         store.load().authorization != nil
     }
 
-    /// Forgets the credentials (the server keeps the device listed until the user removes it in the web).
+    /// Forgets the credentials (the server keeps the device listed until the user removes it in the web), and the device's
+    /// copy for working offline with the changes still waiting.
     public func signOut() {
         store.save(Credentials())
+        offline?.clear()
+        unreachable = false
+        statusChanged()
     }
 
     /// Uses an API key the user made in the server's settings.
@@ -456,6 +539,120 @@ public actor NomdClient {
         throw ServerError(status: 400, code: "expired_token", message: "The code was not approved in time")
     }
 
+    // MARK: working offline
+
+    /// Calls `handler` whenever the connection or the changes waiting change.
+    public func onStatus(_ handler: @escaping @Sendable (OfflineStatus) -> Void) {
+        statusHandler = handler
+        handler(status)
+    }
+
+    public var status: OfflineStatus {
+        OfflineStatus(offline: unreachable, pending: offline?.pending ?? [])
+    }
+
+    /// The changes made offline that the server refused when they were sent, each told once.
+    public func takeRefused() -> [RefusedChange] {
+        defer { refused = [] }
+        return refused
+    }
+
+    /// Sends the changes waiting, in the order they were made, until one can't be sent: without a connection it stays first;
+    /// one the server refuses (the day was finished meanwhile) is dropped and told (`takeRefused`); after a server's error
+    /// or an ended login they wait for the next try.
+    public func sendWaiting() async {
+        guard let offline, !offline.pending.isEmpty, !flushing else { return }
+        flushing = true
+        defer { flushing = false }
+        while let next = offline.pending.first {
+            do {
+                let used = try await authorization()
+                var (data, response) = try await exchange(next.method, NomdProtocolInfo.api + next.path, data: next.body,
+                                                          authorization: used, timeout: 30)
+                if response.statusCode == 401, try await refreshAfter(used) {
+                    (data, response) = try await exchange(next.method, NomdProtocolInfo.api + next.path, data: next.body,
+                                                          authorization: store.load().authorization, timeout: 30)
+                }
+                if !(200..<300).contains(response.statusCode) {
+                    let error = apiError(data, response)
+                    guard (400..<500).contains(response.statusCode), response.statusCode != 401 else { return }
+                    refused.append(RefusedChange(change: next, message: error.message))
+                }
+                offline.setPending(Array(offline.pending.dropFirst()))
+                connected()
+                statusChanged()
+            } catch {
+                if Offline.unreachable(error) { noConnection() }
+                return
+            }
+        }
+    }
+
+    /// A change of the diary: sent at once, or, when the server can't be reached (or changes made before still wait), kept
+    /// to be sent later; then `OfflineQueued` is thrown instead of the answer.
+    private func mutate<T: Decodable, B: Encodable>(_ kind: PendingChange.Kind, _ method: String, _ path: String, body: B?,
+                                                   day: String = "", food: FoodSummary? = nil, target: String? = nil) async throws -> T {
+        guard let offline else { return try await call(method, path, body: body) }
+        let keep = { () throws -> Never in
+            let change = PendingChange(kind: kind, method: method, path: path, body: try body.map { try self.encoder.encode($0) },
+                                       day: day, made: self.now(), food: food, target: target)
+            offline.setPending(offline.pending + [change])
+            self.statusChanged()
+            throw OfflineQueued(change: change.id)
+        }
+        await sendWaiting()
+        if !offline.pending.isEmpty { try keep() }
+        do {
+            let answer: T = try await call(method, path, body: body)
+            connected()
+            return answer
+        } catch let error where Offline.undelivered(error) {
+            noConnection()
+            try keep()
+        }
+    }
+
+    /// Changes the entry a change waiting adds (the server does not know it yet), then throws `OfflineQueued`.
+    private func changePending(_ id: String, _ edit: (inout EntryInput) -> Void, day: (String) -> Bool = { _ in true }) throws -> Never {
+        guard let offline, let index = offline.pending.firstIndex(where: { $0.id == id }),
+              let body = offline.pending[index].body, var input = try? decoder.decode(EntryInput.self, from: body) else {
+            throw Self.sentMeanwhile
+        }
+        let before = input.time
+        edit(&input)
+        if !day(offline.pending[index].day) { input.time = before }
+        var list = offline.pending
+        list[index].body = try encoder.encode(input)
+        offline.setPending(list)
+        statusChanged()
+        throw OfflineQueued(change: id)
+    }
+
+    /// A change of an entry made offline that was sent meanwhile: the diary shows it again with the server's id.
+    private static let sentMeanwhile = ServerError(status: 409, code: "sent_meanwhile",
+                                                   message: "The entry was just sent to the server. Try again.")
+
+    private static func isoDay(_ date: Date) -> String {
+        let parts = Calendar.current.dateComponents([.year, .month, .day], from: date)
+        return String(format: "%04d-%02d-%02d", parts.year ?? 0, parts.month ?? 0, parts.day ?? 0)
+    }
+
+    private func noConnection() {
+        guard !unreachable else { return }
+        unreachable = true
+        statusChanged()
+    }
+
+    private func connected() {
+        guard unreachable else { return }
+        unreachable = false
+        statusChanged()
+    }
+
+    private func statusChanged() {
+        statusHandler?(status)
+    }
+
     // MARK: the machinery
 
     private func url(_ path: String) -> URL {
@@ -475,8 +672,24 @@ public actor NomdClient {
         return parts.isEmpty ? "" : "?" + parts.joined(separator: "&")
     }
 
+    /// A read: without a connection, its answer as read last (when there is one).
     private func get<T: Decodable>(_ path: String) async throws -> T {
-        try await call("GET", path, body: EmptyBody?.none)
+        do {
+            return try decoder.decode(T.self, from: try await read(path))
+        } catch let error where offline != nil && Offline.unreachable(error) {
+            noConnection()
+            guard let data = offline?.answer(for: path), let kept = try? decoder.decode(T.self, from: data) else { throw error }
+            return kept
+        }
+    }
+
+    /// A read from the server (the changes waiting are sent first), whose answer is kept for working offline.
+    private func read(_ path: String) async throws -> Data {
+        await sendWaiting()
+        let (data, _) = try await authorized("GET", NomdProtocolInfo.api + path, body: EmptyBody?.none, timeout: 30)
+        offline?.keep(data, for: path)
+        connected()
+        return data
     }
 
     private func call<T: Decodable, B: Encodable>(_ method: String, _ path: String, body: B?, timeout: TimeInterval = 30) async throws -> T {
@@ -506,13 +719,18 @@ public actor NomdClient {
 
     private func exchange<B: Encodable>(_ method: String, _ path: String, body: B?, authorization: String?,
                                         timeout: TimeInterval) async throws -> (Data, HTTPURLResponse) {
+        try await exchange(method, path, data: try body.map { try encoder.encode($0) }, authorization: authorization, timeout: timeout)
+    }
+
+    private func exchange(_ method: String, _ path: String, data: Data?, authorization: String?,
+                          timeout: TimeInterval) async throws -> (Data, HTTPURLResponse) {
         var request = URLRequest(url: url(path), timeoutInterval: timeout)
         request.httpMethod = method
         if let authorization { request.setValue(authorization, forHTTPHeaderField: "Authorization") }
         request.setValue("application/json", forHTTPHeaderField: "Accept")
-        if let body {
+        if let data {
             request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-            request.httpBody = try encoder.encode(body)
+            request.httpBody = data
         }
         return try await transport.send(request)
     }
