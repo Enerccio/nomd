@@ -128,14 +128,15 @@ public class NutrientEstimateServiceImpl implements NutrientEstimateService {
         List<Map<Nutrient, Double>> values = new ArrayList<>();
         for (ReferencePart part : parts) {
             Food reference = part.food();
-            if (reference == null || reference.getId() == null) {
+            // a reference database's food not used yet is transient: no id, its values read from the database
+            if (reference == null || (reference.getId() == null && !reference.isTransient())) {
                 throw new IllegalArgumentException("a reference food was not found");
             }
             if (!reference.isShared() || reference.isRecipe() || reference.isPerUnit()) {
                 throw new IllegalArgumentException(reference.getName() + " is not a measured food of the databases"
                         + " (only those are references, not the user's foods, recipes or supplements)");
             }
-            if (food != null && reference.getId().equals(food.getId())) {
+            if (food != null && reference.getId() != null && reference.getId().equals(food.getId())) {
                 throw new IllegalArgumentException("a food can't be its own reference");
             }
             if (Double.isNaN(part.share()) || part.share() <= 0) {

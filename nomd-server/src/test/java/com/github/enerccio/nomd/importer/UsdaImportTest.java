@@ -6,6 +6,7 @@ import com.github.enerccio.nomd.domain.collections.Nutrient;
 import com.github.enerccio.nomd.domain.collections.Provenance;
 import com.github.enerccio.nomd.domain.model.impl.Food;
 import com.github.enerccio.nomd.domain.service.FoodService;
+import com.github.enerccio.nomd.domain.service.NutrientEstimateService;
 import com.github.enerccio.nomd.domain.service.DiaryEntryService;
 import com.github.enerccio.nomd.domain.model.impl.DiaryEntry;
 import com.github.enerccio.nomd.domain.model.impl.RecipeIngredient;
@@ -105,6 +106,9 @@ class UsdaImportTest extends NomdTestBase {
 
     @Autowired
     private DiaryEntryService diaryEntryService;
+
+    @Autowired
+    private NutrientEstimateService estimateService;
 
     @TempDir
     Path dir;
@@ -302,6 +306,30 @@ class UsdaImportTest extends NomdTestBase {
         assertThatThrownBy(() -> importService.importFile(FoodDatabase.USDA_SR_LEGACY, json("text.json", "hello"), null))
                 .isInstanceOfSatisfying(FoodDatabaseImportService.WrongFileException.class, e -> assertThat(e.getFound()).isNull());
         assertThat(importService.isRunning()).isFalse();
+    }
+
+    @Test
+    void aDatabaseFoodNotUsedYetIsAReferenceForVitaminsAndMinerals() throws Exception {
+        loginAdmin();
+        String first = SR_LEGACY.replace("9100001", "9100041").replace("Test cheese, hard", "Test cheese, grated");
+        importService.importFile(FoodDatabase.USDA_SR_LEGACY, json("r.json", first), null);
+
+        login();
+        Food reference = foodService.search("Test cheese grated", 10).getFirst();
+        assertThat(reference.isTransient()).isTrue();
+        Food own = new Food();
+        own.setName(uniqueName("cheese from the market"));
+        own = foodService.save(own);
+        foodService.setNutrients(own, java.util.Map.of(Nutrient.ENERGY, 390.0, Nutrient.PROTEIN, 24.0), null);
+
+        java.util.List<NutrientEstimateService.ReferencePart> parts =
+                java.util.List.of(new NutrientEstimateService.ReferencePart(reference, 100));
+        assertThat(estimateService.referenceValues(own, parts, java.util.Set.of()))
+                .containsEntry(Nutrient.CALCIUM, 700.0);
+        estimateService.saveReferenced(own, java.util.Map.of(Nutrient.CALCIUM, 700.0), parts);
+        assertThat(foodService.getNutrients(own)).containsEntry(Nutrient.CALCIUM, 700.0);
+        // the reference is only read, not stored
+        assertThat(foodService.findSharedBySource(FoodSources.USDA_SR_LEGACY, "9100041")).isNull();
     }
 
     @Test

@@ -133,3 +133,4 @@ is unverified, whatever wrote it.
 | `8ad692e` |  | `claude-opus-5-5` | yes (auto) |
 | `fd12ec7` |  | `claude-opus-5-5` | yes (auto) |
 | `0d37514` |  | `claude-opus-5-5` | yes (auto) |
+| `41cc1f9` |  | `claude-opus-5-5` | yes (auto) |
