@@ -68,7 +68,7 @@ public final class FoodTextQuery {
      * "tomatoes" → "tomato", "pancakes" → "pancake". A word of 3 letters or less, one ending in "ss" or "us" (glass,
      * hummus) and one with a digit before its "s" stay. As a prefix it finds the word too, so nothing is lost.
      */
-    static String singular(String word) {
+    public static String singular(String word) {
         int n = word.length();
         if (n <= 3 || !word.endsWith("s") || Character.isDigit(word.charAt(n - 2))) {
             return word;

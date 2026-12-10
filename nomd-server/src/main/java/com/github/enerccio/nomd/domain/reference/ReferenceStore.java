@@ -151,6 +151,40 @@ public class ReferenceStore implements DisposableBean {
         return foods;
     }
 
+    /**
+     * The words of every source's index (names, brands, aliases, translated names) starting with the prefix, each with
+     * how many foods have it, summed over the sources; at most {@code limit} per source ({@code <= 0}: all).
+     */
+    public synchronized Map<String, Integer> terms(String prefix, int limit) throws Exception {
+        Map<String, Integer> terms = new HashMap<>();
+        if (prefix == null || prefix.isEmpty()) {
+            return terms;
+        }
+        for (String source : sources()) {
+            Connection c = reader(source);
+            List<String> indexes = hasTranslations(source) ? List.of("food_fts", "translation_fts") : List.of("food_fts");
+            for (String index : indexes) {
+                String vocab = index.replace("_fts", "_vocab");
+                try (Statement st = c.createStatement()) {
+                    // the index's own word list, in the connection's temporary schema (the file stays read-only)
+                    st.execute("CREATE VIRTUAL TABLE IF NOT EXISTS temp." + vocab + " USING fts5vocab(main, " + index
+                            + ", 'row')");
+                }
+                try (PreparedStatement ps = c.prepareStatement("SELECT term, doc FROM temp." + vocab
+                        + " WHERE term >= ? AND term < ?" + (limit > 0 ? " LIMIT " + limit : ""))) {
+                    ps.setString(1, prefix);
+                    ps.setString(2, prefix + Character.MAX_VALUE);
+                    try (ResultSet rs = ps.executeQuery()) {
+                        while (rs.next()) {
+                            terms.merge(rs.getString(1), rs.getInt(2), Integer::sum);
+                        }
+                    }
+                }
+            }
+        }
+        return terms;
+    }
+
     /** The foods of every source with the barcode (digits only). */
     public synchronized List<ImportedFood> findByBarcode(String code) throws Exception {
         List<ImportedFood> foods = new ArrayList<>();

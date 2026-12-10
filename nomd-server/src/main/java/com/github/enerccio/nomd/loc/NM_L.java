@@ -923,6 +923,7 @@ public enum NM_L implements LocalizationKey {
     MSG_FOODS_WITHOUT_VALUE,
     MSG_NO_SOURCES,
     MSG_NUTRIENT_SOURCES_HINT,
+    MSG_SEARCH_CORRECTED,
     // --- template variables ---
     DESC_USERNAME,
     DESC_LANGUAGE,

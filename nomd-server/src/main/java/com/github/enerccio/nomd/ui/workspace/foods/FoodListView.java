@@ -87,6 +87,7 @@ public class FoodListView {
     private Select<FoodKind> kindFilter;
     private Grid<Food> grid;
     private Span hint;
+    private final Span corrected = new Span();
     private List<Food> own = List.of();
     private Div root;
     private VerticalLayout listLayout;
@@ -193,7 +194,9 @@ public class FoodListView {
             estimates.addItem(loc.getValue(NM_L.LABEL_ESTIMATE_MICRO), e -> estimateMicro());
             top.add(estimate);
         }
-        layout.add(top, hint, grid);
+        corrected.addClassName(NomdCssStyles.FOOD_LIST_HINT);
+        corrected.setVisible(false);
+        layout.add(top, hint, corrected, grid);
         layout.setFlexGrow(1, grid);
         refresh();
         root = new Div(layout);
@@ -356,6 +359,7 @@ public class FoodListView {
     @PublicAPI(from = "0.1.0",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "text", type = String.class),
+                    @APILocals(name = "found", type = FoodService.SharedSearch.class),
                     @APILocals(name = "shown", type = List.class),
                     @APILocals(name = "kind", type = FoodKind.class),
                     @APILocals(name = "food", type = Food.class)})
@@ -363,10 +367,16 @@ public class FoodListView {
         String text = search.getValue() == null ? "" : search.getValue().trim().toLowerCase(Locale.ROOT);
         if (section == FoodSection.FOOD_DATABASE) {
             hint.setVisible(text.isEmpty());
-            grid.setItems(text.isEmpty() ? List.of() : foodService.searchShared(text, DATABASE_LIMIT));
+            FoodService.SharedSearch found = text.isEmpty() ? new FoodService.SharedSearch(List.of(), null)
+                    : foodService.searchSharedCorrected(text, DATABASE_LIMIT);
+            corrected.setText(found.corrected() == null ? ""
+                    : String.format(loc.getLocale(), loc.getValue(NM_L.MSG_SEARCH_CORRECTED), found.corrected()));
+            corrected.setVisible(found.corrected() != null);
+            grid.setItems(found.foods());
             return;
         }
         hint.setVisible(false);
+        corrected.setVisible(false);
         List<Food> shown = new ArrayList<>();
         FoodKind kind = kindFilter == null ? null : kindFilter.getValue();
         for (Food food : own) {

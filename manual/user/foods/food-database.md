@@ -35,6 +35,13 @@ Accents and case do not matter, and neither does an English plural: "pancakes" f
 *Strawberry*. The search reads the name and what goes with it (brand, other names). Several words must all be found. The more precise the words, the shorter and better the list: "milk" matches tens of thousands of products, "milk
 semi-skimmed 1.5" far fewer.
 
+A typing mistake is corrected when a word finds nothing: "emma protien pancaek" shows *protein pancake mix* by Emma,
+with the line *Showing results for "emma protein pancake"* above the list. A word is corrected to the closest word the
+databases have (one wrong, missing, extra or swapped letter, two in a word of 8 letters or more), the one the most foods
+have when several are as close. The first two letters have to be right, or only swapped; words of 3 letters or less and
+words with digits are taken as typed. A word some products have only rarely (the databases have typos of their own) is
+corrected too when a close word is far more common.
+
 When no food has every word you typed, the list shows the foods with all of them but one, the most specific first: a word
 the product's name does not have ("emma high protein pancake" for a mix named only *protein pancake mix* by Emma) does not
 leave the list empty. When not even that finds anything, it shows the foods with any of the words, the best first.

@@ -933,6 +933,7 @@ public class NomdLocalizationBundleCZ extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_FOODS_WITHOUT_VALUE, "%d potravin pro něj nemá hodnotu, součet tedy může být vyšší.");
         setValue(NM_L.MSG_NO_SOURCES, "Žádná z potravin ho neobsahuje.");
         setValue(NM_L.MSG_NUTRIENT_SOURCES_HINT, "Dvojklikem na živinu uvidíte, ze kterých potravin pochází.");
+        setValue(NM_L.MSG_SEARCH_CORRECTED, "Výsledky pro „%s“.");
         setValue(NM_L.DESC_USERNAME, "Vaše jméno: celé jméno účtu, jinak přihlašovací jméno.");
         setValue(NM_L.DESC_LANGUAGE, "Jazyk rozhraní, ve kterém se má odpovídat.");
         setValue(NM_L.DESC_TODAY, "Dnešní datum.");

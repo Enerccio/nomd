@@ -165,6 +165,28 @@ class FoodSearchTest extends NomdTestBase {
     }
 
     @Test
+    void aMistypedWordIsCorrected() throws Exception {
+        loginAdmin();
+        String tag = tag();
+        // a made-up word, so other tests' foods are not candidates
+        StringBuilder letters = new StringBuilder("zq");
+        tag.substring(1, 7).chars().forEach(c -> letters.append((char) ('a' + c % 26)));
+        String word = letters + "berry";
+        Food food = shared(tag + " " + word + " jam");
+        String typo = word.substring(0, 4) + word.charAt(5) + word.charAt(4) + word.substring(6);
+
+        assertThat(foodService.correctTypos(tag + " " + typo + " jam")).isEqualTo(tag + " " + word + " jam");
+        assertThat(foodService.search(tag + " " + typo + " jam", 10)).extracting(Food::getId)
+                .containsExactly(food.getId());
+        FoodService.SharedSearch found = foodService.searchSharedCorrected(tag + " " + typo, 10);
+        assertThat(found.foods()).extracting(Food::getId).containsExactly(food.getId());
+        assertThat(found.corrected()).isEqualTo(tag + " " + word);
+        // words that find foods stay
+        assertThat(foodService.correctTypos(tag + " " + word)).isNull();
+        assertThat(foodService.searchSharedCorrected(tag + " " + word, 10).corrected()).isNull();
+    }
+
+    @Test
     void aPluralFindsTheSingular() throws Exception {
         loginAdmin();
         String tag = tag();

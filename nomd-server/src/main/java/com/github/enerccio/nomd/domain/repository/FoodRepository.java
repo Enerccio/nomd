@@ -21,6 +21,12 @@ public interface FoodRepository extends ExtendableRepository<Food> {
      */
     List<Food> findRanked(User user, String textQuery, boolean sharedOnly, int limit) throws Exception;
 
+    /**
+     * The words of the stored foods' full-text index (every user's: a correction found with one shows only foods the
+     * user sees) starting with the prefix, each with how many foods have it; at most {@code limit} ({@code <= 0}: all).
+     */
+    Map<String, Integer> findTerms(String prefix, int limit) throws Exception;
+
     /** The shared foods (the cached copies of a reference database's foods) of the source, not deleted. */
     List<Food> findAllShared(String source) throws Exception;
 

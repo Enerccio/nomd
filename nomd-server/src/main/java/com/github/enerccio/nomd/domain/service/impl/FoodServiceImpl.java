@@ -22,6 +22,7 @@ import com.github.enerccio.nomd.domain.repository.DiaryEntryRepository;
 import com.github.enerccio.nomd.domain.repository.FoodNutrientRepository;
 import com.github.enerccio.nomd.domain.repository.FoodRepository;
 import com.github.enerccio.nomd.domain.repository.FoodTextQuery;
+import com.github.enerccio.nomd.domain.repository.TypoCorrection;
 import com.github.enerccio.nomd.domain.reference.ReferenceStore;
 import com.github.enerccio.nomd.domain.repository.RecipeIngredientRepository;
 import com.github.enerccio.nomd.domain.service.FoodService;
@@ -32,6 +33,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -86,9 +88,55 @@ public class FoodServiceImpl extends ExtendableServiceImpl<Food, FoodRepository>
         List<Food> found = merge(limit, barcoded, byUse(text, getRepository().findRanked(currentUser, query, false, window)),
                 reference(referenceStore.search(query, limit)));
         if (found.isEmpty()) {
-            found = fallback(text, limit, false);
+            // a word no food has: perhaps mistyped
+            String corrected = correctTypos(text);
+            if (corrected != null) {
+                String fixed = FoodTextQuery.of(corrected, FoodTextQuery.Mode.ALL);
+                found = merge(limit, byUse(corrected, getRepository().findRanked(currentUser, fixed, false, window)),
+                        reference(referenceStore.search(fixed, limit)));
+            }
+            if (found.isEmpty()) {
+                found = fallback(corrected == null ? text : corrected, limit, false);
+            }
         }
         return withVersions(found);
+    }
+
+    @Override
+    @CommonTxReadOnly
+    public String correctTypos(String text) throws Exception {
+        List<String> words = FoodTextQuery.words(text);
+        List<String> fixed = new ArrayList<>();
+        boolean changed = false;
+        for (String word : words) {
+            String correction = null;
+            if (TypoCorrection.correctable(word)) {
+                // how many foods have a word starting with it (a plural as its singular)
+                int own = terms(FoodTextQuery.singular(word), 0).values().stream().mapToInt(Integer::intValue).sum();
+                Map<String, Integer> candidates = new HashMap<>();
+                for (String prefix : TypoCorrection.candidatePrefixes(word)) {
+                    terms(prefix, 0).forEach((term, count) -> candidates.merge(term, count, Integer::sum));
+                }
+                // a word starting with it is what it already finds, not a correction
+                String stem = FoodTextQuery.singular(word);
+                candidates.keySet().removeIf(term -> term.startsWith(stem));
+                String closest = TypoCorrection.correct(word, candidates);
+                // a word no food has, or one as rare as a typo in a database beside a common one
+                if (closest != null && (own == 0 || candidates.get(closest) >= TypoCorrection.COMMONER * own)) {
+                    correction = closest;
+                }
+            }
+            changed |= correction != null;
+            fixed.add(correction == null ? word : correction);
+        }
+        return changed ? String.join(" ", fixed) : null;
+    }
+
+    /** The words of the stored foods' and the databases' indexes starting with the prefix, how many foods have each. */
+    private Map<String, Integer> terms(String prefix, int limit) throws Exception {
+        Map<String, Integer> terms = new HashMap<>(getRepository().findTerms(prefix, limit));
+        referenceStore.terms(prefix, limit).forEach((term, count) -> terms.merge(term, count, Integer::sum));
+        return terms;
     }
 
     /**
@@ -206,10 +254,28 @@ public class FoodServiceImpl extends ExtendableServiceImpl<Food, FoodRepository>
     @Override
     @CommonTxReadOnly
     public List<Food> searchShared(String text, int limit) throws Exception {
+        return searchSharedCorrected(text, limit).foods();
+    }
+
+    @Override
+    @CommonTxReadOnly
+    public SharedSearch searchSharedCorrected(String text, int limit) throws Exception {
         List<Food> barcoded = isBarcode(text) ? findByBarcode(text).stream().filter(Food::isShared).toList()
                 : List.of();
         List<Food> found = merge(limit, barcoded, shared(FoodTextQuery.of(text, FoodTextQuery.Mode.ALL), limit));
-        return found.isEmpty() ? fallback(text, limit, true) : found;
+        if (!found.isEmpty()) {
+            return new SharedSearch(found, null);
+        }
+        // a word no food has: perhaps mistyped
+        String corrected = correctTypos(text);
+        if (corrected != null) {
+            found = shared(FoodTextQuery.of(corrected, FoodTextQuery.Mode.ALL), limit);
+        }
+        if (found.isEmpty()) {
+            found = fallback(corrected == null ? text : corrected, limit, true);
+        }
+        // the correction is told only when it found something (an index word of a food the user does not see is not)
+        return new SharedSearch(found, found.isEmpty() ? null : corrected);
     }
 
     /** The databases' matches, then the stored shared foods not among them (shared foods made here). */

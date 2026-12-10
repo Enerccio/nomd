@@ -26,7 +26,8 @@ public interface FoodService extends ExtendableService<Food, FoodRepository> {
     /**
      * The user's and the shared foods with every word of the text at the start of a word of their name, brand or
      * aliases (diacritics do not matter; the stored foods when blank), the user's own first, then the reference
-     * databases' best matches; when no food has every word, those with all but one (else with any). A barcode (8 to 14 digits)
+     * databases' best matches; when no food has every word, the same with mistyped words corrected
+     * ({@link #correctTypos}), else those with all but one (else with any). A barcode (8 to 14 digits)
      * finds the foods with it first. {@code limit <= 0} for all.
      */
     List<Food> search(String text, int limit) throws Exception;
@@ -45,10 +46,26 @@ public interface FoodService extends ExtendableService<Food, FoodRepository> {
 
     /**
      * The shared foods (the food databases) with every word of the text at the start of a word of their name, brand or
-     * aliases, the best matches first, or with all but one (else any) when none has all; a barcode (8 to 14 digits)
+     * aliases, the best matches first; when none has all, the same with mistyped words corrected, else those with all
+     * but one (else any); a barcode (8 to 14 digits)
      * finds the foods with it first; none for a text without words.
      */
     List<Food> searchShared(String text, int limit) throws Exception;
+
+    /** What {@link #searchSharedCorrected} found: the foods, and the text corrected for them ({@code null}: as typed). */
+    record SharedSearch(List<Food> foods, String corrected) {
+    }
+
+    /** {@link #searchShared}, saying which mistyped words it corrected. */
+    SharedSearch searchSharedCorrected(String text, int limit) throws Exception;
+
+    /**
+     * The text with its mistyped words corrected, {@code null} when it has none: a word of 4 letters or more without
+     * digits that no word of the foods' indexes starts with (or only rarely, beside a word 50 times as common) becomes the
+     * closest index word (one typing mistake, two from 8
+     * letters; the one the most foods have among those as close). The searches use it when no food has every word.
+     */
+    String correctTypos(String text) throws Exception;
 
     /** The visible foods with the barcode, the user's own first, then the stored shared ones, then the reference databases'. */
     List<Food> findByBarcode(String barcode) throws Exception;

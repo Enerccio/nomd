@@ -933,6 +933,7 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_FOODS_WITHOUT_VALUE, "%d 件の食品には値がないため、合計はこれより多い可能性があります。");
         setValue(NM_L.MSG_NO_SOURCES, "どの食品にも含まれていません。");
         setValue(NM_L.MSG_NUTRIENT_SOURCES_HINT, "栄養素をダブルクリックすると、どの食品から来ているかが表示されます。");
+        setValue(NM_L.MSG_SEARCH_CORRECTED, "「%s」の結果を表示しています。");
         setValue(NM_L.DESC_USERNAME, "あなたの名前：アカウントの氏名。ない場合はログイン名。");
         setValue(NM_L.DESC_LANGUAGE, "インターフェースの言語。回答に使う言語です。");
         setValue(NM_L.DESC_TODAY, "今日の日付。");

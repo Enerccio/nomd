@@ -932,6 +932,7 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_FOODS_WITHOUT_VALUE, "%d foods have no value for it, so the total may be higher.");
         setValue(NM_L.MSG_NO_SOURCES, "None of the foods has any of it.");
         setValue(NM_L.MSG_NUTRIENT_SOURCES_HINT, "Double-click a nutrient to see which foods it comes from.");
+        setValue(NM_L.MSG_SEARCH_CORRECTED, "Showing results for “%s”.");
         setValue(NM_L.DESC_USERNAME, "Your name: the full name of your account, else the login.");
         setValue(NM_L.DESC_LANGUAGE, "The language of the interface, the one to answer in.");
         setValue(NM_L.DESC_TODAY, "Today's date.");

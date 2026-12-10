@@ -554,7 +554,12 @@ start it shares with its singular (`FoodTextQuery.singular`: "pancakes" → "pan
 then bm25 with the name weighing ten times the rest. When no food has every word, the search (and `searchShared`) takes
 the foods with every word but one (`FoodTextQuery.withoutOneWord`, 2 to 6 words), the omission that finds the fewest
 foods first (the most telling words kept), else any word; text of 8 to 14 digits finds the foods with that barcode
-first. `findSharedCandidates` (for matching) takes shared foods with any
+first. Before that fallback the mistyped words are corrected (`FoodService.correctTypos`, `TypoCorrection`): a word of
+4+ letters without digits that no index word starts with, or only rarely (the close word 50 times as common: a
+database's own typo), becomes the index word within one edit (optimal string alignment; two from 8 letters) with the
+most foods, the candidates read from each index's `fts5vocab` (a temporary table of the connection; the reference
+files stay read-only) by the word's first two letters and those swapped; the Food database tells the corrected text.
+`findSharedCandidates` (for matching) takes shared foods with any
 word, a whole word counting above a prefix. `FoodTextQuery` makes the query from words only, so input is never FTS5
 syntax. On the real diary's 60 most frequent generic names against the three USDA databases the right food is mostly
 among the first five; brands and supplements (Haribo, Centrum) have nothing fitting, which the model has to say. If that is not good enough for fuzzy matching, embeddings

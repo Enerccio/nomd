@@ -129,6 +129,25 @@ public class JpaFoodRepository extends JpaExtendableRepository<Food> implements 
     }
 
     @Override
+    public Map<String, Integer> findTerms(String prefix, int limit) throws Exception {
+        Map<String, Integer> terms = new java.util.HashMap<>();
+        if (prefix == null || prefix.isEmpty()) {
+            return terms;
+        }
+        // the index's own word list, in the connection's temporary schema
+        entityManager.createNativeQuery("CREATE VIRTUAL TABLE IF NOT EXISTS temp.foods_vocab USING fts5vocab(main, foods_fts,"
+                + " 'row')").executeUpdate();
+        List<?> rows = entityManager.createNativeQuery("SELECT term, doc FROM temp.foods_vocab WHERE term >= :from"
+                        + " AND term < :to" + (limit > 0 ? " LIMIT " + limit : ""))
+                .setParameter("from", prefix).setParameter("to", prefix + Character.MAX_VALUE).getResultList();
+        for (Object row : rows) {
+            Object[] values = (Object[]) row;
+            terms.merge((String) values[0], ((Number) values[1]).intValue(), Integer::sum);
+        }
+        return terms;
+    }
+
+    @Override
     public List<Food> findAllShared(String source) throws Exception {
         return hydrateAll(entityManager.createQuery("SELECT e FROM Food e WHERE e.owner IS NULL AND e.deleted = false"
                         + " AND e.source = :source ORDER BY e.id", Food.class)
