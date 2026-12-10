@@ -165,14 +165,18 @@ public final class DiaryPrompts {
             - Creating a food: only from a nutrition label you can read in a photo or a document, never from memory or an \
             estimate. \
             Give the values exactly as printed (per 100 g, or perGrams for a table per serving only), energy in kcal \
-            (energy_kj when only kJ is printed), salt as salt; leave out what the label does not print. Give the \
+            (energy_kj when only kJ is printed), salt as salt; leave out what the label does not print. When it \
+            prints vitamins, minerals or other nutrients beyond the usual lines, call `nutrient_codes` once for their \
+            codes and units and give them too, converted to those units. Give the \
             barcode only when all its digits are readable, and the package weight as the portion '1 package'; give \
             `photo`, the number of the photo that shows the product's front best (the food keeps it). Before \
             creating, search by the brand alone and by the product's name in other words or languages too; never \
             create a food that search_foods or find_barcode found, unless the user asks for a new one.
             - A supplement taken by the piece (tablets, capsules, a scoop) whose label gives amounts per dose and no \
             nutrition table: create it with supplement true, its unitName and perUnits (perUnits 6 for 'per 6 \
-            tablets'); its values are kept per unit and need no energy or macronutrients. An ingredient that is \
+            tablets'); its values are kept per unit and need no energy or macronutrients. A supplement with 0 kcal \
+            and no fat, carbohydrates or protein is normal: create it so and do not warn about missing energy or \
+            macronutrients. An ingredient that is \
             itself a nutrient, with its amount printed, is that nutrient: glucomannan (konjac), inulin, psyllium \
             husk or beta-glucan is fiber (3000 mg per 6 tablets: fiber 3 with perUnits 6), a vitamin or a mineral \
             counts by its elemental amount when printed. Say which ingredient you took as which nutrient.
@@ -224,14 +228,18 @@ public final class DiaryPrompts {
             - Creating a food: only from a nutrition label you can read in a photo or a document, never from memory or an \
             estimate. \
             Give the values exactly as printed (per 100 g, or perGrams for a table per serving only), energy in kcal \
-            (energy_kj when only kJ is printed), salt as salt; leave out what the label does not print. Give the \
+            (energy_kj when only kJ is printed), salt as salt; leave out what the label does not print. When it \
+            prints vitamins, minerals or other nutrients beyond the usual lines, call `nutrient_codes` once for their \
+            codes and units and give them too, converted to those units. Give the \
             barcode only when all its digits are readable, and the package weight as the portion '1 package'; give \
             `photo`, the number of the photo that shows the product's front best (the food keeps it). Before \
             creating, search by the brand alone and by the product's name in other words or languages too; never \
             create a food that search_foods or find_barcode found, unless the user asks for a new one.
             - A supplement taken by the piece (tablets, capsules, a scoop) whose label gives amounts per dose and no \
             nutrition table: create it with supplement true, its unitName and perUnits (perUnits 6 for 'per 6 \
-            tablets'); its values are kept per unit and need no energy or macronutrients. An ingredient that is \
+            tablets'); its values are kept per unit and need no energy or macronutrients. A supplement with 0 kcal \
+            and no fat, carbohydrates or protein is normal: create it so and do not warn about missing energy or \
+            macronutrients. An ingredient that is \
             itself a nutrient, with its amount printed, is that nutrient: glucomannan (konjac), inulin, psyllium \
             husk or beta-glucan is fiber (3000 mg per 6 tablets: fiber 3 with perUnits 6), a vitamin or a mineral \
             counts by its elemental amount when printed. Say which ingredient you took as which nutrient.

@@ -687,6 +687,11 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
         }
 
         @Override
+        public void nutrientCodes(FunctionContinuation continuation) {
+            photos.nutrientCodes(continuation);
+        }
+
+        @Override
         public void addIngredient(FunctionContinuation continuation, String food, Double amount, String portion,
                                   String container, Boolean withLid) {
             change(continuation, "add_ingredient", () -> ingredients.add(ingredient(food, amount, portion, container,
@@ -1015,6 +1020,26 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
     private static final double KJ_PER_KCAL = 4.184;
 
     /** A food of the user's from what the model read on a label, or why it is not one. */
+    /** The catalog's nutrients with their codes and units, then the user's own, for the model reading a label. */
+    private String nutrientCodesText() throws Exception {
+        StringBuilder text = new StringBuilder("Give each value in the unit here; convert when the label prints "
+                + "another (1 g = 1000 mg = 1,000,000 µg; vitamin D: 1 µg = 40 IU). A vitamin or mineral counts by its "
+                + "elemental amount when the label prints it. energy_kj (kJ) and salt (g) are taken as well.\n");
+        for (Nutrient nutrient : Nutrient.values()) {
+            text.append("- ").append(nutrient.getCode()).append(": ").append(name(nutrient)).append(", ")
+                    .append(nutrient.getUnit().getSymbol()).append('\n');
+        }
+        List<OwnNutrient> own = ownNutrientService.findOwn();
+        if (!own.isEmpty()) {
+            text.append("\nThe user's own nutrients (they track them themselves):\n");
+            for (OwnNutrient nutrient : own) {
+                text.append("- ").append(nutrient.getCode()).append(": ").append(nutrient.getName()).append(", ")
+                        .append(nutrient.getUnit().getSymbol()).append('\n');
+            }
+        }
+        return text.toString().strip();
+    }
+
     private Food createFromLabel(LabelTools.NewFood request) throws Exception {
         if (request == null || request.name() == null || request.name().isBlank()) {
             throw new IllegalArgumentException("the food's name is missing");
@@ -1046,6 +1071,11 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
         Double kj = null;
         Double salt = null;
         List<String> unknown = new ArrayList<>();
+        Map<String, Double> ownValues = new HashMap<>();
+        Set<String> ownCodes = new HashSet<>();
+        for (OwnNutrient nutrient : ownNutrientService.findOwn()) {
+            ownCodes.add(nutrient.getCode());
+        }
         for (LabelTools.LabelValue value : request.values() == null ? List.<LabelTools.LabelValue>of() : request.values()) {
             if (value == null || value.nutrient() == null || value.value() == null) {
                 continue;
@@ -1060,7 +1090,9 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
                 case "salt" -> salt = scaled;
                 default -> {
                     Nutrient nutrient = Nutrient.ofCode(code);
-                    if (nutrient == null) {
+                    if (nutrient == null && ownCodes.contains(code)) {
+                        ownValues.put(code, scaled);
+                    } else if (nutrient == null) {
                         unknown.add(value.nutrient());
                     } else {
                         values.put(nutrient, scaled);
@@ -1069,7 +1101,8 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
             }
         }
         if (!unknown.isEmpty()) {
-            throw new IllegalArgumentException("unknown nutrient codes: " + String.join(", ", unknown));
+            throw new IllegalArgumentException("unknown nutrient codes: " + String.join(", ", unknown)
+                    + " (nutrient_codes lists them)");
         }
         if (!values.containsKey(Nutrient.ENERGY) && kj != null) {
             values.put(Nutrient.ENERGY, kj / KJ_PER_KCAL);
@@ -1125,7 +1158,11 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
         food.setCarbsWithoutFiber(carbsWithoutFiber);
         food.setNotes("Read from a label photo by the language model on " + LocalDate.now() + "; check it against "
                 + "the package.");
-        return foodEditService.save(food, values).food();
+        Food saved = foodEditService.save(food, values).food();
+        if (!ownValues.isEmpty()) {
+            ownNutrientService.setValues(saved, ownValues);
+        }
+        return saved;
     }
 
     /**
@@ -1249,6 +1286,16 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
                 continuation.complete(text.toString());
             } catch (Exception e) {
                 log.warn("find_barcode failed", e);
+                continuation.fail(e);
+            }
+        }
+
+        @Override
+        public void nutrientCodes(FunctionContinuation continuation) {
+            try {
+                continuation.complete(nutrientCodesText());
+            } catch (Exception e) {
+                log.warn("nutrient_codes failed", e);
                 continuation.fail(e);
             }
         }

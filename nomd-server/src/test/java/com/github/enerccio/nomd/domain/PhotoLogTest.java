@@ -49,6 +49,9 @@ class PhotoLogTest extends NomdTestBase {
     @Autowired
     private DiaryEntryService diaryService;
 
+    @Autowired
+    private com.github.enerccio.nomd.domain.service.OwnNutrientService ownNutrientService;
+
     private Food bread() throws Exception {
         Food food = new Food();
         food.setName(uniqueName("rye bread"));
@@ -414,5 +417,37 @@ class PhotoLogTest extends NomdTestBase {
         assertThat(answer.created()).isEmpty();
         assertThat(llm.lastCompletionRequest().getLastMessage().content())
                 .startsWith("Nothing was created: the food databases have the food Couscous moroccan style");
+    }
+
+    @Test
+    void aLabelsVitaminsAndOwnNutrientsAreLookedUpAndKept() throws Exception {
+        login();
+        AI ai = createAI();
+        com.github.enerccio.nomd.domain.model.impl.OwnNutrient own = new com.github.enerccio.nomd.domain.model.impl.OwnNutrient();
+        own.setName("hyaluronic acid");
+        own.setUnit(com.github.enerccio.nomd.domain.collections.NutrientUnit.MG);
+        own = ownNutrientService.saveOwn(own);
+        String name = uniqueName("vitamin tablets");
+        llm.enqueue(MockLLMResponse.toolCall("nutrient_codes", "{}"),
+                MockLLMResponse.toolCall("create_food", "{\"food\": {\"name\": \"" + name + "\", \"supplement\": true, "
+                        + "\"unitName\": \"tablet\", \"values\": [{\"nutrient\": \"vitamin_c\", \"value\": 80}, "
+                        + "{\"nutrient\": \"vitamin_d\", \"value\": 400}, {\"nutrient\": \"" + own.getCode()
+                        + "\", \"value\": 120}]}}"),
+                MockLLMResponse.text("Created it."));
+
+        DiaryAssistantService.PhotoAnswer answer = assistantService.foodsFromPhotos(ai, List.of(photo("")),
+                (n, a) -> { }, () -> false);
+
+        String codes = llm.getCompletionRequests().get(1).getMessages("tool").getFirst();
+        assertThat(codes).contains("- vitamin_c: ").contains("- vitamin_d: ").contains("IU").contains("1 µg = 40 IU")
+                .contains("- " + own.getCode() + ": hyaluronic acid, mg");
+        String code = own.getCode();
+        assertThat(answer.created()).singleElement().satisfies(food -> {
+            assertThat(foodService.getNutrients(food)).containsEntry(Nutrient.VITAMIN_C, 80.0)
+                    .containsEntry(Nutrient.VITAMIN_D, 400.0).doesNotContainKey(Nutrient.ENERGY);
+            assertThat(ownNutrientService.values(food)).containsEntry(code, 120.0);
+        });
+        assertThat(llm.getCompletionRequests().getFirst().getMessages("system").getFirst())
+                .contains("A supplement with 0 kcal").contains("nutrient_codes");
     }
 }

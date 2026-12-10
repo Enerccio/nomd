@@ -16,8 +16,10 @@ public interface LabelTools {
     record LabelValue(
             @JsonPropertyDescription("The nutrient's code: energy (kcal), energy_kj, fat, saturated, monounsaturated, "
                     + "polyunsaturated, trans, carbs, sugars, added_sugars, sugar_alcohol, starch, fiber, protein, salt "
-                    + "(grams of salt), sodium (mg), cholesterol (mg), or another code of nomd's nutrients") String nutrient,
-            @JsonPropertyDescription("The number as the label prints it, in the nutrient's unit") Double value) {
+                    + "(grams of salt), sodium (mg), cholesterol (mg), or another code from nutrient_codes (vitamins, "
+                    + "minerals, the user's own nutrients)") String nutrient,
+            @JsonPropertyDescription("The number as the label prints it, in the nutrient's unit (nutrient_codes gives "
+                    + "it; convert when the label prints another one)") Double value) {
     }
 
     /** A portion of a new food. */
@@ -74,11 +76,18 @@ public interface LabelTools {
     void findBarcode(FunctionContinuation continuation,
                      @LLMParam(description = "The barcode's digits") String barcode);
 
+    @LLMFunction(name = "nutrient_codes", description = "Every nutrient nomd keeps, with its code and unit: vitamins, "
+            + "minerals and the rest beyond a label's usual lines, then the user's own nutrients (codes own_...). Call it "
+            + "when a label (or a supplement's) prints such values, so that each goes into create_food with its code, "
+            + "in its unit.")
+    void nutrientCodes(FunctionContinuation continuation);
+
     @LLMFunction(name = "create_food", description = "Creates a food of the user's from a nutrition label that a photo "
             + "or a document (a PDF's nutrition table) shows, when neither search_foods nor find_barcode found the product, "
             + "or one the user asks for. Transcribe the label exactly: never estimate or fill in a value the label does "
             + "not print; a value the user states counts as printed. Energy, fat, carbs and protein are needed, except "
-            + "for a supplement or with override. Answers with the new food's id and values (or with what was wrong: "
+            + "for a supplement or with override: a supplement with no energy and no macronutrients (only vitamins, "
+            + "minerals or fiber) is normal, create it as it is without remarks. Answers with the new food's id and values (or with what was wrong: "
             + "then nothing was created).")
     void createFood(FunctionContinuation continuation,
                     @LLMParam(description = "The food as the label gives it") NewFood food);
