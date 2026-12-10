@@ -31,6 +31,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 
 import java.util.ArrayList;
 import java.util.EnumMap;
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -79,9 +80,48 @@ public class FoodServiceImpl extends ExtendableServiceImpl<Food, FoodRepository>
             // blank, or only punctuation: the stored foods, or what contains it
             return withVersions(merge(limit, byUse(text, getRepository().findVisible(currentUser, text, window))));
         }
+        // a barcode typed in: the foods with it first
+        List<Food> barcoded = isBarcode(text) ? findByBarcode(text) : List.of();
         // the user's own and the stored shared foods (the used ones of the databases) first, then the databases'
-        return withVersions(merge(limit, byUse(text, getRepository().findRanked(currentUser, query, false, window)),
-                reference(referenceStore.search(query, limit))));
+        List<Food> found = merge(limit, barcoded, byUse(text, getRepository().findRanked(currentUser, query, false, window)),
+                reference(referenceStore.search(query, limit)));
+        if (found.isEmpty()) {
+            found = fallback(text, limit, false);
+        }
+        return withVersions(found);
+    }
+
+    /**
+     * When no food has every word of the text: the foods with every word but one, the omission that leaves the fewest
+     * foods first (the most telling words kept: "emma high protein pancake" finds Emma's protein pancake mix before
+     * every high-protein pancake), else those with any word, the best first.
+     *
+     * @param sharedOnly the food databases only
+     */
+    private List<Food> fallback(String text, int limit, boolean sharedOnly) throws Exception {
+        List<List<Food>> lists = new ArrayList<>();
+        for (String query : FoodTextQuery.withoutOneWord(text)) {
+            List<Food> found = sharedOnly ? shared(query, limit)
+                    : merge(limit, getRepository().findRanked(currentUser, query, false, limit),
+                    reference(referenceStore.search(query, limit)));
+            if (!found.isEmpty()) {
+                lists.add(found);
+            }
+        }
+        if (lists.isEmpty()) {
+            String any = FoodTextQuery.of(text, FoodTextQuery.Mode.ANY);
+            return sharedOnly ? shared(any, limit) : merge(limit, getRepository().findRanked(currentUser, any, false,
+                    limit), reference(referenceStore.search(any, limit)));
+        }
+        lists.sort(Comparator.comparingInt(List::size));
+        @SuppressWarnings("unchecked")
+        List<Food>[] ordered = lists.toArray(new List[0]);
+        return merge(limit, ordered);
+    }
+
+    /** Only digits, as many as a barcode has (EAN-8 to GTIN-14), spaces allowed. */
+    private static boolean isBarcode(String text) {
+        return text != null && text.replace(" ", "").matches("\\d{8,14}");
     }
 
     /** How many stored foods a search orders by their use before it is cut to its limit. */
@@ -166,7 +206,10 @@ public class FoodServiceImpl extends ExtendableServiceImpl<Food, FoodRepository>
     @Override
     @CommonTxReadOnly
     public List<Food> searchShared(String text, int limit) throws Exception {
-        return shared(FoodTextQuery.of(text, FoodTextQuery.Mode.ALL), limit);
+        List<Food> barcoded = isBarcode(text) ? findByBarcode(text).stream().filter(Food::isShared).toList()
+                : List.of();
+        List<Food> found = merge(limit, barcoded, shared(FoodTextQuery.of(text, FoodTextQuery.Mode.ALL), limit));
+        return found.isEmpty() ? fallback(text, limit, true) : found;
     }
 
     /** The databases' matches, then the stored shared foods not among them (shared foods made here). */

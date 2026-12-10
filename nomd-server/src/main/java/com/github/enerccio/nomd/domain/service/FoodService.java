@@ -26,7 +26,8 @@ public interface FoodService extends ExtendableService<Food, FoodRepository> {
     /**
      * The user's and the shared foods with every word of the text at the start of a word of their name, brand or
      * aliases (diacritics do not matter; the stored foods when blank), the user's own first, then the reference
-     * databases' best matches; {@code limit <= 0} for all.
+     * databases' best matches; when no food has every word, those with all but one (else with any). A barcode (8 to 14 digits)
+     * finds the foods with it first. {@code limit <= 0} for all.
      */
     List<Food> search(String text, int limit) throws Exception;
 
@@ -44,7 +45,8 @@ public interface FoodService extends ExtendableService<Food, FoodRepository> {
 
     /**
      * The shared foods (the food databases) with every word of the text at the start of a word of their name, brand or
-     * aliases, the best matches first; none for a text without words.
+     * aliases, the best matches first, or with all but one (else any) when none has all; a barcode (8 to 14 digits)
+     * finds the foods with it first; none for a text without words.
      */
     List<Food> searchShared(String text, int limit) throws Exception;
 

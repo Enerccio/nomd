@@ -42,6 +42,27 @@ public final class FoodTextQuery {
         return new ArrayList<>(words);
     }
 
+    /**
+     * The queries of every word but one, for a text of 2 to {@value #MAX_DROP_WORDS} words ({@link Mode#ALL}): what a
+     * search tries when no food has every word. None for other texts.
+     */
+    public static List<String> withoutOneWord(String text) {
+        List<String> words = words(text);
+        List<String> queries = new ArrayList<>();
+        if (words.size() < 2 || words.size() > MAX_DROP_WORDS) {
+            return queries;
+        }
+        for (int i = 0; i < words.size(); i++) {
+            List<String> rest = new ArrayList<>(words);
+            rest.remove(i);
+            queries.add(of(String.join(" ", rest), Mode.ALL));
+        }
+        return queries;
+    }
+
+    /** The most words {@link #withoutOneWord} leaves one out of. */
+    public static final int MAX_DROP_WORDS = 6;
+
     /** The FTS5 query of the text, {@code null} when it has no words. */
     public static String of(String text, Mode mode) {
         List<String> words = words(text);

@@ -49,10 +49,54 @@ class FoodSearchTest extends NomdTestBase {
         // aliases count; a word in the name ranks above the same word in an alias
         assertThat(foodService.search(tag + " rice", 10)).extracting(Food::getId)
                 .containsExactly(rice.getId(), pudding.getId());
-        // the inside of a word is not a match
-        assertThat(foodService.search(tag + " unka", 10)).isEmpty();
+        // the inside of a word is not a match (not even when no food has every word)
+        assertThat(foodService.search(tag() + " unka", 10)).isEmpty();
         // punctuation only: no words, the old containment search
         assertThat(foodService.search("\"*()", 10)).isEmpty();
+    }
+
+    @Test
+    void withoutAFoodOfEveryWordTheMostWordsComeFirst() throws Exception {
+        loginAdmin();
+        String tag = tag();
+        Food mix = shared(tag + " protein pancake mix");
+        Food pancake = shared(tag + " pancake");
+        Food appleJuice = shared(tag + " apple juice");
+
+        // no food has the made-up word (as "high" in "emma high protein pancake"): those with every other word
+        String missing = tag();
+        assertThat(foodService.search(tag + " " + missing + " protein pancake", 10)).extracting(Food::getId)
+                .containsExactly(mix.getId());
+        assertThat(foodService.searchShared(tag + " " + missing + " protein pancake", 10)).extracting(Food::getId)
+                .containsExactly(mix.getId());
+        assertThat(foodService.search(tag + " pancake pizza", 10)).extracting(Food::getId)
+                .containsExactlyInAnyOrder(mix.getId(), pancake.getId());
+        // the omission that leaves the fewest foods comes first: "apple" (one food) before "protein" (two)
+        Food proteinJuice = shared(tag + " protein juice");
+        assertThat(foodService.search(tag + " protein apple", 10)).extracting(Food::getId)
+                .hasSize(3).startsWith(appleJuice.getId()).contains(mix.getId(), proteinJuice.getId());
+        // not even all but one: those with any word, the best first
+        assertThat(foodService.search(tag + " " + tag() + " " + tag(), 10)).extracting(Food::getId).hasSize(4);
+        // a food with every word: only those
+        assertThat(foodService.search(tag + " protein pancake", 10)).extracting(Food::getId)
+                .containsExactly(mix.getId());
+    }
+
+    @Test
+    void aBarcodeFindsItsFood() throws Exception {
+        loginAdmin();
+        String tag = tag();
+        String code = String.valueOf(4000000000000L + Math.abs(UUID.randomUUID().getMostSignificantBits() % 999999999L));
+        Food food = new Food();
+        food.setName(tag + " oat drink");
+        food.setSource("test");
+        food.setSourceId(UUID.randomUUID().toString());
+        food.setBarcodes(List.of(code));
+        food = foodService.saveShared(food);
+
+        assertThat(foodService.search(code, 10)).extracting(Food::getId).containsExactly(food.getId());
+        assertThat(foodService.searchShared(code.substring(0, 4) + " " + code.substring(4), 10))
+                .extracting(Food::getId).containsExactly(food.getId());
     }
 
     @Test
@@ -81,10 +125,12 @@ class FoodSearchTest extends NomdTestBase {
     void theIndexFollowsChanges() throws Exception {
         loginAdmin();
         String tag = tag();
-        Food food = shared(tag + " apple");
+        String old = tag();
+        Food food = shared(old + " apple");
         food.setName(tag + " pear");
         food = foodService.saveShared(food);
-        assertThat(foodService.search(tag + " apple", 10)).isEmpty();
+        // the old name's own word is gone (no food has it at all)
+        assertThat(foodService.search(old, 10)).isEmpty();
         assertThat(foodService.search(tag + " pear", 10)).extracting(Food::getId).containsExactly(food.getId());
 
         food.setAliases(List.of("Birne"));

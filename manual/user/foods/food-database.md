@@ -35,6 +35,12 @@ Accents and case do not matter. The search reads the name and what goes with it 
 be found. The more precise the words, the shorter and better the list: "milk" matches tens of thousands of products, "milk
 semi-skimmed 1.5" far fewer.
 
+When no food has every word you typed, the list shows the foods with all of them but one, the most specific first: a word
+the product's name does not have ("emma high protein pancake" for a mix named only *protein pancake mix* by Emma) does not
+leave the list empty. When not even that finds anything, it shows the foods with any of the words, the best first.
+
+Type a barcode (the 8 to 14 digits under the stripes) to find the product with it.
+
 ### Translated names
 
 The databases are in their own languages, mostly English. An administrator can have a language model translate the names into

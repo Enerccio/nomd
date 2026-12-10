@@ -84,7 +84,8 @@ The window **Add food** has:
   is what you typed comes first, then one that starts with it, then the rest; among matches as good, the one you used last comes
   first: logged last, or made last (a recipe of a newer date in its name comes before the older ones). The same order is in
   **Add an ingredient** of a recipe, in supplements and on the phone. Every word you type has to start a word of the name, brand or aliases of
-  the food, so `sunk` finds `Šunka`, and accents do not matter. Names are searched in your language when the administrator translated the
+  the food, so `sunk` finds `Šunka`, and accents do not matter; when no food has them all, the foods with all but one (else any)
+are offered. A barcode (8 to 14 digits) finds its product. Names are searched in your language when the administrator translated the
   database.
 - **Amount** and **Unit**: grams, or one of the food's portions (`slice`, `cup`), or `tablet` for a supplement. A food is offered
   in the amount you logged it in last time (your own foods), else in its default portion, else in 100 g. Switching the unit keeps

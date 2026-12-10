@@ -144,3 +144,4 @@ is unverified, whatever wrote it.
 | `423bbf2` |  | `claude-opus-5-5` | yes (auto) |
 | `5232f34` |  | `claude-opus-5-5` | yes (auto) |
 | `ca172ef` |  | `claude-opus-5-5` | yes (auto) |
+| `6ec3481` |  | `claude-opus-5-5` | yes (auto) |
