@@ -40,6 +40,7 @@ import com.github.enerccio.nomd.ui.components.food.FoodPhoto;
 import com.github.enerccio.nomd.ui.components.food.MacroRings;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.button.Button;
+import com.vaadin.flow.component.contextmenu.ContextMenu;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.combobox.ComboBox;
 import com.vaadin.flow.component.dialog.Dialog;
@@ -60,6 +61,7 @@ import java.util.EnumMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
@@ -148,9 +150,10 @@ public class FoodItemView {
     private RecipeIngredients ingredients;
     private Button duplicateButton;
     private boolean loading;
-    // whether the stored water is the language model's estimate
     // the values the language model estimated
     private Set<Nutrient> estimated = Set.of();
+    // the vitamins and minerals copied from measured foods, with their references
+    private Map<Nutrient, String> referenced = Map.of();
 
     /**
      * @param food   the food to show
@@ -208,6 +211,7 @@ public class FoodItemView {
                     @APILocals(name = "log", type = Button.class),
                     @APILocals(name = "assistant", type = Button.class),
                     @APILocals(name = "estimate", type = Button.class),
+                    @APILocals(name = "menu", type = ContextMenu.class),
                     @APILocals(name = "e", type = Exception.class)})
     private Component createHeader() {
         Button back = new Button(VaadinIcon.ARROW_LEFT.create(), e -> leave(onBack));
@@ -236,12 +240,20 @@ public class FoodItemView {
             header.add(assistant);
         }
         try {
-            // the food (a recipe's ingredients, down to their foods) lacking water, fiber or sugars the user may set
-            if (food.getId() != null && estimateService.candidates(food).stream()
-                    .anyMatch(NutrientEstimateService.Candidate::writable)) {
-                Button estimate = new Button(loc.getValue(NM_L.LABEL_ESTIMATE_VALUES), VaadinIcon.MAGIC.create(),
-                        e -> leave(this::estimateValues));
-                estimate.setTooltipText(loc.getValue(NM_L.MSG_ESTIMATE_FOOD_HINT));
+            // the food (a recipe's ingredients, down to their foods) lacking values the user may set: water, fiber,
+            // sugars estimated, vitamins and minerals copied from measured foods
+            boolean water = food.getId() != null && estimateService.candidates(food).stream()
+                    .anyMatch(NutrientEstimateService.Candidate::writable);
+            boolean micro = food.getId() != null && estimateService.microCandidates(food).stream()
+                    .anyMatch(NutrientEstimateService.Candidate::writable);
+            if (water || micro) {
+                Button estimate = new Button(loc.getValue(NM_L.LABEL_ESTIMATE_VALUES), VaadinIcon.MAGIC.create());
+                ContextMenu menu = new ContextMenu(estimate);
+                menu.setOpenOnClick(true);
+                menu.addItem(loc.getValue(NM_L.LABEL_ESTIMATE_WATER_FIBER_SUGARS), e -> leave(this::estimateValues))
+                        .setEnabled(water);
+                menu.addItem(loc.getValue(NM_L.LABEL_ESTIMATE_MICRO), e -> leave(this::estimateMicro))
+                        .setEnabled(micro);
                 header.add(estimate);
             }
         } catch (Exception e) {
@@ -530,6 +542,7 @@ public class FoodItemView {
             values.clear();
             values.putAll(foodService.getNutrients(food));
             estimated = food.getId() == null ? Set.of() : estimateService.estimated(food);
+            referenced = food.getId() == null ? Map.of() : estimateService.referenced(food);
             savedValues = new EnumMap<>(Nutrient.class);
             savedValues.putAll(values);
             ownValues.clear();
@@ -647,7 +660,8 @@ public class FoodItemView {
                     @APILocals(name = "text", type = String.class),
                     @APILocals(name = "line", type = Div.class),
                     @APILocals(name = "nutrient", type = Nutrient.class),
-                    @APILocals(name = "value", type = Double.class)})
+                    @APILocals(name = "value", type = Double.class),
+                    @APILocals(name = "copied", type = Map.class)})
     private void drawHints() {
         hints.removeAll();
         Locale locale = loc.getLocale();
@@ -679,6 +693,39 @@ public class FoodItemView {
                 line.addClassName(NomdCssStyles.FOOD_ITEM_HINT);
                 hints.add(line);
             }
+        }
+        // the copied vitamins and minerals, a line per set of references
+        Map<String, List<String>> copied = new LinkedHashMap<>();
+        referenced.forEach((nutrient, references) -> {
+            Double value = values.get(nutrient);
+            if (value != null && value.equals(savedValues.get(nutrient))) {
+                copied.computeIfAbsent(references, key -> new ArrayList<>()).add(loc.getValue(nutrient.getLabel()));
+            }
+        });
+        copied.forEach((references, names) -> {
+            Div line = new Div(VaadinIcon.MAGIC.create(), new Span(String.format(locale,
+                    loc.getValue(NM_L.MSG_HINT_VALUES_REFERENCED), String.join(", ", names), references)));
+            line.addClassName(NomdCssStyles.FOOD_ITEM_HINT);
+            hints.add(line);
+        });
+    }
+
+    /** The food's missing vitamins and minerals (a recipe's ingredients'), copied from measured foods with AI. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            locals = {@APILocals(name = "e", type = Exception.class)})
+    private void estimateMicro() {
+        try {
+            new MicroEstimateDialog(estimateService.microCandidates(food), () -> {
+                try {
+                    Food fresh = foodService.find(food.getId());
+                    onOpen.accept(fresh == null ? food : fresh);
+                } catch (Exception e) {
+                    UIUtils.internalServerError(loc, e);
+                }
+            }).open();
+        } catch (Exception e) {
+            UIUtils.internalServerError(loc, e);
         }
     }
 

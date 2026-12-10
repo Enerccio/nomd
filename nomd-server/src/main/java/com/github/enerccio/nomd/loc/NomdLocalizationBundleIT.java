@@ -302,6 +302,10 @@ public class NomdLocalizationBundleIT extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_RENAME_BUNDLE, "Rinomina il gruppo");
         setValue(NM_L.LABEL_DISBAND_BUNDLE, "Sciogli il gruppo");
         setValue(NM_L.LABEL_UNBUNDLE, "Togli dal gruppo");
+        setValue(NM_L.LABEL_MICRO_ESTIMATE, "Vitamine e minerali da alimenti simili");
+        setValue(NM_L.LABEL_MICRO_FIND, "Trova l'alimento corrispondente");
+        setValue(NM_L.LABEL_ESTIMATE_WATER_FIBER_SUGARS, "Acqua, fibre e zuccheri…");
+        setValue(NM_L.LABEL_ESTIMATE_MICRO, "Vitamine e minerali…");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Disinstallato");
@@ -744,8 +748,6 @@ public class NomdLocalizationBundleIT extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_ESTIMATE_NO_GUESS, "L'IA non ha saputo dirlo.");
         setValue(NM_L.MSG_ESTIMATE_SAVED, "Salvati i valori stimati di %d cibi; %d ricette ricalcolate.");
         setValue(NM_L.MSG_ESTIMATE_DAY, "Stima i valori mancanti dei cibi del giorno…");
-        setValue(NM_L.MSG_ESTIMATE_DIARY_HINT, "Stima acqua, fibre e zuccheri di ogni cibo registrato che non li ha");
-        setValue(NM_L.MSG_ESTIMATE_FOOD_HINT, "Stima con l'IA acqua, fibre e zuccheri mancanti di questo cibo (di una ricetta: dei suoi ingredienti)");
         setValue(NM_L.MSG_HINT_VALUE_ESTIMATED, "%s (%s g per 100 g): stima dell'IA; inserisci un valore per sostituirla.");
         setValue(NM_L.MSG_TRACKING_START_HINT, "Niente di datato prima di questo giorno viene mostrato da nessuna parte (il diario, le misurazioni, le statistiche, l'assistente, il telefono) né può essere modificato, ma resta conservato. Vuoto: viene mostrato tutto.");
         setValue(NM_L.MSG_NET_ENERGY_HINT, "Una stima: la tua energia giornaliera (metabolismo basale, o TDEE se viene calcolato) e l'attività registrata (a meno che il TDEE non la includa) meno ciò che hai mangiato. Circa 7.700 kcal sono un chilogrammo di grasso corporeo. Finché la giornata non è finita, conta l'energia dell'intera giornata.");
@@ -789,6 +791,15 @@ public class NomdLocalizationBundleIT extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_PLANNED_AHEAD, "Un alimento di un giorno futuro è pianificato finché non lo mangi.");
         setValue(NM_L.MSG_SUMMARY_PLANNED, "%d di questi pianificati (%s kcal), non ancora mangiati.");
         setValue(NM_L.MSG_BUNDLE_NAME, "Nome del gruppo (facoltativo), ad es. Insalata");
+        setValue(NM_L.MSG_MICRO_NONE, "A nessun alimento qui mancano vitamine e minerali.");
+        setValue(NM_L.MSG_MICRO_HINT, "L'assistente trova nelle banche dati l'alimento misurato uguale a questo (o una miscela di più alimenti) e copia le vitamine e i minerali che gli mancano. Non inventa mai numeri e chiede quando non lo sa (arricchito? sgocciolato?). Controlla i valori e salva quelli che vuoi; sono segnati come copiati.");
+        setValue(NM_L.MSG_MICRO_PLACEHOLDER, "Di' all'assistente cos'è l'alimento o rispondi alla sua domanda");
+        setValue(NM_L.MSG_MICRO_ASK, "Trova l'alimento corrispondente nelle banche dati.");
+        setValue(NM_L.MSG_MICRO_NO_PROPOSAL, "Nessuna proposta ancora: premi Trova l'alimento corrispondente o descrivi l'alimento.");
+        setValue(NM_L.MSG_MICRO_REFERENCES, "Copiato da: %s");
+        setValue(NM_L.MSG_MICRO_SAVED, "%d valori salvati; %d ricette ricalcolate.");
+        setValue(NM_L.MSG_MICRO_DAY, "Stima vitamine e minerali degli alimenti del giorno…");
+        setValue(NM_L.MSG_HINT_VALUES_REFERENCED, "%s copiato da %s; inserisci un valore per sostituirne uno.");
         setValue(NM_L.DESC_USERNAME, "Il tuo nome: il nome completo del tuo account, altrimenti il nome di accesso.");
         setValue(NM_L.DESC_LANGUAGE, "La lingua dell'interfaccia, quella in cui rispondere.");
         setValue(NM_L.DESC_TODAY, "La data di oggi.");

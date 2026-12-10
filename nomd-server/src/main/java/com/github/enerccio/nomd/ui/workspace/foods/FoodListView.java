@@ -18,6 +18,7 @@ import com.github.enerccio.nomd.ui.NomdCssStyles;
 import com.github.enerccio.nomd.ui.workspace.diary.PhotoLogDialog;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.button.Button;
+import com.vaadin.flow.component.contextmenu.ContextMenu;
 import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.grid.GridSortOrder;
 import com.vaadin.flow.data.provider.SortDirection;
@@ -111,7 +112,8 @@ public class FoodListView {
                     @APILocals(name = "create", type = Button.class),
                     @APILocals(name = "supplement", type = Button.class),
                     @APILocals(name = "fromPhotos", type = Button.class),
-                    @APILocals(name = "estimate", type = Button.class)})
+                    @APILocals(name = "estimate", type = Button.class),
+                    @APILocals(name = "estimates", type = ContextMenu.class)})
     public Component create() throws Exception {
         VerticalLayout layout = new VerticalLayout();
         listLayout = layout;
@@ -184,9 +186,11 @@ public class FoodListView {
             Button fromPhotos = new Button(loc.getValue(NM_L.LABEL_FOODS_FROM_PHOTOS), VaadinIcon.CAMERA.create(),
                     e -> new PhotoLogDialog(this::showSafely, this::open).open());
             top.add(fromPhotos);
-            Button estimate = new Button(loc.getValue(NM_L.LABEL_ESTIMATE_VALUES), VaadinIcon.MAGIC.create(),
-                    e -> estimateValues());
-            estimate.setTooltipText(loc.getValue(NM_L.MSG_ESTIMATE_DIARY_HINT));
+            Button estimate = new Button(loc.getValue(NM_L.LABEL_ESTIMATE_VALUES), VaadinIcon.MAGIC.create());
+            ContextMenu estimates = new ContextMenu(estimate);
+            estimates.setOpenOnClick(true);
+            estimates.addItem(loc.getValue(NM_L.LABEL_ESTIMATE_WATER_FIBER_SUGARS), e -> estimateValues());
+            estimates.addItem(loc.getValue(NM_L.LABEL_ESTIMATE_MICRO), e -> estimateMicro());
             top.add(estimate);
         }
         layout.add(top, hint, grid);
@@ -195,6 +199,18 @@ public class FoodListView {
         root = new Div(layout);
         root.addClassName(NomdCssStyles.FOOD_LIST_ROOT);
         return root;
+    }
+
+    /** Every logged food lacking most vitamins and minerals (down the recipes), to copy them from measured foods. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            locals = {@APILocals(name = "e", type = Exception.class)})
+    private void estimateMicro() {
+        try {
+            new MicroEstimateDialog(estimateService.microDiaryCandidates(), this::showSafely).open();
+        } catch (Exception e) {
+            UIUtils.internalServerError(loc, e);
+        }
     }
 
     /** Every logged food lacking water, fiber or sugars (down the recipes), to estimate them. */

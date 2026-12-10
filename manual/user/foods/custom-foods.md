@@ -187,7 +187,9 @@ carbohydrates and protein to be made (a value you state counts as printed), and 
 do not add up. Whatever else the label prints is read too: the kinds of fat, sugars, fiber, salt, and the vitamins and
 minerals, looked up in nomd's list of nutrients with their units (a vitamin D in µg becomes IU), and
 [your own nutrients](../settings.md#my-nutrients) when the label prints one of them. A supplement's label (tablets, capsules) makes a supplement with its values per piece, without energy and
-macronutrients, which is normal for one; an ingredient that is a nutrient (glucomannan, inulin, psyllium as fiber) counts as that nutrient. The food's source is
+macronutrients, which is normal for one. A label rarely prints the vitamins and minerals of a plain food (meat, beans);
+copy them from the same food measured in the databases with
+[Vitamins and minerals from similar foods](../diary/index.md#vitamins-and-minerals-from-similar-foods). An ingredient that is a nutrient (glucomannan, inulin, psyllium as fiber) counts as that nutrient. The food's source is
 *Label photo* and its note says to check it. A product that already exists (the same barcode, the same name, or a food of the same brand or
 with a word of the name in common and the same energy, fat, carbohydrates and protein, when it has some energy) is not made
 twice: the model names the food that matches. When you ask for a new food anyway, it is made. The best photo of the product becomes the food's

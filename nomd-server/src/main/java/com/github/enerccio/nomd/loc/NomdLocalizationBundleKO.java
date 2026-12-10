@@ -302,6 +302,10 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_RENAME_BUNDLE, "그룹 이름 바꾸기");
         setValue(NM_L.LABEL_DISBAND_BUNDLE, "그룹 해제");
         setValue(NM_L.LABEL_UNBUNDLE, "그룹에서 빼기");
+        setValue(NM_L.LABEL_MICRO_ESTIMATE, "비슷한 식품의 비타민과 미네랄");
+        setValue(NM_L.LABEL_MICRO_FIND, "해당 식품 찾기");
+        setValue(NM_L.LABEL_ESTIMATE_WATER_FIBER_SUGARS, "수분, 식이섬유, 당류…");
+        setValue(NM_L.LABEL_ESTIMATE_MICRO, "비타민과 미네랄…");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "설치 제거됨");
@@ -744,8 +748,6 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_ESTIMATE_NO_GUESS, "AI가 판단하지 못했습니다.");
         setValue(NM_L.MSG_ESTIMATE_SAVED, "식품 %d개의 추정값을 저장했습니다. 레시피 %d개를 다시 계산했습니다.");
         setValue(NM_L.MSG_ESTIMATE_DAY, "이날 식품의 빠진 값 추정…");
-        setValue(NM_L.MSG_ESTIMATE_DIARY_HINT, "기록한 식품 중 값이 없는 식품의 수분, 식이섬유, 당류 추정");
-        setValue(NM_L.MSG_ESTIMATE_FOOD_HINT, "이 식품(레시피는 재료)의 빠진 수분, 식이섬유, 당류를 AI로 추정");
         setValue(NM_L.MSG_HINT_VALUE_ESTIMATED, "%s(100 g당 %s g): AI 추정값입니다. 값을 입력하면 대체됩니다.");
         setValue(NM_L.MSG_TRACKING_START_HINT, "이 날짜 이전의 기록은 어디에도 표시되지 않고(일기, 측정, 통계, 어시스턴트, 휴대폰) 변경할 수도 없지만 저장은 유지됩니다. 비워 두면 모두 표시합니다.");
         setValue(NM_L.MSG_NET_ENERGY_HINT, "추정치: 하루 에너지(기초대사량, 계산하는 경우 TDEE)와 기록한 운동(TDEE에 포함되지 않은 경우)에서 먹은 양을 뺀 값입니다. 체지방 1 kg은 약 7,700 kcal입니다. 하루가 끝나기 전에는 하루 전체의 에너지로 계산합니다.");
@@ -789,6 +791,15 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_PLANNED_AHEAD, "이후 날짜의 음식은 먹을 때까지 계획 상태입니다.");
         setValue(NM_L.MSG_SUMMARY_PLANNED, "그중 %d개는 계획됨(%s kcal), 아직 먹지 않음.");
         setValue(NM_L.MSG_BUNDLE_NAME, "그룹 이름(선택), 예: 샐러드");
+        setValue(NM_L.MSG_MICRO_NONE, "비타민과 미네랄이 빠진 식품이 없습니다.");
+        setValue(NM_L.MSG_MICRO_HINT, "어시스턴트가 데이터베이스에서 이 식품과 같은 측정된 식품(또는 여러 식품의 혼합)을 찾아 빠진 비타민과 미네랄을 복사합니다. 숫자를 지어내지 않으며, 모를 때는 질문합니다(강화 식품인가요? 물기를 뺐나요?). 값을 확인하고 원하는 것만 저장하세요. 복사된 값으로 표시됩니다.");
+        setValue(NM_L.MSG_MICRO_PLACEHOLDER, "식품이 무엇인지 알려 주거나 어시스턴트의 질문에 답하세요");
+        setValue(NM_L.MSG_MICRO_ASK, "데이터베이스에서 해당 식품을 찾아 주세요.");
+        setValue(NM_L.MSG_MICRO_NO_PROPOSAL, "아직 제안이 없습니다. '해당 식품 찾기'를 누르거나 식품을 설명하세요.");
+        setValue(NM_L.MSG_MICRO_REFERENCES, "복사 출처: %s");
+        setValue(NM_L.MSG_MICRO_SAVED, "값 %d개를 저장하고 레시피 %d개를 다시 계산했습니다.");
+        setValue(NM_L.MSG_MICRO_DAY, "그날 식품의 비타민과 미네랄 추정…");
+        setValue(NM_L.MSG_HINT_VALUES_REFERENCED, "%s: %s에서 복사함. 값을 입력하면 바뀝니다.");
         setValue(NM_L.DESC_USERNAME, "사용자의 이름: 계정의 전체 이름이며, 없으면 로그인 이름.");
         setValue(NM_L.DESC_LANGUAGE, "인터페이스 언어이자 답변에 사용할 언어.");
         setValue(NM_L.DESC_TODAY, "오늘 날짜.");

@@ -302,6 +302,10 @@ public class NomdLocalizationBundleSK extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_RENAME_BUNDLE, "Premenovať skupinu");
         setValue(NM_L.LABEL_DISBAND_BUNDLE, "Zrušiť skupinu");
         setValue(NM_L.LABEL_UNBUNDLE, "Odobrať zo skupiny");
+        setValue(NM_L.LABEL_MICRO_ESTIMATE, "Vitamíny a minerály z podobných potravín");
+        setValue(NM_L.LABEL_MICRO_FIND, "Nájsť zodpovedajúcu potravinu");
+        setValue(NM_L.LABEL_ESTIMATE_WATER_FIBER_SUGARS, "Voda, vláknina a cukry…");
+        setValue(NM_L.LABEL_ESTIMATE_MICRO, "Vitamíny a minerály…");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Odinštalované");
@@ -744,8 +748,6 @@ public class NomdLocalizationBundleSK extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_ESTIMATE_NO_GUESS, "AI to nevedela určiť.");
         setValue(NM_L.MSG_ESTIMATE_SAVED, "Uložené odhadnuté hodnoty %d potravín; znova vypočítaných %d receptov.");
         setValue(NM_L.MSG_ESTIMATE_DAY, "Odhadnúť chýbajúce hodnoty potravín dňa…");
-        setValue(NM_L.MSG_ESTIMATE_DIARY_HINT, "Odhadnúť vodu, vlákninu a cukry každej zapísanej potraviny, ktorej chýbajú");
-        setValue(NM_L.MSG_ESTIMATE_FOOD_HINT, "Odhadnúť pomocou AI chýbajúcu vodu, vlákninu a cukry tejto potraviny (pri recepte jeho surovín)");
         setValue(NM_L.MSG_HINT_VALUE_ESTIMATED, "%s (%s g na 100 g) je odhad AI; zadajte hodnotu, ktorá ho nahradí.");
         setValue(NM_L.MSG_TRACKING_START_HINT, "Nič s dátumom pred týmto dňom sa nikde nezobrazuje (denník, merania, štatistiky, asistent, telefón) a nedá sa to meniť, ale zostáva uložené. Prázdne: zobrazuje sa všetko.");
         setValue(NM_L.MSG_NET_ENERGY_HINT, "Odhad: vaša denná energia (BMR, alebo TDEE, ak sa počíta) a zapísaný pohyb (ak ho TDEE nezahŕňa) mínus to, čo ste zjedli. Asi 7 700 kcal je kilogram telesného tuku. Kým sa deň neskončí, počíta s energiou celého dňa.");
@@ -789,6 +791,15 @@ public class NomdLocalizationBundleSK extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_PLANNED_AHEAD, "Jedlo na neskorší deň je plánované, kým ho nezjete.");
         setValue(NM_L.MSG_SUMMARY_PLANNED, "Z toho %d plánovaných (%s kcal), ešte nezjedených.");
         setValue(NM_L.MSG_BUNDLE_NAME, "Názov skupiny (nepovinný), napr. Šalát");
+        setValue(NM_L.MSG_MICRO_NONE, "Žiadnej potravine tu nechýbajú vitamíny a minerály.");
+        setValue(NM_L.MSG_MICRO_HINT, "Asistent nájde v databázach odmeranú potravinu, ktorá je rovnaká ako táto (alebo zmes viacerých), a prevezme vitamíny a minerály, ktoré potravine chýbajú. Nikdy si čísla nevymýšľa a opýta sa, keď nevie (obohatená? scedená?). Skontrolujte hodnoty a uložte tie, ktoré chcete; sú označené ako prevzaté.");
+        setValue(NM_L.MSG_MICRO_PLACEHOLDER, "Povedzte asistentovi, čo je to za potravinu, alebo odpovedzte na jeho otázku");
+        setValue(NM_L.MSG_MICRO_ASK, "Nájdi zodpovedajúcu potravinu v databázach.");
+        setValue(NM_L.MSG_MICRO_NO_PROPOSAL, "Zatiaľ žiadny návrh: stlačte Nájsť zodpovedajúcu potravinu alebo potravinu opíšte.");
+        setValue(NM_L.MSG_MICRO_REFERENCES, "Prevzaté z: %s");
+        setValue(NM_L.MSG_MICRO_SAVED, "Uložené hodnoty: %d; prepočítané recepty: %d.");
+        setValue(NM_L.MSG_MICRO_DAY, "Odhadnúť vitamíny a minerály potravín dňa…");
+        setValue(NM_L.MSG_HINT_VALUES_REFERENCED, "%s prevzaté z %s; zadaním hodnoty ju nahradíte.");
         setValue(NM_L.DESC_USERNAME, "Vaše meno: celé meno vášho účtu, inak prihlasovacie meno.");
         setValue(NM_L.DESC_LANGUAGE, "Jazyk rozhrania, v ktorom sa má odpovedať.");
         setValue(NM_L.DESC_TODAY, "Dnešný dátum.");

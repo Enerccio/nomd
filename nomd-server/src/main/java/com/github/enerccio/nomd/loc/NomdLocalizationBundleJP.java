@@ -302,6 +302,10 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_RENAME_BUNDLE, "グループ名を変更");
         setValue(NM_L.LABEL_DISBAND_BUNDLE, "グループを解除");
         setValue(NM_L.LABEL_UNBUNDLE, "グループから外す");
+        setValue(NM_L.LABEL_MICRO_ESTIMATE, "類似食品からのビタミンとミネラル");
+        setValue(NM_L.LABEL_MICRO_FIND, "対応する食品を探す");
+        setValue(NM_L.LABEL_ESTIMATE_WATER_FIBER_SUGARS, "水分、食物繊維、糖類…");
+        setValue(NM_L.LABEL_ESTIMATE_MICRO, "ビタミンとミネラル…");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "アンインストール済み");
@@ -744,8 +748,6 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_ESTIMATE_NO_GUESS, "AIには判断できませんでした。");
         setValue(NM_L.MSG_ESTIMATE_SAVED, "%d件の食品の推定値を保存しました。%d件のレシピを再計算しました。");
         setValue(NM_L.MSG_ESTIMATE_DAY, "この日の食品の不足している値を推定…");
-        setValue(NM_L.MSG_ESTIMATE_DIARY_HINT, "記録した食品のうち値がないものの水分・食物繊維・糖類を推定");
-        setValue(NM_L.MSG_ESTIMATE_FOOD_HINT, "この食品（レシピは材料）の不足している水分・食物繊維・糖類をAIで推定");
         setValue(NM_L.MSG_HINT_VALUE_ESTIMATED, "%s（100 gあたり %s g）はAIの推定です。値を入力すると置き換わります。");
         setValue(NM_L.MSG_TRACKING_START_HINT, "この日より前の日付のものは、どこにも表示されず(日記、測定、統計、アシスタント、スマートフォン)変更もできませんが、保存は続きます。空欄:すべて表示します。");
         setValue(NM_L.MSG_NET_ENERGY_HINT, "推定値:1日のエネルギー(基礎代謝、または計算している場合はTDEE)と記録した運動(TDEEに含まれない場合)から、食べた分を引いたものです。体脂肪1 kgは約7,700 kcalです。1日が終わるまでは、その日全体のエネルギーで計算します。");
@@ -789,6 +791,15 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_PLANNED_AHEAD, "後の日の食品は、食べるまで予定のままです。");
         setValue(NM_L.MSG_SUMMARY_PLANNED, "うち %d 件は予定（%s kcal）で、まだ食べていません。");
         setValue(NM_L.MSG_BUNDLE_NAME, "グループの名前（任意）、例：サラダ");
+        setValue(NM_L.MSG_MICRO_NONE, "ビタミンやミネラルが欠けている食品はありません。");
+        setValue(NM_L.MSG_MICRO_HINT, "アシスタントがデータベースからこの食品と同じ実測の食品（または複数の混合）を探し、足りないビタミンとミネラルをコピーします。数値を作ることはなく、分からないときは質問します（栄養強化？水切り済み？）。値を確認し、必要なものを保存してください。コピーした値として表示されます。");
+        setValue(NM_L.MSG_MICRO_PLACEHOLDER, "食品が何かを伝えるか、アシスタントの質問に答えてください");
+        setValue(NM_L.MSG_MICRO_ASK, "データベースから対応する食品を探してください。");
+        setValue(NM_L.MSG_MICRO_NO_PROPOSAL, "まだ提案はありません：「対応する食品を探す」を押すか、食品について説明してください。");
+        setValue(NM_L.MSG_MICRO_REFERENCES, "コピー元：%s");
+        setValue(NM_L.MSG_MICRO_SAVED, "%d 個の値を保存し、%d 件のレシピを再計算しました。");
+        setValue(NM_L.MSG_MICRO_DAY, "その日の食品のビタミンとミネラルを推定…");
+        setValue(NM_L.MSG_HINT_VALUES_REFERENCED, "%s は %s からコピーしました。値を入力すると置き換えられます。");
         setValue(NM_L.DESC_USERNAME, "あなたの名前：アカウントの氏名。ない場合はログイン名。");
         setValue(NM_L.DESC_LANGUAGE, "インターフェースの言語。回答に使う言語です。");
         setValue(NM_L.DESC_TODAY, "今日の日付。");

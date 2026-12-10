@@ -309,4 +309,12 @@ public final class NomdCssStyles {
     public static final String NUTRIENT_ESTIMATE_HEADER = "nutrient-estimate-header";
     public static final String NUTRIENT_ESTIMATE_FOOD = "nutrient-estimate-food";
     public static final String NUTRIENT_ESTIMATE_NOTE = "nutrient-estimate-note";
+    public static final String MICRO_ESTIMATE = "micro-estimate";
+    public static final String MICRO_ESTIMATE_PICKER = "micro-estimate-picker";
+    public static final String MICRO_ESTIMATE_BODY = "micro-estimate-body";
+    public static final String MICRO_ESTIMATE_CHAT = "micro-estimate-chat";
+    public static final String MICRO_ESTIMATE_BUTTONS = "micro-estimate-buttons";
+    public static final String MICRO_ESTIMATE_PROPOSAL = "micro-estimate-proposal";
+    public static final String MICRO_ESTIMATE_REFERENCES = "micro-estimate-references";
+    public static final String MICRO_ESTIMATE_GRID = "micro-estimate-grid";
 }

@@ -37,6 +37,7 @@ import com.github.enerccio.nomd.domain.service.ExerciseService;
 import com.github.enerccio.nomd.domain.service.SupplementStackService;
 import com.github.enerccio.nomd.domain.service.NutrientEstimateService;
 import com.github.enerccio.nomd.domain.service.WaterEstimateService;
+import com.github.enerccio.nomd.ui.workspace.foods.MicroEstimateDialog;
 import com.github.enerccio.nomd.ui.workspace.foods.NutrientEstimateDialog;
 import com.github.enerccio.nomd.loc.NM_L;
 import com.github.enerccio.nomd.ui.components.food.NutrientFormat;
@@ -217,6 +218,7 @@ public class DiaryPart implements WorkspaceComponent {
         info.setOnEvaluate(this::evaluate);
         info.setOnWater(this::addWater, this::editWater);
         info.setOnWaterEstimate(this::estimateValues);
+        info.setOnMicroEstimate(this::estimateMicro);
         calendar.create();
         calendar.setLoader((from, to) -> new DiaryCalendar.Marks(
                 new HashSet<>(diaryService.findLoggedDays(from, to)),
@@ -335,6 +337,19 @@ public class DiaryPart implements WorkspaceComponent {
             reload();
         } catch (DiaryEntryService.DayCompletedException e) {
             Notification.warning(e.getMessage());
+        } catch (Exception e) {
+            UIUtils.internalServerError(loc, e);
+        }
+    }
+
+    /** The water bar's menu: the foods of the shown day lacking most vitamins and minerals, to copy them. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            locals = {@APILocals(name = "e", type = Exception.class)})
+    private void estimateMicro() {
+        try {
+            new MicroEstimateDialog(nutrientEstimateService.microCandidates(diaryService.findDay(day)), this::reload)
+                    .open();
         } catch (Exception e) {
             UIUtils.internalServerError(loc, e);
         }
@@ -559,6 +574,7 @@ public class DiaryPart implements WorkspaceComponent {
                     @APILocals(name = "cache", type = Map.class),
                     @APILocals(name = "row", type = DiaryTable.Row.class),
                     @APILocals(name = "parts", type = List.class),
+                    @APILocals(name = "shown", type = List.class),
                     @APILocals(name = "nutrient", type = Nutrient.class),
                     @APILocals(name = "grams", type = Double.class),
                     @APILocals(name = "e", type = Exception.class)})
@@ -573,9 +589,11 @@ public class DiaryPart implements WorkspaceComponent {
                 }
             }
             List<String> parts = new ArrayList<>();
-            for (Nutrient nutrient : NutrientEstimateService.ESTIMABLE) {
+            List<Nutrient> shown = new ArrayList<>(NutrientEstimateService.ESTIMABLE);
+            shown.addAll(NutrientEstimateService.MICRO);
+            for (Nutrient nutrient : shown) {
                 Double grams = share.get(nutrient);
-                if (grams != null && grams >= 0.05) {
+                if (grams != null && grams >= (NutrientEstimateService.ESTIMABLE.contains(nutrient) ? 0.05 : 0.0005)) {
                     parts.add(loc.getValue(nutrient.getLabel()) + " "
                             + NutrientFormat.format(grams, nutrient.getUnit().getSymbol(), loc.getLocale()));
                 }

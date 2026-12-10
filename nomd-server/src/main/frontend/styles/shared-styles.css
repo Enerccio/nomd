@@ -1845,6 +1845,50 @@
     flex: 1 1 auto;
 }
 
+/* the vitamins and minerals copied from similar foods (MicroEstimateDialog): the chat beside the proposal */
+.micro-estimate-body {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--lumo-space-m);
+    align-items: flex-start;
+}
+
+.micro-estimate-chat {
+    flex: 1 1 24em;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--lumo-space-s);
+}
+
+.micro-estimate-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--lumo-space-s);
+}
+
+.micro-estimate-proposal {
+    flex: 1 1 20em;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--lumo-space-s);
+}
+
+.micro-estimate-references {
+    font-size: var(--lumo-font-size-s);
+    color: var(--lumo-secondary-text-color);
+}
+
+.micro-estimate-grid {
+    height: 22em;
+}
+
+.micro-estimate-picker {
+    max-width: 30em;
+    width: 100%;
+}
+
 /* a food's photo on its page (FoodPhoto) */
 .food-photo {
     display: flex;

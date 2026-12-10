@@ -301,6 +301,10 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_RENAME_BUNDLE, "Rename group");
         setValue(NM_L.LABEL_DISBAND_BUNDLE, "Disband group");
         setValue(NM_L.LABEL_UNBUNDLE, "Remove from group");
+        setValue(NM_L.LABEL_MICRO_ESTIMATE, "Vitamins and minerals from similar foods");
+        setValue(NM_L.LABEL_MICRO_FIND, "Find the matching food");
+        setValue(NM_L.LABEL_ESTIMATE_WATER_FIBER_SUGARS, "Water, fiber and sugars…");
+        setValue(NM_L.LABEL_ESTIMATE_MICRO, "Vitamins and minerals…");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Uninstalled");
@@ -743,8 +747,6 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_ESTIMATE_NO_GUESS, "The AI could not tell.");
         setValue(NM_L.MSG_ESTIMATE_SAVED, "Saved the estimated values of %d foods; %d recipes computed again.");
         setValue(NM_L.MSG_ESTIMATE_DAY, "Estimate the missing values of the day's foods…");
-        setValue(NM_L.MSG_ESTIMATE_DIARY_HINT, "Estimate the water, fiber and sugars of every logged food that lacks them");
-        setValue(NM_L.MSG_ESTIMATE_FOOD_HINT, "Estimate the missing water, fiber and sugars of this food (of a recipe: of its ingredients) with AI");
         setValue(NM_L.MSG_HINT_VALUE_ESTIMATED, "%s (%s g per 100 g) is estimated by AI; enter a value to replace it.");
         setValue(NM_L.MSG_TRACKING_START_HINT, "Nothing dated before this day is shown anywhere (the diary, measurements, statistics, the assistant, the phone) and it cannot be changed, but it is kept. Empty: everything is shown.");
         setValue(NM_L.MSG_NET_ENERGY_HINT, "An estimate: your daily energy (BMR, or TDEE when it is computed) and the logged exercise (unless the TDEE has it) less what you ate. About 7,700 kcal is a kilogram of body fat. Until the day is over it counts the whole day's energy.");
@@ -788,6 +790,15 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_PLANNED_AHEAD, "Food on a later day is planned until you eat it.");
         setValue(NM_L.MSG_SUMMARY_PLANNED, "%d of them planned (%s kcal), not eaten yet.");
         setValue(NM_L.MSG_BUNDLE_NAME, "Name of the group (optional), e.g. Salad");
+        setValue(NM_L.MSG_MICRO_NONE, "No food here lacks vitamins and minerals.");
+        setValue(NM_L.MSG_MICRO_HINT, "The assistant finds the measured food of the databases that is the same as this one (or a mix of several) and copies the vitamins and minerals the food lacks. It never makes up numbers and asks when it can't tell (fortified? drained?). Check the values and save the ones you want; they are marked as copied.");
+        setValue(NM_L.MSG_MICRO_PLACEHOLDER, "Tell the assistant what the food is, or answer its question");
+        setValue(NM_L.MSG_MICRO_ASK, "Find the matching food of the databases.");
+        setValue(NM_L.MSG_MICRO_NO_PROPOSAL, "No proposal yet: press Find the matching food or describe the food.");
+        setValue(NM_L.MSG_MICRO_REFERENCES, "Copied from: %s");
+        setValue(NM_L.MSG_MICRO_SAVED, "Saved %d values; %d recipes computed again.");
+        setValue(NM_L.MSG_MICRO_DAY, "Estimate the vitamins and minerals of the day's foods…");
+        setValue(NM_L.MSG_HINT_VALUES_REFERENCED, "%s copied from %s; enter a value to replace one.");
         setValue(NM_L.DESC_USERNAME, "Your name: the full name of your account, else the login.");
         setValue(NM_L.DESC_LANGUAGE, "The language of the interface, the one to answer in.");
         setValue(NM_L.DESC_TODAY, "Today's date.");

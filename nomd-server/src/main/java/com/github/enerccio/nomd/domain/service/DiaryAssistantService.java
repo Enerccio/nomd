@@ -194,6 +194,33 @@ public interface DiaryAssistantService {
     RecipeAnswer recipeTurn(AI ai, Food recipe, RecipeDraft draft, List<LLMChatMessage> conversation, Progress progress,
                             BooleanSupplier cancelled) throws Exception;
 
+    /**
+     * A proposal of the vitamins and minerals of a food copied from measured foods: the references with their shares
+     * and the values per 100 g they give.
+     */
+    record MicroProposal(List<NutrientEstimateService.ReferencePart> parts, Map<Nutrient, Double> values) {
+    }
+
+    /** The answer of a turn about a food's vitamins and minerals: its text and the proposal, {@code null} when none. */
+    record MicroAnswer(String text, MicroProposal proposal) {
+    }
+
+    /** The key of the conversation about a food's vitamins and minerals, kept with the recipe assistant's. */
+    static String microChatKey(Food food) {
+        return "micro:" + food.getUuid();
+    }
+
+    /**
+     * A turn of mapping a food to measured foods of the databases
+     * ({@link com.github.enerccio.nomd.domain.assistant.DiaryPrompts#MICRO}): the model may look up foods, ask the user
+     * and propose references; the values are copied by {@link NutrientEstimateService#referenceValues}. Nothing is
+     * stored but the conversation ({@link #microChatKey}). Waits for the answer (call it off the page's thread).
+     *
+     * @param proposal the proposal shown now ({@code null}: none), which the model is told
+     */
+    MicroAnswer microTurn(AI ai, Food food, MicroProposal proposal, List<LLMChatMessage> conversation,
+                          Progress progress, BooleanSupplier cancelled) throws Exception;
+
     /** How many foods one request of {@link #estimateNutrients} asks about. */
     int ESTIMATE_CHUNK = 8;
 

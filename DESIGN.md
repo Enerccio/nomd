@@ -33,7 +33,9 @@ The name is *nom* + *daemon*: it runs in the background and eats what you tell i
    transcribing a label photo (it reads numbers, it does not guess them), estimating grams ("a handful of almonds"),
    which is always shown as an editable amount, and estimating the water, fiber or sugars of a food that lacks them
    (labels often leave them out; see Water), each number checked against the food's own values, confirmed by the user
-   and kept marked as the model's estimate. Energy, protein, fat, carbohydrates, vitamins and minerals are never
+   and kept marked as the model's estimate. The vitamins and minerals a food lacks are never guessed either: the model
+   only maps the food to measured foods of the databases (one, or a mix by shares), nomd copies their values, and the
+   user confirms them; they are kept marked with their references. Energy, protein, fat and carbohydrates are never
    estimated.
 2. **Every value has a source.** A nutrient value knows where it came from (USDA, Open Food Facts, a label, the user,
    the Cronometer import, derived from a recipe). A missing value is *unknown*, never zero.
@@ -790,6 +792,19 @@ Extensions) and nomd's Food databases; **Update** works with the update watcher 
   label a line says how much of the selection's water, fiber and sugars the model estimated
   (`estimatedPer100g`: down the recipes per their final weight, at most the recipe's value). Shared foods are an
   administrator's to change. The export keeps one value source per food, so an imported copy loses the mark.
+  **Missing vitamins and minerals** (`NutrientEstimateService.MICRO`: the catalog's vitamins and minerals) are copied
+  from measured foods of the databases. `MicroEstimateDialog` (the water bar's menu for the day's foods, the Foods
+  section's **Estimate missing values → Vitamins and minerals…** for every logged food, a food's page for itself; the
+  lists hold the foods lacking more than half of them, `microCandidates`) is a conversation beside a proposal:
+  `DiaryAssistantService.microTurn` (`DiaryPrompts.MICRO`, `MicroTools`: `search_foods`, `food`,
+  `propose_references`) gives the model the food's values and what it lacks (`microMissing`: no value, or one copied
+  before); the model asks when it can't tell (fortified, drained, the cut) and proposes references with shares summing
+  to 100 and nutrients to skip, never numbers. `referenceValues` mixes the references' values per 100 g by share, only
+  where every reference knows the nutrient (unknown is not zero); references are shared foods only, not recipes or per
+  unit. The user corrects and saves the checked rows (`saveReferenced`): value source `ai-reference: <references>`, a
+  line per set of references on the food's page, the copied amounts in the diary's "Estimated by AI" line, the recipes
+  computed again; a value of the food's own is never replaced. The conversation is kept per food with the recipe
+  assistant's (`RecipeChatService`, key `micro:<uuid>`).
 - Under the panel the nutrition label and the other tracked nutrients of the selected rows (a row under a selected one is not
   counted twice), or of the whole day when nothing is selected; a selected group counts its entries.
 - Settings → Diary: the groups (rename, move, add, remove), the warning thresholds and the prompts of the language

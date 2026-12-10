@@ -12,8 +12,12 @@ import java.util.Set;
  * The values the language model may estimate for foods that lack them ({@link #ESTIMABLE}: water, fiber, sugars; labels
  * often leave them out, and similar foods of the databases have them measured). The model proposes them
  * ({@code DiaryAssistantService.estimateNutrients}), the user confirms each, and they are stored with the value source
- * {@link #AI_VALUE_SOURCE}; the recipes using the food are computed again. Energy, protein, fat, carbohydrates, vitamins
- * and minerals are never estimated (DESIGN.md, Principles).
+ * {@link #AI_VALUE_SOURCE}; the recipes using the food are computed again.
+ * <p>
+ * The vitamins and minerals a food lacks ({@link #MICRO}) are never guessed: the model maps the food to measured foods
+ * of the databases ({@link ReferencePart}s, a mix by shares), their values are copied ({@link #referenceValues}) and,
+ * once the user confirms them, stored with the value source {@link #REFERENCE_VALUE_SOURCE} followed by the
+ * references. Energy, protein, fat and carbohydrates are never estimated (DESIGN.md, Principles).
  */
 public interface NutrientEstimateService {
 
@@ -22,6 +26,49 @@ public interface NutrientEstimateService {
 
     /** The nutrients the language model may estimate, in the order they are shown. */
     List<Nutrient> ESTIMABLE = List.of(Nutrient.WATER, Nutrient.FIBER, Nutrient.SUGARS);
+
+    /**
+     * The value source of a vitamin or mineral copied from measured foods of the databases; the stored source is this,
+     * {@code ": "} and the references ({@link #describe}).
+     */
+    String REFERENCE_VALUE_SOURCE = "ai-reference";
+
+    /** The vitamins and minerals that may be copied from measured foods, in the catalog's order. */
+    List<Nutrient> MICRO = java.util.Arrays.stream(Nutrient.values())
+            .filter(nutrient -> nutrient.ordinal() >= Nutrient.VITAMIN_B1.ordinal()
+                    && nutrient.ordinal() <= Nutrient.FLUORIDE.ordinal())
+            .toList();
+
+    /**
+     * A measured food of the databases that a food is mapped to, with its share of the mix.
+     *
+     * @param share percent, the shares of a mix sum to 100
+     */
+    record ReferencePart(Food food, double share) {
+    }
+
+    /** Whether the value source is of a value copied from measured foods. */
+    static boolean isReference(String valueSource) {
+        return valueSource != null && (valueSource.equals(REFERENCE_VALUE_SOURCE)
+                || valueSource.startsWith(REFERENCE_VALUE_SOURCE + ":"));
+    }
+
+    /** The references of a value source of {@link #isReference copied} values, empty when it names none. */
+    static String referencesOf(String valueSource) {
+        return isReference(valueSource) && valueSource.length() > REFERENCE_VALUE_SOURCE.length() + 1
+                ? valueSource.substring(REFERENCE_VALUE_SOURCE.length() + 1).strip() : "";
+    }
+
+    /** The references as kept with the values: each food's name and share, "Beans, kidney, canned (100 %)". */
+    static String describe(List<ReferencePart> parts) {
+        List<String> names = new java.util.ArrayList<>();
+        for (ReferencePart part : parts) {
+            double share = Math.round(part.share() * 10) / 10.0;
+            names.add(part.food().getName() + " (" + (share == Math.rint(share) ? String.valueOf(Math.round(share))
+                    : String.valueOf(share)) + " %)");
+        }
+        return String.join(", ", names);
+    }
 
     /**
      * A food that lacks some of the estimable values, reached from the diary or a recipe.
@@ -93,11 +140,52 @@ public interface NutrientEstimateService {
     /** The foods lacking an estimable value of everything the user ever logged (down the recipes). */
     List<Candidate> diaryCandidates() throws Exception;
 
+    /**
+     * The foods lacking most vitamins and minerals that the entries reach (down the recipes), each once, by name; their
+     * {@code missing} are the {@link #MICRO} nutrients they have no value of (or one copied before).
+     */
+    List<Candidate> microCandidates(List<DiaryEntry> entries) throws Exception;
+
+    /**
+     * The food when it lacks any vitamin or mineral (a recipe: its ingredients lacking most of them, down to their
+     * foods), as {@link #microCandidates(List)}.
+     */
+    List<Candidate> microCandidates(Food food) throws Exception;
+
+    /** The foods lacking most vitamins and minerals of everything the user ever logged (down the recipes). */
+    List<Candidate> microDiaryCandidates() throws Exception;
+
+    /** The food's vitamins and minerals that may be copied: those it has no value of, or one copied before. */
+    List<Nutrient> microMissing(Food food) throws Exception;
+
+    /**
+     * The values of the food's missing vitamins and minerals ({@link #microMissing}) copied from the references, per
+     * 100 g: each the sum of the references' values by their shares; a nutrient one of them does not know is left out
+     * (unknown is not zero), as are the skipped ones.
+     *
+     * @throws IllegalArgumentException with the reason, when a reference is not a food of the databases (a recipe, a
+     *                                  supplement, the user's own food), a share is not above 0 or the shares do not
+     *                                  sum to 100
+     */
+    Map<Nutrient, Double> referenceValues(Food food, List<ReferencePart> parts, java.util.Collection<Nutrient> skip)
+            throws Exception;
+
+    /** The food's vitamins and minerals copied from measured foods, with their references, by nutrient. */
+    Map<Nutrient, String> referenced(Food food) throws Exception;
+
+    /**
+     * Stores the confirmed vitamins and minerals (per 100 g) as copied from the references, then the recipes using the
+     * food are computed again. Only a value the food lacks (or one copied before) is stored. Returns how many recipes
+     * were computed.
+     */
+    int saveReferenced(Food food, Map<Nutrient, Double> values, List<ReferencePart> parts) throws Exception;
+
     /** The food's values that the language model estimated ({@link #AI_VALUE_SOURCE}). */
     Set<Nutrient> estimated(Food food) throws Exception;
 
     /**
-     * The grams per 100 g of the food that the language model estimated, by nutrient: its own estimated values, a
+     * The amounts per 100 g of the food that the language model estimated or copied from measured foods, by nutrient:
+     * its own such values, a
      * recipe's from its ingredients (down to their foods) per its final weight, at most its own value (cooking takes
      * water away). Nutrients without any are left out.
      *

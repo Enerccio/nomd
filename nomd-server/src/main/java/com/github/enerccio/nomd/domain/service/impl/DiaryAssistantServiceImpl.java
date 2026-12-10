@@ -21,6 +21,7 @@ import com.github.enerccio.nomd.domain.assistant.DiaryPrompts;
 import com.github.enerccio.nomd.domain.assistant.DiaryTemplateData;
 import com.github.enerccio.nomd.domain.assistant.DiaryTools;
 import com.github.enerccio.nomd.domain.assistant.LabelTools;
+import com.github.enerccio.nomd.domain.assistant.MicroTools;
 import com.github.enerccio.nomd.domain.assistant.PhotoTools;
 import com.github.enerccio.nomd.domain.assistant.RecipeTools;
 import com.github.enerccio.nomd.domain.assistant.EstimateTools;
@@ -114,6 +115,9 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
 
     @Autowired
     private com.github.enerccio.nomd.domain.service.OwnNutrientService ownNutrientService;
+
+    @Autowired
+    private NutrientEstimateService nutrientEstimateService;
 
     @Autowired
     private User currentUser;
@@ -584,6 +588,116 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
                         + found.getName() + ".");
             } catch (Exception e) {
                 log.warn("propose_value failed", e);
+                continuation.fail(e);
+            }
+        }
+    }
+
+    // --- vitamins and minerals copied from measured foods ---
+
+    @Override
+    @NoTx
+    public MicroAnswer microTurn(AI ai, Food food, MicroProposal proposal, List<LLMChatMessage> conversation,
+                                 Progress progress, BooleanSupplier cancelled) throws Exception {
+        if (ai == null) {
+            throw new IllegalArgumentException("Copying vitamins and minerals needs a model");
+        }
+        if (food == null || food.getId() == null || food.isRecipe() || food.isPerUnit()) {
+            throw new IllegalArgumentException("Only a stored food per 100 g has references");
+        }
+        List<Nutrient> missing = nutrientEstimateService.microMissing(food);
+        StringBuilder system = new StringBuilder(render(DiaryPrompts.MICRO,
+                data(setting().dayOf(LocalDateTime.now()), List.of())));
+        system.append("\n\n## The food\n").append(details(food).strip());
+        system.append("\n\nIt lacks (codes): ").append(missing.isEmpty() ? "nothing"
+                : String.join(", ", missing.stream().map(Nutrient::getCode).toList()));
+        if (proposal != null && !proposal.parts().isEmpty()) {
+            system.append("\n\n## Proposed now\n").append(proposalText(proposal));
+        }
+        List<LLMChatMessage> payload = new ArrayList<>();
+        payload.add(LLMChatMessage.of(LLMRole.SYSTEM, system.toString()));
+        payload.addAll(turns(conversation));
+        MicroToolsImpl tools = new MicroToolsImpl(food);
+        String text = converse(ai, payload, inferenceServices.getFunctionRegistry().bind(MicroTools.class, tools),
+                progress, cancelled);
+        try {
+            recipeChatService.store(DiaryAssistantService.microChatKey(food), conversation, text);
+        } catch (Exception e) {
+            log.warn("The conversation about a food's vitamins and minerals was not kept", e);
+        }
+        return new MicroAnswer(text, tools.proposal);
+    }
+
+    /** The references and the values they give, as the model is told them. */
+    private String proposalText(MicroProposal proposal) {
+        StringBuilder text = new StringBuilder("References: ")
+                .append(NutrientEstimateService.describe(proposal.parts())).append('\n');
+        if (proposal.values().isEmpty()) {
+            text.append("They give none of the missing values.\n");
+        }
+        proposal.values().forEach((nutrient, amount) -> text.append("- ").append(nutrient.getCode()).append(": ")
+                .append(num(amount)).append(' ').append(nutrient.getUnit().getSymbol()).append(" per 100 g\n"));
+        return text.toString().strip();
+    }
+
+    /** The tools of a turn about one food's vitamins and minerals: the lookups, the proposal kept. */
+    private final class MicroToolsImpl implements MicroTools {
+
+        private final Food food;
+        private final Tools lookups = new Tools(List.of());
+        private MicroProposal proposal;
+
+        MicroToolsImpl(Food food) {
+            this.food = food;
+        }
+
+        @Override
+        public void searchFoods(FunctionContinuation continuation, String query, Integer limit) {
+            lookups.searchFoods(continuation, query, limit);
+        }
+
+        @Override
+        public void food(FunctionContinuation continuation, String id) {
+            lookups.food(continuation, id);
+        }
+
+        @Override
+        public void proposeReferences(FunctionContinuation continuation, List<Reference> references,
+                                      List<String> skip) {
+            try {
+                List<NutrientEstimateService.ReferencePart> parts = new ArrayList<>();
+                for (Reference reference : references == null ? List.<Reference>of() : references) {
+                    if (reference == null) {
+                        continue;
+                    }
+                    Food found = lookUp(reference.food());
+                    if (found == null) {
+                        continuation.complete("Nothing proposed: no food " + reference.food() + ".");
+                        return;
+                    }
+                    double share = reference.share() == null && references.size() == 1 ? 100
+                            : reference.share() == null ? Double.NaN : reference.share();
+                    parts.add(new NutrientEstimateService.ReferencePart(found, share));
+                }
+                List<Nutrient> skipped = new ArrayList<>();
+                for (String code : skip == null ? List.<String>of() : skip) {
+                    Nutrient nutrient = code == null ? null : Nutrient.ofCode(code.strip().toLowerCase(Locale.ROOT));
+                    if (nutrient != null) {
+                        skipped.add(nutrient);
+                    }
+                }
+                Map<Nutrient, Double> values;
+                try {
+                    values = nutrientEstimateService.referenceValues(food, parts, skipped);
+                } catch (IllegalArgumentException e) {
+                    continuation.complete("Nothing proposed: " + e.getMessage() + ".");
+                    return;
+                }
+                proposal = new MicroProposal(List.copyOf(parts), values);
+                continuation.complete("Proposed. " + proposalText(proposal)
+                        + "\nThe user sees these and saves the ones they check.");
+            } catch (Exception e) {
+                log.warn("propose_references failed", e);
                 continuation.fail(e);
             }
         }

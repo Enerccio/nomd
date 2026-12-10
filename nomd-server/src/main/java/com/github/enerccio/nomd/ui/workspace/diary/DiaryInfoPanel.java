@@ -128,6 +128,7 @@ public class DiaryInfoPanel extends Div {
     private java.util.function.DoubleConsumer onWaterAdd = ml -> { };
     private Runnable onWaterEdit = () -> { };
     private Runnable onWaterEstimate;
+    private Runnable onMicroEstimate;
 
     public DiaryInfoPanel() {
         addClassName(NomdCssStyles.DIARY_INFO);
@@ -230,6 +231,17 @@ public class DiaryInfoPanel extends Div {
             parameters = {@APIParameter(name = "onEstimate", type = Runnable.class)})
     public void setOnWaterEstimate(Runnable onEstimate) {
         this.onWaterEstimate = onEstimate;
+    }
+
+    /**
+     * What copying the vitamins and minerals of the day's foods from measured foods does, offered in the water bar's
+     * menu; {@code null} (the default): not offered.
+     */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "onEstimate", type = Runnable.class)})
+    public void setOnMicroEstimate(Runnable onEstimate) {
+        this.onMicroEstimate = onEstimate;
     }
 
     /**
@@ -417,6 +429,9 @@ public class DiaryInfoPanel extends Div {
                 e -> new WaterAddDialog(water.glass(), true, water.amount(), onWaterAdd).open()).setEnabled(water.amount() > 0);
         if (onWaterEstimate != null) {
             menu.addItem(loc.getValue(NM_L.MSG_ESTIMATE_DAY), e -> onWaterEstimate.run());
+        }
+        if (onMicroEstimate != null) {
+            menu.addItem(loc.getValue(NM_L.MSG_MICRO_DAY), e -> onMicroEstimate.run());
         }
         sizes.setTooltipText(loc.getValue(NM_L.MSG_WATER_ADD_OTHER) + " / " + loc.getValue(NM_L.MSG_WATER_REMOVE_OTHER));
         Button edit = new Button(VaadinIcon.EDIT.create(), e -> onWaterEdit.run());

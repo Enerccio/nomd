@@ -302,6 +302,10 @@ public class NomdLocalizationBundleDE extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_RENAME_BUNDLE, "Gruppe umbenennen");
         setValue(NM_L.LABEL_DISBAND_BUNDLE, "Gruppe auflösen");
         setValue(NM_L.LABEL_UNBUNDLE, "Aus der Gruppe entfernen");
+        setValue(NM_L.LABEL_MICRO_ESTIMATE, "Vitamine und Mineralstoffe aus ähnlichen Lebensmitteln");
+        setValue(NM_L.LABEL_MICRO_FIND, "Passendes Lebensmittel finden");
+        setValue(NM_L.LABEL_ESTIMATE_WATER_FIBER_SUGARS, "Wasser, Ballaststoffe und Zucker…");
+        setValue(NM_L.LABEL_ESTIMATE_MICRO, "Vitamine und Mineralstoffe…");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Deinstalliert");
@@ -744,8 +748,6 @@ public class NomdLocalizationBundleDE extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_ESTIMATE_NO_GUESS, "Die KI konnte es nicht sagen.");
         setValue(NM_L.MSG_ESTIMATE_SAVED, "Die geschätzten Werte von %d Lebensmitteln gespeichert; %d Rezepte neu berechnet.");
         setValue(NM_L.MSG_ESTIMATE_DAY, "Fehlende Werte der Lebensmittel des Tages schätzen…");
-        setValue(NM_L.MSG_ESTIMATE_DIARY_HINT, "Wasser, Ballaststoffe und Zucker jedes erfassten Lebensmittels schätzen, dem sie fehlen");
-        setValue(NM_L.MSG_ESTIMATE_FOOD_HINT, "Fehlendes Wasser, Ballaststoffe und Zucker dieses Lebensmittels (bei einem Rezept: seiner Zutaten) mit der KI schätzen");
         setValue(NM_L.MSG_HINT_VALUE_ESTIMATED, "%s (%s g pro 100 g) ist von der KI geschätzt; geben Sie einen Wert ein, um ihn zu ersetzen.");
         setValue(NM_L.MSG_TRACKING_START_HINT, "Nichts, was vor diesem Tag datiert ist, wird irgendwo angezeigt (Tagebuch, Messungen, Statistiken, Assistent, Telefon) oder kann geändert werden, aber es bleibt gespeichert. Leer: Alles wird angezeigt.");
         setValue(NM_L.MSG_NET_ENERGY_HINT, "Eine Schätzung: Ihre tägliche Energie (Grundumsatz, oder TDEE, wenn er berechnet wird) und die erfasste Bewegung (sofern der TDEE sie nicht enthält) abzüglich dessen, was Sie gegessen haben. Etwa 7.700 kcal sind ein Kilogramm Körperfett. Bis der Tag vorbei ist, zählt sie die Energie des ganzen Tages.");
@@ -789,6 +791,15 @@ public class NomdLocalizationBundleDE extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_PLANNED_AHEAD, "Essen an einem späteren Tag ist geplant, bis du es isst.");
         setValue(NM_L.MSG_SUMMARY_PLANNED, "Davon %d geplant (%s kcal), noch nicht gegessen.");
         setValue(NM_L.MSG_BUNDLE_NAME, "Name der Gruppe (optional), z. B. Salat");
+        setValue(NM_L.MSG_MICRO_NONE, "Keinem Lebensmittel hier fehlen Vitamine und Mineralstoffe.");
+        setValue(NM_L.MSG_MICRO_HINT, "Der Assistent sucht in den Datenbanken das gemessene Lebensmittel, das diesem entspricht (oder eine Mischung aus mehreren), und übernimmt die Vitamine und Mineralstoffe, die fehlen. Er erfindet keine Zahlen und fragt nach, wenn er etwas nicht weiß (angereichert? abgetropft?). Prüfe die Werte und speichere die gewünschten; sie werden als übernommen markiert.");
+        setValue(NM_L.MSG_MICRO_PLACEHOLDER, "Sag dem Assistenten, was das Lebensmittel ist, oder beantworte seine Frage");
+        setValue(NM_L.MSG_MICRO_ASK, "Finde das passende Lebensmittel in den Datenbanken.");
+        setValue(NM_L.MSG_MICRO_NO_PROPOSAL, "Noch kein Vorschlag: Drücke „Passendes Lebensmittel finden“ oder beschreibe das Lebensmittel.");
+        setValue(NM_L.MSG_MICRO_REFERENCES, "Übernommen von: %s");
+        setValue(NM_L.MSG_MICRO_SAVED, "%d Werte gespeichert; %d Rezepte neu berechnet.");
+        setValue(NM_L.MSG_MICRO_DAY, "Vitamine und Mineralstoffe der Lebensmittel des Tages schätzen…");
+        setValue(NM_L.MSG_HINT_VALUES_REFERENCED, "%s übernommen von %s; gib einen Wert ein, um einen zu ersetzen.");
         setValue(NM_L.DESC_USERNAME, "Dein Name: der vollständige Name deines Kontos, sonst der Login.");
         setValue(NM_L.DESC_LANGUAGE, "Die Sprache der Oberfläche, in der geantwortet werden soll.");
         setValue(NM_L.DESC_TODAY, "Das heutige Datum.");

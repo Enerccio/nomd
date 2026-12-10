@@ -281,7 +281,9 @@ water its cooking took in or boiled off counts too. A food with no values at all
 Labels often leave out water, fiber and sugars too, so the day's totals of them come out short. The language model can
 estimate them. **Estimate the missing values of the day's foods…** in the menu of the arrow beside the glass button lists
 the day's foods lacking one of them (a recipe's ingredients, down to its foods); the Foods section's **Estimate missing
-values** button lists those of everything you ever logged, and a food's (or recipe's) page has one for itself. Each row
+values** button lists those of everything you ever logged, and a food's (or recipe's) page has one for itself. That
+button opens a menu: **Water, fiber and sugars…** is this dialog, **Vitamins and minerals…** the one
+[below](#vitamins-and-minerals-from-similar-foods). Each row
 has a column for water, fiber and sugars: a value the food has is shown as it is, a missing one is to fill. **Ask AI**
 sends the foods a few at a time; the model looks up similar foods of the databases, which have these values measured,
 and proposes numbers with what they rest on (before it answers, the row shows the water by difference). When a food's
@@ -297,8 +299,33 @@ not want, and **Save checked**. The saved values are marked as
 **estimated by AI** on the food's page (until you type your own), and the recipes using the food are computed again. A
 food of a database is changed by an administrator only.
 
-Under the nutrition label, a line such as `Estimated by AI: Water 120 g, Fiber 3.4 g` says how much of the selection (or
-of the day) rests on such estimates.
+Under the nutrition label, a line such as `Estimated by AI: Water 120 g, Fiber 3.4 g, Iron 1.2 mg` says how much of the
+selection (or of the day) rests on such estimates, the vitamins and minerals copied from similar foods included.
+
+#### Vitamins and minerals from similar foods
+
+A food made from a label or by hand (minced beef from the shop, canned beans) has its energy and macronutrients but
+rarely its vitamins and minerals, so the day's totals of them come out short. The same food measured in a laboratory is
+usually in the food databases, and its values can be copied. **Estimate the vitamins and minerals of the day's foods…**
+in the menu of the arrow beside the glass button, **Estimate missing values → Vitamins and minerals…** in the Foods
+section (everything you ever logged) and on a food's page open the dialog for it. The lists hold the foods lacking most
+vitamins and minerals (a recipe's ingredients, down to their foods); on a food's page the food itself, whatever it lacks.
+With several foods, **Food** at the top switches between them.
+
+The dialog is a conversation with the language model beside its proposal. **Find the matching food** asks it to look; you
+can also tell it what the food is (*it's 15 % fat beef*, *drained*). The model searches the databases for the measured food
+that is the same (the kind, the cut, raw or cooked, canned, drained) or for a mix of several by shares (*80 % pork
+shoulder, 20 % pork fat* for a sausage), and asks when the answer changes the values and it can't tell: whether the
+product is fortified (plant milks, breakfast cereals), drained or with the liquid, which cut. It never writes a number:
+nomd copies the values of the foods it chose, only for the vitamins and minerals your food lacks and that every chosen
+food knows (an unknown value is not taken as zero). A product that may be fortified gets its fortified nutrients left
+out until you say it is not. When no fair match exists (a ready meal of many unknown ingredients), the model says so.
+
+The proposal shows `Copied from: Beans, kidney, canned, drained (100 %)` and the values per 100 g. Correct a number,
+uncheck what you don't want and press **Save checked**. The values are kept marked: the food's page says
+`Iron, Zinc copied from …; enter a value to replace one.`, and a value you type replaces the copy. A value the food
+already has (from its label or typed) is never changed. The recipes using the food are computed again. The conversation
+stays with the food until you **Clear** it. A food of a database is changed by an administrator only.
 
 !!!info Minimum and maximum targets
 The minimum and maximum of a nutrient that you set in **Settings → Nutrient targets** are not drawn in the diary. They go to the

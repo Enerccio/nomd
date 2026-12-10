@@ -18,6 +18,8 @@ covers:
   - nomd-server/src/main/java/com/github/enerccio/nomd/domain/service/NutrientEstimateService.java
   - nomd-server/src/main/java/com/github/enerccio/nomd/domain/service/impl/NutrientEstimateServiceImpl.java
   - nomd-server/src/test/java/com/github/enerccio/nomd/domain/NutrientEstimateTest.java
+  - nomd-server/src/main/java/com/github/enerccio/nomd/ui/workspace/foods/MicroEstimateDialog.java
+  - nomd-server/src/test/java/com/github/enerccio/nomd/domain/MicroEstimateTest.java
   - nomd-server/src/test/java/com/github/enerccio/nomd/domain/WaterEstimateTest.java
 verified: d234179
 ---
@@ -37,7 +39,9 @@ numbers, it does not guess them), estimating grams ("a handful of almonds"), whi
 estimating the **water, fiber or sugars** a food lacks (`NutrientEstimateService.ESTIMABLE`; labels often leave them out), from
 the food's own values and similar foods of the databases, each number checked against the food's values
 (`NutrientEstimateService.check`), shown to the user and kept only when the user saves it, marked `ai-estimate`
-(`NutrientEstimateService.AI_VALUE_SOURCE`).
+(`NutrientEstimateService.AI_VALUE_SOURCE`). The **vitamins and minerals** a food lacks are not estimated but copied: the
+model only picks measured foods of the databases (`propose_references`, a mix by shares), nomd computes the values
+(`NutrientEstimateService.referenceValues`), the user saves the ones they check, marked `ai-reference: <references>`.
 Everything the model proposes is confirmed or changed by the user. The tools enforce this: a proposal is checked against the foods,
 an unknown food or portion is answered with the error (and proposes nothing) so the model corrects itself, and the values of an
 entry are the food's own for the amount.
@@ -53,6 +57,7 @@ entry are the food's own for the amount.
 | the **recipe assistant** | `RecipeAssistantDialog`; `/assistant/recipe`, `/assistant/recipe/chat/{recipe}` (kept conversation) | `recipeTurn` (stores the conversation through `RecipeChatService`) |
 | **cookware from photos** | `KitchenwarePhotoDialog`; `/assistant/cookware` | `cookwareFromPhotos` |
 | **missing water, fiber and sugars** | `NutrientEstimateDialog` (the water bar's menu, the Foods section, a food's page) | `estimateNutrients` (`EstimateTools`: `search_foods`, `food`, `propose_value`; `DiaryPrompts.ESTIMATE`, at most `ESTIMATE_CHUNK` foods a request); stored by `NutrientEstimateService.save` |
+| **missing vitamins and minerals** | `MicroEstimateDialog` (the water bar's menu, the Foods section, a food's page), a conversation per food | `microTurn` (`MicroTools`: `search_foods`, `food`, `propose_references`; `DiaryPrompts.MICRO`); values by `NutrientEstimateService.referenceValues`, stored by `saveReferenced` |
 | translating names of food databases and activities | Admin → Food databases | `NameTranslationService` (see [Food databases](food-databases.md)) |
 
 PDFs go with the photos to logging, foods from photos and the recipe assistant (the web's upload takes `.pdf`, the API's

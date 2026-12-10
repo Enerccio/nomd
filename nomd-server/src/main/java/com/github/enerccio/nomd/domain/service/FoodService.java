@@ -157,6 +157,9 @@ public interface FoodService extends ExtendableService<Food, FoodRepository> {
     /** Where one of the food's values came from, {@code null} for the food's own source (or when it is unknown). */
     String getValueSource(Food food, Nutrient nutrient) throws Exception;
 
+    /** Where each of the food's values came from, by nutrient; a value of the food's own source is left out. */
+    Map<Nutrient, String> getValueSources(Food food) throws Exception;
+
     /**
      * Replaces the food's values. A nutrient not in the map becomes unknown. With {@code valueSource} {@code null} (the
      * user's edit) a value that did not change keeps where it came from.
