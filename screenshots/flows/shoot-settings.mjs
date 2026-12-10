@@ -1,5 +1,5 @@
 // Settings, Trash and Administration. Only looks (the Pair a device dialog is closed), so it runs on any step from 06-users on.
-import {CONTENT, closeDialog, dialog, fill, idle, login, main, openTab, press, section, sleep, snap, snapDialog} from '../lib/shot.mjs';
+import {CONTENT, closeDialog, dialog, fill, idle, login, main, openTab, press, section, sleep, snap, snapDialog, snapElement} from '../lib/shot.mjs';
 
 await main(async ({ page }) => {
   await login(page);
@@ -21,6 +21,11 @@ await main(async ({ page }) => {
   await section(page, 'settings-diary', async () => {
     await tab('Diary');
     await snap(page, 'settings-diary', { clip: CONTENT });
+  });
+  await section(page, 'settings-diary-assistant', async () => {
+    await page.getByText('Language model', { exact: true }).first().evaluate(el => el.scrollIntoView({ block: 'start' }));
+    await idle(page, 800);
+    await snap(page, 'settings-diary-assistant', { clip: { ...CONTENT, height: 560 } });
   });
   await section(page, 'settings-targets', async () => {
     await tab('Nutrient targets');
@@ -60,4 +65,12 @@ await main(async ({ page }) => {
       await snap(page, name, { clip: { ...CONTENT, height } });
     });
   }
+  await section(page, 'admin-food-database-sync', async () => {
+    // the Open Food Facts card with its automatic update: the box ticked shows the next times; Save Schedule is not
+    // pressed, so nothing is stored
+    const card = page.locator('.food-database').filter({ hasText: 'Open Food Facts (products)' }).first();
+    await card.getByText('Update automatically', { exact: true }).click();
+    await idle(page, 800);
+    await snapElement(page, 'admin-food-database-sync', card, { pad: 8 });
+  });
 });

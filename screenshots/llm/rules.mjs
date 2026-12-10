@@ -126,7 +126,7 @@ const review = {
     }
     return '## How the week went\n\n'
       + 'You logged **6 of 7 days** and stayed under your budget on five of them: on average **1,780 kcal** of your **1,950 kcal**. '
-      + 'Your weight went from **82.4 kg** to **81.9 kg**, in line with the deficit.\n\n'
+      + 'Your weight went from **76.9 kg** to **76.4 kg**, in line with the deficit.\n\n'
       + '## Your usual meals\n\n'
       + '- **Breakfast** is steady: oat flakes with milk and a banana on most days, a good start with fiber.\n'
       + '- **Lunch** varies the most; the days with the vegetable chili were your best for fiber and protein.\n'

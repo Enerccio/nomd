@@ -74,6 +74,8 @@ Open Food Facts changes every day, so its card can keep it current by itself. Un
 [backups](index.md): `0 2 * * 1` (Mondays at 2:00) at first, `30 3 * * *` every day at 3:30, `@weekly`. While it is ticked, the line under the
 fields lists the next three times (*Next updates: 14/12/2026 02:00, …*); a schedule that is not valid is marked and not saved.
 
+![The Open Food Facts card with its automatic update ticked and the next times](../../images/admin-food-database-sync.png)
+
 At each scheduled time the server asks Open Food Facts for its CSV export, only for an export newer than the one it imported last. When there
 is a newer one it downloads it (about 1.5 GB, into the data folder, deleted after the import) and imports it like an uploaded file: the foods in
 use are refreshed from it. When the export has not changed, nothing is downloaded. The card says how the last update went: *Last update

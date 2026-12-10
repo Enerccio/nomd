@@ -47,7 +47,7 @@ the way. The URL is `http://127.0.0.1:8189`, not `localhost`: cookies ignore por
 | Account | `alex` / `nomd-demo`, *Alex Novak*, the administrator (made by the first start) |
 | Other users | `sam` (*Sam Weber*) and `kim` (*Kim Lee*), made in `06-users` for the Users tab |
 | Language model | *Local model*: OpenAI compatible, `http://127.0.0.1:8188/v1`, key `demo-key`, model `nomd-demo-vision`, multimodal; Alex's default |
-| Diary | 60 days up to today (`dataset/alex.mjs`, seed fixed): the last 12 days finished, today a full day (breakfast, lunch, dinner, snacks) |
+| Diary | 60 days up to today (`dataset/alex.mjs`, seed fixed): the last 12 days finished, today a full day (breakfast, lunch as the group of foods *Chicken bowl*, dinner, snacks with a planned yogurt at 21:00) |
 | Body | 34, male, 178 cm, weight from 78.2 to 76.4 kg (today 07:15), body fat 19.5 %, target 72 kg, automatic limit with a 400 kcal deficit |
 | Foods | own foods (*Oat flakes* by *Mill & Co*, *Greek yogurt 2 %*, *Banana*, *Chicken breast*, ...), supplements (*Whey protein*, *Vitamin D3 2000 IU*, *Magnesium 200 mg*, *Fish oil*) |
 | Recipes | *Vegetable chili* (1,430 g cooked, *1 plate* = 1/5, *Large bowl* 450 g), *Banana pancakes*, *Lentil soup*, *Chicken and rice* |
@@ -67,7 +67,7 @@ The chain (`bin/chain.txt`, each line a flow and the snapshot taken after it):
 | `03-model` | `02-model.mjs` | the language model *Local model* (pictures `models-dialog`, `models-list`) |
 | `04-seed` | `03-seed.mjs` | through the HTTP API: the profile, the stacks, the kitchenware and the deleted things in the trash |
 | `05-reference` | `04-reference.sh` | copies the reference databases into the data folder |
-| `06-users` | `05-users.mjs` | the users `sam` and `kim`, the API keys |
+| `06-users` | `05-users.mjs` | the users `sam` and `kim`, the API keys, Alex's instructions to the assistant (Settings → Diary) |
 
 ### The fake model
 
@@ -142,6 +142,7 @@ typing come together: type a field, look at a screenshot, then go on.
 | `admin-api-access.png` | `shoot-settings` | 06-users | user/administration/index.md |
 | `admin-backups.png` | `shoot-settings` | 06-users | user/administration/index.md |
 | `admin-extensions.png` | `shoot-settings` | 06-users | user/administration/index.md |
+| `admin-food-database-sync.png` | `shoot-settings` | 06-users | user/administration/food-databases.md |
 | `admin-food-databases.png` | `shoot-settings` | 06-users | user/administration/food-databases.md |
 | `admin-users.png` | `shoot-settings` | 06-users | user/administration/index.md |
 | `dashboard.png` | `shoot-diary` | 06-users | user/dashboard.md |
@@ -179,6 +180,7 @@ typing come together: type a field, look at a screenshot, then go on.
 | `recipe-editor.png` | `shoot-foods` | 06-users | user/foods/recipes.md |
 | `settings-api-keys.png` | `shoot-settings` | 06-users | user/settings.md |
 | `settings-diary.png` | `shoot-settings` | 06-users | user/settings.md |
+| `settings-diary-assistant.png` | `shoot-settings` | 06-users | user/settings.md |
 | `settings-energy.png` | `shoot-settings` | 06-users | user/settings.md |
 | `settings-general.png` | `shoot-settings` | 06-users | user/settings.md |
 | `settings-labels.png` | `shoot-settings` | 06-users | user/settings.md |
@@ -186,7 +188,7 @@ typing come together: type a field, look at a screenshot, then go on.
 | `settings-targets.png` | `shoot-settings` | 06-users | user/settings.md |
 | `statistics-energy.png` | `shoot-diary` | 06-users | user/statistics.md |
 | `statistics-general.png` | `shoot-diary` | 06-users | user/statistics.md |
-| `statistics-reviews.png` | `shoot-llm` | 06-users | user/statistics.md |
+| `statistics-reviews.png` | `shoot-llm` | a fresh 06-users, the fake model | - |
 | `supplements-food.png` | `shoot-foods` | 06-users | user/supplements.md |
 | `supplements-stack-editor.png` | `shoot-foods` | 06-users | user/supplements.md |
 | `trash.png` | `shoot-settings` | 06-users | user/trash.md |

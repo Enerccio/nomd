@@ -1,5 +1,5 @@
 // Step 05-reference -> 06-users: two more users (Admin -> Users -> Add User), so the Users tab has a list, and an API key of Alex's
-// (Settings -> API keys -> New API key).
+// (Settings -> API keys -> New API key), and Alex's own instructions to the assistant (Settings -> Diary).
 import {dialog, fill, idle, login, main, openTab, press, sleep} from '../lib/shot.mjs';
 
 await main(async ({ page }) => {
@@ -32,4 +32,12 @@ await main(async ({ page }) => {
     await page.getByRole('button', { name: 'Close', exact: true }).last().click();
     await idle(page, 500);
   }
+  await page.locator('vaadin-tabs').filter({ hasText: 'General Settings' }).getByRole('tab', { name: 'Diary', exact: true }).first().click();
+  await idle(page, 900);
+  await fill(page, 'Your instructions to the assistant',
+      'I am training for a half marathon in spring, so I care about protein and carbohydrates on running days.\n'
+      + 'I do not eat pork. Keep the answers short.');
+  await idle(page, 900);   // the text area sends its value after a pause: Save before it would save without it
+  await press(page, 'Save');
+  await idle(page, 1000);
 });

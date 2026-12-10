@@ -125,6 +125,8 @@ chat and the evaluation) and of the reviews, after nomd's rules, so they can't o
 invents nutrient values). They are kept apart from the prompts, so they stay when a new version of nomd brings new built-in
 prompts. Leave the field empty for none.
 
+![The Language model part of Settings → Diary: your instructions to the assistant above the prompts](../images/settings-diary-assistant.png)
+
 Below them are the prompts of the language model that works on your diary. Leave a field empty to use the built-in prompt,
 shown grey in the field:
 

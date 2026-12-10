@@ -92,12 +92,13 @@ const SNACKS = [
   [['apple', 1, 'medium']], [['almonds', 1, 'handful']], [['dark-chocolate', 1, 'row']], [['banana', 1, 'medium']],
   [['peanut-butter', 1, 'tbsp'], ['apple', 1, 'medium']], [['yogurt', 1, 'pot']],
 ];
-// the day of the pictures ("today"): a full ordinary day
+// the day of the pictures ("today"): a full ordinary day; lunch is a group of foods (one dish), the evening yogurt is planned
+const BOWL = { bundle: 'bowl', bundleName: 'Chicken bowl' };
 const TODAY = {
   Breakfast: [['07:40', 'oats', 60], ['07:40', 'banana', 1, 'medium'], ['07:40', 'milk', 200], ['07:45', 'coffee', 1, 'cup']],
-  Lunch: [['12:30', 'chicken', 150], ['12:30', 'rice', 70], ['12:30', 'broccoli', 150]],
+  Lunch: [['12:30', 'chicken', 150, null, BOWL], ['12:30', 'rice', 70, null, BOWL], ['12:30', 'broccoli', 150, null, BOWL]],
   Dinner: [['19:00', 'chili', 1, 'plate'], ['19:00', 'bread', 1, 'slice']],
-  Snacks: [['16:00', 'apple', 1, 'medium'], ['16:00', 'almonds', 1, 'handful']],
+  Snacks: [['16:00', 'apple', 1, 'medium'], ['16:00', 'almonds', 1, 'handful'], ['21:00', 'yogurt', 1, 'pot', { planned: true }]],
 };
 const EXERCISE = [['Running, 9.6 km/h', 35, 390], ['Cycling, leisure', 50, 330], ['Walking, brisk', 45, 210], ['Strength training', 40, 190]];
 
@@ -134,13 +135,13 @@ export function makeFile(today = new Date()) {
       defaultPortion: portions[0][0] });
   }
 
-  const entry = (meal, time) => ([ref, amount, portion]) => ({ food: { ref }, amount, ...(portion ? { portion } : {}), meal, time });
+  const entry = (meal, time) => ([ref, amount, portion, extra]) => ({ food: { ref }, amount, ...(portion ? { portion } : {}), meal, time, ...(extra || {}) });
   const diary = [], biometrics = [], exercise = [];
   for (let n = DAYS - 1; n >= 0; n--) {
     const d = day(n);
     let entries;
     if (n === 0) {
-      entries = Object.entries(TODAY).flatMap(([meal, rows]) => rows.map(([time, ref, amount, portion]) => entry(meal, time)([ref, amount, portion])));
+      entries = Object.entries(TODAY).flatMap(([meal, rows]) => rows.map(([time, ref, amount, portion, extra]) => entry(meal, time)([ref, amount, portion, extra])));
     } else {
       entries = [
         ...pick(BREAKFASTS).map(entry('Breakfast', '07:30')),
