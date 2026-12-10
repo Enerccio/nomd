@@ -306,6 +306,8 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_MICRO_FIND, "対応する食品を探す");
         setValue(NM_L.LABEL_ESTIMATE_WATER_FIBER_SUGARS, "水分、食物繊維、糖類…");
         setValue(NM_L.LABEL_ESTIMATE_MICRO, "ビタミンとミネラル…");
+        setValue(NM_L.LABEL_OFF_SYNC_ENABLED, "自動的に更新");
+        setValue(NM_L.LABEL_UPDATE_NOW, "今すぐ更新");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "アンインストール済み");
@@ -800,6 +802,16 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_MICRO_SAVED, "%d 個の値を保存し、%d 件のレシピを再計算しました。");
         setValue(NM_L.MSG_MICRO_DAY, "その日の食品のビタミンとミネラルを推定…");
         setValue(NM_L.MSG_HINT_VALUES_REFERENCED, "%s は %s からコピーしました。値を入力すると置き換えられます。");
+        setValue(NM_L.MSG_OFF_SYNC_HINT, "このスケジュールでサーバーが Open Food Facts のエクスポート（約1.5 GB）をダウンロードしてインポートします。前回のインポート以降に変更があった場合のみです。使用中の食品は新しいエクスポートに合わせて更新されます。");
+        setValue(NM_L.MSG_OFF_SYNC_NEXT, "次回の更新：%s");
+        setValue(NM_L.MSG_OFF_SYNC_OFF, "自動更新はオフです。");
+        setValue(NM_L.MSG_OFF_SYNC_NOT_YET, "サーバーによる更新はまだありません。");
+        setValue(NM_L.MSG_OFF_SYNC_IMPORTED, "前回の更新 %s：%s 件の食品をインポートしました。");
+        setValue(NM_L.MSG_OFF_SYNC_UNCHANGED, "前回の更新 %s：エクスポートに変更はありませんでした。");
+        setValue(NM_L.MSG_OFF_SYNC_FAILED, "前回の更新 %s は失敗しました：%s");
+        setValue(NM_L.MSG_OFF_SYNC_SAVED, "更新スケジュールを保存しました。");
+        setValue(NM_L.MSG_OFF_SYNC_STARTED, "エクスポートを確認しています…");
+        setValue(NM_L.MSG_OFF_SYNC_DOWNLOADING, "エクスポートをダウンロード中：%d / %d MB");
         setValue(NM_L.DESC_USERNAME, "あなたの名前：アカウントの氏名。ない場合はログイン名。");
         setValue(NM_L.DESC_LANGUAGE, "インターフェースの言語。回答に使う言語です。");
         setValue(NM_L.DESC_TODAY, "今日の日付。");

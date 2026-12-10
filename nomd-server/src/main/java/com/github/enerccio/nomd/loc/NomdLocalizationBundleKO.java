@@ -306,6 +306,8 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_MICRO_FIND, "해당 식품 찾기");
         setValue(NM_L.LABEL_ESTIMATE_WATER_FIBER_SUGARS, "수분, 식이섬유, 당류…");
         setValue(NM_L.LABEL_ESTIMATE_MICRO, "비타민과 미네랄…");
+        setValue(NM_L.LABEL_OFF_SYNC_ENABLED, "자동으로 업데이트");
+        setValue(NM_L.LABEL_UPDATE_NOW, "지금 업데이트");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "설치 제거됨");
@@ -800,6 +802,16 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_MICRO_SAVED, "값 %d개를 저장하고 레시피 %d개를 다시 계산했습니다.");
         setValue(NM_L.MSG_MICRO_DAY, "그날 식품의 비타민과 미네랄 추정…");
         setValue(NM_L.MSG_HINT_VALUES_REFERENCED, "%s: %s에서 복사함. 값을 입력하면 바뀝니다.");
+        setValue(NM_L.MSG_OFF_SYNC_HINT, "이 일정에 따라 서버가 Open Food Facts 내보내기 파일(약 1.5 GB)을 다운로드하여 가져옵니다. 마지막 가져오기 이후 변경된 경우에만 가져옵니다. 사용 중인 식품은 새 내보내기를 따릅니다.");
+        setValue(NM_L.MSG_OFF_SYNC_NEXT, "다음 업데이트: %s");
+        setValue(NM_L.MSG_OFF_SYNC_OFF, "자동 업데이트가 꺼져 있습니다.");
+        setValue(NM_L.MSG_OFF_SYNC_NOT_YET, "아직 서버가 업데이트하지 않았습니다.");
+        setValue(NM_L.MSG_OFF_SYNC_IMPORTED, "마지막 업데이트 %s: 식품 %s개를 가져왔습니다.");
+        setValue(NM_L.MSG_OFF_SYNC_UNCHANGED, "마지막 업데이트 %s: 내보내기가 변경되지 않았습니다.");
+        setValue(NM_L.MSG_OFF_SYNC_FAILED, "마지막 업데이트 %s 실패: %s");
+        setValue(NM_L.MSG_OFF_SYNC_SAVED, "업데이트 일정이 저장되었습니다.");
+        setValue(NM_L.MSG_OFF_SYNC_STARTED, "내보내기를 확인하는 중…");
+        setValue(NM_L.MSG_OFF_SYNC_DOWNLOADING, "내보내기 다운로드 중: %d / %d MB");
         setValue(NM_L.DESC_USERNAME, "사용자의 이름: 계정의 전체 이름이며, 없으면 로그인 이름.");
         setValue(NM_L.DESC_LANGUAGE, "인터페이스 언어이자 답변에 사용할 언어.");
         setValue(NM_L.DESC_TODAY, "오늘 날짜.");

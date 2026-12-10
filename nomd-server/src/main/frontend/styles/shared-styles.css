@@ -50,6 +50,22 @@
     gap: var(--lumo-space-m);
 }
 
+/* the scheduled update of Open Food Facts on its card (Admin -> Food databases) */
+.food-database-sync {
+    border-top: 1px solid var(--lumo-contrast-10pct);
+    margin-top: var(--lumo-space-s);
+    padding-top: var(--lumo-space-s);
+}
+
+.food-database-sync .food-database-actions {
+    align-items: baseline;
+}
+
+.food-database-sync vaadin-text-field {
+    width: 26em;
+    max-width: 100%;
+}
+
 /* the model and the language the names are translated with (Admin -> Food databases) */
 .food-database-translation {
     display: flex;

@@ -1065,6 +1065,16 @@ the reference file `off.sqlite`.
   216 MB file. The ranks of different files are not quite comparable (each file's bm25 has its own statistics), so a
   search mixes the sources by rank only roughly.
 
+**Scheduled update** (`FoodDatabaseSyncService`, the Open Food Facts card): Open Food Facts changes daily, so an
+administrator may let the server update it: a checkbox (off at first) and a cron expression (the platform's
+`CronSchedule`, as the backups; Mondays at 2:00 at first), kept in `NomdAppSettings`. At each time the server asks for
+`static.openfoodfacts.org/data/en.openfoodfacts.org.products.csv.gz` with `If-Modified-Since` of the export imported
+last (only when the file exists): a 304 downloads nothing; otherwise the export goes into the reference folder and is
+imported as an upload (`FoodDatabaseImportService.importScheduled`, the import without a user, refused in a user's
+session), then deleted. The last run's time and outcome (imported, unchanged, failed and why) are shown on the card; a
+time missed while the server was off runs five minutes after the start; **Update now** runs one at once with its progress.
+Only Open Food Facts: the other databases release rarely and some need a registration.
+
 ### Cookware and the weighing calculator
 
 **Built so far** (`CookwareService`, `KitchenwarePart`, `KitchenwarePhotoDialog`, the container of

@@ -80,6 +80,14 @@ public interface FoodDatabaseImportService {
      */
     Result importFile(FoodDatabase database, Path file, IntConsumer progress) throws Exception;
 
+    /**
+     * Imports one file of the database for the server's own schedule ({@code FoodDatabaseSyncService}), which runs
+     * without a user; as {@link #importFile}, but refused within a user's session.
+     *
+     * @throws SecurityException when called within a user's session
+     */
+    Result importScheduled(FoodDatabase database, Path file, IntConsumer progress) throws Exception;
+
     /** Whether an import runs now. */
     boolean isRunning();
 

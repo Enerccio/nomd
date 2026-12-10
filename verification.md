@@ -135,3 +135,4 @@ is unverified, whatever wrote it.
 | `0d37514` |  | `claude-opus-5-5` | yes (auto) |
 | `41cc1f9` |  | `claude-opus-5-5` | yes (auto) |
 | `a999f5c` |  | `claude-opus-5-5` | yes (auto) |
+| `7536329` |  | `claude-opus-5-5` | yes (auto) |

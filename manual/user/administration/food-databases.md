@@ -25,7 +25,7 @@ nomd can import, and last the card for the [exercise activities](#exercise-activ
 The list of databases is fixed: the ones below. Each card has the database's name and how many of its **foods are on this server**
 (*1,246 foods on this server*), a description with the file to upload and its licence, a **Download** link to the publisher's page, and **Upload file**.
 
-1. Press **Download** and get the file named on the card from the publisher's page. Nothing is downloaded by the server itself, so nomd works offline and **you** pick the release.
+1. Press **Download** and get the file named on the card from the publisher's page. The server downloads nothing itself, so nomd works offline and **you** pick the release (the one exception is Open Food Facts when you turn on its [automatic update](#updating-open-food-facts-automatically)).
 2. Press **Upload file** on **that database's card** and pick the file as it came: do not unpack a ZIP unless the card says so.
 3. The import runs in the background; the card says *The import runs in the background and takes a few minutes; you may leave this page* and counts *12,300 foods read*.
    Only one import runs at a time (*A food database import is already running.*).
@@ -66,6 +66,22 @@ your own country. The files and licences are those of the cards.
 
 Open Food Facts takes every product with a name and an energy (kcal, or kJ). Values that cannot be (negative, more than 100 g in 100 g, more
 than 950 kcal in 100 g) are left out of a product, and alcohol is taken from its percentage by volume.
+
+## Updating Open Food Facts automatically
+
+Open Food Facts changes every day, so its card can keep it current by itself. Under the upload, tick **Update automatically**, set
+**Schedule (cron)** and press **Save Schedule**. The schedule is a cron expression, *minute hour day-of-month month day-of-week*, the same as for
+[backups](index.md): `0 2 * * 1` (Mondays at 2:00) at first, `30 3 * * *` every day at 3:30, `@weekly`. While it is ticked, the line under the
+fields lists the next three times (*Next updates: 14/12/2026 02:00, …*); a schedule that is not valid is marked and not saved.
+
+At each scheduled time the server asks Open Food Facts for its CSV export, only for an export newer than the one it imported last. When there
+is a newer one it downloads it (about 1.5 GB, into the data folder, deleted after the import) and imports it like an uploaded file: the foods in
+use are refreshed from it. When the export has not changed, nothing is downloaded. The card says how the last update went: *Last update
+14/12/2026 02:00: 3,506,769 foods imported.*, *…: the export had not changed.*, or *… failed: …* with the reason (the database then stays as
+it was). A time missed while the server was not running is made up about five minutes after it starts.
+
+**Update now** runs an update at once and shows its progress on the card (*Downloading the export: 512 of 1,489 MB*, then the foods read).
+Only one update or import runs at a time. The server needs to reach `static.openfoodfacts.org` (and the storage it redirects to) for this.
 
 ## Translated names
 

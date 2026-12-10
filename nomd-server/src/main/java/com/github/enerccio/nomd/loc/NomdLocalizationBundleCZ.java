@@ -306,6 +306,8 @@ public class NomdLocalizationBundleCZ extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_MICRO_FIND, "Najít odpovídající potravinu");
         setValue(NM_L.LABEL_ESTIMATE_WATER_FIBER_SUGARS, "Voda, vláknina a cukry…");
         setValue(NM_L.LABEL_ESTIMATE_MICRO, "Vitamíny a minerály…");
+        setValue(NM_L.LABEL_OFF_SYNC_ENABLED, "Aktualizovat automaticky");
+        setValue(NM_L.LABEL_UPDATE_NOW, "Aktualizovat nyní");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Odinstalováno");
@@ -800,6 +802,16 @@ public class NomdLocalizationBundleCZ extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_MICRO_SAVED, "Uloženo hodnot: %d; přepočítáno receptů: %d.");
         setValue(NM_L.MSG_MICRO_DAY, "Odhadnout vitamíny a minerály potravin dne…");
         setValue(NM_L.MSG_HINT_VALUES_REFERENCED, "%s převzato z %s; zadáním hodnoty ji nahradíte.");
+        setValue(NM_L.MSG_OFF_SYNC_HINT, "Podle tohoto plánu server stáhne export Open Food Facts (asi 1,5 GB) a naimportuje ho, jen když se od posledního importu změnil. Používané potraviny se řídí novým exportem.");
+        setValue(NM_L.MSG_OFF_SYNC_NEXT, "Další aktualizace: %s");
+        setValue(NM_L.MSG_OFF_SYNC_OFF, "Automatické aktualizace jsou vypnuté.");
+        setValue(NM_L.MSG_OFF_SYNC_NOT_YET, "Server zatím neaktualizoval.");
+        setValue(NM_L.MSG_OFF_SYNC_IMPORTED, "Poslední aktualizace %s: naimportováno %s potravin.");
+        setValue(NM_L.MSG_OFF_SYNC_UNCHANGED, "Poslední aktualizace %s: export se nezměnil.");
+        setValue(NM_L.MSG_OFF_SYNC_FAILED, "Poslední aktualizace %s selhala: %s");
+        setValue(NM_L.MSG_OFF_SYNC_SAVED, "Plán aktualizací uložen.");
+        setValue(NM_L.MSG_OFF_SYNC_STARTED, "Kontroluje se export…");
+        setValue(NM_L.MSG_OFF_SYNC_DOWNLOADING, "Stahuje se export: %d z %d MB");
         setValue(NM_L.DESC_USERNAME, "Vaše jméno: celé jméno účtu, jinak přihlašovací jméno.");
         setValue(NM_L.DESC_LANGUAGE, "Jazyk rozhraní, ve kterém se má odpovídat.");
         setValue(NM_L.DESC_TODAY, "Dnešní datum.");

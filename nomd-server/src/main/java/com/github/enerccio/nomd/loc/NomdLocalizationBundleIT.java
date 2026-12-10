@@ -306,6 +306,8 @@ public class NomdLocalizationBundleIT extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_MICRO_FIND, "Trova l'alimento corrispondente");
         setValue(NM_L.LABEL_ESTIMATE_WATER_FIBER_SUGARS, "Acqua, fibre e zuccheri…");
         setValue(NM_L.LABEL_ESTIMATE_MICRO, "Vitamine e minerali…");
+        setValue(NM_L.LABEL_OFF_SYNC_ENABLED, "Aggiorna automaticamente");
+        setValue(NM_L.LABEL_UPDATE_NOW, "Aggiorna ora");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Disinstallato");
@@ -800,6 +802,16 @@ public class NomdLocalizationBundleIT extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_MICRO_SAVED, "%d valori salvati; %d ricette ricalcolate.");
         setValue(NM_L.MSG_MICRO_DAY, "Stima vitamine e minerali degli alimenti del giorno…");
         setValue(NM_L.MSG_HINT_VALUES_REFERENCED, "%s copiato da %s; inserisci un valore per sostituirne uno.");
+        setValue(NM_L.MSG_OFF_SYNC_HINT, "Secondo questa pianificazione il server scarica l'esportazione di Open Food Facts (circa 1,5 GB) e la importa, solo se è cambiata dall'ultima importazione. Gli alimenti in uso seguono la nuova esportazione.");
+        setValue(NM_L.MSG_OFF_SYNC_NEXT, "Prossimi aggiornamenti: %s");
+        setValue(NM_L.MSG_OFF_SYNC_OFF, "Gli aggiornamenti automatici sono disattivati.");
+        setValue(NM_L.MSG_OFF_SYNC_NOT_YET, "Non ancora aggiornato dal server.");
+        setValue(NM_L.MSG_OFF_SYNC_IMPORTED, "Ultimo aggiornamento %s: %s alimenti importati.");
+        setValue(NM_L.MSG_OFF_SYNC_UNCHANGED, "Ultimo aggiornamento %s: l'esportazione non era cambiata.");
+        setValue(NM_L.MSG_OFF_SYNC_FAILED, "Ultimo aggiornamento %s non riuscito: %s");
+        setValue(NM_L.MSG_OFF_SYNC_SAVED, "Pianificazione dell'aggiornamento salvata.");
+        setValue(NM_L.MSG_OFF_SYNC_STARTED, "Controllo dell'esportazione…");
+        setValue(NM_L.MSG_OFF_SYNC_DOWNLOADING, "Download dell'esportazione: %d di %d MB");
         setValue(NM_L.DESC_USERNAME, "Il tuo nome: il nome completo del tuo account, altrimenti il nome di accesso.");
         setValue(NM_L.DESC_LANGUAGE, "La lingua dell'interfaccia, quella in cui rispondere.");
         setValue(NM_L.DESC_TODAY, "La data di oggi.");

@@ -12,6 +12,14 @@ import com.github.enerccio.llm.commons.utils.UIUtils;
 import com.github.enerccio.nomd.domain.collections.FoodDatabase;
 import com.github.enerccio.nomd.domain.exercise.ActivityCatalog;
 import com.github.enerccio.nomd.domain.service.FoodDatabaseImportService;
+import com.github.enerccio.nomd.domain.service.FoodDatabaseSyncService;
+import com.github.enerccio.llm.commons.domain.components.CronSchedule;
+import com.vaadin.flow.component.checkbox.Checkbox;
+import com.vaadin.flow.component.textfield.TextField;
+import com.vaadin.flow.data.value.ValueChangeMode;
+import java.time.ZonedDateTime;
+import java.util.Date;
+import java.util.stream.Collectors;
 import com.github.enerccio.nomd.domain.service.FoodService;
 import com.github.enerccio.nomd.domain.service.NameTranslationService;
 import com.github.enerccio.llm.commons.domain.model.impl.AI;
@@ -98,6 +106,16 @@ public class FoodDatabasePanel {
 
     @Autowired
     private ActivityCatalog activityCatalog;
+
+    @Autowired
+    private FoodDatabaseSyncService syncService;
+
+    /** The scheduled update of Open Food Facts, on its card. */
+    private final Checkbox syncEnabled = new Checkbox();
+    private final TextField syncSchedule = new TextField();
+    private final Div syncPreview = new Div();
+    private final Div syncStatus = new Div();
+    private final Button syncNow = new Button();
 
     /** Builds the component of the panel. */
     @PublicAPI(from = "0.1.0",
@@ -191,6 +209,9 @@ public class FoodDatabasePanel {
             Div translationRow = new Div(translate, translation);
             translationRow.addClassName(NomdCssStyles.FOOD_DATABASE_ACTIONS);
             card.add(translationRow);
+        }
+        if (database == FoodDatabase.OPEN_FOOD_FACTS) {
+            card.add(syncSettings());
         }
         cards.put(database, new Card(count, status, warnings, translation, translate));
         return card;
@@ -501,6 +522,151 @@ public class FoodDatabasePanel {
             });
         } finally {
             FileUtils.deleteQuietly(file);
+        }
+    }
+
+    /**
+     * The scheduled update of Open Food Facts: whether it is on, its schedule (cron, Mondays at 2:00 at first), what the
+     * schedule means, the last update and a button that updates now.
+     */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = Component.class),
+            locals = {@APILocals(name = "box", type = Div.class),
+                    @APILocals(name = "hint", type = Paragraph.class),
+                    @APILocals(name = "save", type = Button.class),
+                    @APILocals(name = "fields", type = Div.class),
+                    @APILocals(name = "status", type = FoodDatabaseSyncService.Status.class),
+                    @APILocals(name = "e", type = Exception.class)})
+    protected Component syncSettings() {
+        Div box = new Div();
+        box.addClassName(NomdCssStyles.FOOD_DATABASE_SYNC);
+        Paragraph hint = new Paragraph(loc.getValue(NM_L.MSG_OFF_SYNC_HINT));
+        hint.addClassName(CssStyles.TEXT_SECONDARY);
+        syncEnabled.setLabel(loc.getValue(NM_L.LABEL_OFF_SYNC_ENABLED));
+        syncSchedule.setLabel(loc.getValue(L.LABEL_BACKUP_SCHEDULE));
+        syncSchedule.setHelperText(loc.getValue(L.HELP_BACKUP_SCHEDULE));
+        syncSchedule.setPlaceholder(FoodDatabaseSyncService.DEFAULT_SCHEDULE);
+        syncSchedule.setValueChangeMode(ValueChangeMode.LAZY);
+        syncSchedule.addValueChangeListener(e -> previewSync());
+        syncEnabled.addValueChangeListener(e -> previewSync());
+        Button save = new Button(loc.getValue(L.LABEL_SAVE_SCHEDULE), Solid.SAVE.create(), e -> saveSync());
+        syncNow.setText(loc.getValue(NM_L.LABEL_UPDATE_NOW));
+        syncNow.setIcon(Solid.SYNC.create());
+        syncNow.addClickListener(e -> startSync());
+        Div fields = new Div(syncEnabled, syncSchedule, save, syncNow);
+        fields.addClassName(NomdCssStyles.FOOD_DATABASE_ACTIONS);
+        syncPreview.addClassName(CssStyles.TEXT_SECONDARY);
+        box.add(hint, fields, syncPreview, syncStatus);
+        try {
+            FoodDatabaseSyncService.Status status = syncService.getStatus();
+            syncEnabled.setValue(status.enabled());
+            syncSchedule.setValue(status.schedule());
+            showSync(status);
+        } catch (Exception e) {
+            UIUtils.internalServerError(loc, e);
+        }
+        return box;
+    }
+
+    /** Checks the typed schedule and shows its next times; {@code false} when it is not valid. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = boolean.class),
+            locals = {@APILocals(name = "schedule", type = CronSchedule.class),
+                    @APILocals(name = "e", type = IllegalArgumentException.class)})
+    private boolean previewSync() {
+        try {
+            CronSchedule schedule = CronSchedule.parse(syncSchedule.getValue().isBlank()
+                    ? FoodDatabaseSyncService.DEFAULT_SCHEDULE : syncSchedule.getValue());
+            syncSchedule.setInvalid(false);
+            syncPreview.setText(!syncEnabled.getValue() ? "" : loc.getValue(NM_L.MSG_OFF_SYNC_NEXT).formatted(
+                    schedule.next(ZonedDateTime.now(schedule.getZone()), 3).stream()
+                            .map(t -> loc.getDateHourFormat().format(Date.from(t.toInstant())))
+                            .collect(Collectors.joining(", "))));
+            return true;
+        } catch (IllegalArgumentException e) {
+            syncSchedule.setErrorMessage(loc.getValue(L.MSG_BACKUP_SCHEDULE_INVALID).formatted(e.getMessage()));
+            syncSchedule.setInvalid(true);
+            syncPreview.setText("");
+            return false;
+        }
+    }
+
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            locals = {@APILocals(name = "e", type = Exception.class)})
+    private void saveSync() {
+        if (!previewSync()) {
+            return;
+        }
+        try {
+            showSync(syncService.updateSchedule(syncEnabled.getValue(), syncSchedule.getValue()));
+            Notification.success(loc.getValue(NM_L.MSG_OFF_SYNC_SAVED));
+        } catch (Exception e) {
+            UIUtils.internalServerError(loc, e);
+        }
+    }
+
+    /** The last update and whether the schedule is on. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "status", type = FoodDatabaseSyncService.Status.class)},
+            locals = {@APILocals(name = "last", type = String.class),
+                    @APILocals(name = "when", type = String.class)})
+    private void showSync(FoodDatabaseSyncService.Status status) {
+        String last;
+        if (status.lastRun() == null || status.lastOutcome() == null) {
+            last = loc.getValue(NM_L.MSG_OFF_SYNC_NOT_YET);
+        } else {
+            String when = loc.getDateHourFormat().format(status.lastRun());
+            last = switch (status.lastOutcome()) {
+                case IMPORTED -> loc.getValue(NM_L.MSG_OFF_SYNC_IMPORTED).formatted(when, status.lastDetail());
+                case UNCHANGED -> loc.getValue(NM_L.MSG_OFF_SYNC_UNCHANGED).formatted(when);
+                case FAILED -> loc.getValue(NM_L.MSG_OFF_SYNC_FAILED).formatted(when, status.lastDetail());
+            };
+        }
+        syncStatus.setText(status.enabled() ? last : last + " " + loc.getValue(NM_L.MSG_OFF_SYNC_OFF));
+        syncNow.setEnabled(!status.running());
+        previewSync();
+    }
+
+    /** Updates Open Food Facts now, showing the download's and the import's progress on the card. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            locals = {@APILocals(name = "ui", type = UI.class),
+                    @APILocals(name = "progress", type = FoodDatabaseSyncService.Progress.class),
+                    @APILocals(name = "e", type = IllegalStateException.class),
+                    @APILocals(name = "e", type = Exception.class)})
+    private void startSync() {
+        UI ui = UI.getCurrent();
+        FoodDatabaseSyncService.Progress progress = new FoodDatabaseSyncService.Progress() {
+            @Override
+            public void downloaded(long bytes, long total) {
+                onPage(ui, () -> syncStatus.setText(loc.getValue(NM_L.MSG_OFF_SYNC_DOWNLOADING)
+                        .formatted(bytes >> 20, total < 0 ? 0 : total >> 20)));
+            }
+
+            @Override
+            public void imported(int foods) {
+                onPage(ui, () -> syncStatus.setText(loc.getValue(NM_L.MSG_FOOD_DATABASE_IMPORT_PROGRESS).formatted(foods)));
+            }
+        };
+        try {
+            syncService.startNow(progress).whenComplete((status, error) -> onPage(ui, () -> {
+                if (error != null) {
+                    log.error("Open Food Facts update failed", error);
+                    UIUtils.internalServerError(loc, error);
+                    syncNow.setEnabled(true);
+                    return;
+                }
+                showSync(status);
+                refresh();
+            }));
+            syncNow.setEnabled(false);
+            syncStatus.setText(loc.getValue(NM_L.MSG_OFF_SYNC_STARTED));
+        } catch (IllegalStateException e) {
+            Notification.warning(loc.getValue(NM_L.ERROR_FOOD_DATABASE_IMPORT_RUNNING));
+        } catch (Exception e) {
+            UIUtils.internalServerError(loc, e);
         }
     }
 

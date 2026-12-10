@@ -10,6 +10,8 @@ covers:
   - nomd-server/src/main/java/com/github/enerccio/nomd/domain/collections/FoodSources.java
   - nomd-server/src/main/java/com/github/enerccio/nomd/domain/service/FoodDatabaseImportService.java
   - nomd-server/src/main/java/com/github/enerccio/nomd/domain/service/impl/FoodDatabaseImportServiceImpl.java
+  - nomd-server/src/main/java/com/github/enerccio/nomd/domain/service/FoodDatabaseSyncService.java
+  - nomd-server/src/main/java/com/github/enerccio/nomd/domain/service/impl/FoodDatabaseSyncServiceImpl.java
   - nomd-server/src/main/java/com/github/enerccio/nomd/domain/service/NameTranslationService.java
   - nomd-server/src/main/java/com/github/enerccio/nomd/domain/service/impl/NameTranslationServiceImpl.java
   - nomd-server/src/main/java/com/github/enerccio/nomd/domain/service/FoodService.java
@@ -95,6 +97,21 @@ A value is per 100 g as the source gives it, mapped by the nutrient number to th
 unit. A row without an amount is **unknown, not zero**. Where a food lacks a nutrient, another quantity of the same thing may
 stand in, and only then (for example energy from the Atwater factors for Foundation Foods); nothing is computed from other
 nutrients. The details of each reader are in its class comment and in `DESIGN.md`.
+
+### The scheduled update of Open Food Facts
+
+`FoodDatabaseSyncService` downloads and imports Open Food Facts on an administrator's schedule (Admin → Food databases, the
+Open Food Facts card). Its settings are in `NomdAppSettings` (`offSyncEnabled`, off at first; `offSyncSchedule`, a cron
+expression read by the platform's `CronSchedule`, `0 2 * * 1` when unset; the last run, its outcome and detail; the
+`Last-Modified` of the export imported last). The implementation follows the platform's scheduled backups: a single-thread
+`ThreadPoolTaskScheduler` started on `ContextRefreshedEvent` and restarted when the schedule is saved, and a time missed while
+the server was down runs five minutes after the start.
+
+An update asks for `FoodDatabaseSyncService.EXPORT_URL` with `If-Modified-Since` (only when the `off` reference file exists),
+so a 304 ends it as `UNCHANGED`. Otherwise the export goes into a temporary file of the reference folder and is imported with
+`FoodDatabaseImportService.importScheduled`: `importFile` without the administrator's check, for the scheduler's thread, which
+has no user, and refused within a user's session. `startNow(progress)` runs one on the same thread for **Update now** and
+reports the bytes downloaded and the foods read. `FoodDatabaseSyncTest` runs it against a local HTTP server.
 
 ### Adding a database
 

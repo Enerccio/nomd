@@ -306,6 +306,8 @@ public class NomdLocalizationBundleDE extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_MICRO_FIND, "Passendes Lebensmittel finden");
         setValue(NM_L.LABEL_ESTIMATE_WATER_FIBER_SUGARS, "Wasser, Ballaststoffe und Zucker…");
         setValue(NM_L.LABEL_ESTIMATE_MICRO, "Vitamine und Mineralstoffe…");
+        setValue(NM_L.LABEL_OFF_SYNC_ENABLED, "Automatisch aktualisieren");
+        setValue(NM_L.LABEL_UPDATE_NOW, "Jetzt aktualisieren");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Deinstalliert");
@@ -800,6 +802,16 @@ public class NomdLocalizationBundleDE extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_MICRO_SAVED, "%d Werte gespeichert; %d Rezepte neu berechnet.");
         setValue(NM_L.MSG_MICRO_DAY, "Vitamine und Mineralstoffe der Lebensmittel des Tages schätzen…");
         setValue(NM_L.MSG_HINT_VALUES_REFERENCED, "%s übernommen von %s; gib einen Wert ein, um einen zu ersetzen.");
+        setValue(NM_L.MSG_OFF_SYNC_HINT, "Nach diesem Zeitplan lädt der Server den Export von Open Food Facts (etwa 1,5 GB) herunter und importiert ihn, nur wenn er sich seit dem letzten Import geändert hat. Die verwendeten Lebensmittel folgen dem neuen Export.");
+        setValue(NM_L.MSG_OFF_SYNC_NEXT, "Nächste Aktualisierungen: %s");
+        setValue(NM_L.MSG_OFF_SYNC_OFF, "Automatische Aktualisierungen sind aus.");
+        setValue(NM_L.MSG_OFF_SYNC_NOT_YET, "Vom Server noch nicht aktualisiert.");
+        setValue(NM_L.MSG_OFF_SYNC_IMPORTED, "Letzte Aktualisierung %s: %s Lebensmittel importiert.");
+        setValue(NM_L.MSG_OFF_SYNC_UNCHANGED, "Letzte Aktualisierung %s: Der Export hatte sich nicht geändert.");
+        setValue(NM_L.MSG_OFF_SYNC_FAILED, "Letzte Aktualisierung %s fehlgeschlagen: %s");
+        setValue(NM_L.MSG_OFF_SYNC_SAVED, "Zeitplan der Aktualisierung gespeichert.");
+        setValue(NM_L.MSG_OFF_SYNC_STARTED, "Export wird geprüft…");
+        setValue(NM_L.MSG_OFF_SYNC_DOWNLOADING, "Export wird heruntergeladen: %d von %d MB");
         setValue(NM_L.DESC_USERNAME, "Dein Name: der vollständige Name deines Kontos, sonst der Login.");
         setValue(NM_L.DESC_LANGUAGE, "Die Sprache der Oberfläche, in der geantwortet werden soll.");
         setValue(NM_L.DESC_TODAY, "Das heutige Datum.");

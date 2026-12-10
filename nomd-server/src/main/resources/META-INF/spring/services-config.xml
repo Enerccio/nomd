@@ -253,6 +253,8 @@
     </bean>
 
     <bean class="com.github.enerccio.nomd.domain.service.impl.FoodDatabaseImportServiceImpl" />
+    <!-- downloads and imports Open Food Facts on the administrator's schedule -->
+    <bean class="com.github.enerccio.nomd.domain.service.impl.FoodDatabaseSyncServiceImpl" />
     <bean class="com.github.enerccio.nomd.domain.service.impl.NameTranslationServiceImpl" />
     <bean class="com.github.enerccio.nomd.domain.service.impl.DataTransferServiceImpl" />
     <bean class="com.github.enerccio.nomd.domain.service.impl.EnergyProfileServiceImpl" />

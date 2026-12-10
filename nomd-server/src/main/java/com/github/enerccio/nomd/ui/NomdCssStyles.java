@@ -15,6 +15,7 @@ public final class NomdCssStyles {
     public static final String FOOD_DATABASE_HEAD = "food-database-head";
     public static final String FOOD_DATABASE_COUNT = "food-database-count";
     public static final String FOOD_DATABASE_ACTIONS = "food-database-actions";
+    public static final String FOOD_DATABASE_SYNC = "food-database-sync";
     public static final String FOOD_DATABASE_TRANSLATION = "food-database-translation";
     public static final String FOOD_SECTIONS = "food-sections";
     public static final String FOOD_SECTION_TAB = "food-section-tab";

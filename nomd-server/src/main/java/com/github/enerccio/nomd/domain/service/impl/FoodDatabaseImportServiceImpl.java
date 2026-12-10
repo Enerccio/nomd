@@ -1,5 +1,6 @@
 package com.github.enerccio.nomd.domain.service.impl;
 
+import com.github.enerccio.llm.commons.domain.security.model.User;
 import com.github.enerccio.llm.commons.domain.security.AdminGuard;
 import com.github.enerccio.llm.commons.domain.traits.NoTx;
 import com.github.enerccio.nomd.domain.collections.FoodDatabase;
@@ -60,6 +61,9 @@ public class FoodDatabaseImportServiceImpl implements FoodDatabaseImportService 
     @Autowired
     private AdminGuard adminGuard;
 
+    @Autowired
+    private User currentUser;
+
     private final AtomicBoolean running = new AtomicBoolean();
 
     @Override
@@ -78,6 +82,27 @@ public class FoodDatabaseImportServiceImpl implements FoodDatabaseImportService 
         if (!adminGuard.isAdmin()) {
             throw new SecurityException("Only administrators import food databases");
         }
+        return importChecked(database, file, progress);
+    }
+
+    @Override
+    @NoTx
+    public Result importScheduled(FoodDatabase database, Path file, IntConsumer progress) throws Exception {
+        if (sessionUserId() != null) {
+            throw new SecurityException("A scheduled import runs without a user");
+        }
+        return importChecked(database, file, progress);
+    }
+
+    private Long sessionUserId() {
+        try {
+            return currentUser.getId();
+        } catch (RuntimeException e) {
+            return null;
+        }
+    }
+
+    private Result importChecked(FoodDatabase database, Path file, IntConsumer progress) throws Exception {
         FoodDatabase.Format format = formatOf(file);
         if (format != database.getFormat()) {
             throw new WrongFileException(database, format == null ? null : format.getLabel());

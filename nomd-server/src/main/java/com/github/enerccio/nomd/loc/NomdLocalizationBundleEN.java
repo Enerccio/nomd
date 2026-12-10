@@ -305,6 +305,8 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_MICRO_FIND, "Find the matching food");
         setValue(NM_L.LABEL_ESTIMATE_WATER_FIBER_SUGARS, "Water, fiber and sugars…");
         setValue(NM_L.LABEL_ESTIMATE_MICRO, "Vitamins and minerals…");
+        setValue(NM_L.LABEL_OFF_SYNC_ENABLED, "Update automatically");
+        setValue(NM_L.LABEL_UPDATE_NOW, "Update now");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Uninstalled");
@@ -799,6 +801,16 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_MICRO_SAVED, "Saved %d values; %d recipes computed again.");
         setValue(NM_L.MSG_MICRO_DAY, "Estimate the vitamins and minerals of the day's foods…");
         setValue(NM_L.MSG_HINT_VALUES_REFERENCED, "%s copied from %s; enter a value to replace one.");
+        setValue(NM_L.MSG_OFF_SYNC_HINT, "On this schedule the server downloads Open Food Facts' export (about 1.5 GB) and imports it, only when it has changed since the last import. The foods in use follow the new export.");
+        setValue(NM_L.MSG_OFF_SYNC_NEXT, "Next updates: %s");
+        setValue(NM_L.MSG_OFF_SYNC_OFF, "Automatic updates are off.");
+        setValue(NM_L.MSG_OFF_SYNC_NOT_YET, "Not updated by the server yet.");
+        setValue(NM_L.MSG_OFF_SYNC_IMPORTED, "Last update %s: %s foods imported.");
+        setValue(NM_L.MSG_OFF_SYNC_UNCHANGED, "Last update %s: the export had not changed.");
+        setValue(NM_L.MSG_OFF_SYNC_FAILED, "Last update %s failed: %s");
+        setValue(NM_L.MSG_OFF_SYNC_SAVED, "Update schedule saved.");
+        setValue(NM_L.MSG_OFF_SYNC_STARTED, "Checking the export…");
+        setValue(NM_L.MSG_OFF_SYNC_DOWNLOADING, "Downloading the export: %d of %d MB");
         setValue(NM_L.DESC_USERNAME, "Your name: the full name of your account, else the login.");
         setValue(NM_L.DESC_LANGUAGE, "The language of the interface, the one to answer in.");
         setValue(NM_L.DESC_TODAY, "Today's date.");
