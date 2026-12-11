@@ -158,3 +158,4 @@ is unverified, whatever wrote it.
 | `cdba9f3` |  | `claude-opus-5-5` | yes (auto) |
 | `9538d77` |  | `claude-opus-5-5` | yes (auto) |
 | `eec7090` |  | `claude-opus-5-5` | yes (auto) |
+| `6d249f9` |  | `claude-opus-5-5` | yes (auto) |

@@ -939,7 +939,7 @@ public class NomdLocalizationBundleSK extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_SUMMARY_PLANNED, "Z toho %d plánovaných (%s kcal), ešte nezjedených.");
         setValue(NM_L.MSG_BUNDLE_NAME, "Názov skupiny (nepovinný), napr. Šalát");
         setValue(NM_L.MSG_MICRO_NONE, "Žiadnej potravine tu nechýbajú vitamíny a minerály.");
-        setValue(NM_L.MSG_MICRO_HINT, "Asistent nájde v databázach odmeranú potravinu, ktorá je rovnaká ako táto (alebo zmes viacerých), a prevezme vitamíny a minerály, ktoré potravine chýbajú. Nikdy si čísla nevymýšľa a opýta sa, keď nevie (obohatená? scedená?). Skontrolujte hodnoty a uložte tie, ktoré chcete; sú označené ako prevzaté.");
+        setValue(NM_L.MSG_MICRO_HINT, "Asistent nájde v databázach odmeranú potravinu, ktorá je rovnaká ako táto (alebo zmes viacerých), a prevezme vitamíny, minerály a kofeín, ktoré potravine chýbajú. Nikdy si čísla nevymýšľa a opýta sa, keď nevie (obohatená? scedená?). Skontrolujte hodnoty a uložte tie, ktoré chcete; sú označené ako prevzaté.");
         setValue(NM_L.MSG_MICRO_PLACEHOLDER, "Povedzte asistentovi, čo je to za potravinu, alebo odpovedzte na jeho otázku");
         setValue(NM_L.MSG_MICRO_ASK, "Nájdi zodpovedajúcu potravinu v databázach.");
         setValue(NM_L.MSG_MICRO_NO_PROPOSAL, "Zatiaľ žiadny návrh: stlačte Nájsť zodpovedajúcu potravinu alebo potravinu opíšte.");

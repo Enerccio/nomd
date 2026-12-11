@@ -325,7 +325,8 @@ selection (or of the day) rests on such estimates, the vitamins and minerals cop
 
 A food made from a label or by hand (minced beef from the shop, canned beans) has its energy and macronutrients but
 rarely its vitamins and minerals, so the day's totals of them come out short. The same food measured in a laboratory is
-usually in the food databases, and its values can be copied. **Estimate the vitamins and minerals of the day's foods…**
+usually in the food databases, and its values can be copied, caffeine with them (from a reference that is the same
+kind of drink or food: coffee from coffee, never to a decaffeinated product or over a label's own value). **Estimate the vitamins and minerals of the day's foods…**
 in the menu of the arrow beside the glass button, **Estimate missing values → Vitamins and minerals…** in the Foods
 section (everything you ever logged) and on a food's page open the dialog for it. The lists hold the foods lacking most
 vitamins and minerals (a recipe's ingredients, down to their foods); on a food's page the food itself, whatever it lacks.

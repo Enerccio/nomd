@@ -939,7 +939,7 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_SUMMARY_PLANNED, "그중 %d개는 계획됨(%s kcal), 아직 먹지 않음.");
         setValue(NM_L.MSG_BUNDLE_NAME, "그룹 이름(선택), 예: 샐러드");
         setValue(NM_L.MSG_MICRO_NONE, "비타민과 미네랄이 빠진 식품이 없습니다.");
-        setValue(NM_L.MSG_MICRO_HINT, "어시스턴트가 데이터베이스에서 이 식품과 같은 측정된 식품(또는 여러 식품의 혼합)을 찾아 빠진 비타민과 미네랄을 복사합니다. 숫자를 지어내지 않으며, 모를 때는 질문합니다(강화 식품인가요? 물기를 뺐나요?). 값을 확인하고 원하는 것만 저장하세요. 복사된 값으로 표시됩니다.");
+        setValue(NM_L.MSG_MICRO_HINT, "어시스턴트가 데이터베이스에서 이 식품과 같은 측정된 식품(또는 여러 식품의 혼합)을 찾아 빠진 비타민, 미네랄, 카페인을 복사합니다. 숫자를 지어내지 않으며, 모를 때는 질문합니다(강화 식품인가요? 물기를 뺐나요?). 값을 확인하고 원하는 것만 저장하세요. 복사된 값으로 표시됩니다.");
         setValue(NM_L.MSG_MICRO_PLACEHOLDER, "식품이 무엇인지 알려 주거나 어시스턴트의 질문에 답하세요");
         setValue(NM_L.MSG_MICRO_ASK, "데이터베이스에서 해당 식품을 찾아 주세요.");
         setValue(NM_L.MSG_MICRO_NO_PROPOSAL, "아직 제안이 없습니다. '해당 식품 찾기'를 누르거나 식품을 설명하세요.");

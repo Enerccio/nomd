@@ -938,7 +938,7 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_SUMMARY_PLANNED, "%d of them planned (%s kcal), not eaten yet.");
         setValue(NM_L.MSG_BUNDLE_NAME, "Name of the group (optional), e.g. Salad");
         setValue(NM_L.MSG_MICRO_NONE, "No food here lacks vitamins and minerals.");
-        setValue(NM_L.MSG_MICRO_HINT, "The assistant finds the measured food of the databases that is the same as this one (or a mix of several) and copies the vitamins and minerals the food lacks. It never makes up numbers and asks when it can't tell (fortified? drained?). Check the values and save the ones you want; they are marked as copied.");
+        setValue(NM_L.MSG_MICRO_HINT, "The assistant finds the measured food of the databases that is the same as this one (or a mix of several) and copies the vitamins, minerals and caffeine the food lacks. It never makes up numbers and asks when it can't tell (fortified? drained?). Check the values and save the ones you want; they are marked as copied.");
         setValue(NM_L.MSG_MICRO_PLACEHOLDER, "Tell the assistant what the food is, or answer its question");
         setValue(NM_L.MSG_MICRO_ASK, "Find the matching food of the databases.");
         setValue(NM_L.MSG_MICRO_NO_PROPOSAL, "No proposal yet: press Find the matching food or describe the food.");

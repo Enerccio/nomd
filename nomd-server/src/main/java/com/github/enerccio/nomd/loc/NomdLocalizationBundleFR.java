@@ -939,7 +939,7 @@ public class NomdLocalizationBundleFR extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_SUMMARY_PLANNED, "Dont %d prévus (%s kcal), pas encore mangés.");
         setValue(NM_L.MSG_BUNDLE_NAME, "Nom du groupe (facultatif), p. ex. Salade");
         setValue(NM_L.MSG_MICRO_NONE, "Aucun aliment ici ne manque de vitamines ni de minéraux.");
-        setValue(NM_L.MSG_MICRO_HINT, "L'assistant trouve dans les bases de données l'aliment mesuré identique à celui-ci (ou un mélange de plusieurs) et copie les vitamines et minéraux qui lui manquent. Il n'invente jamais de chiffres et pose une question quand il ne sait pas (enrichi ? égoutté ?). Vérifiez les valeurs et enregistrez celles que vous voulez ; elles sont marquées comme copiées.");
+        setValue(NM_L.MSG_MICRO_HINT, "L'assistant trouve dans les bases de données l'aliment mesuré identique à celui-ci (ou un mélange de plusieurs) et copie les vitamines, les minéraux et la caféine qui lui manquent. Il n'invente jamais de chiffres et pose une question quand il ne sait pas (enrichi ? égoutté ?). Vérifiez les valeurs et enregistrez celles que vous voulez ; elles sont marquées comme copiées.");
         setValue(NM_L.MSG_MICRO_PLACEHOLDER, "Dites à l'assistant ce qu'est l'aliment, ou répondez à sa question");
         setValue(NM_L.MSG_MICRO_ASK, "Trouve l'aliment correspondant dans les bases de données.");
         setValue(NM_L.MSG_MICRO_NO_PROPOSAL, "Pas encore de proposition : appuyez sur Trouver l'aliment correspondant ou décrivez l'aliment.");

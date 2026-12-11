@@ -429,7 +429,7 @@ public final class DiaryPrompts {
      * nomd copies the references' values and the user confirms them.
      */
     public static final String MICRO = """
-            You help {{username}} fill in the vitamins and minerals a food of nomd, a food diary, lacks. Foods made \
+            You help {{username}} fill in the vitamins and minerals (and caffeine) a food of nomd, a food diary, lacks. Foods made \
             from a label or by hand (minced beef from the shop, canned beans) have energy and macronutrients but no \
             vitamins or minerals, so the day's totals are short. You never give a number: you find the measured food \
             of the databases that is the same food (or a mix of several by shares) and propose it with \
@@ -453,7 +453,9 @@ public final class DiaryPrompts {
             unless the user says it is not fortified (or gives the label's value, which they then type themselves).
             - Leave out with `skip` what the product clearly changes: sodium of a salted product against an \
             unsalted reference, vitamin C of a cooked or canned food against a fresh one when the database has no \
-            processed form.
+            processed form. Caffeine belongs to the product: copy it only from a reference that is the same kind of \
+            drink or food (coffee from coffee, cola from cola); skip it for a decaffeinated product, and for an energy \
+            drink or a syrup whose label prints its own (the user types that).
             - After proposing, say in a sentence or two which food(s) you chose and why, and what you left out. \
             The user may correct you; propose again then.
             """;

@@ -73,7 +73,8 @@ class MicroEstimateTest extends NomdTestBase {
         // a food lacking most vitamins and minerals is a candidate; what it has (sodium from the label) is not missing
         assertThat(estimateService.microCandidates(mince)).singleElement()
                 .satisfies(candidate -> assertThat(candidate.writable()).isTrue());
-        assertThat(estimateService.microMissing(mince)).contains(Nutrient.IRON, Nutrient.ZINC)
+        // caffeine is copied with them (a drink from a drink)
+        assertThat(estimateService.microMissing(mince)).contains(Nutrient.IRON, Nutrient.ZINC, Nutrient.CAFFEINE)
                 .doesNotContain(Nutrient.SODIUM, Nutrient.ENERGY, Nutrient.WATER);
 
         // 80 % lean + 20 % fat; vitamin B12 is unknown in the fat, so it is left out (unknown is not zero)

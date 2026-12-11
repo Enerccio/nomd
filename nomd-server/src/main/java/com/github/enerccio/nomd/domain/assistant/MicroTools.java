@@ -36,7 +36,7 @@ public interface MicroTools {
               @LLMParam(description = "The food's id: a number like 260411, or source:id for a database food") String id);
 
     @LLMFunction(name = "propose_references", description = "Proposes the measured foods of the databases whose "
-            + "vitamins and minerals are copied to the food: one food, or a mix by shares for a food made of several "
+            + "vitamins, minerals and caffeine are copied to the food: one food, or a mix by shares for a food made of several "
             + "(e.g. 80 % pork shoulder and 20 % pork fat). nomd computes the values from them, only for the nutrients "
             + "the food lacks and every reference knows; the user sees them and saves the ones they check. Calling it "
             + "again replaces the proposal. Answers with the values it gives, or with what was wrong.")

@@ -939,7 +939,7 @@ public class NomdLocalizationBundleES extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_SUMMARY_PLANNED, "%d de ellos planificados (%s kcal), aún no comidos.");
         setValue(NM_L.MSG_BUNDLE_NAME, "Nombre del grupo (opcional), p. ej. Ensalada");
         setValue(NM_L.MSG_MICRO_NONE, "A ningún alimento de aquí le faltan vitaminas y minerales.");
-        setValue(NM_L.MSG_MICRO_HINT, "El asistente busca en las bases de datos el alimento medido que es igual a este (o una mezcla de varios) y copia las vitaminas y minerales que le faltan. Nunca inventa cifras y pregunta cuando no lo sabe (¿enriquecido? ¿escurrido?). Revisa los valores y guarda los que quieras; quedan marcados como copiados.");
+        setValue(NM_L.MSG_MICRO_HINT, "El asistente busca en las bases de datos el alimento medido que es igual a este (o una mezcla de varios) y copia las vitaminas, los minerales y la cafeína que le faltan. Nunca inventa cifras y pregunta cuando no lo sabe (¿enriquecido? ¿escurrido?). Revisa los valores y guarda los que quieras; quedan marcados como copiados.");
         setValue(NM_L.MSG_MICRO_PLACEHOLDER, "Dile al asistente qué es el alimento o responde a su pregunta");
         setValue(NM_L.MSG_MICRO_ASK, "Busca el alimento equivalente en las bases de datos.");
         setValue(NM_L.MSG_MICRO_NO_PROPOSAL, "Aún no hay propuesta: pulsa Buscar el alimento equivalente o describe el alimento.");

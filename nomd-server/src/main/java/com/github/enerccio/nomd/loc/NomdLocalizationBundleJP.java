@@ -939,7 +939,7 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_SUMMARY_PLANNED, "うち %d 件は予定（%s kcal）で、まだ食べていません。");
         setValue(NM_L.MSG_BUNDLE_NAME, "グループの名前（任意）、例：サラダ");
         setValue(NM_L.MSG_MICRO_NONE, "ビタミンやミネラルが欠けている食品はありません。");
-        setValue(NM_L.MSG_MICRO_HINT, "アシスタントがデータベースからこの食品と同じ実測の食品（または複数の混合）を探し、足りないビタミンとミネラルをコピーします。数値を作ることはなく、分からないときは質問します（栄養強化？水切り済み？）。値を確認し、必要なものを保存してください。コピーした値として表示されます。");
+        setValue(NM_L.MSG_MICRO_HINT, "アシスタントがデータベースからこの食品と同じ実測の食品（または複数の混合）を探し、足りないビタミン、ミネラル、カフェインをコピーします。数値を作ることはなく、分からないときは質問します（栄養強化？水切り済み？）。値を確認し、必要なものを保存してください。コピーした値として表示されます。");
         setValue(NM_L.MSG_MICRO_PLACEHOLDER, "食品が何かを伝えるか、アシスタントの質問に答えてください");
         setValue(NM_L.MSG_MICRO_ASK, "データベースから対応する食品を探してください。");
         setValue(NM_L.MSG_MICRO_NO_PROPOSAL, "まだ提案はありません：「対応する食品を探す」を押すか、食品について説明してください。");

@@ -33,9 +33,9 @@ public interface NutrientEstimateService {
      */
     String REFERENCE_VALUE_SOURCE = "ai-reference";
 
-    /** The vitamins and minerals that may be copied from measured foods, in the catalog's order. */
+    /** The vitamins and minerals that may be copied from measured foods, with caffeine, in the catalog's order. */
     List<Nutrient> MICRO = java.util.Arrays.stream(Nutrient.values())
-            .filter(nutrient -> nutrient.ordinal() >= Nutrient.VITAMIN_B1.ordinal()
+            .filter(nutrient -> nutrient == Nutrient.CAFFEINE || nutrient.ordinal() >= Nutrient.VITAMIN_B1.ordinal()
                     && nutrient.ordinal() <= Nutrient.FLUORIDE.ordinal())
             .toList();
 
