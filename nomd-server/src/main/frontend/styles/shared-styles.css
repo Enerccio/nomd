@@ -1768,6 +1768,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: flex-start;
+    align-content: flex-start;
     gap: var(--lumo-space-l);
     padding: var(--lumo-space-m);
     box-sizing: border-box;
@@ -2138,3 +2139,68 @@
     color: var(--lumo-secondary-text-color);
 }
 
+
+/* --- a recipe in storage --- */
+
+.recipe-storage {
+    display: flex;
+    flex-direction: column;
+    gap: var(--lumo-space-xs);
+    max-width: 60em;
+    padding: var(--lumo-space-s) var(--lumo-space-m);
+    border: 1px solid var(--lumo-contrast-10pct);
+    border-radius: var(--lumo-border-radius-m);
+}
+
+.recipe-storage-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--lumo-space-m);
+}
+
+.recipe-storage-title {
+    font-weight: 600;
+}
+
+.recipe-storage-status,
+.recipe-storage-note,
+.diary-dialog-storage {
+    color: var(--lumo-secondary-text-color);
+    font-size: var(--lumo-font-size-s);
+}
+
+.recipe-storage-expired {
+    color: var(--lumo-error-text-color);
+    font-weight: 600;
+}
+
+.recipe-storage-fields,
+.recipe-storage-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--lumo-space-s);
+}
+
+.storage-gauge .diary-chat-messages {
+    max-height: 50vh;
+    overflow: auto;
+}
+
+.kitchenware-stored {
+    flex: 1 1 100%;
+    max-width: 60em;
+    display: flex;
+    flex-direction: column;
+    gap: var(--lumo-space-s);
+}
+
+.kitchenware-stored vaadin-grid {
+    width: 100%;
+}
+
+.weighing-result {
+    font-size: var(--lumo-font-size-l);
+    font-weight: 600;
+}

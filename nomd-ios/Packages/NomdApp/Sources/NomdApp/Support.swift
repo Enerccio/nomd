@@ -177,7 +177,7 @@ extension Food {
     var summary: FoodSummary {
         FoodSummary(id: id, name: name, brand: brand, kind: kind, own: own, perUnit: perUnit, unitName: unitName, source: source,
                     energy: energy, protein: protein, carbs: carbs, fat: fat, portions: portions, defaultPortion: defaultPortion,
-                    lastAmount: lastAmount, lastPortion: lastPortion, hasPhoto: hasPhoto)
+                    lastAmount: lastAmount, lastPortion: lastPortion, hasPhoto: hasPhoto, storage: storage)
     }
 }
 

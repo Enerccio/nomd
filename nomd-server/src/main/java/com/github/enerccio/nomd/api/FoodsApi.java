@@ -55,10 +55,14 @@ public class FoodsApi implements NomdApi.Area {
     @Autowired
     private ResourceService resourceService;
 
+    @Autowired
+    private com.github.enerccio.nomd.domain.service.BatchService batchService;
+
     @Override
     public List<ApiRoute> routes() {
         return new Routes("Foods")
-                .getList("/foods/search", "The user's foods and the databases' with the words of q", this::search)
+                .getList("/foods/search", "The user's foods and the databases' with the words of q (hideExpired=true: without the recipes past "
+                        + "their use-by day or thrown away, as the diary searches)", this::search)
                 .getList("/foods/barcode/{code}", "The foods with a barcode", this::barcode)
                 .getList("/foods", "The user's own foods (kind: food, recipe, supplement)", this::own)
                 .get("/foods/names", "The categories and brands the user's foods have", this::names)
@@ -91,7 +95,11 @@ public class FoodsApi implements NomdApi.Area {
         }
         Integer limit = parse(call.request().query("limit"));
         List<Food> foods = foodService.search(text.strip(), limit == null ? SEARCH_LIMIT : Math.min(limit, 200));
-        return ApiJson.ok(ApiJson.array(foods.stream().filter(f -> !f.isDeleted()).toList(), views::foodSummary));
+        // the diary's search leaves out recipes past their use-by day or thrown away
+        java.util.Set<Long> hidden = "true".equalsIgnoreCase(call.request().query("hideExpired"))
+                ? batchService.hiddenRecipes() : java.util.Set.of();
+        return ApiJson.ok(ApiJson.array(foods.stream().filter(f -> !f.isDeleted()
+                && (f.getId() == null || !hidden.contains(f.getId()))).toList(), views::foodSummary));
     }
 
     private static Integer parse(String text) {

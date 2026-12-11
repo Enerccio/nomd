@@ -134,6 +134,10 @@
     "finalWeight": {
       "type": "number",
       "description": "What a recipe weighs cooked, g."
+    },
+    "storage": {
+      "$ref": "Storage.schema.json",
+      "description": "The user's recipe in storage, when it is stored."
     }
   }
 }

@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/StorageClose.schema.json",
+  "title": "StorageClose",
+  "description": "A stored recipe eaten up or thrown away.",
+  "type": "object",
+  "required": [
+    "status"
+  ],
+  "properties": {
+    "status": {
+      "type": "string",
+      "enum": [
+        "finished",
+        "discarded"
+      ]
+    }
+  }
+}

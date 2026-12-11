@@ -1,5 +1,9 @@
 package com.github.enerccio.nomd.domain.service.impl;
 
+import com.github.enerccio.nomd.domain.service.BatchService;
+import com.github.enerccio.nomd.domain.model.impl.Batch;
+import com.github.enerccio.nomd.domain.collections.StoragePlace;
+import com.github.enerccio.nomd.domain.assistant.StorageTools;
 import com.github.enerccio.llm.commons.domain.model.impl.AI;
 import com.github.enerccio.llm.commons.domain.security.model.User;
 import com.github.enerccio.llm.commons.domain.service.AIService;
@@ -171,6 +175,9 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
 
     @Autowired
     private CookwareService cookwareService;
+
+    @Autowired
+    private BatchService batchService;
 
     @Autowired
     private RecipeChatService recipeChatService;
@@ -493,6 +500,87 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
         String text = converse(ai, payload, inferenceServices.getFunctionRegistry().bind(CookwareTools.class, tools),
                 progress, cancelled);
         return new CookwareAnswer(text, saved);
+    }
+
+    @Override
+    @NoTx
+    public StorageAnswer gaugeStorage(AI ai, Food recipe, List<LLMChatMessage> conversation, Progress progress,
+                                      BooleanSupplier cancelled) throws Exception {
+        if (ai == null) {
+            throw new IllegalArgumentException("Gauging the storage needs a model");
+        }
+        List<LLMChatMessage> recent = new ArrayList<>();
+        for (LLMChatMessage message : conversation) {
+            if (message.getRole() == LLMRole.USER || message.getRole() == LLMRole.ASSISTANT) {
+                recent.add(message);
+            }
+        }
+        recent = new ArrayList<>(recent.subList(Math.max(0, recent.size() - MAX_CHAT_HISTORY), recent.size()));
+        while (!recent.isEmpty() && recent.getFirst().getRole() != LLMRole.USER) {
+            recent.removeFirst();
+        }
+        if (recent.isEmpty() || recent.getLast().getRole() != LLMRole.USER) {
+            throw new IllegalArgumentException("The conversation ends with the user's message");
+        }
+        Food current = recipe == null || recipe.getId() == null ? null : foodService.find(recipe.getId());
+        if (current == null || !current.isRecipe()) {
+            throw new IllegalArgumentException("Only a recipe is stored");
+        }
+        Batch[] storage = {batchService.store(current, null)};
+        LocalDate today = setting().dayOf(LocalDateTime.now());
+        StringBuilder system = new StringBuilder(render(DiaryPrompts.STORAGE, data(today, List.of())).strip());
+        system.append("\n\n").append(details(current).strip()).append("\n\n").append(storageText(storage[0]));
+        List<LLMChatMessage> payload = new ArrayList<>();
+        payload.add(LLMChatMessage.of(LLMRole.SYSTEM, system.toString()));
+        payload.addAll(recent);
+        StorageTools tools = (continuation, days, place, reason) -> {
+            try {
+                if (days == null || days < 0) {
+                    continuation.complete("Nothing was set: give the days as a whole number, 0 or more.");
+                    return;
+                }
+                StoragePlace where = null;
+                if (place != null && !place.isBlank()) {
+                    try {
+                        where = StoragePlace.valueOf(place.strip().toUpperCase(Locale.ROOT));
+                    } catch (IllegalArgumentException e) {
+                        continuation.complete("Nothing was set: the place is fridge, freezer or room, not " + place + ".");
+                        return;
+                    }
+                }
+                storage[0] = batchService.keepFor(storage[0], days, where, reason);
+                continuation.complete("Set: keeps " + days + " days from " + storage[0].getCookedOn() + " in the "
+                        + storage[0].getPlace().name().toLowerCase(Locale.ROOT) + ", use by " + storage[0].getUseBy()
+                        + (storage[0].isExpired(today) ? ", which has passed" : "") + ".");
+            } catch (IllegalArgumentException e) {
+                continuation.complete("Nothing was set: " + e.getMessage());
+            } catch (Exception e) {
+                log.warn("set_keeps_for failed", e);
+                continuation.fail(e);
+            }
+        };
+        String text = converse(ai, payload, inferenceServices.getFunctionRegistry().bind(StorageTools.class, tools),
+                progress, cancelled);
+        Batch now = batchService.storage(current);
+        return new StorageAnswer(text, now == null ? storage[0] : now);
+    }
+
+    /** The storage of a recipe for the gauge's system prompt. */
+    private String storageText(Batch batch) throws Exception {
+        StringBuilder text = new StringBuilder("Storage:\n");
+        text.append("- Made on ").append(batch.getCookedOn()).append('\n');
+        text.append("- Kept in the ").append(batch.getPlace() == null ? "fridge"
+                : batch.getPlace().name().toLowerCase(Locale.ROOT)).append('\n');
+        if (batch.getCookware() != null) {
+            text.append("- In ").append(batch.getCookware().getName()).append('\n');
+        }
+        Double left = batchService.remaining(batch);
+        if (left != null) {
+            text.append("- Left: ").append(num(left)).append(" g\n");
+        }
+        text.append(batch.getKeepForDays() == null ? "- How long it keeps: not set yet\n"
+                : "- Set to keep " + batch.getKeepForDays() + " days, use by " + batch.getUseBy() + "\n");
+        return text.toString();
     }
 
     @Override

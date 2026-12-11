@@ -55,6 +55,7 @@
     <bean class="com.github.enerccio.nomd.api.DiaryApi" />
     <bean class="com.github.enerccio.nomd.api.FoodsApi" />
     <bean class="com.github.enerccio.nomd.api.SupplementsApi" />
+    <bean class="com.github.enerccio.nomd.api.StorageApi" />
     <bean class="com.github.enerccio.nomd.api.ProfileApi" />
     <bean class="com.github.enerccio.nomd.api.AssistantApi" />
     <bean class="com.github.enerccio.nomd.api.ReviewsApi" />

@@ -1,5 +1,9 @@
 package com.github.enerccio.nomd.api;
 
+import com.github.enerccio.nomd.domain.collections.BatchStatus;
+import com.github.enerccio.nomd.domain.collections.StoragePlace;
+import com.github.enerccio.nomd.domain.service.BatchService;
+import com.github.enerccio.nomd.domain.model.impl.Batch;
 import com.github.enerccio.llm.commons.api.ApiException;
 import com.github.enerccio.nomd.domain.collections.Nutrient;
 import com.github.enerccio.nomd.domain.model.Amounts;
@@ -38,6 +42,9 @@ public class ApiViews {
 
     @Autowired
     private UserLanguage userLanguage;
+
+    @Autowired
+    private BatchService batchService;
 
     /** The code of the user's language: names translated into it are the names the API gives. */
     public String language() {
@@ -110,6 +117,16 @@ public class ApiViews {
         ApiJson.put(json, "lastPortion", food.getLastPortion());
         json.addProperty("hasPhoto", food.getPhoto() != null);
         ApiJson.put(json, "category", food.getCategory());
+        if (food.isRecipe() && !food.isShared() && food.getId() != null) {
+            try {
+                Batch storage = batchService.storage(food);
+                if (storage != null) {
+                    json.add("storage", storage(storage));
+                }
+            } catch (Exception e) {
+                throw new IllegalStateException(e);
+            }
+        }
         // when it was made and last changed (the user's own foods: lists sort by them)
         ApiJson.put(json, "created", food.getCreation() == null ? null : food.getCreation().toInstant().toString());
         ApiJson.put(json, "modified", food.getModification() == null ? null
@@ -222,6 +239,33 @@ public class ApiViews {
                 biometric.getMeasuredAt().toInstant().atZone(ZoneId.systemDefault())));
         json.addProperty("hasPhoto", biometric.getPhoto() != null);
         json.addProperty("private", biometric.isPhotoPrivate());
+        return json;
+    }
+
+    /** A recipe in storage: where, since when, how long it keeps and what is left. */
+    public JsonObject storage(Batch batch) throws Exception {
+        JsonObject json = new JsonObject();
+        json.addProperty("id", batch.getUuid());
+        Food recipe = batch.getRecipe();
+        json.addProperty("food", foodId(recipe));
+        json.addProperty("name", recipe.displayName(language()));
+        json.addProperty("hasPhoto", recipe.getPhoto() != null);
+        json.addProperty("status", ApiJson.enumName(batch.getStatus()));
+        json.addProperty("place", ApiJson.enumName(batch.getPlace() == null ? StoragePlace.FRIDGE : batch.getPlace()));
+        if (batch.getCookware() != null && !batch.getCookware().isDeleted()) {
+            json.add("cookware", cookware(batch.getCookware()));
+        }
+        ApiJson.put(json, "madeOn", batch.getCookedOn() == null ? null : batch.getCookedOn().toString());
+        if (batch.getKeepForDays() != null) {
+            json.addProperty("keepForDays", batch.getKeepForDays());
+        }
+        ApiJson.put(json, "keepForNote", batch.getKeepForNote());
+        ApiJson.put(json, "useBy", batch.getUseBy() == null ? null : batch.getUseBy().toString());
+        json.addProperty("expired", batchService.isExpired(batch));
+        if (batch.getStatus() == BatchStatus.OPEN) {
+            ApiJson.put(json, "remaining", batchService.remaining(batch));
+        }
+        ApiJson.put(json, "closedOn", batch.getClosedOn() == null ? null : batch.getClosedOn().toString());
         return json;
     }
 

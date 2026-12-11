@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/StorageInput.schema.json",
+  "title": "StorageInput",
+  "description": "A stored recipe's storage as it is to be: a container or none, how long it keeps or not known; the place and the day it was made stay when left out.",
+  "type": "object",
+  "properties": {
+    "cookware": {
+      "type": "string",
+      "description": "The container's id; left out: no container."
+    },
+    "place": {
+      "$ref": "StoragePlace.schema.json"
+    },
+    "madeOn": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "keepForDays": {
+      "type": "integer",
+      "description": "Days it keeps from the day it was made (0 to 730); left out: not known."
+    }
+  }
+}

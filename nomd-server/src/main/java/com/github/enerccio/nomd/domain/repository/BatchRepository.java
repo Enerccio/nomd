@@ -14,4 +14,7 @@ public interface BatchRepository extends ExtendableRepository<Batch> {
     /** The batches (open or closed) of the recipe. */
     List<Batch> findByRecipe(Food recipe) throws Exception;
 
+    /** The id of the last diary entry saved (any user's), 0 when there is none: a weighing counts the entries after it. */
+    long lastEntryId() throws Exception;
+
 }

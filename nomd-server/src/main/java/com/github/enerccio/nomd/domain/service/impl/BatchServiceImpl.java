@@ -1,45 +1,218 @@
 package com.github.enerccio.nomd.domain.service.impl;
 
+import com.github.enerccio.llm.commons.domain.service.SettingService;
 import com.github.enerccio.llm.commons.domain.service.impl.ExtendableServiceImpl;
 import com.github.enerccio.llm.commons.domain.traits.CommonTx;
 import com.github.enerccio.llm.commons.domain.traits.CommonTxReadOnly;
 import com.github.enerccio.nomd.domain.collections.BatchStatus;
+import com.github.enerccio.nomd.domain.collections.MatchMethod;
+import com.github.enerccio.nomd.domain.collections.StoragePlace;
 import com.github.enerccio.nomd.domain.model.impl.Batch;
+import com.github.enerccio.nomd.domain.model.impl.Cookware;
+import com.github.enerccio.nomd.domain.model.impl.DiaryEntry;
 import com.github.enerccio.nomd.domain.model.impl.Food;
+import com.github.enerccio.nomd.domain.model.impl.settings.UserSetting;
 import com.github.enerccio.nomd.domain.repository.BatchRepository;
+import com.github.enerccio.nomd.domain.repository.DiaryEntryRepository;
 import com.github.enerccio.nomd.domain.service.BatchService;
+import com.github.enerccio.nomd.domain.service.CookwareService;
+import com.github.enerccio.nomd.domain.service.DiaryEntryService;
+import com.github.enerccio.nomd.domain.service.FoodService;
+import org.hibernate.Hibernate;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Lazy;
+
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 public class BatchServiceImpl extends ExtendableServiceImpl<Batch, BatchRepository> implements BatchService {
+
+    /** The longest a food keeps: two years (a freezer). */
+    static final int MAX_KEEP_DAYS = 730;
+
+    @Autowired
+    private FoodService foodService;
+
+    @Autowired
+    private CookwareService cookwareService;
+
+    @Autowired
+    private DiaryEntryRepository entryRepository;
+
+    @Autowired
+    private SettingService settingService;
+
+    // the diary saves entries into batches and this logs into the diary
+    @Autowired
+    @Lazy
+    private DiaryEntryService diaryService;
 
     @Override
     @CommonTxReadOnly
     public List<Batch> findOpen() throws Exception {
-        return getRepository().findOpen(currentUser);
+        return loaded(getRepository().findOpen(currentUser));
     }
 
     @Override
     @CommonTxReadOnly
     public List<Batch> findByRecipe(Food recipe) throws Exception {
         List<Batch> batches = new ArrayList<>();
+        if (recipe == null || recipe.getId() == null) {
+            return batches;
+        }
         for (Batch batch : getRepository().findByRecipe(recipe)) {
             if (batch.getOwner() != null && batch.getOwner().getId().equals(currentUser.getId())) {
-                batches.add(batch);
+                batches.add(loaded(batch));
             }
         }
         return batches;
     }
 
     @Override
-    @CommonTx
-    public Batch take(Batch batch, double grams) throws Exception {
-        Batch current = find(batch);
-        if (current.getRemaining() != null) {
-            current.setRemaining(Math.max(0, current.getRemaining() - grams));
+    @CommonTxReadOnly
+    public Batch storage(Food recipe) throws Exception {
+        Batch open = null;
+        for (Batch batch : findByRecipe(recipe)) {
+            if (batch.getStatus() == BatchStatus.OPEN) {
+                open = batch;
+            }
         }
-        return save(current);
+        return open;
+    }
+
+    @Override
+    @CommonTx
+    public Batch store(Food recipe, LocalDate madeOn) throws Exception {
+        Food current = recipe == null || recipe.getId() == null ? null : foodService.find(recipe.getId());
+        if (current == null || !current.isRecipe() || current.isShared() || current.isDeleted()
+                || !current.getOwner().getId().equals(currentUser.getId())) {
+            throw new IllegalArgumentException("Only the user's own recipes are stored");
+        }
+        Batch open = storage(current);
+        if (open != null) {
+            return open;
+        }
+        Batch batch = new Batch();
+        batch.setRecipe(current);
+        batch.setPlace(StoragePlace.FRIDGE);
+        batch.setCookedOn(madeOn == null ? today() : madeOn);
+        Double weight = current.getFinalWeight();
+        if (weight != null) {
+            double eaten = 0;
+            for (DiaryEntry entry : entryRepository.findByFood(currentUser, current)) {
+                if (!entry.isPlanned() && entry.getGrams() != null) {
+                    eaten += entry.getGrams();
+                }
+            }
+            batch.setRemaining(Math.max(0, weight - eaten));
+        }
+        batch.setWeighedAfter(getRepository().lastEntryId());
+        return loaded(save(batch));
+    }
+
+    @Override
+    @CommonTx
+    public Batch change(Batch batch, Cookware container, StoragePlace place, LocalDate madeOn, Integer keepForDays)
+            throws Exception {
+        Batch current = open(batch);
+        current.setCookware(own(container));
+        if (place != null) {
+            current.setPlace(place);
+        }
+        if (madeOn != null) {
+            current.setCookedOn(madeOn);
+        }
+        if (keepForDays != null && (keepForDays < 0 || keepForDays > MAX_KEEP_DAYS)) {
+            throw new IllegalArgumentException("Keeps for 0 to " + MAX_KEEP_DAYS + " days");
+        }
+        if (!java.util.Objects.equals(keepForDays, current.getKeepForDays())) {
+            // the model's reasoning was for its own number
+            current.setKeepForNote(null);
+        }
+        current.setKeepForDays(keepForDays);
+        return loaded(save(current));
+    }
+
+    @Override
+    @CommonTx
+    public Batch keepFor(Batch batch, int days, StoragePlace place, String note) throws Exception {
+        if (days < 0 || days > MAX_KEEP_DAYS) {
+            throw new IllegalArgumentException("Keeps for 0 to " + MAX_KEEP_DAYS + " days");
+        }
+        Batch current = open(batch);
+        current.setKeepForDays(days);
+        if (place != null) {
+            current.setPlace(place);
+        }
+        current.setKeepForNote(note == null || note.isBlank() ? null : note.strip());
+        return loaded(save(current));
+    }
+
+    @Override
+    @CommonTxReadOnly
+    public Double remaining(Batch batch) throws Exception {
+        Batch current = find(batch);
+        if (current.getRemaining() == null) {
+            return null;
+        }
+        long after = current.getWeighedAfter() == null ? Long.MIN_VALUE : current.getWeighedAfter();
+        double taken = 0;
+        for (DiaryEntry entry : entryRepository.findByFood(current.getOwner(), current.getRecipe())) {
+            if (entry.getBatch() != null && current.getId().equals(entry.getBatch().getId()) && entry.getId() > after
+                    && !entry.isPlanned() && entry.getGrams() != null) {
+                taken += entry.getGrams();
+            }
+        }
+        return Math.max(0, current.getRemaining() - taken);
+    }
+
+    @Override
+    public double net(Batch batch, double scale, boolean withLid) {
+        Cookware container = batch.getCookware();
+        return container == null ? Math.max(0, scale) : container.netWeight(scale, withLid);
+    }
+
+    @Override
+    @CommonTx
+    public Batch weigh(Batch batch, double scale, boolean withLid, Cookware moveTo) throws Exception {
+        if (scale < 0) {
+            throw new IllegalArgumentException("The scale shows a weight");
+        }
+        Batch current = open(batch);
+        if (moveTo != null) {
+            current.setCookware(own(moveTo));
+        }
+        current.setRemaining(net(current, scale, withLid));
+        current.setWeighedAfter(getRepository().lastEntryId());
+        return loaded(save(current));
+    }
+
+    @Override
+    @CommonTx
+    public DiaryEntry logRemaining(LocalDate day, Batch batch, double scale, boolean withLid, String mealGroup,
+                                   String time) throws Exception {
+        Batch current = open(batch);
+        Double before = remaining(current);
+        if (before == null) {
+            throw new IllegalArgumentException("How much was left is not known: weigh it first");
+        }
+        double left = net(current, scale, withLid);
+        double eaten = before - left;
+        if (eaten <= 0) {
+            throw new IllegalArgumentException("There is not less left than before");
+        }
+        DiaryEntry entry = diaryService.add(day, current.getRecipe(), Math.round(eaten * 10) / 10.0, null, mealGroup,
+                time, MatchMethod.MANUAL, false);
+        current.setRemaining(left);
+        current.setWeighedAfter(getRepository().lastEntryId());
+        save(current);
+        return entry;
     }
 
     @Override
@@ -50,7 +223,74 @@ public class BatchServiceImpl extends ExtendableServiceImpl<Batch, BatchReposito
         }
         Batch current = find(batch);
         current.setStatus(status);
-        current.setClosedOn(day);
-        return save(current);
+        current.setClosedOn(day == null ? today() : day);
+        return loaded(save(current));
+    }
+
+    @Override
+    @CommonTxReadOnly
+    public boolean isExpired(Batch batch) throws Exception {
+        return batch != null && batch.isExpired(today());
+    }
+
+    @Override
+    @CommonTxReadOnly
+    public Set<Long> hiddenRecipes() throws Exception {
+        LocalDate today = today();
+        // each recipe's last batch decides
+        Map<Long, Batch> last = new HashMap<>();
+        for (Batch batch : getRepository().findAll(currentUser)) {
+            last.merge(batch.getRecipe().getId(), batch, (a, b) -> b.getId() > a.getId() ? b : a);
+        }
+        Set<Long> hidden = new HashSet<>();
+        for (Map.Entry<Long, Batch> entry : last.entrySet()) {
+            Batch batch = entry.getValue();
+            if (batch.isExpired(today) || batch.getStatus() == BatchStatus.DISCARDED) {
+                hidden.add(entry.getKey());
+            }
+        }
+        return hidden;
+    }
+
+    /** The batch with its recipe and container loaded, to be read outside the transaction. */
+    private static Batch loaded(Batch batch) {
+        if (batch != null) {
+            Hibernate.initialize(batch.getRecipe());
+            Hibernate.initialize(batch.getCookware());
+        }
+        return batch;
+    }
+
+    private static List<Batch> loaded(List<Batch> batches) {
+        batches.forEach(BatchServiceImpl::loaded);
+        return batches;
+    }
+
+    /** The user's batch as stored, still open. */
+    private Batch open(Batch batch) throws Exception {
+        Batch current = find(batch);
+        if (current == null || current.getOwner() == null || !current.getOwner().getId().equals(currentUser.getId())) {
+            throw new IllegalArgumentException("Not a batch of the user");
+        }
+        if (current.getStatus() != BatchStatus.OPEN) {
+            throw new IllegalArgumentException("The batch is closed");
+        }
+        return current;
+    }
+
+    /** The user's piece of cookware, {@code null} for none. */
+    private Cookware own(Cookware piece) throws Exception {
+        if (piece == null) {
+            return null;
+        }
+        Cookware current = cookwareService.find(piece);
+        if (current == null || current.getOwner() == null || !current.getOwner().getId().equals(currentUser.getId())) {
+            throw new IllegalArgumentException("Not a piece of the user's cookware");
+        }
+        return current;
+    }
+
+    private LocalDate today() throws Exception {
+        return settingService.getOrCreate(UserSetting.class).dayOf(LocalDateTime.now());
     }
 }

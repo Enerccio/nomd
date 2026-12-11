@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/StorageRequest.schema.json",
+  "title": "StorageRequest",
+  "description": "A turn of gauging how long a stored recipe keeps.",
+  "type": "object",
+  "required": [
+    "food",
+    "messages"
+  ],
+  "properties": {
+    "food": {
+      "type": "string",
+      "description": "The recipe (stored now when it is not)."
+    },
+    "messages": {
+      "type": "array",
+      "items": {
+        "$ref": "ChatMessage.schema.json"
+      }
+    }
+  }
+}

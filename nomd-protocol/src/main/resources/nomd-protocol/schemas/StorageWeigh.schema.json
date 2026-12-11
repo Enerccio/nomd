@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/StorageWeigh.schema.json",
+  "title": "StorageWeigh",
+  "description": "What the scale shows with the food in its container: what is left is set, nothing is logged.",
+  "type": "object",
+  "required": [
+    "scale"
+  ],
+  "properties": {
+    "scale": {
+      "type": "number",
+      "description": "Grams on the scale, the container on it."
+    },
+    "withLid": {
+      "type": "boolean",
+      "description": "The container's lid is on the scale too."
+    },
+    "moveTo": {
+      "type": "string",
+      "description": "The piece the food was moved into, which becomes its container."
+    }
+  }
+}

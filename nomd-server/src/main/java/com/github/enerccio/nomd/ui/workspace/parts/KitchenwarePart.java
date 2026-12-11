@@ -1,5 +1,10 @@
 package com.github.enerccio.nomd.ui.workspace.parts;
 
+import java.time.format.FormatStyle;
+import java.time.format.DateTimeFormatter;
+import java.time.LocalDate;
+import com.github.enerccio.nomd.domain.service.BatchService;
+import com.github.enerccio.nomd.domain.model.impl.Batch;
 import com.github.enerccio.nomd.ui.components.CookwarePhotos;
 import com.github.enerccio.llm.commons.CssStyles;
 import com.github.enerccio.llm.commons.domain.model.impl.Resource;
@@ -42,9 +47,11 @@ import java.io.IOException;
 import java.util.List;
 
 /**
- * The user's kitchenware: a list of the pieces with their photos and empty weights, and the one picked (or a new one)
+ * The user's kitchenware: the stored recipes (what is in the fridge and the freezer: where, what is left, until when; a
+ * click opens the recipe), a list of the pieces with their photos and empty weights, and the one picked (or a new one)
  * in an editor beside it: name, photo, empty weight and the lid's. A piece can also be read from photos by the
- * language model ({@link KitchenwarePhotoDialog}).
+ * language model ({@link KitchenwarePhotoDialog}); the weighing calculator ({@link WeighingDialog}) takes a piece's
+ * weight off the scale's.
  */
 @Configurable
 @Extendable
@@ -60,6 +67,12 @@ public class KitchenwarePart implements WorkspaceComponent {
 
     @Autowired
     private ResourceService resourceService;
+
+    @Autowired
+    private BatchService batchService;
+
+    private final Grid<Batch> stored = new Grid<>();
+    private final Span storedEmpty = new Span();
 
     private final Workspace workspace;
     private final Grid<Cookware> pieces = new Grid<>();
@@ -86,7 +99,10 @@ public class KitchenwarePart implements WorkspaceComponent {
             locals = {@APILocals(name = "hint", type = Span.class),
                     @APILocals(name = "create", type = Button.class),
                     @APILocals(name = "fromPhotos", type = Button.class),
+                    @APILocals(name = "calculator", type = Button.class),
                     @APILocals(name = "buttons", type = Div.class),
+                    @APILocals(name = "storedTitle", type = Span.class),
+                    @APILocals(name = "storedBlock", type = Div.class),
                     @APILocals(name = "list", type = Div.class),
                     @APILocals(name = "layout", type = Div.class)})
     public Component create() throws Exception {
@@ -96,7 +112,9 @@ public class KitchenwarePart implements WorkspaceComponent {
                 e -> edit(new Cookware()));
         Button fromPhotos = new Button(loc.getValue(NM_L.LABEL_PIECE_FROM_PHOTOS), VaadinIcon.CAMERA.create(),
                 e -> new KitchenwarePhotoDialog(this::readFromPhotos).open());
-        Div buttons = new Div(create, fromPhotos);
+        Button calculator = new Button(loc.getValue(NM_L.LABEL_WEIGHING_CALCULATOR), VaadinIcon.SCALE.create(),
+                e -> new WeighingDialog(this::refreshQuietly).open());
+        Div buttons = new Div(create, fromPhotos, calculator);
         buttons.addClassName(NomdCssStyles.KITCHENWARE_BUTTONS);
         pieces.addComponentColumn(this::thumbnail).setWidth("4.5em").setFlexGrow(0);
         pieces.addColumn(Cookware::getName).setHeader(loc.getValue(L.LABEL_NAME)).setFlexGrow(1);
@@ -109,11 +127,29 @@ public class KitchenwarePart implements WorkspaceComponent {
         pieces.addItemClickListener(e -> edit(e.getItem()));
         empty.setText(loc.getValue(NM_L.MSG_NO_KITCHENWARE));
         empty.addClassName(NomdCssStyles.DASHBOARD_HINT);
+        Span storedTitle = new Span(loc.getValue(NM_L.LABEL_STORED_FOOD));
+        storedTitle.addClassName(NomdCssStyles.SUPPLEMENTS_TITLE);
+        stored.addColumn(batch -> batch.getRecipe().displayName(loc.getCurrentLanguage().code()))
+                .setHeader(loc.getValue(L.LABEL_NAME)).setFlexGrow(1);
+        stored.addColumn(this::where).setHeader(loc.getValue(NM_L.LABEL_STORAGE_PLACE)).setAutoWidth(true)
+                .setFlexGrow(0);
+        stored.addColumn(batch -> day(batch.getCookedOn())).setHeader(loc.getValue(NM_L.LABEL_MADE_ON))
+                .setAutoWidth(true).setFlexGrow(0);
+        stored.addComponentColumn(this::useBy).setHeader(loc.getValue(NM_L.LABEL_USE_BY)).setAutoWidth(true)
+                .setFlexGrow(0);
+        stored.addColumn(this::left).setHeader(loc.getValue(NM_L.LABEL_LEFT)).setAutoWidth(true).setFlexGrow(0);
+        stored.addThemeVariants(GridVariant.LUMO_COMPACT, GridVariant.LUMO_WRAP_CELL_CONTENT);
+        stored.setAllRowsVisible(true);
+        stored.addItemClickListener(e -> workspace.openFood(e.getItem().getRecipe()));
+        storedEmpty.setText(loc.getValue(NM_L.MSG_NOTHING_STORED));
+        storedEmpty.addClassName(NomdCssStyles.DASHBOARD_HINT);
+        Div storedBlock = new Div(storedTitle, stored, storedEmpty);
+        storedBlock.addClassName(NomdCssStyles.KITCHENWARE_STORED);
         Div list = new Div(hint, buttons, pieces, empty);
         list.addClassName(NomdCssStyles.SUPPLEMENTS_LIST);
 
         createEditor();
-        Div layout = new Div(list, editor);
+        Div layout = new Div(storedBlock, list, editor);
         layout.addClassNames(NomdCssStyles.SUPPLEMENTS_PART, CssStyles.OVERFLOW_AUTO);
         refresh();
         return layout;
@@ -171,12 +207,84 @@ public class KitchenwarePart implements WorkspaceComponent {
     @Override
     @PublicAPI(from = "0.1.0",
             returns = @APIReturn(type = void.class),
-            locals = {@APILocals(name = "all", type = List.class)})
+            locals = {@APILocals(name = "all", type = List.class),
+                    @APILocals(name = "open", type = List.class)})
     public void refresh() throws Exception {
         List<Cookware> all = cookwareService.findPieces();
         pieces.setItems(all);
         pieces.setVisible(!all.isEmpty());
         empty.setVisible(all.isEmpty());
+        List<Batch> open = batchService.findOpen().stream().filter(b -> !b.getRecipe().isDeleted()).toList();
+        stored.setItems(open);
+        stored.setVisible(!open.isEmpty());
+        storedEmpty.setVisible(open.isEmpty());
+    }
+
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            locals = {@APILocals(name = "e", type = Exception.class)})
+    private void refreshQuietly() {
+        try {
+            refresh();
+        } catch (Exception e) {
+            UIUtils.internalServerError(loc, e);
+        }
+    }
+
+    /** Where a stored recipe is: the fridge or the freezer, and its container. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = String.class),
+            parameters = {@APIParameter(name = "batch", type = Batch.class)},
+            locals = {@APILocals(name = "place", type = String.class)})
+    private String where(Batch batch) {
+        String place = loc.getValue(batch.getPlace() == null ? NM_L.ENUM_STORAGE_PLACE_FRIDGE : batch.getPlace().getLabel());
+        return batch.getCookware() == null || batch.getCookware().isDeleted() ? place
+                : place + " · " + batch.getCookware().getName();
+    }
+
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = String.class),
+            parameters = {@APIParameter(name = "day", type = LocalDate.class)})
+    private String day(LocalDate day) {
+        return day == null ? "–" : day.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)
+                .withLocale(loc.getLocale()));
+    }
+
+    /** The use-by day, marked once it has passed. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = Component.class),
+            parameters = {@APIParameter(name = "batch", type = Batch.class)},
+            locals = {@APILocals(name = "text", type = Span.class)})
+    private Component useBy(Batch batch) {
+        Span text = new Span(day(batch.getUseBy()));
+        try {
+            if (batchService.isExpired(batch)) {
+                text.setText(day(batch.getUseBy()) + " · " + loc.getValue(NM_L.MSG_EXPIRED_TAG));
+                text.addClassName(NomdCssStyles.RECIPE_STORAGE_EXPIRED);
+            }
+        } catch (Exception e) {
+            // shown as not expired
+        }
+        return text;
+    }
+
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = String.class),
+            parameters = {@APIParameter(name = "batch", type = Batch.class)},
+            locals = {@APILocals(name = "e", type = Exception.class)})
+    private String left(Batch batch) {
+        try {
+            return grams(batchService.remaining(batch));
+        } catch (Exception e) {
+            return "–";
+        }
+    }
+
+    /** For tests: the stored recipes listed. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = List.class))
+    public List<Batch> storedForTest() {
+        return stored.getListDataView().getItems().toList();
     }
 
     @Override

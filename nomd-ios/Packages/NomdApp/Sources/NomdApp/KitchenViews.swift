@@ -346,6 +346,8 @@ struct CookwareFromPhotoView: View {
 struct WeighCalculator: View {
     @Environment(AppModel.self) private var model
     @Binding var result: Double?
+    /// The piece, what the scale shows and whether the lid is on it, as they change.
+    var reading: (String?, Double?, Bool) -> Void = { _, _, _ in }
     @State private var pieces: [Cookware] = []
     @State private var piece: String?
     @State private var scale: Double?
@@ -379,20 +381,64 @@ struct WeighCalculator: View {
     private var chosen: Cookware? { pieces.first { $0.id == piece } }
 
     private func compute() {
-        guard let scale else { result = nil; return }
+        guard let scale else { result = nil; reading(piece, nil, withLid); return }
         let empty = chosen?.emptyWeight ?? 0
         let lid = withLid ? chosen?.lidWeight ?? 0 : 0
         result = max(0, scale - empty - lid)
+        reading(piece, scale, withLid)
     }
 }
 
-/// The calculator alone (More).
+/// The calculator alone (More): what the food weighs, which can be set as what is left of a stored recipe (moved
+/// into the piece weighed).
 struct WeighView: View {
+    @Environment(AppModel.self) private var model
     @State private var result: Double?
+    @State private var piece: String?
+    @State private var scale: Double?
+    @State private var withLid = false
+    @State private var stored: [Storage] = []
+    @State private var recipe: String?
+    @State private var done: String?
 
     var body: some View {
-        Form { WeighCalculator(result: $result) }
-            .navigationTitle("Weighing")
+        Form {
+            WeighCalculator(result: $result) { piece, scale, withLid in
+                self.piece = piece
+                self.scale = scale
+                self.withLid = withLid
+                done = nil
+            }
+            if !stored.isEmpty {
+                Section {
+                    Picker("What is left of", selection: $recipe) {
+                        Text("None").tag(String?.none)
+                        ForEach(stored, id: \.id) { Text($0.name).tag(Optional($0.food)) }
+                    }
+                    AsyncButton("Set what is left") { await setLeft() }
+                        .disabled(recipe == nil || scale == nil)
+                } footer: {
+                    if let done { Text(done) } else {
+                        Text("The stored recipe is now in the pot picked (none: no container) with this much left. Nothing is logged.")
+                    }
+                }
+            }
+        }
+        .navigationTitle("Weighing")
+        .task { stored = (try? await model.api.stored()) ?? [] }
+    }
+
+    private func setLeft() async {
+        guard let recipe, let scale, let storage = stored.first(where: { $0.food == recipe }) else { return }
+        do {
+            _ = try await model.api.changeStorage(recipe, StorageInput(cookware: piece, place: storage.place,
+                                                                       madeOn: storage.madeOn, keepForDays: storage.keepForDays))
+            let now = try await model.api.weighStorage(recipe, StorageWeigh(scale: scale, withLid: withLid))
+            done = now.statusText
+            stored = (try? await model.api.stored()) ?? stored
+        } catch {
+            model.report(error)
+        }
     }
 }
 

@@ -86,7 +86,10 @@ The window **Add food** has:
   **Add an ingredient** of a recipe, in supplements and on the phone. Every word you type has to start a word of the name, brand or aliases of
   the food, so `sunk` finds `Šunka`, accents do not matter and a plural finds the singular (`pancakes`, `Pancake`); when no food has them all, the foods with all but one (else any)
 are offered, and a mistyped word is corrected first (`chese` finds `cheese`). A barcode (8 to 14 digits) finds its product. Names are searched in your language when the administrator translated the
-  database.
+  database. A [stored recipe](../foods/recipes.md#storage) past its use-by day, or one you threw away, is left out; tick **Show
+  expired recipes** under the field to find it. Found that way it says *expired* in the list.
+- For a stored recipe, a line under the food says where it is and what is left: *Fridge · Blue pot · 640 g left · use by Dec 14,
+  2026*, in red when it is past its use-by day. Logging it takes the amount from what is left.
 - **Amount** and **Unit**: grams, or one of the food's portions (`slice`, `cup`), or `tablet` for a supplement. A food is offered
   in the amount you logged it in last time (your own foods), else in its default portion, else in 100 g. Switching the unit keeps
   the weight: 100 g becomes `2 × slice` when a slice is 50 g. Under the fields the weight in grams of the portions you typed,
@@ -102,6 +105,14 @@ are offered, and a mistyped word is corrected first (`chese` finds `cheese`). A 
 
 **Save** adds the entry at the end of the group, **Cancel** closes the window. The window asks you to **Pick a food first** when
 there is none.
+
+#### Weighing what is left
+
+A stored recipe whose remaining weight is known can be logged by weighing what is left instead of what you took: you eat from the
+pot or the box and put it back on the scale. Tick **Weigh what is left**; the amount becomes **What is left**, what the scale
+shows (with the container on it, tick **With lid** when its lid is on). Under it nomd writes *Left 520 g, so 120 g eaten*, and the
+rings show the 120 g. **Save** logs the difference and sets what is left to the new weight. It refuses a weight that is not less
+than what was left.
 
 A food of a database that has no value for a nutrient counts as unknown, never as zero: its calories and macronutrients show as
 `–` where the database has none.

@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/StorageStatus.schema.json",
+  "title": "StorageStatus",
+  "description": "A stored recipe still there (open), eaten up (finished) or thrown away (discarded).",
+  "type": "string",
+  "enum": [
+    "open",
+    "finished",
+    "discarded"
+  ]
+}

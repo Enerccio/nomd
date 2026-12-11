@@ -31,6 +31,8 @@ struct FoodSearchView: View {
     @State private var creating: Creating?
     /// The food just made, picked once its sheet is gone.
     @State private var made: FoodSummary?
+    /// Logging finds recipes past their use-by day (or thrown away) only when asked to.
+    @State private var showExpired = false
 
     var body: some View {
         NomdNavigation {
@@ -48,12 +50,17 @@ struct FoodSearchView: View {
                     }
                 }
                 Section {
-                    ForEach(query.isEmpty && barcode == nil ? recent : results, id: \.id) { food in
+                    ForEach((query.isEmpty && barcode == nil ? recent : results).filter(shown), id: \.id) { food in
                         Button { chosen = food } label: { FoodRow(food: food) }
                             .buttonStyle(.plain)
                     }
                 } header: {
                     if query.isEmpty && barcode == nil && !recent.isEmpty { Text("Logged before") }
+                }
+                if logs {
+                    Section {
+                        Toggle("Show expired recipes", isOn: $showExpired)
+                    }
                 }
                 if creates {
                     Section {
@@ -84,7 +91,7 @@ struct FoodSearchView: View {
                         .accessibilityLabel("Scan a barcode")
                 }
             }
-            .task(id: query) {
+            .task(id: "\(query)\(showExpired)") {
                 guard !query.trimmingCharacters(in: .whitespaces).isEmpty else {
                     results = []
                     return
@@ -95,7 +102,7 @@ struct FoodSearchView: View {
                 searching = true
                 defer { searching = false }
                 do {
-                    results = try await model.api.search(query)
+                    results = try await model.api.search(query, hideExpired: logs && !showExpired)
                     offline = false
                 } catch {
                     if model.offline {
@@ -159,6 +166,16 @@ struct FoodSearchView: View {
         }
     }
 
+    private var logs: Bool {
+        if case .log = mode { return true }
+        return false
+    }
+
+    /// A stored recipe past its use-by day only when asked for (logging).
+    private func shown(_ food: FoodSummary) -> Bool {
+        !logs || showExpired || food.storage?.expired != true
+    }
+
     private var creates: Bool {
         if case .pick(_, true, _) = mode { return true }
         return false
@@ -215,6 +232,10 @@ struct AddEntryView: View {
     @State private var time = ""
 
     @State private var planned = false
+    /// A stored recipe logged by weighing what is left: the amount is what the scale shows.
+    @State private var byRemaining = false
+    @State private var scale: Double?
+    @State private var withLid = false
 
     init(food: FoodSummary, day: String, group: String, groups: [MealGroup], done: @escaping () -> Void) {
         self.food = food
@@ -239,14 +260,42 @@ struct AddEntryView: View {
                         }
                     }
                     NavigationLink("Values and details") { FoodDetailView(id: food.id) }
+                    if let storage = food.storage {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(storage.whereText).font(.caption).foregroundStyle(.secondary)
+                            Text(storage.statusText).font(.caption)
+                                .foregroundStyle(storage.expired ? .red : .secondary)
+                                .fontWeight(storage.expired ? .semibold : .regular)
+                        }
+                        if storage.remaining != nil {
+                            Toggle("Weigh what is left", isOn: $byRemaining)
+                        }
+                    }
                 }
-                AmountSection(food: food, amount: $amount, portion: $portion)
+                if byRemaining, let storage = food.storage {
+                    Section {
+                        NumberField(title: storage.cookware == nil ? "What is left" : "The scale shows", value: $scale, unit: "g")
+                        if storage.cookware?.lidWeight != nil {
+                            Toggle("With the lid", isOn: $withLid)
+                        }
+                    } footer: {
+                        if let eaten = eaten(storage), let left = left(storage) {
+                            Text("Left \(Format.grams(left)), so \(Format.grams(max(0, eaten))) eaten")
+                        } else {
+                            Text("Weigh what is left in its container instead of what you took: the difference from what was left is logged.")
+                        }
+                    }
+                } else {
+                    AmountSection(food: food, amount: $amount, portion: $portion)
+                }
                 Section {
                     // the day, as it may not be today (a food's Log goes to the day the diary is on)
                     LabeledContent("Day", value: Days.title(day, today: Days.local(Date())))
                     GroupPicker(groups: groups, group: $group)
                     TimeField(time: $time)
-                    PlannedToggle(planned: $planned, ahead: Days.isAhead(day))
+                    if !byRemaining {
+                        PlannedToggle(planned: $planned, ahead: Days.isAhead(day))
+                    }
                 }
             }
             .navigationTitle("Log")
@@ -255,6 +304,16 @@ struct AddEntryView: View {
                 ToolbarItem(placement: .cancellationAction) { Button("Back") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
                     AsyncButton("Log") {
+                        if byRemaining {
+                            guard let scale else { return }
+                            let input = EntryInput(food: food.id, amount: scale, mealGroup: group.isEmpty ? nil : group,
+                                                   time: time.isEmpty ? nil : time, withLid: withLid)
+                            if await model.attempt({ _ = try await model.api.logRemaining(day, input) }) {
+                                model.diaryChanged()
+                                done()
+                            }
+                            return
+                        }
                         guard let amount else { return }
                         let input = EntryInput(food: food.id, amount: amount, portion: portion, mealGroup: group.isEmpty ? nil : group,
                                                time: time.isEmpty ? nil : time, planned: planned || Days.isAhead(day) ? true : nil)
@@ -263,11 +322,26 @@ struct AddEntryView: View {
                             done()
                         }
                     }
-                    .disabled((amount ?? 0) <= 0)
+                    .disabled(byRemaining ? (food.storage.flatMap(eaten) ?? 0) <= 0 : (amount ?? 0) <= 0)
                 }
             }
         }
         .presentationDetents([.large])
+    }
+}
+
+extension AddEntryView {
+    /// What is left by the scale: less the container (and its lid), the whole of it without one.
+    func left(_ storage: Storage) -> Double? {
+        guard let scale else { return nil }
+        guard let piece = storage.cookware else { return max(0, scale) }
+        return max(0, scale - (piece.emptyWeight ?? 0) - (withLid ? piece.lidWeight ?? 0 : 0))
+    }
+
+    /// What was eaten: what was left before less what is left now.
+    func eaten(_ storage: Storage) -> Double? {
+        guard let before = storage.remaining, let now = left(storage) else { return nil }
+        return before - now
     }
 }
 

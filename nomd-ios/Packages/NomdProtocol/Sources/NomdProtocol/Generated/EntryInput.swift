@@ -15,13 +15,19 @@ public struct EntryInput: Codable, Hashable, Sendable {
     public var time: String?
     /// Logs it as planned, not eaten yet. On a day after the user's today it is planned anyway.
     public var planned: Bool?
+    /// amount is what the scale shows of what is left of the stored recipe, in its container: the difference from what was left is logged (in grams), and the storage weighed with it.
+    public var remaining: Bool?
+    /// With remaining: the container's lid is on the scale.
+    public var withLid: Bool?
 
-    public init(food: String, amount: Double, portion: String? = nil, mealGroup: String? = nil, time: String? = nil, planned: Bool? = nil) {
+    public init(food: String, amount: Double, portion: String? = nil, mealGroup: String? = nil, time: String? = nil, planned: Bool? = nil, remaining: Bool? = nil, withLid: Bool? = nil) {
         self.food = food
         self.amount = amount
         self.portion = portion
         self.mealGroup = mealGroup
         self.time = time
         self.planned = planned
+        self.remaining = remaining
+        self.withLid = withLid
     }
 }

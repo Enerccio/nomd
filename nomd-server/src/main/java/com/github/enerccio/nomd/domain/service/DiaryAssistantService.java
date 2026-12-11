@@ -6,6 +6,7 @@ import com.github.enerccio.nomd.domain.assistant.DiaryTemplateData;
 import com.github.enerccio.nomd.domain.collections.Nutrient;
 import com.github.enerccio.nomd.domain.collections.ReviewPeriod;
 import com.github.enerccio.nomd.domain.model.impl.DiaryEntry;
+import com.github.enerccio.nomd.domain.model.impl.Batch;
 import com.github.enerccio.nomd.domain.model.impl.Cookware;
 import com.github.enerccio.nomd.domain.model.impl.LabReport;
 import com.github.enerccio.nomd.domain.model.impl.Food;
@@ -171,6 +172,20 @@ public interface DiaryAssistantService {
      */
     LabReportAnswer labReportFromDocuments(AI ai, LLMChatMessage message, Progress progress, BooleanSupplier cancelled)
             throws Exception;
+
+    /** The gauge of a stored recipe: the model's answer and the storage as it left it. */
+    record StorageAnswer(String text, Batch storage) {
+    }
+
+    /**
+     * Gauges how long a stored recipe keeps: a conversation (the last {@link #MAX_CHAT_HISTORY} messages, the last one
+     * the user's) with the recipe's name, ingredients and storage in the system prompt; the model sets the days (and the
+     * place) with {@code set_keeps_for}. The recipe is stored first when it is not. Waits for the answer.
+     *
+     * @throws java.util.concurrent.CancellationException when it was cancelled
+     */
+    StorageAnswer gaugeStorage(AI ai, Food recipe, List<LLMChatMessage> conversation, Progress progress,
+                               BooleanSupplier cancelled) throws Exception;
 
     /** What reading cookware from photos gave: the model's answer and the pieces it saved. */
     record CookwareAnswer(String text, List<Cookware> saved) {

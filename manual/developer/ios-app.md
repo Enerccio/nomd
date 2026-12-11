@@ -31,7 +31,7 @@ not in git. The app target is only a shell (`App/NomdAppMain.swift`) around thre
 |---|---|---|
 | `NomdProtocol` | the records of the schemas: `Codable` structs and enums, **generated, never edited** | iOS 17, macOS 14 |
 | `NomdClient` | the HTTP client and the login (`NomdClient`, an actor), the credential store, the Apple Health sync logic; tests with `swift test` | iOS 17, macOS 14 |
-| `NomdApp` | the screens (`RootView`, `DiaryView`, `FoodsView`, `FoodSearchView`, `RecipeEditorView`, `AssistantViews`, `KitchenViews`, `ProfileViews`, `HealthView`, `LoginView`, `AppleHealth`, `Capture`, `AppModel`, `Support`); iOS only | iOS 17 |
+| `NomdApp` | the screens (`RootView`, `DiaryView`, `FoodsView`, `FoodSearchView`, `RecipeEditorView`, `AssistantViews`, `KitchenViews`, `StorageViews`, `ProfileViews`, `HealthView`, `LoginView`, `AppleHealth`, `Capture`, `AppModel`, `Support`); iOS only | iOS 17 |
 
 Dependencies: `NomdApp` depends on `NomdProtocol` and `NomdClient`; `NomdClient` depends on `NomdProtocol`. The logic that can be
 tested without a phone lives in `NomdClient` (it builds on the Mac), so `NomdApp` stays a thin layer of views. The root is a

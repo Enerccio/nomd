@@ -330,6 +330,24 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_TOTAL, "合計");
         setValue(NM_L.LABEL_SHARE_OF_TOTAL, "割合");
         setValue(NM_L.LABEL_NOT_ACCOUNTED_FOR, "材料で説明できない分");
+        setValue(NM_L.LABEL_DAYS_UNIT, "日");
+        setValue(NM_L.LABEL_EATEN_UP, "食べ切った");
+        setValue(NM_L.LABEL_GAUGE_WITH_AI, "AIで見積もる");
+        setValue(NM_L.LABEL_KEEPS_FOR, "保存できる日数");
+        setValue(NM_L.LABEL_MADE_ON, "作った日");
+        setValue(NM_L.LABEL_NO_CONTAINER, "容器なし");
+        setValue(NM_L.LABEL_SET_LEFT, "残りとして設定");
+        setValue(NM_L.LABEL_SET_LEFT_OF, "残りの料理");
+        setValue(NM_L.LABEL_SHOW_EXPIRED, "期限切れのレシピも表示");
+        setValue(NM_L.LABEL_STORAGE, "保存");
+        setValue(NM_L.LABEL_STORAGE_PLACE, "保存場所");
+        setValue(NM_L.LABEL_STORE, "保存する");
+        setValue(NM_L.LABEL_STORED_FOOD, "保存中の料理");
+        setValue(NM_L.LABEL_THROWN_AWAY, "捨てた");
+        setValue(NM_L.LABEL_USE_BY, "消費期限");
+        setValue(NM_L.LABEL_WEIGHING_CALCULATOR, "計量計算");
+        setValue(NM_L.LABEL_WEIGH_LEFT, "残りを量る");
+        setValue(NM_L.LABEL_WHAT_IS_LEFT, "残りの重さ");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "アンインストール済み");
@@ -631,6 +649,9 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.ENUM_LAB_MARKER_TESTOSTERONE, "テストステロン");
         setValue(NM_L.ENUM_LAB_MARKER_CORTISOL, "コルチゾール");
         setValue(NM_L.ENUM_LAB_MARKER_SELENIUM, "セレン");
+        setValue(NM_L.ENUM_STORAGE_PLACE_FRIDGE, "冷蔵庫");
+        setValue(NM_L.ENUM_STORAGE_PLACE_FREEZER, "冷凍庫");
+        setValue(NM_L.ENUM_STORAGE_PLACE_ROOM, "常温");
 
         // --- ERROR ---
         setValue(NM_L.ERROR_EXTENSION_INSTALL_FAILED, "拡張機能の読み込みに失敗しました：%s");
@@ -679,6 +700,7 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.ERROR_LAB_RESULT_NO_MARKER, "値のある結果すべてにマーカーを選んでください。");
         setValue(NM_L.ERROR_MARKER_IN_USE, "%s はどこかの検査結果で使われています。先にその結果を削除してください。");
         setValue(NM_L.ERROR_MARKER_NAME_EMPTY, "マーカーには名前が必要です。");
+        setValue(NM_L.ERROR_NOT_LESS_LEFT, "前より減っていません。もう一度量るか、食べた量を記録してください。");
 
         // --- MSG ---
         setValue(NM_L.MSG_EXTENSION_INSTALLED_SUCCESS, "拡張機能を読み込みました。");
@@ -934,6 +956,19 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_NO_SOURCES, "どの食品にも含まれていません。");
         setValue(NM_L.MSG_NUTRIENT_SOURCES_HINT, "栄養素をダブルクリックすると、どの食品から来ているかが表示されます。");
         setValue(NM_L.MSG_SEARCH_CORRECTED, "「%s」の結果を表示しています。");
+        setValue(NM_L.MSG_EXPIRED_TAG, "期限切れ");
+        setValue(NM_L.MSG_FOOD_WEIGHS, "料理の重さ：%s");
+        setValue(NM_L.MSG_GAUGE_FIRST, "どのくらい日持ちしますか？");
+        setValue(NM_L.MSG_GAUGE_HINT, "言語モデルが材料と調理・保存のしかたから日持ちする日数を見積もります。冷凍したときは伝えてください。");
+        setValue(NM_L.MSG_GAUGE_PLACEHOLDER, "調理・保存のしかた、または冷凍したこと");
+        setValue(NM_L.MSG_NOTHING_STORED, "保存中の料理はありません。レシピのページで保存すると、残りと日持ちを確認できます。");
+        setValue(NM_L.MSG_NOT_STORED, "保存されていません。保存すると残りと日持ちを追えます。");
+        setValue(NM_L.MSG_REMAINING_EATEN, "残り %s、食べた量 %s");
+        setValue(NM_L.MSG_STORAGE_EXPIRED, "消費期限切れ（%s）");
+        setValue(NM_L.MSG_STORAGE_KEEPS_UNKNOWN, "日持ちは未設定");
+        setValue(NM_L.MSG_STORAGE_LEFT, "残り %s");
+        setValue(NM_L.MSG_STORAGE_USE_BY, "消費期限 %s");
+        setValue(NM_L.MSG_WEIGH_LEFT_HINT, "取った量ではなく、容器ごと残りを量ります。前の残りとの差が記録されます。");
         setValue(NM_L.DESC_USERNAME, "あなたの名前：アカウントの氏名。ない場合はログイン名。");
         setValue(NM_L.DESC_LANGUAGE, "インターフェースの言語。回答に使う言語です。");
         setValue(NM_L.DESC_TODAY, "今日の日付。");

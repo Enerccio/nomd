@@ -57,17 +57,31 @@ when the lid was on the scale (the box shows only for a piece that has a lid wei
 scale**. Under the field nomd writes the food's weight: *Food: 1,430 g (1,880 g on the scale, less the container).* That is what is
 saved as the recipe's final weight.
 
+## Stored food
+
+Above the pieces, **Stored food** lists the recipes you [stored](foods/recipes.md#storage): the leftovers in the fridge and the freezer.
+Each row has the **Name**, where it is **Kept in** (the fridge, the freezer or room temperature, and its container), the day it was
+**Made on**, the **Use by** day (in red with *expired* once it is past) and what is **Left**. A click on a row opens the recipe. The
+list shows only what is still stored: a recipe eaten up or thrown away leaves it.
+
+## The weighing calculator
+
+**Weighing calculator** (beside **New piece**) works out what the food in a piece weighs. Pick the **Container**, type what the
+scale shows in **Weight on the scale**, and tick **With lid** when the lid is on it. *The food weighs 640 g* is the scale less the piece
+(and its lid), never below zero. Then:
+
+- **Log** opens [Add food](diary/index.md#adding-a-food) with that many grams, for the food you pick: a lunch box packed for
+  work is logged as what is in it.
+- **Set what is left of** a stored recipe: the recipe moves into the piece you weighed, with that much left. Nothing is logged;
+  use it when you move leftovers from the pot into a box.
+
 ## In the iPhone app
 
 The [iPhone app](phone/ios.md#more) has the same list under **More → Kitchenware**, with **New piece** and **From a photo** in the **+** menu.
 It also has the **weighing calculator**, because it is used standing in the kitchen with a spoon in one hand: **More → Weighing
-calculator**.
+calculator**, and the stored recipes: **More → Stored food**.
 
 Pick the **Pot** (or *None*), type what **The scale shows** in grams, and tick **With the lid** when it is on, if the piece has a lid weight.
 **The food weighs** shows the result: the scale less the pot and the lid, never below zero. The same calculator opens from a recipe
-as **Weighed in a pot**, and **Use** puts the result into the recipe's final weight.
-
-!!!warning Not built yet
-Batches (which piece a cooked dish is in now, and how much of it is left), logging a portion by weighing the pot before and after you take it, and the
-calculator in the web workspace are planned but not in nomd yet. In the web, the pot is used only for weighing a recipe.
-!!!
+as **Weighed in a pot**, and **Use** puts the result into the recipe's final weight. Under it, **What is left of** and **Set what is
+left** do the same as in the web for a stored recipe.

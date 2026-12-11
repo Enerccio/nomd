@@ -18,6 +18,7 @@ import com.github.enerccio.nomd.domain.model.impl.settings.UserSetting;
 import com.github.enerccio.nomd.domain.repository.DiaryEntryRepository;
 import com.github.enerccio.nomd.domain.service.TrackingStartService;
 import com.github.enerccio.nomd.domain.service.DiaryDayService;
+import com.github.enerccio.nomd.domain.service.BatchService;
 import com.github.enerccio.nomd.domain.service.DiaryEntryService;
 import com.github.enerccio.nomd.domain.service.FoodService;
 import com.github.enerccio.nomd.domain.webhook.WebhookEvents;
@@ -57,6 +58,11 @@ public class DiaryEntryServiceImpl extends ExtendableServiceImpl<DiaryEntry, Dia
     @Autowired
     @Lazy
     private WebhookEvents webhookEvents;
+
+    // a stored recipe's entries are taken from its storage, which logs into the diary by what is left
+    @Autowired
+    @Lazy
+    private BatchService batchService;
 
     @Override
     @CommonTx
@@ -118,7 +124,8 @@ public class DiaryEntryServiceImpl extends ExtendableServiceImpl<DiaryEntry, Dia
     }
 
     /**
-     * Saves the entry. A database's food the user has their own version of becomes that version; a supplement's entry
+     * Saves the entry. A new entry of a stored recipe is taken from its storage ({@link BatchService#storage}). A
+     * database's food the user has their own version of becomes that version; a supplement's entry
      * keeps the supplement's values as they are when it is first saved with it, so a later change of the supplement
      * leaves the day alone; any other food's entry keeps none (the food's values count).
      */
@@ -136,6 +143,10 @@ public class DiaryEntryServiceImpl extends ExtendableServiceImpl<DiaryEntry, Dia
             }
         }
         keepValues(entry, food);
+        if (entry.getId() == null && entry.getBatch() == null && food != null && food.isRecipe() && !food.isShared()) {
+            // a new entry of a stored recipe is taken from its storage
+            entry.setBatch(batchService.storage(food));
+        }
         return super.save(entry);
     }
 

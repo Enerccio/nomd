@@ -96,6 +96,12 @@ also when you come back to the app after the night.
 scanner: point the camera at the code of a product and the food comes up. If no food has the barcode, the app says so (*No food has the barcode 5901234123457. Make it from photos of its label in Foods,
 or search by its name.*). Pick the food, then the **Amount** in grams or in one of its portions, the meal group and the time, and press **Log**.
 
+A [stored recipe](../foods/recipes.md#storage) past its use-by day, or thrown away, is left out of the search; **Show expired
+recipes** under the results brings it back. A stored recipe shows where it is and what is left, in red when it is past its use-by
+day. **Weigh what is left** logs it by the scale instead of the amount: type what **The scale shows** (or **What is left** without a
+container), tick **With the lid** when it is on, and the footer says *Left 520 g, so 120 g eaten*; **Log** logs the difference. This
+needs the connection: the server works out the difference.
+
 ### Logging by words or photos
 
 **Log by words or photos** opens a chat with the language model. Write what you ate (*2 eggs, a coffee with milk...*), or add photos of the plate, the package or the kitchen scale, then send. The model
@@ -133,6 +139,10 @@ editor, **Back to the original** on that version, **Duplicate** (**Copy as my ow
   a weight from the [calculator](../kitchenware.md#in-the-iphone-app) and puts it in the final weight. **Assistant** (the sparkles in the corner) opens the
   [recipe assistant](../foods/recipes.md#the-recipe-assistant): tell it what goes in, or send a photo of the scale; it changes the recipe, and you press **Save**. The conversation is kept
   on the server with the recipe (**Clear** in the assistant starts it over), so it is there after the app was closed.
+- **A recipe's page** (your own) has **Storage**, as [in the web](../foods/recipes.md#storage): **Store**, then what is left and the
+  use-by day, the **Container**, **Kept in**, **Made on** and **Keeps for** (saved as you change them), **Gauge with AI** (the chat
+  opens asking how long it keeps; tell it how it was cooked or that it went into the freezer), **Weigh what is left**, **Eaten up**
+  and **Thrown away**.
 
 ## Statistics
 
@@ -153,7 +163,8 @@ left moves it to the trash.
 |---|---|
 | **Supplements** | your [supplement stacks](../supplements.md): add a stack (a name, its supplements with doses, the days, the time, **Logs itself**), change or delete it |
 | **Kitchenware** | your [pots and boxes](../kitchenware.md) with their weights, **New piece**, **From a photo** |
-| **Weighing calculator** | what the food in a pot weighs: pick the **Pot** (the list shows their photos; the picked pot's photo opens large on a tap), type what **The scale shows**, tick **With the lid** |
+| **Weighing calculator** | what the food in a pot weighs: pick the **Pot** (the list shows their photos; the picked pot's photo opens large on a tap), type what **The scale shows**, tick **With the lid**; **What is left of** and **Set what is left** move a stored recipe into that pot with that much left |
+| **Stored food** | your [stored recipes](../foods/recipes.md#storage): where each is, what is left and the use-by day (in red once it is past); a tap opens the recipe |
 | **Body and energy** | your [body and daily energy](../settings.md#body-and-daily-energy): sex, age, height, target weight, lean body mass, the BMR equation, the activity level, the calorie limit (manual or from the target weight); **Record the weight**; the computed BMR, TDEE and limit |
 | **Nutrient targets** | your minimums, maximums and upper limits, read only: *Targets are set in the web* |
 | **Apple Health** | the sync with [Apple Health](apple-health.md), on iPhones that have Health |

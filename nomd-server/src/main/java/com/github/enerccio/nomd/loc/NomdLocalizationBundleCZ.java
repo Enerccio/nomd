@@ -330,6 +330,24 @@ public class NomdLocalizationBundleCZ extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_TOTAL, "Celkem");
         setValue(NM_L.LABEL_SHARE_OF_TOTAL, "Podíl");
         setValue(NM_L.LABEL_NOT_ACCOUNTED_FOR, "Nevysvětleno surovinami");
+        setValue(NM_L.LABEL_DAYS_UNIT, "dní");
+        setValue(NM_L.LABEL_EATEN_UP, "Snědeno");
+        setValue(NM_L.LABEL_GAUGE_WITH_AI, "Odhadnout s AI");
+        setValue(NM_L.LABEL_KEEPS_FOR, "Vydrží");
+        setValue(NM_L.LABEL_MADE_ON, "Uvařeno");
+        setValue(NM_L.LABEL_NO_CONTAINER, "Bez nádoby");
+        setValue(NM_L.LABEL_SET_LEFT, "Nastavit zbytek");
+        setValue(NM_L.LABEL_SET_LEFT_OF, "Zbytek z");
+        setValue(NM_L.LABEL_SHOW_EXPIRED, "Zobrazit prošlé recepty");
+        setValue(NM_L.LABEL_STORAGE, "Uskladnění");
+        setValue(NM_L.LABEL_STORAGE_PLACE, "Uloženo v");
+        setValue(NM_L.LABEL_STORE, "Uložit do zásob");
+        setValue(NM_L.LABEL_STORED_FOOD, "Uložené jídlo");
+        setValue(NM_L.LABEL_THROWN_AWAY, "Vyhozeno");
+        setValue(NM_L.LABEL_USE_BY, "Spotřebovat do");
+        setValue(NM_L.LABEL_WEIGHING_CALCULATOR, "Kalkulačka vážení");
+        setValue(NM_L.LABEL_WEIGH_LEFT, "Zvážit zbytek");
+        setValue(NM_L.LABEL_WHAT_IS_LEFT, "Co zbylo");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Odinstalováno");
@@ -631,6 +649,9 @@ public class NomdLocalizationBundleCZ extends TextBundleBase<NM_L> {
         setValue(NM_L.ENUM_LAB_MARKER_TESTOSTERONE, "Testosteron");
         setValue(NM_L.ENUM_LAB_MARKER_CORTISOL, "Kortizol");
         setValue(NM_L.ENUM_LAB_MARKER_SELENIUM, "Selen");
+        setValue(NM_L.ENUM_STORAGE_PLACE_FRIDGE, "Lednice");
+        setValue(NM_L.ENUM_STORAGE_PLACE_FREEZER, "Mrazák");
+        setValue(NM_L.ENUM_STORAGE_PLACE_ROOM, "Pokojová teplota");
 
         // --- ERROR ---
         setValue(NM_L.ERROR_EXTENSION_INSTALL_FAILED, "Rozšíření se nepodařilo načíst: %s");
@@ -679,6 +700,7 @@ public class NomdLocalizationBundleCZ extends TextBundleBase<NM_L> {
         setValue(NM_L.ERROR_LAB_RESULT_NO_MARKER, "Vyberte ukazatel u každého výsledku s hodnotou.");
         setValue(NM_L.ERROR_MARKER_IN_USE, "%s má výsledky ve zprávě: nejdřív je odstraňte.");
         setValue(NM_L.ERROR_MARKER_NAME_EMPTY, "Ukazatel potřebuje název.");
+        setValue(NM_L.ERROR_NOT_LESS_LEFT, "Nezbylo méně než předtím: zvažte znovu, nebo zapište snědené množství.");
 
         // --- MSG ---
         setValue(NM_L.MSG_EXTENSION_INSTALLED_SUCCESS, "Rozšíření bylo úspěšně načteno.");
@@ -934,6 +956,19 @@ public class NomdLocalizationBundleCZ extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_NO_SOURCES, "Žádná z potravin ho neobsahuje.");
         setValue(NM_L.MSG_NUTRIENT_SOURCES_HINT, "Dvojklikem na živinu uvidíte, ze kterých potravin pochází.");
         setValue(NM_L.MSG_SEARCH_CORRECTED, "Výsledky pro „%s“.");
+        setValue(NM_L.MSG_EXPIRED_TAG, "prošlé");
+        setValue(NM_L.MSG_FOOD_WEIGHS, "Jídlo váží %s");
+        setValue(NM_L.MSG_GAUGE_FIRST, "Jak dlouho vydrží?");
+        setValue(NM_L.MSG_GAUGE_HINT, "Jazykový model odhadne podle surovin a toho, jak bylo jídlo uvařeno a uloženo, kolik dní vydrží; řekněte mu, pokud šlo do mrazáku.");
+        setValue(NM_L.MSG_GAUGE_PLACEHOLDER, "Jak bylo uvařeno a uloženo, nebo že šlo do mrazáku");
+        setValue(NM_L.MSG_NOTHING_STORED, "Nic není uloženo. Uložte recept na jeho stránce, abyste viděli zbytek a jak dlouho vydrží.");
+        setValue(NM_L.MSG_NOT_STORED, "Neuloženo. Uložte ho a sledujte zbytek a jak dlouho vydrží.");
+        setValue(NM_L.MSG_REMAINING_EATEN, "Zbývá %s, snědeno tedy %s");
+        setValue(NM_L.MSG_STORAGE_EXPIRED, "Po datu spotřeby (%s)");
+        setValue(NM_L.MSG_STORAGE_KEEPS_UNKNOWN, "Trvanlivost není nastavena");
+        setValue(NM_L.MSG_STORAGE_LEFT, "zbývá %s");
+        setValue(NM_L.MSG_STORAGE_USE_BY, "spotřebovat do %s");
+        setValue(NM_L.MSG_WEIGH_LEFT_HINT, "Zvažte zbytek v jeho nádobě místo toho, co jste si vzali: zapíše se rozdíl oproti předchozímu zbytku.");
         setValue(NM_L.DESC_USERNAME, "Vaše jméno: celé jméno účtu, jinak přihlašovací jméno.");
         setValue(NM_L.DESC_LANGUAGE, "Jazyk rozhraní, ve kterém se má odpovídat.");
         setValue(NM_L.DESC_TODAY, "Dnešní datum.");

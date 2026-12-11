@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/Storage.schema.json",
+  "title": "Storage",
+  "description": "A recipe in storage (the fridge, the freezer): where, since when, how long it keeps and what is left.",
+  "type": "object",
+  "required": [
+    "id",
+    "food",
+    "name",
+    "hasPhoto",
+    "status",
+    "place",
+    "expired"
+  ],
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "food": {
+      "type": "string",
+      "description": "The recipe's id."
+    },
+    "name": {
+      "type": "string",
+      "description": "The recipe's name."
+    },
+    "hasPhoto": {
+      "type": "boolean",
+      "description": "Whether the recipe has a photo."
+    },
+    "status": {
+      "$ref": "StorageStatus.schema.json"
+    },
+    "place": {
+      "$ref": "StoragePlace.schema.json"
+    },
+    "cookware": {
+      "$ref": "Cookware.schema.json",
+      "description": "The container it is in; none: no container (what is left is weighed alone)."
+    },
+    "madeOn": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+      "description": "The day it was made: the days it keeps count from it."
+    },
+    "keepForDays": {
+      "type": "integer",
+      "description": "How many days it keeps from the day it was made; none: not known."
+    },
+    "keepForNote": {
+      "type": "string",
+      "description": "Why it keeps as long (the language model's gauge)."
+    },
+    "useBy": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+      "description": "The last day to eat it."
+    },
+    "expired": {
+      "type": "boolean",
+      "description": "Whether the user's today is after its use-by day."
+    },
+    "remaining": {
+      "type": "number",
+      "description": "Grams left (the food alone): as last weighed less what the diary took since; none: not known."
+    },
+    "closedOn": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+      "description": "The day it was eaten up or thrown away."
+    }
+  }
+}

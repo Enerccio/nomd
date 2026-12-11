@@ -32,6 +32,12 @@ public class JpaBatchRepository extends JpaExtendableRepository<Batch> implement
                 .getResultList());
     }
 
+    @Override
+    public long lastEntryId() throws Exception {
+        Long id = entityManager.createQuery("SELECT MAX(e.id) FROM DiaryEntry e", Long.class).getSingleResult();
+        return id == null ? 0 : id;
+    }
+
     /** Hydrates the loaded rows (their extended attributes). */
     private List<Batch> hydrateAll(List<Batch> rows) throws Exception {
         for (Batch row : rows) {

@@ -81,6 +81,33 @@ The **Portions** table has the columns **Name**, **Share** and **Grams**. A reci
 Click a row to see the label per that portion. **Default portion** works as for a food: use **Grams** for a recipe that is mostly
 an ingredient of other recipes, and a portion for a dish you eat in portions.
 
+### Storage
+
+A saved recipe of yours has **Storage** under its ingredients: the pot of chili in the fridge, the soup in the freezer. **Store**
+starts it on the day it is shown for, with all of the recipe left (its final weight, less what you logged of it before). From then
+on the panel shows what is **left** and the **use by** day, and saves each field as you change it:
+
+| Field | Meaning |
+|---|---|
+| **Container** | the piece of [kitchenware](../kitchenware.md) it is in, or none |
+| **Kept in** | **Fridge**, **Freezer** or **Room temperature** |
+| **Made on** | the day it was cooked; the days it keeps count from it |
+| **Keeps for** | how many days it is good for; empty is not known. *Use by* is the made-on day plus these days |
+
+Each time you log the recipe in the diary, what you logged comes off what is left. Past its use-by day the panel says so in red
+(*Past its use-by day (Jun 30, 2026)*), the Kitchenware tab marks it *expired*, and the diary's search leaves the recipe out (see
+[Adding a food](../diary/index.md#adding-a-food)).
+
+- **Gauge with AI** asks your [language model](../language-models.md) how long it keeps. It looks at the recipe's name and
+  ingredients and at where it is kept, may ask one question (was it cooled quickly, did it go into the freezer), and sets **Keeps
+  for** with its reason written under the field. Tell it in the chat when you move it into the freezer, and it sets the days again.
+  Its answer is guidance from food safety rules for home cooking: food that smells or looks off goes out whatever the date.
+- **Weigh what is left** puts the container on the scale: type what the scale shows (tick **With lid** when the lid is on it), and
+  that becomes what is left. Use it when what is left no longer matches what you logged.
+- **Eaten up** and **Thrown away** end the storage. A thrown-away recipe is left out of the diary's search like an expired one.
+
+You can [log it by weighing what is left](../diary/index.md#weighing-what-is-left) instead of what you took.
+
 ## Saving
 
 **Save** (enabled once the recipe has a name or ingredients) writes it. nomd works out the weights of the ingredients, the values, and the

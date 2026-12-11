@@ -330,6 +330,24 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_TOTAL, "합계");
         setValue(NM_L.LABEL_SHARE_OF_TOTAL, "비율");
         setValue(NM_L.LABEL_NOT_ACCOUNTED_FOR, "재료로 설명되지 않는 양");
+        setValue(NM_L.LABEL_DAYS_UNIT, "일");
+        setValue(NM_L.LABEL_EATEN_UP, "다 먹음");
+        setValue(NM_L.LABEL_GAUGE_WITH_AI, "AI로 가늠하기");
+        setValue(NM_L.LABEL_KEEPS_FOR, "보관 기간");
+        setValue(NM_L.LABEL_MADE_ON, "만든 날");
+        setValue(NM_L.LABEL_NO_CONTAINER, "용기 없음");
+        setValue(NM_L.LABEL_SET_LEFT, "남은 양으로 설정");
+        setValue(NM_L.LABEL_SET_LEFT_OF, "남은 음식");
+        setValue(NM_L.LABEL_SHOW_EXPIRED, "기한 지난 레시피 표시");
+        setValue(NM_L.LABEL_STORAGE, "보관");
+        setValue(NM_L.LABEL_STORAGE_PLACE, "보관 장소");
+        setValue(NM_L.LABEL_STORE, "보관하기");
+        setValue(NM_L.LABEL_STORED_FOOD, "보관 중인 음식");
+        setValue(NM_L.LABEL_THROWN_AWAY, "버림");
+        setValue(NM_L.LABEL_USE_BY, "소비 기한");
+        setValue(NM_L.LABEL_WEIGHING_CALCULATOR, "무게 계산기");
+        setValue(NM_L.LABEL_WEIGH_LEFT, "남은 양 재기");
+        setValue(NM_L.LABEL_WHAT_IS_LEFT, "남은 양");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "설치 제거됨");
@@ -631,6 +649,9 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.ENUM_LAB_MARKER_TESTOSTERONE, "테스토스테론");
         setValue(NM_L.ENUM_LAB_MARKER_CORTISOL, "코르티솔");
         setValue(NM_L.ENUM_LAB_MARKER_SELENIUM, "셀레늄");
+        setValue(NM_L.ENUM_STORAGE_PLACE_FRIDGE, "냉장고");
+        setValue(NM_L.ENUM_STORAGE_PLACE_FREEZER, "냉동고");
+        setValue(NM_L.ENUM_STORAGE_PLACE_ROOM, "실온");
 
         // --- ERROR ---
         setValue(NM_L.ERROR_EXTENSION_INSTALL_FAILED, "확장 기능을 불러오지 못했습니다: %s");
@@ -679,6 +700,7 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.ERROR_LAB_RESULT_NO_MARKER, "값이 있는 모든 결과에 지표를 선택하세요.");
         setValue(NM_L.ERROR_MARKER_IN_USE, "%s 은(는) 검사 결과에 사용 중입니다. 먼저 해당 결과를 삭제하세요.");
         setValue(NM_L.ERROR_MARKER_NAME_EMPTY, "지표 이름을 입력하세요.");
+        setValue(NM_L.ERROR_NOT_LESS_LEFT, "전보다 줄지 않았습니다. 다시 재거나 먹은 양을 기록하세요.");
 
         // --- MSG ---
         setValue(NM_L.MSG_EXTENSION_INSTALLED_SUCCESS, "확장 기능을 불러왔습니다.");
@@ -934,6 +956,19 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_NO_SOURCES, "어떤 식품에도 들어 있지 않습니다.");
         setValue(NM_L.MSG_NUTRIENT_SOURCES_HINT, "영양소를 더블클릭하면 어떤 식품에서 왔는지 볼 수 있습니다.");
         setValue(NM_L.MSG_SEARCH_CORRECTED, "\"%s\"에 대한 결과입니다.");
+        setValue(NM_L.MSG_EXPIRED_TAG, "기한 지남");
+        setValue(NM_L.MSG_FOOD_WEIGHS, "음식 무게: %s");
+        setValue(NM_L.MSG_GAUGE_FIRST, "얼마나 오래 보관할 수 있나요?");
+        setValue(NM_L.MSG_GAUGE_HINT, "언어 모델이 재료와 조리·보관 방법으로 며칠 보관할 수 있는지 가늠합니다. 냉동했다면 알려 주세요.");
+        setValue(NM_L.MSG_GAUGE_PLACEHOLDER, "조리·보관 방법, 또는 냉동했다는 것");
+        setValue(NM_L.MSG_NOTHING_STORED, "보관 중인 음식이 없습니다. 레시피 페이지에서 보관하면 남은 양과 보관 기간을 볼 수 있습니다.");
+        setValue(NM_L.MSG_NOT_STORED, "보관하지 않았습니다. 보관하면 남은 양과 보관 기간을 따라갈 수 있습니다.");
+        setValue(NM_L.MSG_REMAINING_EATEN, "남은 양 %s, 먹은 양 %s");
+        setValue(NM_L.MSG_STORAGE_EXPIRED, "소비 기한 지남 (%s)");
+        setValue(NM_L.MSG_STORAGE_KEEPS_UNKNOWN, "보관 기간 미설정");
+        setValue(NM_L.MSG_STORAGE_LEFT, "남은 양 %s");
+        setValue(NM_L.MSG_STORAGE_USE_BY, "소비 기한 %s");
+        setValue(NM_L.MSG_WEIGH_LEFT_HINT, "덜어 낸 양 대신 용기째 남은 양을 잽니다. 이전에 남은 양과의 차이가 기록됩니다.");
         setValue(NM_L.DESC_USERNAME, "사용자의 이름: 계정의 전체 이름이며, 없으면 로그인 이름.");
         setValue(NM_L.DESC_LANGUAGE, "인터페이스 언어이자 답변에 사용할 언어.");
         setValue(NM_L.DESC_TODAY, "오늘 날짜.");

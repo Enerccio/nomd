@@ -30,6 +30,14 @@
     "planned": {
       "type": "boolean",
       "description": "Logs it as planned, not eaten yet. On a day after the user's today it is planned anyway."
+    },
+    "remaining": {
+      "type": "boolean",
+      "description": "amount is what the scale shows of what is left of the stored recipe, in its container: the difference from what was left is logged (in grams), and the storage weighed with it."
+    },
+    "withLid": {
+      "type": "boolean",
+      "description": "With remaining: the container's lid is on the scale."
     }
   }
 }

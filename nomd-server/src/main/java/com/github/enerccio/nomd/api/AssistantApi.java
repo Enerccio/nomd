@@ -93,7 +93,7 @@ public class AssistantApi implements NomdApi.Area {
 
     // --- the model and the conversation ---
 
-    private AI model(boolean images) throws Exception {
+    AI model(boolean images) throws Exception {
         AI ai = assistantService.model();
         if (ai == null) {
             throw new ApiException(409, "No language model is set up: an administrator adds one in the web");
@@ -105,7 +105,7 @@ public class AssistantApi implements NomdApi.Area {
     }
 
     /** The messages of a body, with their photos (scaled as the web scales them). */
-    private static List<LLMChatMessage> conversation(JsonObject body) {
+    static List<LLMChatMessage> conversation(JsonObject body) {
         List<LLMChatMessage> conversation = new ArrayList<>();
         int images = 0;
         int documents = 0;

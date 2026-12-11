@@ -79,6 +79,22 @@ paths:
           content:
             application/json: {schema: {$ref: "#/components/schemas/CookwareAnswer"}}
         default: {$ref: "#/components/responses/Error"}
+  /assistant/storage:
+    post:
+      tags: [Assistant]
+      summary: "A turn of gauging how long a stored recipe keeps: the model's answer and the storage as it set it"
+      security: [{bearer: [write]}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/StorageRequest"}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/StorageAnswer"}}
+        default: {$ref: "#/components/responses/Error"}
   /assistant/foods:
     post:
       tags: [Assistant]
@@ -254,6 +270,17 @@ paths:
           description: OK
           content:
             application/json: {schema: {$ref: "#/components/schemas/Catalog"}}
+        default: {$ref: "#/components/responses/Error"}
+  /storage:
+    get:
+      tags: [Kitchenware]
+      summary: "The user's stored recipes (what is in the fridge and the freezer), oldest first"
+      security: [{bearer: [read]}]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {type: array, items: {$ref: "#/components/schemas/Storage"}}}
         default: {$ref: "#/components/responses/Error"}
   /cookware:
     get:
@@ -760,7 +787,7 @@ paths:
   /foods/search:
     get:
       tags: [Foods]
-      summary: "The user's foods and the databases' with the words of q"
+      summary: "The user's foods and the databases' with the words of q (hideExpired=true: without the recipes past their use-by day or thrown away, as the diary searches)"
       security: [{bearer: [read]}]
       parameters:
         - name: q
@@ -771,6 +798,11 @@ paths:
           in: query
           required: false
           schema: {type: integer}
+        - name: hideExpired
+          in: query
+          required: false
+          schema: {type: boolean}
+          description: "Leaves out the user's recipes past their use-by day or thrown away (as the diary searches)"
       responses:
         "200":
           description: OK
@@ -1019,6 +1051,93 @@ paths:
           description: OK
           content:
             application/json: {schema: {$ref: "#/components/schemas/Profile"}}
+        default: {$ref: "#/components/responses/Error"}
+  /foods/{food}/storage:
+    post:
+      tags: [Kitchenware]
+      summary: "Stores a recipe of the user's (madeOn: the day it was made, else today); its storage when it is stored already"
+      security: [{bearer: [write]}]
+      parameters:
+        - name: food
+          in: path
+          required: true
+          schema: {type: string}
+          description: "The recipe (its id)"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/StoreInput"}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/Storage"}}
+        default: {$ref: "#/components/responses/Error"}
+    put:
+      tags: [Kitchenware]
+      summary: "Sets a stored recipe's container and the days it keeps (left out: none, not known), its place and the day it was made (left out: as they are)"
+      security: [{bearer: [write]}]
+      parameters:
+        - name: food
+          in: path
+          required: true
+          schema: {type: string}
+          description: "The recipe (its id)"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/StorageInput"}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/Storage"}}
+        default: {$ref: "#/components/responses/Error"}
+  /foods/{food}/storage/weigh:
+    post:
+      tags: [Kitchenware]
+      summary: "Weighs what is left of a stored recipe in its container (or in the piece moveTo it was moved into); nothing is logged"
+      security: [{bearer: [write]}]
+      parameters:
+        - name: food
+          in: path
+          required: true
+          schema: {type: string}
+          description: "The recipe (its id)"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/StorageWeigh"}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/Storage"}}
+        default: {$ref: "#/components/responses/Error"}
+  /foods/{food}/storage/close:
+    post:
+      tags: [Kitchenware]
+      summary: "A stored recipe eaten up (finished) or thrown away (discarded)"
+      security: [{bearer: [write]}]
+      parameters:
+        - name: food
+          in: path
+          required: true
+          schema: {type: string}
+          description: "The recipe (its id)"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/StorageClose"}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/Storage"}}
         default: {$ref: "#/components/responses/Error"}
   /recipes:
     post:
@@ -1592,6 +1711,24 @@ components:
       $ref: "schemas/StackOnDay.schema.json"
     StackTake:
       $ref: "schemas/StackTake.schema.json"
+    Storage:
+      $ref: "schemas/Storage.schema.json"
+    StorageAnswer:
+      $ref: "schemas/StorageAnswer.schema.json"
+    StorageClose:
+      $ref: "schemas/StorageClose.schema.json"
+    StorageInput:
+      $ref: "schemas/StorageInput.schema.json"
+    StoragePlace:
+      $ref: "schemas/StoragePlace.schema.json"
+    StorageRequest:
+      $ref: "schemas/StorageRequest.schema.json"
+    StorageStatus:
+      $ref: "schemas/StorageStatus.schema.json"
+    StorageWeigh:
+      $ref: "schemas/StorageWeigh.schema.json"
+    StoreInput:
+      $ref: "schemas/StoreInput.schema.json"
     Streaks:
       $ref: "schemas/Streaks.schema.json"
     SyncCounts:

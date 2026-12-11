@@ -105,6 +105,14 @@ public actor NomdClient {
         try await mutate(.addEntry, "POST", "/days/" + escaped(day) + "/entries", body: entry, day: day, food: food)
     }
 
+    /// Logs a stored recipe by what is left (`remaining` of the input: the amount is the scale with the container); the
+    /// server counts the difference, so it is never kept offline.
+    public func logRemaining(_ day: String, _ entry: EntryInput) async throws -> DiaryEntry {
+        var input = entry
+        input.remaining = true
+        return try await call("POST", "/days/" + escaped(day) + "/entries", body: input)
+    }
+
     /// Changes an entry; without a connection kept to be sent later (an entry still waiting itself takes the change).
     public func changeEntry(_ id: String, _ change: EntryChange) async throws -> DiaryEntry {
         if PendingChange.isPending(id) {
@@ -214,8 +222,10 @@ public actor NomdClient {
     // MARK: foods
 
     /// The user's foods and the databases' with the words of `text`.
-    public func search(_ text: String, limit: Int = 50) async throws -> [FoodSummary] {
-        try await get("/foods/search" + query(["q": text, "limit": String(limit)]))
+    /// Foods with the words; `hideExpired` leaves out the user's recipes past their use-by day or thrown away (as the
+    /// diary searches).
+    public func search(_ text: String, limit: Int = 50, hideExpired: Bool = false) async throws -> [FoodSummary] {
+        try await get("/foods/search" + query(["q": text, "limit": String(limit), "hideExpired": hideExpired ? "true" : nil]))
     }
 
     public func barcode(_ code: String) async throws -> [FoodSummary] {
@@ -322,6 +332,33 @@ public actor NomdClient {
 
     public func cookwarePhoto(_ id: String) async throws -> Data? {
         try await image("/cookware/" + escaped(id) + "/photo")
+    }
+
+    // MARK: storage
+
+    /// The stored recipes: what is in the fridge and the freezer.
+    public func stored() async throws -> [Storage] {
+        try await get("/storage")
+    }
+
+    /// Stores a recipe (made today when `madeOn` is none); its storage when it is stored already.
+    public func store(_ recipe: String, madeOn: String? = nil) async throws -> Storage {
+        try await call("POST", "/foods/" + escaped(recipe) + "/storage", body: StoreInput(madeOn: madeOn))
+    }
+
+    /// Sets the storage: the container and the days it keeps as given (none: none, not known).
+    public func changeStorage(_ recipe: String, _ input: StorageInput) async throws -> Storage {
+        try await call("PUT", "/foods/" + escaped(recipe) + "/storage", body: input)
+    }
+
+    /// Weighs what is left in its container (or in `moveTo`, the piece it went into); nothing is logged.
+    public func weighStorage(_ recipe: String, _ weigh: StorageWeigh) async throws -> Storage {
+        try await call("POST", "/foods/" + escaped(recipe) + "/storage/weigh", body: weigh)
+    }
+
+    /// Eaten up (`finished`) or thrown away (`discarded`).
+    public func closeStorage(_ recipe: String, _ status: String) async throws -> Storage {
+        try await call("POST", "/foods/" + escaped(recipe) + "/storage/close", body: StorageClose(status: status))
     }
 
     // MARK: profile, targets, statistics
@@ -436,6 +473,11 @@ public actor NomdClient {
     /// A piece of kitchenware from a photo and its weights in words (saved by the model).
     public func assistantCookware(_ request: CookwareRequest) async throws -> CookwareAnswer {
         try await call("POST", "/assistant/cookware", body: request, timeout: Self.assistantTimeout)
+    }
+
+    /// A turn of gauging how long a stored recipe keeps (the model sets the days).
+    public func assistantStorage(_ request: StorageRequest) async throws -> StorageAnswer {
+        try await call("POST", "/assistant/storage", body: request, timeout: Self.assistantTimeout)
     }
 
     /// A question about the diary of a day.

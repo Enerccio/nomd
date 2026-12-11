@@ -14,6 +14,7 @@ import com.github.enerccio.nomd.domain.model.MealGroup;
 import com.github.enerccio.nomd.domain.model.Portion;
 import com.github.enerccio.nomd.domain.model.impl.Biometric;
 import com.github.enerccio.nomd.domain.model.impl.DiaryDay;
+import com.github.enerccio.nomd.domain.model.impl.Batch;
 import com.github.enerccio.nomd.domain.model.impl.DiaryEntry;
 import com.github.enerccio.nomd.domain.model.impl.Exercise;
 import com.github.enerccio.nomd.domain.model.impl.Food;
@@ -62,6 +63,9 @@ public class DiaryApi implements NomdApi.Area {
 
     @Autowired
     private DiaryEntryService diaryService;
+
+    @Autowired
+    private com.github.enerccio.nomd.domain.service.BatchService batchService;
 
     @Autowired
     private DiaryDayService dayService;
@@ -272,6 +276,16 @@ public class DiaryApi implements NomdApi.Area {
     private ApiResponse addEntry(ApiCall call) throws Exception {
         JsonObject body = ApiJson.body(call);
         Food food = views.food(ApiJson.requiredString(body, "food"));
+        if (Boolean.TRUE.equals(ApiJson.bool(body, "remaining"))) {
+            // what is left of a stored recipe, weighed in its container: the difference is logged
+            Batch storage = batchService.storage(food);
+            if (storage == null) {
+                throw new IllegalArgumentException("The food is not stored: log the amount eaten");
+            }
+            DiaryEntry entry = batchService.logRemaining(day(call), storage, ApiJson.requiredNumber(body, "amount"),
+                    Boolean.TRUE.equals(ApiJson.bool(body, "withLid")), group(body), time(ApiJson.string(body, "time")));
+            return ApiJson.ok(views.entry(reload(List.of(entry)).getFirst()));
+        }
         DiaryEntry entry = diaryService.add(day(call), food, ApiJson.requiredNumber(body, "amount"),
                 portionKey(food, ApiJson.string(body, "portion")), group(body), time(ApiJson.string(body, "time")),
                 MatchMethod.MANUAL, Boolean.TRUE.equals(ApiJson.bool(body, "planned")));

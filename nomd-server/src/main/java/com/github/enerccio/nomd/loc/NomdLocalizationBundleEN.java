@@ -329,6 +329,24 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_TOTAL, "Total");
         setValue(NM_L.LABEL_SHARE_OF_TOTAL, "Of total");
         setValue(NM_L.LABEL_NOT_ACCOUNTED_FOR, "Not accounted for by the ingredients");
+        setValue(NM_L.LABEL_DAYS_UNIT, "days");
+        setValue(NM_L.LABEL_EATEN_UP, "Eaten up");
+        setValue(NM_L.LABEL_GAUGE_WITH_AI, "Gauge with AI");
+        setValue(NM_L.LABEL_KEEPS_FOR, "Keeps for");
+        setValue(NM_L.LABEL_MADE_ON, "Made on");
+        setValue(NM_L.LABEL_NO_CONTAINER, "No container");
+        setValue(NM_L.LABEL_SET_LEFT, "Set what is left");
+        setValue(NM_L.LABEL_SET_LEFT_OF, "What is left of");
+        setValue(NM_L.LABEL_SHOW_EXPIRED, "Show expired recipes");
+        setValue(NM_L.LABEL_STORAGE, "Storage");
+        setValue(NM_L.LABEL_STORAGE_PLACE, "Kept in");
+        setValue(NM_L.LABEL_STORE, "Store");
+        setValue(NM_L.LABEL_STORED_FOOD, "Stored food");
+        setValue(NM_L.LABEL_THROWN_AWAY, "Thrown away");
+        setValue(NM_L.LABEL_USE_BY, "Use by");
+        setValue(NM_L.LABEL_WEIGHING_CALCULATOR, "Weighing calculator");
+        setValue(NM_L.LABEL_WEIGH_LEFT, "Weigh what is left");
+        setValue(NM_L.LABEL_WHAT_IS_LEFT, "What is left");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Uninstalled");
@@ -630,6 +648,9 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.ENUM_LAB_MARKER_TESTOSTERONE, "Testosterone");
         setValue(NM_L.ENUM_LAB_MARKER_CORTISOL, "Cortisol");
         setValue(NM_L.ENUM_LAB_MARKER_SELENIUM, "Selenium");
+        setValue(NM_L.ENUM_STORAGE_PLACE_FRIDGE, "Fridge");
+        setValue(NM_L.ENUM_STORAGE_PLACE_FREEZER, "Freezer");
+        setValue(NM_L.ENUM_STORAGE_PLACE_ROOM, "Room temperature");
 
         // --- ERROR ---
         setValue(NM_L.ERROR_EXTENSION_INSTALL_FAILED, "Failed to load extension: %s");
@@ -678,6 +699,7 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.ERROR_LAB_RESULT_NO_MARKER, "Pick a marker for every result with a value.");
         setValue(NM_L.ERROR_MARKER_IN_USE, "%s has results in a report: remove them first.");
         setValue(NM_L.ERROR_MARKER_NAME_EMPTY, "A marker needs a name.");
+        setValue(NM_L.ERROR_NOT_LESS_LEFT, "There is not less left than before: weigh it again, or log the amount eaten.");
 
         // --- MSG ---
         setValue(NM_L.MSG_EXTENSION_INSTALLED_SUCCESS, "Extension loaded successfully.");
@@ -933,6 +955,19 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_NO_SOURCES, "None of the foods has any of it.");
         setValue(NM_L.MSG_NUTRIENT_SOURCES_HINT, "Double-click a nutrient to see which foods it comes from.");
         setValue(NM_L.MSG_SEARCH_CORRECTED, "Showing results for “%s”.");
+        setValue(NM_L.MSG_EXPIRED_TAG, "expired");
+        setValue(NM_L.MSG_FOOD_WEIGHS, "The food weighs %s");
+        setValue(NM_L.MSG_GAUGE_FIRST, "How long does it keep?");
+        setValue(NM_L.MSG_GAUGE_HINT, "The language model gauges how many days it keeps from its ingredients and how it was cooked and kept; tell it if it went into the freezer.");
+        setValue(NM_L.MSG_GAUGE_PLACEHOLDER, "How it was cooked and kept, or that it went into the freezer");
+        setValue(NM_L.MSG_NOTHING_STORED, "Nothing is stored. Store a recipe on its page to see what is left and how long it keeps.");
+        setValue(NM_L.MSG_NOT_STORED, "Not stored. Store it to follow what is left and how long it keeps.");
+        setValue(NM_L.MSG_REMAINING_EATEN, "Left %s, so %s eaten");
+        setValue(NM_L.MSG_STORAGE_EXPIRED, "Past its use-by day (%s)");
+        setValue(NM_L.MSG_STORAGE_KEEPS_UNKNOWN, "How long it keeps is not set");
+        setValue(NM_L.MSG_STORAGE_LEFT, "%s left");
+        setValue(NM_L.MSG_STORAGE_USE_BY, "use by %s");
+        setValue(NM_L.MSG_WEIGH_LEFT_HINT, "Weigh what is left in its container instead of what you took: the difference from what was left is logged.");
         setValue(NM_L.DESC_USERNAME, "Your name: the full name of your account, else the login.");
         setValue(NM_L.DESC_LANGUAGE, "The language of the interface, the one to answer in.");
         setValue(NM_L.DESC_TODAY, "Today's date.");

@@ -77,6 +77,7 @@ struct MoreView: View {
                     NavigationLink { StacksView() } label: { Label("Supplements", systemImage: "pills") }
                     NavigationLink { CookwareListView() } label: { Label("Kitchenware", systemImage: "frying.pan") }
                     NavigationLink { WeighView() } label: { Label("Weighing calculator", systemImage: "scalemass") }
+                    NavigationLink { StoredFoodView() } label: { Label("Stored food", systemImage: "refrigerator") }
                 }
                 Section {
                     NavigationLink { ProfileView() } label: { Label("Body and daily energy", systemImage: "figure") }

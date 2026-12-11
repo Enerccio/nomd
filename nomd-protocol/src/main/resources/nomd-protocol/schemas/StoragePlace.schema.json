@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/StoragePlace.schema.json",
+  "title": "StoragePlace",
+  "description": "Where a stored recipe is kept.",
+  "type": "string",
+  "enum": [
+    "fridge",
+    "freezer",
+    "room"
+  ]
+}

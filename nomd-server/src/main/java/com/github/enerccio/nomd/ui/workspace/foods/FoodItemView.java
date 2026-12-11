@@ -36,6 +36,7 @@ import com.github.enerccio.nomd.ui.components.food.NutrientFormat;
 import com.github.enerccio.nomd.ui.components.food.NutritionLabel;
 import com.github.enerccio.nomd.ui.components.food.PortionTable;
 import com.github.enerccio.nomd.ui.components.food.RecipeIngredients;
+import com.github.enerccio.nomd.ui.components.food.RecipeStorage;
 import com.github.enerccio.nomd.ui.components.food.FoodPhoto;
 import com.github.enerccio.nomd.ui.components.food.MacroRings;
 import com.vaadin.flow.component.Component;
@@ -148,6 +149,7 @@ public class FoodItemView {
     private String savedDescription = "";
     private NutrientDetails details;
     private RecipeIngredients ingredients;
+    private RecipeStorage storage;
     private Button duplicateButton;
     private boolean loading;
     // the values the language model estimated
@@ -196,6 +198,11 @@ public class FoodItemView {
             ingredients.setOnChange(this::ingredientsChanged);
             ingredients.setOnOpen(onOpenIngredient::accept);
             root.add(ingredients);
+            if (editable && food.getId() != null) {
+                // where the cooked recipe is kept, what is left and how long it keeps
+                storage = new RecipeStorage(food).create();
+                root.add(storage);
+            }
         }
         root.add(createTop(), createLabelRow(), createDescription(), createNotes(), createDetails());
         photoView.pasteInto(root);
@@ -840,6 +847,13 @@ public class FoodItemView {
     }
 
     /** For tests: the recipe assistant (opened). */
+    /** For tests: the storage of a saved recipe, {@code null} for any other food. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = RecipeStorage.class))
+    public RecipeStorage storageForTest() {
+        return storage;
+    }
+
     @PublicAPI(from = "0.1.0",
             returns = @APIReturn(type = RecipeAssistantDialog.class))
     public RecipeAssistantDialog assistantForTest() {
@@ -1120,7 +1134,12 @@ public class FoodItemView {
         try {
             UserSetting fresh = settingService.getOrCreate(UserSetting.class);
             LocalDate day = DiaryDayMemory.get(fresh.dayOf(LocalDateTime.now()));
-            DiaryEntryDialog dialog = new DiaryEntryDialog(day, null, null, fresh.isPortionsFirst(), () -> { });
+            DiaryEntryDialog dialog = new DiaryEntryDialog(day, null, null, fresh.isPortionsFirst(), () -> {
+                // what is left of a stored recipe changed
+                if (storage != null) {
+                    storage.reload();
+                }
+            });
             dialog.withFood(food.getId() == null ? food : foodService.find(food.getId()));
             dialog.open();
         } catch (Exception e) {

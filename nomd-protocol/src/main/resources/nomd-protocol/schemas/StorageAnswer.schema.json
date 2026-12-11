@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/StorageAnswer.schema.json",
+  "title": "StorageAnswer",
+  "description": "The model's answer and the storage as it set it.",
+  "type": "object",
+  "required": [
+    "text",
+    "storage"
+  ],
+  "properties": {
+    "text": {
+      "type": "string"
+    },
+    "storage": {
+      "$ref": "Storage.schema.json"
+    }
+  }
+}

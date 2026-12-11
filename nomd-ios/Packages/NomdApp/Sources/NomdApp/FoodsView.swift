@@ -193,6 +193,10 @@ struct FoodDetailView: View {
                         if let final = food.finalWeight { ValueRow(title: "Final weight", value: Format.grams(final)) }
                     }
                 }
+                if food.kind == .recipe && food.own {
+                    StorageSection(recipe: food.id, storage: Binding(get: { self.food?.storage },
+                                                                      set: { self.food?.storage = $0 }))
+                }
                 if !food.portions.isEmpty {
                     Section("Portions") {
                         ForEach(food.portions, id: \.name) { portion in

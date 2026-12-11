@@ -93,6 +93,10 @@
       "type": "string",
       "format": "date-time",
       "description": "When it was last changed (UTC)."
+    },
+    "storage": {
+      "$ref": "Storage.schema.json",
+      "description": "The user's recipe in storage, when it is stored."
     }
   }
 }

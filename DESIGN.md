@@ -8,7 +8,7 @@ boots to the login and a workspace with the diary and the food sections (see [Wo
 services, tests; see [Data model](#data-model)). A food opens in its section with its label, portions and values, editable when it is the user's own; a recipe is edited there by its ingredients (a tree that opens recipes in recipes), final weight (the difference counted as water) and portions by count or weight (see [Workspace](#workspace)). The settings have the user's body and daily energy (BMR, TDEE, the daily calorie limit, see [Body and daily energy](#body-and-daily-energy-settings--general)). nomd's own data file (export and import of a user's foods, recipes, diary, biometrics, exercise and targets, an
 upload in the Diary part, see [Data file](#data-file)) and the shared foods: reference databases (one read-only SQLite file each; the foods in use are cached in the main database, see [Reference databases](#reference-databases-and-the-cache-of-used-foods-decided)): imports for USDA FoodData Central (with Branded Foods), the German BLS 4.0, the Czech NutriDatabáze, the Canadian Nutrient File, the Swiss Food Composition Database, the Swedish Food Agency's database, the Japanese standard tables, Ciqual, CoFID, Fineli and Open Food Facts (Admin
 → Food databases, see [USDA import](#usda-import), [BLS import](#bls-import) and
-[NutriDatabáze import](#nutridatabáze-import), [CNF import](#cnf-import), [Swiss import](#swiss-import), [Swedish import](#swedish-import), [Japanese import](#japanese-import), [Ciqual import](#ciqual-import), [CoFID import](#cofid-import), [Fineli import](#fineli-import), [Open Food Facts import](#open-food-facts-import)). The diary is built, with its AI evaluation of the day (see [The diary](#the-diary) and [The diary's language model](#the-diarys-language-model)), and so are the Dashboard and the Statistics with the language model's reviews of weeks and months (see [Dashboard and statistics](#dashboard-and-statistics)), logging and creating foods from photos, foods' photos and the recipe assistant (see [Logging from photos](#logging-from-photos)), supplement stacks with nutrient targets and their upper limits (see [Supplements](#supplements)), and blood tests with their markers over time (see [Lab results](#lab-results)); the HTTP API for the phone apps, the MCP server for agents and outgoing webhooks (see [API and MCP](#api-and-mcp)), and the iOS app on the API, with the sync with Apple Health (see [Phone apps](#phone-apps)); matching and language logging are not yet. The manual (user and developer guide, Retype, English) is in `manual/`, its pictures taken by `screenshots/`. Personal data
+[NutriDatabáze import](#nutridatabáze-import), [CNF import](#cnf-import), [Swiss import](#swiss-import), [Swedish import](#swedish-import), [Japanese import](#japanese-import), [Ciqual import](#ciqual-import), [CoFID import](#cofid-import), [Fineli import](#fineli-import), [Open Food Facts import](#open-food-facts-import)). The diary is built, with its AI evaluation of the day (see [The diary](#the-diary) and [The diary's language model](#the-diarys-language-model)), and so are the Dashboard and the Statistics with the language model's reviews of weeks and months (see [Dashboard and statistics](#dashboard-and-statistics)), logging and creating foods from photos, foods' photos and the recipe assistant (see [Logging from photos](#logging-from-photos)), supplement stacks with nutrient targets and their upper limits (see [Supplements](#supplements)), the kitchen: cookware, the weighing calculator and stored recipes with what is left and their expiry (see [Cookware and the weighing calculator](#cookware-and-the-weighing-calculator)), and blood tests with their markers over time (see [Lab results](#lab-results)); the HTTP API for the phone apps, the MCP server for agents and outgoing webhooks (see [API and MCP](#api-and-mcp)), and the iOS app on the API, with the sync with Apple Health (see [Phone apps](#phone-apps)); matching and language logging are not yet. The manual (user and developer guide, Retype, English) is in `manual/`, its pictures taken by `screenshots/`. Personal data
 used during development (Cronometer exports, foods and recipes read from Cronometer) lives in `private/`, never in
 git.
 
@@ -652,7 +652,10 @@ where SQL must query, sort or sum; everything else is an `@ExtendedAttribute`. E
   energy (columns), name, minutes, the activity's code and MET value, the weight it was computed with (none when the
   energy was entered), the start time, the place in the day's list.
 - **Cookware**: name, empty weight, lid weight, photo; `netWeight(gross, withLid)`. **Batch**: recipe, cookware,
-  status (open, finished, discarded), remaining grams, cooked-on day, keep-for days, closed-on day.
+  status (open, finished, discarded), remaining grams (the net weight at the last weighing), cooked-on day, keep-for days,
+  closed-on day; extended attributes: the highest diary entry id at the weighing (`weighedAfter`), the place (fridge,
+  freezer, room) and the storage assistant's note. A recipe's open batch is its **storage**; see
+  [Cookware and the weighing calculator](#cookware-and-the-weighing-calculator).
 - **Days** are ISO strings (`2026-11-30`) in the database; the user's **day boundary** (default 04:00) and meal groups
   are in the user's settings.
 - **UserSetting** (extended attributes): the diary's groups (`MealGroup`: a stable key and a name; none stored means
@@ -1111,8 +1114,24 @@ the user's multimodal model, which saves each piece with `save_cookware`: a name
 the description gives (a scale's ml are grams), never estimated; given with and without the lid, nomd computes the
 lid's weight. The first photo is kept as the piece's. A recipe's final weight can be weighed in a **container**: with
 a piece picked (and **With lid** when its lid is on the scale) the field is the weight on the scale and the food's
-weight, the piece's taken off, is shown under it and saved; the container itself is not saved with the recipe. The
-calculator, batches and logging by difference are not built yet.
+weight, the piece's taken off, is shown under it and saved; the container itself is not saved with the recipe. 
+
+**Storage of a cooked recipe** (built: `BatchService`, `RecipeStorage`, `StorageGaugeDialog`, `WeighingDialog`, the
+Kitchenware tab's **Stored food**, `StorageApi`; on the iPhone `StorageViews`): a recipe of the user's is **stored** as one open
+batch, with its container, place (fridge, freezer, room temperature), made-on day and keep-for days. Entries of the recipe
+logged while it is stored carry the batch (`DiaryEntry.batch`), and what is left is **derived, not counted down**: the net
+weight at the last weighing less the grams of the batch's entries logged after it (`weighedAfter` is the highest entry id
+then; planned entries do not count), so an entry changed or deleted later is right without bookkeeping. **Logging by what is
+left**: the user weighs the pot or box after eating and the difference from what was left is logged (refused when it is not
+less); the server works it out, so the phone does it only online. **Weighing** sets what is left without logging (after
+moving leftovers, or to correct the count), and the calculator's **Set what is left** moves the batch into the piece weighed.
+**Expiry**: use by = made on + keep-for days; past it the recipe is marked expired (red in its panel, the Kitchenware list and
+the diary's dialog), and the diary's search hides it (and a thrown-away one) unless **Show expired recipes** is ticked (API:
+`hideExpired`). **Gauge with AI** is a chat with the user's model (`DiaryPrompts.STORAGE`, the tool `set_keeps_for`): from the
+recipe's name and ingredients and what the user says (how it was cooked and cooled, the freezer) it sets the days and says
+why; the prompt follows home food-safety guidance (cooked leftovers 3 to 4 days in the fridge, less for rice, fish, cream and
+eggs; the freezer's days are about quality), takes the most perishable ingredient and the shorter time when unsure. Eaten up
+and thrown away close the batch. Not built: splitting a batch into several boxes, household sharing.
 
 Food is weighed in whatever it was cooked or stored in, so nomd keeps an **inventory of the user's cookware**: pots,
 pans, baking trays, lunch boxes, bowls.
@@ -1537,7 +1556,7 @@ The rules are in `CLAUDE.md`. The model id is not written into commit messages, 
    statistics graphs done).
 3. **Language logging**: text logging, label OCR (done: foods from label photos, logging from photos, the recipe assistant), recipe import.
 4. **API and MCP**: routes, `nomd-protocol` (done: the HTTP API and its schemas), the MCP endpoint (done: `NomdMcpTools` on the platform's endpoint, the authorization code grant for agents' apps), outgoing webhooks (done: signed events of the diary, retried, Settings → Webhooks).
-5. **Kitchen**: cookware (done: the kitchenware section, reading a piece from photos, a recipe weighed in a container), the weighing calculator, batches and their expiry.
+5. **Kitchen** (done): cookware (the kitchenware section, reading a piece from photos, a recipe weighed in a container), the weighing calculator (web and iOS), stored recipes as batches with what is left, logging by weighing what is left, their expiry hidden from the diary's search, and the language model gauging how long they keep.
 6. **Phone apps**: logging, scanner, calculator (done on iOS: every feature but the advanced settings), HealthKit (done: Apple Health read and nutrition written), Android.
 7. **Supplements and labs**: stacks with upper limits (done), blood tests (done: the Bloodwork tab, typed in or read from the lab's PDF or photos, markers graphed over time; the API, iPhone and links to intake later).
 8. **Analysis**: weight trend and energy estimate, nutrient gaps from the user's own food, labs next to intake,

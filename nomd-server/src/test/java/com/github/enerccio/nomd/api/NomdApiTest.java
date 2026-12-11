@@ -120,6 +120,12 @@ class NomdApiTest extends NomdTestBase {
 
     /** The schema of a call's answer. */
     private static String schemaOf(String method, String path) {
+        if (path.equals("/assistant/storage")) {
+            return "StorageAnswer";
+        }
+        if (path.equals("/storage") || path.matches("/foods/[^/]+/storage(/.+)?")) {
+            return "Storage";
+        }
         if (path.startsWith("/foods/search") || path.startsWith("/foods?")) {
             return "FoodSummary";
         }
@@ -524,6 +530,50 @@ class NomdApiTest extends NomdTestBase {
         assertThat(catalog.getAsJsonArray("mealGroups")).isNotEmpty();
         assertThat(call("GET", "/statistics/nutrients", Map.of("from", "2026-07-01", "to", "2026-07-07",
                 "nutrients", "energy,protein"), null).status()).isEqualTo(200);
+    }
+
+    @Test
+    void aStoredRecipeIsWeighedLoggedByWhatIsLeftAndHiddenOnceExpired() {
+        String rice = food(uniqueName("rice"), 130, 3);
+        String name = uniqueName("pilaf");
+        JsonObject pilaf = ok("POST", "/recipes", """
+                {"name": "%s", "ingredients": [{"food": "%s", "amount": 500}], "finalWeight": 1000}
+                """.formatted(name, rice)).object();
+        String id = pilaf.get("id").getAsString();
+        assertThat(pilaf.has("storage")).isFalse();
+        JsonObject box = ok("POST", "/cookware", "{\"name\": \"Glass box\", \"emptyWeight\": 400, \"lidWeight\": 100}").object();
+
+        JsonObject stored = ok("POST", "/foods/" + id + "/storage", "{\"madeOn\": \"" + DAY + "\"}").object();
+        assertThat(stored.get("remaining").getAsDouble()).isEqualTo(1000);
+        assertThat(stored.get("place").getAsString()).isEqualTo("fridge");
+        stored = ok("PUT", "/foods/" + id + "/storage", """
+                {"cookware": "%s", "keepForDays": 3}""".formatted(box.get("id").getAsString())).object();
+        assertThat(stored.get("useBy").getAsString()).isEqualTo("2026-07-05");
+        assertThat(stored.get("expired").getAsBoolean()).isTrue();
+        assertThat(stored.getAsJsonObject("cookware").get("name").getAsString()).isEqualTo("Glass box");
+        assertThat(ok("GET", "/storage", null).array().asList())
+                .anySatisfy(s -> assertThat(s.getAsJsonObject().get("food").getAsString()).isEqualTo(id));
+        // the summary of the recipe carries its storage
+        assertThat(ok("GET", "/foods/" + id, null).object().getAsJsonObject("storage").get("keepForDays").getAsInt())
+                .isEqualTo(3);
+
+        // the box with its lid shows 1200: 700 g left, 300 g eaten
+        JsonObject entry = ok("POST", "/days/" + DAY + "/entries", """
+                {"food": "%s", "amount": 1200, "remaining": true, "withLid": true}""".formatted(id)).object();
+        assertThat(entry.get("grams").getAsDouble()).isEqualTo(300);
+        assertThat(ok("POST", "/foods/" + id + "/storage/weigh", "{\"scale\": 1050}").object()
+                .get("remaining").getAsDouble()).isEqualTo(650);
+
+        // past its use-by day the diary's search leaves it out
+        assertThat(call("GET", "/foods/search", Map.of("q", name), null).json().getAsJsonArray().asList())
+                .anySatisfy(f -> assertThat(f.getAsJsonObject().get("id").getAsString()).isEqualTo(id));
+        assertThat(call("GET", "/foods/search", Map.of("q", name, "hideExpired", "true"), null).json()
+                .getAsJsonArray().asList())
+                .noneSatisfy(f -> assertThat(f.getAsJsonObject().get("id").getAsString()).isEqualTo(id));
+
+        JsonObject closed = ok("POST", "/foods/" + id + "/storage/close", "{\"status\": \"discarded\"}").object();
+        assertThat(closed.get("status").getAsString()).isEqualTo("discarded");
+        assertThat(call("POST", "/foods/" + id + "/storage/weigh", "{\"scale\": 900}").status()).isEqualTo(404);
     }
 
     @Test

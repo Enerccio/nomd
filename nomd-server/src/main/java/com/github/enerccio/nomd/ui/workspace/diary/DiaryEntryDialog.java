@@ -11,6 +11,10 @@ import com.github.enerccio.nomd.domain.collections.Nutrient;
 import com.github.enerccio.nomd.domain.model.Amounts;
 import com.github.enerccio.nomd.domain.model.Portion;
 import com.github.enerccio.nomd.domain.model.impl.DiaryEntry;
+import java.util.Set;
+import com.github.enerccio.nomd.domain.service.BatchService;
+import com.github.enerccio.nomd.domain.model.impl.Cookware;
+import com.github.enerccio.nomd.domain.model.impl.Batch;
 import com.github.enerccio.nomd.domain.model.impl.Food;
 import com.github.enerccio.nomd.domain.model.impl.settings.UserSetting;
 import com.github.enerccio.nomd.domain.service.DiaryEntryService;
@@ -48,7 +52,9 @@ import java.util.stream.Stream;
 /**
  * Adds a food to a group of the day, or changes an entry: the food (searched for when adding), the amount in grams or
  * one of its portions, and the time (now when the day is today). Under them the macronutrients of the amount and its
- * part of the daily limit, as on the food's page.
+ * part of the daily limit, as on the food's page. The search leaves out recipes past their use-by day or thrown away
+ * unless Show expired is ticked; a stored recipe shows what is left and until when (a warning once it has passed), and
+ * can be logged by weighing what is left: the difference from what was left is logged.
  */
 @Configurable(preConstruction = true)
 @Extendable
@@ -66,6 +72,9 @@ public class DiaryEntryDialog extends Dialog {
     @Autowired
     private SettingService settingService;
 
+    @Autowired
+    private BatchService batchService;
+
     private final LocalDate day;
     private final String group;
     private final DiaryEntry entry;
@@ -80,6 +89,14 @@ public class DiaryEntryDialog extends Dialog {
     private final Span weight = new Span();
     private final MacroRings rings = new MacroRings();
     private final Map<Nutrient, Double> values = new EnumMap<>(Nutrient.class);
+    private final Checkbox showExpired = new Checkbox();
+    private final Span storageLine = new Span();
+    private final Checkbox remaining = new Checkbox();
+    private final Checkbox withLid = new Checkbox();
+    private Set<Long> hidden = Set.of();
+    private Batch storage;
+    private Double left;
+    private Double presetGrams;
     private Food food;
 
     /**
@@ -101,6 +118,7 @@ public class DiaryEntryDialog extends Dialog {
             locals = {@APILocals(name = "fields", type = Div.class),
                     @APILocals(name = "name", type = Span.class),
                     @APILocals(name = "amountRow", type = Div.class),
+                    @APILocals(name = "storageRow", type = Div.class),
                     @APILocals(name = "setting", type = UserSetting.class),
                     @APILocals(name = "save", type = Button.class),
                     @APILocals(name = "cancel", type = Button.class)})
@@ -121,7 +139,15 @@ public class DiaryEntryDialog extends Dialog {
                     pick(e.getValue());
                 }
             });
-            fields.add(search);
+            showExpired.setLabel(loc.getValue(NM_L.LABEL_SHOW_EXPIRED));
+            showExpired.addClassName(NomdCssStyles.DIARY_DIALOG_PLANNED);
+            showExpired.addValueChangeListener(e -> search.getDataProvider().refreshAll());
+            try {
+                hidden = batchService.hiddenRecipes();
+            } catch (Exception e) {
+                // nothing hidden then
+            }
+            fields.add(search, showExpired);
         } else {
             Span name = new Span(food.displayName(loc.getCurrentLanguage().code()));
             name.addClassName(NomdCssStyles.DIARY_DIALOG_FOOD);
@@ -146,7 +172,18 @@ public class DiaryEntryDialog extends Dialog {
         rings.setVisible(false);
         planned.setLabel(loc.getValue(NM_L.LABEL_PLANNED));
         planned.addClassName(NomdCssStyles.DIARY_DIALOG_PLANNED);
-        fields.add(amountRow, planned, weight, rings);
+        storageLine.addClassName(NomdCssStyles.DIARY_DIALOG_STORAGE);
+        storageLine.setVisible(false);
+        remaining.setLabel(loc.getValue(NM_L.LABEL_WEIGH_LEFT));
+        remaining.setTooltipText(loc.getValue(NM_L.MSG_WEIGH_LEFT_HINT));
+        remaining.setVisible(false);
+        remaining.addValueChangeListener(e -> remainingChanged());
+        withLid.setLabel(loc.getValue(NM_L.LABEL_WITH_LID));
+        withLid.setVisible(false);
+        withLid.addValueChangeListener(e -> showWeight());
+        Div storageRow = new Div(remaining, withLid);
+        storageRow.addClassName(NomdCssStyles.DIARY_DIALOG_ROW);
+        fields.add(storageLine, storageRow, amountRow, planned, weight, rings);
         add(fields);
         if (entry != null) {
             readValues();
@@ -231,6 +268,12 @@ public class DiaryEntryDialog extends Dialog {
         food = picked;
         readValues();
         units();
+        readStorage();
+        if (presetGrams != null && !food.isPerUnit()) {
+            unit.setValue(Food.GRAMS);
+            amount.setValue(presetGrams);
+            return;
+        }
         if (!food.isShared() && food.getLastAmount() != null
                 && (food.getLastPortion() == null || food.getPortion(food.getLastPortion()) != null)) {
             unit.setValue(food.getLastPortion() == null ? Food.GRAMS : food.getLastPortion());
@@ -243,6 +286,108 @@ public class DiaryEntryDialog extends Dialog {
         }
         unit.setValue(portion == null ? Food.GRAMS : portion);
         amount.setValue(portion != null || food.isPerUnit() ? 1.0 : 100.0);
+    }
+
+    /**
+     * A stored recipe: what is left and until when, a warning once its use-by day has passed; Weigh what is left when
+     * what is left is known.
+     */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            locals = {@APILocals(name = "e", type = Exception.class)})
+    private void readStorage() {
+        storage = null;
+        left = null;
+        remaining.setValue(false);
+        try {
+            if (entry == null && food.isRecipe() && !food.isShared() && food.getId() != null) {
+                storage = batchService.storage(food);
+            }
+            if (storage != null) {
+                left = batchService.remaining(storage);
+            }
+        } catch (Exception e) {
+            UIUtils.internalServerError(loc, e);
+        }
+        storageLine.removeClassName(NomdCssStyles.RECIPE_STORAGE_EXPIRED);
+        storageLine.setVisible(storage != null);
+        remaining.setVisible(storage != null && left != null);
+        withLid.setVisible(false);
+        if (storage == null) {
+            return;
+        }
+        boolean expired = false;
+        try {
+            expired = batchService.isExpired(storage);
+        } catch (Exception e) {
+            // shown as not expired
+        }
+        storageLine.setText(storageText(expired));
+        if (expired) {
+            storageLine.addClassName(NomdCssStyles.RECIPE_STORAGE_EXPIRED);
+        }
+    }
+
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = String.class),
+            parameters = {@APIParameter(name = "expired", type = boolean.class)},
+            locals = {@APILocals(name = "parts", type = List.class),
+                    @APILocals(name = "day", type = String.class)})
+    private String storageText(boolean expired) {
+        List<String> parts = new ArrayList<>();
+        parts.add(loc.getValue(storage.getPlace() == null ? NM_L.ENUM_STORAGE_PLACE_FRIDGE
+                : storage.getPlace().getLabel()) + (storage.getCookware() == null ? ""
+                : " · " + storage.getCookware().getName()));
+        if (left != null) {
+            parts.add(loc.getValue(NM_L.MSG_STORAGE_LEFT).formatted(NutrientFormat.format(left, "g", loc.getLocale())));
+        }
+        if (storage.getUseBy() != null) {
+            String day = storage.getUseBy().format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)
+                    .withLocale(loc.getLocale()));
+            parts.add(loc.getValue(expired ? NM_L.MSG_STORAGE_EXPIRED : NM_L.MSG_STORAGE_USE_BY).formatted(day));
+        }
+        return String.join(" · ", parts);
+    }
+
+    /** Weigh what is left: the amount is what the scale shows (with the container), the unit grams. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            locals = {@APILocals(name = "container", type = Cookware.class)})
+    private void remainingChanged() {
+        boolean on = remaining.getValue();
+        unit.setVisible(!on);
+        planned.setVisible(!on);
+        Cookware container = storage == null ? null : storage.getCookware();
+        withLid.setVisible(on && container != null && container.getLidWeight() != null);
+        amount.setLabel(loc.getValue(!on ? NM_L.LABEL_AMOUNT
+                : container == null ? NM_L.LABEL_WHAT_IS_LEFT : NM_L.LABEL_WEIGHT_ON_SCALE));
+        if (on) {
+            unit.setValue(Food.GRAMS);
+            amount.setValue(null);
+            amount.focus();
+        } else if (food != null) {
+            pick(food);
+            return;
+        }
+        showWeight();
+    }
+
+    /** The grams eaten by what the scale shows of what is left, {@code null} when it can't be counted. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = Double.class))
+    private Double eatenByRemaining() {
+        if (!remaining.getValue() || storage == null || left == null || amount.getValue() == null) {
+            return null;
+        }
+        return left - batchService.net(storage, amount.getValue(), withLid.getValue());
+    }
+
+    /** Starts with an amount in grams (the weighing calculator's): the food picked is offered in it. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "grams", type = double.class)})
+    public void withGrams(double grams) {
+        presetGrams = grams;
     }
 
     /** Grams (units of a supplement) and the food's portions that weigh something. */
@@ -310,9 +455,18 @@ public class DiaryEntryDialog extends Dialog {
 
     @PublicAPI(from = "0.1.0",
             returns = @APIReturn(type = void.class),
-            locals = {@APILocals(name = "grams", type = Double.class)})
+            locals = {@APILocals(name = "eaten", type = Double.class),
+                    @APILocals(name = "grams", type = Double.class)})
     private void showWeight() {
         showMacros();
+        if (remaining.getValue()) {
+            Double eaten = eatenByRemaining();
+            weight.setText(eaten == null ? "" : loc.getValue(NM_L.MSG_REMAINING_EATEN).formatted(
+                    NutrientFormat.format(batchService.net(storage, amount.getValue(), withLid.getValue()), "g",
+                            loc.getLocale()),
+                    NutrientFormat.format(Math.max(0, eaten), "g", loc.getLocale())));
+            return;
+        }
         if (food == null || amount.getValue() == null || unit.getValue() == null || Food.GRAMS.equals(unit.getValue())) {
             weight.setText("");
             return;
@@ -337,10 +491,21 @@ public class DiaryEntryDialog extends Dialog {
     /** The macronutrients of the amount entered; hidden until there is a food and an amount it can be counted for. */
     @PublicAPI(from = "0.1.0",
             returns = @APIReturn(type = void.class),
-            locals = {@APILocals(name = "key", type = String.class),
+            locals = {@APILocals(name = "eaten", type = Double.class),
+                    @APILocals(name = "key", type = String.class),
                     @APILocals(name = "resolved", type = Amounts.Resolved.class),
                     @APILocals(name = "e", type = IllegalArgumentException.class)})
     private void showMacros() {
+        if (remaining.getValue()) {
+            Double eaten = eatenByRemaining();
+            if (eaten == null || eaten <= 0) {
+                rings.setVisible(false);
+            } else {
+                rings.show(values, eaten / 100, NutrientFormat.format(eaten, loc.getLocale()) + " g", null);
+                rings.setVisible(true);
+            }
+            return;
+        }
         if (food == null || amount.getValue() == null || amount.getValue() <= 0 || unit.getValue() == null) {
             rings.setVisible(false);
             return;
@@ -372,6 +537,55 @@ public class DiaryEntryDialog extends Dialog {
         amount.setValue(value);
     }
 
+    /** For tests: ticks Weigh what is left and enters what the scale shows. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "scale", type = double.class),
+                    @APIParameter(name = "lid", type = boolean.class)})
+    public void remainingForTest(double scale, boolean lid) {
+        remaining.setValue(true);
+        withLid.setValue(lid);
+        amount.setValue(scale);
+    }
+
+    /** For tests: the stored recipe's line, {@code null} when it is hidden. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = String.class))
+    public String storageLineForTest() {
+        return storageLine.isVisible() ? storageLine.getText() : null;
+    }
+
+    /** For tests: whether the stored recipe's line warns that it is past its use-by day. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = boolean.class))
+    public boolean expiredForTest() {
+        return storageLine.hasClassName(NomdCssStyles.RECIPE_STORAGE_EXPIRED);
+    }
+
+    /** For tests: the line under the amount. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = String.class))
+    public String weightForTest() {
+        return weight.getText();
+    }
+
+    /** For tests: saves as the button does. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class))
+    public void saveForTest() {
+        save();
+    }
+
+    /** For tests: what the search finds for the text, with Show expired ticked or not. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = List.class),
+            parameters = {@APIParameter(name = "text", type = String.class),
+                    @APIParameter(name = "expired", type = boolean.class)})
+    public List<Food> searchForTest(String text, boolean expired) {
+        showExpired.setValue(expired);
+        return find(text, 0, 50).toList();
+    }
+
     /** For tests: the rings under the fields. */
     @PublicAPI(from = "0.1.0",
             returns = @APIReturn(type = MacroRings.class))
@@ -383,6 +597,7 @@ public class DiaryEntryDialog extends Dialog {
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "portion", type = String.class),
                     @APILocals(name = "timeText", type = String.class),
+                    @APILocals(name = "e", type = IllegalArgumentException.class),
                     @APILocals(name = "e", type = DiaryEntryService.DayCompletedException.class),
                     @APILocals(name = "e", type = Exception.class)})
     private void save() {
@@ -398,7 +613,15 @@ public class DiaryEntryDialog extends Dialog {
         String portion = unit.getValue() == null || Food.GRAMS.equals(unit.getValue()) ? null : unit.getValue();
         String timeText = time.getValue() == null ? null : time.getValue().withSecond(0).toString();
         try {
-            if (entry == null) {
+            if (entry == null && remaining.getValue() && storage != null) {
+                try {
+                    batchService.logRemaining(day, storage, amount.getValue(), withLid.getValue(), group, timeText);
+                } catch (IllegalArgumentException e) {
+                    amount.setInvalid(true);
+                    amount.setErrorMessage(loc.getValue(NM_L.ERROR_NOT_LESS_LEFT));
+                    return;
+                }
+            } else if (entry == null) {
                 diaryService.add(day, food, amount.getValue(), portion, group, timeText, MatchMethod.MANUAL,
                         planned.getValue());
             } else {
@@ -421,7 +644,10 @@ public class DiaryEntryDialog extends Dialog {
             locals = {@APILocals(name = "e", type = Exception.class)})
     private Stream<Food> find(String text, int offset, int limit) {
         try {
-            return foodService.search(text, offset + limit).stream().filter(f -> !f.isDeleted())
+            // recipes past their use-by day or thrown away only when asked for
+            boolean all = showExpired.getValue();
+            return foodService.search(text, offset + limit + (all ? 0 : hidden.size())).stream()
+                    .filter(f -> !f.isDeleted() && (all || f.getId() == null || !hidden.contains(f.getId())))
                     .skip(offset).limit(limit);
         } catch (Exception e) {
             return Stream.empty();
@@ -442,6 +668,9 @@ public class DiaryEntryDialog extends Dialog {
             parts.add(f.getSource());
         } else if (f.isRecipe()) {
             parts.add(loc.getValue(NM_L.ENUM_FOOD_KIND_RECIPE));
+            if (f.getId() != null && hidden.contains(f.getId())) {
+                parts.add(loc.getValue(NM_L.MSG_EXPIRED_TAG));
+            }
         }
         return String.join(" · ", parts);
     }

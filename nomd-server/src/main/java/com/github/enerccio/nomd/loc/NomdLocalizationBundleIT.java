@@ -330,6 +330,24 @@ public class NomdLocalizationBundleIT extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_TOTAL, "Totale");
         setValue(NM_L.LABEL_SHARE_OF_TOTAL, "Quota");
         setValue(NM_L.LABEL_NOT_ACCOUNTED_FOR, "Non spiegato dagli ingredienti");
+        setValue(NM_L.LABEL_DAYS_UNIT, "giorni");
+        setValue(NM_L.LABEL_EATEN_UP, "Finito");
+        setValue(NM_L.LABEL_GAUGE_WITH_AI, "Stima con l'IA");
+        setValue(NM_L.LABEL_KEEPS_FOR, "Si conserva");
+        setValue(NM_L.LABEL_MADE_ON, "Preparato il");
+        setValue(NM_L.LABEL_NO_CONTAINER, "Nessun contenitore");
+        setValue(NM_L.LABEL_SET_LEFT, "Imposta il rimanente");
+        setValue(NM_L.LABEL_SET_LEFT_OF, "Rimanente di");
+        setValue(NM_L.LABEL_SHOW_EXPIRED, "Mostra le ricette scadute");
+        setValue(NM_L.LABEL_STORAGE, "Conservazione");
+        setValue(NM_L.LABEL_STORAGE_PLACE, "Conservato in");
+        setValue(NM_L.LABEL_STORE, "Conserva");
+        setValue(NM_L.LABEL_STORED_FOOD, "Cibo conservato");
+        setValue(NM_L.LABEL_THROWN_AWAY, "Buttato");
+        setValue(NM_L.LABEL_USE_BY, "Da consumare entro");
+        setValue(NM_L.LABEL_WEIGHING_CALCULATOR, "Calcolatore di pesata");
+        setValue(NM_L.LABEL_WEIGH_LEFT, "Pesa il rimanente");
+        setValue(NM_L.LABEL_WHAT_IS_LEFT, "Quanto rimane");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Disinstallato");
@@ -631,6 +649,9 @@ public class NomdLocalizationBundleIT extends TextBundleBase<NM_L> {
         setValue(NM_L.ENUM_LAB_MARKER_TESTOSTERONE, "Testosterone");
         setValue(NM_L.ENUM_LAB_MARKER_CORTISOL, "Cortisolo");
         setValue(NM_L.ENUM_LAB_MARKER_SELENIUM, "Selenio");
+        setValue(NM_L.ENUM_STORAGE_PLACE_FRIDGE, "Frigorifero");
+        setValue(NM_L.ENUM_STORAGE_PLACE_FREEZER, "Congelatore");
+        setValue(NM_L.ENUM_STORAGE_PLACE_ROOM, "Temperatura ambiente");
 
         // --- ERROR ---
         setValue(NM_L.ERROR_EXTENSION_INSTALL_FAILED, "Impossibile caricare l'estensione: %s");
@@ -679,6 +700,7 @@ public class NomdLocalizationBundleIT extends TextBundleBase<NM_L> {
         setValue(NM_L.ERROR_LAB_RESULT_NO_MARKER, "Scegli un marcatore per ogni risultato con un valore.");
         setValue(NM_L.ERROR_MARKER_IN_USE, "%s ha risultati in un referto: rimuovili prima.");
         setValue(NM_L.ERROR_MARKER_NAME_EMPTY, "Un marcatore ha bisogno di un nome.");
+        setValue(NM_L.ERROR_NOT_LESS_LEFT, "Non ne è rimasto meno di prima: ripesalo o registra la quantità mangiata.");
 
         // --- MSG ---
         setValue(NM_L.MSG_EXTENSION_INSTALLED_SUCCESS, "Estensione caricata con successo.");
@@ -934,6 +956,19 @@ public class NomdLocalizationBundleIT extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_NO_SOURCES, "Nessuno degli alimenti ne contiene.");
         setValue(NM_L.MSG_NUTRIENT_SOURCES_HINT, "Fai doppio clic su un nutriente per vedere da quali alimenti proviene.");
         setValue(NM_L.MSG_SEARCH_CORRECTED, "Risultati per «%s».");
+        setValue(NM_L.MSG_EXPIRED_TAG, "scaduto");
+        setValue(NM_L.MSG_FOOD_WEIGHS, "Il cibo pesa %s");
+        setValue(NM_L.MSG_GAUGE_FIRST, "Quanto tempo si conserva?");
+        setValue(NM_L.MSG_GAUGE_HINT, "Il modello linguistico stima quanti giorni si conserva dagli ingredienti e da come è stato cotto e conservato; digli se è finito in congelatore.");
+        setValue(NM_L.MSG_GAUGE_PLACEHOLDER, "Come è stato cotto e conservato, o che è in congelatore");
+        setValue(NM_L.MSG_NOTHING_STORED, "Niente è conservato. Conserva una ricetta dalla sua pagina per vedere quanto rimane e quanto si conserva.");
+        setValue(NM_L.MSG_NOT_STORED, "Non conservato. Conservalo per seguire quanto rimane e quanto si conserva.");
+        setValue(NM_L.MSG_REMAINING_EATEN, "Rimangono %s, quindi %s mangiati");
+        setValue(NM_L.MSG_STORAGE_EXPIRED, "Oltre la data di consumo (%s)");
+        setValue(NM_L.MSG_STORAGE_KEEPS_UNKNOWN, "Conservazione non impostata");
+        setValue(NM_L.MSG_STORAGE_LEFT, "%s rimanenti");
+        setValue(NM_L.MSG_STORAGE_USE_BY, "da consumare entro il %s");
+        setValue(NM_L.MSG_WEIGH_LEFT_HINT, "Pesa quanto rimane nel suo contenitore invece di quanto hai preso: viene registrata la differenza dal rimanente di prima.");
         setValue(NM_L.DESC_USERNAME, "Il tuo nome: il nome completo del tuo account, altrimenti il nome di accesso.");
         setValue(NM_L.DESC_LANGUAGE, "La lingua dell'interfaccia, quella in cui rispondere.");
         setValue(NM_L.DESC_TODAY, "La data di oggi.");

@@ -47,7 +47,9 @@ tabs is hidden (`setMinimizedBarVisible(false)`).
 A food opens in place of its list (`FoodItemView`): name, category, barcodes (`BarcodeView`, `Ean`), portions (`PortionTable`), two
 rings (`MacroRings`, built on `RingChart`), the nutrition label (`NutritionLabel`; the template is the user's, `LabelTemplates`), the
 fields (`LabelEntry`; on a European label the carbohydrates are shown and typed without fiber, `Carbs`), hints from `NutritionCheck`, a note and the other nutrients (`NutrientDetails`). A recipe adds
-`RecipeIngredients`, a tree table whose rows can be opened into the ingredients' own ingredients. The values of a recipe are read
+`RecipeIngredients`, a tree table whose rows can be opened into the ingredients' own ingredients, and, for a saved recipe
+of the user's, `RecipeStorage` (store it, its container, place, made-on day and keep-for days saved at once, what is left,
+weighing it, Eaten up and Thrown away; `StorageGaugeDialog` gauges the days with the language model). The values of a recipe are read
 only and computed as it is edited (`FoodService.computeValues`). Saving goes through `FoodEditService`; before it the user is told
 how many diary entries change. Leaving with unsaved changes asks.
 
@@ -56,7 +58,8 @@ how many diary entries change. Leaving with unsaved changes asks.
 `DiaryPart` (in `ui.workspace.diary` and `parts`): `DiaryTable` (a `TreeGrid`: biometrics, exercise, the user's groups, Other,
 supplements; a group of foods is a `Kind.BUNDLE` row in its meal with its entries under it, moved as one; drag and drop,
 multiselect, a context menu), `DiaryCalendar`, `DiaryInfoPanel` (eaten, burned, budget, bars, summary,
-the AI evaluation, rings), `DiaryChat`, and the dialogs `DiaryEntryDialog`, `ExerciseDialog`, `BiometricDialog`, `PhotoLogDialog`, `NutrientSourcesDialog` (where a nutrient of the selection comes from,
+the AI evaluation, rings), `DiaryChat`, and the dialogs `DiaryEntryDialog` (it hides recipes past their use-by day unless **Show expired recipes** is ticked, shows a stored
+recipe's storage, and logs it by **Weigh what is left** through `BatchService.logRemaining`), `ExerciseDialog`, `BiometricDialog`, `PhotoLogDialog`, `NutrientSourcesDialog` (where a nutrient of the selection comes from,
 food by food and down the recipes, opened by a double click on one of the other nutrients). A
 finished day refuses user changes (`DiaryEntryService.DayCompletedException`); changes by the system (a food's new values, an import)
 still reach it. The Dashboard shows `DiaryInfoPanel` in its compact form. Statistics uses `LineChart` over the platform's `ChartJs`
