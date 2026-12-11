@@ -301,6 +301,13 @@ struct FoodDetailView: View {
         }
         .navigationTitle(food?.name ?? String(localized: "Food"))
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            // at hand above a recipe's ingredients and the nutrients, as the Log at the bottom is not
+            ToolbarItem(placement: .primaryAction) {
+                Button { logging = true } label: { Label("Log", systemImage: "plus") }
+                    .disabled(food == nil)
+            }
+        }
         .task(id: id) { await load() }
         .sheet(isPresented: $editing, onDismiss: { Task { await load() } }) {
             if let food {

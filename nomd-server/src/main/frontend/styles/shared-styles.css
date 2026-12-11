@@ -210,12 +210,14 @@
 
 .food-item-header {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: var(--lumo-space-s);
 }
 
+/* the title keeps a readable width: the buttons wrap onto the next line instead */
 .food-item-title {
-    flex: 1 1 auto;
+    flex: 1 1 14em;
     margin: 0;
     min-width: 0;
     overflow-wrap: anywhere;

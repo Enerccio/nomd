@@ -153,3 +153,4 @@ is unverified, whatever wrote it.
 | `b867c8a` |  | `claude-opus-5-5` | yes (auto) |
 | `cf26198` |  | `claude-opus-5-5` | yes (auto) |
 | `ab572dc` |  | `claude-opus-5-5` | yes (auto) |
+| `d321179` |  | `claude-opus-5-5` | yes (auto) |

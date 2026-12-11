@@ -126,8 +126,8 @@ way (*A to Z*, *Highest first*, *Newest first*...). Each kind keeps its own sort
 has the same menu, with **Best match** (the order of the search) first.
 
 A food opens to its page: the name, brand and category, the macronutrients, the **Ingredients** (of a recipe, each opening in turn) with the raw and **Final weight**, the **Portions**, the **Nutrients**
-(the main ones, then **All nutrients**), notes, barcodes and where the values come from. At the bottom: **Log** (to the day the diary is on: today, or the day
-you left the diary on, so you can log tomorrow's meals ahead), **Change** (a food of yours), **Edit for me** on a food of a database
+(the main ones, then **All nutrients**), notes, barcodes and where the values come from. The **+** at the top, and **Log** at the bottom, log it (to the day the diary is on: today, or the day
+you left the diary on, so you can log tomorrow's meals ahead). Also at the bottom: **Change** (a food of yours), **Edit for me** on a food of a database
 (**My version** once you have one; see [Edit for me](../foods/food-database.md#edit-for-me)), which makes your own version and opens its
 editor, **Back to the original** on that version, **Duplicate** (**Copy as my own** for a food of a database) and **Delete**.
 
