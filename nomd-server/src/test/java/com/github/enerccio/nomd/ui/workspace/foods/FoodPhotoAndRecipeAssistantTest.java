@@ -27,6 +27,7 @@ import java.io.ByteArrayOutputStream;
 import java.util.List;
 import java.util.Map;
 
+import static com.github.mvysny.kaributesting.v10.LocatorJ._find;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
 
@@ -282,5 +283,27 @@ class FoodPhotoAndRecipeAssistantTest extends PlatformUITestBase {
         assertThat(recipeChatService.load(com.github.enerccio.nomd.domain.model.impl.RecipeChat.NEW)).isEmpty();
         assertThat(recipeChatService.load(saved.getUuid())).extracting(com.github.enerccio.nomd.domain.model.impl.RecipeChat.Message::text)
                 .containsExactly("Call it Rice", "Named it.");
+    }
+
+    @Test
+    void aNewRecipeOnceSavedHasLogDeleteAndItsStorage() throws Exception {
+        login();
+        createAI();
+        Food recipe = new Food();
+        recipe.setKind(FoodKind.RECIPE);
+        FoodItemView view = new FoodItemView(recipe, () -> { }, f -> { });
+        UI.getCurrent().add(view.create());
+        // not saved yet: nothing to log or delete
+        assertThat(_find(com.vaadin.flow.component.button.Button.class, spec -> spec.withText("Log"))).isEmpty();
+        assertThat(view.storageForTest()).isNull();
+        llm.enqueue(MockLLMResponse.toolCall("set_recipe_name", "{\"name\": \"Rice\"}"), MockLLMResponse.text("Named it."));
+        RecipeAssistantDialog assistant = view.assistantForTest();
+        assistant.sendForTest(Map.of(), "Call it Rice");
+        waitFor(assistant::isWorking);
+
+        view.saveForTest();
+        assertThat(_find(com.vaadin.flow.component.button.Button.class, spec -> spec.withText("Log"))).hasSize(1);
+        assertThat(_find(com.vaadin.flow.component.button.Button.class, spec -> spec.withText("Delete"))).hasSize(1);
+        assertThat(view.storageForTest()).isNotNull();
     }
 }

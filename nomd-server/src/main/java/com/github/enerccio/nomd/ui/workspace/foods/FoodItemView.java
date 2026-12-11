@@ -127,6 +127,8 @@ public class FoodItemView {
     private Map<String, Double> savedOwnValues = new java.util.HashMap<>();
 
     private Div root;
+    /** The title and the buttons: built again once a new food is saved (Log, Delete and the rest need its id). */
+    private Component header;
     private H3 title;
     private TextField nameField;
     private ComboBox<String> categoryField;
@@ -189,7 +191,8 @@ public class FoodItemView {
         valuesEditable = editable && !food.isRecipe();
         root = new Div();
         root.addClassName(NomdCssStyles.FOOD_ITEM);
-        root.add(createHeader());
+        header = createHeader();
+        root.add(header);
         if (editable) {
             root.add(createNameRow());
         } else {
@@ -1044,6 +1047,9 @@ public class FoodItemView {
             if (valuesEditable && !ownValues.equals(savedOwnValues)) {
                 ownNutrientService.setValues(food, ownValues);
             }
+            if (wasNew) {
+                showSaved();
+            }
             String message = loc.getValue(NM_L.MSG_FOOD_SAVED);
             if (saved.entriesUpdated() > 0) {
                 message += " " + String.format(loc.getLocale(), loc.getValue(NM_L.MSG_ENTRIES_UPDATED), saved.entriesUpdated());
@@ -1060,6 +1066,23 @@ public class FoodItemView {
             }
         } catch (Exception e) {
             UIUtils.internalServerError(loc, e);
+        }
+    }
+
+    /**
+     * A new food just saved gets what a saved one has: the header's Log, Estimate, Merge and Delete, and a recipe's
+     * storage under its ingredients.
+     */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            locals = {@APILocals(name = "fresh", type = Component.class)})
+    private void showSaved() {
+        Component fresh = createHeader();
+        root.replace(header, fresh);
+        header = fresh;
+        if (ingredients != null && editable && storage == null) {
+            storage = new RecipeStorage(food).create();
+            root.addComponentAtIndex(root.indexOf(ingredients) + 1, storage);
         }
     }
 
