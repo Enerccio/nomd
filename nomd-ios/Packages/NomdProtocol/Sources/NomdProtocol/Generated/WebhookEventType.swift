@@ -11,6 +11,7 @@ public enum WebhookEventType: Hashable, Sendable, RawRepresentable, Codable {
     case diaryEntryDeleted
     case diaryDayFinished
     case diaryEvaluationReady
+    case diaryEvaluationUnfinished
     case budgetExceeded
     case targetsShort
     case diaryNothingLogged
@@ -27,6 +28,7 @@ public enum WebhookEventType: Hashable, Sendable, RawRepresentable, Codable {
         case "diary.entry.deleted": self = .diaryEntryDeleted
         case "diary.day.finished": self = .diaryDayFinished
         case "diary.evaluation.ready": self = .diaryEvaluationReady
+        case "diary.evaluation.unfinished": self = .diaryEvaluationUnfinished
         case "budget.exceeded": self = .budgetExceeded
         case "targets.short": self = .targetsShort
         case "diary.nothing_logged": self = .diaryNothingLogged
@@ -44,6 +46,7 @@ public enum WebhookEventType: Hashable, Sendable, RawRepresentable, Codable {
         case .diaryEntryDeleted: return "diary.entry.deleted"
         case .diaryDayFinished: return "diary.day.finished"
         case .diaryEvaluationReady: return "diary.evaluation.ready"
+        case .diaryEvaluationUnfinished: return "diary.evaluation.unfinished"
         case .budgetExceeded: return "budget.exceeded"
         case .targetsShort: return "targets.short"
         case .diaryNothingLogged: return "diary.nothing_logged"
@@ -55,7 +58,7 @@ public enum WebhookEventType: Hashable, Sendable, RawRepresentable, Codable {
     }
 
     /// The values of this version.
-    public static let known: [WebhookEventType] = [.diaryEntryAdded, .diaryEntryChanged, .diaryEntryDeleted, .diaryDayFinished, .diaryEvaluationReady, .budgetExceeded, .targetsShort, .diaryNothingLogged, .biometricRecorded, .summaryWeekly, .ping]
+    public static let known: [WebhookEventType] = [.diaryEntryAdded, .diaryEntryChanged, .diaryEntryDeleted, .diaryDayFinished, .diaryEvaluationReady, .diaryEvaluationUnfinished, .budgetExceeded, .targetsShort, .diaryNothingLogged, .biometricRecorded, .summaryWeekly, .ping]
 
     public init(from decoder: Decoder) throws {
         self.init(rawValue: try decoder.singleValueContainer().decode(String.self))

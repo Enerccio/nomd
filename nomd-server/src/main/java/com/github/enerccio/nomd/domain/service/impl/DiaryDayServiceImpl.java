@@ -73,7 +73,7 @@ public class DiaryDayServiceImpl extends ExtendableServiceImpl<DiaryDay, DiaryDa
         row.setAiNoteAt(note == null || note.isBlank() ? null
                 : java.time.LocalDateTime.now().withNano(0).toString());
         DiaryDay saved = save(row);
-        webhookEvents.evaluationReady(day, note);
+        webhookEvents.evaluationReady(day, note, saved.isCompleted());
         return saved;
     }
 

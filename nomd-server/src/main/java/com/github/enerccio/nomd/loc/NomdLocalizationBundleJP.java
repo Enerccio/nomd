@@ -580,7 +580,8 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.ENUM_WEBHOOK_EVENT_ENTRY_CHANGED, "記録の変更");
         setValue(NM_L.ENUM_WEBHOOK_EVENT_ENTRY_DELETED, "記録の削除");
         setValue(NM_L.ENUM_WEBHOOK_EVENT_DAY_FINISHED, "1日の完了");
-        setValue(NM_L.ENUM_WEBHOOK_EVENT_EVALUATION_READY, "評価の完成");
+        setValue(NM_L.ENUM_WEBHOOK_EVENT_EVALUATION_READY, "完了した日の評価");
+        setValue(NM_L.ENUM_WEBHOOK_EVENT_EVALUATION_UNFINISHED, "未完了の日の評価");
         setValue(NM_L.ENUM_WEBHOOK_EVENT_BUDGET_EXCEEDED, "カロリー予算の超過");
         setValue(NM_L.ENUM_WEBHOOK_EVENT_TARGETS_SHORT, "マクロが目標未満");
         setValue(NM_L.ENUM_WEBHOOK_EVENT_NOTHING_LOGGED, "未記録");

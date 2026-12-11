@@ -203,7 +203,7 @@ agent.
 - **Add webhook** asks for a **Name**, the **Address (URL)** (`http://` or `https://`), whether it is **On**, and the **Events** it
   wants. The secret is shown **once** after saving: copy it into the receiving program, which uses it to check that a message
   really comes from your nomd.
-- The events: a food logged, an entry changed or deleted, the day finished, the evaluation of the day written, the calorie budget
+- The events: a food logged, an entry changed or deleted, the day finished, the evaluation of a finished day written, the evaluation of a day not finished yet written, the calorie budget
   passed (once a day), the macronutrients and the water (drunk and in your food, as in the diary) still below their targets at an hour you set (20:00 unless you change it), nothing logged
   yet at an hour you set (14:00), a measurement recorded (a private body photo never, and never a photo itself), and a summary of
   the week before once your week starts.

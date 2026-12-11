@@ -10,6 +10,7 @@
     "diary.entry.deleted",
     "diary.day.finished",
     "diary.evaluation.ready",
+    "diary.evaluation.unfinished",
     "budget.exceeded",
     "targets.short",
     "diary.nothing_logged",

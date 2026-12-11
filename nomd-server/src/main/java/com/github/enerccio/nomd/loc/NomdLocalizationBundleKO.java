@@ -580,7 +580,8 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.ENUM_WEBHOOK_EVENT_ENTRY_CHANGED, "기록 변경");
         setValue(NM_L.ENUM_WEBHOOK_EVENT_ENTRY_DELETED, "기록 삭제");
         setValue(NM_L.ENUM_WEBHOOK_EVENT_DAY_FINISHED, "하루 완료");
-        setValue(NM_L.ENUM_WEBHOOK_EVENT_EVALUATION_READY, "평가 완료");
+        setValue(NM_L.ENUM_WEBHOOK_EVENT_EVALUATION_READY, "완료된 날의 평가");
+        setValue(NM_L.ENUM_WEBHOOK_EVENT_EVALUATION_UNFINISHED, "완료되지 않은 날의 평가");
         setValue(NM_L.ENUM_WEBHOOK_EVENT_BUDGET_EXCEEDED, "칼로리 예산 초과");
         setValue(NM_L.ENUM_WEBHOOK_EVENT_TARGETS_SHORT, "매크로 목표 미달");
         setValue(NM_L.ENUM_WEBHOOK_EVENT_NOTHING_LOGGED, "기록 없음");

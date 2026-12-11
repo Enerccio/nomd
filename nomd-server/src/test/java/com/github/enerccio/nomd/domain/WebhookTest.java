@@ -326,6 +326,7 @@ class WebhookTest extends NomdTestBase {
         dayService.setAiNote(today, "A fine day.");
         dayService.addWater(today, 750);
         dayService.setCompleted(today, true);
+        dayService.setAiNote(today, "A finished day.");
         biometricService.record(Biometric.WEIGHT, 80.5, "kg", new Date());
         biometricService.recordPhoto("me.png", png(), new Date(), true);
         worker.deliverDue(System.currentTimeMillis() + 1000);
@@ -357,8 +358,11 @@ class WebhookTest extends NomdTestBase {
         assertThat(exceeded.getFirst().json().getAsJsonObject("data").get("eaten").getAsDouble()).isEqualTo(1550);
         assertThat(exceeded.getFirst().json().getAsJsonObject("data").get("budget").getAsDouble()).isEqualTo(1000);
 
-        assertThat(of(WebhookEvent.EVALUATION_READY).getFirst().json().getAsJsonObject("data").get("text").getAsString())
-                .isEqualTo("A fine day.");
+        // the evaluation of a day not finished yet and of a finished one are events of their own
+        assertThat(of(WebhookEvent.EVALUATION_UNFINISHED)).singleElement().satisfies(r ->
+                assertThat(r.json().getAsJsonObject("data").get("text").getAsString()).isEqualTo("A fine day."));
+        assertThat(of(WebhookEvent.EVALUATION_READY)).singleElement().satisfies(r ->
+                assertThat(r.json().getAsJsonObject("data").get("text").getAsString()).isEqualTo("A finished day."));
         JsonObject finished = of(WebhookEvent.DAY_FINISHED).getFirst().json().getAsJsonObject("data");
         assertThat(finished.get("eaten").getAsDouble()).isEqualTo(325);
         assertThat(finished.get("budget").getAsDouble()).isEqualTo(1000);

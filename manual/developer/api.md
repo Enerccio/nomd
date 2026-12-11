@@ -163,7 +163,7 @@ schemas `WebhookEvent` (the envelope), `WebhookActor`, `WebhookEventType` and `W
   `actor`. A device's access token is a new credential every time it is refreshed (`kind` `oauth`, `local` for a client on the
   server's machine), so only a key the user made (`kind` `key`) is a stable identity: give such a receiver a key of its own.
 - **Events** (`WebhookEvent` enum, `WebhookEvents` makes their data): `diary.entry.added` / `changed` / `deleted`,
-  `diary.day.finished`, `diary.evaluation.ready`, `budget.exceeded` (today only, once a day), `targets.short` (macronutrients and water; the water drunk and in the food
+  `diary.day.finished`, `diary.evaluation.ready` (a finished day) and `diary.evaluation.unfinished` (a day not finished yet), `budget.exceeded` (today only, once a day), `targets.short` (macronutrients and water; the water drunk and in the food
   together, as the diary's water bar) and
   `diary.nothing_logged` (at the webhook's hours of the user's day: 20 and 14 unless the user sets others, kept in the
   webhook's `hours` by event code), `biometric.recorded` (manual measurements and a phone's weight

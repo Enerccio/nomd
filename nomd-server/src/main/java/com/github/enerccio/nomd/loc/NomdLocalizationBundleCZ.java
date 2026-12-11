@@ -580,7 +580,8 @@ public class NomdLocalizationBundleCZ extends TextBundleBase<NM_L> {
         setValue(NM_L.ENUM_WEBHOOK_EVENT_ENTRY_CHANGED, "Změněný záznam");
         setValue(NM_L.ENUM_WEBHOOK_EVENT_ENTRY_DELETED, "Smazaný záznam");
         setValue(NM_L.ENUM_WEBHOOK_EVENT_DAY_FINISHED, "Dokončený den");
-        setValue(NM_L.ENUM_WEBHOOK_EVENT_EVALUATION_READY, "Hotové hodnocení");
+        setValue(NM_L.ENUM_WEBHOOK_EVENT_EVALUATION_READY, "Hodnocení dokončeného dne");
+        setValue(NM_L.ENUM_WEBHOOK_EVENT_EVALUATION_UNFINISHED, "Hodnocení nedokončeného dne");
         setValue(NM_L.ENUM_WEBHOOK_EVENT_BUDGET_EXCEEDED, "Překročený kalorický rozpočet");
         setValue(NM_L.ENUM_WEBHOOK_EVENT_TARGETS_SHORT, "Makra pod cílem");
         setValue(NM_L.ENUM_WEBHOOK_EVENT_NOTHING_LOGGED, "Nic nezapsáno");

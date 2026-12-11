@@ -1685,8 +1685,20 @@ webhooks:
   diary.evaluation.ready:
     post:
       tags: [Webhooks]
-      summary: "The language model's evaluation of the day was written"
+      summary: "The language model's evaluation of a finished day was written"
       description: The envelope `WebhookEvent` with `type` diary.evaluation.ready; the fields of `data` are listed in `WebhookData`.
+      requestBody:
+        required: true
+        content:
+          application/json: {schema: {$ref: "#/components/schemas/WebhookEvent"}}
+      responses:
+        "2XX":
+          description: Delivered; any other answer (or none) is tried again with the same id.
+  diary.evaluation.unfinished:
+    post:
+      tags: [Webhooks]
+      summary: "The language model's evaluation of a day not finished yet was written"
+      description: The envelope `WebhookEvent` with `type` diary.evaluation.unfinished; the fields of `data` are listed in `WebhookData`.
       requestBody:
         required: true
         content:

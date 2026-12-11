@@ -580,7 +580,8 @@ public class NomdLocalizationBundleDE extends TextBundleBase<NM_L> {
         setValue(NM_L.ENUM_WEBHOOK_EVENT_ENTRY_CHANGED, "Eintrag geändert");
         setValue(NM_L.ENUM_WEBHOOK_EVENT_ENTRY_DELETED, "Eintrag gelöscht");
         setValue(NM_L.ENUM_WEBHOOK_EVENT_DAY_FINISHED, "Tag abgeschlossen");
-        setValue(NM_L.ENUM_WEBHOOK_EVENT_EVALUATION_READY, "Bewertung erstellt");
+        setValue(NM_L.ENUM_WEBHOOK_EVENT_EVALUATION_READY, "Bewertung eines abgeschlossenen Tages");
+        setValue(NM_L.ENUM_WEBHOOK_EVENT_EVALUATION_UNFINISHED, "Bewertung eines nicht abgeschlossenen Tages");
         setValue(NM_L.ENUM_WEBHOOK_EVENT_BUDGET_EXCEEDED, "Kalorienbudget überschritten");
         setValue(NM_L.ENUM_WEBHOOK_EVENT_TARGETS_SHORT, "Makros unter dem Ziel");
         setValue(NM_L.ENUM_WEBHOOK_EVENT_NOTHING_LOGGED, "Nichts eingetragen");

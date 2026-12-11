@@ -181,11 +181,12 @@ public class WebhookEvents implements WebhookEventSource {
         });
     }
 
-    public void evaluationReady(LocalDate day, String text) {
+    /** The evaluation of a day: an event of its own for a finished day and for one not finished yet. */
+    public void evaluationReady(LocalDate day, String text, boolean finished) {
         if (text == null || text.isBlank()) {
             return;
         }
-        fire(WebhookEvent.EVALUATION_READY, day, () -> {
+        fire(finished ? WebhookEvent.EVALUATION_READY : WebhookEvent.EVALUATION_UNFINISHED, day, () -> {
             JsonObject data = new JsonObject();
             data.addProperty("text", text);
             return data;

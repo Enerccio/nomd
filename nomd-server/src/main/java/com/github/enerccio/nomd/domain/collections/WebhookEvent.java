@@ -13,7 +13,10 @@ public enum WebhookEvent implements WebhookEventType {
     ENTRY_CHANGED("diary.entry.changed", NM_L.ENUM_WEBHOOK_EVENT_ENTRY_CHANGED),
     ENTRY_DELETED("diary.entry.deleted", NM_L.ENUM_WEBHOOK_EVENT_ENTRY_DELETED),
     DAY_FINISHED("diary.day.finished", NM_L.ENUM_WEBHOOK_EVENT_DAY_FINISHED),
+    /** The language model's evaluation of a finished day (the code is older than the split). */
     EVALUATION_READY("diary.evaluation.ready", NM_L.ENUM_WEBHOOK_EVENT_EVALUATION_READY),
+    /** The language model's evaluation of a day not finished yet. */
+    EVALUATION_UNFINISHED("diary.evaluation.unfinished", NM_L.ENUM_WEBHOOK_EVENT_EVALUATION_UNFINISHED),
     BUDGET_EXCEEDED("budget.exceeded", NM_L.ENUM_WEBHOOK_EVENT_BUDGET_EXCEEDED),
     TARGETS_SHORT("targets.short", NM_L.ENUM_WEBHOOK_EVENT_TARGETS_SHORT, 20),
     NOTHING_LOGGED("diary.nothing_logged", NM_L.ENUM_WEBHOOK_EVENT_NOTHING_LOGGED, 14),
