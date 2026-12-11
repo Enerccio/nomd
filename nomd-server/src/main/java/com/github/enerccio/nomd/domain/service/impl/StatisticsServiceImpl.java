@@ -3,6 +3,7 @@ package com.github.enerccio.nomd.domain.service.impl;
 import com.github.enerccio.llm.commons.domain.security.model.User;
 import com.github.enerccio.llm.commons.domain.traits.CommonTxReadOnly;
 import com.github.enerccio.nomd.domain.collections.Nutrient;
+import com.github.enerccio.nomd.domain.energy.WeightTrend;
 import com.github.enerccio.nomd.domain.model.impl.Biometric;
 import com.github.enerccio.nomd.domain.model.impl.Exercise;
 import com.github.enerccio.nomd.domain.repository.BiometricRepository;
@@ -144,6 +145,23 @@ public class StatisticsServiceImpl implements StatisticsService {
         }
         return new Streaks(runUpTo(new HashSet<>(logged), today), longest, logged.size(), finished.size(),
                 runUpTo(new HashSet<>(finished), today));
+    }
+
+    @Override
+    @CommonTxReadOnly
+    public WeightTrend.Result trend(LocalDate today) throws Exception {
+        LocalDate from = trackingStart.clamp(EPOCH);
+        Map<LocalDate, Double> weights = metricByDay(Biometric.WEIGHT, from, today);
+        Set<LocalDate> finished = new HashSet<>(diaryDayService.findCompletedDays(from, today));
+        Map<LocalDate, Double> eaten = new TreeMap<>();
+        diaryEntryRepository.sumNutrientsByDay(currentUser, from, today, List.of(Nutrient.ENERGY.getCode()))
+                .forEach((day, sums) -> {
+                    Double kcal = sums.get(Nutrient.ENERGY.getCode());
+                    if (finished.contains(day) && kcal != null && kcal > 0) {
+                        eaten.put(day, kcal);
+                    }
+                });
+        return WeightTrend.analyze(weights, eaten, today);
     }
 
     /** The days in a row up to today, or up to yesterday when today is not among them yet. */

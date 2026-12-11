@@ -175,6 +175,13 @@ import Testing
         try roundTrip(DuplicateInput.self, json)
     }
 
+    @Test func energyEstimate() throws {
+        let json = #"""
+{"from":"2026-12-04","to":"2026-12-04","finishedDays":1,"averageEaten":1.5,"trendChange":1.5,"dailyEnergy":1.5}
+"""#
+        try roundTrip(EnergyEstimate.self, json)
+    }
+
     @Test func entryArrange() throws {
         let json = #"""
 {"entries":["text"],"mealGroup":"text","bundle":"text","join":["text"]}
@@ -637,6 +644,20 @@ import Testing
         try roundTrip(TextAnswer.self, json)
     }
 
+    @Test func trendPoint() throws {
+        let json = #"""
+{"day":"2026-12-04","reading":1.5,"trend":1.5}
+"""#
+        try roundTrip(TrendPoint.self, json)
+    }
+
+    @Test func trendWeek() throws {
+        let json = #"""
+{"start":"2026-12-04","finishedDays":1,"averageEaten":1.5,"trend":1.5,"change":1.5,"dailyEnergy":1.5}
+"""#
+        try roundTrip(TrendWeek.self, json)
+    }
+
     @Test func webhookActor() throws {
         let json = #"""
 {"key":"text","name":"text","kind":"key"}
@@ -698,5 +719,12 @@ import Testing
 {"weight":1.5,"bodyFat":1.5}
 """#
         try roundTrip(WeightInput.self, json)
+    }
+
+    @Test func weightTrend() throws {
+        let json = #"""
+{"trend":1.5,"lastReading":"2026-12-04","weeklyChange":1.5,"estimate":{"from":"2026-12-04","to":"2026-12-04","finishedDays":1,"averageEaten":1.5,"trendChange":1.5,"dailyEnergy":1.5},"equationDailyEnergy":1.5,"limit":1.5,"limitWeeklyChange":1.5,"points":[{"day":"2026-12-04","reading":1.5,"trend":1.5}],"weeks":[{"start":"2026-12-04","finishedDays":1,"averageEaten":1.5,"trend":1.5,"change":1.5,"dailyEnergy":1.5}]}
+"""#
+        try roundTrip(WeightTrend.self, json)
     }
 }

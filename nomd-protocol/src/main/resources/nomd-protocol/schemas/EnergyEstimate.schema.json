@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/EnergyEstimate.schema.json",
+  "title": "EnergyEstimate",
+  "description": "The energy the user spends, from the trend and the finished days of four weeks.",
+  "type": "object",
+  "required": [
+    "from",
+    "to",
+    "finishedDays",
+    "averageEaten",
+    "trendChange",
+    "dailyEnergy"
+  ],
+  "properties": {
+    "from": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "to": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "finishedDays": {
+      "type": "integer"
+    },
+    "averageEaten": {
+      "type": "number",
+      "description": "kcal eaten a finished day"
+    },
+    "trendChange": {
+      "type": "number",
+      "description": "How much the trend changed over the days, kg"
+    },
+    "dailyEnergy": {
+      "type": "number",
+      "description": "The energy spent a day, kcal"
+    }
+  }
+}

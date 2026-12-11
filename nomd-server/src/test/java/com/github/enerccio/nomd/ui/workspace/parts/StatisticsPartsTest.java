@@ -1,5 +1,8 @@
 package com.github.enerccio.nomd.ui.workspace.parts;
 
+import com.github.enerccio.nomd.domain.model.impl.Biometric;
+import com.github.enerccio.nomd.domain.service.BiometricService;
+import com.github.enerccio.nomd.domain.service.DiaryDayService;
 import com.github.enerccio.llm.commons.test.PlatformUITestBase;
 import com.github.enerccio.nomd.domain.collections.Nutrient;
 import com.github.enerccio.nomd.domain.collections.ReviewPeriod;
@@ -17,7 +20,9 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -36,6 +41,12 @@ class StatisticsPartsTest extends PlatformUITestBase {
 
     @Autowired
     private ReviewService reviewService;
+
+    @Autowired
+    private BiometricService biometricService;
+
+    @Autowired
+    private DiaryDayService diaryDayService;
 
     private static List<Span> empties(Component root) {
         List<Span> found = new ArrayList<>();
@@ -58,7 +69,7 @@ class StatisticsPartsTest extends PlatformUITestBase {
         UI.getCurrent().add(part.create());
         Component layout = part.getGraphs();
         part.onTabSwitched();
-        assertThat(empties(layout)).hasSize(3).allMatch(Component::isVisible);
+        assertThat(empties(layout)).hasSize(4).allMatch(Component::isVisible);
         assertThat(part.getPlotted().getValue()).extracting(StatisticsPart.Plot::key)
                 .containsExactlyInAnyOrder("energy-eaten", "metric:weight");
 
@@ -68,11 +79,42 @@ class StatisticsPartsTest extends PlatformUITestBase {
         foodService.setNutrients(food, Map.of(Nutrient.ENERGY, 130.0, Nutrient.CARBS, 28.0), null);
         diaryService.log(LocalDate.now(), food, 150, null, null);
         part.onTabSwitched();
-        // the energy graph and the general one (energy eaten) have data, the weight has none
-        assertThat(empties(layout)).extracting(Component::isVisible).containsExactly(false, true, false);
+        // the energy graph and the general one (energy eaten) have data, the weight and its trend have none
+        assertThat(empties(layout)).extracting(Component::isVisible).containsExactly(true, false, true, false);
 
         part.getRanges().getFirst().select(StatRange.CUSTOM, LocalDate.now().minusDays(20), LocalDate.now().minusDays(10));
-        assertThat(empties(layout).getFirst().isVisible()).isTrue();
+        assertThat(empties(layout).get(1).isVisible()).isTrue();
+    }
+
+    @Test
+    void theWeightTrendShowsTheTrendTheChangeAndTheEnergySpent() throws Exception {
+        login();
+        Food food = new Food();
+        food.setName(uniqueName("porridge"));
+        food = foodService.save(food);
+        foodService.setNutrients(food, Map.of(Nutrient.ENERGY, 100.0), null);
+        LocalDate today = LocalDate.now();
+        // 60 days losing 0.1 kg a day, 2,000 kcal eaten on each finished day
+        for (int i = 0; i < 60; i++) {
+            LocalDate day = today.minusDays(59 - i);
+            biometricService.record(Biometric.WEIGHT, 80 - 0.1 * i, "kg",
+                    Date.from(day.atTime(7, 0).atZone(ZoneId.systemDefault()).toInstant()));
+            diaryService.log(day, food, 2000, null, null);
+            diaryDayService.setCompleted(day, true);
+        }
+        StatisticsPart part = new StatisticsPart(null);
+        UI.getCurrent().add(part.create());
+        part.onTabSwitched();
+        WeightTrendCard card = part.getTrendCard();
+        List<String> values = walk(card.getSummary()).filter(c -> c instanceof Span span
+                && span.hasClassName(NomdCssStyles.TREND_TILE_VALUE)).map(c -> ((Span) c).getText()).toList();
+        assertThat(values).hasSize(4);
+        // the trend lags behind at first: a little under 0.7 kg a week
+        assertThat(values.get(1)).matches("-0\\.(69|70) kg");
+        // 0.7 kg a week less at 2,000 kcal a day: about 2,770 kcal spent
+        assertThat(values.get(2)).matches("2,7\\d\\d kcal");
+        assertThat(card.getWeeks().getListDataView().getItemCount()).isGreaterThanOrEqualTo(9);
+        assertThat(empties(card)).singleElement().matches(empty -> !empty.isVisible());
     }
 
     @Test

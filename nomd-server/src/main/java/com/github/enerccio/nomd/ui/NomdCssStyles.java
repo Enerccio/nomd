@@ -248,6 +248,12 @@ public final class NomdCssStyles {
     public static final String STAT_CHART = "stat-chart";
     public static final String STAT_EMPTY = "stat-empty";
     public static final String STAT_SERIES = "stat-series";
+    public static final String TREND_SUMMARY = "trend-summary";
+    public static final String TREND_TILE = "trend-tile";
+    public static final String TREND_TILE_NAME = "trend-tile-name";
+    public static final String TREND_TILE_VALUE = "trend-tile-value";
+    public static final String TREND_TILE_NOTE = "trend-tile-note";
+    public static final String TREND_WEEKS = "trend-weeks";
     public static final String STATISTICS_TABS = "statistics-tabs";
     public static final String REVIEWS_PANEL = "reviews-panel";
     public static final String REVIEW_FIELDS = "review-fields";

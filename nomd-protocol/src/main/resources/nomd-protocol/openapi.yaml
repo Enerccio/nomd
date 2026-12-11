@@ -1396,6 +1396,26 @@ paths:
           content:
             application/json: {schema: {$ref: "#/components/schemas/Streaks"}}
         default: {$ref: "#/components/responses/Error"}
+  /statistics/trend:
+    get:
+      tags: [Profile]
+      summary: "The weight trend and the energy spent (from, to: the days of the points and weeks, default the last 90)"
+      security: [{bearer: [read]}]
+      parameters:
+        - name: from
+          in: query
+          required: false
+          schema: {type: string}
+        - name: to
+          in: query
+          required: false
+          schema: {type: string}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/WeightTrend"}}
+        default: {$ref: "#/components/responses/Error"}
   /targets:
     get:
       tags: [Profile]
@@ -1593,6 +1613,8 @@ components:
       $ref: "schemas/Done.schema.json"
     DuplicateInput:
       $ref: "schemas/DuplicateInput.schema.json"
+    EnergyEstimate:
+      $ref: "schemas/EnergyEstimate.schema.json"
     EntryChange:
       $ref: "schemas/EntryChange.schema.json"
     EntryArrange:
@@ -1737,6 +1759,10 @@ components:
       $ref: "schemas/Target.schema.json"
     TextAnswer:
       $ref: "schemas/TextAnswer.schema.json"
+    TrendPoint:
+      $ref: "schemas/TrendPoint.schema.json"
+    TrendWeek:
+      $ref: "schemas/TrendWeek.schema.json"
     WebhookAverages:
       $ref: "schemas/WebhookAverages.schema.json"
     WebhookActor:
@@ -1757,3 +1783,5 @@ components:
       $ref: "schemas/WebhookPortion.schema.json"
     WeightInput:
       $ref: "schemas/WeightInput.schema.json"
+    WeightTrend:
+      $ref: "schemas/WeightTrend.schema.json"

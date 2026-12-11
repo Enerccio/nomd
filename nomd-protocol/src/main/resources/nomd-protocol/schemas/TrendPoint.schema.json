@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/TrendPoint.schema.json",
+  "title": "TrendPoint",
+  "description": "A day of the weight trend: the weigh-in of the day (kg), if any, and the trend (kg).",
+  "type": "object",
+  "required": [
+    "day",
+    "trend"
+  ],
+  "properties": {
+    "day": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "reading": {
+      "type": "number",
+      "description": "The last weigh-in of the day, kg"
+    },
+    "trend": {
+      "type": "number",
+      "description": "The trend, kg"
+    }
+  }
+}

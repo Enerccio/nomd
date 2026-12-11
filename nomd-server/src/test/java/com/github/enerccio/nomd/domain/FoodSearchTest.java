@@ -171,6 +171,10 @@ class FoodSearchTest extends NomdTestBase {
         // a made-up word, so other tests' foods are not candidates
         StringBuilder letters = new StringBuilder("zq");
         tag.substring(1, 7).chars().forEach(c -> letters.append((char) ('a' + c % 26)));
+        if (letters.charAt(4) == letters.charAt(5)) {
+            // the two letters swapped must differ, or the typo is the word itself
+            letters.setCharAt(5, (char) ('a' + (letters.charAt(5) - 'a' + 1) % 26));
+        }
         String word = letters + "berry";
         Food food = shared(tag + " " + word + " jam");
         String typo = word.substring(0, 4) + word.charAt(5) + word.charAt(4) + word.substring(6);

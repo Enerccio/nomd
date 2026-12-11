@@ -212,6 +212,58 @@
         }
       }
     },
+    "%lld finished days, eaten %@ a day" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld dokončených dní, snědeno %@ za den"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld abgeschlossene Tage, gegessen %@ pro Tag"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld días terminados, comido %@ al día"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld jours terminés, mangé %@ par jour"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld giorni completati, mangiato %@ al giorno"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完了した日 %lld日、1日の摂取 %@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "완료한 날 %lld일, 하루 섭취 %@"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld dokončených dní, zjedené %@ za deň"
+          }
+        }
+      }
+    },
     "%lld measurements and %lld workouts changed" : {
       "localizations" : {
         "en" : {
@@ -266,6 +318,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Zmenené merania: %1$lld, zmenené tréningy: %2$lld"
+          }
+        }
+      }
+    },
+    "%lld of 7 days finished" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dokončeno %lld ze 7 dní"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld von 7 Tagen abgeschlossen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld de 7 días terminados"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld jours terminés sur 7"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld giorni su 7 completati"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "7日中%lld日完了"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "7일 중 %lld일 완료"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dokončených %lld zo 7 dní"
           }
         }
       }
@@ -3916,6 +4020,58 @@
         }
       }
     },
+    "Change per week" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Změna za týden"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Änderung pro Woche"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambio por semana"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Variation par semaine"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Variazione a settimana"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "週あたりの変化"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "주간 변화"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zmena za týždeň"
+          }
+        }
+      }
+    },
     "Change the amount" : {
       "localizations" : {
         "cs" : {
@@ -5216,6 +5372,162 @@
         }
       }
     },
+    "Daily energy by the equation" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Denní energie podle rovnice"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tagesenergie nach der Formel"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Energía diaria según la ecuación"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Énergie quotidienne selon l'équation"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Energia giornaliera dalla formula"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "計算式による1日のエネルギー"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공식으로 본 하루 에너지"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Denná energia podľa rovnice"
+          }
+        }
+      }
+    },
+    "Daily energy from the trend" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Denní energie podle trendu"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tagesenergie aus dem Trend"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Energía diaria según la tendencia"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Énergie quotidienne d'après la tendance"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Energia giornaliera dall'andamento"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "傾向からの1日のエネルギー"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "추세로 본 하루 에너지"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Denná energia podľa trendu"
+          }
+        }
+      }
+    },
+    "Daily energy from the trend: %@" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Denní energie podle trendu: %@"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tagesenergie aus dem Trend: %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Energía diaria según la tendencia: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Énergie quotidienne d'après la tendance : %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Energia giornaliera dall'andamento: %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "傾向からの1日のエネルギー: %@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "추세로 본 하루 에너지: %@"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Denná energia podľa trendu: %@"
+          }
+        }
+      }
+    },
     "Daily limit" : {
       "localizations" : {
         "cs" : {
@@ -6100,6 +6412,58 @@
         }
       }
     },
+    "eaten %@ a day" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "snědeno %@ za den"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "gegessen %@ pro Tag"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "comido %@ al día"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "mangé %@ par jour"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "mangiato %@ al giorno"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1日の摂取 %@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "하루 섭취 %@"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "zjedené %@ za deň"
+          }
+        }
+      }
+    },
     "Eaten up" : {
       "localizations" : {
         "cs" : {
@@ -6148,6 +6512,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Zjedené"
+          }
+        }
+      }
+    },
+    "Eating your limit of %@ a day changes your weight by %@ a week, by the trend." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Když budete jíst svůj limit %@ denně, změní se vaše hmotnost podle trendu o %@ týdně."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wenn Sie Ihr Limit von %@ pro Tag essen, ändert sich Ihr Gewicht laut Trend um %@ pro Woche."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comiendo su límite de %@ al día, su peso cambia %@ por semana, según la tendencia."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En mangeant votre limite de %@ par jour, votre poids varie de %@ par semaine, d'après la tendance."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mangiando il suo limite di %@ al giorno, il peso varia di %@ a settimana, secondo l'andamento."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1日の上限 %@ を食べると、傾向によれば体重は週に %@ 変化します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "하루 한도 %@를 먹으면 추세에 따라 체중이 주당 %@ 변합니다."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keď budete jesť svoj limit %@ denne, zmení sa vaša hmotnosť podľa trendu o %@ týždenne."
           }
         }
       }
@@ -8856,6 +9272,58 @@
         }
       }
     },
+    "Last weigh-in %@" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poslední vážení %@"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Letzte Wiegung %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Último pesaje %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dernière pesée %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ultima pesata %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最後の計測 %@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "마지막 측정 %@"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Posledné váženie %@"
+          }
+        }
+      }
+    },
     "Lean body mass" : {
       "localizations" : {
         "cs" : {
@@ -10946,6 +11414,110 @@
         }
       }
     },
+    "Needs 10 finished days and 4 weigh-ins over two weeks in the last 28 days" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Potřebuje 10 dokončených dní a 4 vážení v rozmezí dvou týdnů za posledních 28 dní"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Braucht 10 abgeschlossene Tage und 4 Wiegungen über zwei Wochen in den letzten 28 Tagen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Necesita 10 días terminados y 4 pesajes a lo largo de dos semanas en los últimos 28 días"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il faut 10 jours terminés et 4 pesées sur deux semaines au cours des 28 derniers jours"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Servono 10 giorni completati e 4 pesate nell'arco di due settimane negli ultimi 28 giorni"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完了した日が10日と、2週間にわたる4回の計測が必要です(過去28日間)"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "완료한 날 10일과 2주에 걸친 4번의 측정이 필요합니다(최근 28일)"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Potrebuje 10 dokončených dní a 4 váženia v rozmedzí dvoch týždňov za posledných 28 dní"
+          }
+        }
+      }
+    },
+    "Needs 4 weigh-ins over two weeks in the last four weeks" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Potřebuje 4 vážení v rozmezí dvou týdnů za poslední čtyři týdny"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Braucht 4 Wiegungen über zwei Wochen in den letzten vier Wochen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Necesita 4 pesajes a lo largo de dos semanas en las últimas cuatro semanas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il faut 4 pesées sur deux semaines au cours des quatre dernières semaines"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Servono 4 pesate nell'arco di due settimane nelle ultime quattro settimane"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "過去4週間に、2週間にわたる4回の計測が必要です"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "최근 4주 동안 2주에 걸친 4번의 측정이 필요합니다"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Potrebuje 4 váženia v rozmedzí dvoch týždňov za posledné štyri týždne"
+          }
+        }
+      }
+    },
     "New food" : {
       "localizations" : {
         "cs" : {
@@ -11670,6 +12242,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bez náhľadu v denníku: fotka sa ukáže, až keď ju otvoríte."
+          }
+        }
+      }
+    },
+    "No weigh-ins in this range." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "V tomto období není žádné vážení."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Wiegungen in diesem Zeitraum."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay pesajes en este periodo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune pesée sur cette période."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessuna pesata in questo periodo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この期間の計測値はありません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 기간에 측정값이 없습니다."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "V tomto období nie je žiadne váženie."
           }
         }
       }
@@ -15314,6 +15938,58 @@
         }
       }
     },
+    "Series" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Řada"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reihe"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Serie"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Série"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Serie"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "系列"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "계열"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rad"
+          }
+        }
+      }
+    },
     "Server" : {
       "localizations" : {
         "cs" : {
@@ -17914,6 +18590,58 @@
         }
       }
     },
+    "The trend smooths the daily weigh-ins: each day it moves a tenth of the way to that day's reading. The daily energy from the trend is what you ate on the finished days of the last four weeks, less the energy the trend's change stands for (about 7,700 kcal a kilogram)." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trend vyhlazuje denní vážení: každý den se posune o desetinu cesty k hodnotě dne. Denní energie podle trendu je to, co jste snědli v dokončených dnech posledních čtyř týdnů, mínus energie, které odpovídá změna trendu (asi 7 700 kcal na kilogram)."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Trend glättet die täglichen Wiegungen: Jeden Tag rückt er ein Zehntel des Weges zum Messwert des Tages. Die Tagesenergie aus dem Trend ist, was Sie an den abgeschlossenen Tagen der letzten vier Wochen gegessen haben, abzüglich der Energie, für die die Änderung des Trends steht (etwa 7.700 kcal pro Kilogramm)."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tendencia suaviza los pesajes diarios: cada día recorre una décima parte del camino hacia el pesaje del día. La energía diaria según la tendencia es lo que comió en los días terminados de las últimas cuatro semanas, menos la energía que representa el cambio de la tendencia (unas 7700 kcal por kilogramo)."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tendance lisse les pesées quotidiennes : chaque jour, elle fait un dixième du chemin vers la pesée du jour. L'énergie quotidienne d'après la tendance est ce que vous avez mangé les jours terminés des quatre dernières semaines, moins l'énergie que représente la variation de la tendance (environ 7 700 kcal par kilogramme)."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'andamento leviga le pesate quotidiane: ogni giorno si sposta di un decimo verso la pesata del giorno. L'energia giornaliera dall'andamento è ciò che ha mangiato nei giorni completati delle ultime quattro settimane, meno l'energia che corrisponde alla variazione dell'andamento (circa 7.700 kcal per chilogrammo)."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "傾向は毎日の計測値をならしたものです。毎日、その日の計測値へ10分の1だけ近づきます。傾向からの1日のエネルギーは、過去4週間の完了した日に食べた量から、傾向の変化にあたるエネルギー(1キログラムあたり約7,700 kcal)を引いたものです。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "추세는 매일의 측정값을 고르게 한 것입니다. 매일 그날의 측정값 쪽으로 10분의 1만큼 움직입니다. 추세로 본 하루 에너지는 최근 4주 동안 완료한 날에 먹은 양에서 추세의 변화에 해당하는 에너지(1킬로그램당 약 7,700 kcal)를 뺀 값입니다."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trend vyhladzuje denné váženia: každý deň sa posunie o desatinu cesty k hodnote dňa. Denná energia podľa trendu je to, čo ste zjedli v dokončených dňoch posledných štyroch týždňov, mínus energia, ktorej zodpovedá zmena trendu (asi 7 700 kcal na kilogram)."
+          }
+        }
+      }
+    },
     "Thinking…" : {
       "localizations" : {
         "cs" : {
@@ -18482,6 +19210,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Zajtra"
+          }
+        }
+      }
+    },
+    "Trend" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trend"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trend"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tendencia"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tendance"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Andamento"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "傾向"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "추세"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trend"
           }
         }
       }
@@ -19214,6 +19994,58 @@
         }
       }
     },
+    "Weeks" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Týdny"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wochen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Semanas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Semaines"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Settimane"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "週"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "주"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Týždne"
+          }
+        }
+      }
+    },
     "Weigh it in %@: its weight is taken off." : {
       "localizations" : {
         "cs" : {
@@ -19366,6 +20198,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Odvážte zvyšok v jeho nádobe namiesto toho, čo ste si vzali: zapíše sa rozdiel oproti predchádzajúcemu zvyšku."
+          }
+        }
+      }
+    },
+    "Weigh-ins" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vážení"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wiegungen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pesajes"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pesées"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pesate"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "計測値"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "측정값"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Váženia"
           }
         }
       }
@@ -19574,6 +20458,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hmotnosť"
+          }
+        }
+      }
+    },
+    "Weight trend" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trend hmotnosti"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gewichtstrend"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tendencia del peso"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tendance du poids"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Andamento del peso"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "体重の傾向"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "체중 추세"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trend hmotnosti"
           }
         }
       }

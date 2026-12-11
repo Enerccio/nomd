@@ -348,6 +348,16 @@ public class NomdLocalizationBundleES extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_WEIGHING_CALCULATOR, "Calculadora de pesaje");
         setValue(NM_L.LABEL_WEIGH_LEFT, "Pesar lo que queda");
         setValue(NM_L.LABEL_WHAT_IS_LEFT, "Lo que queda");
+        setValue(NM_L.LABEL_WEIGHT_TREND, "Tendencia del peso");
+        setValue(NM_L.LABEL_TREND, "Tendencia");
+        setValue(NM_L.LABEL_CHANGE, "Cambio");
+        setValue(NM_L.LABEL_CHANGE_PER_WEEK, "Cambio por semana");
+        setValue(NM_L.LABEL_REAL_DAILY_ENERGY, "Energía diaria según la tendencia");
+        setValue(NM_L.LABEL_EQUATION_DAILY_ENERGY, "Energía diaria según la ecuación");
+        setValue(NM_L.LABEL_WEEK_OF, "Semana del");
+        setValue(NM_L.LABEL_FINISHED_DAYS, "Días terminados");
+        setValue(NM_L.LABEL_AVERAGE_EATEN, "Comido al día");
+        setValue(NM_L.LABEL_WEIGH_INS, "Pesajes");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Desinstalado");
@@ -652,6 +662,8 @@ public class NomdLocalizationBundleES extends TextBundleBase<NM_L> {
         setValue(NM_L.ENUM_STORAGE_PLACE_FRIDGE, "Nevera");
         setValue(NM_L.ENUM_STORAGE_PLACE_FREEZER, "Congelador");
         setValue(NM_L.ENUM_STORAGE_PLACE_ROOM, "Temperatura ambiente");
+        setValue(NM_L.ENUM_RANGE_LAST_THREE_MONTHS, "Últimos tres meses");
+        setValue(NM_L.ENUM_RANGE_LAST_YEAR, "Último año");
 
         // --- ERROR ---
         setValue(NM_L.ERROR_EXTENSION_INSTALL_FAILED, "No se pudo cargar la extensión: %s");
@@ -969,6 +981,13 @@ public class NomdLocalizationBundleES extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_STORAGE_LEFT, "Quedan %s");
         setValue(NM_L.MSG_STORAGE_USE_BY, "consumir antes del %s");
         setValue(NM_L.MSG_WEIGH_LEFT_HINT, "Pesa lo que queda en su recipiente en lugar de lo que tomaste: se registra la diferencia con lo que quedaba.");
+        setValue(NM_L.MSG_WEIGHT_TREND_HINT, "La tendencia suaviza los pesajes diarios (agua, sal, hora del día): cada día recorre una décima parte del camino hacia el pesaje del día. La energía diaria según la tendencia es lo que comió en los días terminados de las últimas cuatro semanas, menos la energía que representa el cambio de la tendencia (unas 7700 kcal por kilogramo).");
+        setValue(NM_L.MSG_NO_WEIGHT_TREND, "No hay pesajes en este periodo.");
+        setValue(NM_L.MSG_TREND_TOO_SHORT, "Necesita 4 pesajes a lo largo de dos semanas en las últimas cuatro semanas");
+        setValue(NM_L.MSG_ENERGY_ESTIMATE_NEEDS, "Necesita %d días terminados y 4 pesajes a lo largo de dos semanas en los últimos %d días");
+        setValue(NM_L.MSG_ENERGY_ESTIMATE_FROM, "%d días terminados, %s – %s; comido %s al día");
+        setValue(NM_L.MSG_LIMIT_BY_TREND, "Comiendo su límite de %s al día, su peso cambia %s por semana, según la tendencia.");
+        setValue(NM_L.MSG_LAST_WEIGH_IN, "Último pesaje %s");
         setValue(NM_L.DESC_USERNAME, "Tu nombre: el nombre completo de tu cuenta o, si no, el nombre de usuario.");
         setValue(NM_L.DESC_LANGUAGE, "El idioma de la interfaz, el que se debe usar para responder.");
         setValue(NM_L.DESC_TODAY, "La fecha de hoy.");

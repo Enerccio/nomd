@@ -1576,6 +1576,42 @@
     padding: var(--lumo-space-l) 0;
 }
 
+/* the weight trend's tiles: what, the value, a line under it */
+.trend-summary {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--lumo-space-s);
+}
+
+.trend-tile {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 12em;
+    gap: var(--lumo-space-xs);
+    padding: var(--lumo-space-s) var(--lumo-space-m);
+    border-radius: var(--lumo-border-radius-m);
+    background: var(--lumo-contrast-5pct);
+}
+
+.trend-tile-name {
+    color: var(--lumo-secondary-text-color);
+    font-size: var(--lumo-font-size-s);
+}
+
+.trend-tile-value {
+    font-size: var(--lumo-font-size-xl);
+    font-weight: 600;
+}
+
+.trend-tile-note {
+    color: var(--lumo-secondary-text-color);
+    font-size: var(--lumo-font-size-xs);
+}
+
+.trend-weeks {
+    width: 100%;
+}
+
 /* the statistics' tabs: graphs and reviews, each panel scrolls by itself under the tabs */
 .statistics-tabs {
     flex: 1 1 0;

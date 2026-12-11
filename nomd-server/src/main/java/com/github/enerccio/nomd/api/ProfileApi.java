@@ -19,6 +19,7 @@ import com.github.enerccio.nomd.domain.model.impl.NutrientTarget;
 import com.github.enerccio.nomd.domain.model.impl.settings.UserSetting;
 import com.github.enerccio.nomd.domain.service.EnergyProfileService;
 import com.github.enerccio.nomd.domain.service.NutrientTargetService;
+import com.github.enerccio.nomd.domain.energy.WeightTrend;
 import com.github.enerccio.nomd.domain.service.StatisticsService;
 import com.github.enerccio.nomd.ui.workspace.diary.BiometricNames;
 import com.github.enerccio.nomd.domain.collections.InputUnit;
@@ -85,6 +86,8 @@ public class ProfileApi implements NomdApi.Area {
                 .get("/statistics/metric", "A measurement by day (metric: weight...)", this::metric)
                 .get("/statistics/burned", "The exercise's energy by day", this::burned)
                 .get("/statistics/streaks", "Days logged and finished in a row", this::streaks)
+                .get("/statistics/trend", "The weight trend and the energy spent (from, to: the days of the points and "
+                        + "weeks, default the last 90)", this::trend)
                 .list());
         routes.addAll(new Routes("Catalog")
                 .get("/catalog", "Names and units: nutrients, measurements, meal groups and the choices of the profile",
@@ -355,6 +358,72 @@ public class ProfileApi implements NomdApi.Area {
         LocalDate first = statisticsService.firstDay();
         ApiJson.put(json, "firstDay", first == null ? null : first.toString());
         return ApiJson.ok(json);
+    }
+
+    private ApiResponse trend(ApiCall call) throws Exception {
+        UserSetting setting = settingService.getOrCreate(UserSetting.class);
+        LocalDate today = setting.dayOf(LocalDateTime.now());
+        String fromText = call.request().query("from");
+        String toText = call.request().query("to");
+        LocalDate to = toText == null || toText.isBlank() ? today : ApiJson.day(toText);
+        LocalDate from = fromText == null || fromText.isBlank() ? to.minusDays(89) : ApiJson.day(fromText);
+        if (to.isBefore(from) || from.plusDays(MAX_DAYS).isBefore(to)) {
+            throw new IllegalArgumentException("from is before to, at most " + MAX_DAYS + " days apart");
+        }
+        WeightTrend.Result result = statisticsService.trend(today);
+        EnergyProfileService.Profile profile = energyProfileService.profile();
+        JsonObject json = new JsonObject();
+        ApiJson.put(json, "trend", result.trend() == null ? null : ApiJson.round(result.trend()));
+        ApiJson.put(json, "lastReading", result.lastReading() == null ? null : result.lastReading().toString());
+        ApiJson.put(json, "weeklyChange", result.weeklyChange() == null ? null : ApiJson.round(result.weeklyChange()));
+        WeightTrend.Estimate estimate = result.estimate();
+        if (estimate != null) {
+            json.add("estimate", estimate(estimate));
+        }
+        ApiJson.put(json, "equationDailyEnergy", profile.dailyEnergy() == null ? null
+                : (double) Math.round(profile.dailyEnergy()));
+        ApiJson.put(json, "limit", profile.limit() == null ? null : (double) Math.round(profile.limit()));
+        Double change = profile.limit() == null ? null : result.weeklyChangeEating(profile.limit());
+        ApiJson.put(json, "limitWeeklyChange", change == null ? null : ApiJson.round(change));
+        JsonArray points = new JsonArray();
+        for (WeightTrend.Point point : result.points()) {
+            if (!point.day().isBefore(from) && !point.day().isAfter(to)) {
+                JsonObject item = new JsonObject();
+                item.addProperty("day", point.day().toString());
+                ApiJson.put(item, "reading", point.reading() == null ? null : ApiJson.round(point.reading()));
+                item.addProperty("trend", Math.round(point.trend() * 100) / 100.0);
+                points.add(item);
+            }
+        }
+        json.add("points", points);
+        JsonArray weeks = new JsonArray();
+        for (WeightTrend.Week week : result.weeks()) {
+            if (!week.start().plusDays(6).isBefore(from) && !week.start().isAfter(to)) {
+                JsonObject item = new JsonObject();
+                item.addProperty("start", week.start().toString());
+                item.addProperty("finishedDays", week.finishedDays());
+                ApiJson.put(item, "averageEaten", week.averageEaten() == null ? null
+                        : (double) Math.round(week.averageEaten()));
+                ApiJson.put(item, "trend", week.trend() == null ? null : Math.round(week.trend() * 100) / 100.0);
+                ApiJson.put(item, "change", week.change() == null ? null : Math.round(week.change() * 100) / 100.0);
+                ApiJson.put(item, "dailyEnergy", week.estimate() == null ? null
+                        : (double) Math.round(week.estimate().dailyEnergy()));
+                weeks.add(item);
+            }
+        }
+        json.add("weeks", weeks);
+        return ApiJson.ok(json);
+    }
+
+    private static JsonObject estimate(WeightTrend.Estimate estimate) {
+        JsonObject json = new JsonObject();
+        json.addProperty("from", estimate.from().toString());
+        json.addProperty("to", estimate.to().toString());
+        json.addProperty("finishedDays", estimate.finishedDays());
+        json.addProperty("averageEaten", (double) Math.round(estimate.averageEaten()));
+        json.addProperty("trendChange", Math.round(estimate.trendChange() * 100) / 100.0);
+        json.addProperty("dailyEnergy", (double) Math.round(estimate.dailyEnergy()));
+        return json;
     }
 
     // --- the catalog ---

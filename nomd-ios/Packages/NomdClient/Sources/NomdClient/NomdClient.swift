@@ -403,6 +403,11 @@ public actor NomdClient {
         try await get("/statistics/streaks")
     }
 
+    /// The weight trend and the energy spent; the points and weeks of the days from and to.
+    public func weightTrend(from: String, to: String) async throws -> WeightTrend {
+        try await get("/statistics/trend" + query(["from": from, "to": to]))
+    }
+
     // MARK: reviews
 
     /// How long a review may take: the model looks into many days.

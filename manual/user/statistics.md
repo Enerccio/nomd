@@ -6,8 +6,8 @@ order: 930
 
 # Statistics
 
-The **Statistics** tab has two tabs of its own. **Graphs** draws your diary over time: three graphs, each in its own box with its
-own range, so you can look at a month of energy beside a year of weight. They are drawn when you open the tab, so a change you
+The **Statistics** tab has two tabs of its own. **Graphs** draws your diary over time: your [weight trend](#weight-trend) and
+three graphs, each in its own box with its own range, so you can look at a month of energy beside a year of weight. They are drawn when you open the tab, so a change you
 made in the diary shows after you switch back to it. **Reviews** has the language model's [reviews](#reviews) of your weeks and
 months.
 
@@ -23,12 +23,41 @@ Every graph has a list **Range**:
 | **This month** | the first of the month to today |
 | **Last month** | the whole previous month |
 | **Last two months** | the first of last month to today |
+| **Last three months** | the three months up to today (the weight trend's choice at first) |
+| **Last year** | the year up to today |
 | **Custom** | the days you pick in **From** and **To**. They start as the range you had before you chose Custom |
 
 A range never reaches past today. Hover a graph to see the values of the day under the pointer, all series at once; click a name
 in the legend under the graph to hide or show that series.
 
 A graph with nothing to draw in its range says `Nothing recorded in these days.`
+
+## Weight trend
+
+Your weight changes from day to day with water, salt and the time you weigh yourself, by a kilogram or more. The **weight
+trend** smooths that out: each day it moves a tenth of the way from where it was to that day's weigh-in, and it stays where it
+is on the days you do not weigh yourself. A weigh-in after a gap counts for each day of the gap, so the trend follows weighing
+once a week, or again after months, as well as weighing every day. The box shows:
+
+| | |
+|---|---|
+| **Trend** | the trend today, and the day you last weighed yourself under it |
+| **Change per week** | how fast the trend went up or down over the last four weeks, from their first weigh-in to the last. It needs at least four weigh-ins, two weeks or more apart from the first to the last; until then it says so |
+| **Daily energy from the trend** | the energy you really spend a day: what you ate on the [finished days](diary/index.md#finishing-a-day) of the last four weeks, less the energy the trend's change stands for (about 7,700 kcal a kilogram), spread over the days. It needs ten finished days in the four weeks and the weigh-ins of the change per week. Under it: how many finished days it counted, which days, and what you ate on them a day |
+| **Daily energy by the equation** | the daily energy of [Body and daily energy](settings.md), from your BMR equation and activity |
+
+When the two energies differ, the one from the trend is what your body did; the equation is an estimate for an average body.
+With a daily calorie limit set, a line under the boxes says how much your weight would change a week eating the limit, by the
+trend's energy.
+
+Only finished days count, because a day you did not log in full would look like a day you ate little. The days you did not
+finish are taken to be like the finished ones.
+
+The graph under the boxes has your weigh-ins as dots and the trend as a line, in the unit of your weight (kg or lb), over the
+range you pick (**Last three months** at first). Under it, a table of the weeks in the range, the latest first: the week's
+Monday, how many of its days are finished, what you ate a finished day, the trend at the week's end and its change from the
+last week you weighed yourself (a week without a weigh-in has a dash), and the daily energy from the trend of the four weeks up
+to the week's end.
 
 ![The energy consumed, by macronutrient, over two months](../images/statistics-energy.png)
 
@@ -72,7 +101,8 @@ you watch (**Sodium**, **Magnesium**) over **Last two months**.
 !!!info Only what is in the diary
 The graphs are the sums of your diary entries (the nutrients of each food times the amount) and your measurements. A day you did
 not log has no data, whether you ate or not; the statistics do not tell the two apart, so [finishing a day](diary/index.md#finishing-a-day)
-is how you mark the days you did log fully. The graphs count finished and unfinished days alike.
+is how you mark the days you did log fully. The graphs count finished and unfinished days alike; the weight trend's energy
+counts the finished days only.
 !!!
 
 ## Reviews

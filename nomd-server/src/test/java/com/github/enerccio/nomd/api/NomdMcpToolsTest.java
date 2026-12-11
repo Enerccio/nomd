@@ -91,8 +91,8 @@ class NomdMcpToolsTest extends NomdTestBase {
         assertThat(init.get("instructions").getAsString()).contains("search_foods");
         List<String> all = tools(write);
         assertThat(all).contains("search_foods", "food", "day", "week", "days", "biometrics", "top_foods", "day_entries",
-                "calendar", "find_barcode", "targets", "catalog", "find_activity", "log_food", "change_entry", "remove_entry",
-                "log_exercise", "record_measurement", "take_supplements", "finish_day");
+                "calendar", "find_barcode", "targets", "weight_trend", "catalog", "find_activity", "log_food",
+                "change_entry", "remove_entry", "log_exercise", "record_measurement", "take_supplements", "finish_day");
         assertThat(all).doesNotContain("selected_items").noneMatch(name -> name.contains("create"));
         List<String> reading = tools(read);
         assertThat(reading).contains("search_foods", "day_entries", "targets").doesNotContain("log_food", "remove_entry");

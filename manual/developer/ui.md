@@ -63,7 +63,10 @@ recipe's storage, and logs it by **Weigh what is left** through `BatchService.lo
 food by food and down the recipes, opened by a double click on one of the other nutrients). A
 finished day refuses user changes (`DiaryEntryService.DayCompletedException`); changes by the system (a food's new values, an import)
 still reach it. The Dashboard shows `DiaryInfoPanel` in its compact form. Statistics uses `LineChart` over the platform's `ChartJs`
-and `StatisticsService`, computed when the tab is opened.
+and `StatisticsService`, computed when the tab is opened. Its first box is `WeightTrendCard`: the tiles of
+`StatisticsService.trend` (`domain.energy.WeightTrend`: the trend, the change per week, the daily energy from the trend beside
+`EnergyProfileService`'s), the weigh-ins as dots (`LineChart.addPoints`) with the trend line (`addFine`) in the user's weight
+unit, and a grid of the weeks; its range only filters what the analysis of the whole history computed.
 
 The diary and the dashboard show what the user changes elsewhere (the phone app, the HTTP API, the MCP server, another tab) while
 they are on the page. The entities they show (`DiaryEntry`, `DiaryDay`, `Biometric`, `Exercise`, `NutrientTarget`,

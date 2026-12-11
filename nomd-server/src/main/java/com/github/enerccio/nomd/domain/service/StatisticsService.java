@@ -1,6 +1,7 @@
 package com.github.enerccio.nomd.domain.service;
 
 import com.github.enerccio.nomd.domain.collections.Nutrient;
+import com.github.enerccio.nomd.domain.energy.WeightTrend;
 
 import java.time.LocalDate;
 import java.util.Collection;
@@ -43,4 +44,10 @@ public interface StatisticsService {
 
     /** The streaks up to today. */
     Streaks streaks(LocalDate today) throws Exception;
+
+    /**
+     * The weight trend and the energy the user spends, from the weigh-ins and the food eaten on the finished days (a
+     * finished day has nothing planned left), up to today ({@link WeightTrend}).
+     */
+    WeightTrend.Result trend(LocalDate today) throws Exception;
 }

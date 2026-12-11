@@ -36,7 +36,8 @@ not in git. The app target is only a shell (`App/NomdAppMain.swift`) around thre
 Dependencies: `NomdApp` depends on `NomdProtocol` and `NomdClient`; `NomdClient` depends on `NomdProtocol`. The logic that can be
 tested without a phone lives in `NomdClient` (it builds on the Mac), so `NomdApp` stays a thin layer of views. The root is a
 `TabView`: Diary, Foods, Statistics and More (supplements, kitchenware, the weighing calculator, body and daily energy, targets, Apple
-Health).
+Health). Statistics (`ProfileViews`) draws the server's analysis of the weight trend (`WeightTrendSection`, `TrendWeeksView`
+from `GET /statistics/trend`); the app computes no trend of its own.
 
 ## NomdProtocol: generated
 

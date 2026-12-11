@@ -348,6 +348,16 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_WEIGHING_CALCULATOR, "무게 계산기");
         setValue(NM_L.LABEL_WEIGH_LEFT, "남은 양 재기");
         setValue(NM_L.LABEL_WHAT_IS_LEFT, "남은 양");
+        setValue(NM_L.LABEL_WEIGHT_TREND, "체중 추세");
+        setValue(NM_L.LABEL_TREND, "추세");
+        setValue(NM_L.LABEL_CHANGE, "변화");
+        setValue(NM_L.LABEL_CHANGE_PER_WEEK, "주간 변화");
+        setValue(NM_L.LABEL_REAL_DAILY_ENERGY, "추세로 본 하루 에너지");
+        setValue(NM_L.LABEL_EQUATION_DAILY_ENERGY, "공식으로 본 하루 에너지");
+        setValue(NM_L.LABEL_WEEK_OF, "주 시작일");
+        setValue(NM_L.LABEL_FINISHED_DAYS, "완료한 날");
+        setValue(NM_L.LABEL_AVERAGE_EATEN, "하루 섭취");
+        setValue(NM_L.LABEL_WEIGH_INS, "측정값");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "설치 제거됨");
@@ -652,6 +662,8 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.ENUM_STORAGE_PLACE_FRIDGE, "냉장고");
         setValue(NM_L.ENUM_STORAGE_PLACE_FREEZER, "냉동고");
         setValue(NM_L.ENUM_STORAGE_PLACE_ROOM, "실온");
+        setValue(NM_L.ENUM_RANGE_LAST_THREE_MONTHS, "최근 3개월");
+        setValue(NM_L.ENUM_RANGE_LAST_YEAR, "최근 1년");
 
         // --- ERROR ---
         setValue(NM_L.ERROR_EXTENSION_INSTALL_FAILED, "확장 기능을 불러오지 못했습니다: %s");
@@ -969,6 +981,13 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_STORAGE_LEFT, "남은 양 %s");
         setValue(NM_L.MSG_STORAGE_USE_BY, "소비 기한 %s");
         setValue(NM_L.MSG_WEIGH_LEFT_HINT, "덜어 낸 양 대신 용기째 남은 양을 잽니다. 이전에 남은 양과의 차이가 기록됩니다.");
+        setValue(NM_L.MSG_WEIGHT_TREND_HINT, "추세는 매일의 측정값(수분, 염분, 측정 시각)을 고르게 한 것입니다. 매일 그날의 측정값 쪽으로 10분의 1만큼 움직입니다. 추세로 본 하루 에너지는 최근 4주 동안 완료한 날에 먹은 양에서 추세의 변화에 해당하는 에너지(1킬로그램당 약 7,700 kcal)를 뺀 값입니다.");
+        setValue(NM_L.MSG_NO_WEIGHT_TREND, "이 기간에 측정값이 없습니다.");
+        setValue(NM_L.MSG_TREND_TOO_SHORT, "최근 4주 동안 2주에 걸친 4번의 측정이 필요합니다");
+        setValue(NM_L.MSG_ENERGY_ESTIMATE_NEEDS, "완료한 날 %d일과 2주에 걸친 4번의 측정이 필요합니다(최근 %d일)");
+        setValue(NM_L.MSG_ENERGY_ESTIMATE_FROM, "완료한 날 %d일, %s – %s, 하루 섭취 %s");
+        setValue(NM_L.MSG_LIMIT_BY_TREND, "하루 한도 %s를 먹으면 추세에 따라 체중이 주당 %s 변합니다.");
+        setValue(NM_L.MSG_LAST_WEIGH_IN, "마지막 측정 %s");
         setValue(NM_L.DESC_USERNAME, "사용자의 이름: 계정의 전체 이름이며, 없으면 로그인 이름.");
         setValue(NM_L.DESC_LANGUAGE, "인터페이스 언어이자 답변에 사용할 언어.");
         setValue(NM_L.DESC_TODAY, "오늘 날짜.");

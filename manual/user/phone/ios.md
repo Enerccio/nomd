@@ -147,7 +147,11 @@ editor, **Back to the original** on that version, **Duplicate** (**Copy as my ow
 ## Statistics
 
 The tab **Statistics** has a **Range** (**Week**, **Month**, **3 months**, **Year**), your streaks (days in a row, the longest run, days finished), a chart of any **Nutrient**
-you pick with the average of the days logged (the energy with your limit drawn), the weight and the exercise.
+you pick with the average of the days logged (the energy with your limit drawn), the [weight trend](../statistics.md#weight-trend)
+and the exercise. **Weight trend** draws your weigh-ins and their trend over the range, then the **Trend** with the day you last
+weighed yourself, the **Change per week**, the **Daily energy from the trend** (from your finished days) beside the one **by the
+equation**, and what eating your limit does to your weight; **Weeks** opens the weeks of the range, the latest first. The weights
+are in kilograms.
 
 **Reviews** at its top opens the language model's [reviews](../statistics.md#reviews): pick **Week**, **Month** or **Days**, a day of
 the week or the month (or **From** and **To**), write what to look at if you like, and press **Review**. It can take a few minutes;

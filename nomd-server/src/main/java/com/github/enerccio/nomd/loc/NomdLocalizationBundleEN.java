@@ -347,6 +347,16 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_WEIGHING_CALCULATOR, "Weighing calculator");
         setValue(NM_L.LABEL_WEIGH_LEFT, "Weigh what is left");
         setValue(NM_L.LABEL_WHAT_IS_LEFT, "What is left");
+        setValue(NM_L.LABEL_WEIGHT_TREND, "Weight trend");
+        setValue(NM_L.LABEL_TREND, "Trend");
+        setValue(NM_L.LABEL_CHANGE, "Change");
+        setValue(NM_L.LABEL_CHANGE_PER_WEEK, "Change per week");
+        setValue(NM_L.LABEL_REAL_DAILY_ENERGY, "Daily energy from the trend");
+        setValue(NM_L.LABEL_EQUATION_DAILY_ENERGY, "Daily energy by the equation");
+        setValue(NM_L.LABEL_WEEK_OF, "Week of");
+        setValue(NM_L.LABEL_FINISHED_DAYS, "Finished days");
+        setValue(NM_L.LABEL_AVERAGE_EATEN, "Eaten a day");
+        setValue(NM_L.LABEL_WEIGH_INS, "Weigh-ins");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Uninstalled");
@@ -651,6 +661,8 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.ENUM_STORAGE_PLACE_FRIDGE, "Fridge");
         setValue(NM_L.ENUM_STORAGE_PLACE_FREEZER, "Freezer");
         setValue(NM_L.ENUM_STORAGE_PLACE_ROOM, "Room temperature");
+        setValue(NM_L.ENUM_RANGE_LAST_THREE_MONTHS, "Last three months");
+        setValue(NM_L.ENUM_RANGE_LAST_YEAR, "Last year");
 
         // --- ERROR ---
         setValue(NM_L.ERROR_EXTENSION_INSTALL_FAILED, "Failed to load extension: %s");
@@ -968,6 +980,13 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_STORAGE_LEFT, "%s left");
         setValue(NM_L.MSG_STORAGE_USE_BY, "use by %s");
         setValue(NM_L.MSG_WEIGH_LEFT_HINT, "Weigh what is left in its container instead of what you took: the difference from what was left is logged.");
+        setValue(NM_L.MSG_WEIGHT_TREND_HINT, "The trend smooths the daily weigh-ins (water, salt, the time of day): each day it moves a tenth of the way to that day's reading. The daily energy from the trend is what you ate on the finished days of the last four weeks, less the energy the trend's change stands for (about 7,700 kcal a kilogram).");
+        setValue(NM_L.MSG_NO_WEIGHT_TREND, "No weigh-ins in this range.");
+        setValue(NM_L.MSG_TREND_TOO_SHORT, "Needs 4 weigh-ins over two weeks in the last four weeks");
+        setValue(NM_L.MSG_ENERGY_ESTIMATE_NEEDS, "Needs %d finished days and 4 weigh-ins over two weeks in the last %d days");
+        setValue(NM_L.MSG_ENERGY_ESTIMATE_FROM, "%d finished days, %s – %s; eaten %s a day");
+        setValue(NM_L.MSG_LIMIT_BY_TREND, "Eating your limit of %s a day changes your weight by %s a week, by the trend.");
+        setValue(NM_L.MSG_LAST_WEIGH_IN, "Last weigh-in %s");
         setValue(NM_L.DESC_USERNAME, "Your name: the full name of your account, else the login.");
         setValue(NM_L.DESC_LANGUAGE, "The language of the interface, the one to answer in.");
         setValue(NM_L.DESC_TODAY, "Today's date.");

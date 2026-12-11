@@ -1422,6 +1422,22 @@ average) next to the readings, and uses the trend, not the last reading, for: th
 completed days), and targets set per kilogram (protein per kg of goal or current weight, as the user chooses; with obesity the weight for per-kilogram advice, from the lean mass). Histories
 are long (years), so the trend view needs ranges from a month to all of it.
 
+**Built** (`domain.energy.WeightTrend`, `StatisticsService.trend`, `WeightTrendCard` first in Statistics → Graphs, `GET
+/statistics/trend`, the MCP tool `weight_trend`, the iPhone's Statistics):
+
+- **Trend**: each day it moves a tenth (`SMOOTHING`) of the way to the day's last weigh-in and holds on days without one; a
+  weigh-in after a gap of `n` days moves it `1 - 0.9^n` of the way (as if it had been weighed each day), so weekly weighing
+  and a return after months are followed. It starts at the first weigh-in after the start of the tracking.
+- **Change per week**: the least-squares slope of the trend over the last 28 days, from their first weigh-in to their last;
+  none with fewer than 4 weigh-ins in them or less than 14 days from the first to the last (no flat zero from old data).
+- **Daily energy from the trend** (adaptive): the average kcal of the finished days of the 28 days up to the last finished
+  day, less the trend's change over them times 7,700 kcal/kg divided by the days; needs 10 finished days and the weigh-ins of
+  the change per week. A finished day has no planned entries left, so the sums of the day are what was eaten. Shown beside
+  the equation's daily energy, with what eating the limit does a week (`Result.weeklyChangeEating`).
+- **Weeks** (Monday to Sunday): finished days, the average eaten on them, the trend at the end (none without a weigh-in in
+  the week), its change from the last week weighed, and the estimate of the 28 days up to the end.
+- **Not built yet**: the automatic limit from the trend's energy instead of the equation's, per-kilogram targets from the trend.
+
 ### Completed days and the day boundary
 
 - A day can be marked **completed**, as in Cronometer (the import keeps the flag). Analysis, the energy estimate and the
@@ -1559,7 +1575,7 @@ The rules are in `CLAUDE.md`. The model id is not written into commit messages, 
 5. **Kitchen** (done): cookware (the kitchenware section, reading a piece from photos, a recipe weighed in a container), the weighing calculator (web and iOS), stored recipes as batches with what is left, logging by weighing what is left, their expiry hidden from the diary's search, and the language model gauging how long they keep.
 6. **Phone apps**: logging, scanner, calculator (done on iOS: every feature but the advanced settings), HealthKit (done: Apple Health read and nutrition written), Android.
 7. **Supplements and labs**: stacks with upper limits (done), blood tests (done: the Bloodwork tab, typed in or read from the lab's PDF or photos, markers graphed over time; the API, iPhone and links to intake later).
-8. **Analysis**: weight trend and energy estimate, nutrient gaps from the user's own food, labs next to intake,
+8. **Analysis**: weight trend and energy estimate (done: Statistics on the web and iPhone, the API and MCP), nutrient gaps from the user's own food, labs next to intake,
    correlations with sleep, HRV and weight.
 9. **AI evaluation of the day** (done): the diary's Evaluate sends the day to the language model with the user's
    prompt templates and tools to look into foods and recipes, and keeps its comment on the day; the diary's chat

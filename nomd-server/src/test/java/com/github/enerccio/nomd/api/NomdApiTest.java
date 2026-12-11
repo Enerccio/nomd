@@ -521,6 +521,15 @@ class NomdApiTest extends NomdTestBase {
         JsonObject weighed = ok("POST", "/profile/weight", "{\"weight\": 65}").object();
         assertThat(weighed.get("weight").getAsDouble()).isEqualTo(65);
         assertThat(weighed.get("bmr").getAsDouble()).isGreaterThan(1000);
+        // the trend starts at the first weigh-in; too short yet for a change a week or an energy estimate
+        JsonObject trend = ok("GET", "/statistics/trend", null).object();
+        assertThat(trend.get("trend").getAsDouble()).isEqualTo(65);
+        assertThat(trend.getAsJsonArray("points").asList()).anySatisfy(p -> assertThat(p.getAsJsonObject()
+                .get("reading").getAsDouble()).isEqualTo(65));
+        assertThat(trend.has("weeklyChange")).isFalse();
+        assertThat(trend.has("estimate")).isFalse();
+        assertThat(trend.get("limit").getAsDouble()).isEqualTo(1900);
+        assertThat(trend.getAsJsonArray("weeks")).isNotEmpty();
         // the user's own lean body mass, and taken away again
         assertThat(ok("PUT", "/profile", "{\"leanMass\": 48.5}").object().get("leanMass").getAsDouble()).isEqualTo(48.5);
         assertThat(ok("PUT", "/profile", "{\"leanMass\": 0}").object().has("leanMass")).isFalse();

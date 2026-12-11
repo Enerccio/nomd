@@ -22,9 +22,10 @@ public final class LineChart {
 
     /**
      * A line: its values by day ({@code null} for a gap), drawn in the color, on the axis of its unit; a bridging line
-     * goes on over its gaps.
+     * goes on over its gaps; a series of points has no line, only a dot each value.
      */
-    public record Series(String name, String unit, String color, List<Double> values, boolean bridge) {
+    public record Series(String name, String unit, String color, List<Double> values, boolean bridge,
+                         boolean pointsOnly) {
     }
 
     private final List<LocalDate> days;
@@ -70,13 +71,29 @@ public final class LineChart {
 
     /** Adds a line of the values by day that goes on over its gaps or not. */
     public LineChart add(String name, String unit, String color, Map<LocalDate, Double> byDay, boolean bridge) {
+        series.add(new Series(name, unit, color, values(byDay, 10), bridge, false));
+        return this;
+    }
+
+    /** Adds the values by day as dots without a line (readings next to their trend), to two decimals. */
+    public LineChart addPoints(String name, String unit, String color, Map<LocalDate, Double> byDay) {
+        series.add(new Series(name, unit, color, values(byDay, 100), false, true));
+        return this;
+    }
+
+    /** Adds a line of the values by day to two decimals (a trend of kilograms). */
+    public LineChart addFine(String name, String unit, String color, Map<LocalDate, Double> byDay) {
+        series.add(new Series(name, unit, color, values(byDay, 100), true, false));
+        return this;
+    }
+
+    private List<Double> values(Map<LocalDate, Double> byDay, double scale) {
         List<Double> values = new ArrayList<>(days.size());
         for (LocalDate day : days) {
             Double value = byDay.get(day);
-            values.add(value == null ? null : Math.round(value * 10) / 10.0);
+            values.add(value == null ? null : Math.round(value * scale) / scale);
         }
-        series.add(new Series(name, unit, color, values, bridge));
-        return this;
+        return values;
     }
 
     public List<Series> getSeries() {
@@ -108,7 +125,12 @@ public final class LineChart {
             set.put("borderColor", s.color());
             set.put("backgroundColor", stacked ? s.color() + "B3" : s.color());
             set.put("borderWidth", stacked ? 1 : 2);
-            set.put("pointRadius", dots && !stacked ? 3 : 0);
+            set.put("pointRadius", s.pointsOnly() ? 2.5 : dots && !stacked ? 3 : 0);
+            if (s.pointsOnly()) {
+                set.put("showLine", false);
+                set.put("backgroundColor", s.color() + "99");
+                set.put("borderWidth", 0);
+            }
             set.put("pointHoverRadius", 4);
             set.put("tension", 0.2);
             set.put("spanGaps", s.bridge());

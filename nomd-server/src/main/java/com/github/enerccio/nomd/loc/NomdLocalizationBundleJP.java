@@ -348,6 +348,16 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_WEIGHING_CALCULATOR, "計量計算");
         setValue(NM_L.LABEL_WEIGH_LEFT, "残りを量る");
         setValue(NM_L.LABEL_WHAT_IS_LEFT, "残りの重さ");
+        setValue(NM_L.LABEL_WEIGHT_TREND, "体重の傾向");
+        setValue(NM_L.LABEL_TREND, "傾向");
+        setValue(NM_L.LABEL_CHANGE, "変化");
+        setValue(NM_L.LABEL_CHANGE_PER_WEEK, "週あたりの変化");
+        setValue(NM_L.LABEL_REAL_DAILY_ENERGY, "傾向からの1日のエネルギー");
+        setValue(NM_L.LABEL_EQUATION_DAILY_ENERGY, "計算式による1日のエネルギー");
+        setValue(NM_L.LABEL_WEEK_OF, "週の開始日");
+        setValue(NM_L.LABEL_FINISHED_DAYS, "完了した日");
+        setValue(NM_L.LABEL_AVERAGE_EATEN, "1日の摂取");
+        setValue(NM_L.LABEL_WEIGH_INS, "計測値");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "アンインストール済み");
@@ -652,6 +662,8 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.ENUM_STORAGE_PLACE_FRIDGE, "冷蔵庫");
         setValue(NM_L.ENUM_STORAGE_PLACE_FREEZER, "冷凍庫");
         setValue(NM_L.ENUM_STORAGE_PLACE_ROOM, "常温");
+        setValue(NM_L.ENUM_RANGE_LAST_THREE_MONTHS, "過去3か月");
+        setValue(NM_L.ENUM_RANGE_LAST_YEAR, "過去1年");
 
         // --- ERROR ---
         setValue(NM_L.ERROR_EXTENSION_INSTALL_FAILED, "拡張機能の読み込みに失敗しました：%s");
@@ -969,6 +981,13 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_STORAGE_LEFT, "残り %s");
         setValue(NM_L.MSG_STORAGE_USE_BY, "消費期限 %s");
         setValue(NM_L.MSG_WEIGH_LEFT_HINT, "取った量ではなく、容器ごと残りを量ります。前の残りとの差が記録されます。");
+        setValue(NM_L.MSG_WEIGHT_TREND_HINT, "傾向は毎日の計測値(水分、塩分、時間帯)をならしたものです。毎日、その日の計測値へ10分の1だけ近づきます。傾向からの1日のエネルギーは、過去4週間の完了した日に食べた量から、傾向の変化にあたるエネルギー(1キログラムあたり約7,700 kcal)を引いたものです。");
+        setValue(NM_L.MSG_NO_WEIGHT_TREND, "この期間の計測値はありません。");
+        setValue(NM_L.MSG_TREND_TOO_SHORT, "過去4週間に、2週間にわたる4回の計測が必要です");
+        setValue(NM_L.MSG_ENERGY_ESTIMATE_NEEDS, "完了した日が%d日と、2週間にわたる4回の計測が必要です(過去%d日間)");
+        setValue(NM_L.MSG_ENERGY_ESTIMATE_FROM, "完了した日 %d日、%s~%s、1日の摂取 %s");
+        setValue(NM_L.MSG_LIMIT_BY_TREND, "1日の上限 %s を食べると、傾向によれば体重は週に %s 変化します。");
+        setValue(NM_L.MSG_LAST_WEIGH_IN, "最後の計測 %s");
         setValue(NM_L.DESC_USERNAME, "あなたの名前：アカウントの氏名。ない場合はログイン名。");
         setValue(NM_L.DESC_LANGUAGE, "インターフェースの言語。回答に使う言語です。");
         setValue(NM_L.DESC_TODAY, "今日の日付。");

@@ -84,6 +84,11 @@ public class NomdMcpTools implements McpToolProvider {
                 + "ids.", schema().string("code", "The barcode's digits").required("code")));
         tools.add(tool("GET", "/targets", "targets", "The user's nutrient targets: minimum, maximum and upper limit of each "
                 + "nutrient code.", schema()));
+        tools.add(tool("GET", "/statistics/trend", "weight_trend", "The weight trend (a smoothed average of the weigh-ins, "
+                + "kg) today and its change a week; the energy the user really spends (kcal a day: eaten on the finished "
+                + "days of four weeks less the trend's change at 7,700 kcal a kg) next to the equation's and what eating "
+                + "the limit does; the trend each day and the weeks between two days (default the last 90).",
+                schema().string("from", "The first day, ISO").string("to", "The last day, ISO")));
         tools.add(tool("GET", "/catalog", "catalog", "Names and units: the nutrient codes, the measurement metrics, the user's meal "
                 + "groups and the choices of the profile.", schema()));
         tools.add(tool("GET", "/activities", "find_activity", "Activities of exercise whose name has the words, with their codes "

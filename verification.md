@@ -149,3 +149,4 @@ is unverified, whatever wrote it.
 | `81c4023` |  | `claude-opus-5-5` | yes (auto) |
 | `07860d9` |  | `claude-opus-5-5` | yes (auto) |
 | `f0a74cd` |  | `claude-opus-5-5` | yes (auto) |
+| `9f32526` |  | `claude-opus-5-5` | yes (auto) |

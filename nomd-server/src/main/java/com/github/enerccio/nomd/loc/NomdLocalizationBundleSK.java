@@ -348,6 +348,16 @@ public class NomdLocalizationBundleSK extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_WEIGHING_CALCULATOR, "Kalkulačka váženia");
         setValue(NM_L.LABEL_WEIGH_LEFT, "Odvážiť zvyšok");
         setValue(NM_L.LABEL_WHAT_IS_LEFT, "Čo zostalo");
+        setValue(NM_L.LABEL_WEIGHT_TREND, "Trend hmotnosti");
+        setValue(NM_L.LABEL_TREND, "Trend");
+        setValue(NM_L.LABEL_CHANGE, "Zmena");
+        setValue(NM_L.LABEL_CHANGE_PER_WEEK, "Zmena za týždeň");
+        setValue(NM_L.LABEL_REAL_DAILY_ENERGY, "Denná energia podľa trendu");
+        setValue(NM_L.LABEL_EQUATION_DAILY_ENERGY, "Denná energia podľa rovnice");
+        setValue(NM_L.LABEL_WEEK_OF, "Týždeň od");
+        setValue(NM_L.LABEL_FINISHED_DAYS, "Dokončené dni");
+        setValue(NM_L.LABEL_AVERAGE_EATEN, "Zjedené za deň");
+        setValue(NM_L.LABEL_WEIGH_INS, "Váženia");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Odinštalované");
@@ -652,6 +662,8 @@ public class NomdLocalizationBundleSK extends TextBundleBase<NM_L> {
         setValue(NM_L.ENUM_STORAGE_PLACE_FRIDGE, "Chladnička");
         setValue(NM_L.ENUM_STORAGE_PLACE_FREEZER, "Mraznička");
         setValue(NM_L.ENUM_STORAGE_PLACE_ROOM, "Izbová teplota");
+        setValue(NM_L.ENUM_RANGE_LAST_THREE_MONTHS, "Posledné tri mesiace");
+        setValue(NM_L.ENUM_RANGE_LAST_YEAR, "Posledný rok");
 
         // --- ERROR ---
         setValue(NM_L.ERROR_EXTENSION_INSTALL_FAILED, "Rozšírenie sa nepodarilo načítať: %s");
@@ -969,6 +981,13 @@ public class NomdLocalizationBundleSK extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_STORAGE_LEFT, "zostáva %s");
         setValue(NM_L.MSG_STORAGE_USE_BY, "spotrebovať do %s");
         setValue(NM_L.MSG_WEIGH_LEFT_HINT, "Odvážte zvyšok v jeho nádobe namiesto toho, čo ste si vzali: zapíše sa rozdiel oproti predchádzajúcemu zvyšku.");
+        setValue(NM_L.MSG_WEIGHT_TREND_HINT, "Trend vyhladzuje denné váženia (voda, soľ, denná doba): každý deň sa posunie o desatinu cesty k hodnote dňa. Denná energia podľa trendu je to, čo ste zjedli v dokončených dňoch posledných štyroch týždňov, mínus energia, ktorej zodpovedá zmena trendu (asi 7 700 kcal na kilogram).");
+        setValue(NM_L.MSG_NO_WEIGHT_TREND, "V tomto období nie je žiadne váženie.");
+        setValue(NM_L.MSG_TREND_TOO_SHORT, "Potrebuje 4 váženia v rozmedzí dvoch týždňov za posledné štyri týždne");
+        setValue(NM_L.MSG_ENERGY_ESTIMATE_NEEDS, "Potrebuje %d dokončených dní a 4 váženia v rozmedzí dvoch týždňov za posledných %d dní");
+        setValue(NM_L.MSG_ENERGY_ESTIMATE_FROM, "%d dokončených dní, %s – %s; zjedené %s za deň");
+        setValue(NM_L.MSG_LIMIT_BY_TREND, "Keď budete jesť svoj limit %s denne, zmení sa vaša hmotnosť podľa trendu o %s týždenne.");
+        setValue(NM_L.MSG_LAST_WEIGH_IN, "Posledné váženie %s");
         setValue(NM_L.DESC_USERNAME, "Vaše meno: celé meno vášho účtu, inak prihlasovacie meno.");
         setValue(NM_L.DESC_LANGUAGE, "Jazyk rozhrania, v ktorom sa má odpovedať.");
         setValue(NM_L.DESC_TODAY, "Dnešný dátum.");

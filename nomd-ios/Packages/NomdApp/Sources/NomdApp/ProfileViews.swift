@@ -219,7 +219,7 @@ struct StatisticsView: View {
     @State private var range = 30
     @State private var nutrient = "energy"
     @State private var nutrients: Series?
-    @State private var weight: Series?
+    @State private var trend: WeightTrend?
     @State private var burned: Series?
     @State private var streaks: Streaks?
     @State private var limit: Double?
@@ -280,17 +280,8 @@ struct StatisticsView: View {
                 } header: {
                     Text("Nutrients")
                 }
-                if let points = weight?.points, !points.isEmpty {
-                    Section("Weight") {
-                        Chart(points, id: \.day) { point in
-                            LineMark(x: .value("Day", Days.picker(point.day), unit: .day), y: .value("kg", point.value))
-                                .lineStyle(StrokeStyle(lineWidth: 2))
-                            PointMark(x: .value("Day", Days.picker(point.day), unit: .day), y: .value("kg", point.value))
-                                .symbolSize(24)
-                        }
-                        .chartYScale(domain: .automatic(includesZero: false))
-                        .frame(height: 180)
-                    }
+                if let trend, trend.trend != nil {
+                    WeightTrendSection(trend: trend)
                 }
                 if let points = burned?.points, points.contains(where: { $0.value > 0 }) {
                     Section("Exercise") {
@@ -321,12 +312,127 @@ struct StatisticsView: View {
         let from = Days.adding(-(range - 1), to: to)
         do {
             nutrients = try await model.api.nutrientStatistics(from: from, to: to, nutrients: [nutrient]).series.first
-            weight = try await model.api.metricStatistics(from: from, to: to, metric: "weight")
+            trend = try await model.api.weightTrend(from: from, to: to)
             burned = try await model.api.burnedStatistics(from: from, to: to)
             streaks = try await model.api.streaks()
             if limit == nil { limit = try? await model.api.profile().limit }
         } catch {
             model.report(error)
         }
+    }
+}
+
+/// The weight trend of the statistics: the weigh-ins and their trend, the trend today, the change a week, the energy
+/// really spent (from the trend and the finished days) next to the equation's, what eating the limit does, the weeks.
+struct WeightTrendSection: View {
+    let trend: WeightTrend
+
+    var body: some View {
+        Section {
+            if trend.points.contains(where: { $0.reading != nil }) {
+                chart
+            } else {
+                Text("No weigh-ins in this range.").foregroundStyle(.secondary)
+            }
+            LabeledContent {
+                Text(Self.kg(trend.trend))
+            } label: {
+                Text("Trend")
+                if let last = trend.lastReading {
+                    Text("Last weigh-in \(Days.picker(last).formatted(date: .abbreviated, time: .omitted))")
+                }
+            }
+            LabeledContent("Change per week") {
+                if let change = trend.weeklyChange {
+                    Text(Self.kg(change, signed: true))
+                } else {
+                    Text("Needs 4 weigh-ins over two weeks in the last four weeks").foregroundStyle(.secondary)
+                }
+            }
+            if let estimate = trend.estimate {
+                LabeledContent {
+                    Text(Format.kcal(estimate.dailyEnergy))
+                } label: {
+                    Text("Daily energy from the trend")
+                    Text("\(estimate.finishedDays) finished days, eaten \(Format.kcal(estimate.averageEaten)) a day")
+                }
+            } else {
+                LabeledContent {
+                    Text("–")
+                } label: {
+                    Text("Daily energy from the trend")
+                    Text("Needs 10 finished days and 4 weigh-ins over two weeks in the last 28 days")
+                }
+            }
+            if let equation = trend.equationDailyEnergy {
+                LabeledContent("Daily energy by the equation", value: Format.kcal(equation))
+            }
+            if let limit = trend.limit, let change = trend.limitWeeklyChange {
+                Text("Eating your limit of \(Format.kcal(limit)) a day changes your weight by \(Self.kg(change, signed: true)) a week, by the trend.")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+            if !trend.weeks.isEmpty {
+                NavigationLink("Weeks") { TrendWeeksView(weeks: trend.weeks) }
+            }
+        } header: {
+            Text("Weight trend")
+        } footer: {
+            Text("The trend smooths the daily weigh-ins: each day it moves a tenth of the way to that day's reading. The daily energy from the trend is what you ate on the finished days of the last four weeks, less the energy the trend's change stands for (about 7,700 kcal a kilogram).")
+        }
+    }
+
+    private var chart: some View {
+        Chart {
+            ForEach(trend.points.filter { $0.reading != nil }, id: \.day) { point in
+                PointMark(x: .value("Day", Days.picker(point.day), unit: .day), y: .value("kg", point.reading ?? 0))
+                    .symbolSize(18)
+                    .foregroundStyle(by: .value("Series", String(localized: "Weigh-ins")))
+            }
+            ForEach(trend.points, id: \.day) { point in
+                LineMark(x: .value("Day", Days.picker(point.day), unit: .day), y: .value("kg", point.trend))
+                    .lineStyle(StrokeStyle(lineWidth: 2))
+                    .foregroundStyle(by: .value("Series", String(localized: "Trend")))
+            }
+        }
+        .chartYScale(domain: .automatic(includesZero: false))
+        .frame(height: 200)
+    }
+
+    static func kg(_ value: Double?, signed: Bool = false) -> String {
+        guard let value else { return "–" }
+        let text = value.formatted(.number.precision(.fractionLength(signed ? 2 : 1))) + " kg"
+        return signed && value > 0.005 ? "+" + text : text
+    }
+}
+
+/// The weeks of the weight trend, the latest first.
+struct TrendWeeksView: View {
+    let weeks: [TrendWeek]
+
+    var body: some View {
+        List(weeks, id: \.start) { week in
+            VStack(alignment: .leading, spacing: 4) {
+                HStack {
+                    Text(Days.picker(week.start), format: .dateTime.day().month().year()).font(.headline)
+                    Spacer()
+                    Text(WeightTrendSection.kg(week.trend))
+                    if let change = week.change {
+                        Text(WeightTrendSection.kg(change, signed: true)).foregroundStyle(.secondary)
+                    }
+                }
+                HStack {
+                    Text("\(week.finishedDays) of 7 days finished")
+                    Spacer()
+                    if let eaten = week.averageEaten {
+                        Text("eaten \(Format.kcal(eaten)) a day")
+                    }
+                }
+                .font(.caption).foregroundStyle(.secondary)
+                if let energy = week.dailyEnergy {
+                    Text("Daily energy from the trend: \(Format.kcal(energy))").font(.caption).foregroundStyle(.secondary)
+                }
+            }
+        }
+        .navigationTitle("Weeks")
     }
 }

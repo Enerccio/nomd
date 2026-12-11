@@ -15,6 +15,10 @@ public enum StatRange {
     LAST_MONTH(NM_L.ENUM_RANGE_LAST_MONTH),
     /** The month before this one and this month up to today. */
     LAST_TWO_MONTHS(NM_L.ENUM_RANGE_LAST_TWO_MONTHS),
+    /** The three months up to today. */
+    LAST_THREE_MONTHS(NM_L.ENUM_RANGE_LAST_THREE_MONTHS),
+    /** The year up to today. */
+    LAST_YEAR(NM_L.ENUM_RANGE_LAST_YEAR),
     /** Picked by the user. */
     CUSTOM(NM_L.ENUM_RANGE_CUSTOM);
 
@@ -37,6 +41,8 @@ public enum StatRange {
             case LAST_WEEK -> monday.minusWeeks(1);
             case THIS_MONTH -> today.withDayOfMonth(1);
             case LAST_MONTH, LAST_TWO_MONTHS -> today.withDayOfMonth(1).minusMonths(1);
+            case LAST_THREE_MONTHS -> today.minusMonths(3).plusDays(1);
+            case LAST_YEAR -> today.minusYears(1).plusDays(1);
             case CUSTOM -> throw new IllegalStateException("A custom range is picked");
         };
     }

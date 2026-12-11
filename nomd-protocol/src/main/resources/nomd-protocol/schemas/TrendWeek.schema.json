@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/TrendWeek.schema.json",
+  "title": "TrendWeek",
+  "description": "A week (Monday to Sunday) of the weight trend.",
+  "type": "object",
+  "required": [
+    "start",
+    "finishedDays"
+  ],
+  "properties": {
+    "start": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "finishedDays": {
+      "type": "integer"
+    },
+    "averageEaten": {
+      "type": "number",
+      "description": "kcal eaten a finished day of the week"
+    },
+    "trend": {
+      "type": "number",
+      "description": "The trend at the week's end, kg"
+    },
+    "change": {
+      "type": "number",
+      "description": "The change from the week before, kg"
+    },
+    "dailyEnergy": {
+      "type": "number",
+      "description": "The energy estimate of the four weeks up to the week's end, kcal"
+    }
+  }
+}

@@ -92,6 +92,7 @@ public class StatisticsPart implements WorkspaceComponent {
     private final MultiSelectComboBox<Plot> plotted = new MultiSelectComboBox<>();
     private final ChartJs generalChart = new ChartJs();
     private final Span generalEmpty = new Span();
+    private WeightTrendCard trendCard;
     private RangeSelector energyRange;
     private RangeSelector metricRange;
     private RangeSelector generalRange;
@@ -147,7 +148,8 @@ public class StatisticsPart implements WorkspaceComponent {
     /** The graphs' tab. */
     @PublicAPI(from = "0.1.0",
             returns = @APIReturn(type = Div.class),
-            locals = {@APILocals(name = "layout", type = Div.class)})
+            locals = {@APILocals(name = "layout", type = Div.class),
+                    @APILocals(name = "trendRange", type = RangeSelector.class)})
     protected Div createGraphs() {
         Div layout = new Div();
         layout.addClassNames(NomdCssStyles.STATISTICS_PART, CssStyles.OVERFLOW_AUTO);
@@ -157,6 +159,11 @@ public class StatisticsPart implements WorkspaceComponent {
         metricRange.setOnChange(this::showMetric);
         generalRange = range();
         generalRange.setOnChange(this::showGeneral);
+        RangeSelector trendRange = new RangeSelector(loc, List.of(StatRange.THIS_MONTH, StatRange.LAST_TWO_MONTHS,
+                StatRange.LAST_THREE_MONTHS, StatRange.LAST_YEAR, StatRange.ALL, StatRange.CUSTOM),
+                StatRange.LAST_THREE_MONTHS, () -> today, () -> firstDay);
+        trendCard = new WeightTrendCard(trendRange);
+        trendRange.setOnChange(trendCard::showRange);
         metric.setItemLabelGenerator(code -> BiometricNames.name(loc, code));
         metric.setAriaLabel(loc.getValue(NM_L.LABEL_MEASUREMENT));
         metric.addValueChangeListener(e -> {
@@ -173,7 +180,7 @@ public class StatisticsPart implements WorkspaceComponent {
                 showGeneral();
             }
         });
-        layout.add(card(NM_L.LABEL_ENERGY_CONSUMED, energyRange, null, energyChart, energyEmpty),
+        layout.add(trendCard, card(NM_L.LABEL_ENERGY_CONSUMED, energyRange, null, energyChart, energyEmpty),
                 card(NM_L.LABEL_BIOMETRICS, metricRange, metric, metricChart, metricEmpty),
                 card(NM_L.LABEL_GENERAL_GRAPH, generalRange, plotted, generalChart, generalEmpty));
         return layout;
@@ -222,13 +229,15 @@ public class StatisticsPart implements WorkspaceComponent {
 
     @PublicAPI(from = "0.1.0",
             returns = @APIReturn(type = void.class),
-            locals = {@APILocals(name = "metrics", type = List.class),
+            locals = {@APILocals(name = "setting", type = UserSetting.class),
+                    @APILocals(name = "metrics", type = List.class),
                     @APILocals(name = "chosen", type = String.class),
                     @APILocals(name = "plots", type = List.class),
                     @APILocals(name = "selected", type = Set.class),
-                    @APILocals(name = "plot", type = Plot.class)})
+                    @APILocals(name = "plot", type = StatisticsPart.Plot.class)})
     private void load() throws Exception {
-        today = settingService.getOrCreate(UserSetting.class).dayOf(LocalDateTime.now());
+        UserSetting setting = settingService.getOrCreate(UserSetting.class);
+        today = setting.dayOf(LocalDateTime.now());
         firstDay = statisticsService.firstDay();
         loading = true;
         try {
@@ -257,6 +266,7 @@ public class StatisticsPart implements WorkspaceComponent {
         } finally {
             loading = false;
         }
+        trendCard.show(statisticsService.trend(today), setting.getWeightUnit());
         showEnergy();
         showMetric();
         showGeneral();
@@ -400,6 +410,13 @@ public class StatisticsPart implements WorkspaceComponent {
         if (chart.hasData()) {
             target.setChartConfig(chart.toJson());
         }
+    }
+
+    /** For tests: the weight trend. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = WeightTrendCard.class))
+    public WeightTrendCard getTrendCard() {
+        return trendCard;
     }
 
     /** For tests: the ranges of the energy graph, the measurement graph and the general graph. */
