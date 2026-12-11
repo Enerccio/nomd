@@ -358,6 +358,8 @@ public class NomdLocalizationBundleDE extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_FINISHED_DAYS, "Abgeschlossene Tage");
         setValue(NM_L.LABEL_AVERAGE_EATEN, "Gegessen pro Tag");
         setValue(NM_L.LABEL_WEIGH_INS, "Wiegungen");
+        setValue(NM_L.LABEL_UNIT_GRAMS, "Gewicht einer Einheit");
+        setValue(NM_L.LABEL_UNITS, "Einheiten");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Deinstalliert");
@@ -988,6 +990,9 @@ public class NomdLocalizationBundleDE extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_ENERGY_ESTIMATE_FROM, "%d abgeschlossene Tage, %s – %s; gegessen %s pro Tag");
         setValue(NM_L.MSG_LIMIT_BY_TREND, "Wenn Sie Ihr Limit von %s pro Tag essen, ändert sich Ihr Gewicht laut Trend um %s pro Woche.");
         setValue(NM_L.MSG_LAST_WEIGH_IN, "Letzte Wiegung %s");
+        setValue(NM_L.MSG_UNIT_GRAMS_HINT, "Was eine Tablette, Kapsel oder ein Messlöffel wiegt: das Nettogewicht der Packung geteilt durch ihre Anzahl. Die Portionen aus Einheiten wiegen, was ihre Einheiten wiegen.");
+        setValue(NM_L.MSG_UNITS_HINT, "Wie viele Einheiten die Portion ist, z. B. 2 für eine Portion aus 2 Kapseln oder die Anzahl einer Packung. Leer: eine Einheit mit dem eigenen Gewicht der Portion.");
+        setValue(NM_L.MSG_PER_PORTION_UNITS, "pro %s (%s × %s)");
         setValue(NM_L.DESC_USERNAME, "Dein Name: der vollständige Name deines Kontos, sonst der Login.");
         setValue(NM_L.DESC_LANGUAGE, "Die Sprache der Oberfläche, in der geantwortet werden soll.");
         setValue(NM_L.DESC_TODAY, "Das heutige Datum.");

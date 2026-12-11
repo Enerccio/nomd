@@ -348,6 +348,8 @@ public enum NM_L implements LocalizationKey {
     LABEL_FINISHED_DAYS,
     LABEL_AVERAGE_EATEN,
     LABEL_WEIGH_INS,
+    LABEL_UNIT_GRAMS,
+    LABEL_UNITS,
     // --- ENUM ---
     ENUM_BUNDLE_STATE_UNINSTALLED,
     ENUM_BUNDLE_STATE_INSTALLED,
@@ -978,6 +980,9 @@ public enum NM_L implements LocalizationKey {
     MSG_ENERGY_ESTIMATE_FROM,
     MSG_LIMIT_BY_TREND,
     MSG_LAST_WEIGH_IN,
+    MSG_UNIT_GRAMS_HINT,
+    MSG_UNITS_HINT,
+    MSG_PER_PORTION_UNITS,
     // --- template variables ---
     DESC_USERNAME,
     DESC_LANGUAGE,

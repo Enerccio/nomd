@@ -357,6 +357,8 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_FINISHED_DAYS, "Finished days");
         setValue(NM_L.LABEL_AVERAGE_EATEN, "Eaten a day");
         setValue(NM_L.LABEL_WEIGH_INS, "Weigh-ins");
+        setValue(NM_L.LABEL_UNIT_GRAMS, "Weight of one unit");
+        setValue(NM_L.LABEL_UNITS, "Units");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Uninstalled");
@@ -987,6 +989,9 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_ENERGY_ESTIMATE_FROM, "%d finished days, %s – %s; eaten %s a day");
         setValue(NM_L.MSG_LIMIT_BY_TREND, "Eating your limit of %s a day changes your weight by %s a week, by the trend.");
         setValue(NM_L.MSG_LAST_WEIGH_IN, "Last weigh-in %s");
+        setValue(NM_L.MSG_UNIT_GRAMS_HINT, "What one tablet, capsule or scoop weighs: the package's net weight divided by how many it holds. The portions of units weigh what their units do.");
+        setValue(NM_L.MSG_UNITS_HINT, "How many units the portion is, e.g. 2 for a serving of 2 capsules or the count of a package. Empty: one unit of the portion's own weight.");
+        setValue(NM_L.MSG_PER_PORTION_UNITS, "per %s (%s × %s)");
         setValue(NM_L.DESC_USERNAME, "Your name: the full name of your account, else the login.");
         setValue(NM_L.DESC_LANGUAGE, "The language of the interface, the one to answer in.");
         setValue(NM_L.DESC_TODAY, "Today's date.");

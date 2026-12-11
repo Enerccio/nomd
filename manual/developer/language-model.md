@@ -130,7 +130,9 @@ attributes); a deleted one goes to the trash.
 (`LLMAttachment`). A food created from a label (`create_food`) is the user's own, with the provenance *Label photo*: required are
 energy, fat, carbs and protein; an unknown nutrient code refuses the whole food; fat, carbs and protein that do not add up to the
 energy ask the model to check its reading; salt is kept as sodium; a barcode is kept only when its check digit fits; a product
-that already exists (a barcode, a same name, the same label values) is refused and the existing food named.
+that already exists (a barcode, a same name, the same label values) is refused and the existing food named. A supplement
+(`supplement`) needs no energy or macronutrients; it takes `unitGrams` (else a portion's grams over its `units`), and its
+portions must be counts of `units` (a portion without them is refused, naming what it lacks).
 `correct_food` corrects a found food (not a recipe) from a label: the values given (every one the label prints, read as for
 `create_food`, a European label's carbohydrates with the fiber) replace the food's, the rest stay, a missing barcode is
 added; a database's food gets the user's own version (`FoodEditService.personalize`, a transient one cached first) and the

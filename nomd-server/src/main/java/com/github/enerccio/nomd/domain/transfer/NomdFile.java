@@ -25,13 +25,13 @@ public final class NomdFile {
                             List<String> aliases, List<String> barcodes, String source, String sourceId,
                             String sourceUrl, String state, String provenance, Double density, String unitName,
                             List<PortionEntry> portions, String defaultPortion, Map<String, Double> nutrients,
-                            String valueSource, RecipeEntry recipe, String aiDescription) {
+                            String valueSource, RecipeEntry recipe, String aiDescription, Double unitGrams) {
     }
 
-    public record PortionEntry(String key, String name, Double grams, Double servings) {
+    public record PortionEntry(String key, String name, Double grams, Double servings, Double units) {
 
         public PortionEntry(String key, String name, Double grams) {
-            this(key, name, grams, null);
+            this(key, name, grams, null, null);
         }
     }
 

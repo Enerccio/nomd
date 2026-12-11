@@ -148,6 +148,31 @@ class DataTransferTest extends NomdTestBase {
     }
 
     @Test
+    void aSupplementsUnitWeightAndPortionsOfUnitsMove() throws Exception {
+        login();
+        Food oil = new Food();
+        oil.setName(uniqueName("my fish oil"));
+        oil.setKind(FoodKind.SUPPLEMENT);
+        oil.setUnitName("capsule");
+        oil.setUnitGrams(1.4);
+        oil.setPortions(List.of(Portion.ofUnits("serving", "1 serving", 2, null)));
+        oil = foodService.save(oil);
+        foodService.setNutrients(oil, Map.of(Nutrient.FAT, 1.0), "label");
+
+        String json = transferService.exportData();
+        JsonObject entry = entry(JsonParser.parseString(json).getAsJsonObject(), oil.getName());
+        assertThat(entry.get("unitGrams").getAsDouble()).isEqualTo(1.4);
+        assertThat(entry.getAsJsonArray("portions").get(0).getAsJsonObject().get("units").getAsDouble()).isEqualTo(2);
+
+        login();
+        transferService.importData(json);
+        Food imported = foodService.search(oil.getName(), 5).getFirst();
+        assertThat(imported.getUnitGrams()).isEqualTo(1.4);
+        assertThat(imported.getPortion("serving").units()).isEqualTo(2.0);
+        assertThat(imported.getPortion("serving").grams()).isCloseTo(2.8, within(1e-9));
+    }
+
+    @Test
     void filesOfOtherProgramsKeepTheirValues() throws Exception {
         Food oats = sharedOats();
         login();

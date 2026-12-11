@@ -16,7 +16,12 @@ with your food against your [targets](settings.md#nutrient-targets).
 Make one in **Custom foods**: press **New supplement**, or open an existing one. It is a custom food (see
 [Custom foods](foods/custom-foods.md#a-foods-view)) with these differences:
 
-- there is a field **Unit**, where you write what one is called: *tablet*, *capsule*, *scoop*;
+- there is a field **Unit**, where you write what one is called: *tablet*, *capsule*, *scoop*, and beside it **Weight of
+  one unit**, what one weighs in grams: the package's net weight divided by how many it holds (336 g of 240 capsules is
+  1.4 g). It is optional; with it, the diary shows what a dose weighs;
+- its **portions** are counts of units: a **Units** column says how many one is (*1 serving* = 2 capsules, *1 package* =
+  240), and their grams follow from the weight of one unit. Logging *1 serving* logs 2 capsules. A portion with grams and
+  no units counts as one unit of that weight;
 - the values are **per unit**, not per 100 g: the label says *per tablet*, and the fields where you enter the label's values are
   *per tablet* too. Write what the package says for one;
 - in the list its energy is that of one unit, for example *6 / capsule*.

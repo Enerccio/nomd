@@ -27,6 +27,7 @@ import java.util.List;
 import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.tuple;
 import static org.assertj.core.api.Assertions.within;
 
 /**
@@ -193,6 +194,37 @@ class PhotoLogTest extends NomdTestBase {
         assertThat(tablets.getUnitName()).isEqualTo("tablet");
         assertThat(foodService.getNutrients(tablets)).containsOnlyKeys(Nutrient.FIBER);
         assertThat(foodService.getNutrients(tablets).get(Nutrient.FIBER)).isCloseTo(0.5, within(1e-9));
+    }
+
+    @Test
+    void aSupplementGetsTheWeightOfOneUnitAndPortionsOfUnits() throws Exception {
+        login();
+        AI ai = createAI();
+        String name = uniqueName("Fish oil capsules");
+        String bare = uniqueName("Fish oil softgels");
+        // the package's portion with its weight gives what one capsule weighs; a portion without units is refused
+        llm.enqueue(MockLLMResponse.toolCall("create_food", "{\"food\": {\"name\": \"" + bare + "\", "
+                        + "\"supplement\": true, \"unitName\": \"softgel\", \"values\": [{\"nutrient\": \"fat\", "
+                        + "\"value\": 1}], \"portions\": [{\"name\": \"1 package\", \"grams\": 120}]}}"),
+                MockLLMResponse.toolCall("create_food", "{\"food\": {\"name\": \"" + name + "\", "
+                        + "\"supplement\": true, \"unitName\": \"capsule\", \"perUnits\": 2, \"values\": ["
+                        + "{\"nutrient\": \"energy\", \"value\": 18}, {\"nutrient\": \"fat\", \"value\": 2}], "
+                        + "\"portions\": [{\"name\": \"1 serving\", \"units\": 2}, "
+                        + "{\"name\": \"1 package\", \"units\": 240, \"grams\": 336}]}}"),
+                MockLLMResponse.text("Created it."));
+
+        DiaryAssistantService.PhotoAnswer answer = assistantService.logFromPhotos(ai, DAY, List.of(photo("oil")),
+                List.of(), (n, a) -> { }, () -> false);
+
+        assertThat(answer.created()).extracting(Food::getName).containsExactly(name);
+        Food capsules = answer.created().getFirst();
+        assertThat(capsules.getUnitGrams()).isCloseTo(1.4, within(1e-9));
+        assertThat(capsules.getPortions()).extracting(Portion::name, Portion::units)
+                .containsExactly(tuple("1 serving", 2.0), tuple("1 package", 240.0));
+        assertThat(capsules.getPortions().getFirst().grams()).isCloseTo(2.8, within(1e-9));
+        // the values per unit, the fat and energy the label prints kept
+        assertThat(foodService.getNutrients(capsules).get(Nutrient.FAT)).isCloseTo(1, within(1e-9));
+        assertThat(foodService.getNutrients(capsules).get(Nutrient.ENERGY)).isCloseTo(9, within(1e-9));
     }
 
     @Test

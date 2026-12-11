@@ -10,15 +10,18 @@ public struct Portion: Codable, Hashable, Sendable {
     public var key: String?
     /// What the user calls it.
     public var name: String
-    /// What one weighs; none for a portion of a supplement counted in units.
+    /// What one weighs; a supplement's portion of units weighs its units (none while the weight of one is unknown).
     public var grams: Double?
     /// Into how many such portions a recipe is divided.
     public var servings: Double?
+    /// A supplement's portion: how many units it is (2 for a serving of 2 capsules); its grams follow the weight of one unit.
+    public var units: Double?
 
-    public init(key: String? = nil, name: String, grams: Double? = nil, servings: Double? = nil) {
+    public init(key: String? = nil, name: String, grams: Double? = nil, servings: Double? = nil, units: Double? = nil) {
         self.key = key
         self.name = name
         self.grams = grams
         self.servings = servings
+        self.units = units
     }
 }

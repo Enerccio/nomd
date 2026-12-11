@@ -25,8 +25,11 @@ public interface LabelTools {
 
     /** A portion of a new food. */
     record PortionRequest(
-            @JsonPropertyDescription("Its name, e.g. '1 package' or '1 piece'") String name,
-            @JsonPropertyDescription("Its weight in grams") Double grams) {
+            @JsonPropertyDescription("Its name, e.g. '1 package', '1 piece' or a supplement's '1 serving'") String name,
+            @JsonPropertyDescription("Its weight in grams (for a supplement's portion of units, only when the label "
+                    + "prints it)") Double grams,
+            @JsonPropertyDescription("A supplement's portion: how many units it is, e.g. 2 for a serving of 2 "
+                    + "capsules, the count for the package (240 for a box of 240 capsules)") Double units) {
     }
 
     /** A food read from a nutrition label. */
@@ -39,9 +42,12 @@ public interface LabelTools {
                     + "or the serving's grams when the label gives values per serving only; not for a supplement")
             Double perGrams,
             @JsonPropertyDescription("True for a supplement taken by the piece (tablets, capsules, a scoop) whose label "
-                    + "gives amounts per dose: its values are kept per unit, and energy and macronutrients are not "
-                    + "needed") Boolean supplement,
+                    + "gives amounts per dose: its values are kept per unit; energy and macronutrients are not needed, "
+                    + "but give those the label prints (an oil capsule's fat and energy)") Boolean supplement,
             @JsonPropertyDescription("A supplement's unit, e.g. 'tablet', 'capsule', 'scoop'") String unitName,
+            @JsonPropertyDescription("A supplement: what one unit weighs in grams, as the label prints it or the "
+                    + "package's net weight divided by how many units it holds (336 g of 240 capsules: 1.4)")
+            Double unitGrams,
             @JsonPropertyDescription("A supplement: how many units the values are given for, e.g. 6 for 'per 6 "
                     + "tablets' (default 1)") Double perUnits,
             @JsonPropertyDescription("The label's values, each as printed") List<LabelValue> values,
@@ -49,8 +55,10 @@ public interface LabelTools {
                     + "Carbohydrate' with dietary fiber under it; false or left out for a European label, whose "
                     + "carbohydrates are without fiber (fiber is its own line). nomd stores the total, so it adds the "
                     + "fiber to a European label's carbohydrates") Boolean carbsIncludeFiber,
-            @JsonPropertyDescription("Portions: the package weight as '1 package', a piece or serving the label names")
-            List<PortionRequest> portions,
+            @JsonPropertyDescription("Portions: the package weight as '1 package', a piece or serving the label names. "
+                    + "A supplement's portions are counts of units with units: the serving the label names ('1 "
+                    + "serving', 2 capsules) and the package ('1 package', its count), never the package's net "
+                    + "weight as one unit") List<PortionRequest> portions,
             @JsonPropertyDescription("Which photo shows the product best (its front or package), kept as the food's "
                     + "photo: 1 for the first photo the user sent, 2 for the second; leave it out when none does")
             Integer photo,

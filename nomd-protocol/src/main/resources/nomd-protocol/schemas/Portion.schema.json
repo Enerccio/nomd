@@ -18,11 +18,16 @@
     },
     "grams": {
       "type": "number",
-      "description": "What one weighs; none for a portion of a supplement counted in units."
+      "description": "What one weighs; a supplement's portion of units weighs its units (none while the weight of one is unknown)."
     },
     "servings": {
       "type": "number",
       "description": "Into how many such portions a recipe is divided."
+    },
+    "units": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "description": "A supplement's portion: how many units it is (2 for a serving of 2 capsules); its grams follow the weight of one unit."
     }
   }
 }

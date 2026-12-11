@@ -153,6 +153,11 @@ public class Food extends ExtendableEntity {
     @Transient
     private String unitName;
 
+    /** For a supplement: what one unit weighs, grams; {@code null} when unknown. */
+    @ExtendedAttribute
+    @Transient
+    private Double unitGrams;
+
     // --- recipes ---
 
     /** Sum of the ingredients' grams, set when the recipe is computed. */
@@ -392,7 +397,15 @@ public class Food extends ExtendableEntity {
 
     /** The portions in the order they are offered, never {@code null}. */
     public List<Portion> getPortions() {
-        return JsonLists.read(portions, Portion.class);
+        List<Portion> list = JsonLists.read(portions, Portion.class);
+        if (isPerUnit()) {
+            // the phone app once kept a supplement's units as servings; a supplement's portions of units weigh what
+            // the units do
+            list.replaceAll(portion -> (portion.units() == null && portion.servings() != null && portion.servings() > 0
+                    ? new Portion(portion.key(), portion.name(), null, null, portion.servings()) : portion)
+                    .forUnitGrams(unitGrams));
+        }
+        return list;
     }
 
     public void setPortions(List<Portion> list) {
@@ -460,6 +473,14 @@ public class Food extends ExtendableEntity {
 
     public String getUnitName() {
         return unitName;
+    }
+
+    public Double getUnitGrams() {
+        return unitGrams;
+    }
+
+    public void setUnitGrams(Double unitGrams) {
+        this.unitGrams = unitGrams != null && unitGrams > 0 ? unitGrams : null;
     }
 
     public void setUnitName(String unitName) {

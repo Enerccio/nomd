@@ -44,7 +44,8 @@ a `FoodListView`. Picking a section in the navigation shows it alone; the others
 recipe). While one is on screen the others have a **+** in the navigation that opens them beside it. The dock's own bar of minimized
 tabs is hidden (`setMinimizedBarVisible(false)`).
 
-A food opens in place of its list (`FoodItemView`): name, category, barcodes (`BarcodeView`, `Ean`), portions (`PortionTable`), two
+A food opens in place of its list (`FoodItemView`): name, category, barcodes (`BarcodeView`, `Ean`), portions (`PortionTable`; for a supplement a
+Units column and the field *Weight of one unit*, from which a portion of units gets its grams), two
 rings (`MacroRings`, built on `RingChart`), the nutrition label (`NutritionLabel`; the template is the user's, `LabelTemplates`), the
 fields (`LabelEntry`; on a European label the carbohydrates are shown and typed without fiber, `Carbs`), hints from `NutritionCheck`, a note and the other nutrients (`NutrientDetails`). A recipe adds
 `RecipeIngredients`, a tree table whose rows can be opened into the ingredients' own ingredients, and, for a saved recipe

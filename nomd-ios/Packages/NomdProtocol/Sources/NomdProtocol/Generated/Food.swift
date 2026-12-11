@@ -13,6 +13,8 @@ public struct Food: Codable, Hashable, Sendable {
     public var own: Bool
     public var perUnit: Bool
     public var unitName: String?
+    /// A supplement: what one unit weighs, grams.
+    public var unitGrams: Double?
     public var source: String?
     public var energy: Double?
     public var protein: Double?
@@ -49,7 +51,7 @@ public struct Food: Codable, Hashable, Sendable {
     /// The user's recipe in storage, when it is stored.
     public var storage: Storage?
 
-    public init(id: String, name: String, brand: String? = nil, kind: FoodKind, own: Bool, perUnit: Bool, unitName: String? = nil, source: String? = nil, energy: Double? = nil, protein: Double? = nil, carbs: Double? = nil, fat: Double? = nil, portions: [Portion], defaultPortion: String? = nil, lastAmount: Double? = nil, lastPortion: String? = nil, hasPhoto: Bool, category: String? = nil, created: String? = nil, modified: String? = nil, barcodes: [String], notes: String? = nil, basedOn: String? = nil, version: String? = nil, aiDescription: String? = nil, sourceUrl: String? = nil, provenance: String? = nil, carbsWithoutFiber: Bool? = nil, nutrients: [NutrientValue], ingredients: [Ingredient]? = nil, rawWeight: Double? = nil, finalWeight: Double? = nil, storage: Storage? = nil) {
+    public init(id: String, name: String, brand: String? = nil, kind: FoodKind, own: Bool, perUnit: Bool, unitName: String? = nil, unitGrams: Double? = nil, source: String? = nil, energy: Double? = nil, protein: Double? = nil, carbs: Double? = nil, fat: Double? = nil, portions: [Portion], defaultPortion: String? = nil, lastAmount: Double? = nil, lastPortion: String? = nil, hasPhoto: Bool, category: String? = nil, created: String? = nil, modified: String? = nil, barcodes: [String], notes: String? = nil, basedOn: String? = nil, version: String? = nil, aiDescription: String? = nil, sourceUrl: String? = nil, provenance: String? = nil, carbsWithoutFiber: Bool? = nil, nutrients: [NutrientValue], ingredients: [Ingredient]? = nil, rawWeight: Double? = nil, finalWeight: Double? = nil, storage: Storage? = nil) {
         self.id = id
         self.name = name
         self.brand = brand
@@ -57,6 +59,7 @@ public struct Food: Codable, Hashable, Sendable {
         self.own = own
         self.perUnit = perUnit
         self.unitName = unitName
+        self.unitGrams = unitGrams
         self.source = source
         self.energy = energy
         self.protein = protein

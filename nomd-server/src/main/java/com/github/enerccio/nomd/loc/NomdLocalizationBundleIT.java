@@ -358,6 +358,8 @@ public class NomdLocalizationBundleIT extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_FINISHED_DAYS, "Giorni completati");
         setValue(NM_L.LABEL_AVERAGE_EATEN, "Mangiato al giorno");
         setValue(NM_L.LABEL_WEIGH_INS, "Pesate");
+        setValue(NM_L.LABEL_UNIT_GRAMS, "Peso di un'unità");
+        setValue(NM_L.LABEL_UNITS, "Unità");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Disinstallato");
@@ -988,6 +990,9 @@ public class NomdLocalizationBundleIT extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_ENERGY_ESTIMATE_FROM, "%d giorni completati, %s – %s; mangiato %s al giorno");
         setValue(NM_L.MSG_LIMIT_BY_TREND, "Mangiando il suo limite di %s al giorno, il peso varia di %s a settimana, secondo l'andamento.");
         setValue(NM_L.MSG_LAST_WEIGH_IN, "Ultima pesata %s");
+        setValue(NM_L.MSG_UNIT_GRAMS_HINT, "Quanto pesa una compressa, una capsula o un misurino: il peso netto della confezione diviso per quante ne contiene. Le porzioni di unità pesano quanto le loro unità.");
+        setValue(NM_L.MSG_UNITS_HINT, "Quante unità è la porzione, ad es. 2 per una dose di 2 capsule o il numero di una confezione. Vuoto: un'unità del peso proprio della porzione.");
+        setValue(NM_L.MSG_PER_PORTION_UNITS, "per %s (%s × %s)");
         setValue(NM_L.DESC_USERNAME, "Il tuo nome: il nome completo del tuo account, altrimenti il nome di accesso.");
         setValue(NM_L.DESC_LANGUAGE, "La lingua dell'interfaccia, quella in cui rispondere.");
         setValue(NM_L.DESC_TODAY, "La data di oggi.");

@@ -38,9 +38,17 @@ public final class Amounts {
         }
         String label = portion == null ? null : portion.name();
         if (food.isPerUnit()) {
-            // a portion of a supplement may still say what one unit weighs; the values stay per unit
-            Double grams = portion != null && portion.grams() != null ? amount * portion.grams() : null;
-            return new Resolved(grams, amount, label);
+            // the values are per unit: a portion is so many units (one when it has no count), its grams follow the
+            // weight of one unit, else the portion's own weight
+            double units = amount * (portion == null ? 1 : portion.unitCount());
+            Double unitGrams = food.getUnitGrams();
+            Double grams;
+            if (portion != null && !portion.isOfUnits()) {
+                grams = portion.grams() != null ? amount * portion.grams() : null;
+            } else {
+                grams = unitGrams != null && unitGrams > 0 ? units * unitGrams : null;
+            }
+            return new Resolved(grams, units, label);
         }
         double grams;
         if (portion == null) {

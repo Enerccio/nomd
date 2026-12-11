@@ -48,6 +48,7 @@ import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H3;
 import com.vaadin.flow.component.html.Span;
+import com.github.enerccio.nomd.ui.components.FormulaField;
 import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.component.radiobutton.RadioButtonGroup;
 import com.vaadin.flow.component.select.Select;
@@ -131,6 +132,7 @@ public class FoodItemView {
     private ComboBox<String> categoryField;
     private ComboBox<String> brandField;
     private TextField unitField;
+    private FormulaField unitGramsField;
     private Button saveButton;
     private BarcodeView barcodes;
     private PortionTable portions;
@@ -359,7 +361,20 @@ public class FoodItemView {
             unitField.setValueChangeMode(ValueChangeMode.EAGER);
             unitField.addValueChangeListener(e -> changed());
             unitField.addClassName(NomdCssStyles.FOOD_ITEM_UNIT);
-            row.add(unitField);
+            // what one unit weighs: grams of a dose, and the weight of the portions of units
+            unitGramsField = new FormulaField(loc.getValue(NM_L.LABEL_UNIT_GRAMS));
+            unitGramsField.setMin(0);
+            unitGramsField.setSuffixComponent(new Span("g"));
+            unitGramsField.setTooltipText(loc.getValue(NM_L.MSG_UNIT_GRAMS_HINT));
+            unitGramsField.setValueChangeMode(ValueChangeMode.LAZY);
+            unitGramsField.addValueChangeListener(e -> {
+                if (portions != null) {
+                    portions.setUnitGrams(unitGrams());
+                }
+                changed();
+            });
+            unitGramsField.addClassName(NomdCssStyles.FOOD_ITEM_UNIT);
+            row.add(unitField, unitGramsField);
         }
         row.addClassName(NomdCssStyles.FOOD_ITEM_NAME_ROW);
         return row;
@@ -395,7 +410,7 @@ public class FoodItemView {
         barcodes = new BarcodeView(editable).create();
         barcodes.setOnChange(this::changed);
 
-        portions = new PortionTable(editable, food.isRecipe()).create();
+        portions = new PortionTable(editable, food.isRecipe(), food.isPerUnit()).create();
         portions.setOnSelect(portion -> {
             if (!loading) {
                 portionChanged();
@@ -570,11 +585,13 @@ public class FoodItemView {
                 brandField.setValue(food.getBrand());
                 if (unitField != null) {
                     unitField.setValue(food.getUnitName() == null ? "" : food.getUnitName());
+                    unitGramsField.setValue(food.getUnitGrams());
                 }
             }
             barcodes.setBarcodes(food.getBarcodes());
             // the portion the food is offered in (none for grams): the label shows it, or 100 g
             String selected = food.offeredPortion(setting.isPortionsFirst());
+            portions.setUnitGrams(food.getUnitGrams());
             portions.setPortions(food.getPortions(), selected);
             updateDefaultPortionItems();
             defaultPortion.setValue(food.getDefaultPortion() == null ? DEFAULT : food.getDefaultPortion());
@@ -642,10 +659,10 @@ public class FoodItemView {
                 : baseText());
         viewBasis.setItemEnabledProvider(perPortion -> !perPortion || portionUsable);
         boolean perPortion = Boolean.TRUE.equals(viewBasis.getValue()) && portionUsable;
-        double factor = perPortion ? portion.grams() / 100.0 : 1;
+        double factor = !perPortion ? 1 : food.isPerUnit() ? portion.unitCount() : portion.grams() / 100.0;
         String basis = perPortion ? portionText(portion) : baseText();
         label.show(template, values, factor, basis);
-        rings.show(values, factor, food.isPerUnit() ? "1"
+        rings.show(values, factor, food.isPerUnit() ? NutrientFormat.format(factor, loc.getLocale())
                         : NutrientFormat.format(perPortion ? portion.grams() : 100, loc.getLocale()) + " g",
                 food.isPerUnit() ? unitName() : (perPortion ? portion.name() : null));
         drawHints();
@@ -896,6 +913,7 @@ public class FoodItemView {
                 || !Objects.equals(blankToNull(categoryField.getValue()), blankToNull(food.getCategory()))
                 || !Objects.equals(blankToNull(brandField.getValue()), blankToNull(food.getBrand()))
                 || unitField != null && !Objects.equals(blankToNull(unitField.getValue()), blankToNull(food.getUnitName()))
+                || unitGramsField != null && !Objects.equals(unitGrams(), food.getUnitGrams())
                 || !barcodes.getBarcodes().equals(food.getBarcodes())
                 || !Objects.equals(blankToNull(notes.getValue()), blankToNull(food.getNotes()))
                 || !aiDescription.getValue().strip().equals(savedDescription)
@@ -995,6 +1013,7 @@ public class FoodItemView {
             food.setBrand(blankToNull(brandField.getValue()));
             if (unitField != null) {
                 food.setUnitName(blankToNull(unitField.getValue()));
+                food.setUnitGrams(unitGrams());
             }
             food.setBarcodes(barcodes.getBarcodes());
             food.setNotes(blankToNull(notes.getValue()));
@@ -1182,7 +1201,8 @@ public class FoodItemView {
             locals = {@APILocals(name = "value", type = String.class),
                     @APILocals(name = "items", type = List.class),
                     @APILocals(name = "names", type = Map.class),
-                    @APILocals(name = "portion", type = Portion.class)})
+                    @APILocals(name = "portion", type = Portion.class),
+                    @APILocals(name = "base", type = String.class)})
     private void updateDefaultPortionItems() {
         String value = defaultPortion.getValue();
         List<String> items = new ArrayList<>();
@@ -1193,10 +1213,13 @@ public class FoodItemView {
             items.add(portion.key());
             names.put(portion.key(), portion.name());
         }
+        // a supplement is counted in its units, not grams
+        String base = food.isPerUnit() ? (unitField == null || unitField.getValue().isBlank()
+                ? loc.getValue(NM_L.LABEL_UNITS) : unitField.getValue().strip()) : loc.getValue(NM_L.LABEL_GRAMS);
         defaultPortion.setItemLabelGenerator(key -> DEFAULT.equals(key)
                 ? String.format(loc.getLocale(), loc.getValue(NM_L.MSG_DEFAULT_PORTION_SETTING),
-                loc.getValue(setting.isPortionsFirst() ? NM_L.LABEL_FIRST_PORTION : NM_L.LABEL_GRAMS))
-                : Food.GRAMS.equals(key) ? loc.getValue(NM_L.LABEL_GRAMS) : names.getOrDefault(key, key));
+                setting.isPortionsFirst() ? loc.getValue(NM_L.LABEL_FIRST_PORTION) : base)
+                : Food.GRAMS.equals(key) ? base : names.getOrDefault(key, key));
         boolean before = loading;
         loading = true;
         try {
@@ -1215,6 +1238,15 @@ public class FoodItemView {
         return value == null || DEFAULT.equals(value) ? null : value;
     }
 
+    /** The weight of one unit as typed, {@code null} for none. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = Double.class),
+            locals = {@APILocals(name = "value", type = Double.class)})
+    private Double unitGrams() {
+        Double value = unitGramsField == null ? null : unitGramsField.getValue();
+        return value != null && value > 0 ? value : food.isPerUnit() && unitGramsField == null ? food.getUnitGrams() : null;
+    }
+
     /** The portions as edited, the names trimmed. */
     @PublicAPI(from = "0.1.0",
             returns = @APIReturn(type = List.class),
@@ -1228,6 +1260,11 @@ public class FoodItemView {
             String name = portion.name() == null || portion.name().isBlank() ? loc.getValue(NM_L.LABEL_NEW_PORTION)
                     : portion.name().trim();
             Double grams = portion.grams() != null && portion.grams() > 0 ? portion.grams() : null;
+            if (food.isPerUnit() && portion.isOfUnits()) {
+                // a supplement's portion of units weighs what they do
+                list.add(Portion.ofUnits(portion.key(), name, portion.units(), unitGrams()));
+                continue;
+            }
             list.add(new Portion(portion.key(), name, grams, food.isRecipe() && portion.isByCount() ? portion.servings() : null));
         }
         return list;
@@ -1237,7 +1274,7 @@ public class FoodItemView {
         Set<String> changed = new LinkedHashSet<>();
         for (Portion old : before) {
             Portion now = after.stream().filter(p -> p.key().equals(old.key())).findFirst().orElse(null);
-            if (now == null || !Objects.equals(old.grams(), now.grams())) {
+            if (now == null || !Objects.equals(old.grams(), now.grams()) || !Objects.equals(old.units(), now.units())) {
                 changed.add(old.key());
             }
         }
@@ -1268,7 +1305,11 @@ public class FoodItemView {
             returns = @APIReturn(type = boolean.class),
             parameters = {@APIParameter(name = "portion", type = Portion.class)})
     private boolean portionUsable(Portion portion) {
-        return !food.isPerUnit() && portion != null && portion.grams() != null && portion.grams() > 0;
+        if (food.isPerUnit()) {
+            // a supplement's portion of units: its values are the unit's times the units
+            return portion != null && portion.isOfUnits();
+        }
+        return portion != null && portion.grams() != null && portion.grams() > 0;
     }
 
     @PublicAPI(from = "0.1.0",
@@ -1292,6 +1333,10 @@ public class FoodItemView {
             returns = @APIReturn(type = String.class),
             parameters = {@APIParameter(name = "portion", type = Portion.class)})
     private String portionText(Portion portion) {
+        if (food.isPerUnit()) {
+            return String.format(loc.getLocale(), loc.getValue(NM_L.MSG_PER_PORTION_UNITS), portion.name(),
+                    NutrientFormat.format(portion.unitCount(), loc.getLocale()), unitName());
+        }
         return String.format(loc.getLocale(), loc.getValue(NM_L.MSG_PER_PORTION_GRAMS), portion.name(),
                 NutrientFormat.format(portion.grams(), loc.getLocale()));
     }

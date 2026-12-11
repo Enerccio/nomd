@@ -358,6 +358,8 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_FINISHED_DAYS, "完了した日");
         setValue(NM_L.LABEL_AVERAGE_EATEN, "1日の摂取");
         setValue(NM_L.LABEL_WEIGH_INS, "計測値");
+        setValue(NM_L.LABEL_UNIT_GRAMS, "1単位の重さ");
+        setValue(NM_L.LABEL_UNITS, "単位数");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "アンインストール済み");
@@ -988,6 +990,9 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_ENERGY_ESTIMATE_FROM, "完了した日 %d日、%s~%s、1日の摂取 %s");
         setValue(NM_L.MSG_LIMIT_BY_TREND, "1日の上限 %s を食べると、傾向によれば体重は週に %s 変化します。");
         setValue(NM_L.MSG_LAST_WEIGH_IN, "最後の計測 %s");
+        setValue(NM_L.MSG_UNIT_GRAMS_HINT, "錠剤・カプセル・1杯の重さ: 内容量を個数で割った値。単位数で決めた分量の重さはそこから決まります。");
+        setValue(NM_L.MSG_UNITS_HINT, "この分量が何単位か。例: 2カプセルの1回分なら2、1箱なら個数。空欄: この分量の重さの1単位。");
+        setValue(NM_L.MSG_PER_PORTION_UNITS, "%s（%s × %s）あたり");
         setValue(NM_L.DESC_USERNAME, "あなたの名前：アカウントの氏名。ない場合はログイン名。");
         setValue(NM_L.DESC_LANGUAGE, "インターフェースの言語。回答に使う言語です。");
         setValue(NM_L.DESC_TODAY, "今日の日付。");

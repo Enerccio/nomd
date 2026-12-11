@@ -590,6 +590,7 @@ public class DiaryTable extends Div {
                     @APILocals(name = "ingredient", type = RecipeIngredient.class),
                     @APILocals(name = "food", type = Food.class),
                     @APILocals(name = "grams", type = Double.class),
+                    @APILocals(name = "portion", type = Portion.class),
                     @APILocals(name = "units", type = Double.class),
                     @APILocals(name = "row", type = DiaryTable.Row.class)})
     private void addIngredients(Row parent, int depth) throws Exception {
@@ -605,7 +606,10 @@ public class DiaryTable extends Div {
         for (RecipeIngredient ingredient : ingredientsOf(recipe)) {
             Food food = ingredient.getFood();
             Double grams = ingredient.getGrams() == null ? null : ingredient.getGrams() * share;
-            Double units = ingredient.getAmount() == null ? null : ingredient.getAmount() * share;
+            Portion portion = food.getPortion(ingredient.getPortion());
+            // a supplement's portion is so many units
+            Double units = ingredient.getAmount() == null ? null
+                    : ingredient.getAmount() * share * (portion == null ? 1 : portion.unitCount());
             Row row = new Row(Kind.INGREDIENT, parent.group, food.displayName(loc.getCurrentLanguage().code()), parent.entry, food, grams,
                     ingredientText(food, ingredient, share), null);
             if (food.isPerUnit()) {

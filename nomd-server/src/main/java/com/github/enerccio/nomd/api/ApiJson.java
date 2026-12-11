@@ -305,6 +305,7 @@ public final class ApiJson {
         json.addProperty("name", portion.name());
         put(json, "grams", portion.grams());
         put(json, "servings", portion.servings());
+        put(json, "units", portion.units());
         return json;
     }
 
@@ -323,7 +324,7 @@ public final class ApiJson {
             String portionName = requiredString(item, "name");
             String key = string(item, "key");
             list.add(new Portion(key == null ? "p-" + java.util.UUID.randomUUID().toString().substring(0, 8) : key, portionName,
-                    number(item, "grams"), number(item, "servings")));
+                    number(item, "grams"), number(item, "servings"), number(item, "units")));
         }
         return list;
     }

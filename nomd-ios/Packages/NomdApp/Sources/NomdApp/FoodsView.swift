@@ -200,8 +200,8 @@ struct FoodDetailView: View {
                 if !food.portions.isEmpty {
                     Section("Portions") {
                         ForEach(food.portions, id: \.name) { portion in
-                            ValueRow(title: portion.name, value: portion.grams.map(Format.grams)
-                                     ?? portion.servings.map { Format.number($0) + " " + (food.unitName ?? "units") } ?? "")
+                            ValueRow(title: portion.name, value: [portion.units.map { Format.number($0) + " × " + (food.unitName ?? String(localized: "unit")) },
+                                                                  portion.grams.map(Format.grams)].compactMap { $0 }.joined(separator: " · "))
                         }
                     }
                 }
@@ -363,6 +363,7 @@ struct FoodEditorView: View {
     @State private var notes: String
     @State private var barcodes: String
     @State private var unitName: String
+    @State private var unitGrams: Double?
     @State private var portions: [Portion]
     @State private var defaultPortion: String?
     @State private var values: [String: Double]
@@ -385,7 +386,17 @@ struct FoodEditorView: View {
         _notes = State(initialValue: food?.notes ?? "")
         _barcodes = State(initialValue: food?.barcodes.joined(separator: ", ") ?? barcode)
         _unitName = State(initialValue: food?.unitName ?? (kind == .supplement ? "tablet" : ""))
-        _portions = State(initialValue: food?.portions ?? [])
+        _unitGrams = State(initialValue: food?.unitGrams)
+        // the app once kept a supplement's units as servings
+        _portions = State(initialValue: (food?.portions ?? []).map { portion in
+            var portion = portion
+            if kind == .supplement, portion.units == nil, let count = portion.servings {
+                portion.units = count
+                portion.servings = nil
+                portion.grams = nil
+            }
+            return portion
+        })
         _defaultPortion = State(initialValue: food?.defaultPortion)
         _values = State(initialValue: Dictionary(uniqueKeysWithValues: (food?.nutrients ?? []).map { ($0.code, $0.value) }))
     }
@@ -399,6 +410,7 @@ struct FoodEditorView: View {
                     TextField("Category", text: $category)
                     if kind == .supplement {
                         TextField("Unit (tablet, capsule, drop…)", text: $unitName)
+                        NumberField(title: "Weight of one unit", value: $unitGrams, unit: "g")
                     }
                     TextField("Barcodes", text: $barcodes)
                         #if os(iOS)
@@ -519,7 +531,8 @@ struct FoodEditorView: View {
         if europeanCarbs { sent["carbs"] = availableCarbs }
         let input = FoodInput(name: name, kind: kind.rawValue, brand: brand, category: category, notes: notes,
                               barcodes: barcodes.split(whereSeparator: { $0 == "," || $0 == " " }).map(String.init),
-                              unitName: kind == .supplement ? unitName : nil, portions: portions, defaultPortion: defaultPortion ?? "",
+                              unitName: kind == .supplement ? unitName : nil,
+                              unitGrams: kind == .supplement ? (unitGrams ?? 0) : nil, portions: portions, defaultPortion: defaultPortion ?? "",
                               nutrients: sent.compactMap { code, value in NutrientValue(code: code, value: value) }
                                   .sorted { $0.code < $1.code },
                               carbsWithoutFiber: europeanCarbs ? true : nil)
@@ -574,9 +587,14 @@ struct PortionsSection: View {
                             .pickerStyle(.segmented)
                             .frame(maxWidth: 160)
                         }
-                        if perUnit || portion.servings != nil {
-                            NumberField(title: byCount ? LocalizedStringKey("Portions in all") : "Units", value: $portion.servings,
-                                        unit: byCount ? nil : unit)
+                        if perUnit {
+                            // a supplement's portion is so many units, weighing what they do
+                            NumberField(title: "Units", value: Binding(get: { portion.units }, set: {
+                                portion.units = $0
+                                portion.grams = nil
+                            }), unit: unit)
+                        } else if portion.servings != nil {
+                            NumberField(title: "Portions in all", value: $portion.servings)
                         } else {
                             NumberField(title: "Grams", value: $portion.grams, unit: "g")
                         }

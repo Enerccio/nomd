@@ -108,7 +108,7 @@ public class LabelEntry extends Div {
     @PublicAPI(from = "0.1.0",
             returns = @APIReturn(type = double.class))
     public double getFactor() {
-        return isPerPortion() ? portion.grams() / 100.0 : 1;
+        return !isPerPortion() ? 1 : perUnit ? portion.unitCount() : portion.grams() / 100.0;
     }
 
     /**
@@ -116,7 +116,7 @@ public class LabelEntry extends Div {
      *
      * @param perPortion the basis the user prefers
      * @param portion    the selected portion, {@code null} for none
-     * @param perUnit    the values are per unit (a supplement): no portions
+     * @param perUnit    the values are per unit (a supplement): portions of so many units
      */
     @PublicAPI(from = "0.1.0",
             returns = @APIReturn(type = void.class),
@@ -174,7 +174,11 @@ public class LabelEntry extends Div {
     @PublicAPI(from = "0.1.0",
             returns = @APIReturn(type = boolean.class))
     private boolean portionUsable() {
-        return !perUnit && portion != null && portion.grams() != null && portion.grams() > 0;
+        if (perUnit) {
+            // a supplement's portion of units: so many units' values
+            return portion != null && portion.isOfUnits();
+        }
+        return portion != null && portion.grams() != null && portion.grams() > 0;
     }
 
     @PublicAPI(from = "0.1.0",

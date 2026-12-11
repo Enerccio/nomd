@@ -501,6 +501,15 @@ class NomdApiTest extends NomdTestBase {
         String vitamin = ok("POST", "/foods", """
                 {"name": "%s", "kind": "supplement", "unitName": "tablet", "nutrients": [{"code": "vitamin_c", "value": 500}]}
                 """.formatted(uniqueName("vitamin c"))).object().get("id").getAsString();
+        // a supplement's unit weighs what it does, its portions are so many units
+        JsonObject oil = ok("POST", "/foods", """
+                {"name": "%s", "kind": "supplement", "unitName": "capsule", "unitGrams": 1.4,
+                 "portions": [{"name": "1 serving", "units": 2}], "nutrients": [{"code": "fat", "value": 1}]}
+                """.formatted(uniqueName("fish oil"))).object();
+        assertThat(oil.get("unitGrams").getAsDouble()).isEqualTo(1.4);
+        JsonObject serving = oil.getAsJsonArray("portions").get(0).getAsJsonObject();
+        assertThat(serving.get("units").getAsDouble()).isEqualTo(2);
+        assertThat(serving.get("grams").getAsDouble()).isCloseTo(2.8, within(1e-9));
         JsonObject stack = ok("POST", "/stacks", """
                 {"name": "Morning", "items": [{"food": "%s", "amount": 1}], "days": [], "time": "07:00"}
                 """.formatted(vitamin)).object();

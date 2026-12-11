@@ -148,6 +148,11 @@
           "type": "string",
           "description": "A supplement's unit: tablet, capsule, scoop."
         },
+        "unitGrams": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "A supplement: what one unit weighs, grams."
+        },
         "portions": {
           "type": "array",
           "items": {
@@ -197,12 +202,17 @@
         "grams": {
           "type": "number",
           "exclusiveMinimum": 0,
-          "description": "None for a supplement's unit. A recipe's portion by count has the weight its count gives."
+          "description": "A recipe's portion by count has the weight its count gives, a supplement's portion of units the weight they give."
         },
         "servings": {
           "type": "number",
           "exclusiveMinimum": 0,
           "description": "A recipe's portion by count: how many such portions the whole dish is; its weight follows the recipe's final weight."
+        },
+        "units": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "A supplement's portion: how many units it is; none for one unit of the portion's weight."
         }
       },
       "additionalProperties": false

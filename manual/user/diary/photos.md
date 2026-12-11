@@ -120,11 +120,14 @@ is where a model could make a number up:
 - Energy, fat, carbohydrates and protein are required; when fat, carbohydrates and protein do not add up to the energy, the model
   is asked to read the label again. A value you state yourself (*it has 0 kcal*) counts as printed.
 - A **supplement** taken by the piece (tablets, capsules, a scoop) whose label gives amounts per dose is created as a supplement:
-  its values are kept per tablet (*3000 mg per 6 tablets* is 0.5 g per tablet), and it needs no energy or macronutrients. An
+  its values are kept per tablet (*3000 mg per 6 tablets* is 0.5 g per tablet), and it needs no energy or macronutrients,
+  though the energy and fat its label prints (an oil capsule's) are kept. The model fills in the **weight of one unit** (the
+  net weight over the count: 336 g of 240 capsules is 1.4 g) and makes its portions counts of units: the serving the label
+  names (*1 serving* = 2 capsules) and the package (*1 package* = 240 capsules). An
   ingredient that is itself a nutrient, with its amount printed, counts as that nutrient: glucomannan (konjac), inulin, psyllium
   or beta-glucan as fiber, a vitamin or a mineral by its elemental amount; the model says which it took as which.
 - The barcode is kept only when all its digits are readable and its check digit fits. The package weight becomes the portion
-  `1 package`.
+  `1 package` (a supplement's package is its count of units).
 - The food gets the provenance **Label photo** and a note to check it against the package. The photo that shows the product's
   front best becomes the food's photo.
 - A food is **not created twice**: a known barcode, one of your foods with the same name (spaces, case and accents ignored), or

@@ -358,6 +358,8 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_FINISHED_DAYS, "완료한 날");
         setValue(NM_L.LABEL_AVERAGE_EATEN, "하루 섭취");
         setValue(NM_L.LABEL_WEIGH_INS, "측정값");
+        setValue(NM_L.LABEL_UNIT_GRAMS, "1단위 무게");
+        setValue(NM_L.LABEL_UNITS, "단위 수");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "설치 제거됨");
@@ -988,6 +990,9 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_ENERGY_ESTIMATE_FROM, "완료한 날 %d일, %s – %s, 하루 섭취 %s");
         setValue(NM_L.MSG_LIMIT_BY_TREND, "하루 한도 %s를 먹으면 추세에 따라 체중이 주당 %s 변합니다.");
         setValue(NM_L.MSG_LAST_WEIGH_IN, "마지막 측정 %s");
+        setValue(NM_L.MSG_UNIT_GRAMS_HINT, "정제, 캡슐, 스쿱 하나의 무게: 포장의 순중량을 개수로 나눈 값. 단위 수로 정한 분량의 무게는 이 값으로 정해집니다.");
+        setValue(NM_L.MSG_UNITS_HINT, "이 분량이 몇 단위인지. 예: 캡슐 2개 1회분이면 2, 한 통이면 개수. 비우면: 이 분량 무게의 1단위.");
+        setValue(NM_L.MSG_PER_PORTION_UNITS, "%s당 (%s × %s)");
         setValue(NM_L.DESC_USERNAME, "사용자의 이름: 계정의 전체 이름이며, 없으면 로그인 이름.");
         setValue(NM_L.DESC_LANGUAGE, "인터페이스 언어이자 답변에 사용할 언어.");
         setValue(NM_L.DESC_TODAY, "오늘 날짜.");

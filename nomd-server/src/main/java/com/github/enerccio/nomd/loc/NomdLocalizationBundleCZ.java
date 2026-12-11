@@ -358,6 +358,8 @@ public class NomdLocalizationBundleCZ extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_FINISHED_DAYS, "Dokončené dny");
         setValue(NM_L.LABEL_AVERAGE_EATEN, "Snědeno za den");
         setValue(NM_L.LABEL_WEIGH_INS, "Vážení");
+        setValue(NM_L.LABEL_UNIT_GRAMS, "Hmotnost jedné jednotky");
+        setValue(NM_L.LABEL_UNITS, "Jednotky");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Odinstalováno");
@@ -988,6 +990,9 @@ public class NomdLocalizationBundleCZ extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_ENERGY_ESTIMATE_FROM, "%d dokončených dní, %s – %s; snědeno %s za den");
         setValue(NM_L.MSG_LIMIT_BY_TREND, "Když budete jíst svůj limit %s denně, změní se vaše hmotnost podle trendu o %s týdně.");
         setValue(NM_L.MSG_LAST_WEIGH_IN, "Poslední vážení %s");
+        setValue(NM_L.MSG_UNIT_GRAMS_HINT, "Kolik váží jedna tableta, kapsle nebo odměrka: čistá hmotnost balení dělená jejich počtem. Porce z jednotek váží, co jejich jednotky.");
+        setValue(NM_L.MSG_UNITS_HINT, "Kolik jednotek porce je, např. 2 pro dávku 2 kapslí nebo počet v balení. Prázdné: jedna jednotka o vlastní hmotnosti porce.");
+        setValue(NM_L.MSG_PER_PORTION_UNITS, "na %s (%s × %s)");
         setValue(NM_L.DESC_USERNAME, "Vaše jméno: celé jméno účtu, jinak přihlašovací jméno.");
         setValue(NM_L.DESC_LANGUAGE, "Jazyk rozhraní, ve kterém se má odpovídat.");
         setValue(NM_L.DESC_TODAY, "Dnešní datum.");

@@ -86,7 +86,7 @@ public class FoodEditServiceImpl implements FoodEditService {
         Set<String> changed = new LinkedHashSet<>();
         for (Portion old : before) {
             Portion now = edited.getPortion(old.key());
-            if (now == null || !Objects.equals(old.grams(), now.grams())) {
+            if (now == null || !Objects.equals(old.grams(), now.grams()) || !Objects.equals(old.units(), now.units())) {
                 changed.add(old.key());
             }
         }

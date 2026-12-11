@@ -106,6 +106,7 @@ public class ApiViews {
         json.addProperty("own", !food.isShared() && food.getId() != null);
         json.addProperty("perUnit", food.isPerUnit());
         ApiJson.put(json, "unitName", food.getUnitName());
+        ApiJson.put(json, "unitGrams", food.isPerUnit() ? food.getUnitGrams() : null);
         ApiJson.put(json, "source", food.getSource());
         ApiJson.put(json, "energy", values.get(Nutrient.ENERGY));
         ApiJson.put(json, "protein", values.get(Nutrient.PROTEIN));

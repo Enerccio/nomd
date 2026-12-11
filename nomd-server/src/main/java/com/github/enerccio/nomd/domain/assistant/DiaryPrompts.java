@@ -192,7 +192,10 @@ public final class DiaryPrompts {
             product. Say what you corrected; a database's food becomes the user's own version of it.
             - A supplement taken by the piece (tablets, capsules, a scoop) whose label gives amounts per dose and no \
             nutrition table: create it with supplement true, its unitName and perUnits (perUnits 6 for 'per 6 \
-            tablets'); its values are kept per unit and need no energy or macronutrients. A supplement with 0 kcal \
+            tablets'); its values are kept per unit and need no energy or macronutrients, but give the energy and \
+            fat the label prints (an oil capsule's). Give unitGrams, what one unit weighs (the package's net weight \
+            over its count: 336 g of 240 capsules is 1.4), and its portions as counts of units: the serving the \
+            label names ('1 serving', units 2) and the package ('1 package', units 240). A supplement with 0 kcal \
             and no fat, carbohydrates or protein is normal: create it so and do not warn about missing energy or \
             macronutrients. An ingredient that is \
             itself a nutrient, with its amount printed, is that nutrient: glucomannan (konjac), inulin, psyllium \
@@ -262,7 +265,10 @@ public final class DiaryPrompts {
             product. Say what you corrected; a database's food becomes the user's own version of it.
             - A supplement taken by the piece (tablets, capsules, a scoop) whose label gives amounts per dose and no \
             nutrition table: create it with supplement true, its unitName and perUnits (perUnits 6 for 'per 6 \
-            tablets'); its values are kept per unit and need no energy or macronutrients. A supplement with 0 kcal \
+            tablets'); its values are kept per unit and need no energy or macronutrients, but give the energy and \
+            fat the label prints (an oil capsule's). Give unitGrams, what one unit weighs (the package's net weight \
+            over its count: 336 g of 240 capsules is 1.4), and its portions as counts of units: the serving the \
+            label names ('1 serving', units 2) and the package ('1 package', units 240). A supplement with 0 kcal \
             and no fat, carbohydrates or protein is normal: create it so and do not warn about missing energy or \
             macronutrients. An ingredient that is \
             itself a nutrient, with its amount printed, is that nutrient: glucomannan (konjac), inulin, psyllium \

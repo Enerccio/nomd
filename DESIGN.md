@@ -621,8 +621,10 @@ where SQL must query, sort or sum; everything else is an `@ExtendedAttribute`. E
 - **FoodNutrient**: food, nutrient code, amount per 100 g (per unit for a supplement), the source of the value. A
   missing row is unknown, not zero. Replacing values deletes the old rows for good; deleting a food keeps them, so
   old diary entries still count.
-- **Portion** (JSON list on the food): key, name, grams (none for a supplement's unit), and for a recipe's portion by
-  count the count (`servings`: the dish divided into so many), its grams following the final weight. The **default portion** is a
+- **Portion** (JSON list on the food): key, name, grams, and for a recipe's portion by
+  count the count (`servings`: the dish divided into so many), its grams following the final weight. A supplement's
+  portion is a count of units (`units`: *1 serving* = 2 capsules), its grams following the weight of one unit; one with
+  grams and no units is one unit of that weight. The **default portion** is a
   portion's key, `@grams`, or none: the user's default unit (grams, or the food's first portion; grams unless the user
   changes it), so grams-first unless the user picks a portion ("1 piece" for a gas-station baguette).
   US portions are kept for conversion but never become the default by themselves. The last amount logged is
@@ -637,7 +639,7 @@ where SQL must query, sort or sum; everything else is an `@ExtendedAttribute`. E
   cooked weight (the raw one when not weighed; the difference is water) as the recipe's own FoodNutrient rows and the
   weights of its portions by count, so a recipe is logged like any food. See [Recipes by weight](#recipes-by-weight).
 - **Supplement**: a Food of kind supplement whose values are per unit (tablet, softgel, capsule, scoop), named by
-  `unitName`.
+  `unitName`, with what one weighs (`unitGrams`, optional: the package's net weight over its count).
 - **SupplementStack**: name (column); items (food, amount, portion: none for grams or the supplement's units), days of
   the week (none stored: every day), time, active from and to, whether it logs itself, position. A stack taken is
   ordinary diary entries carrying the stack's id (`DiaryEntry.stack`, meal group none, matched `stack`), so totals
@@ -971,7 +973,8 @@ diary (matched as `LLM`) or discards them. Nothing is logged before that.
   (sharing a word of the name, or the brand) with the label's energy, fat, carbs and protein refuses it and names that
   food; the values count only from 10 kcal per 100 g (zero foods are all alike). A value the user states counts as
   printed. A supplement taken by the piece (`supplement`, `unitName`, `perUnits`) is created as a supplement with its
-  values per unit and needs no energy or macronutrients; an ingredient that is a nutrient, its amount printed
+  values per unit and needs no energy or macronutrients (those printed are kept: an oil capsule's fat), its `unitGrams`
+  (or the package's grams over its `units`) and portions of `units` (the serving, the package); an ingredient that is a nutrient, its amount printed
   (glucomannan, inulin, psyllium, beta-glucan as fiber; a vitamin or mineral by its elemental amount), is that nutrient.
   The user has the last word: asked for a new food anyway, the model passes `override`, which skips the duplicate
   check and the required values (nothing is filled in). Foods created stay even when the entries are discarded; the dialog lists them.

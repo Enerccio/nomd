@@ -42,7 +42,9 @@ public class PortionTable extends Div {
 
     private final boolean editable;
     private final boolean recipe;
+    private final boolean supplement;
     private Double finalWeight;
+    private Double unitGrams;
     // the grams fields of the rows, to show the weight a count gives as the final weight changes
     private final Map<String, FormulaField> gramsFields = new HashMap<>();
     // rows are the portions' keys, so a portion edited (a new record) stays the same row
@@ -57,8 +59,17 @@ public class PortionTable extends Div {
 
     /** @param recipe portions of a recipe: by count or of a fixed weight */
     public PortionTable(boolean editable, boolean recipe) {
+        this(editable, recipe, false);
+    }
+
+    /**
+     * @param recipe     portions of a recipe: by count or of a fixed weight
+     * @param supplement portions of a supplement: so many units each, weighing what the units do
+     */
+    public PortionTable(boolean editable, boolean recipe, boolean supplement) {
         this.editable = editable;
         this.recipe = recipe;
+        this.supplement = supplement;
         addClassName(NomdCssStyles.PORTION_TABLE);
     }
 
@@ -87,6 +98,10 @@ public class PortionTable extends Div {
                 grid.addComponentColumn(key -> countField(current(key))).setHeader(loc.getValue(NM_L.LABEL_SERVINGS))
                         .setFlexGrow(0).setWidth("6.5em");
             }
+            if (supplement) {
+                grid.addComponentColumn(key -> unitsField(current(key)))
+                        .setHeader(loc.getValue(NM_L.LABEL_UNITS)).setFlexGrow(0).setWidth("7em");
+            }
             grid.addComponentColumn(key -> gramsField(current(key))).setHeader(loc.getValue(NM_L.LABEL_GRAMS)).setFlexGrow(0)
                     .setWidth("7.5em");
             grid.addComponentColumn(key -> removeButton(current(key))).setFlexGrow(0).setWidth("3em");
@@ -98,6 +113,10 @@ public class PortionTable extends Div {
                             return p.isByCount() ? "1/" + NutrientFormat.format(p.servings(), loc.getLocale()) : "";
                         })
                         .setHeader(loc.getValue(NM_L.LABEL_SERVINGS)).setFlexGrow(0).setWidth("5.5em");
+            }
+            if (supplement) {
+                grid.addColumn(key -> NutrientFormat.format(current(key).unitCount(), loc.getLocale()))
+                        .setHeader(loc.getValue(NM_L.LABEL_UNITS)).setFlexGrow(0).setWidth("6em");
             }
             grid.addColumn(key -> {
                         Portion p = current(key);
@@ -155,6 +174,32 @@ public class PortionTable extends Div {
         }
     }
 
+    /** The weight of one unit changed: the portions of units weigh what they do now. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "grams", type = Double.class)},
+            locals = {@APILocals(name = "selected", type = Portion.class),
+                    @APILocals(name = "now", type = Portion.class),
+                    @APILocals(name = "field", type = FormulaField.class)})
+    public void setUnitGrams(Double grams) {
+        unitGrams = grams;
+        Portion selected = getSelected();
+        for (int i = 0; i < portions.size(); i++) {
+            Portion now = portions.get(i).forUnitGrams(grams);
+            portions.set(i, now);
+            FormulaField field = gramsFields.get(now.key());
+            if (field != null && now.isOfUnits()) {
+                field.setValue(now.grams() == null ? null : NutrientFormat.round(now.grams()));
+            }
+        }
+        if (selected != null && selected.isOfUnits()) {
+            onSelect.accept(getSelected());
+        }
+        if (!editable) {
+            grid.getDataProvider().refreshAll();
+        }
+    }
+
     /** Shows the portions and selects the one of the key (none for {@code null}). */
     @PublicAPI(from = "0.1.0",
             returns = @APIReturn(type = void.class),
@@ -203,10 +248,12 @@ public class PortionTable extends Div {
 
     @PublicAPI(from = "0.1.0",
             returns = @APIReturn(type = void.class),
-            locals = {@APILocals(name = "portion", type = Portion.class)})
+            locals = {@APILocals(name = "key", type = String.class),
+                    @APILocals(name = "portion", type = Portion.class)})
     private void addPortion() {
-        Portion portion = new Portion("p-" + UUID.randomUUID().toString().substring(0, 8),
-                loc.getValue(NM_L.LABEL_NEW_PORTION), null);
+        String key = "p-" + UUID.randomUUID().toString().substring(0, 8);
+        Portion portion = supplement ? Portion.ofUnits(key, loc.getValue(NM_L.LABEL_NEW_PORTION), 1, unitGrams)
+                : new Portion(key, loc.getValue(NM_L.LABEL_NEW_PORTION), null);
         portions.add(portion);
         showRows();
         grid.select(portion.key());
@@ -273,7 +320,7 @@ public class PortionTable extends Div {
         field.addValueChangeListener(e -> {
             Portion current = current(portion.key());
             if (current != null) {
-                replace(current, new Portion(current.key(), e.getValue(), current.grams(), current.servings()));
+                replace(current, current.withName(e.getValue()));
             }
         });
         return field;
@@ -290,11 +337,11 @@ public class PortionTable extends Div {
         field.setWidthFull();
         field.setSuffixComponent(new Span("g"));
         field.setValueChangeMode(ValueChangeMode.LAZY);
-        // a portion by count weighs its share of the dish
-        field.setReadOnly(portion.isByCount());
+        // a portion by count weighs its share of the dish, a portion of units what the units do
+        field.setReadOnly(portion.isByCount() || portion.isOfUnits());
         field.addValueChangeListener(e -> {
             Portion current = current(portion.key());
-            if (current != null && e.isFromClient() && !current.isByCount()) {
+            if (current != null && e.isFromClient() && !current.isByCount() && !current.isOfUnits()) {
                 replace(current, new Portion(current.key(), current.name(), e.getValue()));
             }
         });
@@ -326,6 +373,37 @@ public class PortionTable extends Div {
             FormulaField grams = gramsFields.get(current.key());
             if (grams != null) {
                 grams.setReadOnly(now.isByCount());
+                grams.setValue(now.grams() == null ? null : NutrientFormat.round(now.grams()));
+            }
+            replace(current, now);
+        });
+        return field;
+    }
+
+    /** A supplement's portion: how many units it is; empty for one unit of the portion's own weight. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = FormulaField.class),
+            parameters = {@APIParameter(name = "portion", type = Portion.class)},
+            locals = {@APILocals(name = "field", type = FormulaField.class)})
+    private FormulaField unitsField(Portion portion) {
+        FormulaField field = new FormulaField();
+        field.setValue(portion.isOfUnits() ? portion.units() : null);
+        field.setMin(0);
+        field.setWidthFull();
+        field.setPlaceholder("1");
+        field.setTooltipText(loc.getValue(NM_L.MSG_UNITS_HINT));
+        field.setValueChangeMode(ValueChangeMode.LAZY);
+        field.addValueChangeListener(e -> {
+            Portion current = current(portion.key());
+            if (current == null || !e.isFromClient()) {
+                return;
+            }
+            Double count = e.getValue() != null && e.getValue() > 0 ? e.getValue() : null;
+            Portion now = count == null ? new Portion(current.key(), current.name(), current.grams())
+                    : Portion.ofUnits(current.key(), current.name(), count, unitGrams);
+            FormulaField grams = gramsFields.get(current.key());
+            if (grams != null) {
+                grams.setReadOnly(now.isOfUnits());
                 grams.setValue(now.grams() == null ? null : NutrientFormat.round(now.grams()));
             }
             replace(current, now);

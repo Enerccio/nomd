@@ -1439,23 +1439,47 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
                     + "the food " + describe(same) + " (the same name or the same values): use it, unless the user "
                     + "asks for a new one (then override true)");
         }
-        List<Portion> portions = new ArrayList<>();
+        Double unitGrams = supplement && request.unitGrams() != null && request.unitGrams() > 0
+                ? request.unitGrams() : null;
+        List<LabelTools.PortionRequest> requested = new ArrayList<>();
         for (LabelTools.PortionRequest portion : request.portions() == null ? List.<LabelTools.PortionRequest>of()
                 : request.portions()) {
-            if (portion == null || portion.name() == null || portion.name().isBlank()) {
+            if (portion != null && portion.name() != null && !portion.name().isBlank()) {
+                requested.add(portion);
+            }
+        }
+        if (supplement && unitGrams == null) {
+            // a portion of units with its weight tells what one weighs (the package's net weight over its count)
+            for (LabelTools.PortionRequest portion : requested) {
+                if (portion.units() != null && portion.units() > 0 && portion.grams() != null && portion.grams() > 0) {
+                    unitGrams = portion.grams() / portion.units();
+                    break;
+                }
+            }
+        }
+        List<Portion> portions = new ArrayList<>();
+        for (LabelTools.PortionRequest portion : requested) {
+            String key = "p-" + UUID.randomUUID().toString().substring(0, 8);
+            if (supplement) {
+                if (portion.units() == null || !(portion.units() > 0)) {
+                    throw new IllegalArgumentException("the supplement's portion " + portion.name() + " needs its "
+                            + "units (how many " + (request.unitName() == null ? "units" : request.unitName() + "s")
+                            + " it is); what one weighs is unitGrams (the package's net weight over its count)");
+                }
+                portions.add(Portion.ofUnits(key, portion.name().strip(), portion.units(), unitGrams));
                 continue;
             }
             if (portion.grams() == null || !(portion.grams() > 0)) {
                 throw new IllegalArgumentException("the portion " + portion.name() + " needs its grams");
             }
-            portions.add(new Portion("p-" + UUID.randomUUID().toString().substring(0, 8), portion.name().strip(),
-                    portion.grams()));
+            portions.add(new Portion(key, portion.name().strip(), portion.grams()));
         }
         Food food = new Food();
         food.setName(name);
         if (supplement) {
             food.setKind(FoodKind.SUPPLEMENT);
             food.setUnitName(blankToNull(request.unitName()));
+            food.setUnitGrams(unitGrams);
         }
         food.setBrand(blankToNull(request.brand()));
         food.setCategory(blankToNull(request.category()));
@@ -2541,9 +2565,13 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
         if (!food.getPortions().isEmpty()) {
             List<String> portions = new ArrayList<>();
             for (Portion portion : food.getPortions()) {
-                portions.add(portion.name() + (portion.grams() == null ? "" : " = " + num(portion.grams()) + " g"));
+                portions.add(portion.name() + (food.isPerUnit() && portion.isOfUnits() ? " = " + num(portion.units())
+                        + " units" : "") + (portion.grams() == null ? "" : " = " + num(portion.grams()) + " g"));
             }
             text.append("Portions: ").append(String.join("; ", portions)).append('\n');
+        }
+        if (food.isPerUnit() && food.getUnitGrams() != null) {
+            text.append("One ").append(unitOf(food)).append(" weighs ").append(num(food.getUnitGrams())).append(" g\n");
         }
         if (food.getNotes() != null && !food.getNotes().isBlank()) {
             text.append("Note: ").append(food.getNotes().strip()).append('\n');

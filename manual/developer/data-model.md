@@ -46,7 +46,7 @@ Every entity is an `ExtendableEntity`: owner (`userId`), `uuid`, `creation`, `mo
 
 | Entity (table) | Columns | Extended attributes (the main ones) |
 |---|---|---|
-| `Food` (`foods`) | `name`, `kind`, `source`, `sourceId`, `barcodes`, `basedOn` (V5: on a user's own version of a shared food, the original's uuid; `FoodService.versionOf` / `withVersions` put it in the original's place for its user) | brand, category, source URL, photo, density, aliases, translated names, state, provenance, notes, portions (a JSON list of `Portion`), default portion, last amount, unit name, and a recipe's raw weight, cooked weight, cooked-on day and the recipe it was copied from |
+| `Food` (`foods`) | `name`, `kind`, `source`, `sourceId`, `barcodes`, `basedOn` (V5: on a user's own version of a shared food, the original's uuid; `FoodService.versionOf` / `withVersions` put it in the original's place for its user) | brand, category, source URL, photo, density, aliases, translated names, state, provenance, notes, portions (a JSON list of `Portion`), default portion, last amount, unit name, a supplement's unit weight (`unitGrams`), and a recipe's raw weight, cooked weight, cooked-on day and the recipe it was copied from |
 | `FoodNutrient` (`food_nutrients`) | `food_id`, `nutrient` (the code), `amount` | the source of the value |
 | `RecipeIngredient` (`recipe_ingredients`) | `recipe_id`, `food_id` | amount, portion, resolved grams, position |
 | `DiaryEntry` (`diary_entries`) | `day`, `food_id`, `grams`, `factor`, `batch_id`, `keptValues` (V5: a supplement's values when it was logged, JSON by code, own nutrients' codes too; the day sums take them instead of the food's, `FoodService.getEntryNutrients`, `DiaryEntry.getKeptCodes`) | time, meal group, position, `planned` (not eaten yet: logged ahead or ticked; see DESIGN, Planned food), amount and portion as entered, the portion's name then, the phrase, how it was matched (`MatchMethod`), origin name and id, the supplement stack, `bundle` and `bundleName` (the user's group of foods in the meal, eaten as one dish: every entry of a group holds its key and name; see DESIGN, Groups of foods) |
@@ -80,8 +80,11 @@ discriminator must be the simple class name.
   sees it, only administrators change it (`FoodService.saveShared`).
 - **Values are per 100 g**, or per unit for a supplement (a tablet, a softgel). A missing `food_nutrients` row is *unknown*, never
   zero. Replacing the values deletes the old rows for good; deleting a food keeps them, so old diary entries still count.
-- A `Portion` is `(key, name, grams, servings)`. A recipe's portion "by count" has `servings` (the dish divided into so many) and
-  its grams follow the final weight (`forFinalWeight`). The **default portion** is a portion's key, `@grams`, or none, meaning
+- A `Portion` is `(key, name, grams, servings, units)`. A recipe's portion "by count" has `servings` (the dish divided into so many) and
+  its grams follow the final weight (`forFinalWeight`). A supplement's portion of units (`Portion.ofUnits`) has `units`, the
+  units it is: `Amounts` multiplies the amount by `unitCount()`, and its grams follow the unit's weight (`forUnitGrams`, applied
+  by `Food.getPortions`, which also reads a supplement's `servings` written by older phone apps as units). A supplement's
+  portion with grams and no units is one unit of that weight. The **default portion** is a portion's key, `@grams`, or none, meaning
   the user's default (`UserSetting.portionsFirst`).
 - A recipe's values are computed: `FoodService.computeRecipe` stores the values per 100 g of the cooked weight (the raw weight when
   it was not weighed; the difference is water) as the recipe's own `FoodNutrient` rows, so a recipe is logged like any food.

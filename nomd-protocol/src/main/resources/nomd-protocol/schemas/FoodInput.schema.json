@@ -36,6 +36,11 @@
     "unitName": {
       "type": "string"
     },
+    "unitGrams": {
+      "type": "number",
+      "minimum": 0,
+      "description": "A supplement: what one unit weighs, grams (0 clears it)."
+    },
     "portions": {
       "type": "array",
       "items": {

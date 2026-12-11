@@ -37,6 +37,11 @@
     "unitName": {
       "type": "string"
     },
+    "unitGrams": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "description": "A supplement: what one unit weighs, grams."
+    },
     "source": {
       "type": "string"
     },

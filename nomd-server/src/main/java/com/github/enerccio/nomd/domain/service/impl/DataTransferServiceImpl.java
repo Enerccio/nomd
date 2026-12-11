@@ -141,14 +141,15 @@ public class DataTransferServiceImpl implements DataTransferService {
             }
             List<NomdFile.PortionEntry> portions = new ArrayList<>();
             for (Portion portion : food.getPortions()) {
-                portions.add(new NomdFile.PortionEntry(portion.key(), portion.name(), portion.grams(), portion.servings()));
+                portions.add(new NomdFile.PortionEntry(portion.key(), portion.name(), portion.grams(), portion.servings(),
+                        portion.units()));
             }
             entries.add(new NomdFile.FoodEntry(food.getUuid(), food.getName(), lower(food.getKind()), food.getBrand(),
                     food.getCategory(), food.getNotes(), emptyToNull(food.getAliases()), emptyToNull(food.getBarcodes()),
                     food.getSource(), food.getSourceId(), food.getSourceUrl(), lower(food.getState()),
                     lower(food.getProvenance()), food.getDensity(), food.getUnitName(), emptyToNull(portions),
                     food.getDefaultPortion(), nutrients, food.isRecipe() ? null : foodService.getValueSource(food), recipe,
-                    foodDescriptionService.describe(food)));
+                    foodDescriptionService.describe(food), food.isPerUnit() ? food.getUnitGrams() : null));
         }
         return GSON.toJson(new NomdFile.File(NomdFile.FORMAT, NomdFile.VERSION, Instant.now().toString(), "nomd", entries,
                 diary, exportBiometrics(), exportExercise(), exportTargets()));
@@ -606,6 +607,7 @@ public class DataTransferServiceImpl implements DataTransferService {
         food.setProvenance(provenance == null ? Provenance.IMPORT : provenance);
         food.setDensity(entry.density() != null && entry.density() > 0 ? entry.density() : null);
         food.setUnitName(trim(entry.unitName()));
+        food.setUnitGrams(food.isPerUnit() ? positive(entry.unitGrams()) : null);
         List<Portion> portions = new ArrayList<>();
         if (entry.portions() != null) {
             for (NomdFile.PortionEntry portion : entry.portions()) {
@@ -614,7 +616,8 @@ public class DataTransferServiceImpl implements DataTransferService {
                 } else {
                     portions.add(new Portion(portion.key().trim(), portion.name().trim(),
                             portion.grams() != null && portion.grams() > 0 ? portion.grams() : null,
-                            food.isRecipe() ? positive(portion.servings()) : null));
+                            food.isRecipe() ? positive(portion.servings()) : null,
+                            food.isPerUnit() ? positive(portion.units()) : null));
                 }
             }
         }

@@ -161,6 +161,9 @@ public class FoodsApi implements NomdApi.Area {
             }
             food.setBarcodes(codes);
         }
+        if (body.has("unitGrams")) {
+            food.setUnitGrams(ApiJson.number(body, "unitGrams"));
+        }
         if (body.has("unitName")) {
             food.setUnitName(ApiJson.string(body, "unitName"));
         }

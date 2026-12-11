@@ -140,7 +140,8 @@ extension FoodSummary {
     func factor(amount: Double, portion key: String?) -> Double? {
         if let portion = portion(key) {
             if perUnit {
-                return amount * (portion.servings ?? 1)
+                // a supplement's portion is so many units, one when it has no count
+                return amount * (portion.units ?? 1)
             }
             guard let grams = portion.grams else { return nil }
             return amount * grams / 100
@@ -148,9 +149,13 @@ extension FoodSummary {
         return perUnit ? amount : amount / 100
     }
 
-    /// Grams of an amount, nil for a supplement counted in units.
+    /// Grams of an amount, nil when unknown (a supplement whose unit's weight is not set).
     func grams(amount: Double, portion key: String?) -> Double? {
-        if perUnit { return nil }
+        if perUnit {
+            let portion = portion(key)
+            if let portion, portion.units == nil { return portion.grams.map { $0 * amount } }
+            return unitGrams.map { $0 * amount * (portion?.units ?? 1) }
+        }
         if let portion = portion(key) { return portion.grams.map { $0 * amount } }
         return amount
     }
@@ -175,7 +180,7 @@ extension FoodSummary {
 extension Food {
     /// The summary of the whole food (for the screens that take one).
     var summary: FoodSummary {
-        FoodSummary(id: id, name: name, brand: brand, kind: kind, own: own, perUnit: perUnit, unitName: unitName, source: source,
+        FoodSummary(id: id, name: name, brand: brand, kind: kind, own: own, perUnit: perUnit, unitName: unitName, unitGrams: unitGrams, source: source,
                     energy: energy, protein: protein, carbs: carbs, fat: fat, portions: portions, defaultPortion: defaultPortion,
                     lastAmount: lastAmount, lastPortion: lastPortion, hasPhoto: hasPhoto, storage: storage)
     }
