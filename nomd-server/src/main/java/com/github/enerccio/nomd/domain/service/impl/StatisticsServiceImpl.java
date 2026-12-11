@@ -2,6 +2,7 @@ package com.github.enerccio.nomd.domain.service.impl;
 
 import com.github.enerccio.llm.commons.domain.security.model.User;
 import com.github.enerccio.llm.commons.domain.traits.CommonTxReadOnly;
+import com.github.enerccio.nomd.domain.collections.NutrientParts;
 import com.github.enerccio.nomd.domain.collections.Nutrient;
 import com.github.enerccio.nomd.domain.energy.WeightTrend;
 import com.github.enerccio.nomd.domain.model.impl.Biometric;
@@ -364,7 +365,8 @@ public class StatisticsServiceImpl implements StatisticsService {
         }
         Map<Nutrient, Double> values = cache.get(entry.getFood().getId());
         if (values == null) {
-            values = foodService.getNutrients(entry.getFood());
+            // a total the food lacks counts from its parts
+            values = NutrientParts.withTotals(foodService.getNutrients(entry.getFood()));
             cache.put(entry.getFood().getId(), values);
         }
         return values;

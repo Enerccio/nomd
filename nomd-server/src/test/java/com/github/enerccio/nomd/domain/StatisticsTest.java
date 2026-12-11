@@ -186,6 +186,21 @@ class StatisticsTest extends NomdTestBase {
     }
 
     @Test
+    void aTotalAFoodLacksIsCountedFromItsPartsWhenOnlyTheTotalIsAsked() throws Exception {
+        login();
+        Food flax = food("flax seeds", Map.of(Nutrient.ENERGY, 500.0, Nutrient.ALA, 22.0,
+                Nutrient.FIBER_SOLUBLE, 7.0, Nutrient.FIBER_INSOLUBLE, 20.0));
+        diaryService.log(TODAY, flax, 10, null, null);
+
+        Map<Nutrient, Double> today = statisticsService.nutrientsByDay(TODAY, TODAY,
+                List.of(Nutrient.OMEGA_3, Nutrient.FIBER)).get(TODAY);
+        assertThat(today.get(Nutrient.OMEGA_3)).isCloseTo(2.2, within(1e-9));
+        assertThat(today.get(Nutrient.FIBER)).isCloseTo(2.7, within(1e-9));
+        // only what was asked, not the parts
+        assertThat(today).containsOnlyKeys(Nutrient.OMEGA_3, Nutrient.FIBER);
+    }
+
+    @Test
     void aMeasurementByDayIsTheLastOfTheDayAndTheFirstDayIsTheEarliestDataOfAnyKind() throws Exception {
         login();
         assertThat(statisticsService.firstDay()).isNull();

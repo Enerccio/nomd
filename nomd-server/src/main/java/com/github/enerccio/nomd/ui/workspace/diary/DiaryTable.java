@@ -8,6 +8,7 @@ import com.github.enerccio.llm.commons.loc.Localization;
 import com.github.enerccio.llm.commons.ui.dialogs.ConfirmDialog;
 import com.github.enerccio.llm.commons.ui.widgets.Notification;
 import com.github.enerccio.llm.commons.utils.UIUtils;
+import com.github.enerccio.nomd.domain.collections.NutrientParts;
 import com.github.enerccio.nomd.domain.collections.Nutrient;
 import com.github.enerccio.nomd.domain.model.DiaryOrder;
 import com.github.enerccio.nomd.domain.model.MealGroup;
@@ -652,7 +653,8 @@ public class DiaryTable extends Div {
             values = foodService.getNutrients(food);
             foodValues.put(food.getId(), values);
         }
-        values.forEach((nutrient, amount) -> row.values.put(nutrient, amount * factor));
+        // what is eaten counts a total the food lacks from its parts
+        NutrientParts.withTotals(values).forEach((nutrient, amount) -> row.values.put(nutrient, amount * factor));
     }
 
     private static void addChild(Row parent, Row child) {

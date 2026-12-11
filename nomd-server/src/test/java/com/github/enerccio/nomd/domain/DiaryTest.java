@@ -78,6 +78,29 @@ class DiaryTest extends NomdTestBase {
     }
 
     @Test
+    void aTotalAFoodLacksCountsFromItsParts() throws Exception {
+        login();
+        // salmon gives omega-3 itself (and less than its parts: it stays), the capsule only its parts
+        Food salmon = food(FoodKind.FOOD, Map.of(Nutrient.OMEGA_3, 2.0, Nutrient.ALA, 0.1, Nutrient.EPA, 1.0,
+                Nutrient.DHA, 1.5));
+        Food capsule = food(FoodKind.SUPPLEMENT, Map.of(Nutrient.ALA, 0.15, Nutrient.EPA, 0.072, Nutrient.DHA, 0.048,
+                Nutrient.LA, 0.19), new Portion("cap", "1 capsule", null));
+        diaryService.log(DAY, salmon, 100, null, null);
+        diaryService.log(DAY, capsule, 2, "cap", null);
+
+        Map<Nutrient, Double> totals = diaryService.totals(DAY, DAY);
+        assertThat(totals.get(Nutrient.OMEGA_3)).isCloseTo(2.0 + 2 * 0.27, within(1e-9));
+        assertThat(totals.get(Nutrient.ALA)).isCloseTo(0.1 + 0.3, within(1e-9));
+        assertThat(totals.get(Nutrient.OMEGA_6)).isCloseTo(0.38, within(1e-9));
+        // polyunsaturated from the omega-3 and omega-6 each food has, counted or given
+        assertThat(totals.get(Nutrient.POLYUNSATURATED)).isCloseTo(2.0 + 2 * 0.27 + 0.38, within(1e-9));
+        assertThat(diaryService.findDay(DAY)).allSatisfy(entry ->
+                assertThat(foodService.getEntryNutrients(entry)).containsKey(Nutrient.OMEGA_3));
+        // the food keeps what it was given
+        assertThat(foodService.getNutrients(capsule)).doesNotContainKey(Nutrient.OMEGA_3);
+    }
+
+    @Test
     void deletedFoodsStillCount() throws Exception {
         login();
         Food food = food(FoodKind.FOOD, Map.of(Nutrient.PROTEIN, 20.0));

@@ -2,6 +2,7 @@ package com.github.enerccio.nomd.domain.repository.impl;
 
 import com.github.enerccio.llm.commons.domain.repository.impl.JpaExtendableRepository;
 import com.github.enerccio.llm.commons.domain.security.model.User;
+import com.github.enerccio.nomd.domain.collections.NutrientParts;
 import com.github.enerccio.nomd.domain.model.DayKeys;
 import com.github.enerccio.nomd.domain.model.impl.DiaryEntry;
 import com.github.enerccio.nomd.domain.model.impl.Food;
@@ -107,23 +108,30 @@ public class JpaDiaryEntryRepository extends JpaExtendableRepository<DiaryEntry>
 
     @Override
     public Map<String, Double> sumNutrients(User user, LocalDate from, LocalDate to) throws Exception {
-        // the food's values count even when the food was deleted later: the entry still says what was eaten
-        List<Object[]> rows = entityManager.createQuery("SELECT n.nutrient, SUM(n.amount * e.factor)"
+        // the food's values count even when the food was deleted later: the entry still says what was eaten; summed
+        // per food first, so that a food's missing total is counted from its parts (NutrientParts)
+        List<Object[]> rows = entityManager.createQuery("SELECT e.food.id, n.nutrient, SUM(n.amount * e.factor)"
                         + " FROM DiaryEntry e, FoodNutrient n WHERE n.food = e.food AND e.deleted = false"
                         + " AND e.keptValues IS NULL"
                         + " AND n.deleted = false AND e.owner.id = :owner AND e.day >= :from AND e.day <= :to"
-                        + " GROUP BY n.nutrient", Object[].class)
+                        + " GROUP BY e.food.id, n.nutrient", Object[].class)
                 .setParameter("owner", user.getId())
                 .setParameter("from", DayKeys.of(from))
                 .setParameter("to", DayKeys.of(to))
                 .getResultList();
-        Map<String, Double> sums = new LinkedHashMap<>();
+        Map<Object, Map<String, Double>> byFood = new LinkedHashMap<>();
         for (Object[] row : rows) {
-            sums.put((String) row[0], ((Number) row[1]).doubleValue());
+            byFood.computeIfAbsent(row[0], k -> new LinkedHashMap<>()).put((String) row[1],
+                    ((Number) row[2]).doubleValue());
+        }
+        Map<String, Double> sums = new LinkedHashMap<>();
+        for (Map<String, Double> food : byFood.values()) {
+            NutrientParts.withTotalCodes(food).forEach((code, amount) -> sums.merge(code, amount, Double::sum));
         }
         // the entries that keep their values (supplements as they were when logged) count those
         for (DiaryEntry entry : findKept(user, from, to)) {
-            entry.getKeptCodes().forEach((code, amount) -> sums.merge(code, amount * entry.getFactor(), Double::sum));
+            NutrientParts.withTotalCodes(entry.getKeptCodes())
+                    .forEach((code, amount) -> sums.merge(code, amount * entry.getFactor(), Double::sum));
         }
         return sums;
     }
@@ -135,33 +143,47 @@ public class JpaDiaryEntryRepository extends JpaExtendableRepository<DiaryEntry>
         if (codes.isEmpty()) {
             return sums;
         }
-        List<Object[]> rows = entityManager.createQuery("SELECT e.day, n.nutrient, SUM(n.amount * e.factor)"
+        // with the parts of the totals asked, per day and food, so that a food's missing total is counted from them
+        List<Object[]> rows = entityManager.createQuery("SELECT e.day, e.food.id, n.nutrient, SUM(n.amount * e.factor)"
                         + " FROM DiaryEntry e, FoodNutrient n WHERE n.food = e.food AND e.deleted = false"
                         + " AND e.keptValues IS NULL"
                         + " AND n.deleted = false AND e.owner.id = :owner AND e.day >= :from AND e.day <= :to"
-                        + " AND n.nutrient IN :codes GROUP BY e.day, n.nutrient", Object[].class)
+                        + " AND n.nutrient IN :codes GROUP BY e.day, e.food.id, n.nutrient", Object[].class)
                 .setParameter("owner", user.getId())
                 .setParameter("from", DayKeys.of(from))
                 .setParameter("to", DayKeys.of(to))
-                .setParameter("codes", codes)
+                .setParameter("codes", NutrientParts.withPartCodes(codes))
                 .getResultList();
+        Map<LocalDate, Map<Object, Map<String, Double>>> byDayAndFood = new TreeMap<>();
         for (Object[] row : rows) {
-            sums.computeIfAbsent(DayKeys.parse((String) row[0]), k -> new LinkedHashMap<>())
-                    .put((String) row[1], ((Number) row[2]).doubleValue());
+            byDayAndFood.computeIfAbsent(DayKeys.parse((String) row[0]), k -> new LinkedHashMap<>())
+                    .computeIfAbsent(row[1], k -> new LinkedHashMap<>())
+                    .put((String) row[2], ((Number) row[3]).doubleValue());
         }
+        byDayAndFood.forEach((day, foods) -> {
+            Map<String, Double> ofDay = sums.computeIfAbsent(day, k -> new LinkedHashMap<>());
+            for (Map<String, Double> food : foods.values()) {
+                addAsked(ofDay, NutrientParts.withTotalCodes(food), codes, 1);
+            }
+        });
         for (DiaryEntry entry : findKept(user, from, to)) {
-            entry.getKeptCodes().forEach((code, amount) -> {
-                if (codes.contains(code)) {
-                    sums.computeIfAbsent(entry.getDay(), k -> new LinkedHashMap<>())
-                            .merge(code, amount * entry.getFactor(), Double::sum);
-                }
-            });
+            Map<String, Double> ofDay = sums.computeIfAbsent(entry.getDay(), k -> new LinkedHashMap<>());
+            addAsked(ofDay, NutrientParts.withTotalCodes(entry.getKeptCodes()), codes, entry.getFactor());
         }
         // a day logged with foods of no value of these nutrients still counts as logged
         for (LocalDate day : findLoggedDays(user, from, to)) {
             sums.computeIfAbsent(day, k -> new LinkedHashMap<>());
         }
         return sums;
+    }
+
+    private static void addAsked(Map<String, Double> day, Map<String, Double> values, Collection<String> codes,
+                                 double factor) {
+        values.forEach((code, amount) -> {
+            if (codes.contains(code)) {
+                day.merge(code, amount * factor, Double::sum);
+            }
+        });
     }
 
     /** Hydrates the loaded rows (their extended attributes). */

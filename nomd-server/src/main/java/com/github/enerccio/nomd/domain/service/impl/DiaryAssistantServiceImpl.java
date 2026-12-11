@@ -40,6 +40,7 @@ import com.github.enerccio.nomd.domain.collections.MatchMethod;
 import com.github.enerccio.nomd.domain.collections.Provenance;
 import com.github.enerccio.nomd.domain.model.Amounts;
 import com.github.enerccio.nomd.domain.collections.Nutrient;
+import com.github.enerccio.nomd.domain.collections.NutrientParts;
 import com.github.enerccio.nomd.domain.collections.NutrientUnit;
 import com.github.enerccio.nomd.domain.label.Carbs;
 import com.github.enerccio.nomd.domain.model.DiaryOrder;
@@ -2106,6 +2107,8 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
                 values = foodService.getNutrients(food);
                 per100.put(food.getId(), values);
             }
+            // a total the food lacks counts from its parts
+            values = NutrientParts.withTotals(values);
             Map<Nutrient, Double> day = byDay.computeIfAbsent(entry.getDay(), k -> new EnumMap<>(Nutrient.class));
             Map<Nutrient, Double> ofFood = byFood.computeIfAbsent(food.getId(), k -> new EnumMap<>(Nutrient.class));
             foods.put(food.getId(), food);

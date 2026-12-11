@@ -6,6 +6,7 @@ import com.github.enerccio.llm.commons.domain.service.ResourceService;
 import com.github.enerccio.llm.commons.domain.service.impl.ExtendableServiceImpl;
 import com.github.enerccio.llm.commons.domain.traits.CommonTx;
 import com.github.enerccio.llm.commons.domain.traits.CommonTxReadOnly;
+import com.github.enerccio.nomd.domain.collections.NutrientParts;
 import com.github.enerccio.nomd.domain.collections.FoodKind;
 import com.github.enerccio.nomd.domain.collections.FoodSources;
 import com.github.enerccio.nomd.domain.collections.Nutrient;
@@ -663,8 +664,9 @@ public class FoodServiceImpl extends ExtendableServiceImpl<Food, FoodRepository>
     @Override
     @CommonTxReadOnly
     public Map<Nutrient, Double> getEntryNutrients(DiaryEntry entry) throws Exception {
+        // what an entry counts: a total its food lacks comes from its parts
         Map<Nutrient, Double> kept = entry.getKeptValues();
-        return kept != null ? kept : getNutrients(entry.getFood());
+        return NutrientParts.withTotals(kept != null ? kept : getNutrients(entry.getFood()));
     }
 
     @Override
@@ -983,7 +985,8 @@ public class FoodServiceImpl extends ExtendableServiceImpl<Food, FoodRepository>
             if (!food.isPerUnit()) {
                 raw += amount;
             }
-            for (Map.Entry<Nutrient, Double> value : getNutrients(food).entrySet()) {
+            // an ingredient's missing total counts from its parts, as on the diary
+            for (Map.Entry<Nutrient, Double> value : NutrientParts.withTotals(getNutrients(food)).entrySet()) {
                 totals.merge(value.getKey(), value.getValue() * factor, Double::sum);
             }
         }

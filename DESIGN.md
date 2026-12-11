@@ -646,7 +646,11 @@ where SQL must query, sort or sum; everything else is an `@ExtendedAttribute`. E
   and statistics count them; a stack unticked on a day is in that day's `DiaryDay.skippedStacks`.
 - **DiaryEntry**: day, food, grams, factor (columns); time, meal group (the group's key), position in its group,
   amount and portion as entered, the portion's name then, the phrase, how it was matched, the batch it came from. `factor` is what the food's values are
-  multiplied by (grams / 100, or units), so a day's totals are one `SUM(n.amount * e.factor)`.
+  multiplied by (grams / 100, or units), so a day's totals are `SUM(n.amount * e.factor)` per food, then added.
+  Summed per food because a total that is the sum of its parts (omega-3, omega-6, polyunsaturated, fiber, sugars:
+  `NutrientParts`) counts those parts where a food lacks it: what is eaten (day totals, diary rows, statistics, a
+  recipe's values) counts it, the food keeps only what it was given (the import still computes nothing). Carbohydrates,
+  fat and protein are not among them: their parts are not all of them.
 - **DiaryDay**: day and completed (columns), note. **NutrientTarget**: nutrient; minimum, maximum, upper limit
   (defaults from the DRIs come later). **Biometric**: metric, time, value (columns), unit, origin, the photo's
   resource (a body photo: metric `body_photo`, value 0, the image a resource linked to it; `photoPrivate` hides its

@@ -241,6 +241,13 @@ separately, and the [dashboard](../dashboard.md) counts them and the runs of the
 
 The panel under the table is for the whole day.
 
+A total that is the sum of its parts counts those parts when a food does not give the total itself: omega-3 (ALA, EPA,
+DHA), omega-6 (LA, AA), polyunsaturated fat (omega-3 and omega-6), fiber (soluble and insoluble) and sugars (sucrose,
+glucose, fructose, lactose, maltose, galactose). A fish-oil capsule that lists only EPA and DHA counts in the day's omega-3
+that way, in the table's rows, the statistics and a recipe's values too. A total the food gives stays as it is, and the
+food's own page shows only the values it was given. Carbohydrates, fat and protein are never counted from their parts,
+which are not all of them.
+
 ![The information panel](../../images/diary-info-panel.png)
 
 **Tiles** in kcal:
