@@ -173,11 +173,35 @@ left moves it to the trash.
 | **Kitchenware** | your [pots and boxes](../kitchenware.md) with their weights, **New piece**, **From a photo** |
 | **Weighing calculator** | what the food in a pot weighs: pick the **Pot** (the list shows their photos; the picked pot's photo opens large on a tap), type what **The scale shows**, tick **With the lid**; **What is left of** and **Set what is left** move a stored recipe into that pot with that much left |
 | **Stored food** | your [stored recipes](../foods/recipes.md#storage): where each is, what is left and the use-by day (in red once it is past); a tap opens the recipe |
+| **Bloodwork** | your [blood tests](../bloodwork.md), described [below](#bloodwork) |
 | **Body and energy** | your [body and daily energy](../settings.md#body-and-daily-energy): sex, age, height, target weight, lean body mass, the BMR equation, the activity level, the calorie limit (manual or from the target weight); **Record the weight**; the computed BMR, TDEE and limit |
 | **Nutrient targets** | your minimums, maximums and upper limits, read only: *Targets are set in the web* |
 | **Apple Health** | the sync with [Apple Health](apple-health.md), on iPhones that have Health |
 | **Server** | the server you are logged in to |
 | **Log out** | leaves the server, after asking |
+
+### Bloodwork
+
+**Bloodwork** lists your reports, the newest first, each with its lab, how many results it has and how many were out of
+range (in red). Under them, **Markers** lists every marker you have results for; a tap shows its history: a graph of
+its values with the latest reference range as dashed lines (a value outside its range is a red dot), then each report's
+value and range.
+
+A tap on a report opens it: the day and time, the lab, the note, the **Results** (a value outside its range in red; a tap
+opens that marker's history) and the **Files** kept with it. A tap on a file opens it; swipe it to take it off the report
+(it goes to the [Trash](../trash.md)). The **⋯** button has **Edit** and **Delete**.
+
+The **+** button has two ways to add a report:
+
+- **Enter by hand** opens an empty report: the **Day**, **Time of the draw** when you know it, the **Lab**, a **Note**,
+  and the results. **Add a result** adds one; a tap on a result opens it: the **Marker** (picked from nomd's list,
+  searchable), the **Name on the report**, the **Value** or a text such as *negative*, the **Unit** and the **Reference
+  range**. With no marker picked, the name becomes [one of your own markers](../bloodwork.md#your-markers). Swipe a
+  result to remove it; a result without a value or a text is left out when you **Save**.
+- **Read from photos or a PDF** takes photos of the report's pages (camera, library or paste) or the lab's PDF, and a
+  note for the model if you want one. **Read the report** sends them to the [language model](../language-models.md),
+  which can take a few minutes. The report it read opens in the same editor, **unsaved**: check it, correct it and
+  **Save**. The photos and PDFs are saved with it.
 
 ## Without a connection
 

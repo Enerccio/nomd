@@ -42,6 +42,20 @@ import Testing
         try roundTrip(BiometricInput.self, json)
     }
 
+    @Test func bloodworkAnswer() throws {
+        let json = #"""
+{"text":"text","report":{"id":"text","day":"2026-12-04","time":"text","lab":"text","note":"text","resultCount":1,"outOfRange":1,"results":[{"marker":"text","markerName":"text","name":"text","value":1.5,"text":"text","unit":"text","low":1.5,"high":1.5,"flag":"low"}],"files":[{"id":"text","name":"text","type":"text"}]}}
+"""#
+        try roundTrip(BloodworkAnswer.self, json)
+    }
+
+    @Test func bloodworkRequest() throws {
+        let json = #"""
+{"messages":[{"role":"text","text":"text","images":["bm9tZA=="],"documents":[{"name":"text","data":"bm9tZA=="}]}]}
+"""#
+        try roundTrip(BloodworkRequest.self, json)
+    }
+
     @Test func bundleChange() throws {
         let json = #"""
 {"name":"text"}
@@ -341,6 +355,62 @@ import Testing
 {"key":"text","symbol":"text","toStored":1.5}
 """#
         try roundTrip(InputUnit.self, json)
+    }
+
+    @Test func labFile() throws {
+        let json = #"""
+{"id":"text","name":"text","type":"text"}
+"""#
+        try roundTrip(LabFile.self, json)
+    }
+
+    @Test func labFileInput() throws {
+        let json = #"""
+{"name":"text","data":"bm9tZA=="}
+"""#
+        try roundTrip(LabFileInput.self, json)
+    }
+
+    @Test func labHistoryPoint() throws {
+        let json = #"""
+{"marker":"text","markerName":"text","name":"text","value":1.5,"text":"text","unit":"text","low":1.5,"high":1.5,"flag":"low","day":"2026-12-04","report":"text"}
+"""#
+        try roundTrip(LabHistoryPoint.self, json)
+    }
+
+    @Test func labMarker() throws {
+        let json = #"""
+{"code":"text","name":"text","unit":"text","category":"text","categoryName":"text","own":true,"measured":true}
+"""#
+        try roundTrip(LabMarker.self, json)
+    }
+
+    @Test func labReport() throws {
+        let json = #"""
+{"id":"text","day":"2026-12-04","time":"text","lab":"text","note":"text","resultCount":1,"outOfRange":1,"results":[{"marker":"text","markerName":"text","name":"text","value":1.5,"text":"text","unit":"text","low":1.5,"high":1.5,"flag":"low"}],"files":[{"id":"text","name":"text","type":"text"}]}
+"""#
+        try roundTrip(LabReport.self, json)
+    }
+
+    @Test func labReportInput() throws {
+        let json = #"""
+{"day":"2026-12-04","time":"text","lab":"text","note":"text","results":[{"marker":"text","name":"text","value":1.5,"text":"text","unit":"text","low":1.5,"high":1.5}],"files":[{"name":"text","data":"bm9tZA=="}]}
+"""#
+        try roundTrip(LabReportInput.self, json)
+    }
+
+    @Test func labResult() throws {
+        let json = #"""
+{"marker":"text","markerName":"text","name":"text","value":1.5,"text":"text","unit":"text","low":1.5,"high":1.5,"flag":"low"}
+"""#
+        try roundTrip(LabResult.self, json)
+    }
+
+    @Test func labResultInput() throws {
+        let json = #"""
+{"marker":"text","name":"text","value":1.5,"text":"text","unit":"text","low":1.5,"high":1.5}
+"""#
+        try roundTrip(LabResultInput.self, json)
     }
 
     @Test func logAnswer() throws {

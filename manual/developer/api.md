@@ -61,6 +61,7 @@ starts:
 | `AssistantApi` | logging and foods from words, photos and PDFs (a message's `documents`), the recipe assistant (and its kept conversation, `GET`/`DELETE /assistant/recipe/chat/{recipe}`), kitchenware from photos, the diary chat |
 | `ReviewsApi` | the reviews of a period: `GET /reviews`, `POST /reviews` (`ReviewRequest`: a week or a month by any day of it, or days from and to; waits for the model, as the evaluation does), `GET`/`DELETE /reviews/{review}` |
 | `HealthApi` | `POST /health/sync` from the phone's health store |
+| `LabApi` | bloodwork (`LabReportService`): `GET /lab/markers` (the catalog's and the user's own, with `measured`), `GET`/`POST /lab/reports`, `GET`/`PUT`/`DELETE /lab/reports/{report}` (`LabReportInput`: results given replace the report's, files given (a PDF kept as it is, an image through `Photos`) are added, fields left out stay), `GET`/`DELETE /lab/reports/{report}/files/{file}`, `GET /lab/history/{marker}` (the marker's results, the earliest first), `POST /assistant/bloodwork` (`BloodworkRequest`: the model fills a report from photos and PDFs, `labReportFromDocuments`, answered unsaved in `BloodworkAnswer`). A result names its marker by code; a result with a name and no marker becomes one of the user's own markers |
 
 Not in the API: prompt templates, nutrition labels, meal groups and other advanced settings, administration. Those stay in the web.
 

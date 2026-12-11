@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/LabMarker.schema.json",
+  "title": "LabMarker",
+  "description": "A marker a result can have: nomd's catalog's or the user's own.",
+  "type": "object",
+  "required": [
+    "code",
+    "name",
+    "category",
+    "categoryName",
+    "own",
+    "measured"
+  ],
+  "properties": {
+    "code": {
+      "type": "string"
+    },
+    "name": {
+      "type": "string",
+      "description": "In the user's language"
+    },
+    "unit": {
+      "type": "string",
+      "description": "The unit a new result starts with"
+    },
+    "category": {
+      "type": "string",
+      "description": "The category's code"
+    },
+    "categoryName": {
+      "type": "string"
+    },
+    "own": {
+      "type": "boolean",
+      "description": "A marker of the user's"
+    },
+    "measured": {
+      "type": "boolean",
+      "description": "Whether a report has a result of it"
+    }
+  }
+}

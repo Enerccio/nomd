@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/LabHistoryPoint.schema.json",
+  "title": "LabHistoryPoint",
+  "description": "A marker's result in one report.",
+  "type": "object",
+  "required": [
+    "day",
+    "report",
+    "flag"
+  ],
+  "properties": {
+    "marker": {
+      "type": "string",
+      "description": "The marker's code (LabMarker); none for a result whose marker is not known yet"
+    },
+    "markerName": {
+      "type": "string",
+      "description": "The marker's name in the user's language"
+    },
+    "name": {
+      "type": "string",
+      "description": "The name the report prints"
+    },
+    "value": {
+      "type": "number",
+      "description": "The number; none for a result that is only text"
+    },
+    "text": {
+      "type": "string",
+      "description": "A result that is not a plain number (<0.5, negative)"
+    },
+    "unit": {
+      "type": "string"
+    },
+    "low": {
+      "type": "number",
+      "description": "The lower end of the reference range"
+    },
+    "high": {
+      "type": "number",
+      "description": "The upper end of the reference range"
+    },
+    "flag": {
+      "type": "string",
+      "enum": [
+        "low",
+        "normal",
+        "high",
+        "unknown"
+      ],
+      "description": "Where the value lies against the range"
+    },
+    "day": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "report": {
+      "type": "string",
+      "description": "The report's id"
+    }
+  }
+}

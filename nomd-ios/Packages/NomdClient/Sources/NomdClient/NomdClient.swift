@@ -438,6 +438,56 @@ public actor NomdClient {
         let _: Done = try await call("DELETE", "/reviews/" + escaped(id), body: EmptyBody?.none)
     }
 
+    // MARK: bloodwork
+
+    /// The markers a result can have: the catalog's and the user's own, by category.
+    public func labMarkers() async throws -> [LabMarker] {
+        try await get("/lab/markers")
+    }
+
+    /// The blood test reports, the latest day first (without their results).
+    public func labReports() async throws -> [LabReport] {
+        try await get("/lab/reports")
+    }
+
+    /// A report with its results and files.
+    public func labReport(_ id: String) async throws -> LabReport {
+        try await get("/lab/reports/" + escaped(id))
+    }
+
+    /// Saves a new report, or changes one (`id`): results given replace them, files given are added.
+    public func saveLabReport(_ id: String?, _ input: LabReportInput) async throws -> LabReport {
+        if let id {
+            return try await call("PUT", "/lab/reports/" + escaped(id), body: input, timeout: 120)
+        }
+        return try await call("POST", "/lab/reports", body: input, timeout: 120)
+    }
+
+    /// Moves a report to the trash.
+    public func removeLabReport(_ id: String) async throws {
+        let _: Done = try await call("DELETE", "/lab/reports/" + escaped(id), body: EmptyBody?.none)
+    }
+
+    /// A file of a report (the PDF or the image), nil when it is gone.
+    public func labFile(report: String, file: String) async throws -> Data? {
+        try await image("/lab/reports/" + escaped(report) + "/files/" + escaped(file))
+    }
+
+    /// Takes a file off a report: the report as it is now.
+    public func removeLabFile(report: String, file: String) async throws -> LabReport {
+        try await call("DELETE", "/lab/reports/" + escaped(report) + "/files/" + escaped(file), body: EmptyBody?.none)
+    }
+
+    /// A marker's results in the reports, the earliest day first.
+    public func labHistory(_ marker: String) async throws -> [LabHistoryPoint] {
+        try await get("/lab/history/" + escaped(marker))
+    }
+
+    /// Reads a report from photos or PDFs: the model's answer and the report it filled (not saved).
+    public func assistantBloodwork(_ request: BloodworkRequest) async throws -> BloodworkAnswer {
+        try await call("POST", "/assistant/bloodwork", body: request, timeout: Self.assistantTimeout)
+    }
+
     /// Names and units: nutrients, measurements, meal groups, the choices of the profile.
     public func catalog() async throws -> Catalog {
         try await get("/catalog")

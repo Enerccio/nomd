@@ -10,6 +10,7 @@ order: 765
 the lab's reference ranges. You can see how a marker changed over the reports and which values were outside their range.
 
 You can type a report in, or let the [language model](language-models.md) read the lab's PDF or photos of its pages.
+The [iPhone app](phone/ios.md#bloodwork) does both too.
 
 ## The list
 

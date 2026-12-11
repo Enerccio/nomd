@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/BloodworkAnswer.schema.json",
+  "title": "BloodworkAnswer",
+  "description": "What reading a report from photos or PDFs gave.",
+  "type": "object",
+  "required": [
+    "text"
+  ],
+  "properties": {
+    "text": {
+      "type": "string",
+      "description": "The model's answer"
+    },
+    "report": {
+      "$ref": "LabReport.schema.json",
+      "description": "The report it filled, not saved; none when it filled nothing"
+    }
+  }
+}

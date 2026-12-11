@@ -31,12 +31,14 @@ not in git. The app target is only a shell (`App/NomdAppMain.swift`) around thre
 |---|---|---|
 | `NomdProtocol` | the records of the schemas: `Codable` structs and enums, **generated, never edited** | iOS 17, macOS 14 |
 | `NomdClient` | the HTTP client and the login (`NomdClient`, an actor), the credential store, the Apple Health sync logic; tests with `swift test` | iOS 17, macOS 14 |
-| `NomdApp` | the screens (`RootView`, `DiaryView`, `FoodsView`, `FoodSearchView`, `RecipeEditorView`, `AssistantViews`, `KitchenViews`, `StorageViews`, `ProfileViews`, `HealthView`, `LoginView`, `AppleHealth`, `Capture`, `AppModel`, `Support`); iOS only | iOS 17 |
+| `NomdApp` | the screens (`RootView`, `DiaryView`, `FoodsView`, `FoodSearchView`, `RecipeEditorView`, `AssistantViews`, `KitchenViews`, `StorageViews`, `BloodworkViews`, `ProfileViews`, `HealthView`, `LoginView`, `AppleHealth`, `Capture`, `AppModel`, `Support`); iOS only | iOS 17 |
 
 Dependencies: `NomdApp` depends on `NomdProtocol` and `NomdClient`; `NomdClient` depends on `NomdProtocol`. The logic that can be
 tested without a phone lives in `NomdClient` (it builds on the Mac), so `NomdApp` stays a thin layer of views. The root is a
-`TabView`: Diary, Foods, Statistics and More (supplements, kitchenware, the weighing calculator, body and daily energy, targets, Apple
-Health). Statistics (`ProfileViews`) draws the server's analysis of the weight trend (`WeightTrendSection`, `TrendWeeksView`
+`TabView`: Diary, Foods, Statistics and More (supplements, kitchenware, the weighing calculator, stored food, bloodwork, body and daily
+energy, targets, Apple Health). Bloodwork (`BloodworkViews`) lists the reports from `/lab/reports`, graphs a marker's history with Swift
+Charts and edits a report; reading one from files sends them to `POST /assistant/bloodwork` and opens the unsaved report in the
+editor, saved with the files. Statistics (`ProfileViews`) draws the server's analysis of the weight trend (`WeightTrendSection`, `TrendWeeksView`
 from `GET /statistics/trend`) and the nutrient gaps (`NutrientGapsView`, `NutrientSourcesView`, from `GET /statistics/gaps` and
 `/statistics/sources`); the app computes no trend or gap of its own.
 

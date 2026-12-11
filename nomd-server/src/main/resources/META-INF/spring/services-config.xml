@@ -59,6 +59,7 @@
     <bean class="com.github.enerccio.nomd.api.ProfileApi" />
     <bean class="com.github.enerccio.nomd.api.AssistantApi" />
     <bean class="com.github.enerccio.nomd.api.ReviewsApi" />
+    <bean class="com.github.enerccio.nomd.api.LabApi" />
     <bean class="com.github.enerccio.nomd.api.HealthApi" />
     <bean class="com.github.enerccio.nomd.api.NomdApi" />
     <!-- the tools of the MCP endpoint (/api/v1/mcp) -->

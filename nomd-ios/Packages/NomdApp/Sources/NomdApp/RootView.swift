@@ -65,7 +65,7 @@ struct MainView: View {
     }
 }
 
-/// Supplements, kitchenware, the profile, targets and the account.
+/// Supplements, kitchenware, bloodwork, the profile, targets and the account.
 struct MoreView: View {
     @Environment(AppModel.self) private var model
     @State private var confirmSignOut = false
@@ -78,6 +78,7 @@ struct MoreView: View {
                     NavigationLink { CookwareListView() } label: { Label("Kitchenware", systemImage: "frying.pan") }
                     NavigationLink { WeighView() } label: { Label("Weighing calculator", systemImage: "scalemass") }
                     NavigationLink { StoredFoodView() } label: { Label("Stored food", systemImage: "refrigerator") }
+                    NavigationLink { BloodworkView() } label: { Label("Bloodwork", systemImage: "drop") }
                 }
                 Section {
                     NavigationLink { ProfileView() } label: { Label("Body and daily energy", systemImage: "figure") }

@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/LabResultInput.schema.json",
+  "title": "LabResultInput",
+  "description": "A result to save.",
+  "type": "object",
+  "required": [],
+  "properties": {
+    "marker": {
+      "type": "string",
+      "description": "A marker's code; none with name for a new marker of the user's"
+    },
+    "name": {
+      "type": "string"
+    },
+    "value": {
+      "type": "number"
+    },
+    "text": {
+      "type": "string"
+    },
+    "unit": {
+      "type": "string"
+    },
+    "low": {
+      "type": "number"
+    },
+    "high": {
+      "type": "number"
+    }
+  }
+}

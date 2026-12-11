@@ -47,6 +47,22 @@ paths:
           content:
             application/json: {schema: {type: array, items: {$ref: "#/components/schemas/Activity"}}}
         default: {$ref: "#/components/responses/Error"}
+  /assistant/bloodwork:
+    post:
+      tags: [Assistant]
+      summary: "Reads a blood test report from photos or PDFs (messages as the other assistants'): the model's answer and the report it filled, not saved"
+      security: [{bearer: [write]}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/BloodworkRequest"}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/BloodworkAnswer"}}
+        default: {$ref: "#/components/responses/Error"}
   /assistant/chat:
     post:
       tags: [Assistant]
@@ -1198,6 +1214,156 @@ paths:
           content:
             application/json: {schema: {$ref: "#/components/schemas/Food"}}
         default: {$ref: "#/components/responses/Error"}
+  /lab/markers:
+    get:
+      tags: [Bloodwork]
+      summary: "The markers a result can have: the catalog's and the user's own, by category"
+      security: [{bearer: [read]}]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {type: array, items: {$ref: "#/components/schemas/LabMarker"}}}
+        default: {$ref: "#/components/responses/Error"}
+  /lab/reports:
+    get:
+      tags: [Bloodwork]
+      summary: "The user's blood test reports, the latest day first"
+      security: [{bearer: [read]}]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {type: array, items: {$ref: "#/components/schemas/LabReport"}}}
+        default: {$ref: "#/components/responses/Error"}
+    post:
+      tags: [Bloodwork]
+      summary: "Saves a new report (results with a marker's code, or its name for a marker of the user's; files: the lab's PDF or photos, base64)"
+      security: [{bearer: [write]}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/LabReportInput"}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/LabReport"}}
+        default: {$ref: "#/components/responses/Error"}
+  /lab/reports/{report}:
+    get:
+      tags: [Bloodwork]
+      summary: "A report with its results and files"
+      security: [{bearer: [read]}]
+      parameters:
+        - name: report
+          in: path
+          required: true
+          schema: {type: string}
+          description: "The report's id"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/LabReport"}}
+        default: {$ref: "#/components/responses/Error"}
+    put:
+      tags: [Bloodwork]
+      summary: "Changes a report (as POST; files given are added)"
+      security: [{bearer: [write]}]
+      parameters:
+        - name: report
+          in: path
+          required: true
+          schema: {type: string}
+          description: "The report's id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/LabReportInput"}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/LabReport"}}
+        default: {$ref: "#/components/responses/Error"}
+    delete:
+      tags: [Bloodwork]
+      summary: "Moves a report to the trash"
+      security: [{bearer: [write]}]
+      parameters:
+        - name: report
+          in: path
+          required: true
+          schema: {type: string}
+          description: "The report's id"
+      responses:
+        "200":
+          description: OK
+        default: {$ref: "#/components/responses/Error"}
+  /lab/reports/{report}/files/{file}:
+    get:
+      tags: [Bloodwork]
+      summary: "A file of a report (the PDF or the image)"
+      security: [{bearer: [read]}]
+      parameters:
+        - name: report
+          in: path
+          required: true
+          schema: {type: string}
+          description: "The report's id"
+        - name: file
+          in: path
+          required: true
+          schema: {type: string}
+          description: "The file's id"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/pdf: {schema: {type: string, format: binary}}
+            image/*: {schema: {type: string, format: binary}}
+        default: {$ref: "#/components/responses/Error"}
+    delete:
+      tags: [Bloodwork]
+      summary: "Takes a file off a report (to the trash)"
+      security: [{bearer: [write]}]
+      parameters:
+        - name: report
+          in: path
+          required: true
+          schema: {type: string}
+          description: "The report's id"
+        - name: file
+          in: path
+          required: true
+          schema: {type: string}
+          description: "The file's id"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/LabReport"}}
+        default: {$ref: "#/components/responses/Error"}
+  /lab/history/{marker}:
+    get:
+      tags: [Bloodwork]
+      summary: "A marker's results in the user's reports, the earliest day first"
+      security: [{bearer: [read]}]
+      parameters:
+        - name: marker
+          in: path
+          required: true
+          schema: {type: string}
+          description: "The marker's code"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {type: array, items: {$ref: "#/components/schemas/LabHistoryPoint"}}}
+        default: {$ref: "#/components/responses/Error"}
   /reviews:
     get:
       tags: [Reviews]
@@ -1621,6 +1787,10 @@ components:
       $ref: "schemas/Biometric.schema.json"
     BiometricInput:
       $ref: "schemas/BiometricInput.schema.json"
+    BloodworkAnswer:
+      $ref: "schemas/BloodworkAnswer.schema.json"
+    BloodworkRequest:
+      $ref: "schemas/BloodworkRequest.schema.json"
     Catalog:
       $ref: "schemas/Catalog.schema.json"
     ChatMessage:
@@ -1723,6 +1893,22 @@ components:
       $ref: "schemas/NutrientGaps.schema.json"
     InputUnit:
       $ref: "schemas/InputUnit.schema.json"
+    LabFile:
+      $ref: "schemas/LabFile.schema.json"
+    LabFileInput:
+      $ref: "schemas/LabFileInput.schema.json"
+    LabHistoryPoint:
+      $ref: "schemas/LabHistoryPoint.schema.json"
+    LabMarker:
+      $ref: "schemas/LabMarker.schema.json"
+    LabReport:
+      $ref: "schemas/LabReport.schema.json"
+    LabReportInput:
+      $ref: "schemas/LabReportInput.schema.json"
+    LabResult:
+      $ref: "schemas/LabResult.schema.json"
+    LabResultInput:
+      $ref: "schemas/LabResultInput.schema.json"
     NutrientInfo:
       $ref: "schemas/NutrientInfo.schema.json"
     NutrientSeries:

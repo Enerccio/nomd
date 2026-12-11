@@ -1533,7 +1533,10 @@ such as "<0.5"), the unit and the lab's range; the flag low/high is computed fro
 test the catalog lacks becomes one when its report is saved; renamed, given a unit and group, removed when unused). A
 graph shows one marker over the reports with its range, in the unit of its latest result. Not built yet from the plan
 below: remembering a lab's names without the model, LOINC codes, a canonical unit
-across labs, the links to nutrition, and the API, MCP, iPhone and data file for reports.
+across labs, the links to nutrition, and MCP and the data file for reports. The API (`LabApi`: the markers, reports with
+their results and files, a marker's history, `POST /assistant/bloodwork` filling a report unsaved) serves the iPhone's
+More → Bloodwork: the list, a report, a marker's history graphed with its range, entering or editing a report, and
+reading one from photos or PDFs to check and save with them.
 
 **Input: the lab's PDF.** Czech labs send a report like this (sections Biochemie, Endokrinologie, Hematologie →
 Krevní obraz; the values below are made up):
@@ -1592,7 +1595,7 @@ The rules are in `CLAUDE.md`. The model id is not written into commit messages, 
 4. **API and MCP**: routes, `nomd-protocol` (done: the HTTP API and its schemas), the MCP endpoint (done: `NomdMcpTools` on the platform's endpoint, the authorization code grant for agents' apps), outgoing webhooks (done: signed events of the diary, retried, Settings → Webhooks).
 5. **Kitchen** (done): cookware (the kitchenware section, reading a piece from photos, a recipe weighed in a container), the weighing calculator (web and iOS), stored recipes as batches with what is left, logging by weighing what is left, their expiry hidden from the diary's search, and the language model gauging how long they keep.
 6. **Phone apps**: logging, scanner, calculator (done on iOS: every feature but the advanced settings), HealthKit (done: Apple Health read and nutrition written), Android.
-7. **Supplements and labs**: stacks with upper limits (done), blood tests (done: the Bloodwork tab, typed in or read from the lab's PDF or photos, markers graphed over time; the API, iPhone and links to intake later).
+7. **Supplements and labs**: stacks with upper limits (done), blood tests (done: the Bloodwork tab, typed in or read from the lab's PDF or photos, markers graphed over time; on the API and the iPhone too; links to intake later).
 8. **Analysis**: weight trend and energy estimate (done: Statistics on the web and iPhone, the API and MCP), nutrient gaps from the user's own food (done: the same places), labs next to intake,
    correlations with sleep, HRV and weight.
 9. **AI evaluation of the day** (done): the diary's Evaluate sends the day to the language model with the user's

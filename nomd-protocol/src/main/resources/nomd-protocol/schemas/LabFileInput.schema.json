@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/LabFileInput.schema.json",
+  "title": "LabFileInput",
+  "description": "A file to add to a report.",
+  "type": "object",
+  "required": [
+    "data"
+  ],
+  "properties": {
+    "name": {
+      "type": "string"
+    },
+    "data": {
+      "type": "string",
+      "contentEncoding": "base64",
+      "description": "A PDF or an image"
+    }
+  }
+}

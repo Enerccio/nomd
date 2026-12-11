@@ -648,6 +648,75 @@ class NomdApiTest extends NomdTestBase {
     }
 
     @Test
+    void bloodworkReportsTheirResultsFilesAndAMarkersHistory() throws Exception {
+        JsonArray markers = ok("GET", "/lab/markers", null).array();
+        assertThat(markers).anySatisfy(item -> assertThat(item.getAsJsonObject().get("code").getAsString())
+                .isEqualTo("sodium"));
+        check("LabMarker", markers);
+        JsonObject report = ok("POST", "/lab/reports", """
+                {"day": "2026-04-22", "time": "07:15", "lab": "Town lab", "results": [
+                  {"marker": "sodium", "name": "S_Natrium", "value": 143, "unit": "mmol/l", "low": 137, "high": 145},
+                  {"marker": "mcv", "value": 79.8, "unit": "fl", "low": 82, "high": 98},
+                  {"name": "Made-up marker", "value": 3.2, "unit": "U/l"}
+                ], "files": [{"name": "page.png", "data": "%s"}]}
+                """.formatted(png())).object();
+        check("LabReport", report);
+        String id = report.get("id").getAsString();
+        assertThat(report.get("resultCount").getAsInt()).isEqualTo(3);
+        assertThat(report.get("outOfRange").getAsInt()).isEqualTo(1);
+        JsonArray results = report.getAsJsonArray("results");
+        assertThat(results.get(1).getAsJsonObject().get("flag").getAsString()).isEqualTo("low");
+        // a result named, not of the catalog, became a marker of the user's
+        String own = results.get(2).getAsJsonObject().get("marker").getAsString();
+        assertThat(own).startsWith("own_");
+        assertThat(results.get(2).getAsJsonObject().get("markerName").getAsString()).isEqualTo("Made-up marker");
+        String file = report.getAsJsonArray("files").get(0).getAsJsonObject().get("id").getAsString();
+        assertThat(call("GET", "/lab/reports/" + id + "/files/" + file, null).status()).isEqualTo(200);
+
+        assertThat(ok("GET", "/lab/reports", null).array()).anySatisfy(item ->
+                assertThat(item.getAsJsonObject().get("id").getAsString()).isEqualTo(id));
+        JsonArray history = ok("GET", "/lab/history/sodium", null).array();
+        check("LabHistoryPoint", history);
+        assertThat(history).singleElement().satisfies(point -> {
+            assertThat(point.getAsJsonObject().get("day").getAsString()).isEqualTo("2026-04-22");
+            assertThat(point.getAsJsonObject().get("value").getAsDouble()).isEqualTo(143);
+        });
+        assertThat(call("GET", "/lab/history/nonsense", null).status()).isEqualTo(404);
+
+        // a change keeps what is not given; the file goes to the trash
+        JsonObject changed = ok("PUT", "/lab/reports/" + id, "{\"lab\": \"Other lab\"}").object();
+        assertThat(changed.get("resultCount").getAsInt()).isEqualTo(3);
+        assertThat(changed.get("time").getAsString()).isEqualTo("07:15");
+        assertThat(ok("DELETE", "/lab/reports/" + id + "/files/" + file, null).object().getAsJsonArray("files"))
+                .isEmpty();
+        assertThat(call("POST", "/lab/reports", "{\"lab\": \"No day\"}").status()).isEqualTo(400);
+        assertThat(call("POST", "/lab/reports", "{\"day\": \"2026-04-22\", \"results\": [{\"marker\": \"nope\", "
+                + "\"value\": 1}]}").status()).isEqualTo(400);
+        call("DELETE", "/lab/reports/" + id, null);
+        assertThat(call("GET", "/lab/reports/" + id, null).status()).isEqualTo(404);
+    }
+
+    @Test
+    void theModelFillsABloodworkReportFromAPhotoNotSaved() throws Exception {
+        AI ai = createAI();
+        ai.setMultimodal(true);
+        aiService.save(ai);
+        llm.enqueue(MockLLMResponse.toolCall("fill_report", """
+                {"day": "2026-04-22", "lab": "Town lab", "results": [
+                  {"marker": "sodium", "name": "S_Natrium", "value": 143, "unit": "mmol/l", "low": 137, "high": 145}]}"""),
+                MockLLMResponse.text("Filled 1 result."));
+        JsonObject answer = ok("POST", "/assistant/bloodwork", """
+                {"messages": [{"role": "user", "text": "my blood test", "images": ["%s"]}]}
+                """.formatted(png())).object();
+        check("BloodworkAnswer", answer);
+        JsonObject report = answer.getAsJsonObject("report");
+        assertThat(report.has("id")).isFalse();
+        assertThat(report.get("lab").getAsString()).isEqualTo("Town lab");
+        assertThat(report.getAsJsonArray("results").get(0).getAsJsonObject().get("marker").getAsString())
+                .isEqualTo("sodium");
+    }
+
+    @Test
     void theAssistantProposesAndTheProposalIsLogged() throws Exception {
         String apple = food(uniqueName("apple"), 52, 0.3);
         AI ai = createAI();
