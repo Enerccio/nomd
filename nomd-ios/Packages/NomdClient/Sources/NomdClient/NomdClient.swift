@@ -408,6 +408,16 @@ public actor NomdClient {
         try await get("/statistics/trend" + query(["from": from, "to": to]))
     }
 
+    /// The nutrients below their target minimum on the finished days of the last days, with the foods that close them.
+    public func nutrientGaps(days: Int) async throws -> NutrientGaps {
+        try await get("/statistics/gaps" + query(["days": String(days)]))
+    }
+
+    /// The foods that gave a nutrient from and to, the most first.
+    public func nutrientSources(_ nutrient: String, from: String, to: String) async throws -> [NutrientSource] {
+        try await get("/statistics/sources" + query(["nutrient": nutrient, "from": from, "to": to]))
+    }
+
     // MARK: reviews
 
     /// How long a review may take: the model looks into many days.

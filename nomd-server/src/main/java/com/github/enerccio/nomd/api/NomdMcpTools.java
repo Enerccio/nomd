@@ -89,6 +89,15 @@ public class NomdMcpTools implements McpToolProvider {
                 + "days of four weeks less the trend's change at 7,700 kcal a kg) next to the equation's and what eating "
                 + "the limit does; the trend each day and the weeks between two days (default the last 90).",
                 schema().string("from", "The first day, ISO").string("to", "The last day, ISO")));
+        tools.add(tool("GET", "/statistics/gaps", "nutrient_gaps", "The nutrients the user ate less of than their "
+                + "target's minimum on average over the finished days of the last days (default 7), the lowest first, each "
+                + "with the foods the user already eats (last 90 days) that have the most of it in their usual amount: "
+                + "the amount, the portion, what it gives, on how many days it was eaten.",
+                schema().number("days", "Days back from today, 1 to 90 (default 7)")));
+        tools.add(tool("GET", "/statistics/sources", "nutrient_sources", "Which foods gave the user a nutrient between "
+                + "two days (default the last 7), the most first: the amount, the share of all of it, the days eaten. "
+                + "Answers 'what gives me the most sodium'.", schema().string("nutrient", "The nutrient's code (catalog)")
+                .string("from", "The first day, ISO").string("to", "The last day, ISO").required("nutrient")));
         tools.add(tool("GET", "/catalog", "catalog", "Names and units: the nutrient codes, the measurement metrics, the user's meal "
                 + "groups and the choices of the profile.", schema()));
         tools.add(tool("GET", "/activities", "find_activity", "Activities of exercise whose name has the words, with their codes "

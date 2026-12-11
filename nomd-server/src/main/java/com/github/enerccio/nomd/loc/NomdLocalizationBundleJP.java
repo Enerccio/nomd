@@ -360,6 +360,11 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_WEIGH_INS, "計測値");
         setValue(NM_L.LABEL_UNIT_GRAMS, "1単位の重さ");
         setValue(NM_L.LABEL_UNITS, "単位数");
+        setValue(NM_L.LABEL_NUTRIENTS, "栄養素");
+        setValue(NM_L.LABEL_NUTRIENT_GAPS, "不足している栄養素");
+        setValue(NM_L.LABEL_NUTRIENT_SOURCES, "摂取源");
+        setValue(NM_L.LABEL_SHARE, "割合");
+        setValue(NM_L.LABEL_DAYS_EATEN, "食べた日数");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "アンインストール済み");
@@ -968,7 +973,7 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_FILE_NOT_SAVED, "%s（未保存）");
         setValue(NM_L.MSG_FOODS_WITHOUT_VALUE, "%d 件の食品には値がないため、合計はこれより多い可能性があります。");
         setValue(NM_L.MSG_NO_SOURCES, "どの食品にも含まれていません。");
-        setValue(NM_L.MSG_NUTRIENT_SOURCES_HINT, "栄養素をダブルクリックすると、どの食品から来ているかが表示されます。");
+        setValue(NM_L.MSG_NUTRIENT_SOURCES_HINT, "同じ期間にその栄養素を摂った食品、多い順。");
         setValue(NM_L.MSG_SEARCH_CORRECTED, "「%s」の結果を表示しています。");
         setValue(NM_L.MSG_EXPIRED_TAG, "期限切れ");
         setValue(NM_L.MSG_FOOD_WEIGHS, "料理の重さ：%s");
@@ -993,6 +998,15 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_UNIT_GRAMS_HINT, "錠剤・カプセル・1杯の重さ: 内容量を個数で割った値。単位数で決めた分量の重さはそこから決まります。");
         setValue(NM_L.MSG_UNITS_HINT, "この分量が何単位か。例: 2カプセルの1回分なら2、1箱なら個数。空欄: この分量の重さの1単位。");
         setValue(NM_L.MSG_PER_PORTION_UNITS, "%s（%s × %s）あたり");
+        setValue(NM_L.MSG_LAST_DAYS, "過去%d日");
+        setValue(NM_L.MSG_NUTRIENT_GAPS_HINT, "完了した日の平均で目標の最小値に届かなかった栄養素と、すでに食べている食品のうち、いつもの量でそれを最も多く含むもの（過去90日から）。");
+        setValue(NM_L.MSG_GAP_DAYS, "%d日分の完了した日（%s〜%s）。");
+        setValue(NM_L.MSG_GAPS_NEED_DAYS, "不足を見るには、日記で%d日以上を完了してください。");
+        setValue(NM_L.MSG_NO_GAPS, "平均ですべての栄養目標の最小値に達しました。");
+        setValue(NM_L.MSG_GAP_AVERAGE, "1日平均%s、最小値は%s（%s）");
+        setValue(NM_L.MSG_GAP_NO_FOODS, "過去90日に食べた食品には、これを多く含むものがありません。");
+        setValue(NM_L.MSG_GAP_FOOD, "%s：いつもの%sで%s（%d日食べた）");
+        setValue(NM_L.MSG_PICK_NUTRIENT, "栄養素を選んでください。");
         setValue(NM_L.DESC_USERNAME, "あなたの名前：アカウントの氏名。ない場合はログイン名。");
         setValue(NM_L.DESC_LANGUAGE, "インターフェースの言語。回答に使う言語です。");
         setValue(NM_L.DESC_TODAY, "今日の日付。");

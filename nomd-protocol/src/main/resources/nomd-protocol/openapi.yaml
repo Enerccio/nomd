@@ -1416,6 +1416,46 @@ paths:
           content:
             application/json: {schema: {$ref: "#/components/schemas/WeightTrend"}}
         default: {$ref: "#/components/responses/Error"}
+  /statistics/gaps:
+    get:
+      tags: [Profile]
+      summary: "Nutrients below their target minimum on the finished days of the last days (days: 7 by default, at most 90), with the foods the user eats that would close them"
+      security: [{bearer: [read]}]
+      parameters:
+        - name: days
+          in: query
+          required: false
+          schema: {type: integer}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/NutrientGaps"}}
+        default: {$ref: "#/components/responses/Error"}
+  /statistics/sources:
+    get:
+      tags: [Profile]
+      summary: "The foods that gave a nutrient from from to to (default the last 7 days), the most first"
+      security: [{bearer: [read]}]
+      parameters:
+        - name: nutrient
+          in: query
+          required: true
+          schema: {type: string}
+        - name: from
+          in: query
+          required: false
+          schema: {type: string}
+        - name: to
+          in: query
+          required: false
+          schema: {type: string}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {type: array, items: {$ref: "#/components/schemas/NutrientSource"}}}
+        default: {$ref: "#/components/responses/Error"}
   /targets:
     get:
       tags: [Profile]
@@ -1649,6 +1689,8 @@ components:
       $ref: "schemas/FoodsAnswer.schema.json"
     FoodsRequest:
       $ref: "schemas/FoodsRequest.schema.json"
+    GapFood:
+      $ref: "schemas/GapFood.schema.json"
     HealthSample:
       $ref: "schemas/HealthSample.schema.json"
     HealthSync:
@@ -1675,12 +1717,18 @@ components:
       $ref: "schemas/NomdFile.schema.json"
     Nutrient:
       $ref: "schemas/Nutrient.schema.json"
+    NutrientGap:
+      $ref: "schemas/NutrientGap.schema.json"
+    NutrientGaps:
+      $ref: "schemas/NutrientGaps.schema.json"
     InputUnit:
       $ref: "schemas/InputUnit.schema.json"
     NutrientInfo:
       $ref: "schemas/NutrientInfo.schema.json"
     NutrientSeries:
       $ref: "schemas/NutrientSeries.schema.json"
+    NutrientSource:
+      $ref: "schemas/NutrientSource.schema.json"
     NutrientValue:
       $ref: "schemas/NutrientValue.schema.json"
     PhotoInput:

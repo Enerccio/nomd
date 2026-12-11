@@ -360,6 +360,11 @@ public class NomdLocalizationBundleSK extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_WEIGH_INS, "Váženia");
         setValue(NM_L.LABEL_UNIT_GRAMS, "Hmotnosť jednej jednotky");
         setValue(NM_L.LABEL_UNITS, "Jednotky");
+        setValue(NM_L.LABEL_NUTRIENTS, "Živiny");
+        setValue(NM_L.LABEL_NUTRIENT_GAPS, "Chýbajúce živiny");
+        setValue(NM_L.LABEL_NUTRIENT_SOURCES, "Odkiaľ pochádza");
+        setValue(NM_L.LABEL_SHARE, "Podiel");
+        setValue(NM_L.LABEL_DAYS_EATEN, "Dní zjedené");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Odinštalované");
@@ -968,7 +973,7 @@ public class NomdLocalizationBundleSK extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_FILE_NOT_SAVED, "%s (zatiaľ neuložené)");
         setValue(NM_L.MSG_FOODS_WITHOUT_VALUE, "%d potravín preň nemá hodnotu, súčet teda môže byť vyšší.");
         setValue(NM_L.MSG_NO_SOURCES, "Žiadna z potravín ho neobsahuje.");
-        setValue(NM_L.MSG_NUTRIENT_SOURCES_HINT, "Dvojklikom na živinu uvidíte, z ktorých potravín pochádza.");
+        setValue(NM_L.MSG_NUTRIENT_SOURCES_HINT, "Potraviny, ktoré vám živinu dodali v tých istých dňoch, najviac prvé.");
         setValue(NM_L.MSG_SEARCH_CORRECTED, "Výsledky pre „%s“.");
         setValue(NM_L.MSG_EXPIRED_TAG, "prešlé");
         setValue(NM_L.MSG_FOOD_WEIGHS, "Jedlo váži %s");
@@ -993,6 +998,15 @@ public class NomdLocalizationBundleSK extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_UNIT_GRAMS_HINT, "Koľko váži jedna tableta, kapsula alebo odmerka: čistá hmotnosť balenia delená ich počtom. Porcie z jednotiek vážia, čo ich jednotky.");
         setValue(NM_L.MSG_UNITS_HINT, "Koľko jednotiek porcia je, napr. 2 pre dávku 2 kapsúl alebo počet v balení. Prázdne: jedna jednotka s vlastnou hmotnosťou porcie.");
         setValue(NM_L.MSG_PER_PORTION_UNITS, "na %s (%s × %s)");
+        setValue(NM_L.MSG_LAST_DAYS, "Posledných %d dní");
+        setValue(NM_L.MSG_NUTRIENT_GAPS_HINT, "Živiny s minimálnym cieľom, ktorých ste v dokončených dňoch zjedli v priemere menej, a potraviny, ktoré už jete a ktoré ich majú vo vašom obvyklom množstve najviac (z posledných 90 dní).");
+        setValue(NM_L.MSG_GAP_DAYS, "%d dokončených dní od %s do %s.");
+        setValue(NM_L.MSG_GAPS_NEED_DAYS, "Dokončite v denníku aspoň %d dni, aby ste videli chýbajúce živiny.");
+        setValue(NM_L.MSG_NO_GAPS, "V priemere ste dosiahli minimum každého cieľa živín.");
+        setValue(NM_L.MSG_GAP_AVERAGE, "%s denne v priemere, minimum je %s (%s)");
+        setValue(NM_L.MSG_GAP_NO_FOODS, "Žiadna z potravín, ktoré ste jedli za posledných 90 dní, jej nemá veľa.");
+        setValue(NM_L.MSG_GAP_FOOD, "%s: vaše obvyklé množstvo %s pridá %s (zjedené v %d dňoch)");
+        setValue(NM_L.MSG_PICK_NUTRIENT, "Vyberte živinu.");
         setValue(NM_L.DESC_USERNAME, "Vaše meno: celé meno vášho účtu, inak prihlasovacie meno.");
         setValue(NM_L.DESC_LANGUAGE, "Jazyk rozhrania, v ktorom sa má odpovedať.");
         setValue(NM_L.DESC_TODAY, "Dnešný dátum.");

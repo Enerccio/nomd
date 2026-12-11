@@ -104,6 +104,8 @@ public class StatisticsPart implements WorkspaceComponent {
     private ReviewsPanel reviews;
     private Tabs tabs;
     private Tab reviewsTab;
+    private Tab nutrientsTab;
+    private NutrientGapsPanel nutrients;
 
     public StatisticsPart(Workspace workspace) {
         this.workspace = workspace;
@@ -117,20 +119,33 @@ public class StatisticsPart implements WorkspaceComponent {
         graphs = createGraphs();
         reviews = new ReviewsPanel();
         reviews.setVisible(false);
+        nutrients = new NutrientGapsPanel();
+        nutrients.addClassName(CssStyles.OVERFLOW_AUTO);
+        nutrients.setVisible(false);
         reviewsTab = new Tab(loc.getValue(NM_L.LABEL_REVIEWS));
-        tabs = new Tabs(new Tab(loc.getValue(NM_L.LABEL_GRAPHS)), reviewsTab);
+        nutrientsTab = new Tab(loc.getValue(NM_L.LABEL_NUTRIENTS));
+        tabs = new Tabs(new Tab(loc.getValue(NM_L.LABEL_GRAPHS)), nutrientsTab, reviewsTab);
         tabs.addSelectedChangeListener(e -> {
-            boolean showing = e.getSelectedTab() == reviewsTab;
-            graphs.setVisible(!showing);
-            reviews.setVisible(showing);
-            if (showing) {
-                showReviews();
-            }
+            graphs.setVisible(e.getSelectedTab() != reviewsTab && e.getSelectedTab() != nutrientsTab);
+            reviews.setVisible(e.getSelectedTab() == reviewsTab);
+            nutrients.setVisible(e.getSelectedTab() == nutrientsTab);
+            showSelected();
         });
         // the graphs are drawn when the tab is opened; each panel scrolls by itself under the tabs
-        Div layout = new Div(tabs, graphs, reviews);
+        Div layout = new Div(tabs, graphs, nutrients, reviews);
         layout.addClassName(NomdCssStyles.STATISTICS_TABS);
         return layout;
+    }
+
+    /** Shows what the tab selected shows when it is not the graphs: the reviews or the nutrients. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class))
+    protected void showSelected() {
+        if (tabs.getSelectedTab() == reviewsTab) {
+            showReviews();
+        } else if (tabs.getSelectedTab() == nutrientsTab && today != null) {
+            nutrients.load(today);
+        }
     }
 
     /** Shows the reviews, the latest in full. */
@@ -440,6 +455,18 @@ public class StatisticsPart implements WorkspaceComponent {
     }
 
     @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = NutrientGapsPanel.class))
+    public NutrientGapsPanel getNutrients() {
+        return nutrients;
+    }
+
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = Tab.class))
+    public Tab getNutrientsTab() {
+        return nutrientsTab;
+    }
+
+    @PublicAPI(from = "0.1.0",
             returns = @APIReturn(type = ReviewsPanel.class))
     public ReviewsPanel getReviews() {
         return reviews;
@@ -459,8 +486,8 @@ public class StatisticsPart implements WorkspaceComponent {
         if (today != null) {
             load();
         }
-        if (tabs != null && tabs.getSelectedTab() == reviewsTab) {
-            showReviews();
+        if (tabs != null) {
+            showSelected();
         }
     }
 
@@ -469,9 +496,7 @@ public class StatisticsPart implements WorkspaceComponent {
     @Override
     public void onTabSwitched() throws Exception {
         load();
-        if (tabs.getSelectedTab() == reviewsTab) {
-            showReviews();
-        }
+        showSelected();
     }
 
     @PublicAPI(from = "0.1.0",

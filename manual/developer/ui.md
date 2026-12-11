@@ -67,7 +67,11 @@ still reach it. The Dashboard shows `DiaryInfoPanel` in its compact form. Statis
 and `StatisticsService`, computed when the tab is opened. Its first box is `WeightTrendCard`: the tiles of
 `StatisticsService.trend` (`domain.energy.WeightTrend`: the trend, the change per week, the daily energy from the trend beside
 `EnergyProfileService`'s), the weigh-ins as dots (`LineChart.addPoints`) with the trend line (`addFine`) in the user's weight
-unit, and a grid of the weeks; its range only filters what the analysis of the whole history computed.
+unit, and a grid of the weeks; its range only filters what the analysis of the whole history computed. The tab **Nutrients** is
+`NutrientGapsPanel`: `StatisticsService.gaps` (the averages of the finished days against the targets' minimums, the macronutrients
+without one against `MacroTargets`' warning below, and for each
+gap the foods of the last 90 days by what their usual amount gives times the square root of the days eaten) and
+`StatisticsService.sources` (a nutrient's amounts by food).
 
 The diary and the dashboard show what the user changes elsewhere (the phone app, the HTTP API, the MCP server, another tab) while
 they are on the page. The entities they show (`DiaryEntry`, `DiaryDay`, `Biometric`, `Exercise`, `NutrientTarget`,

@@ -359,6 +359,11 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_WEIGH_INS, "Weigh-ins");
         setValue(NM_L.LABEL_UNIT_GRAMS, "Weight of one unit");
         setValue(NM_L.LABEL_UNITS, "Units");
+        setValue(NM_L.LABEL_NUTRIENTS, "Nutrients");
+        setValue(NM_L.LABEL_NUTRIENT_GAPS, "Nutrient gaps");
+        setValue(NM_L.LABEL_NUTRIENT_SOURCES, "Where it comes from");
+        setValue(NM_L.LABEL_SHARE, "Share");
+        setValue(NM_L.LABEL_DAYS_EATEN, "Days eaten");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Uninstalled");
@@ -967,7 +972,7 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_FILE_NOT_SAVED, "%s (not saved yet)");
         setValue(NM_L.MSG_FOODS_WITHOUT_VALUE, "%d foods have no value for it, so the total may be higher.");
         setValue(NM_L.MSG_NO_SOURCES, "None of the foods has any of it.");
-        setValue(NM_L.MSG_NUTRIENT_SOURCES_HINT, "Double-click a nutrient to see which foods it comes from.");
+        setValue(NM_L.MSG_NUTRIENT_SOURCES_HINT, "The foods that gave you the nutrient over the same days, the most first.");
         setValue(NM_L.MSG_SEARCH_CORRECTED, "Showing results for “%s”.");
         setValue(NM_L.MSG_EXPIRED_TAG, "expired");
         setValue(NM_L.MSG_FOOD_WEIGHS, "The food weighs %s");
@@ -992,6 +997,15 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_UNIT_GRAMS_HINT, "What one tablet, capsule or scoop weighs: the package's net weight divided by how many it holds. The portions of units weigh what their units do.");
         setValue(NM_L.MSG_UNITS_HINT, "How many units the portion is, e.g. 2 for a serving of 2 capsules or the count of a package. Empty: one unit of the portion's own weight.");
         setValue(NM_L.MSG_PER_PORTION_UNITS, "per %s (%s × %s)");
+        setValue(NM_L.MSG_LAST_DAYS, "Last %d days");
+        setValue(NM_L.MSG_NUTRIENT_GAPS_HINT, "Nutrients with a target minimum that you ate less of on average over the finished days, and the foods you already eat that have the most of them in your usual amount (from the last 90 days).");
+        setValue(NM_L.MSG_GAP_DAYS, "%d finished days from %s to %s.");
+        setValue(NM_L.MSG_GAPS_NEED_DAYS, "Finish at least %d days in the diary to see the gaps.");
+        setValue(NM_L.MSG_NO_GAPS, "You reached the minimum of every nutrient target on average.");
+        setValue(NM_L.MSG_GAP_AVERAGE, "%s a day on average, the minimum is %s (%s)");
+        setValue(NM_L.MSG_GAP_NO_FOODS, "None of the foods you ate in the last 90 days has much of it.");
+        setValue(NM_L.MSG_GAP_FOOD, "%s: your usual %s adds %s (eaten on %d days)");
+        setValue(NM_L.MSG_PICK_NUTRIENT, "Pick a nutrient.");
         setValue(NM_L.DESC_USERNAME, "Your name: the full name of your account, else the login.");
         setValue(NM_L.DESC_LANGUAGE, "The language of the interface, the one to answer in.");
         setValue(NM_L.DESC_TODAY, "Today's date.");

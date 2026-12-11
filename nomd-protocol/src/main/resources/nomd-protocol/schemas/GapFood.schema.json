@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/GapFood.schema.json",
+  "title": "GapFood",
+  "description": "A food the user eats that would close a gap, in their usual amount.",
+  "type": "object",
+  "required": [
+    "id",
+    "name",
+    "amount",
+    "gives",
+    "days"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "The food's id"
+    },
+    "name": {
+      "type": "string"
+    },
+    "amount": {
+      "type": "number",
+      "description": "The usual amount: of the portion, else grams (a supplement's units)"
+    },
+    "portion": {
+      "type": "string",
+      "description": "The usual portion's name; none for grams or a supplement's units"
+    },
+    "grams": {
+      "type": "number",
+      "description": "What the usual amount weighs, when known"
+    },
+    "gives": {
+      "type": "number",
+      "description": "What the usual amount gives of the nutrient, in its unit"
+    },
+    "days": {
+      "type": "integer",
+      "description": "Days it was eaten in the last 90"
+    }
+  }
+}

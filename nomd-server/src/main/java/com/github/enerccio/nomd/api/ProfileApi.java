@@ -65,6 +65,9 @@ public class ProfileApi implements NomdApi.Area {
     private StatisticsService statisticsService;
 
     @Autowired
+    private ApiViews views;
+
+    @Autowired
     private ActivityCatalog activityCatalog;
 
     @Autowired
@@ -88,6 +91,11 @@ public class ProfileApi implements NomdApi.Area {
                 .get("/statistics/streaks", "Days logged and finished in a row", this::streaks)
                 .get("/statistics/trend", "The weight trend and the energy spent (from, to: the days of the points and "
                         + "weeks, default the last 90)", this::trend)
+                .get("/statistics/gaps", "Nutrients below their target minimum on the finished days of the last days "
+                        + "(days: 7 by default, at most 90), with the foods the user eats that would close them",
+                        this::gaps)
+                .getList("/statistics/sources", "The foods that gave a nutrient from from to to (default the last 7 days), "
+                        + "the most first", this::sources)
                 .list());
         routes.addAll(new Routes("Catalog")
                 .get("/catalog", "Names and units: nutrients, measurements, meal groups and the choices of the profile",
@@ -413,6 +421,73 @@ public class ProfileApi implements NomdApi.Area {
         }
         json.add("weeks", weeks);
         return ApiJson.ok(json);
+    }
+
+    private ApiResponse gaps(ApiCall call) throws Exception {
+        UserSetting setting = settingService.getOrCreate(UserSetting.class);
+        LocalDate today = setting.dayOf(LocalDateTime.now());
+        String daysText = call.request().query("days");
+        int days = daysText == null || daysText.isBlank() ? 7 : (int) Math.round(Double.parseDouble(daysText.strip()));
+        if (days < 1 || days > StatisticsService.USUAL_DAYS) {
+            throw new IllegalArgumentException("days is 1 to " + StatisticsService.USUAL_DAYS);
+        }
+        StatisticsService.Gaps result = statisticsService.gaps(today, days);
+        JsonObject json = new JsonObject();
+        json.addProperty("from", result.from().toString());
+        json.addProperty("to", result.to().toString());
+        json.addProperty("finishedDays", result.finishedDays());
+        JsonArray gaps = new JsonArray();
+        for (StatisticsService.Gap gap : result.gaps()) {
+            JsonObject item = new JsonObject();
+            item.addProperty("nutrient", gap.nutrient().getCode());
+            item.addProperty("unit", gap.nutrient().getUnit().getSymbol());
+            item.addProperty("average", ApiJson.round(gap.average()));
+            item.addProperty("minimum", ApiJson.round(gap.minimum()));
+            JsonArray foods = new JsonArray();
+            for (StatisticsService.Suggestion suggestion : gap.suggestions()) {
+                JsonObject food = new JsonObject();
+                food.addProperty("id", ApiViews.foodId(suggestion.food()));
+                food.addProperty("name", suggestion.food().displayName(views.language()));
+                food.addProperty("amount", ApiJson.round(suggestion.usual().amount()));
+                ApiJson.put(food, "portion", suggestion.usual().portion());
+                ApiJson.put(food, "grams", suggestion.usual().grams());
+                food.addProperty("gives", ApiJson.round(suggestion.amount()));
+                food.addProperty("days", suggestion.days());
+                foods.add(food);
+            }
+            item.add("foods", foods);
+            gaps.add(item);
+        }
+        json.add("gaps", gaps);
+        return ApiJson.ok(json);
+    }
+
+    private ApiResponse sources(ApiCall call) throws Exception {
+        UserSetting setting = settingService.getOrCreate(UserSetting.class);
+        LocalDate today = setting.dayOf(LocalDateTime.now());
+        String code = call.request().query("nutrient");
+        Nutrient nutrient = code == null ? null : Nutrient.ofCode(code.strip());
+        if (nutrient == null) {
+            throw new IllegalArgumentException("nutrient is a nutrient's code: " + code);
+        }
+        String fromText = call.request().query("from");
+        String toText = call.request().query("to");
+        LocalDate to = toText == null || toText.isBlank() ? today : ApiJson.day(toText);
+        LocalDate from = fromText == null || fromText.isBlank() ? to.minusDays(6) : ApiJson.day(fromText);
+        if (to.isBefore(from) || from.plusDays(MAX_DAYS).isBefore(to)) {
+            throw new IllegalArgumentException("from is before to, at most " + MAX_DAYS + " days apart");
+        }
+        JsonArray list = new JsonArray();
+        for (StatisticsService.Source source : statisticsService.sources(nutrient, from, to)) {
+            JsonObject item = new JsonObject();
+            item.addProperty("id", ApiViews.foodId(source.food()));
+            item.addProperty("name", source.food().displayName(views.language()));
+            item.addProperty("amount", ApiJson.round(source.amount()));
+            item.addProperty("share", ApiJson.round(source.share()));
+            item.addProperty("days", source.days());
+            list.add(item);
+        }
+        return ApiJson.ok(list);
     }
 
     private static JsonObject estimate(WeightTrend.Estimate estimate) {

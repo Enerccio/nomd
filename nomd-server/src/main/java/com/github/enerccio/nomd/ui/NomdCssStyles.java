@@ -249,6 +249,13 @@ public final class NomdCssStyles {
     public static final String STAT_EMPTY = "stat-empty";
     public static final String STAT_SERIES = "stat-series";
     public static final String TREND_SUMMARY = "trend-summary";
+    public static final String NUTRIENT_GAPS = "nutrient-gaps";
+    public static final String GAP_LIST = "gap-list";
+    public static final String GAP_ITEM = "gap-item";
+    public static final String GAP_ROW = "gap-row";
+    public static final String GAP_NAME = "gap-name";
+    public static final String GAP_BAR = "gap-bar";
+    public static final String GAP_FOODS = "gap-foods";
     public static final String TREND_TILE = "trend-tile";
     public static final String TREND_TILE_NAME = "trend-tile-name";
     public static final String TREND_TILE_VALUE = "trend-tile-value";

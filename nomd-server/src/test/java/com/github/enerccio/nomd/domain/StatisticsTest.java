@@ -2,7 +2,14 @@ package com.github.enerccio.nomd.domain;
 
 import com.github.enerccio.nomd.domain.collections.Nutrient;
 import com.github.enerccio.nomd.domain.model.impl.Biometric;
+import com.github.enerccio.nomd.domain.model.Portion;
 import com.github.enerccio.nomd.domain.model.impl.Food;
+import com.github.enerccio.nomd.domain.service.NutrientTargetService;
+import com.github.enerccio.nomd.domain.service.EnergyProfileService;
+import com.github.enerccio.nomd.domain.collections.BmrFormula;
+import com.github.enerccio.nomd.domain.collections.Sex;
+import com.github.enerccio.nomd.domain.model.impl.settings.UserSetting;
+import com.github.enerccio.llm.commons.domain.service.SettingService;
 import com.github.enerccio.nomd.domain.service.BiometricService;
 import com.github.enerccio.nomd.domain.service.DiaryDayService;
 import com.github.enerccio.nomd.domain.service.DiaryEntryService;
@@ -41,6 +48,109 @@ class StatisticsTest extends NomdTestBase {
 
     @Autowired
     private BiometricService biometricService;
+
+    @Autowired
+    private NutrientTargetService targetService;
+
+    private Food food(String name, Map<Nutrient, Double> values, Portion... portions) throws Exception {
+        Food food = new Food();
+        food.setName(uniqueName(name));
+        food.setPortions(List.of(portions));
+        food = foodService.save(food);
+        foodService.setNutrients(food, values, null);
+        return food;
+    }
+
+    @Autowired
+    private EnergyProfileService energyProfileService;
+
+    @Autowired
+    private SettingService settingService;
+
+    @Test
+    void withoutTargetsTheMacronutrientsOfTheDailyLimitAreTheMinimums() throws Exception {
+        login();
+        UserSetting setting = settingService.getOrCreate(UserSetting.class);
+        setting.setAge(30, LocalDate.now());
+        setting.setSex(Sex.MALE);
+        setting.setHeight(180.0);
+        setting.setBmrFormula(BmrFormula.MIFFLIN_ST_JEOR);
+        setting.setAutomaticCalories(true);
+        setting.setCalorieChange(500.0);
+        setting.setTargetWeight(75.0);
+        setting.setMacrosAutomatic(true);
+        energyProfileService.save(setting, null);
+        energyProfileService.enterWeight(80, null);
+        assertThat(energyProfileService.profile().limit()).isCloseTo(1280, within(1e-9));
+        Food oats = food("oats", Map.of(Nutrient.PROTEIN, 13.0, Nutrient.FIBER, 10.0, Nutrient.CARBS, 60.0,
+                Nutrient.FAT, 7.0));
+        for (int back = 1; back <= 3; back++) {
+            diaryService.log(TODAY.minusDays(back), oats, 100, null, null);
+            diaryDayService.setCompleted(TODAY.minusDays(back), true);
+        }
+
+        // where the diary warns below: protein 15 % of the limit, fiber 14 g a 1000 kcal (and carbohydrates, fat)
+        Map<Nutrient, StatisticsService.Gap> gaps = new java.util.EnumMap<>(Nutrient.class);
+        statisticsService.gaps(TODAY, 7).gaps().forEach(gap -> gaps.put(gap.nutrient(), gap));
+        assertThat(gaps.get(Nutrient.PROTEIN).minimum()).isCloseTo(1280 * 0.15 / 4, within(1e-9));
+        assertThat(gaps.get(Nutrient.FIBER).minimum()).isCloseTo(1280 / 1000.0 * 14, within(1e-9));
+        assertThat(gaps.get(Nutrient.PROTEIN).suggestions()).extracting(s -> s.food().getId())
+                .containsExactly(oats.getId());
+
+        // the user's own target wins
+        targetService.setTarget(Nutrient.FIBER, 5.0, null, null);
+        assertThat(statisticsService.gaps(TODAY, 7).gaps()).extracting(StatisticsService.Gap::nutrient)
+                .doesNotContain(Nutrient.FIBER).contains(Nutrient.PROTEIN);
+    }
+
+    @Test
+    void aNutrientBelowItsMinimumOnTheFinishedDaysIsAGapWithTheFoodsTheUserEats() throws Exception {
+        login();
+        targetService.setTarget(Nutrient.MAGNESIUM, 400.0, null, null);
+        targetService.setTarget(Nutrient.VITAMIN_C, 90.0, null, null);
+        targetService.setTarget(Nutrient.PROTEIN, 5.0, null, null);
+        Food oats = food("oats", Map.of(Nutrient.MAGNESIUM, 130.0, Nutrient.PROTEIN, 13.0));
+        Food bread = food("rye bread", Map.of(Nutrient.MAGNESIUM, 40.0), new Portion("slice", "1 slice", 30.0));
+        Food spinach = food("spinach", Map.of(Nutrient.MAGNESIUM, 80.0, Nutrient.VITAMIN_C, 28.0));
+        for (int back = 1; back <= 4; back++) {
+            diaryService.log(TODAY.minusDays(back), oats, 40, null, null);
+            diaryService.log(TODAY.minusDays(back), bread, 2, "slice", null);
+            diaryDayService.setCompleted(TODAY.minusDays(back), true);
+        }
+        // a day not finished counts for what the user eats, not for the averages
+        diaryService.log(TODAY, spinach, 500, null, null);
+
+        StatisticsService.Gaps result = statisticsService.gaps(TODAY, 7);
+
+        assertThat(result.finishedDays()).isEqualTo(4);
+        // the lowest share first; protein reached its minimum
+        assertThat(result.gaps()).extracting(StatisticsService.Gap::nutrient)
+                .containsExactly(Nutrient.VITAMIN_C, Nutrient.MAGNESIUM);
+        StatisticsService.Gap magnesium = result.gaps().get(1);
+        assertThat(magnesium.average()).isCloseTo(52 + 24, within(1e-9));
+        assertThat(magnesium.minimum()).isEqualTo(400);
+        // by what the usual amount gives and how often it is eaten
+        assertThat(magnesium.suggestions()).extracting(s -> s.food().getId())
+                .containsExactly(spinach.getId(), oats.getId(), bread.getId());
+        StatisticsService.Suggestion usualBread = magnesium.suggestions().get(2);
+        assertThat(usualBread.usual().amount()).isEqualTo(2);
+        assertThat(usualBread.usual().portion()).isEqualTo("1 slice");
+        assertThat(usualBread.amount()).isCloseTo(24, within(1e-9));
+        assertThat(usualBread.days()).isEqualTo(4);
+        assertThat(magnesium.suggestions().get(1).usual().grams()).isEqualTo(40.0);
+        assertThat(result.gaps().getFirst().suggestions()).extracting(s -> s.food().getId())
+                .containsExactly(spinach.getId());
+
+        // where the magnesium came from, the most first
+        List<StatisticsService.Source> sources = statisticsService.sources(Nutrient.MAGNESIUM, TODAY.minusDays(6), TODAY);
+        assertThat(sources).extracting(s -> s.food().getId()).containsExactly(spinach.getId(), oats.getId(),
+                bread.getId());
+        assertThat(sources.getFirst().amount()).isCloseTo(400, within(1e-9));
+        assertThat(sources.getFirst().share()).isCloseTo(400 / (400 + 4 * 76.0), within(1e-9));
+
+        // too few finished days: no gaps
+        assertThat(statisticsService.gaps(TODAY.minusDays(3), 2).gaps()).isEmpty();
+    }
 
     private Food food(double energy, double protein, double fat) throws Exception {
         Food food = new Food();

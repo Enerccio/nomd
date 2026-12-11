@@ -287,6 +287,13 @@ import Testing
         try roundTrip(FoodsRequest.self, json)
     }
 
+    @Test func gapFood() throws {
+        let json = #"""
+{"id":"text","name":"text","amount":1.5,"portion":"text","grams":1.5,"gives":1.5,"days":1}
+"""#
+        try roundTrip(GapFood.self, json)
+    }
+
     @Test func healthSample() throws {
         let json = #"""
 {"metric":"text","value":1.5,"unit":"text","at":"2026-12-04T08:15:00+01:00"}
@@ -378,6 +385,20 @@ import Testing
         try roundTrip(Nutrient.self, json)
     }
 
+    @Test func nutrientGap() throws {
+        let json = #"""
+{"nutrient":"text","unit":"text","average":1.5,"minimum":1.5,"foods":[{"id":"text","name":"text","amount":1.5,"portion":"text","grams":1.5,"gives":1.5,"days":1}]}
+"""#
+        try roundTrip(NutrientGap.self, json)
+    }
+
+    @Test func nutrientGaps() throws {
+        let json = #"""
+{"from":"2026-12-04","to":"2026-12-04","finishedDays":1,"gaps":[{"nutrient":"text","unit":"text","average":1.5,"minimum":1.5,"foods":[{"id":"text","name":"text","amount":1.5,"portion":"text","grams":1.5,"gives":1.5,"days":1}]}]}
+"""#
+        try roundTrip(NutrientGaps.self, json)
+    }
+
     @Test func nutrientInfo() throws {
         let json = #"""
 {"code":"text","name":"text","unit":"text","parent":"text","own":true,"minimum":1.5,"maximum":1.5,"upperLimit":1.5,"units":[{"key":"text","symbol":"text","toStored":1.5}]}
@@ -390,6 +411,13 @@ import Testing
 {"series":[{"code":"text","name":"text","unit":"text","points":[{"day":"2026-12-04","value":1.5}]}]}
 """#
         try roundTrip(NutrientSeries.self, json)
+    }
+
+    @Test func nutrientSource() throws {
+        let json = #"""
+{"id":"text","name":"text","amount":1.5,"share":1.5,"days":1}
+"""#
+        try roundTrip(NutrientSource.self, json)
     }
 
     @Test func nutrientValue() throws {

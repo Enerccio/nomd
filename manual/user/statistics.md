@@ -6,10 +6,10 @@ order: 930
 
 # Statistics
 
-The **Statistics** tab has two tabs of its own. **Graphs** draws your diary over time: your [weight trend](#weight-trend) and
+The **Statistics** tab has three tabs of its own. **Graphs** draws your diary over time: your [weight trend](#weight-trend) and
 three graphs, each in its own box with its own range, so you can look at a month of energy beside a year of weight. They are drawn when you open the tab, so a change you
-made in the diary shows after you switch back to it. **Reviews** has the language model's [reviews](#reviews) of your weeks and
-months.
+made in the diary shows after you switch back to it. **Nutrients** shows your [nutrient gaps](#nutrient-gaps) and where a
+nutrient came from. **Reviews** has the language model's [reviews](#reviews) of your weeks and months.
 
 ## The ranges
 
@@ -104,6 +104,27 @@ not log has no data, whether you ate or not; the statistics do not tell the two 
 is how you mark the days you did log fully. The graphs count finished and unfinished days alike; the weight trend's energy
 counts the finished days only.
 !!!
+
+## Nutrient gaps
+
+The **Nutrients** tab looks at the [finished days](diary/index.md) of the **Last 7 days** (or 14, or 30; pick above the
+list). A nutrient whose [target](settings.md#nutrient-targets) has a minimum, and that you ate less of on average on those
+days, is a **gap**. Protein, carbohydrates, fat and fiber without a target of yours count from where the diary warns below
+them: their share of your daily limit, or the warnings you set in Settings → Diary. The lowest first, each shows what you ate a day on average against the minimum, with a bar. Under it are
+up to five foods **you already eat** that have the most of it, from the last 90 days. Each shows your usual amount, what that
+amount adds, and on how many days you ate it, for example *Oats: your usual 40 g adds 55 mg (eaten on 12 days)*. Foods you eat
+often come before ones you rarely eat. The usual amount is the amount and portion of most of your entries of that food
+(*2 × 1 slice*), else the middle of their weights. A food whose usual amount gives less than 2 % of the minimum is not listed.
+
+The gaps need at least 3 finished days in the range. A finished day without any value of a nutrient counts as none of it,
+so an unknown value in your foods can make a gap: open the food and fill it in.
+
+**Where it comes from** lists, for a nutrient you pick (the first gap's at first), the foods that gave it to you over the same
+days, the most first: the amount, its **Share** of all of it, and the **Days eaten**. It counts every day, finished or not,
+and leaves planned entries out. It answers questions like "what gives me the most sodium".
+
+The iPhone app has the gaps under **Statistics → Nutrient gaps**, and the [agents](agents.md) have them as the tools
+`nutrient_gaps` and `nutrient_sources`.
 
 ## Reviews
 

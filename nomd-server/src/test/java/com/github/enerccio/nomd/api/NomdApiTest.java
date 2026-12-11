@@ -539,6 +539,16 @@ class NomdApiTest extends NomdTestBase {
         assertThat(trend.has("estimate")).isFalse();
         assertThat(trend.get("limit").getAsDouble()).isEqualTo(1900);
         assertThat(trend.getAsJsonArray("weeks")).isNotEmpty();
+        // nutrient gaps need finished days; the sources of a nutrient by its code
+        Answer gapsAnswer = call("GET", "/statistics/gaps", Map.of("days", "14"), null);
+        assertThat(gapsAnswer.status()).isEqualTo(200);
+        check("NutrientGaps", gapsAnswer.json());
+        JsonObject gaps = gapsAnswer.object();
+        assertThat(gaps.get("finishedDays").getAsInt()).isZero();
+        assertThat(gaps.getAsJsonArray("gaps")).isEmpty();
+        assertThat(call("GET", "/statistics/gaps", Map.of("days", "500"), null).status()).isEqualTo(400);
+        assertThat(call("GET", "/statistics/sources", Map.of("nutrient", "magnesium"), null).status()).isEqualTo(200);
+        assertThat(call("GET", "/statistics/sources", Map.of("nutrient", "nope"), null).status()).isEqualTo(400);
         // the user's own lean body mass, and taken away again
         assertThat(ok("PUT", "/profile", "{\"leanMass\": 48.5}").object().get("leanMass").getAsDouble()).isEqualTo(48.5);
         assertThat(ok("PUT", "/profile", "{\"leanMass\": 0}").object().has("leanMass")).isFalse();

@@ -238,6 +238,11 @@ struct StatisticsView: View {
                 .listRowInsets(EdgeInsets())
                 Section {
                     NavigationLink {
+                        NutrientGapsView()
+                    } label: {
+                        Label("Nutrient gaps", systemImage: "chart.bar.doc.horizontal")
+                    }
+                    NavigationLink {
                         ReviewsView()
                     } label: {
                         Label("Reviews", systemImage: "text.magnifyingglass")
@@ -434,5 +439,128 @@ struct TrendWeeksView: View {
             }
         }
         .navigationTitle("Weeks")
+    }
+}
+
+/// The nutrients eaten below their target minimum on the finished days of the last week (or two, or a month), each with
+/// the foods the user already eats that have the most of it in their usual amount; a nutrient opens where it came from.
+struct NutrientGapsView: View {
+    @Environment(AppModel.self) private var model
+    @State private var days = 7
+    @State private var gaps: NutrientGaps?
+
+    var body: some View {
+        List {
+            Picker("Range", selection: $days) {
+                Text("Week").tag(7)
+                Text("2 weeks").tag(14)
+                Text("Month").tag(30)
+            }
+            .pickerStyle(.segmented)
+            .listRowBackground(Color.clear)
+            .listRowInsets(EdgeInsets())
+            if let gaps {
+                Section {
+                    Text("Nutrients with a target minimum that you ate less of on average over the finished days, and the foods you already eat that have the most of them in your usual amount (from the last 90 days).")
+                        .font(.caption).foregroundStyle(.secondary)
+                    Text("\(gaps.finishedDays) finished days from \(Days.picker(gaps.from).formatted(date: .abbreviated, time: .omitted)) to \(Days.picker(gaps.to).formatted(date: .abbreviated, time: .omitted)).")
+                        .font(.caption).foregroundStyle(.secondary)
+                }
+                if gaps.finishedDays < 3 {
+                    Text("Finish at least 3 days in the diary to see the gaps.").foregroundStyle(.secondary)
+                } else if gaps.gaps.isEmpty {
+                    Text("You reached the minimum of every nutrient target on average.").foregroundStyle(.secondary)
+                }
+                ForEach(gaps.gaps, id: \.nutrient) { gap in
+                    Section {
+                        NavigationLink {
+                            NutrientSourcesView(nutrient: gap.nutrient, from: gaps.from, to: gaps.to)
+                        } label: {
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text("\(Format.number(gap.average)) \(gap.unit) a day on average, the minimum is \(Format.number(gap.minimum)) \(gap.unit)")
+                                    .font(.subheadline)
+                                ProgressView(value: min(1, max(0, gap.average / gap.minimum)))
+                            }
+                        }
+                        if gap.foods.isEmpty {
+                            Text("None of the foods you ate in the last 90 days has much of it.")
+                                .font(.caption).foregroundStyle(.secondary)
+                        }
+                        ForEach(gap.foods, id: \.id) { food in
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(food.name)
+                                Text("Your usual \(Self.usual(food)) adds \(Format.number(food.gives)) \(gap.unit) (eaten on \(food.days) days)")
+                                    .font(.caption).foregroundStyle(.secondary)
+                            }
+                        }
+                    } header: {
+                        Text(model.nutrientName(gap.nutrient))
+                    }
+                }
+            }
+        }
+        .navigationTitle("Nutrient gaps")
+        .refreshable { await load() }
+        .task(id: days) { await load() }
+    }
+
+    /// "40 g", "2 × 1 slice".
+    static func usual(_ food: GapFood) -> String {
+        if let portion = food.portion {
+            return food.amount == 1 ? portion : Format.number(food.amount) + " × " + portion
+        }
+        if let grams = food.grams { return Format.grams(grams) }
+        return Format.number(food.amount)
+    }
+
+    private func load() async {
+        do {
+            gaps = try await model.api.nutrientGaps(days: days)
+        } catch {
+            model.report(error)
+        }
+    }
+}
+
+/// The foods that gave a nutrient over some days, the most first, with their share of all of it.
+struct NutrientSourcesView: View {
+    @Environment(AppModel.self) private var model
+    let nutrient: String
+    let from: String
+    let to: String
+    @State private var sources: [NutrientSource]?
+
+    var body: some View {
+        List {
+            if let sources {
+                if sources.isEmpty {
+                    Text("Nothing logged in this range.").foregroundStyle(.secondary)
+                }
+                ForEach(sources.prefix(20), id: \.id) { source in
+                    HStack {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(source.name)
+                            Text("eaten on \(source.days) days").font(.caption).foregroundStyle(.secondary)
+                        }
+                        Spacer()
+                        VStack(alignment: .trailing, spacing: 2) {
+                            Text(verbatim: "\(Format.number(source.amount)) \(model.nutrientUnit(nutrient))").monospacedDigit()
+                            Text(source.share, format: .percent.precision(.fractionLength(0)))
+                                .font(.caption).foregroundStyle(.secondary)
+                        }
+                    }
+                }
+            }
+        }
+        .navigationTitle(model.nutrientName(nutrient))
+        .task { await load() }
+    }
+
+    private func load() async {
+        do {
+            sources = try await model.api.nutrientSources(nutrient, from: from, to: to)
+        } catch {
+            model.report(error)
+        }
     }
 }

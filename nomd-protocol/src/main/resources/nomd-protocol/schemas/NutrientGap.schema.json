@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/NutrientGap.schema.json",
+  "title": "NutrientGap",
+  "description": "A nutrient eaten below its target minimum on average over the finished days.",
+  "type": "object",
+  "required": [
+    "nutrient",
+    "unit",
+    "average",
+    "minimum",
+    "foods"
+  ],
+  "properties": {
+    "nutrient": {
+      "type": "string",
+      "description": "The nutrient's code"
+    },
+    "unit": {
+      "type": "string"
+    },
+    "average": {
+      "type": "number",
+      "description": "Eaten a finished day on average"
+    },
+    "minimum": {
+      "type": "number",
+      "description": "The target's minimum"
+    },
+    "foods": {
+      "type": "array",
+      "items": {
+        "$ref": "GapFood.schema.json"
+      },
+      "description": "The user's foods that have the most of it in their usual amount, the best first"
+    }
+  }
+}

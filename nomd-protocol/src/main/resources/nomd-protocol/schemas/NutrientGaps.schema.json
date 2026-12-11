@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/NutrientGaps.schema.json",
+  "title": "NutrientGaps",
+  "description": "The nutrient gaps of the finished days of the last days.",
+  "type": "object",
+  "required": [
+    "from",
+    "to",
+    "finishedDays",
+    "gaps"
+  ],
+  "properties": {
+    "from": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "to": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "finishedDays": {
+      "type": "integer",
+      "description": "Finished days in the range; gaps need 3"
+    },
+    "gaps": {
+      "type": "array",
+      "items": {
+        "$ref": "NutrientGap.schema.json"
+      },
+      "description": "The lowest share of the minimum first"
+    }
+  }
+}

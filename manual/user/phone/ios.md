@@ -153,6 +153,10 @@ weighed yourself, the **Change per week**, the **Daily energy from the trend** (
 equation**, and what eating your limit does to your weight; **Weeks** opens the weeks of the range, the latest first. The weights
 are in kilograms.
 
+**Nutrient gaps** at its top opens the [nutrient gaps](../statistics.md#nutrient-gaps) of the last **Week**, **2 weeks** or
+**Month**. Each gap shows what you ate a day on average against the minimum, with the foods you already eat that would close
+it. A gap opens where that nutrient came from, food by food, with each food's share.
+
 **Reviews** at its top opens the language model's [reviews](../statistics.md#reviews): pick **Week**, **Month** or **Days**, a day of
 the week or the month (or **From** and **To**), write what to look at if you like, and press **Review**. It can take a few minutes;
 when it is done the review opens. A review the app stops waiting for (you left the app, or the connection dropped) is still written on

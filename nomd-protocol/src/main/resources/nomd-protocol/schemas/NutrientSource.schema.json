@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/NutrientSource.schema.json",
+  "title": "NutrientSource",
+  "description": "A food's part of a nutrient eaten.",
+  "type": "object",
+  "required": [
+    "id",
+    "name",
+    "amount",
+    "share",
+    "days"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "The food's id"
+    },
+    "name": {
+      "type": "string"
+    },
+    "amount": {
+      "type": "number",
+      "description": "What it gave, in the nutrient's unit"
+    },
+    "share": {
+      "type": "number",
+      "description": "Its share of all of the nutrient eaten, 0 to 1"
+    },
+    "days": {
+      "type": "integer",
+      "description": "Days it was eaten in the range"
+    }
+  }
+}

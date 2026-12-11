@@ -360,6 +360,11 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_WEIGH_INS, "측정값");
         setValue(NM_L.LABEL_UNIT_GRAMS, "1단위 무게");
         setValue(NM_L.LABEL_UNITS, "단위 수");
+        setValue(NM_L.LABEL_NUTRIENTS, "영양소");
+        setValue(NM_L.LABEL_NUTRIENT_GAPS, "부족한 영양소");
+        setValue(NM_L.LABEL_NUTRIENT_SOURCES, "섭취원");
+        setValue(NM_L.LABEL_SHARE, "비율");
+        setValue(NM_L.LABEL_DAYS_EATEN, "먹은 날");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "설치 제거됨");
@@ -968,7 +973,7 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_FILE_NOT_SAVED, "%s (아직 저장 안 됨)");
         setValue(NM_L.MSG_FOODS_WITHOUT_VALUE, "%d개 식품에는 값이 없어 합계가 더 높을 수 있습니다.");
         setValue(NM_L.MSG_NO_SOURCES, "어떤 식품에도 들어 있지 않습니다.");
-        setValue(NM_L.MSG_NUTRIENT_SOURCES_HINT, "영양소를 더블클릭하면 어떤 식품에서 왔는지 볼 수 있습니다.");
+        setValue(NM_L.MSG_NUTRIENT_SOURCES_HINT, "같은 기간에 그 영양소를 준 음식, 많은 순서.");
         setValue(NM_L.MSG_SEARCH_CORRECTED, "\"%s\"에 대한 결과입니다.");
         setValue(NM_L.MSG_EXPIRED_TAG, "기한 지남");
         setValue(NM_L.MSG_FOOD_WEIGHS, "음식 무게: %s");
@@ -993,6 +998,15 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_UNIT_GRAMS_HINT, "정제, 캡슐, 스쿱 하나의 무게: 포장의 순중량을 개수로 나눈 값. 단위 수로 정한 분량의 무게는 이 값으로 정해집니다.");
         setValue(NM_L.MSG_UNITS_HINT, "이 분량이 몇 단위인지. 예: 캡슐 2개 1회분이면 2, 한 통이면 개수. 비우면: 이 분량 무게의 1단위.");
         setValue(NM_L.MSG_PER_PORTION_UNITS, "%s당 (%s × %s)");
+        setValue(NM_L.MSG_LAST_DAYS, "최근 %d일");
+        setValue(NM_L.MSG_NUTRIENT_GAPS_HINT, "완료한 날의 평균이 목표 최소치보다 적었던 영양소와, 이미 먹는 음식 중 평소 양에 그 영양소가 가장 많은 음식(최근 90일 기준).");
+        setValue(NM_L.MSG_GAP_DAYS, "%d일 완료 (%s ~ %s).");
+        setValue(NM_L.MSG_GAPS_NEED_DAYS, "부족한 영양소를 보려면 일지에서 %d일 이상을 완료하세요.");
+        setValue(NM_L.MSG_NO_GAPS, "평균적으로 모든 영양 목표의 최소치에 도달했습니다.");
+        setValue(NM_L.MSG_GAP_AVERAGE, "하루 평균 %s, 최소치는 %s (%s)");
+        setValue(NM_L.MSG_GAP_NO_FOODS, "최근 90일 동안 먹은 음식 중 이것이 많은 음식이 없습니다.");
+        setValue(NM_L.MSG_GAP_FOOD, "%s: 평소 양 %s로 %s 추가 (%d일 먹음)");
+        setValue(NM_L.MSG_PICK_NUTRIENT, "영양소를 선택하세요.");
         setValue(NM_L.DESC_USERNAME, "사용자의 이름: 계정의 전체 이름이며, 없으면 로그인 이름.");
         setValue(NM_L.DESC_LANGUAGE, "인터페이스 언어이자 답변에 사용할 언어.");
         setValue(NM_L.DESC_TODAY, "오늘 날짜.");

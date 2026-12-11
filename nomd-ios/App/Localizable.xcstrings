@@ -4,6 +4,58 @@
     "" : {
       "shouldTranslate" : false
     },
+    "%@ %@ a day on average, the minimum is %@ %@" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$@ denně v průměru, minimum je %3$@ %4$@"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$@ pro Tag im Durchschnitt, das Minimum ist %3$@ %4$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$@ al día de media, el mínimo es %3$@ %4$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$@ par jour en moyenne, le minimum est %3$@ %4$@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$@ al giorno in media, il minimo è %3$@ %4$@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1日平均%1$@ %2$@、最小値は%3$@ %4$@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "하루 평균 %1$@ %2$@, 최소치는 %3$@ %4$@"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$@ denne v priemere, minimum je %3$@ %4$@"
+          }
+        }
+      }
+    },
     "%@ left" : {
       "localizations" : {
         "cs" : {
@@ -208,6 +260,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld dní"
+          }
+        }
+      }
+    },
+    "%lld finished days from %@ to %@." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld dokončených dní od %2$@ do %3$@."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld abgeschlossene Tage vom %2$@ bis %3$@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld días terminados del %2$@ al %3$@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld jours terminés du %2$@ au %3$@."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld giorni completati dal %2$@ al %3$@."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld日分の完了した日（%2$@〜%3$@）。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld일 완료 (%2$@ ~ %3$@)."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld dokončených dní od %2$@ do %3$@."
           }
         }
       }
@@ -422,6 +526,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "(predtým odoslané fotky)"
+          }
+        }
+      }
+    },
+    "2 weeks" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2 týdny"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2 Wochen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2 semanas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2 semaines"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2 settimane"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2週間"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2주"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2 týždne"
           }
         }
       }
@@ -6464,6 +6620,58 @@
         }
       }
     },
+    "eaten on %lld days" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "snědeno ve %lld dnech"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "an %lld Tagen gegessen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "comido %lld días"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "mangé %lld jours"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "mangiato in %lld giorni"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld日食べた"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld일 먹음"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "zjedené v %lld dňoch"
+          }
+        }
+      }
+    },
     "Eaten up" : {
       "localizations" : {
         "cs" : {
@@ -7396,6 +7604,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Výsledná hmotnosť"
+          }
+        }
+      }
+    },
+    "Finish at least 3 days in the diary to see the gaps." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dokončete v deníku aspoň 3 dny, abyste viděli chybějící živiny."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schließen Sie mindestens 3 Tage im Tagebuch ab, um die Lücken zu sehen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Termine al menos 3 días en el diario para ver las carencias."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminez au moins 3 jours dans le journal pour voir les manques."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Completa almeno 3 giorni nel diario per vedere le carenze."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不足を見るには、日記で3日以上を完了してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "부족한 영양소를 보려면 일지에서 3일 이상을 완료하세요."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dokončite v denníku aspoň 3 dni, aby ste videli chýbajúce živiny."
           }
         }
       }
@@ -12350,6 +12610,58 @@
         }
       }
     },
+    "None of the foods you ate in the last 90 days has much of it." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Žádná z potravin, které jste jedli za posledních 90 dní, jí nemá mnoho."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keines der Lebensmittel, die Sie in den letzten 90 Tagen gegessen haben, enthält viel davon."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ninguno de los alimentos que comió en los últimos 90 días tiene mucho."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun des aliments mangés ces 90 derniers jours n'en contient beaucoup."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessuno degli alimenti mangiati negli ultimi 90 giorni ne ha molto."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "過去90日に食べた食品には、これを多く含むものがありません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "최근 90일 동안 먹은 음식 중 이것이 많은 음식이 없습니다."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Žiadna z potravín, ktoré ste jedli za posledných 90 dní, jej nemá veľa."
+          }
+        }
+      }
+    },
     "None with these words." : {
       "localizations" : {
         "cs" : {
@@ -12766,6 +13078,58 @@
         }
       }
     },
+    "Nutrient gaps" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chybějící živiny"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nährstofflücken"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carencias de nutrientes"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nutriments manquants"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carenze di nutrienti"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不足している栄養素"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "부족한 영양소"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chýbajúce živiny"
+          }
+        }
+      }
+    },
     "Nutrient targets" : {
       "localizations" : {
         "cs" : {
@@ -12866,6 +13230,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Živiny"
+          }
+        }
+      }
+    },
+    "Nutrients with a target minimum that you ate less of on average over the finished days, and the foods you already eat that have the most of them in your usual amount (from the last 90 days)." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Živiny s minimálním cílem, kterých jste ve dokončených dnech snědli v průměru méně, a potraviny, které už jíte a které jich mají ve vašem obvyklém množství nejvíc (z posledních 90 dní)."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nährstoffe mit einem Mindestziel, von denen Sie an den abgeschlossenen Tagen im Durchschnitt weniger gegessen haben, und die Lebensmittel, die Sie bereits essen und die in Ihrer üblichen Menge am meisten davon enthalten (aus den letzten 90 Tagen)."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los nutrientes con un mínimo objetivo de los que comió menos de media en los días terminados, y los alimentos que ya come que más tienen en su cantidad habitual (de los últimos 90 días)."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les nutriments avec un minimum cible dont vous avez mangé moins en moyenne sur les jours terminés, et les aliments que vous mangez déjà qui en ont le plus dans votre quantité habituelle (des 90 derniers jours)."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I nutrienti con un minimo obiettivo di cui hai mangiato meno in media nei giorni completati, e gli alimenti che mangi già che ne hanno di più nella tua quantità abituale (degli ultimi 90 giorni)."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完了した日の平均で目標の最小値に届かなかった栄養素と、すでに食べている食品のうち、いつもの量でそれを最も多く含むもの（過去90日から）。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "완료한 날의 평균이 목표 최소치보다 적었던 영양소와, 이미 먹는 음식 중 평소 양에 그 영양소가 가장 많은 음식(최근 90일 기준)."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Živiny s minimálnym cieľom, ktorých ste v dokončených dňoch zjedli v priemere menej, a potraviny, ktoré už jete a ktoré ich majú vo vašom obvyklom množstve najviac (z posledných 90 dní)."
           }
         }
       }
@@ -21554,6 +21970,58 @@
         }
       }
     },
+    "You reached the minimum of every nutrient target on average." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "V průměru jste dosáhli minima každého cíle živin."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sie haben im Durchschnitt das Minimum jedes Nährstoffziels erreicht."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alcanzó de media el mínimo de cada objetivo de nutrientes."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous avez atteint en moyenne le minimum de chaque objectif de nutriment."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hai raggiunto in media il minimo di ogni obiettivo di nutrienti."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "平均ですべての栄養目標の最小値に達しました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "평균적으로 모든 영양 목표의 최소치에 도달했습니다."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "V priemere ste dosiahli minimum každého cieľa živín."
+          }
+        }
+      }
+    },
     "Your BMR" : {
       "localizations" : {
         "cs" : {
@@ -22799,6 +23267,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "rokov"
+          }
+        }
+      }
+    },
+    "Your usual %@ adds %@ %@ (eaten on %lld days)" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vaše obvyklé množství %1$@ přidá %2$@ %3$@ (snědeno ve %4$lld dnech)"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ihre übliche Menge %1$@ bringt %2$@ %3$@ (an %4$lld Tagen gegessen)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Su cantidad habitual %1$@ aporta %2$@ %3$@ (comido %4$lld días)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre quantité habituelle %1$@ apporte %2$@ %3$@ (mangé %4$lld jours)"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tua quantità abituale %1$@ aggiunge %2$@ %3$@ (mangiato in %4$lld giorni)"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "いつもの%1$@で%2$@ %3$@（%4$lld日食べた）"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "평소 양 %1$@로 %2$@ %3$@ 추가 (%4$lld일 먹음)"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vaše obvyklé množstvo %1$@ pridá %2$@ %3$@ (zjedené v %4$lld dňoch)"
           }
         }
       }

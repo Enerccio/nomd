@@ -10,6 +10,7 @@ import com.github.enerccio.nomd.domain.service.ReviewService;
 import com.github.enerccio.nomd.domain.model.impl.Food;
 import com.github.enerccio.nomd.domain.service.DiaryEntryService;
 import com.github.enerccio.nomd.domain.service.FoodService;
+import com.github.enerccio.nomd.domain.service.NutrientTargetService;
 import com.github.enerccio.nomd.ui.NomdCssStyles;
 import com.github.enerccio.nomd.ui.components.stats.LineChart;
 import com.github.enerccio.nomd.ui.components.stats.StatRange;
@@ -60,6 +61,39 @@ class StatisticsPartsTest extends PlatformUITestBase {
 
     private static Stream<Component> walk(Component root) {
         return Stream.concat(Stream.of(root), root.getChildren().flatMap(StatisticsPartsTest::walk));
+    }
+
+    @Autowired
+    private NutrientTargetService targetService;
+
+    @Test
+    void theNutrientsTabShowsTheGapsWithTheFoodsAndWhereANutrientCameFrom() throws Exception {
+        login();
+        targetService.setTarget(Nutrient.MAGNESIUM, 400.0, null, null);
+        Food seeds = new Food();
+        seeds.setName(uniqueName("pumpkin seeds"));
+        seeds = foodService.save(seeds);
+        foodService.setNutrients(seeds, Map.of(Nutrient.MAGNESIUM, 500.0), null);
+        for (int back = 1; back <= 3; back++) {
+            diaryService.log(LocalDate.now().minusDays(back), seeds, 20, null, null);
+            diaryDayService.setCompleted(LocalDate.now().minusDays(back), true);
+        }
+        StatisticsPart part = new StatisticsPart(null);
+        UI.getCurrent().add(part.create());
+        part.onTabSwitched();
+        part.getTabs().setSelectedTab(part.getNutrientsTab());
+
+        NutrientGapsPanel panel = part.getNutrients();
+        assertThat(panel.isVisible()).isTrue();
+        assertThat(part.getGraphs().isVisible()).isFalse();
+        List<String> texts = walk(panel.getGaps()).filter(c -> c instanceof Span).map(c -> ((Span) c).getText()).toList();
+        String name = seeds.getName();
+        assertThat(texts).anyMatch(text -> text.contains(name) && text.contains("20 g")
+                && text.contains("100 mg"));
+        // the first gap's nutrient is picked for the sources
+        assertThat(panel.getNutrient().getValue()).isEqualTo(Nutrient.MAGNESIUM);
+        assertThat(panel.getSources().getGenericDataView().getItems().toList()).singleElement()
+                .satisfies(source -> assertThat(source.share()).isEqualTo(1.0));
     }
 
     @Test
@@ -122,7 +156,7 @@ class StatisticsPartsTest extends PlatformUITestBase {
         login();
         StatisticsPart part = new StatisticsPart(null);
         UI.getCurrent().add(part.create());
-        part.getTabs().setSelectedIndex(1);
+        part.getTabs().setSelectedIndex(2);
         ReviewsPanel reviews = part.getReviews();
         assertThat(reviews.isVisible()).isTrue();
         assertThat(part.getGraphs().isVisible()).isFalse();

@@ -37,7 +37,8 @@ Dependencies: `NomdApp` depends on `NomdProtocol` and `NomdClient`; `NomdClient`
 tested without a phone lives in `NomdClient` (it builds on the Mac), so `NomdApp` stays a thin layer of views. The root is a
 `TabView`: Diary, Foods, Statistics and More (supplements, kitchenware, the weighing calculator, body and daily energy, targets, Apple
 Health). Statistics (`ProfileViews`) draws the server's analysis of the weight trend (`WeightTrendSection`, `TrendWeeksView`
-from `GET /statistics/trend`); the app computes no trend of its own.
+from `GET /statistics/trend`) and the nutrient gaps (`NutrientGapsView`, `NutrientSourcesView`, from `GET /statistics/gaps` and
+`/statistics/sources`); the app computes no trend or gap of its own.
 
 ## NomdProtocol: generated
 

@@ -2240,3 +2240,35 @@
     font-size: var(--lumo-font-size-l);
     font-weight: 600;
 }
+
+/* Statistics → Nutrients: the gaps and the foods that would close them */
+.gap-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--lumo-space-m);
+}
+
+.gap-row {
+    display: grid;
+    grid-template-columns: minmax(8em, auto) 1fr;
+    align-items: baseline;
+    gap: 0 var(--lumo-space-m);
+}
+
+.gap-name {
+    font-weight: 600;
+}
+
+.gap-bar {
+    grid-column: 1 / -1;
+    margin: var(--lumo-space-xs) 0 0;
+}
+
+.gap-foods {
+    display: flex;
+    flex-direction: column;
+    gap: var(--lumo-space-xs);
+    padding-left: var(--lumo-space-m);
+    font-size: var(--lumo-font-size-s);
+    color: var(--lumo-secondary-text-color);
+}

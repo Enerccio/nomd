@@ -1387,6 +1387,21 @@ When a nutrient is low over a week, nomd suggests the foods and recipes **the us
 gap, ranked by the nutrient per usual portion and how often the user eats them ("magnesium: your usual 40 g of oats
 adds 55 mg"), rather than a generic list. The same ranking answers "what in my diary gives me the most sodium".
 
+**Built** (`StatisticsService.gaps` and `sources`, Statistics → Nutrients on the web (`NutrientGapsPanel`), the iPhone's
+Statistics → Nutrient gaps, `GET /statistics/gaps` and `/statistics/sources`, the MCP tools `nutrient_gaps` and
+`nutrient_sources`):
+
+- **A gap**: a nutrient whose target has a minimum (not energy; protein, carbohydrates, fat and fiber without one have the
+  diary's warning below them, `MacroTargets` of the profile's limit), eaten below it on average over the finished days of the last
+  7 days (14 or 30, at most 90 in the API); a finished day without a value of it ate none. It needs 3 finished days. The lowest
+  share of the minimum first.
+- **The foods**: those eaten (not planned) in the last 90 days. The usual amount is the amount and portion most of a food's
+  entries share (at least half of them), else the entry of the middle weight. A food is ranked by what its usual amount gives
+  times the square root of the days it was eaten (a daily food before a rare one), at most five, none that gives under 2 % of
+  the minimum. A supplement's kept values count.
+- **Sources**: a nutrient's amount by food over a range, every day (finished or not), planned entries not; its share of all of it.
+- **Not built yet**: own nutrients' targets, gaps against the upper limit (too much), labs next to intake.
+
 ### Body and daily energy (Settings → General)
 
 **Built** (`EnergyProfileService`, `EnergyCalculator`, the User section of the settings, `UserProfileSection`). The
@@ -1578,7 +1593,7 @@ The rules are in `CLAUDE.md`. The model id is not written into commit messages, 
 5. **Kitchen** (done): cookware (the kitchenware section, reading a piece from photos, a recipe weighed in a container), the weighing calculator (web and iOS), stored recipes as batches with what is left, logging by weighing what is left, their expiry hidden from the diary's search, and the language model gauging how long they keep.
 6. **Phone apps**: logging, scanner, calculator (done on iOS: every feature but the advanced settings), HealthKit (done: Apple Health read and nutrition written), Android.
 7. **Supplements and labs**: stacks with upper limits (done), blood tests (done: the Bloodwork tab, typed in or read from the lab's PDF or photos, markers graphed over time; the API, iPhone and links to intake later).
-8. **Analysis**: weight trend and energy estimate (done: Statistics on the web and iPhone, the API and MCP), nutrient gaps from the user's own food, labs next to intake,
+8. **Analysis**: weight trend and energy estimate (done: Statistics on the web and iPhone, the API and MCP), nutrient gaps from the user's own food (done: the same places), labs next to intake,
    correlations with sleep, HRV and weight.
 9. **AI evaluation of the day** (done): the diary's Evaluate sends the day to the language model with the user's
    prompt templates and tools to look into foods and recipes, and keeps its comment on the day; the diary's chat
