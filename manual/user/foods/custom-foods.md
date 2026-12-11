@@ -132,11 +132,13 @@ when you have them from another source, so that they count in the diary's totals
 [targets](../settings.md#nutrient-targets). The nutrients you added yourself in [My nutrients](../settings.md#my-nutrients)
 come last.
 
-A nutrient that can be measured in more than one unit has its unit as a button beside the value: a click switches to the next
-one, and the values of that nutrient are shown and typed in it from then on, everywhere. Masses go between g, mg and µg;
-vitamin D between IU, µg and mg (40 IU are 1 µg); vitamin A also in IU (1 IU is 0.3 µg); vitamin E also in IU of the natural
-form (1 IU is 0.67 mg) or of the synthetic one (0.45 mg). nomd keeps the values in the nutrient's own unit, so switching changes
-only how they are shown.
+A nutrient that can be measured in more than one unit has its unit beside the value as a small menu (the unit with an arrow):
+it opens the nutrient's units, and the one you pick is how that nutrient's values are shown and typed from then on, on every
+food and in the diary. Masses go between g, mg and µg; vitamin D between IU, µg and mg (40 IU are 1 µg); vitamin E also in IU
+of the natural form (1 IU is 0.67 mg) or of the synthetic one (0.45 mg). Vitamin A can be typed in IU too (1 IU is 0.3 µg, the
+factor of retinol, for a label that prints IU), but it is always shown in µg RAE: it counts the carotenes of plants as well,
+which the IU would turn into far too little. Retinol alone keeps its IU. nomd keeps the values in the nutrient's own unit,
+so switching changes only how they are shown.
 
 ## Saving
 
@@ -186,7 +188,8 @@ The model reads numbers, it does not guess them. It copies the label's values pe
 its energy in kcal or kJ, the barcode when its check digit fits, and the package as a portion. A food needs at least energy, fat,
 carbohydrates and protein to be made (a value you state counts as printed), and the model is asked to check its reading when they
 do not add up. Whatever else the label prints is read too: the kinds of fat, sugars, fiber, salt, and the vitamins and
-minerals, looked up in nomd's list of nutrients with their units (a vitamin D in µg becomes IU), and
+minerals, each with the unit the label prints beside it; nomd converts it into the nutrient's own unit (a vitamin D in µg
+becomes IU, a beta-carotene in mg becomes µg) and refuses a unit that does not fit the nutrient, and
 [your own nutrients](../settings.md#my-nutrients) when the label prints one of them. A supplement's label (tablets, capsules) makes a supplement with its values per piece, without energy and
 macronutrients, which is normal for one. A label rarely prints the vitamins and minerals of a plain food (meat, beans);
 copy them from the same food measured in the databases with

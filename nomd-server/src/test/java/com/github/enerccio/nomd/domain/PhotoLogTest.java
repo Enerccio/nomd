@@ -197,6 +197,41 @@ class PhotoLogTest extends NomdTestBase {
     }
 
     @Test
+    void labelValuesAreGivenInThePrintedUnitAndConvertedByNomd() throws Exception {
+        login();
+        AI ai = createAI();
+        String name = uniqueName("Multivitamin tablets");
+        String wrong = uniqueName("Vitamin C drops");
+        llm.enqueue(MockLLMResponse.toolCall("create_food", "{\"food\": {\"name\": \"" + wrong + "\", "
+                        + "\"supplement\": true, \"unitName\": \"drop\", "
+                        + "\"values\": [{\"nutrient\": \"vitamin_c\", \"value\": 80, \"unit\": \"IU\"}]}}"),
+                MockLLMResponse.toolCall("create_food", "{\"food\": {\"name\": \"" + name + "\", "
+                        + "\"supplement\": true, \"unitName\": \"tablet\", \"values\": ["
+                        + "{\"nutrient\": \"vitamin_a\", \"value\": 800, \"unit\": \"µg\"}, "
+                        + "{\"nutrient\": \"beta_carotene\", \"value\": 0.2, \"unit\": \"mg\"}, "
+                        + "{\"nutrient\": \"vitamin_d\", \"value\": 5, \"unit\": \"µg\"}, "
+                        + "{\"nutrient\": \"selenium\", \"value\": 55, \"unit\": \"mcg\"}, "
+                        + "{\"nutrient\": \"vitamin_e\", \"value\": 12, \"unit\": \"mg\"}, "
+                        + "{\"nutrient\": \"calcium\", \"value\": 162}]}}"),
+                MockLLMResponse.text("Created it."));
+
+        DiaryAssistantService.PhotoAnswer answer = assistantService.logFromPhotos(ai, DAY, List.of(photo("pills")),
+                List.of(), (n, a) -> { }, () -> false);
+
+        // vitamin C has no IU: refused, nothing made of it
+        assertThat(answer.created()).extracting(Food::getName).containsExactly(name);
+        Map<Nutrient, Double> values = foodService.getNutrients(answer.created().getFirst());
+        assertThat(values.get(Nutrient.VITAMIN_A)).isCloseTo(800, within(1e-9));
+        assertThat(values.get(Nutrient.BETA_CAROTENE)).isCloseTo(200, within(1e-9));
+        assertThat(values.get(Nutrient.VITAMIN_D)).isCloseTo(200, within(1e-9));
+        assertThat(values.get(Nutrient.SELENIUM)).isCloseTo(55, within(1e-9));
+        assertThat(values.get(Nutrient.VITAMIN_E)).isCloseTo(12, within(1e-9));
+        assertThat(values.get(Nutrient.CALCIUM)).isCloseTo(162, within(1e-9));
+        assertThat(llm.getCompletionRequests().get(1).getMessages("tool").getFirst())
+                .contains("Nothing was created").contains("vitamin_c cannot be given in 'IU'");
+    }
+
+    @Test
     void aSupplementGetsTheWeightOfOneUnitAndPortionsOfUnits() throws Exception {
         login();
         AI ai = createAI();
@@ -552,7 +587,7 @@ class PhotoLogTest extends NomdTestBase {
                 (n, a) -> { }, () -> false);
 
         String codes = llm.getCompletionRequests().get(1).getMessages("tool").getFirst();
-        assertThat(codes).contains("- vitamin_c: ").contains("- vitamin_d: ").contains("IU").contains("1 µg = 40 IU")
+        assertThat(codes).contains("- vitamin_c: ").contains("- vitamin_d: ").contains("IU").contains("never convert")
                 .contains("- " + own.getCode() + ": hyaluronic acid, mg");
         String code = own.getCode();
         assertThat(answer.created()).singleElement().satisfies(food -> {

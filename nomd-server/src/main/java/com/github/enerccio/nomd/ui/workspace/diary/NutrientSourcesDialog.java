@@ -95,7 +95,7 @@ public class NutrientSourcesDialog extends Dialog {
         } catch (Exception e) {
             // the unit stored
         }
-        unit = InputUnit.find(nutrient.getCode(), nutrient.getUnit(),
+        unit = InputUnit.findShown(nutrient.getCode(), nutrient.getUnit(),
                 setting == null ? null : setting.getInputUnit(nutrient.getCode()));
         int unknownFoods = 0;
         for (DiaryTable.Row row : rows) {

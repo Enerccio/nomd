@@ -26,6 +26,7 @@ import com.github.enerccio.nomd.domain.assistant.LabTools;
 import com.github.enerccio.nomd.domain.assistant.DiaryTemplateData;
 import com.github.enerccio.nomd.domain.assistant.DiaryTools;
 import com.github.enerccio.nomd.domain.assistant.LabelTools;
+import com.github.enerccio.nomd.domain.assistant.LabelUnits;
 import com.github.enerccio.nomd.domain.assistant.MicroTools;
 import com.github.enerccio.nomd.domain.assistant.PhotoTools;
 import com.github.enerccio.nomd.domain.assistant.RecipeTools;
@@ -39,6 +40,7 @@ import com.github.enerccio.nomd.domain.collections.MatchMethod;
 import com.github.enerccio.nomd.domain.collections.Provenance;
 import com.github.enerccio.nomd.domain.model.Amounts;
 import com.github.enerccio.nomd.domain.collections.Nutrient;
+import com.github.enerccio.nomd.domain.collections.NutrientUnit;
 import com.github.enerccio.nomd.domain.label.Carbs;
 import com.github.enerccio.nomd.domain.model.DiaryOrder;
 import com.github.enerccio.nomd.domain.model.MealGroup;
@@ -1328,9 +1330,9 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
         Double salt = null;
         List<String> unknown = new ArrayList<>();
         Map<String, Double> ownValues = new HashMap<>();
-        Set<String> ownCodes = new HashSet<>();
+        Map<String, NutrientUnit> ownUnits = new HashMap<>();
         for (OwnNutrient nutrient : ownNutrientService.findOwn()) {
-            ownCodes.add(nutrient.getCode());
+            ownUnits.put(nutrient.getCode(), nutrient.getUnit());
         }
         for (LabelTools.LabelValue value : given == null ? List.<LabelTools.LabelValue>of() : given) {
             if (value == null || value.nutrient() == null || value.value() == null) {
@@ -1340,18 +1342,21 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
                 throw new IllegalArgumentException(value.nutrient() + " is negative");
             }
             String code = value.nutrient().strip().toLowerCase(Locale.ROOT);
-            double scaled = value.value() * basis / per;
+            double scale = basis / per;
+            // the value in the unit the label prints, turned into the one nomd keeps
             switch (code) {
-                case "energy_kj", "kj" -> kj = scaled;
-                case "salt" -> salt = scaled;
+                case "energy_kj", "kj" -> kj = LabelUnits.kilojoules(value.value(), value.unit()) * scale;
+                case "salt" -> salt = LabelUnits.saltGrams(value.value(), value.unit()) * scale;
                 default -> {
                     Nutrient nutrient = Nutrient.ofCode(code);
-                    if (nutrient == null && ownCodes.contains(code)) {
-                        ownValues.put(code, scaled);
+                    if (nutrient == null && ownUnits.containsKey(code)) {
+                        ownValues.put(code, LabelUnits.toStored(code, ownUnits.get(code), value.value(),
+                                value.unit()) * scale);
                     } else if (nutrient == null) {
                         unknown.add(value.nutrient());
                     } else {
-                        values.put(nutrient, scaled);
+                        values.put(nutrient, LabelUnits.toStored(code, nutrient.getUnit(), value.value(),
+                                value.unit()) * scale);
                     }
                 }
             }
@@ -1371,8 +1376,8 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
 
     /** The catalog's nutrients with their codes and units, then the user's own, for the model reading a label. */
     private String nutrientCodesText() throws Exception {
-        StringBuilder text = new StringBuilder("Give each value in the unit here; convert when the label prints "
-                + "another (1 g = 1000 mg = 1,000,000 µg; vitamin D: 1 µg = 40 IU). A vitamin or mineral counts by its "
+        StringBuilder text = new StringBuilder("Give each value with the number and the unit the label prints "
+                + "(µg, mg, g, IU): never convert, nomd turns it into the unit below. A vitamin or mineral counts by its "
                 + "elemental amount when the label prints it. energy_kj (kJ) and salt (g) are taken as well.\n");
         for (Nutrient nutrient : Nutrient.values()) {
             text.append("- ").append(nutrient.getCode()).append(": ").append(name(nutrient)).append(", ")
@@ -1652,7 +1657,9 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
 
     /** What the model is told about a food it created: its values, and a doubt when the energy does not add up. */
     private String createdText(Food food) throws Exception {
-        StringBuilder text = new StringBuilder("Created the user's food ").append(details(food));
+        StringBuilder text = new StringBuilder("Created the user's food ").append(details(food))
+                .append("\nCompare each value above with the label, number and unit; correct_food fixes one read "
+                        + "wrong.");
         Map<Nutrient, Double> values = foodService.getNutrients(food);
         // the carbohydrates are the total: without the fiber 4 kcal/g, the fiber 2
         Double available = Carbs.available(values);

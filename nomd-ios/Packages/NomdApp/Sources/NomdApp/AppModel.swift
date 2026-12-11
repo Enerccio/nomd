@@ -276,6 +276,12 @@ public final class AppModel {
         catalog?.nutrients.first { $0.code == code }?.units ?? []
     }
 
+    /// The units a value only shown may be in: those it is typed in but vitamin A's IU, whose retinol factor turns the
+    /// carotenes of plants into far too few (retinol alone keeps its IU).
+    public func shownUnits(_ code: String) -> [InputUnit] {
+        inputUnits(code).filter { !(code == "vitamin_a" && $0.key == "iu") }
+    }
+
     /// Picks the unit a nutrient's values are shown and typed in.
     public func setInputUnit(_ code: String, _ unit: InputUnit) {
         if inputUnits(code).first?.key == unit.key {
@@ -292,7 +298,7 @@ public final class AppModel {
     /// A stored value of a nutrient as shown: in its picked unit, with the unit's symbol.
     public func nutrientValue(_ code: String, _ stored: Double?) -> String {
         _ = unitsChanged
-        if let unit = inputUnit(code) {
+        if let unit = inputUnit(code), shownUnits(code).contains(where: { $0.key == unit.key }) {
             return Format.number(stored.map { $0 / unit.toStored }) + " " + unit.symbol
         }
         return Format.number(stored) + " " + nutrientUnit(code)

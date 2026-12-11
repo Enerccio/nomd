@@ -13,6 +13,8 @@ import com.github.enerccio.nomd.loc.NM_L;
 import com.github.enerccio.nomd.ui.NomdCssStyles;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
+import com.vaadin.flow.component.contextmenu.ContextMenu;
+import com.vaadin.flow.component.contextmenu.MenuItem;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.VaadinIcon;
@@ -140,6 +142,8 @@ public class NutrientDetails extends Div {
     private void render() {
         items.removeAll();
         int defined = 0;
+        // the user's own nutrients and the units picked, before any line is drawn in them
+        loadOwn();
         for (Nutrient nutrient : Nutrient.values()) {
             if (excluded.contains(nutrient)) {
                 continue;
@@ -152,7 +156,6 @@ public class NutrientDetails extends Div {
                 items.add(editable ? field(nutrient) : line(nutrient));
             }
         }
-        loadOwn();
         for (OwnNutrient nutrient : own) {
             boolean known = ownValues.get(nutrient.getCode()) != null;
             if (known) {
@@ -245,7 +248,9 @@ public class NutrientDetails extends Div {
                     @APIParameter(name = "depth", type = int.class),
                     @APIParameter(name = "get", type = Supplier.class),
                     @APIParameter(name = "set", type = Consumer.class)},
-            locals = {@APILocals(name = "unit", type = InputUnit.class),
+            locals = {@APILocals(name = "key", type = String.class),
+                    @APILocals(name = "units", type = List.class),
+                    @APILocals(name = "unit", type = InputUnit.class),
                     @APILocals(name = "name", type = Span.class),
                     @APILocals(name = "amount", type = Double.class),
                     @APILocals(name = "line", type = Div.class),
@@ -253,7 +258,10 @@ public class NutrientDetails extends Div {
                     @APILocals(name = "field", type = FormulaField.class)})
     private Div item(String code, String label, NutrientUnit stored, int depth, Supplier<Double> get,
                      Consumer<Double> set) {
-        InputUnit unit = InputUnit.find(code, stored, setting == null ? null : setting.getInputUnit(code));
+        String key = setting == null ? null : setting.getInputUnit(code);
+        // a value only shown is never in vitamin A's IU (InputUnit.shownIn); a field takes every unit
+        List<InputUnit> units = set == null ? InputUnit.shownIn(code, stored) : InputUnit.of(code, stored);
+        InputUnit unit = set == null ? InputUnit.findShown(code, stored, key) : InputUnit.find(code, stored, key);
         Span name = new Span(label);
         name.addClassName(NomdCssStyles.NUTRITION_LABEL_NAME);
         Double amount = get.get();
@@ -263,14 +271,14 @@ public class NutrientDetails extends Div {
                     unit.symbol(), loc.getLocale()));
             value.addClassName(NomdCssStyles.NUTRITION_LABEL_VALUE);
             line = new Div(name, value);
-            if (InputUnit.of(code, stored).size() > 1) {
-                line.add(unitSwitch(code, stored, unit));
+            if (units.size() > 1) {
+                line.add(unitSwitch(code, units, unit));
             }
         } else {
             FormulaField field = new FormulaField();
             field.addThemeName("small");
             field.setMin(0);
-            field.setSuffixComponent(InputUnit.of(code, stored).size() > 1 ? unitSwitch(code, stored, unit)
+            field.setSuffixComponent(units.size() > 1 ? unitSwitch(code, units, unit)
                     : new Span(unit.symbol()));
             field.setValueChangeMode(ValueChangeMode.LAZY);
             field.addClassName(NomdCssStyles.NUTRIENT_DETAILS_FIELD);
@@ -288,32 +296,52 @@ public class NutrientDetails extends Div {
         return line;
     }
 
-    /** The unit as a button: a click goes on to the nutrient's next unit, remembered for the user. */
+    /**
+     * The unit as a button that opens the nutrient's units to pick one: the pick is remembered for the user, for every
+     * food and the diary (a click alone changes nothing).
+     */
     @PublicAPI(from = "0.1.0",
             returns = @APIReturn(type = Button.class),
             parameters = {@APIParameter(name = "code", type = String.class),
-                    @APIParameter(name = "stored", type = NutrientUnit.class),
+                    @APIParameter(name = "units", type = List.class),
                     @APIParameter(name = "current", type = InputUnit.class)},
-            locals = {@APILocals(name = "units", type = List.class),
-                    @APILocals(name = "button", type = Button.class)})
-    private Button unitSwitch(String code, NutrientUnit stored, InputUnit current) {
-        List<InputUnit> units = InputUnit.of(code, stored);
-        Button button = new Button(current.symbol());
+            locals = {@APILocals(name = "button", type = Button.class),
+                    @APILocals(name = "menu", type = ContextMenu.class),
+                    @APILocals(name = "choice", type = InputUnit.class),
+                    @APILocals(name = "item", type = MenuItem.class)})
+    private Button unitSwitch(String code, List<InputUnit> units, InputUnit current) {
+        Button button = new Button(current.symbol(), VaadinIcon.CHEVRON_DOWN_SMALL.create());
+        button.setIconAfterText(true);
         button.addThemeVariants(ButtonVariant.LUMO_TERTIARY_INLINE, ButtonVariant.LUMO_SMALL);
         button.addClassName(NomdCssStyles.NUTRIENT_UNIT_SWITCH);
         button.setTooltipText(loc.getValue(NM_L.MSG_UNIT_SWITCH_HINT));
-        button.addClickListener(e -> {
-            InputUnit next = units.get((units.indexOf(current) + 1) % units.size());
-            try {
-                UserSetting fresh = settingService.getOrCreate(UserSetting.class);
-                fresh.setInputUnit(code, next == units.getFirst() ? null : next.key());
-                setting = (UserSetting) settingService.save(fresh);
-            } catch (Exception ex) {
-                return;
-            }
-            render();
-        });
+        ContextMenu menu = new ContextMenu(button);
+        menu.setOpenOnClick(true);
+        for (InputUnit choice : units) {
+            MenuItem item = menu.addItem(choice.symbol(), e -> pickUnit(code, units, choice));
+            item.setCheckable(true);
+            item.setChecked(choice.key().equals(current.key()));
+        }
         return button;
+    }
+
+    /** Remembers the unit picked for the nutrient (none for the stored one) and shows the values in it. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "code", type = String.class),
+                    @APIParameter(name = "units", type = List.class),
+                    @APIParameter(name = "choice", type = InputUnit.class)},
+            locals = {@APILocals(name = "fresh", type = UserSetting.class),
+                    @APILocals(name = "e", type = Exception.class)})
+    private void pickUnit(String code, List<InputUnit> units, InputUnit choice) {
+        try {
+            UserSetting fresh = settingService.getOrCreate(UserSetting.class);
+            fresh.setInputUnit(code, choice.key().equals(units.getFirst().key()) ? null : choice.key());
+            setting = (UserSetting) settingService.save(fresh);
+        } catch (Exception e) {
+            return;
+        }
+        render();
     }
 
     private static int depth(Nutrient nutrient) {

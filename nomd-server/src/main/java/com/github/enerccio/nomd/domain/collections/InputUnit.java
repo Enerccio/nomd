@@ -6,7 +6,7 @@ import java.util.List;
 /**
  * A unit a nutrient's value may be typed and shown in, other than the one it is stored in: the masses (g, mg, µg) of a
  * nutrient stored by mass, and international units where they convert (vitamin D: 1 µg = 40 IU; vitamin A as retinol:
- * 1 IU = 0.3 µg; vitamin E: 1 IU = 0.67 mg natural, 0.45 mg synthetic). Vitamin D is stored in IU, so it is typed in
+ * 1 IU = 0.3 µg, for typing only: see {@link #shownIn}; vitamin E: 1 IU = 0.67 mg natural, 0.45 mg synthetic). Vitamin D is stored in IU, so it is typed in
  * µg or mg as well.
  *
  * @param key     the stable key remembered in the user's settings ({@code g}, {@code mg}, {@code ug}, {@code iu},
@@ -48,7 +48,28 @@ public record InputUnit(String key, String symbol, double toStored) {
 
     /** The unit of the key among the nutrient's, else the stored one. */
     public static InputUnit find(String code, NutrientUnit stored, String key) {
-        List<InputUnit> units = of(code, stored);
+        return pick(of(code, stored), key);
+    }
+
+    /**
+     * The units a value is shown in when it is not typed (a food's value, a day's total): those it is typed in but
+     * vitamin A's IU. Vitamin A counts retinol and the carotenes of plants together, and the retinol factor of its IU
+     * turns the carotenes into far too few; retinol alone keeps its IU, which is exact.
+     */
+    public static List<InputUnit> shownIn(String code, NutrientUnit stored) {
+        List<InputUnit> units = new ArrayList<>(of(code, stored));
+        if (Nutrient.VITAMIN_A.getCode().equals(code)) {
+            units.removeIf(unit -> unit.key().equals("iu"));
+        }
+        return units;
+    }
+
+    /** The unit of the key among those the nutrient is shown in, else the stored one. */
+    public static InputUnit findShown(String code, NutrientUnit stored, String key) {
+        return pick(shownIn(code, stored), key);
+    }
+
+    private static InputUnit pick(List<InputUnit> units, String key) {
         for (InputUnit unit : units) {
             if (unit.key().equals(key)) {
                 return unit;

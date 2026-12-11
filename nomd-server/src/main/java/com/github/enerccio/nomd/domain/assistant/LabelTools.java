@@ -19,8 +19,9 @@ public interface LabelTools {
                     + "polyunsaturated, trans, carbs, sugars, added_sugars, sugar_alcohol, starch, fiber, protein, salt "
                     + "(grams of salt), sodium (mg), cholesterol (mg), or another code from nutrient_codes (vitamins, "
                     + "minerals, the user's own nutrients)") String nutrient,
-            @JsonPropertyDescription("The number as the label prints it, in the nutrient's unit (nutrient_codes gives "
-                    + "it; convert when the label prints another one)") Double value) {
+            @JsonPropertyDescription("The number exactly as the label prints it, never converted") Double value,
+            @JsonPropertyDescription("The unit the label prints beside the number: g, mg, µg (mcg), IU, kcal or kJ "
+                    + "('IU natural' or 'IU synthetic' for vitamin E); nomd converts it") String unit) {
     }
 
     /** A portion of a new food. */
@@ -102,10 +103,10 @@ public interface LabelTools {
     void findBarcode(FunctionContinuation continuation,
                      @LLMParam(description = "The barcode's digits") String barcode);
 
-    @LLMFunction(name = "nutrient_codes", description = "Every nutrient nomd keeps, with its code and unit: vitamins, "
+    @LLMFunction(name = "nutrient_codes", description = "Every nutrient nomd keeps, with its code: vitamins, "
             + "minerals and the rest beyond a label's usual lines, then the user's own nutrients (codes own_...). Call it "
-            + "when a label (or a supplement's) prints such values, so that each goes into create_food with its code, "
-            + "in its unit.")
+            + "when a label (or a supplement's) prints such values, so that each goes into create_food with its code "
+            + "and the unit the label prints.")
     void nutrientCodes(FunctionContinuation continuation);
 
     @LLMFunction(name = "correct_food", description = "Corrects a food that search_foods or find_barcode found "

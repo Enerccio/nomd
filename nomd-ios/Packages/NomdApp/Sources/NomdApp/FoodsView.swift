@@ -210,7 +210,7 @@ struct FoodDetailView: View {
                     ForEach(values, id: \.code) { value in
                         ValueRow(title: model.nutrientName(value.code), value: model.nutrientValue(value.code, value.value))
                             .contextMenu {
-                                ForEach(model.inputUnits(value.code), id: \.key) { unit in
+                                ForEach(model.shownUnits(value.code), id: \.key) { unit in
                                     Button(unit.symbol) { model.setInputUnit(value.code, unit) }
                                 }
                             }

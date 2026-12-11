@@ -180,7 +180,8 @@ public final class DiaryPrompts {
             Give the values exactly as printed (per 100 g, or perGrams for a table per serving only), energy in kcal \
             (energy_kj when only kJ is printed), salt as salt; leave out what the label does not print. When it \
             prints vitamins, minerals or other nutrients beyond the usual lines, call `nutrient_codes` once for their \
-            codes and units and give them too, converted to those units. Give the \
+            codes and give them too, each with the unit the label prints (µg, mg, IU): never convert, nomd does. \
+            A value the label prints is never 0. Give the \
             barcode only when all its digits are readable, and the package weight as the portion '1 package'; give \
             `photo`, the number of the photo that shows the product's front best (the food keeps it). Before \
             creating, search by the brand alone and by the product's name in other words or languages too; never \
@@ -253,7 +254,8 @@ public final class DiaryPrompts {
             Give the values exactly as printed (per 100 g, or perGrams for a table per serving only), energy in kcal \
             (energy_kj when only kJ is printed), salt as salt; leave out what the label does not print. When it \
             prints vitamins, minerals or other nutrients beyond the usual lines, call `nutrient_codes` once for their \
-            codes and units and give them too, converted to those units. Give the \
+            codes and give them too, each with the unit the label prints (µg, mg, IU): never convert, nomd does. \
+            A value the label prints is never 0. Give the \
             barcode only when all its digits are readable, and the package weight as the portion '1 package'; give \
             `photo`, the number of the photo that shows the product's front best (the food keeps it). Before \
             creating, search by the brand alone and by the product's name in other words or languages too; never \
