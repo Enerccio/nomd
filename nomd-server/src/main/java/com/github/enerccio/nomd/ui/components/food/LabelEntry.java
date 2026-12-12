@@ -2,6 +2,7 @@ package com.github.enerccio.nomd.ui.components.food;
 
 import com.github.enerccio.llm.commons.domain.traits.*;
 import com.github.enerccio.llm.commons.loc.Localization;
+import com.github.enerccio.llm.commons.ui.JavascriptLibrary;
 import com.github.enerccio.nomd.domain.collections.Nutrient;
 import com.github.enerccio.nomd.domain.label.Carbs;
 import com.github.enerccio.nomd.domain.label.LabelItems;
@@ -64,6 +65,9 @@ public class LabelEntry extends Div {
         });
         fields.addClassName(NomdCssStyles.LABEL_ENTRY_FIELDS);
         add(basis, fields);
+        // Enter goes down the label, the energy's kJ to the fat: kcal follows the kJ
+        fields.addAttachListener(e -> JavascriptLibrary.enterMovesToNextRow(fields.getElement(),
+                "." + NomdCssStyles.LABEL_ENTRY_LINE, "." + NomdCssStyles.LABEL_ENTRY_FIELD));
     }
 
     /** Whether the food's carbohydrates are without fiber (a European label's, the fiber unknown): see {@link Carbs}. */

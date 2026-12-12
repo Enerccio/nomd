@@ -85,7 +85,8 @@ either way.
 ### Entering the values
 
 For a food of yours, next to the label are the fields **Enter values**: one for each line of the label, in the same order and
-indentation. Write what the package says.
+indentation. Write what the package says. **Enter** moves to the next line (on the European label from kJ to the fat),
+with its value selected, so a label is typed top to bottom without the mouse.
 
 - Choose first what the numbers on the package are **per**: **per 100 g**, or per the selected portion. It is
   remembered. European packages give per 100 g, American ones per serving: pick the portion that is the serving, with its weight
