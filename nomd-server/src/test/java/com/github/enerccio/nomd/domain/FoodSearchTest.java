@@ -103,12 +103,19 @@ class FoodSearchTest extends NomdTestBase {
     void ownFoodsComeFirstAndOthersStayHidden() throws Exception {
         loginAdmin();
         String tag = tag();
-        Food shared = shared(tag + " bread");
+        Food shared = shared(tag + " bread, white");
         login();
         Food own = new Food();
-        own.setName(tag + " bread from the bakery");
+        own.setName(tag + " bread, from the bakery");
         own = foodService.save(own);
+        // names as good: the own one first
         assertThat(foodService.search(tag + " bread", 10)).extracting(Food::getId).containsExactly(own.getId(), shared.getId());
+        // a name that is the text before one that says what kind
+        Food sourdough = new Food();
+        sourdough.setName(tag + " bread sourdough");
+        sourdough = foodService.save(sourdough);
+        assertThat(foodService.search(tag + " bread", 10)).extracting(Food::getId)
+                .containsExactly(own.getId(), shared.getId(), sourdough.getId());
         // candidates for matching are shared foods only: the reference databases' first, then the shared foods made
         // here (any word counts, so other tests' breads come too)
         assertThat(foodService.findSharedCandidates(tag + " bread", 50)).extracting(Food::getId)

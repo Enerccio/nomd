@@ -762,9 +762,12 @@ Extensions) and nomd's Food databases; **Update** works with the update watcher 
   meals of tomorrow can be logged ahead; the add dialog names the day.
 - **The food search** (`FoodService.search`: the diary's Add food, a recipe's ingredients, supplements, the API and the
   model's tools): the user's own foods and the database foods they logged first, the best match first (the name is
-  the text, then starts with it, then the rest) and among matches as good the latest used (logged last, or made last
-  for an own food: recipes of a dated name come newest first), then the most logged; then the stored database foods
-  never logged, then the reference databases' matches. The food tables (Recipes, Custom foods, Food database) sort by
+  the text, then is about it: the text and no other word follows, "Egg, whole, raw"; then starts with it as the
+  kind of something else, "Egg spread"; then the rest; "egg" never matches "Eggplant" by its name) and among matches as
+  good the latest used (logged last, or made last for an own food: recipes of a dated name come newest first), then the
+  most logged; then the stored database foods never logged, then the reference databases' matches. The foods the text
+  names (the name is it or about it) come before the others: the stored ones, then the first five such of the reference
+  databases (`FoodServiceImpl.nameFirst`), so a one-word search finds the food before recipes that only contain it. The food tables (Recipes, Custom foods, Food database) sort by
   any column and keep each table's sort in the user's settings (`UserSetting.foodSorts`); the search does not follow
   them (a table sort by energy or brand does not help typing).
 - The **table** (a TreeGrid): Biometrics first (only biometrics; the day's biometrics are those of the calendar day,

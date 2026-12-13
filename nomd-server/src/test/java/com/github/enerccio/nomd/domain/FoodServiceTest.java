@@ -91,7 +91,7 @@ class FoodServiceTest extends NomdTestBase {
         assertThat(shared.isShared()).isTrue();
 
         login();
-        Food own = food(shared.getName() + " own", Map.of());
+        Food own = food(shared.getName() + ", own", Map.of());
         assertThat(foodService.search(shared.getName(), 10)).extracting(Food::getId)
                 .containsExactly(own.getId(), shared.getId());
         assertThat(foodService.findByBarcode("4000000000001")).extracting(Food::getId).containsExactly(shared.getId());

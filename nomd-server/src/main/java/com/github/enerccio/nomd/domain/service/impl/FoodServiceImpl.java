@@ -86,15 +86,15 @@ public class FoodServiceImpl extends ExtendableServiceImpl<Food, FoodRepository>
         // a barcode typed in: the foods with it first
         List<Food> barcoded = isBarcode(text) ? findByBarcode(text) : List.of();
         // the user's own and the stored shared foods (the used ones of the databases) first, then the databases'
-        List<Food> found = merge(limit, barcoded, byUse(text, getRepository().findRanked(currentUser, query, false, window)),
-                reference(referenceStore.search(query, limit)));
+        List<Food> found = merge(limit, barcoded, nameFirst(text, byUse(text, getRepository().findRanked(currentUser,
+                query, false, window)), reference(referenceStore.search(query, limit))));
         if (found.isEmpty()) {
             // a word no food has: perhaps mistyped
             String corrected = correctTypos(text);
             if (corrected != null) {
                 String fixed = FoodTextQuery.of(corrected, FoodTextQuery.Mode.ALL);
-                found = merge(limit, byUse(corrected, getRepository().findRanked(currentUser, fixed, false, window)),
-                        reference(referenceStore.search(fixed, limit)));
+                found = merge(limit, nameFirst(corrected, byUse(corrected, getRepository().findRanked(currentUser, fixed,
+                        false, window)), reference(referenceStore.search(fixed, limit))));
             }
             if (found.isEmpty()) {
                 found = fallback(corrected == null ? text : corrected, limit, false);
@@ -199,7 +199,7 @@ public class FoodServiceImpl extends ExtendableServiceImpl<Food, FoodRepository>
         Map<Food, java.time.LocalDate> lastUse = new java.util.IdentityHashMap<>();
         for (Food food : found) {
             String name = plain(food.getName());
-            tiers.put(food, plain.isEmpty() || name.equals(plain) ? 0 : name.startsWith(plain) ? 1 : 2);
+            tiers.put(food, plain.isEmpty() ? 0 : nameTier(plain, name));
             DiaryEntryRepository.Usage used = food.getId() == null ? null : usage.get(food.getId());
             java.time.LocalDate last = used == null ? null : used.lastDay();
             if (food.getOwner() != null && food.getCreation() != null) {
@@ -224,6 +224,68 @@ public class FoodServiceImpl extends ExtendableServiceImpl<Food, FoodRepository>
                 }, java.util.Comparator.reverseOrder()));
         ordered.addAll(unused);
         return ordered;
+    }
+
+    /** How many database foods named by the text come before the stored foods whose name only contains it. */
+    static final int NAMED_FIRST = 5;
+
+    /**
+     * The stored foods (in their order) and the databases' foods (in theirs), the foods the text names first (the name
+     * is the text, or the text is what the name is about: Egg, whole, raw): the stored ones, then the first
+     * {@value #NAMED_FIRST} such database foods, the name that is the text first; then the rest ("egg" finds Egg, whole,
+     * raw before the Egg spread and the recipes with an egg somewhere in their name).
+     */
+    @SuppressWarnings("unchecked")
+    static List<Food> nameFirst(String text, List<Food> stored, List<Food> shared) {
+        String plain = plain(text);
+        if (plain.isEmpty()) {
+            return merge(0, stored, shared);
+        }
+        List<Food> named = new ArrayList<>();
+        List<Food> rest = new ArrayList<>();
+        for (Food food : stored) {
+            (nameTier(plain, plain(food.getName())) < 2 ? named : rest).add(food);
+        }
+        List<Food> sharedNamed = new ArrayList<>();
+        for (Food food : shared) {
+            if (sharedNamed.size() < NAMED_FIRST && nameTier(plain, plain(food.getName())) < 2) {
+                sharedNamed.add(food);
+            }
+        }
+        sharedNamed.sort(Comparator.comparingInt(food -> nameTier(plain, plain(food.getName()))));
+        return merge(0, named, sharedNamed, rest, shared);
+    }
+
+    /**
+     * 0: the name is the text (or its plural, "eggs" for "egg", or singular); 1: the name is about it, the text as its
+     * first words followed by no other word ("Egg, whole, raw", "Eggs (10 pcs)", "Chili 2026-11-03"); 2: the text
+     * starts the name but a word follows, so it says what kind ("Egg spread"); 3: else ("Eggplant", "Omelette with
+     * egg"). Both {@link #plain}.
+     */
+    static int nameTier(String plain, String name) {
+        List<String> forms = new ArrayList<>(List.of(plain));
+        int space = plain.lastIndexOf(' ');
+        String last = plain.substring(space + 1);
+        String singular = FoodTextQuery.singular(last);
+        if (!singular.equals(last)) {
+            // "eggs" → egg, "tomatoes" → tomato, "berries" → berry
+            String stem = plain.substring(0, space + 1) + singular;
+            forms.add(last.endsWith("ies") ? stem + "y" : last.endsWith("oes") ? stem : plain.substring(0, plain.length() - 1));
+        }
+        int tier = 3;
+        for (String form : forms) {
+            for (String suffix : new String[] {"", "s", "es"}) {
+                String word = form + suffix;
+                if (name.equals(word)) {
+                    return 0;
+                }
+                if (name.startsWith(word) && !Character.isLetterOrDigit(name.charAt(word.length()))) {
+                    String after = name.substring(word.length()).stripLeading();
+                    tier = Math.min(tier, !after.isEmpty() && Character.isLetter(after.charAt(0)) ? 2 : 1);
+                }
+            }
+        }
+        return tier;
     }
 
     /** Lower case without diacritics and with single spaces, for comparing a name with the typed text. */

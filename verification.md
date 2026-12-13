@@ -160,3 +160,4 @@ is unverified, whatever wrote it.
 | `eec7090` |  | `claude-opus-5-5` | yes (auto) |
 | `6d249f9` |  | `claude-opus-5-5` | yes (auto) |
 | `a1701a4` |  | `claude-opus-5-5` | yes (auto) |
+| `60e720c` |  | `claude-opus-5-5` | yes (auto) |
