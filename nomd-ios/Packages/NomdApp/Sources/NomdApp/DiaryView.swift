@@ -13,6 +13,12 @@ struct DiaryView: View {
     @State private var pickedDate = Date()
     /// Entries being moved to another meal (an entry, or a group of foods whole) and the meal they are in.
     @State private var moving: (ids: [String], from: String)?
+    /// Entries being dragged (an entry, or a group of foods whole), while the drag lasts.
+    @State private var dragging: [String]?
+    /// Where the meals' rows are on the screen, for the places to drop a dragged food between them.
+    @State private var rowFrames = RowFrames()
+    /// The entries a drag last asked for: they become `dragging` when the drag starts.
+    @State private var dragSource = DragSource()
     @Environment(\.scenePhase) private var scenePhase
 
     enum Sheet: Identifiable {
@@ -53,6 +59,16 @@ struct DiaryView: View {
             }
             .listStyle(.insetGrouped)
             .refreshable { await load() }
+            // while a food is dragged, places to drop it between the rows: over the list, since a list takes no drop
+            // inside it on iOS 27
+            .overlay {
+                if dragging != nil, let diary, !diary.completed {
+                    DropSlots(frames: rowFrames) { items, row, before in
+                        dropAt(items, row: row, before: before)
+                    }
+                }
+            }
+            .modifier(DragPhases(started: { dragging = dragSource.value }, ended: { dragging = nil }))
             .navigationTitle(diary.map { Days.title($0.day, today: $0.today) } ?? String(localized: "Diary"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { toolbar }
@@ -120,21 +136,24 @@ struct DiaryView: View {
             let rows = MealRow.rows(units) + (diary.completed ? [] : [.add])
             Section {
                 ForEach(rows) { row in
-                    switch row {
-                    case .add:
-                        Button {
-                            sheet = .add(group: group.key.isEmpty ? nil : group.key)
-                        } label: {
-                            Label("Add food", systemImage: "plus")
+                    Group {
+                        switch row {
+                        case .add:
+                            Button {
+                                sheet = .add(group: group.key.isEmpty ? nil : group.key)
+                            } label: {
+                                Label("Add food", systemImage: "plus")
+                            }
+                        case .single(let entry):
+                            entryRow(entry, group: group.key, inBundle: false, diary: diary)
+                        case .member(let entry):
+                            entryRow(entry, group: group.key, inBundle: true, diary: diary)
+                                .padding(.leading, 20)
+                        case .bundle(let key, let name, let members):
+                            bundleRow(key: key, name: name, members: members, group: group.key, diary: diary)
                         }
-                    case .single(let entry):
-                        entryRow(entry, group: group.key, inBundle: false, diary: diary)
-                    case .member(let entry):
-                        entryRow(entry, group: group.key, inBundle: true, diary: diary)
-                            .padding(.leading, 20)
-                    case .bundle(let key, let name, let members):
-                        bundleRow(key: key, name: name, members: members, group: group.key, diary: diary)
                     }
+                    .modifier(RowFrame(row: RowKey(group: group.key, row: row.id), frames: rowFrames))
                 }
                 .dropDestination(for: String.self) { items, offset in
                     // between a group's row and its last food: into the group
@@ -151,6 +170,7 @@ struct DiaryView: View {
                         groupMenu(entries, group: group.key, groups: allGroups)
                     }
                 }
+                .modifier(RowFrame(row: RowKey(group: group.key, row: RowKey.header), frames: rowFrames))
             }
         }
         if !diary.stacks.isEmpty || diary.entries.contains(where: { $0.fromStack == true }) {
@@ -300,7 +320,7 @@ struct DiaryView: View {
                 }
             }
             // held, the entry lifts and moves within its meal or into another (no menu: it would take the hold)
-            .draggable(EntryDrag.text(entry.id)) { EntryRow(entry: entry).padding().frame(width: 300) }
+            .onDrag { drag([entry.id]) } preview: { EntryRow(entry: entry).padding().frame(width: 300) }
     }
 
     /// A group of foods of a meal: its name and its calories; tapped it is changed, held it moves whole.
@@ -336,7 +356,9 @@ struct DiaryView: View {
                 .tint(.orange)
             }
         }
-        .draggable(EntryDrag.text(members.map(\.id))) { BundleRow(name: name, members: members).padding().frame(width: 300) }
+        .onDrag { drag(members.map(\.id)) } preview: {
+            BundleRow(name: name, members: members).padding().frame(width: 300)
+        }
     }
 
     /// The entries of a meal group (not the supplements' own), in their order.
@@ -529,6 +551,38 @@ struct DiaryView: View {
         }
     }
 
+    /// The item of entries dragged: on iOS 27 places to drop them over the rows show until the drag ends.
+    private func drag(_ ids: [String]) -> NSItemProvider {
+        // SwiftUI asks again when the drag ends: only the drag's start shows the places
+        dragSource.value = ids
+        return NSItemProvider(object: EntryDrag.text(ids) as NSString)
+    }
+
+    /// Entries dropped on a row of a meal, before it or after it (on its name: at its end): into a group of foods when the
+    /// place is before one of its foods, else among the meal's foods and groups. False when nothing was dragged from the
+    /// diary.
+    private func dropAt(_ items: [String], row: RowKey, before: Bool) -> Bool {
+        dragging = nil
+        let ids = EntryDrag.ids(items)
+        guard let diary, !diary.completed, !ids.isEmpty else { return false }
+        let units = EntryUnit.units(groupEntries(diary, row.group))
+        let rows = MealRow.rows(units) + [.add]
+        let offset: Int
+        if row.row == RowKey.header {
+            offset = rows.count - 1
+        } else if let index = rows.firstIndex(where: { $0.id == row.row }) {
+            offset = before ? index : index + 1
+        } else {
+            return false
+        }
+        if let into = MealRow.into(rows, offset) {
+            Task { await join(ids, into: row.group, units: units, bundle: into.bundle, at: into.index) }
+        } else {
+            Task { await arrange(ids, into: row.group, units: units, at: MealRow.unitOffset(rows, offset)) }
+        }
+        return true
+    }
+
     /// Moves entries (a group of foods whole) to the end of another meal.
     private func move(_ ids: [String], to group: String) async {
         guard let diary else { return }
@@ -642,6 +696,117 @@ enum EntryDrag {
         items.filter { $0.hasPrefix(prefix) }.flatMap { $0.dropFirst(prefix.count).split(separator: ",").map(String.init) }
     }
 }
+
+/// The entries a drag of the diary carries, kept without redrawing the diary.
+@MainActor
+final class DragSource {
+    var value: [String]?
+}
+
+/// Runs `started` when a drag in the view starts and `ended` when it ends, dropped or not (iOS 27; earlier nothing).
+private struct DragPhases: ViewModifier {
+    let started: () -> Void
+    let ended: () -> Void
+
+    func body(content: Content) -> some View {
+        if #available(iOS 27, *) {
+            content.onDragSessionUpdated { session in
+                switch session.phase {
+                case .initial: started()
+                case .ended, .dataTransferCompleted: ended()
+                default: break
+                }
+            }
+        } else {
+            content
+        }
+    }
+}
+
+/// A row of a meal in the diary's list.
+struct RowKey: Hashable {
+    /// The row of a meal's name.
+    static let header = "header"
+
+    let group: String
+    let row: String
+}
+
+/// Where the rows of the diary's list are on the screen (those shown), kept without redrawing the diary.
+@MainActor
+final class RowFrames {
+    var frames: [RowKey: CGRect] = [:]
+}
+
+/// Keeps the row's place on the screen in `frames` while it is shown.
+private struct RowFrame: ViewModifier {
+    let row: RowKey
+    let frames: RowFrames
+
+    func body(content: Content) -> some View {
+        content
+            .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { frames.frames[row] = $0 }
+            .onDisappear { frames.frames[row] = nil }
+    }
+}
+
+/// Over the diary's list while a food is dragged: each row's upper half takes it before the row, its lower half after
+/// it, a meal's name at the meal's end; a line shows where it goes.
+private struct DropSlots: View {
+    let frames: RowFrames
+    let dropped: ([String], RowKey, Bool) -> Bool
+    @State private var over: String?
+
+    private struct Slot: Identifiable {
+        let row: RowKey
+        let before: Bool
+        let rect: CGRect
+        var id: String { row.group + "|" + row.row + (before ? "|before" : "|after") }
+        var line: CGFloat { before ? rect.minY : rect.maxY }
+    }
+
+    var body: some View {
+        TimelineView(.animation(minimumInterval: 0.1)) { _ in
+            GeometryReader { geometry in
+                let slots = slots(geometry.frame(in: .global).origin)
+                ZStack(alignment: .topLeading) {
+                    ForEach(slots) { slot in
+                        Color.white.opacity(0.001)
+                            .frame(width: slot.rect.width, height: slot.rect.height)
+                            .position(x: slot.rect.midX, y: slot.rect.midY)
+                            .dropDestination(for: String.self) { items, _ in
+                                over = nil
+                                return dropped(items, slot.row, slot.before)
+                            } isTargeted: { targeted in
+                                if targeted { over = slot.id } else if over == slot.id { over = nil }
+                            }
+                    }
+                    if let slot = slots.first(where: { $0.id == over }) {
+                        Capsule()
+                            .fill(Color.accentColor)
+                            .frame(width: slot.rect.width - 32, height: 4)
+                            .position(x: slot.rect.midX, y: slot.line)
+                            .allowsHitTesting(false)
+                    }
+                }
+                .frame(width: geometry.size.width, height: geometry.size.height, alignment: .topLeading)
+            }
+        }
+    }
+
+    /// Two places per row shown, in the overlay's coordinates (`origin`: where the overlay is on the screen).
+    private func slots(_ origin: CGPoint) -> [Slot] {
+        frames.frames.flatMap { row, frame -> [Slot] in
+            let rect = frame.offsetBy(dx: -origin.x, dy: -origin.y)
+            if row.row == RowKey.header { return [Slot(row: row, before: false, rect: rect)] }
+            let half = rect.height / 2
+            return [Slot(row: row, before: true, rect: CGRect(x: rect.minX, y: rect.minY, width: rect.width, height: half)),
+                    Slot(row: row, before: false, rect: CGRect(x: rect.minX, y: rect.midY, width: rect.width, height: half))]
+        }
+        .sorted { $0.id < $1.id }
+    }
+}
+
 
 /// A row of a meal's list: an entry on its own, a group of foods, an entry under its group, or Add food at the end
 /// (a row of the list too, so that a meal without foods takes a food dropped on it).

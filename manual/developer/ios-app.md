@@ -42,6 +42,12 @@ editor, saved with the files. Statistics (`ProfileViews`) draws the server's ana
 from `GET /statistics/trend`) and the nutrient gaps (`NutrientGapsView`, `NutrientSourcesView`, from `GET /statistics/gaps` and
 `/statistics/sources`); the app computes no trend or gap of its own.
 
+Dragging in the diary: on iOS 27 a SwiftUI `List` takes no drop inside it (`dropDestination` and `onInsert` on its rows are
+never called), while a view outside it does. So `DiaryView` keeps the rows' places on the screen (`RowFrames`, without
+redrawing) and, while a drag lasts (`onDragSessionUpdated`, iOS 27), lays `DropSlots` over the list: each row's upper half
+drops before it, its lower half after it, a meal's name at its end. The `ForEach`'s own `dropDestination` stays for the
+earlier iOS versions.
+
 ## NomdProtocol: generated
 
 `NomdProtocol/Sources/NomdProtocol/Generated/*.swift` is written by `SwiftGenerator`

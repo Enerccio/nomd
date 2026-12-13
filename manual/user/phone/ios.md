@@ -67,7 +67,9 @@ The diary of a day, as a list. The arrows at the top move a day back and forward
 - Then each **meal group** of the day, its name with the weight of its foods (`460 g`) and its calories, with its entries and its **Add food** row. Tap an entry to change it: its amount (grams or a portion), the meal group and the time. The same
   screen has **Copy to another day or meal** and **Delete**; swiping an entry to the left shows **Delete** and **Move**, which
   lists the day's other meals and puts the entry at the end of the one you pick.
-  Hold an entry and drag it to put it elsewhere in its meal or into another meal (an empty meal takes it on its **Add food** row).
+  Hold an entry and drag it to put it elsewhere in its meal or into another meal: over the upper half of a row it goes
+  before that row, over the lower half after it, and a line shows where. Dropped on a meal's name or its **Add food** row, it
+  goes to the end of that meal (so an empty meal takes it too).
   Swiping an entry to the right shows **Copy**: pick a day (this one at first) and a meal (its own at first, for a second helping),
   and tick **Planned** to copy it as [planned](../diary/index.md#planned-food) food.
   A [planned](../diary/index.md#planned-food) entry is in italics with **Planned** under its name; swiping it to the right shows
