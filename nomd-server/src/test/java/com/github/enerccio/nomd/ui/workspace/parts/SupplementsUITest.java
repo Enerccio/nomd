@@ -145,6 +145,43 @@ class SupplementsUITest extends PlatformUITestBase {
     }
 
     @Test
+    @SuppressWarnings("unchecked")
+    void aGroupsCheckboxTicksWhatIsInIt() throws Exception {
+        login();
+        Food zinc = zinc();
+        DiaryEntry a = diaryService.log(DAY.plusDays(1), zinc, 1, null, null);
+        diaryService.log(DAY.plusDays(1), zinc, 2, null, null);
+        DiaryEntry c = diaryService.log(DAY.plusDays(1), zinc, 3, null, null);
+        diaryService.bundle(List.of(a, c), "Salad");
+        DiaryTable table = new DiaryTable().create();
+        UI.getCurrent().add(table);
+        table.show(DAY.plusDays(1), false, List.of(), false, diaryService.findDay(DAY.plusDays(1)), List.of(), List.of(),
+                List.of());
+        java.lang.reflect.Field field = DiaryTable.class.getDeclaredField("grid");
+        field.setAccessible(true);
+        com.vaadin.flow.component.treegrid.TreeGrid<DiaryTable.Row> grid =
+                (com.vaadin.flow.component.treegrid.TreeGrid<DiaryTable.Row>) field.get(table);
+        com.vaadin.flow.component.grid.GridMultiSelectionModel<DiaryTable.Row> model =
+                (com.vaadin.flow.component.grid.GridMultiSelectionModel<DiaryTable.Row>) grid.getSelectionModel();
+        DiaryTable.Row other = table.getRoots().getLast();
+        DiaryTable.Row salad = other.getChildren().getFirst();
+
+        // the meal's checkbox: the meal, its group of foods and every food
+        model.selectFromClient(other);
+        assertThat(table.selected()).hasSize(5);
+        // one food unticked: the groups it is in too
+        model.deselectFromClient(salad.getChildren().getFirst());
+        assertThat(table.selected()).containsExactly(salad.getChildren().getLast(), other.getChildren().getLast());
+        // the meal's checkbox again, then off: nothing
+        model.selectFromClient(other);
+        model.deselectFromClient(other);
+        assertThat(table.selected()).isEmpty();
+        // a group of foods' checkbox: it and its foods
+        model.selectFromClient(salad);
+        assertThat(table.selected()).containsExactly(salad, salad.getChildren().getFirst(), salad.getChildren().getLast());
+    }
+
+    @Test
     void targetsAreSavedAndAnUpperLimitPassedIsWarnedAbout() throws Exception {
         login();
         TargetsSection section = new TargetsSection();

@@ -179,7 +179,8 @@ A group is only in the diary: the foods stay as they are (to keep a dish with it
 ### Selecting
 
 A click selects a row; Ctrl-click (⌘-click on a Mac) adds a row to the selection or takes it away; the checkboxes select several
-rows too. What you select is counted in the [nutrition label](#what-you-selected) under the panel and is told to the
+rows too. The checkbox of a meal, of a group of foods, of Biometrics, Exercise or Supplements, or of a supplement stack ticks
+everything in it, and unticking it unticks all of it; unticking one food unticks the meal or group it is in. What you select is counted in the [nutrition label](#what-you-selected) under the panel and is told to the
 [chat](chat.md).
 
 ### Recipes in the diary

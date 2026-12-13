@@ -269,6 +269,12 @@ public class DiaryTable extends Div {
                 : planned(row) ? (row.kind == Kind.INGREDIENT ? NomdCssStyles.DIARY_INGREDIENT_ROW + " " : "")
                         + NomdCssStyles.DIARY_PLANNED_ROW
                 : row.kind == Kind.INGREDIENT ? NomdCssStyles.DIARY_INGREDIENT_ROW : null);
+        // a group's checkbox ticks or unticks what is in it; unticking a row unticks the groups it is in
+        grid.asMultiSelect().addSelectionListener(e -> {
+            if (e.isFromClient()) {
+                cascade(e.getAddedSelection(), e.getRemovedSelection());
+            }
+        });
         grid.addSelectionListener(e -> onSelection.accept(selected()));
         // a click selects the row alone, with Ctrl or ⌘ it is added or taken away; the checkboxes select several too
         grid.addItemClickListener(e -> {
@@ -959,6 +965,54 @@ public class DiaryTable extends Div {
             }
             collect(row.children, selected, into);
         }
+    }
+
+    /**
+     * The rows ticked or unticked by their checkboxes: a meal's (a group's, a group of foods', a stack's) ticks or unticks
+     * the rows in it, not a recipe's ingredients; a row unticked unticks the groups it is in.
+     */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "added", type = Set.class),
+                    @APIParameter(name = "removed", type = Set.class)},
+            locals = {@APILocals(name = "select", type = Set.class),
+                    @APILocals(name = "deselect", type = Set.class),
+                    @APILocals(name = "row", type = DiaryTable.Row.class),
+                    @APILocals(name = "up", type = DiaryTable.Row.class)})
+    private void cascade(Set<Row> added, Set<Row> removed) {
+        Set<Row> select = new java.util.LinkedHashSet<>();
+        Set<Row> deselect = new java.util.LinkedHashSet<>();
+        for (Row row : added) {
+            inside(row, select);
+        }
+        for (Row row : removed) {
+            inside(row, deselect);
+            for (Row up = row.parent; up != null; up = up.parent) {
+                if (holdsRows(up)) {
+                    deselect.add(up);
+                }
+            }
+        }
+        select.removeAll(grid.getSelectedItems());
+        deselect.retainAll(grid.getSelectedItems());
+        if (!select.isEmpty() || !deselect.isEmpty()) {
+            grid.asMultiSelect().updateSelection(select, deselect);
+        }
+    }
+
+    /** The rows a group-like row holds, into the set, groups of foods in a meal too; none for another row. */
+    private static void inside(Row row, Set<Row> into) {
+        if (holdsRows(row)) {
+            for (Row child : row.children) {
+                into.add(child);
+                inside(child, into);
+            }
+        }
+    }
+
+    /** A row whose checkbox stands for the rows in it: a group, a group of foods or a supplement stack. */
+    private static boolean holdsRows(Row row) {
+        return isGroup(row) || row.kind == Kind.BUNDLE || row.kind == Kind.STACK;
     }
 
     @PublicAPI(from = "0.1.0",
