@@ -81,6 +81,9 @@
     "water": {
       "$ref": "DayWater.schema.json"
     },
+    "cheat": {
+      "$ref": "DayCheat.schema.json"
+    },
     "mealGroups": {
       "type": "array",
       "items": {

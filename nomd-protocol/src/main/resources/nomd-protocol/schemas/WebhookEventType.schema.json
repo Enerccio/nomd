@@ -16,6 +16,7 @@
     "diary.nothing_logged",
     "biometric.recorded",
     "summary.weekly",
+    "diary.cheat.changed",
     "ping"
   ]
 }

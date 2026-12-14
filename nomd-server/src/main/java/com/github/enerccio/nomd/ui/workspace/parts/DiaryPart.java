@@ -8,6 +8,7 @@ import org.slf4j.Logger;
 import org.springframework.web.context.request.RequestAttributes;
 import com.vaadin.flow.component.UIDetachedException;
 import com.vaadin.flow.component.UI;
+import com.github.enerccio.nomd.ui.workspace.diary.CheatRepayDialog;
 import com.github.enerccio.nomd.ui.workspace.diary.DayCountryDialog;
 import com.github.enerccio.nomd.domain.Countries;
 import com.github.enerccio.nomd.domain.service.DiaryAssistantService;
@@ -160,6 +161,16 @@ public class DiaryPart implements WorkspaceComponent {
     private Button countryButton;
     /** The day's own country, {@code null} for where the user lives. */
     private String dayCountry;
+    /** Marks the day as a cheat meal, or takes it back. */
+    private Button cheatButton;
+    /** Whether the day has a cheat meal. */
+    private boolean cheatOn;
+    /** The day of another cheat meal within its days, {@code null} when the day may have one. */
+    private LocalDate cheatBlockedBy;
+    /** The cheat meal that concerns the day, {@code null} when none. */
+    private DiaryDayService.Cheat dayCheat;
+    /** Repays the debt of a cheat meal before the day early. */
+    private Button repayButton;
 
     private LocalDate day;
     private LocalDate today;
@@ -275,9 +286,14 @@ public class DiaryPart implements WorkspaceComponent {
         countryButton.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
         countryButton.setTooltipText(loc.getValue(NM_L.LABEL_DAY_COUNTRY));
         countryButton.setAriaLabel(loc.getValue(NM_L.LABEL_DAY_COUNTRY));
+        cheatButton = new Button(loc.getValue(NM_L.LABEL_CHEAT_MEAL), VaadinIcon.GIFT.create(), e -> toggleCheat());
+        cheatButton.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
+        repayButton = new Button(loc.getValue(NM_L.LABEL_CHEAT_REPAY), VaadinIcon.COIN_PILES.create(),
+                e -> new CheatRepayDialog(day, dayCheat, this::reload).open());
+        repayButton.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
         Span spacer = new Span();
         spacer.addClassName(NomdCssStyles.DIARY_HEADER_SPACER);
-        Div header = new Div(previous, dayTitle, next, todayButton, spacer, countryButton, finishedBadge,
+        Div header = new Div(previous, dayTitle, next, todayButton, spacer, cheatButton, repayButton, countryButton, finishedBadge,
                 finishButton);
         header.addClassName(NomdCssStyles.DIARY_HEADER);
         return header;
@@ -396,6 +412,7 @@ public class DiaryPart implements WorkspaceComponent {
     @PublicAPI(from = "0.1.0",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "start", type = LocalDate.class),
+                    @APILocals(name = "dayRow", type = DiaryDay.class),
                     @APILocals(name = "entries", type = List.class),
                     @APILocals(name = "biometrics", type = List.class),
                     @APILocals(name = "exercises", type = List.class),
@@ -417,6 +434,10 @@ public class DiaryPart implements WorkspaceComponent {
         DiaryDayMemory.set(day, today);
         completed = diaryService.isCompleted(day);
         dayCountry = dayCountryOf(day);
+        DiaryDay dayRow = diaryDayService.findDay(day);
+        cheatOn = dayRow != null && dayRow.isCheat();
+        cheatBlockedBy = diaryDayService.cheatNear(day);
+        dayCheat = diaryDayService.cheatFor(day);
         // the stacks that log themselves are logged when their day is opened (not before it comes)
         stackService.logAutomatic(day, today);
         List<DiaryEntry> entries = diaryService.findDay(day);
@@ -445,7 +466,7 @@ public class DiaryPart implements WorkspaceComponent {
                 .map(c -> new DiaryInfoPanel.Share(c.getKey(), c.getValue())).toList();
         info.show(new DiaryInfoPanel.DayInfo(burned, profile.limit(), profile.exerciseAddsToBudget(), dayTotals,
                 byGroup, byCategory, entries.size(), completed, setting, diaryDayService.water(day),
-                waterEstimateService.missingWater(entries), profile.dailyEnergy()));
+                waterEstimateService.missingWater(entries), profile.dailyEnergy(), day, dayCheat));
         info.showPlanned(entries);
         info.showOwn(day);
         showHeader();
@@ -493,6 +514,38 @@ public class DiaryPart implements WorkspaceComponent {
         finishButton.removeThemeVariants(ButtonVariant.LUMO_PRIMARY);
         if (!completed) {
             finishButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
+        }
+        // one cheat meal within its days: another near this day keeps it from having one
+        cheatButton.setEnabled(!completed && (cheatOn || cheatBlockedBy == null));
+        cheatButton.setClassName(NomdCssStyles.DIARY_CHEAT_ON, cheatOn);
+        // a debt of a cheat meal before the day: repaid early, or the repayment changed
+        repayButton.setVisible(dayCheat != null && !dayCheat.day().equals(day)
+                && (dayCheat.remaining(day.minusDays(1)) > 0 || dayCheat.repaid(day) > 0));
+        repayButton.setEnabled(!completed);
+        cheatButton.setTooltipText(cheatOn ? loc.getValue(NM_L.MSG_CHEAT_ON_HINT)
+                : cheatBlockedBy != null ? loc.getValue(NM_L.ERROR_CHEAT_BLOCKED).formatted(
+                        cheatBlockedBy.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)
+                                .withLocale(loc.getLocale())))
+                : loc.getValue(NM_L.MSG_CHEAT_HINT));
+    }
+
+    /** Marks the day as a cheat meal, or takes it back. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            locals = {@APILocals(name = "e", type = DiaryDayService.CheatActiveException.class),
+                    @APILocals(name = "e", type = DiaryEntryService.DayCompletedException.class),
+                    @APILocals(name = "e", type = Exception.class)})
+    private void toggleCheat() {
+        try {
+            diaryDayService.setCheat(day, !cheatOn);
+            load();
+        } catch (DiaryDayService.CheatActiveException e) {
+            Notification.warning(loc.getValue(NM_L.ERROR_CHEAT_BLOCKED).formatted(e.getOther()
+                    .format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(loc.getLocale()))));
+        } catch (DiaryEntryService.DayCompletedException e) {
+            Notification.warning(e.getMessage());
+        } catch (Exception e) {
+            UIUtils.internalServerError(loc, e);
         }
     }
 

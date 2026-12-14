@@ -365,6 +365,9 @@ public class NomdLocalizationBundleDE extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_NUTRIENT_SOURCES, "Woher es kommt");
         setValue(NM_L.LABEL_SHARE, "Anteil");
         setValue(NM_L.LABEL_DAYS_EATEN, "Tage gegessen");
+        setValue(NM_L.LABEL_CHEAT_MEAL, "Cheat Meal");
+        setValue(NM_L.LABEL_CHEAT_REPAY, "Früher zurückzahlen");
+        setValue(NM_L.LABEL_CHEAT_REPAY_AMOUNT, "Zusätzliche kcal weniger an diesem Tag");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Deinstalliert");
@@ -587,6 +590,7 @@ public class NomdLocalizationBundleDE extends TextBundleBase<NM_L> {
         setValue(NM_L.ENUM_WEBHOOK_EVENT_NOTHING_LOGGED, "Nichts eingetragen");
         setValue(NM_L.ENUM_WEBHOOK_EVENT_BIOMETRIC_RECORDED, "Messung erfasst");
         setValue(NM_L.ENUM_WEBHOOK_EVENT_WEEKLY_SUMMARY, "Wochenzusammenfassung");
+        setValue(NM_L.ENUM_WEBHOOK_EVENT_CHEAT_CHANGED, "Cheat Meal geändert");
         setValue(NM_L.ENUM_REVIEW_PERIOD_WEEK, "Woche");
         setValue(NM_L.ENUM_REVIEW_PERIOD_MONTH, "Monat");
         setValue(NM_L.ENUM_REVIEW_PERIOD_DAYS, "Tage");
@@ -721,6 +725,8 @@ public class NomdLocalizationBundleDE extends TextBundleBase<NM_L> {
         setValue(NM_L.ERROR_MARKER_IN_USE, "%s hat Ergebnisse in einem Befund: Entferne sie zuerst.");
         setValue(NM_L.ERROR_MARKER_NAME_EMPTY, "Ein Marker braucht einen Namen.");
         setValue(NM_L.ERROR_NOT_LESS_LEFT, "Es ist nicht weniger übrig als vorher: wiege erneut oder trage die gegessene Menge ein.");
+        setValue(NM_L.ERROR_CHEAT_BLOCKED, "Das Cheat Meal vom %s liegt innerhalb von 7 Tagen um diesen Tag: nur eines auf einmal.");
+        setValue(NM_L.ERROR_CHEAT_NO_DEBT, "Kein Cheat Meal vor diesem Tag senkt sein Budget: Es gibt nichts zurückzuzahlen.");
 
         // --- MSG ---
         setValue(NM_L.MSG_EXTENSION_INSTALLED_SUCCESS, "Erweiterung erfolgreich geladen.");
@@ -1008,6 +1014,13 @@ public class NomdLocalizationBundleDE extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_GAP_NO_FOODS, "Keines der Lebensmittel, die Sie in den letzten 90 Tagen gegessen haben, enthält viel davon.");
         setValue(NM_L.MSG_GAP_FOOD, "%s: Ihre übliche Menge %s bringt %s (an %d Tagen gegessen)");
         setValue(NM_L.MSG_PICK_NUTRIENT, "Wählen Sie einen Nährstoff.");
+        setValue(NM_L.MSG_CHEAT_HINT, "Den Tag als Cheat Meal markieren: Was er über sein Budget hinaus isst, wird von den Budgets der nächsten 7 Tage abgezogen.");
+        setValue(NM_L.MSG_CHEAT_ON_HINT, "Dieser Tag hat ein Cheat Meal. Klicken, um es zurückzunehmen.");
+        setValue(NM_L.MSG_CHEAT_TODAY, "Cheat Meal: bisher %s kcal über dem Budget, abgezogen von den nächsten 7 Tagen (%s kcal pro Tag, bis %s).");
+        setValue(NM_L.MSG_CHEAT_EARLIER, "Cheat Meal vom %s: %s kcal weniger Budget an diesem Tag (bis %s).");
+        setValue(NM_L.MSG_CHEAT_PAID, "Cheat Meal vom %s: abbezahlt.");
+        setValue(NM_L.MSG_CHEAT_REPAID, "%s kcal davon an diesem Tag früher zurückgezahlt.");
+        setValue(NM_L.MSG_CHEAT_REPAY_HINT, "Zusätzlich zum Anteil dieses Tages von %s kcal; vor diesem Tag sind noch %s kcal offen. Die Tage danach zahlen den Rest, oder nichts mehr, sobald alles abbezahlt ist.");
         setValue(NM_L.DESC_USERNAME, "Dein Name: der vollständige Name deines Kontos, sonst der Login.");
         setValue(NM_L.DESC_LANGUAGE, "Die Sprache der Oberfläche, in der geantwortet werden soll.");
         setValue(NM_L.DESC_TODAY, "Das heutige Datum.");
@@ -1051,5 +1064,6 @@ public class NomdLocalizationBundleDE extends TextBundleBase<NM_L> {
         setValue(NM_L.DESC_COUNTRY, "Das Land, in dem du lebst, oder das, in dem du den Tag verbracht hast, wenn das Tagebuch es angibt.");
         setValue(NM_L.DESC_NOW, "Die Uhrzeit jetzt (HH:mm), wie die Zeiten des Tagebuchs.");
         setValue(NM_L.DESC_CUSTOM_INSTRUCTIONS, "Die eigenen Anweisungen des Benutzers an den Assistenten (Einstellungen → Tagebuch), leer, wenn es keine gibt.");
+        setValue(NM_L.DESC_CHEAT, "Das Cheat Meal des Tages: ob der Tag eines hat (was er über sein Budget isst, wird von den nächsten 7 Tagen abgezogen) oder ob ein Cheat Meal der 7 Tage davor sein Budget senkt, und um wie viel.");
     }
 }

@@ -21,7 +21,9 @@ public enum WebhookEvent implements WebhookEventType {
     TARGETS_SHORT("targets.short", NM_L.ENUM_WEBHOOK_EVENT_TARGETS_SHORT, 20),
     NOTHING_LOGGED("diary.nothing_logged", NM_L.ENUM_WEBHOOK_EVENT_NOTHING_LOGGED, 14),
     BIOMETRIC_RECORDED("biometric.recorded", NM_L.ENUM_WEBHOOK_EVENT_BIOMETRIC_RECORDED),
-    WEEKLY_SUMMARY("summary.weekly", NM_L.ENUM_WEBHOOK_EVENT_WEEKLY_SUMMARY);
+    WEEKLY_SUMMARY("summary.weekly", NM_L.ENUM_WEBHOOK_EVENT_WEEKLY_SUMMARY),
+    /** A day's cheat meal set or taken back, or a repayment of its debt changed. */
+    CHEAT_CHANGED("diary.cheat.changed", NM_L.ENUM_WEBHOOK_EVENT_CHEAT_CHANGED);
 
     private final String code;
     private final NM_L label;

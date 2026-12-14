@@ -25507,6 +25507,58 @@
         }
       }
     },
+    "%@ of it repaid early on this day." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ z toho splaceno dříve v tento den."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ davon an diesem Tag früher zurückgezahlt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ devueltas antes de tiempo este día."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ remboursées en avance ce jour-là."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ restituite in anticipo in questa giornata."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "そのうち%@をこの日に早めに返済。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "그중 %@를 이 날 미리 갚았습니다."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ z toho splatené skôr v tento deň."
+          }
+        }
+      }
+    },
     "+%@ ml" : {
       "localizations" : {
         "cs" : {
@@ -25555,6 +25607,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "+%@ ml"
+          }
+        }
+      }
+    },
+    "A cheat meal: what the day eats over its budget comes off the budgets of the next 7 days." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cheat meal: co den sní nad svůj rozpočet, se odečte z rozpočtů následujících 7 dní."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Cheat Meal: Was der Tag über sein Budget isst, wird von den Budgets der nächsten 7 Tage abgezogen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una comida libre: lo que el día coma por encima de su presupuesto se resta de los presupuestos de los 7 días siguientes."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un repas plaisir : ce que la journée mange au-delà de son budget est retiré des budgets des 7 jours suivants."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un pasto libero: ciò che la giornata mangia oltre il budget viene tolto dai budget dei 7 giorni successivi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "チートミール：この日に目標を超えて食べた分は、次の7日間の目標から差し引かれます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "치팅밀: 이 날 목표 열량을 넘겨 먹은 만큼은 다음 7일의 목표 열량에서 빠집니다."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cheat meal: čo deň zje nad svoj rozpočet, sa odpočíta z rozpočtov nasledujúcich 7 dní."
           }
         }
       }
@@ -26547,6 +26651,266 @@
         }
       }
     },
+    "Cheat meal" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cheat meal"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cheat Meal"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comida libre"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repas plaisir"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pasto libero"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "チートミール"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "치팅밀"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cheat meal"
+          }
+        }
+      }
+    },
+    "Cheat meal of %@: %@ off this day's budget (until %@)." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cheat meal ze dne %1$@: rozpočet tohoto dne je o %2$@ nižší (do %3$@)."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cheat Meal vom %1$@: %2$@ weniger Budget an diesem Tag (bis %3$@)."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comida libre del %1$@: %2$@ menos en el presupuesto de este día (hasta %3$@)."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repas plaisir du %1$@ : %2$@ de moins au budget de cette journée (jusqu'au %3$@)."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pasto libero del %1$@: %2$@ in meno nel budget di questa giornata (fino al %3$@)."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@のチートミール：この日の目標が%2$@少なくなります（%3$@まで）。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@의 치팅밀: 이 날의 목표 열량이 %2$@ 줄어듭니다(%3$@까지)."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cheat meal zo dňa %1$@: rozpočet tohto dňa je o %2$@ nižší (do %3$@)."
+          }
+        }
+      }
+    },
+    "Cheat meal of %@: paid off." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cheat meal ze dne %@: splaceno."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cheat Meal vom %@: abbezahlt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comida libre del %@: saldada."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repas plaisir du %@ : remboursé."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pasto libero del %@: saldato."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@のチートミール：返済済み。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@의 치팅밀: 다 갚았습니다."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cheat meal zo dňa %@: splatené."
+          }
+        }
+      }
+    },
+    "Cheat meal: %@ over the budget, %@ a day off the next 7 days (until %@)." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cheat meal: %1$@ nad rozpočet, %2$@ denně se odečte z následujících 7 dní (do %3$@)."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cheat Meal: %1$@ über dem Budget, %2$@ pro Tag weniger in den nächsten 7 Tagen (bis %3$@)."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comida libre: %1$@ por encima del presupuesto, %2$@ al día menos en los 7 días siguientes (hasta %3$@)."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repas plaisir : %1$@ au-delà du budget, %2$@ par jour de moins sur les 7 jours suivants (jusqu'au %3$@)."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pasto libero: %1$@ oltre il budget, %2$@ al giorno in meno nei 7 giorni successivi (fino al %3$@)."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "チートミール：目標を%1$@超過、次の7日間は1日%2$@少なくなります（%3$@まで）。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "치팅밀: 목표 열량보다 %1$@ 초과, 다음 7일 동안 하루 %2$@씩 줄어듭니다(%3$@까지)."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cheat meal: %1$@ nad rozpočet, %2$@ denne sa odpočíta z nasledujúcich 7 dní (do %3$@)."
+          }
+        }
+      }
+    },
+    "Extra kcal off this day on top of its share of %@; %@ of the debt are left before it. The days after it pay the rest." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kcal navíc ubrat tento den k jeho podílu %1$@; před ním zbývá %2$@ dluhu. Dny po něm zaplatí zbytek."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zusätzliche kcal weniger an diesem Tag, zum Anteil von %1$@; davor sind noch %2$@ offen. Die Tage danach zahlen den Rest."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kcal extra menos este día, además de su parte de %1$@; antes de él quedan %2$@ de la deuda. Los días siguientes pagan el resto."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kcal en moins en plus ce jour-là, en plus de sa part de %1$@ ; il reste %2$@ de la dette avant lui. Les jours suivants paient le reste."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kcal in meno in più in questa giornata, oltre alla sua quota di %1$@; prima restano %2$@ del debito. I giorni successivi pagano il resto."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この日の割り当て%1$@に加えて減らすkcal。この日の前に残っている借りは%2$@です。残りは後の日が払います。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 날의 몫 %1$@에 더해 줄일 kcal. 이 날 전까지 남은 빚은 %2$@입니다. 나머지는 이후의 날들이 갚습니다."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kcal navyše ubrať v tento deň k jeho podielu %1$@; pred ním zostáva %2$@ dlhu. Dni po ňom zaplatia zvyšok."
+          }
+        }
+      }
+    },
     "No connection to the server" : {
       "localizations" : {
         "cs" : {
@@ -26703,6 +27067,58 @@
         }
       }
     },
+    "Repay early" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Splatit dříve"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Früher zurückzahlen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Devolver antes"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rembourser plus tôt"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restituisci prima"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "早めに返済"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "미리 갚기"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Splatiť skôr"
+          }
+        }
+      }
+    },
     "Sending changes" : {
       "localizations" : {
         "cs" : {
@@ -26751,6 +27167,110 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Odosielanie zmien"
+          }
+        }
+      }
+    },
+    "Take back the cheat meal" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zrušit cheat meal"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cheat Meal zurücknehmen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitar la comida libre"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annuler le repas plaisir"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annulla il pasto libero"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "チートミールを取り消す"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "치팅밀 취소"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zrušiť cheat meal"
+          }
+        }
+      }
+    },
+    "The cheat meal of %@ is within 7 days of this day: only one at a time." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cheat meal ze dne %@ je do 7 dní od tohoto dne: jen jeden najednou."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Cheat Meal vom %@ liegt innerhalb von 7 Tagen um diesen Tag: nur eines auf einmal."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La comida libre del %@ está a menos de 7 días de este día: solo una a la vez."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le repas plaisir du %@ est à moins de 7 jours de cette journée : un seul à la fois."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il pasto libero del %@ è entro 7 giorni da questa giornata: uno alla volta."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@のチートミールがこの日から7日以内にあります。一度に1つだけです。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@의 치팅밀이 이 날로부터 7일 이내에 있습니다. 한 번에 하나만 가능합니다."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cheat meal zo dňa %@ je do 7 dní od tohto dňa: len jeden naraz."
           }
         }
       }

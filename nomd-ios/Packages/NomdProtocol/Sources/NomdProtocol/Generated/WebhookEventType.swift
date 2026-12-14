@@ -17,6 +17,7 @@ public enum WebhookEventType: Hashable, Sendable, RawRepresentable, Codable {
     case diaryNothingLogged
     case biometricRecorded
     case summaryWeekly
+    case diaryCheatChanged
     case ping
     /// A value this version does not know: a newer server may send one (minor versions only add things).
     case unknown(String)
@@ -34,6 +35,7 @@ public enum WebhookEventType: Hashable, Sendable, RawRepresentable, Codable {
         case "diary.nothing_logged": self = .diaryNothingLogged
         case "biometric.recorded": self = .biometricRecorded
         case "summary.weekly": self = .summaryWeekly
+        case "diary.cheat.changed": self = .diaryCheatChanged
         case "ping": self = .ping
         default: self = .unknown(rawValue)
         }
@@ -52,13 +54,14 @@ public enum WebhookEventType: Hashable, Sendable, RawRepresentable, Codable {
         case .diaryNothingLogged: return "diary.nothing_logged"
         case .biometricRecorded: return "biometric.recorded"
         case .summaryWeekly: return "summary.weekly"
+        case .diaryCheatChanged: return "diary.cheat.changed"
         case .ping: return "ping"
         case .unknown(let value): return value
         }
     }
 
     /// The values of this version.
-    public static let known: [WebhookEventType] = [.diaryEntryAdded, .diaryEntryChanged, .diaryEntryDeleted, .diaryDayFinished, .diaryEvaluationReady, .diaryEvaluationUnfinished, .budgetExceeded, .targetsShort, .diaryNothingLogged, .biometricRecorded, .summaryWeekly, .ping]
+    public static let known: [WebhookEventType] = [.diaryEntryAdded, .diaryEntryChanged, .diaryEntryDeleted, .diaryDayFinished, .diaryEvaluationReady, .diaryEvaluationUnfinished, .budgetExceeded, .targetsShort, .diaryNothingLogged, .biometricRecorded, .summaryWeekly, .diaryCheatChanged, .ping]
 
     public init(from decoder: Decoder) throws {
         self.init(rawValue: try decoder.singleValueContainer().decode(String.self))

@@ -365,6 +365,9 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_NUTRIENT_SOURCES, "섭취원");
         setValue(NM_L.LABEL_SHARE, "비율");
         setValue(NM_L.LABEL_DAYS_EATEN, "먹은 날");
+        setValue(NM_L.LABEL_CHEAT_MEAL, "치팅밀");
+        setValue(NM_L.LABEL_CHEAT_REPAY, "미리 갚기");
+        setValue(NM_L.LABEL_CHEAT_REPAY_AMOUNT, "이 날 추가로 줄일 kcal");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "설치 제거됨");
@@ -587,6 +590,7 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.ENUM_WEBHOOK_EVENT_NOTHING_LOGGED, "기록 없음");
         setValue(NM_L.ENUM_WEBHOOK_EVENT_BIOMETRIC_RECORDED, "측정 기록");
         setValue(NM_L.ENUM_WEBHOOK_EVENT_WEEKLY_SUMMARY, "주간 요약");
+        setValue(NM_L.ENUM_WEBHOOK_EVENT_CHEAT_CHANGED, "치팅밀 변경");
         setValue(NM_L.ENUM_REVIEW_PERIOD_WEEK, "주");
         setValue(NM_L.ENUM_REVIEW_PERIOD_MONTH, "월");
         setValue(NM_L.ENUM_REVIEW_PERIOD_DAYS, "임의 기간");
@@ -721,6 +725,8 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.ERROR_MARKER_IN_USE, "%s 은(는) 검사 결과에 사용 중입니다. 먼저 해당 결과를 삭제하세요.");
         setValue(NM_L.ERROR_MARKER_NAME_EMPTY, "지표 이름을 입력하세요.");
         setValue(NM_L.ERROR_NOT_LESS_LEFT, "전보다 줄지 않았습니다. 다시 재거나 먹은 양을 기록하세요.");
+        setValue(NM_L.ERROR_CHEAT_BLOCKED, "%s의 치팅밀이 이 날로부터 7일 이내에 있습니다. 한 번에 하나만 가능합니다.");
+        setValue(NM_L.ERROR_CHEAT_NO_DEBT, "이 날 이전의 치팅밀이 이 날의 목표 열량을 낮추지 않습니다. 갚을 것이 없습니다.");
 
         // --- MSG ---
         setValue(NM_L.MSG_EXTENSION_INSTALLED_SUCCESS, "확장 기능을 불러왔습니다.");
@@ -1008,6 +1014,13 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_GAP_NO_FOODS, "최근 90일 동안 먹은 음식 중 이것이 많은 음식이 없습니다.");
         setValue(NM_L.MSG_GAP_FOOD, "%s: 평소 양 %s로 %s 추가 (%d일 먹음)");
         setValue(NM_L.MSG_PICK_NUTRIENT, "영양소를 선택하세요.");
+        setValue(NM_L.MSG_CHEAT_HINT, "이 날을 치팅밀로 표시합니다. 목표 열량을 넘겨 먹은 만큼은 다음 7일의 목표 열량에서 빠집니다.");
+        setValue(NM_L.MSG_CHEAT_ON_HINT, "이 날에는 치팅밀이 있습니다. 클릭하면 취소합니다.");
+        setValue(NM_L.MSG_CHEAT_TODAY, "치팅밀: 지금까지 목표 열량보다 %s kcal 초과, 다음 7일에서 뺍니다(하루 %s kcal, %s까지).");
+        setValue(NM_L.MSG_CHEAT_EARLIER, "%s의 치팅밀: 이 날의 목표 열량이 %s kcal 줄어듭니다(%s까지).");
+        setValue(NM_L.MSG_CHEAT_PAID, "%s의 치팅밀: 다 갚았습니다.");
+        setValue(NM_L.MSG_CHEAT_REPAID, "그중 %s kcal를 이 날 미리 갚았습니다.");
+        setValue(NM_L.MSG_CHEAT_REPAY_HINT, "이 날의 몫 %s kcal에 더해 줄입니다. 이 날 전까지 남은 빚은 %s kcal입니다. 나머지는 이후의 날들이 갚고, 다 갚으면 더 갚지 않습니다.");
         setValue(NM_L.DESC_USERNAME, "사용자의 이름: 계정의 전체 이름이며, 없으면 로그인 이름.");
         setValue(NM_L.DESC_LANGUAGE, "인터페이스 언어이자 답변에 사용할 언어.");
         setValue(NM_L.DESC_TODAY, "오늘 날짜.");
@@ -1051,5 +1064,6 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.DESC_COUNTRY, "사는 국가, 또는 일지에 그날의 국가가 있으면 그 국가.");
         setValue(NM_L.DESC_NOW, "현재 시각(HH:mm), 일기의 시각과 같은 형식.");
         setValue(NM_L.DESC_CUSTOM_INSTRUCTIONS, "사용자가 어시스턴트에 준 지시(설정 → 일기). 없으면 비어 있습니다.");
+        setValue(NM_L.DESC_CHEAT, "그날의 치팅밀: 그날에 치팅밀이 있는지(목표 열량을 넘겨 먹은 만큼은 다음 7일에서 빠짐), 또는 이전 7일의 치팅밀이 목표 열량을 낮추는지와 그 양.");
     }
 }

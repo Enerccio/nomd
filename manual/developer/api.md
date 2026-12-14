@@ -168,7 +168,9 @@ schemas `WebhookEvent` (the envelope), `WebhookActor`, `WebhookEventType` and `W
   `diary.nothing_logged` (at the webhook's hours of the user's day: 20 and 14 unless the user sets others, kept in the
   webhook's `hours` by event code), `biometric.recorded` (manual measurements and a phone's weight
   and body measurements; never a private body photo or a picture), `summary.weekly` (once the week of the user's language has
-  started, about the week before), and the platform's `ping` (Send test). They are made in the services (`DiaryEntryServiceImpl`,
+  started, about the week before, with its `cheatMeals`), `diary.cheat.changed` (a day's cheat meal set or taken back, or a
+  repayment of one changed), and the platform's `ping` (Send test). The entries of a cheat meal's day carry `cheatMeal`, and
+  `diary.day.finished` and `budget.exceeded` the `cheat` that concerns the day (the API's `DayCheat`). They are made in the services (`DiaryEntryServiceImpl`,
   `DiaryDayServiceImpl`, `BiometricServiceImpl`, `HealthSyncServiceImpl`), so the web, the API, MCP and the phone all fire them; an
   import of the data file does not.
 - **Delivery:** `WebhookService.publish` stores a `WebhookDelivery` per webhook in the transaction of the change; after it commits

@@ -72,11 +72,13 @@ public class DiaryInfoPanel extends Div {
      * @param water        the day's water against its goal, {@code null} for a panel without the water bar
      * @param waterEstimated the grams of water the day's foods without a water value have by difference
      *                       ({@code WaterEstimateService.missingWater}), shown as estimated in the water bar
+     * @param day          the day shown
+     * @param cheat        the cheat meal that concerns the day ({@code DiaryDayService.cheatFor}), {@code null} when none
      */
     public record DayInfo(double burned, Double limit, boolean exerciseAdds, Map<Nutrient, Double> totals,
                           List<Share> byGroup, List<Share> byCategory, int foods, boolean completed,
                           UserSetting setting, DiaryDayService.Water water, double waterEstimated,
-                          Double dailyEnergy) {
+                          Double dailyEnergy, LocalDate day, DiaryDayService.Cheat cheat) {
 
         public double eaten() {
             return totals.getOrDefault(Nutrient.ENERGY, 0.0);
@@ -95,9 +97,14 @@ public class DiaryInfoPanel extends Div {
             return dailyEnergy + (EnergyProfileService.exerciseInDailyEnergy(setting) ? 0 : burned) - eaten();
         }
 
-        /** The kcal the day may have, {@code null} without a limit. */
+        /** The kcal the day may have (less what a cheat meal before takes off), {@code null} without a limit. */
         public Double budget() {
-            return limit == null ? null : limit + (exerciseAdds ? burned : 0);
+            return limit == null ? null : limit + (exerciseAdds ? burned : 0) - cheatDeficit();
+        }
+
+        /** What a cheat meal before the day takes off its budget, kcal (0 on the cheat meal's own day and without one). */
+        public double cheatDeficit() {
+            return cheat == null ? 0 : cheat.deficit(day);
         }
     }
 
@@ -693,7 +700,8 @@ public class DiaryInfoPanel extends Div {
             parameters = {@APIParameter(name = "info", type = DiaryInfoPanel.DayInfo.class)},
             locals = {@APILocals(name = "locale", type = Locale.class),
                     @APILocals(name = "heading", type = Span.class),
-                    @APILocals(name = "budget", type = Double.class)})
+                    @APILocals(name = "budget", type = Double.class),
+                    @APILocals(name = "cheat", type = Paragraph.class)})
     private void showSummary(DayInfo info) {
         Locale locale = loc.getLocale();
         summary.removeAll();
@@ -714,11 +722,55 @@ public class DiaryInfoPanel extends Div {
                     NutrientFormat.format((double) Math.round(budget), locale),
                     Math.round(info.eaten() * 100 / budget))));
         }
+        Paragraph cheat = cheatNote(info);
+        if (cheat != null) {
+            summary.add(cheat);
+        }
         if (total > 0) {
             summary.add(new Paragraph(String.format(locale, loc.getValue(NM_L.MSG_SUMMARY_SPLIT),
                     Math.round(protein * 100 / total), Math.round(carbs * 100 / total),
                     Math.round(fat * 100 / total), Math.round(alcohol * 100 / total))));
         }
+    }
+
+    /**
+     * The cheat meal that concerns the day: on its own day what it went over and what that takes off the next days, on
+     * the days after it what it takes off this one; {@code null} when there is none or no limit.
+     */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = Paragraph.class),
+            parameters = {@APIParameter(name = "info", type = DiaryInfoPanel.DayInfo.class)},
+            locals = {@APILocals(name = "cheat", type = DiaryDayService.Cheat.class),
+                    @APILocals(name = "locale", type = Locale.class),
+                    @APILocals(name = "dates", type = DateTimeFormatter.class),
+                    @APILocals(name = "text", type = String.class),
+                    @APILocals(name = "note", type = Paragraph.class)})
+    private Paragraph cheatNote(DayInfo info) {
+        DiaryDayService.Cheat cheat = info.cheat();
+        if (cheat == null || info.limit() == null) {
+            return null;
+        }
+        Locale locale = loc.getLocale();
+        DateTimeFormatter dates = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale);
+        String text;
+        if (cheat.day().equals(info.day())) {
+            text = String.format(locale, loc.getValue(NM_L.MSG_CHEAT_TODAY),
+                    NutrientFormat.format((double) Math.round(cheat.over()), locale),
+                    NutrientFormat.format((double) Math.round(cheat.perDay()), locale), dates.format(cheat.until()));
+        } else if (cheat.deficit(info.day()) < 0.5) {
+            text = String.format(locale, loc.getValue(NM_L.MSG_CHEAT_PAID), dates.format(cheat.day()));
+        } else {
+            text = String.format(locale, loc.getValue(NM_L.MSG_CHEAT_EARLIER), dates.format(cheat.day()),
+                    NutrientFormat.format((double) Math.round(cheat.deficit(info.day())), locale),
+                    dates.format(cheat.until()));
+            if (cheat.repaid(info.day()) >= 0.5) {
+                text += " " + String.format(locale, loc.getValue(NM_L.MSG_CHEAT_REPAID),
+                        NutrientFormat.format((double) Math.round(cheat.repaid(info.day())), locale));
+            }
+        }
+        Paragraph note = new Paragraph(text);
+        note.addClassName(NomdCssStyles.DIARY_CHEAT_NOTE);
+        return note;
     }
 
     /**

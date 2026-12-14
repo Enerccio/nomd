@@ -309,6 +309,45 @@ class WebhookTest extends NomdTestBase {
     }
 
     @Test
+    void aCheatMealIsToldToTheWebhooks() throws Exception {
+        localUser();
+        hook(EnumSet.allOf(WebhookEvent.class));
+        energyProfileService.save(settingService.getOrCreate(UserSetting.class), 1000.0);
+        LocalDate today = today();
+        dayService.setCheat(today, true);
+        // 1700 kcal: 700 over, what is meant on a cheat meal's day
+        diaryService.log(today, food(100, 5), 1700, null, null);
+        dayService.setCheatRepay(today.plusDays(1), 100);
+        dayService.setCompleted(today, true);
+        worker.deliverDue(System.currentTimeMillis() + 1000);
+
+        List<Received> changed = of(WebhookEvent.CHEAT_CHANGED);
+        assertThat(changed).hasSize(2);
+        JsonObject set = changed.getFirst().json().getAsJsonObject("data").getAsJsonObject("cheat");
+        assertThat(set.get("on").getAsBoolean()).isTrue();
+        assertThat(set.get("day").getAsString()).isEqualTo(today.toString());
+        JsonObject repaid = changed.get(1).json();
+        assertThat(repaid.get("day").getAsString()).isEqualTo(today.plusDays(1).toString());
+        assertThat(repaid.getAsJsonObject("data").getAsJsonObject("cheat").get("repay").getAsDouble()).isEqualTo(100);
+        assertThat(repaid.getAsJsonObject("data").getAsJsonObject("cheat").get("deficit").getAsDouble()).isEqualTo(200);
+
+        assertThat(of(WebhookEvent.ENTRY_ADDED).getFirst().json().getAsJsonObject("data").get("cheatMeal").getAsBoolean())
+                .isTrue();
+        JsonObject exceeded = of(WebhookEvent.BUDGET_EXCEEDED).getFirst().json().getAsJsonObject("data");
+        assertThat(exceeded.getAsJsonObject("cheat").get("on").getAsBoolean()).isTrue();
+        JsonObject finished = of(WebhookEvent.DAY_FINISHED).getFirst().json().getAsJsonObject("data");
+        assertThat(finished.getAsJsonObject("cheat").get("over").getAsDouble()).isEqualTo(700);
+        assertThat(finished.getAsJsonObject("cheat").get("remaining").getAsDouble()).isEqualTo(700);
+
+        // taken back: on is false, nothing concerns the day any more
+        dayService.setCompleted(today, false);
+        dayService.setCheat(today, false);
+        worker.deliverDue(System.currentTimeMillis() + 1000);
+        assertThat(of(WebhookEvent.CHEAT_CHANGED)).last().satisfies(r ->
+                assertThat(r.json().getAsJsonObject("data").getAsJsonObject("cheat").get("on").getAsBoolean()).isFalse());
+    }
+
+    @Test
     void theDiaryFiresItsEvents() throws Exception {
         localUser();
         hook(EnumSet.allOf(WebhookEvent.class));

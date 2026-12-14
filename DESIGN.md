@@ -1476,6 +1476,27 @@ are long (years), so the trend view needs ranges from a month to all of it.
   user settings tells the owner's open pages after the commit, once per transaction, and `ui.DataChangesOnPage` pushes the
   reload (at most once in 400 ms). The page that made the change is not told.
 
+### Cheat meal (decided, built)
+
+- A day can be marked as a **cheat meal** (`DiaryDay.cheat`, an extended attribute; web header **Cheat meal**, the
+  iPhone's day section, `PUT /days/{day}` with `cheat`). What it eats over its **base budget** (the limit, plus the
+  exercise when it adds) is taken off the budgets of the **7 days after it** in equal parts; its own day keeps its whole
+  budget. The amount is computed when asked (`DiaryDayService.cheatFor`, `cheatDeficit`, `budget`), so entries logged on
+  the cheat day later count, and nothing is stored on the following days.
+- **Repaying early:** a day after it may repay more than its share (`DiaryDay.cheatRepay`, `setCheatRepay`, the API's
+  `cheatRepay`, **Repay early** on the web and the iPhone). Each day pays what is left of the debt shared among it and the
+  days still to come, plus its repayment (capped at what is left), so the days pay equal parts until one repays more
+  (`Cheat.of`). Taking the cheat meal back clears the repayments of its days.
+- **One at a time:** a day may have a cheat meal only while no other is being paid off: none within 7 days before it with
+  debt left before the day, none within 7 days after it (`cheatNear`, `CheatActiveException`, 409 in the API). A finished
+  day refuses either change.
+- **Webhooks:** `diary.cheat.changed` (set, taken back, a repayment changed) carries the `DayCheat`; the entries of a cheat
+  day carry `cheatMeal`, `diary.day.finished` and `budget.exceeded` the `cheat` that concerns the day, `summary.weekly` its
+  `cheatMeals`.
+- Everything that uses the day's budget uses the lowered one: the information panel, the dashboard, the API's `budget`,
+  the webhooks. The diary's language model gets `{{cheat}}` (the day's cheat meal or the cheat meal that lowers it) and
+  the reviews mark the cheat days and the lowered days, so neither judges a planned cheat meal as a lapse.
+
 ### Start of the tracking (decided, built)
 
 - One date in Settings → General, **Tracking starts on** (`UserSetting.trackingStart`), for starting over: nothing dated

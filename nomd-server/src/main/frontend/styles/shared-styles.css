@@ -1066,6 +1066,16 @@
     font-weight: 400;
 }
 
+.diary-cheat-note {
+    color: var(--lumo-warning-text-color, var(--lumo-secondary-text-color));
+    font-weight: 500;
+}
+
+.diary-cheat-on {
+    color: var(--lumo-warning-text-color);
+    background-color: var(--lumo-warning-color-10pct);
+}
+
 .diary-bars {
     display: flex;
     flex-direction: column;

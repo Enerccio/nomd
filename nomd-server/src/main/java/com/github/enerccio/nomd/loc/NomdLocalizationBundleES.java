@@ -365,6 +365,9 @@ public class NomdLocalizationBundleES extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_NUTRIENT_SOURCES, "De dónde viene");
         setValue(NM_L.LABEL_SHARE, "Parte");
         setValue(NM_L.LABEL_DAYS_EATEN, "Días comido");
+        setValue(NM_L.LABEL_CHEAT_MEAL, "Comida libre");
+        setValue(NM_L.LABEL_CHEAT_REPAY, "Devolver antes");
+        setValue(NM_L.LABEL_CHEAT_REPAY_AMOUNT, "Kcal extra menos este día");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Desinstalado");
@@ -587,6 +590,7 @@ public class NomdLocalizationBundleES extends TextBundleBase<NM_L> {
         setValue(NM_L.ENUM_WEBHOOK_EVENT_NOTHING_LOGGED, "Nada registrado");
         setValue(NM_L.ENUM_WEBHOOK_EVENT_BIOMETRIC_RECORDED, "Medición registrada");
         setValue(NM_L.ENUM_WEBHOOK_EVENT_WEEKLY_SUMMARY, "Resumen semanal");
+        setValue(NM_L.ENUM_WEBHOOK_EVENT_CHEAT_CHANGED, "Comida libre cambiada");
         setValue(NM_L.ENUM_REVIEW_PERIOD_WEEK, "Semana");
         setValue(NM_L.ENUM_REVIEW_PERIOD_MONTH, "Mes");
         setValue(NM_L.ENUM_REVIEW_PERIOD_DAYS, "Días");
@@ -721,6 +725,8 @@ public class NomdLocalizationBundleES extends TextBundleBase<NM_L> {
         setValue(NM_L.ERROR_MARKER_IN_USE, "%s tiene resultados en un informe: quítalos primero.");
         setValue(NM_L.ERROR_MARKER_NAME_EMPTY, "Un marcador necesita un nombre.");
         setValue(NM_L.ERROR_NOT_LESS_LEFT, "No queda menos que antes: vuelve a pesarlo o registra la cantidad comida.");
+        setValue(NM_L.ERROR_CHEAT_BLOCKED, "La comida libre del %s está a menos de 7 días de este día: solo una a la vez.");
+        setValue(NM_L.ERROR_CHEAT_NO_DEBT, "Ninguna comida libre anterior reduce el presupuesto de este día: no hay nada que devolver.");
 
         // --- MSG ---
         setValue(NM_L.MSG_EXTENSION_INSTALLED_SUCCESS, "Extensión cargada correctamente.");
@@ -1008,6 +1014,13 @@ public class NomdLocalizationBundleES extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_GAP_NO_FOODS, "Ninguno de los alimentos que comió en los últimos 90 días tiene mucho.");
         setValue(NM_L.MSG_GAP_FOOD, "%s: su cantidad habitual %s aporta %s (comido %d días)");
         setValue(NM_L.MSG_PICK_NUTRIENT, "Elija un nutriente.");
+        setValue(NM_L.MSG_CHEAT_HINT, "Marcar el día como comida libre: lo que coma por encima de su presupuesto se resta de los presupuestos de los 7 días siguientes.");
+        setValue(NM_L.MSG_CHEAT_ON_HINT, "Este día tiene una comida libre. Haz clic para quitarla.");
+        setValue(NM_L.MSG_CHEAT_TODAY, "Comida libre: %s kcal por encima del presupuesto hasta ahora, restadas de los 7 días siguientes (%s kcal al día, hasta el %s).");
+        setValue(NM_L.MSG_CHEAT_EARLIER, "Comida libre del %s: %s kcal menos en el presupuesto de este día (hasta el %s).");
+        setValue(NM_L.MSG_CHEAT_PAID, "Comida libre del %s: saldada.");
+        setValue(NM_L.MSG_CHEAT_REPAID, "%s kcal devueltas antes de tiempo este día.");
+        setValue(NM_L.MSG_CHEAT_REPAY_HINT, "Además de la parte de este día de %s kcal; quedan %s kcal de la deuda antes de este día. Los días siguientes pagan el resto, o nada una vez saldada.");
         setValue(NM_L.DESC_USERNAME, "Tu nombre: el nombre completo de tu cuenta o, si no, el nombre de usuario.");
         setValue(NM_L.DESC_LANGUAGE, "El idioma de la interfaz, el que se debe usar para responder.");
         setValue(NM_L.DESC_TODAY, "La fecha de hoy.");
@@ -1051,5 +1064,6 @@ public class NomdLocalizationBundleES extends TextBundleBase<NM_L> {
         setValue(NM_L.DESC_COUNTRY, "El país donde vives, o aquel donde pasaste el día si el diario lo indica.");
         setValue(NM_L.DESC_NOW, "La hora actual (HH:mm), como las horas del diario.");
         setValue(NM_L.DESC_CUSTOM_INSTRUCTIONS, "Las instrucciones propias del usuario al asistente (Ajustes → Diario), vacías si no hay ninguna.");
+        setValue(NM_L.DESC_CHEAT, "La comida libre del día: si el día tiene una (lo que come por encima de su presupuesto se resta de los 7 días siguientes), o si una comida libre de los 7 días anteriores reduce su presupuesto, y cuánto.");
     }
 }

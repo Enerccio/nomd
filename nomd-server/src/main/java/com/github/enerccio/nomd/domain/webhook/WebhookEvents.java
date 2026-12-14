@@ -127,6 +127,16 @@ public class WebhookEvents implements WebhookEventSource {
         fire(WebhookEvent.ENTRY_DELETED, entry.getDay(), () -> entry(entry));
     }
 
+    /** {@code diary.cheat.changed}: the day's cheat meal set or taken back, or what it repays of one before changed. */
+    public void cheatChanged(LocalDate day) {
+        fire(WebhookEvent.CHEAT_CHANGED, day, () -> {
+            JsonObject data = new JsonObject();
+            JsonObject cheat = cheat(day);
+            data.add("cheat", cheat != null ? cheat : off());
+            return data;
+        });
+    }
+
     /** {@code budget.exceeded} once a day, when today's eaten energy is over the budget (an edit of another day is not). */
     public void checkBudget(LocalDate day) {
         try {
@@ -145,6 +155,7 @@ public class WebhookEvents implements WebhookEventSource {
             JsonObject data = new JsonObject();
             put(data, "eaten", budget.eaten());
             put(data, "budget", budget.budget());
+            addCheat(data, day);
             webhookService.publish(WebhookEvent.BUDGET_EXCEEDED, day, data, due);
             for (Webhook webhook : due) {
                 webhook.setSentFor(WebhookEvent.BUDGET_EXCEEDED, day.toString());
@@ -177,6 +188,7 @@ public class WebhookEvents implements WebhookEventSource {
             put(data, "waterFood", inFood.food());
             put(data, "waterEstimated", inFood.estimated());
             put(data, "waterGoal", water.goal().amount());
+            addCheat(data, day);
             return data;
         });
     }
@@ -327,6 +339,10 @@ public class WebhookEvents implements WebhookEventSource {
         data.addProperty("to", to.toString());
         data.addProperty("daysLogged", logged);
         data.addProperty("daysFinished", finished);
+        JsonArray cheats = new JsonArray();
+        dayService.findRows(from, to).stream().filter(com.github.enerccio.nomd.domain.model.impl.DiaryDay::isCheat)
+                .forEach(row -> cheats.add(row.getDay().toString()));
+        data.add("cheatMeals", cheats);
         JsonObject average = new JsonObject();
         if (logged > 0) {
             put(average, "energy", totals.getOrDefault(Nutrient.ENERGY, 0.0) / logged);
@@ -352,7 +368,10 @@ public class WebhookEvents implements WebhookEventSource {
 
     // --- the data ---
 
-    /** The day's energy: eaten, burned, the limit and the budget (the limit plus exercise when it adds), what is left. */
+    /**
+     * The day's energy: eaten, burned, the limit and the budget (the limit plus exercise when it adds, less what a cheat
+     * meal before takes off), what is left.
+     */
     public record Budget(double eaten, double burned, Double limit, Double budget) {
 
         JsonObject json() {
@@ -370,8 +389,42 @@ public class WebhookEvents implements WebhookEventSource {
         double eaten = diaryService.totals(day, day).getOrDefault(Nutrient.ENERGY, 0.0);
         double burned = exerciseService.findDays(day, day).stream().mapToDouble(Exercise::getEnergy).sum();
         EnergyProfileService.Profile profile = energyProfileService.profile();
-        Double budget = profile.limit() == null ? null : profile.limit() + (profile.exerciseAddsToBudget() ? burned : 0);
-        return new Budget(eaten, burned, profile.limit(), budget);
+        return new Budget(eaten, burned, profile.limit(), dayService.budget(day, burned, profile));
+    }
+
+    /** Adds the cheat meal that concerns the day, when there is one. */
+    private void addCheat(JsonObject data, LocalDate day) throws Exception {
+        JsonObject cheat = cheat(day);
+        if (cheat != null) {
+            data.add("cheat", cheat);
+        }
+    }
+
+    /**
+     * The cheat meal that concerns the day, as the API's {@code DayCheat} (without {@code blockedBy}): the day's own,
+     * or the one before it that lowers its budget; {@code null} when none.
+     */
+    JsonObject cheat(LocalDate day) throws Exception {
+        DiaryDayService.Cheat cheat = dayService.cheatFor(day);
+        if (cheat == null) {
+            return null;
+        }
+        JsonObject json = new JsonObject();
+        json.addProperty("on", cheat.day().equals(day));
+        json.addProperty("day", cheat.day().toString());
+        put(json, "over", cheat.over());
+        put(json, "perDay", cheat.perDay());
+        json.addProperty("until", cheat.until().toString());
+        put(json, "deficit", cheat.deficit(day));
+        put(json, "repay", cheat.repaid(day));
+        put(json, "remaining", cheat.remaining(day));
+        return json;
+    }
+
+    private static JsonObject off() {
+        JsonObject json = new JsonObject();
+        json.addProperty("on", false);
+        return json;
     }
 
     JsonObject entry(DiaryEntry entry) throws Exception {
@@ -407,6 +460,10 @@ public class WebhookEvents implements WebhookEventSource {
         }
         if (entry.isPlanned()) {
             data.addProperty("planned", true);
+        }
+        com.github.enerccio.nomd.domain.model.impl.DiaryDay day = dayService.findDay(entry.getDay());
+        if (day != null && day.isCheat()) {
+            data.addProperty("cheatMeal", true);
         }
         put(data, "energy", times(values.get(Nutrient.ENERGY), factor));
         put(data, "protein", times(values.get(Nutrient.PROTEIN), factor));

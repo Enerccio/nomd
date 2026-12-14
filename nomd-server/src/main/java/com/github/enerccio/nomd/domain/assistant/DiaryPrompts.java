@@ -35,6 +35,9 @@ public final class DiaryPrompts {
             - A Group line is foods the user grouped as one dish they ate (its name, like "salad", says what): \
             speak of it as that dish. Its foods are listed under it and already counted in the meal: never add the \
             group's values to them again.
+            - A cheat meal is a day the user chose to eat over the budget: do not treat that as a lapse. What it eats \
+            over its budget is taken off the budgets of the 7 days after it in equal parts, and their budgets below \
+            already count it: judge those days by the lowered budget. There is at most one cheat meal in 7 days.
             - The country is where the user lives, or spent the day: think of its foods, products and the way meals \
             go there (a name may mean another food there than elsewhere).
             - You are not a doctor: for anything medical, say to ask one.
@@ -58,6 +61,7 @@ public final class DiaryPrompts {
 
             ## The day: {{dayOfWeek}} {{day}} (today is {{today}}, the time now {{now}}; finished: {{dayFinished}})
             - Eaten: {{eaten}} of a budget of {{budget}}; burned by exercise: {{burned}}; left: {{left}}
+            - Cheat meal: {{cheat}}
             - Protein {{protein}}, carbohydrates {{carbs}}, fat {{fat}}, fiber {{fiber}}
             - Energy split: {{macroSplit}}
             - Water: {{water}}
@@ -81,7 +85,9 @@ public final class DiaryPrompts {
     /** The user message the Evaluate button sends. */
     public static final String EVALUATION = """
             Evaluate my day {{day}}. How do the calories and the macronutrients look against my budget and my target \
-            weight? Did I drink enough water? Which nutrients are low or over their targets, and which foods of the day gave the most of them (look \
+            weight? If it is my cheat meal, do not scold the calories over the budget: say how much they take off the \
+            next days. If a cheat meal before lowered this day's budget, say whether I kept to the lowered budget. \
+            Did I drink enough water? Which nutrients are low or over their targets, and which foods of the day gave the most of them (look \
             into the recipes when it matters)? If the day is not finished, what would round it off? If food is planned \
             ([planned]), weigh the plan against what I have already eaten, my budget and my targets: say plainly whether \
             it fits as it is, or suggest concrete changes to it (a smaller or larger portion, a swap, something to add \
@@ -111,6 +117,9 @@ public final class DiaryPrompts {
             go there (a name may mean another food there than elsewhere).
             - Days with nothing logged are not days of eating nothing: count only the days logged, and say how many \
             there were.
+            - A day marked cheat meal went over its budget on purpose: do not count it as a lapse. What it went over \
+            is taken off the budgets of the 7 days after it (marked with their lower budget): judge those days and \
+            the period's balance with that, and say whether the cheat meal was made up for.
             - You are not a doctor: for anything medical, say to ask one.
             - Recommendations per kilogram of body weight (protein, for example 0.8 g or 1.6 g per kg) apply to the \
             weight for per-kilogram recommendations below, not to the weight itself: with obesity it is the weight the \

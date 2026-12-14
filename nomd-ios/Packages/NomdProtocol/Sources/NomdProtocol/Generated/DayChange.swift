@@ -4,7 +4,7 @@
 
 import Foundation
 
-/// A change of a day: finishing or reopening it, its note, its water.
+/// A change of a day: finishing or reopening it, its note, its water, its cheat meal.
 public struct DayChange: Codable, Hashable, Sendable {
     public var completed: Bool?
     public var note: String?
@@ -12,14 +12,20 @@ public struct DayChange: Codable, Hashable, Sendable {
     public var country: String?
     /// Sets the day's water, millilitres (0 clears it). A finished day refuses it.
     public var water: Double?
+    /// Marks the day as having a cheat meal, or not. Refused (409) while another cheat meal is in the way (one of the 7 days before not paid off, or one of the 7 days after), and on a finished day.
+    public var cheat: Bool?
+    /// Repays the debt of the cheat meal before the day early: kcal taken off this day's budget on top of its share (0: nothing more). Refused (409) when no cheat meal before the day lowers its budget, and on a finished day.
+    public var cheatRepay: Double?
     /// Adds millilitres to the day's water (a negative amount takes some off, to 0 at least); applied after water. A finished day refuses it.
     public var waterAdd: Double?
 
-    public init(completed: Bool? = nil, note: String? = nil, country: String? = nil, water: Double? = nil, waterAdd: Double? = nil) {
+    public init(completed: Bool? = nil, note: String? = nil, country: String? = nil, water: Double? = nil, cheat: Bool? = nil, cheatRepay: Double? = nil, waterAdd: Double? = nil) {
         self.completed = completed
         self.note = note
         self.country = country
         self.water = water
+        self.cheat = cheat
+        self.cheatRepay = cheatRepay
         self.waterAdd = waterAdd
     }
 }

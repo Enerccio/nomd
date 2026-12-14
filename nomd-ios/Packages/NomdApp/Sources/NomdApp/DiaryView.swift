@@ -9,6 +9,9 @@ struct DiaryView: View {
     @State private var diary: DiaryDay?
     @State private var loading = false
     @State private var sheet: Sheet?
+    /// Repaying the debt of a cheat meal before the day early: the kcal typed.
+    @State private var repaying = false
+    @State private var repayText = ""
     @State private var picking = false
     @State private var pickedDate = Date()
     /// Entries being moved to another meal (an entry, or a group of foods whole) and the meal they are in.
@@ -268,13 +271,51 @@ struct DiaryView: View {
             Text("Notes")
         }
         Section {
+            if !diary.completed, let cheat = diary.cheat {
+                // one cheat meal within 7 days: another near this day keeps it from having one
+                AsyncButton {
+                    await change { _ = try await model.api.changeDay(diary.day, DayChange(cheat: !cheat.on)) }
+                } label: {
+                    Label(cheat.on ? "Take back the cheat meal" : "Cheat meal", systemImage: "gift")
+                }
+                .disabled(!cheat.on && cheat.blockedBy != nil)
+            }
+            if !diary.completed, let cheat = diary.cheat, let cheatDay = cheat.day, cheatDay != diary.day,
+               (cheat.remaining ?? 0) > 0 || (cheat.repay ?? 0) > 0 {
+                Button {
+                    // what was repaid so far, else all of the debt left after the day's share
+                    let repay = cheat.repay ?? 0
+                    repayText = Format.number(repay > 0 ? repay : (cheat.remaining ?? 0) + repay, decimals: 0)
+                    repaying = true
+                } label: {
+                    Label("Repay early", systemImage: "dollarsign.arrow.circlepath")
+                }
+                .alert("Repay early", isPresented: $repaying) {
+                    TextField("kcal", text: $repayText).keyboardType(.numberPad)
+                    Button("Save") {
+                        if let kcal = Format.parse(repayText), kcal >= 0 {
+                            Task { await change { _ = try await model.api.changeDay(diary.day, DayChange(cheatRepay: kcal)) } }
+                        }
+                    }
+                    Button("Cancel", role: .cancel) { }
+                } message: {
+                    let share = (cheat.deficit ?? 0) - (cheat.repay ?? 0)
+                    Text("Extra kcal off this day on top of its share of \(Format.kcal(share)); \(Format.kcal((cheat.remaining ?? 0) + (cheat.deficit ?? 0))) of the debt are left before it. The days after it pay the rest.")
+                }
+            }
             AsyncButton {
                 await change { _ = try await model.api.changeDay(diary.day, DayChange(completed: !diary.completed)) }
             } label: {
                 Label(diary.completed ? "Reopen the day" : "Finish the day", systemImage: diary.completed ? "lock.open" : "checkmark.seal")
             }
         } footer: {
-            if diary.completed { Text("A finished day can't be changed until it is reopened.") }
+            if diary.completed {
+                Text("A finished day can't be changed until it is reopened.")
+            } else if let cheat = diary.cheat, !cheat.on, let other = cheat.blockedBy {
+                Text("The cheat meal of \(Days.title(other, today: diary.today)) is within 7 days of this day: only one at a time.")
+            } else if diary.cheat?.on == false {
+                Text("A cheat meal: what the day eats over its budget comes off the budgets of the next 7 days.")
+            }
         }
     }
 
@@ -1049,6 +1090,24 @@ struct BudgetView: View {
                 macro("Carbs", "carbs")
                 macro("Fat", "fat")
                 macro("Fiber", "fiber")
+            }
+            if budget.limit != nil, let cheat = diary.cheat, let day = cheat.day, let until = cheat.until {
+                VStack(alignment: .leading, spacing: 2) {
+                    if day == diary.day {
+                        Label("Cheat meal: \(Format.kcal(cheat.over)) over the budget, \(Format.kcal(cheat.perDay)) a day off the next 7 days (until \(Days.title(until, today: diary.today))).",
+                              systemImage: "gift")
+                    } else if (cheat.deficit ?? 0) < 0.5 {
+                        Label("Cheat meal of \(Days.title(day, today: diary.today)): paid off.", systemImage: "gift")
+                    } else {
+                        Label("Cheat meal of \(Days.title(day, today: diary.today)): \(Format.kcal(cheat.deficit)) off this day's budget (until \(Days.title(until, today: diary.today))).",
+                              systemImage: "gift")
+                        if let repay = cheat.repay, repay >= 0.5 {
+                            Text("\(Format.kcal(repay)) of it repaid early on this day.")
+                        }
+                    }
+                }
+                .font(.caption).foregroundStyle(.orange)
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
             if diary.completed {
                 Label("Finished", systemImage: "checkmark.seal.fill").font(.caption).foregroundStyle(.green)

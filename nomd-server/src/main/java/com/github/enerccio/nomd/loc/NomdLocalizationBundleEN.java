@@ -364,6 +364,9 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_NUTRIENT_SOURCES, "Where it comes from");
         setValue(NM_L.LABEL_SHARE, "Share");
         setValue(NM_L.LABEL_DAYS_EATEN, "Days eaten");
+        setValue(NM_L.LABEL_CHEAT_MEAL, "Cheat meal");
+        setValue(NM_L.LABEL_CHEAT_REPAY, "Repay early");
+        setValue(NM_L.LABEL_CHEAT_REPAY_AMOUNT, "Extra kcal off this day");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Uninstalled");
@@ -586,6 +589,7 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.ENUM_WEBHOOK_EVENT_NOTHING_LOGGED, "Nothing logged");
         setValue(NM_L.ENUM_WEBHOOK_EVENT_BIOMETRIC_RECORDED, "Measurement recorded");
         setValue(NM_L.ENUM_WEBHOOK_EVENT_WEEKLY_SUMMARY, "Weekly summary");
+        setValue(NM_L.ENUM_WEBHOOK_EVENT_CHEAT_CHANGED, "Cheat meal changed");
         setValue(NM_L.ENUM_REVIEW_PERIOD_WEEK, "Week");
         setValue(NM_L.ENUM_REVIEW_PERIOD_MONTH, "Month");
         setValue(NM_L.ENUM_REVIEW_PERIOD_DAYS, "Days");
@@ -720,6 +724,8 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.ERROR_MARKER_IN_USE, "%s has results in a report: remove them first.");
         setValue(NM_L.ERROR_MARKER_NAME_EMPTY, "A marker needs a name.");
         setValue(NM_L.ERROR_NOT_LESS_LEFT, "There is not less left than before: weigh it again, or log the amount eaten.");
+        setValue(NM_L.ERROR_CHEAT_BLOCKED, "The cheat meal of %s is within 7 days of this day: only one at a time.");
+        setValue(NM_L.ERROR_CHEAT_NO_DEBT, "No cheat meal before this day lowers its budget: there is nothing to repay.");
 
         // --- MSG ---
         setValue(NM_L.MSG_EXTENSION_INSTALLED_SUCCESS, "Extension loaded successfully.");
@@ -1007,6 +1013,13 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_GAP_NO_FOODS, "None of the foods you ate in the last 90 days has much of it.");
         setValue(NM_L.MSG_GAP_FOOD, "%s: your usual %s adds %s (eaten on %d days)");
         setValue(NM_L.MSG_PICK_NUTRIENT, "Pick a nutrient.");
+        setValue(NM_L.MSG_CHEAT_HINT, "Mark the day as a cheat meal: what it eats over its budget comes off the budgets of the next 7 days.");
+        setValue(NM_L.MSG_CHEAT_ON_HINT, "This day has a cheat meal. Click to take it back.");
+        setValue(NM_L.MSG_CHEAT_TODAY, "Cheat meal: %s kcal over the budget so far, taken off the next 7 days (%s kcal a day, until %s).");
+        setValue(NM_L.MSG_CHEAT_EARLIER, "Cheat meal of %s: %s kcal off this day's budget (until %s).");
+        setValue(NM_L.MSG_CHEAT_PAID, "Cheat meal of %s: paid off.");
+        setValue(NM_L.MSG_CHEAT_REPAID, "%s kcal of it repaid early on this day.");
+        setValue(NM_L.MSG_CHEAT_REPAY_HINT, "On top of this day's share of %s kcal; %s kcal of the debt are left before this day. The days after it pay the rest, or nothing once it is paid off.");
         setValue(NM_L.DESC_USERNAME, "Your name: the full name of your account, else the login.");
         setValue(NM_L.DESC_LANGUAGE, "The language of the interface, the one to answer in.");
         setValue(NM_L.DESC_TODAY, "Today's date.");
@@ -1050,5 +1063,6 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.DESC_COUNTRY, "The country you live in, or the one you spent the day in when the diary says so.");
         setValue(NM_L.DESC_NOW, "The time now (HH:mm), as the diary's times.");
         setValue(NM_L.DESC_CUSTOM_INSTRUCTIONS, "The user's own instructions to the assistant (Settings → Diary), empty when there are none.");
+        setValue(NM_L.DESC_CHEAT, "The day's cheat meal: whether the day has one (what it eats over its budget comes off the next 7 days), or the cheat meal of the 7 days before that lowers its budget, and by how much.");
     }
 }

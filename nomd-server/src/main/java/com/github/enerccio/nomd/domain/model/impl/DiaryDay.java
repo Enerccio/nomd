@@ -47,6 +47,22 @@ public class DiaryDay extends ExtendableEntity {
     @Transient
     private String country;
 
+    /**
+     * Whether the day has a cheat meal: what it eats over its budget is taken off the budgets of the seven days after it
+     * ({@code null}: not).
+     */
+    @ExtendedAttribute
+    @Transient
+    private Boolean cheat;
+
+    /**
+     * What the user repays on the day of a cheat meal before it, kcal, on top of the day's share ({@code null}: nothing
+     * more): the debt is paid off sooner.
+     */
+    @ExtendedAttribute
+    @Transient
+    private Double cheatRepay;
+
     /** The water the user drank on the day, ml; {@code null}: none logged. */
     @ExtendedAttribute
     @Transient
@@ -85,6 +101,24 @@ public class DiaryDay extends ExtendableEntity {
 
     public void setWater(double water) {
         this.water = water <= 0 ? null : water;
+    }
+
+    /** Whether the day has a cheat meal. */
+    public boolean isCheat() {
+        return Boolean.TRUE.equals(cheat);
+    }
+
+    public void setCheat(boolean cheat) {
+        this.cheat = cheat ? Boolean.TRUE : null;
+    }
+
+    /** What the user repays on the day of a cheat meal before it on top of the day's share, kcal (0: nothing more). */
+    public double getCheatRepay() {
+        return cheatRepay == null ? 0 : cheatRepay;
+    }
+
+    public void setCheatRepay(double cheatRepay) {
+        this.cheatRepay = cheatRepay <= 0 ? null : cheatRepay;
     }
 
     public LocalDate getDay() {

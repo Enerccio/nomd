@@ -69,6 +69,8 @@ public class DiaryTemplateData extends TemplateData {
 
     private String water = "";
 
+    private String cheat = "";
+
     private String dayOverview = "";
 
     private String biometrics = "";
@@ -363,6 +365,15 @@ public class DiaryTemplateData extends TemplateData {
 
     public void setWater(String water) {
         this.water = water;
+    }
+
+    @NomdTemplateDescription(loc = NM_L.DESC_CHEAT)
+    public String getCheat() {
+        return cheat;
+    }
+
+    public void setCheat(String cheat) {
+        this.cheat = cheat;
     }
 
     @NomdTemplateDescription(loc = NM_L.DESC_DAY_OVERVIEW)

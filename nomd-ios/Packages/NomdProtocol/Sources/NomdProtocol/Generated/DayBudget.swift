@@ -11,6 +11,7 @@ public struct DayBudget: Codable, Hashable, Sendable {
     public var limit: Double?
     /// Whether exercise adds to the budget.
     public var exerciseAdds: Bool
+    /// The limit, plus the exercise when it adds, less what a cheat meal of the 7 days before takes off (DiaryDay.cheat.deficit).
     public var budget: Double?
     public var left: Double?
     /// The targets of protein, carbohydrates, fat and fiber, in this order.

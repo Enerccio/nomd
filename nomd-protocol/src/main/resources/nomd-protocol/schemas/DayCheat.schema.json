@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/DayCheat.schema.json",
+  "title": "DayCheat",
+  "description": "A day's cheat meal: what the day eats over its budget is its debt, taken off the budgets of the 7 days after it: each pays what is left shared among it and the days still to come, plus what the user repays early on it. Only one cheat meal at a time: a new one waits until the one before is paid off.",
+  "type": "object",
+  "required": [
+    "on"
+  ],
+  "properties": {
+    "on": {
+      "type": "boolean",
+      "description": "Whether the day has a cheat meal."
+    },
+    "blockedBy": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+      "description": "The day of another cheat meal in the way: one of the 7 days before that is not paid off, or one of the 7 days after. While it is there, this day cannot have one."
+    },
+    "day": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+      "description": "The cheat meal that concerns the day: its own, else the one of the 7 days before it."
+    },
+    "over": {
+      "type": "number",
+      "description": "What that cheat meal's day ate over its budget, kcal (0 when not over)."
+    },
+    "perDay": {
+      "type": "number",
+      "description": "What it takes off each of the 7 days after it when nothing is repaid early, kcal."
+    },
+    "until": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+      "description": "The last day whose budget it lowers: earlier than 7 days after it when repaid early."
+    },
+    "deficit": {
+      "type": "number",
+      "description": "What it takes off this day's budget, kcal, repay included (0 on the cheat meal's own day and once paid off); the budget is already lowered by it."
+    },
+    "repay": {
+      "type": "number",
+      "description": "What the user repays early on this day on top of its share, kcal (0: nothing more)."
+    },
+    "remaining": {
+      "type": "number",
+      "description": "The debt left after this day, kcal (all of it on the cheat meal's own day, 0 once paid off)."
+    }
+  }
+}

@@ -163,3 +163,4 @@ is unverified, whatever wrote it.
 | `60e720c` |  | `claude-opus-5-5` | yes (auto) |
 | `6e79338` |  | `claude-opus-5-5` | yes (auto) |
 | `09c7efc` |  | `claude-opus-5-5` | yes (auto) |
+| `a9c8126` |  | `claude-opus-5-5` | yes (auto) |

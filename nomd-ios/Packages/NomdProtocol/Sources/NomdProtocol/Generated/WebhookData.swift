@@ -4,7 +4,7 @@
 
 import Foundation
 
-/// The data of a webhook's event; which fields come depends on the type (numbers are rounded to one decimal place, kcal and grams). diary.entry.added / changed / deleted: entryId, mealGroup, food, grams, portion (when logged in one), time (when set), energy, protein, carbs, fat (missing when the food has no value). diary.day.finished: eaten, burned, limit, budget, left, macros, water, waterFood, waterEstimated, waterGoal. diary.evaluation.ready (a finished day) and diary.evaluation.unfinished (a day not finished yet): text. budget.exceeded (once a day, today only): eaten, budget. targets.short (at the hour the user set, only when one is short): macros (nutrient, amount, target; empty when only the water is short), and water, waterFood, waterEstimated, waterGoal when the water (drunk and in the food together) is short of the goal. diary.nothing_logged (at the hour the user set, when the day has no food): no fields. biometric.recorded: id, metric, value, unit, measuredAt, origin (a body photo: no value, never its picture; a private one is no event). summary.weekly (once the week has started): from, to, daysLogged, daysFinished, average, weightStart, weightEnd, weightChange. ping: webhook, message.
+/// The data of a webhook's event; which fields come depends on the type (numbers are rounded to one decimal place, kcal and grams). diary.entry.added / changed / deleted: entryId, mealGroup, food, grams, portion (when logged in one), time (when set), planned (when planned), cheatMeal (when the day has a cheat meal), energy, protein, carbs, fat (missing when the food has no value). diary.day.finished: eaten, burned, limit, budget, left, macros, water, waterFood, waterEstimated, waterGoal, cheat (when a cheat meal concerns the day). diary.evaluation.ready (a finished day) and diary.evaluation.unfinished (a day not finished yet): text. budget.exceeded (once a day, today only): eaten, budget, cheat (when a cheat meal concerns the day: on a cheat meal's own day going over is meant). targets.short (at the hour the user set, only when one is short): macros (nutrient, amount, target; empty when only the water is short), and water, waterFood, waterEstimated, waterGoal when the water (drunk and in the food together) is short of the goal. diary.nothing_logged (at the hour the user set, when the day has no food): no fields. biometric.recorded: id, metric, value, unit, measuredAt, origin (a body photo: no value, never its picture; a private one is no event). summary.weekly (once the week has started): from, to, daysLogged, daysFinished, average, weightStart, weightEnd, weightChange, cheatMeals. diary.cheat.changed (a day's cheat meal set or taken back, or what the day repays of one before changed): cheat (only on=false when none concerns the day any more). ping: webhook, message.
 public struct WebhookData: Codable, Hashable, Sendable {
     /// The diary entry's id.
     public var entryId: String?
@@ -17,6 +17,8 @@ public struct WebhookData: Codable, Hashable, Sendable {
     public var time: String?
     /// The entry is planned, not eaten yet; entry.changed follows when it is marked eaten or its day is finished.
     public var planned: Bool?
+    /// The entry's day has a cheat meal: what it eats over its budget is meant and comes off the 7 days after it.
+    public var cheatMeal: Bool?
     /// kcal.
     public var energy: Double?
     /// Grams.
@@ -45,6 +47,8 @@ public struct WebhookData: Codable, Hashable, Sendable {
     public var waterEstimated: Double?
     /// The day's water goal, millilitres.
     public var waterGoal: Double?
+    /// The cheat meal that concerns the day: its own (on), or the one before it whose debt lowers its budget; blockedBy is never given.
+    public var cheat: DayCheat?
     /// The language model's evaluation of the day (Markdown).
     public var text: String?
     /// The measurement's id.
@@ -74,12 +78,14 @@ public struct WebhookData: Codable, Hashable, Sendable {
     public var weightEnd: Double?
     /// weightEnd minus weightStart, when weighed during the week.
     public var weightChange: Double?
+    /// The days of the week with a cheat meal.
+    public var cheatMeals: [String]?
     /// ping: the webhook's name.
     public var webhook: String?
     /// ping: a text.
     public var message: String?
 
-    public init(entryId: String? = nil, mealGroup: WebhookMealGroup? = nil, food: WebhookFood? = nil, grams: Double? = nil, portion: WebhookPortion? = nil, time: String? = nil, planned: Bool? = nil, energy: Double? = nil, protein: Double? = nil, carbs: Double? = nil, fat: Double? = nil, eaten: Double? = nil, burned: Double? = nil, limit: Double? = nil, budget: Double? = nil, left: Double? = nil, macros: [WebhookMacro]? = nil, water: Double? = nil, waterFood: Double? = nil, waterEstimated: Double? = nil, waterGoal: Double? = nil, text: String? = nil, id: String? = nil, metric: String? = nil, value: Double? = nil, unit: String? = nil, measuredAt: String? = nil, origin: String? = nil, from: String? = nil, to: String? = nil, daysLogged: Int? = nil, daysFinished: Int? = nil, average: WebhookAverages? = nil, weightStart: Double? = nil, weightEnd: Double? = nil, weightChange: Double? = nil, webhook: String? = nil, message: String? = nil) {
+    public init(entryId: String? = nil, mealGroup: WebhookMealGroup? = nil, food: WebhookFood? = nil, grams: Double? = nil, portion: WebhookPortion? = nil, time: String? = nil, planned: Bool? = nil, cheatMeal: Bool? = nil, energy: Double? = nil, protein: Double? = nil, carbs: Double? = nil, fat: Double? = nil, eaten: Double? = nil, burned: Double? = nil, limit: Double? = nil, budget: Double? = nil, left: Double? = nil, macros: [WebhookMacro]? = nil, water: Double? = nil, waterFood: Double? = nil, waterEstimated: Double? = nil, waterGoal: Double? = nil, cheat: DayCheat? = nil, text: String? = nil, id: String? = nil, metric: String? = nil, value: Double? = nil, unit: String? = nil, measuredAt: String? = nil, origin: String? = nil, from: String? = nil, to: String? = nil, daysLogged: Int? = nil, daysFinished: Int? = nil, average: WebhookAverages? = nil, weightStart: Double? = nil, weightEnd: Double? = nil, weightChange: Double? = nil, cheatMeals: [String]? = nil, webhook: String? = nil, message: String? = nil) {
         self.entryId = entryId
         self.mealGroup = mealGroup
         self.food = food
@@ -87,6 +93,7 @@ public struct WebhookData: Codable, Hashable, Sendable {
         self.portion = portion
         self.time = time
         self.planned = planned
+        self.cheatMeal = cheatMeal
         self.energy = energy
         self.protein = protein
         self.carbs = carbs
@@ -101,6 +108,7 @@ public struct WebhookData: Codable, Hashable, Sendable {
         self.waterFood = waterFood
         self.waterEstimated = waterEstimated
         self.waterGoal = waterGoal
+        self.cheat = cheat
         self.text = text
         self.id = id
         self.metric = metric
@@ -116,6 +124,7 @@ public struct WebhookData: Codable, Hashable, Sendable {
         self.weightStart = weightStart
         self.weightEnd = weightEnd
         self.weightChange = weightChange
+        self.cheatMeals = cheatMeals
         self.webhook = webhook
         self.message = message
     }

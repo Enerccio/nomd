@@ -128,9 +128,16 @@ import Testing
 
     @Test func dayChange() throws {
         let json = #"""
-{"completed":true,"note":"text","country":"text","water":1.5,"waterAdd":1.5}
+{"completed":true,"note":"text","country":"text","water":1.5,"cheat":true,"cheatRepay":1.5,"waterAdd":1.5}
 """#
         try roundTrip(DayChange.self, json)
+    }
+
+    @Test func dayCheat() throws {
+        let json = #"""
+{"on":true,"blockedBy":"2026-12-04","day":"2026-12-04","over":1.5,"perDay":1.5,"until":"2026-12-04","deficit":1.5,"repay":1.5,"remaining":1.5}
+"""#
+        try roundTrip(DayCheat.self, json)
     }
 
     @Test func dayWater() throws {
@@ -156,7 +163,7 @@ import Testing
 
     @Test func diaryDay() throws {
         let json = #"""
-{"day":"2026-12-04","today":"2026-12-04","dayStart":"08:15","completed":true,"note":"text","country":"text","aiNote":"text","entries":[{"id":"text","day":"2026-12-04","food":{"id":"text","name":"text","brand":"text","kind":"food","own":true,"perUnit":true,"unitName":"text","unitGrams":1.5,"source":"text","energy":1.5,"protein":1.5,"carbs":1.5,"fat":1.5,"portions":[{"name":"text"}],"defaultPortion":"text","lastAmount":1.5,"lastPortion":"text","hasPhoto":true,"category":"text","created":"2026-12-04T08:15:00+01:00","modified":"2026-12-04T08:15:00+01:00","storage":{"id":"text","food":"text","name":"text","hasPhoto":true,"status":"open","place":"fridge","expired":true}},"amount":1.5,"portion":"text","unitLabel":"text","grams":1.5,"mealGroup":"text","time":"08:15","planned":true,"fromStack":true,"bundle":"text","bundleName":"text","energy":1.5,"protein":1.5,"carbs":1.5,"fat":1.5}],"exercises":[{"id":"text","day":"2026-12-04","activity":"text","name":"text","minutes":1.5,"energy":1.5,"time":"08:15"}],"biometrics":[{"id":"text","metric":"text","value":1.5,"unit":"text","time":"2026-12-04T08:15:00+01:00","hasPhoto":true,"private":true}],"stacks":[{"stack":"text","name":"text","time":"08:15","autoLog":true,"taken":true,"skipped":true}],"totals":[{"code":"text","value":1.5}],"budget":{"eaten":1.5,"burned":1.5,"limit":1.5,"exerciseAdds":true,"budget":1.5,"left":1.5,"macros":[{"nutrient":"text","target":1.5,"below":1.5,"above":1.5,"belowNow":true}]},"water":{"amount":1.5,"food":1.5,"estimated":1.5,"goal":1.5,"goalAutomatic":true,"goalSource":"manual","glass":1.5},"mealGroups":[{"key":"text","name":"text"}]}
+{"day":"2026-12-04","today":"2026-12-04","dayStart":"08:15","completed":true,"note":"text","country":"text","aiNote":"text","entries":[{"id":"text","day":"2026-12-04","food":{"id":"text","name":"text","brand":"text","kind":"food","own":true,"perUnit":true,"unitName":"text","unitGrams":1.5,"source":"text","energy":1.5,"protein":1.5,"carbs":1.5,"fat":1.5,"portions":[{"name":"text"}],"defaultPortion":"text","lastAmount":1.5,"lastPortion":"text","hasPhoto":true,"category":"text","created":"2026-12-04T08:15:00+01:00","modified":"2026-12-04T08:15:00+01:00","storage":{"id":"text","food":"text","name":"text","hasPhoto":true,"status":"open","place":"fridge","expired":true}},"amount":1.5,"portion":"text","unitLabel":"text","grams":1.5,"mealGroup":"text","time":"08:15","planned":true,"fromStack":true,"bundle":"text","bundleName":"text","energy":1.5,"protein":1.5,"carbs":1.5,"fat":1.5}],"exercises":[{"id":"text","day":"2026-12-04","activity":"text","name":"text","minutes":1.5,"energy":1.5,"time":"08:15"}],"biometrics":[{"id":"text","metric":"text","value":1.5,"unit":"text","time":"2026-12-04T08:15:00+01:00","hasPhoto":true,"private":true}],"stacks":[{"stack":"text","name":"text","time":"08:15","autoLog":true,"taken":true,"skipped":true}],"totals":[{"code":"text","value":1.5}],"budget":{"eaten":1.5,"burned":1.5,"limit":1.5,"exerciseAdds":true,"budget":1.5,"left":1.5,"macros":[{"nutrient":"text","target":1.5,"below":1.5,"above":1.5,"belowNow":true}]},"water":{"amount":1.5,"food":1.5,"estimated":1.5,"goal":1.5,"goalAutomatic":true,"goalSource":"manual","glass":1.5},"cheat":{"on":true,"blockedBy":"2026-12-04","day":"2026-12-04","over":1.5,"perDay":1.5,"until":"2026-12-04","deficit":1.5,"repay":1.5,"remaining":1.5},"mealGroups":[{"key":"text","name":"text"}]}
 """#
         try roundTrip(DiaryDay.self, json)
     }
@@ -772,14 +779,14 @@ import Testing
 
     @Test func webhookData() throws {
         let json = #"""
-{"entryId":"text","mealGroup":{"key":"text","name":"text"},"food":{"id":"text","name":"text"},"grams":1.5,"portion":{"name":"text","count":1.5},"time":"text","planned":true,"energy":1.5,"protein":1.5,"carbs":1.5,"fat":1.5,"eaten":1.5,"burned":1.5,"limit":1.5,"budget":1.5,"left":1.5,"macros":[{"nutrient":"text","amount":1.5,"target":1.5,"below":1.5,"above":1.5}],"water":1.5,"waterFood":1.5,"waterEstimated":1.5,"waterGoal":1.5,"text":"text","id":"text","metric":"text","value":1.5,"unit":"text","measuredAt":"2026-12-04T08:15:00+01:00","origin":"text","from":"2026-12-04","to":"2026-12-04","daysLogged":1,"daysFinished":1,"average":{"energy":1.5,"protein":1.5,"carbs":1.5,"fat":1.5},"weightStart":1.5,"weightEnd":1.5,"weightChange":1.5,"webhook":"text","message":"text"}
+{"entryId":"text","mealGroup":{"key":"text","name":"text"},"food":{"id":"text","name":"text"},"grams":1.5,"portion":{"name":"text","count":1.5},"time":"text","planned":true,"cheatMeal":true,"energy":1.5,"protein":1.5,"carbs":1.5,"fat":1.5,"eaten":1.5,"burned":1.5,"limit":1.5,"budget":1.5,"left":1.5,"macros":[{"nutrient":"text","amount":1.5,"target":1.5,"below":1.5,"above":1.5}],"water":1.5,"waterFood":1.5,"waterEstimated":1.5,"waterGoal":1.5,"cheat":{"on":true,"blockedBy":"2026-12-04","day":"2026-12-04","over":1.5,"perDay":1.5,"until":"2026-12-04","deficit":1.5,"repay":1.5,"remaining":1.5},"text":"text","id":"text","metric":"text","value":1.5,"unit":"text","measuredAt":"2026-12-04T08:15:00+01:00","origin":"text","from":"2026-12-04","to":"2026-12-04","daysLogged":1,"daysFinished":1,"average":{"energy":1.5,"protein":1.5,"carbs":1.5,"fat":1.5},"weightStart":1.5,"weightEnd":1.5,"weightChange":1.5,"cheatMeals":["2026-12-04"],"webhook":"text","message":"text"}
 """#
         try roundTrip(WebhookData.self, json)
     }
 
     @Test func webhookEvent() throws {
         let json = #"""
-{"id":"text","type":"diary.entry.added","version":1,"createdAt":"2026-12-04T08:15:00+01:00","user":"text","actor":{"key":"text","name":"text","kind":"key"},"day":"2026-12-04","data":{"entryId":"text","mealGroup":{"key":"text","name":"text"},"food":{"id":"text","name":"text"},"grams":1.5,"portion":{"name":"text","count":1.5},"time":"text","planned":true,"energy":1.5,"protein":1.5,"carbs":1.5,"fat":1.5,"eaten":1.5,"burned":1.5,"limit":1.5,"budget":1.5,"left":1.5,"macros":[{"nutrient":"text","amount":1.5,"target":1.5,"below":1.5,"above":1.5}],"water":1.5,"waterFood":1.5,"waterEstimated":1.5,"waterGoal":1.5,"text":"text","id":"text","metric":"text","value":1.5,"unit":"text","measuredAt":"2026-12-04T08:15:00+01:00","origin":"text","from":"2026-12-04","to":"2026-12-04","daysLogged":1,"daysFinished":1,"average":{"energy":1.5,"protein":1.5,"carbs":1.5,"fat":1.5},"weightStart":1.5,"weightEnd":1.5,"weightChange":1.5,"webhook":"text","message":"text"}}
+{"id":"text","type":"diary.entry.added","version":1,"createdAt":"2026-12-04T08:15:00+01:00","user":"text","actor":{"key":"text","name":"text","kind":"key"},"day":"2026-12-04","data":{"entryId":"text","mealGroup":{"key":"text","name":"text"},"food":{"id":"text","name":"text"},"grams":1.5,"portion":{"name":"text","count":1.5},"time":"text","planned":true,"cheatMeal":true,"energy":1.5,"protein":1.5,"carbs":1.5,"fat":1.5,"eaten":1.5,"burned":1.5,"limit":1.5,"budget":1.5,"left":1.5,"macros":[{"nutrient":"text","amount":1.5,"target":1.5,"below":1.5,"above":1.5}],"water":1.5,"waterFood":1.5,"waterEstimated":1.5,"waterGoal":1.5,"cheat":{"on":true,"blockedBy":"2026-12-04","day":"2026-12-04","over":1.5,"perDay":1.5,"until":"2026-12-04","deficit":1.5,"repay":1.5,"remaining":1.5},"text":"text","id":"text","metric":"text","value":1.5,"unit":"text","measuredAt":"2026-12-04T08:15:00+01:00","origin":"text","from":"2026-12-04","to":"2026-12-04","daysLogged":1,"daysFinished":1,"average":{"energy":1.5,"protein":1.5,"carbs":1.5,"fat":1.5},"weightStart":1.5,"weightEnd":1.5,"weightChange":1.5,"cheatMeals":["2026-12-04"],"webhook":"text","message":"text"}}
 """#
         try roundTrip(WebhookEvent.self, json)
     }

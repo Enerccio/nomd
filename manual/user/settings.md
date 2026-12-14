@@ -205,8 +205,10 @@ agent.
   really comes from your nomd.
 - The events: a food logged, an entry changed or deleted, the day finished, the evaluation of a finished day written, the evaluation of a day not finished yet written, the calorie budget
   passed (once a day), the macronutrients and the water (drunk and in your food, as in the diary) still below their targets at an hour you set (20:00 unless you change it), nothing logged
-  yet at an hour you set (14:00), a measurement recorded (a private body photo never, and never a photo itself), and a summary of
-  the week before once your week starts.
+  yet at an hour you set (14:00), a measurement recorded (a private body photo never, and never a photo itself), a summary of
+  the week before once your week starts (with its cheat meals), and a [cheat meal](diary/index.md#a-cheat-meal) set, taken
+  back or repaid early. The food of a cheat meal's day says so, and the finished day and the passed budget carry the cheat
+  meal that concerns the day: a receiver can tell eating over the budget on purpose from a lapse.
 - In the table, the paper plane is **Send test** (a test message, sent at once, and you are told whether it arrived), the pencil
   changes a webhook, the key gives it a **New secret** (the old one stops working at once) and the bin deletes it.
 - **Recent deliveries** shows the selected webhook's last messages: when, which event, whether it was **Delivered**, is still

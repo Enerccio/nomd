@@ -14,7 +14,7 @@ the day's totals against your budget.
 
 The page has two columns. On the left, from the top:
 
-1. the **header**: the day, the arrows to the days around it, **Today**, the globe of the day's country and **Finish the day**;
+1. the **header**: the day, the arrows to the days around it, **Today**, **Cheat meal**, the globe of the day's country and **Finish the day**;
 2. the **table** of the day: measurements, exercise and your meal groups with what you ate;
 3. the **information panel**: energy eaten, burned, the budget and what is left, bars of the energy, the macronutrients and the water, a
    summary, the language model's evaluation, and rings of where the energy came from;
@@ -225,6 +225,35 @@ in the [settings](../settings.md)): a holiday, a business trip. The globe then s
 empty for where you live. The [diary assistant](chat.md#what-the-model-knows-and-what-it-never-makes-up) is told the day's
 country, and a [review](../statistics.md#reviews) lists the days spent elsewhere.
 
+## A cheat meal
+
+**Cheat meal** in the header marks the day as one where you mean to eat more than your budget: a birthday, a dinner out.
+What the day eats over its budget is not lost: it is taken off the budgets of the **7 days after it**, in equal parts. With a
+budget of 2,000 kcal and 2,700 kcal eaten on the cheat meal's day, each of the next 7 days has a budget of 1,900 kcal. The cheat
+meal's own day keeps its whole budget, and the amount follows what you log on it: an entry added later counts too.
+
+The button is highlighted while the day has a cheat meal; click it again to take the cheat meal back, and the budgets of the days
+after it are whole again. A day can have a cheat meal only while no other is still being paid off: not within 7 days after a cheat
+meal whose debt is left, and not within 7 days before another cheat meal. The button is then off, and its hint names the other
+cheat meal. A [finished](#finishing-a-day) day cannot be marked or unmarked.
+
+### Repaying early
+
+On a day that pays for a cheat meal, **Repay early** in the header takes more off that day's budget than its share: the kcal you
+type, on top of it. It offers all of the debt that is left, so one click pays it off. The days after it share what is left, or pay
+nothing once the debt is paid off, and a new cheat meal may then come right away. With 700 kcal to pay, 200 kcal more on the first
+day takes 300 kcal off it, and each of the six days after it 67 kcal. Repay 0 to go back to the plain share. Taking the cheat meal
+back takes back what was repaid of it too.
+
+The summary of the [information panel](#the-information-panel) says what the cheat meal does: on its day `Cheat meal: 700 kcal over
+the budget so far, taken off the next 7 days (100 kcal a day, until 17 Sept 2026).`, on the days after it `Cheat meal of 10 Sept
+2026: 100 kcal off this day's budget (until 17 Sept 2026).` (with what you repaid early on the day, or `paid off.` once nothing is
+left). Everything that uses the day's budget uses the lowered one: the
+**Budget** and **Left** tiles, the energy bar, the macronutrient targets from the budget, the [dashboard](../dashboard.md), the
+phone app, the HTTP API and the webhooks. The [diary assistant](chat.md) and the [reviews](../statistics.md#reviews) are told
+which day is a cheat meal and which budgets it lowers, so they do not count the cheat meal as a lapse and judge the days after
+it by their lower budget.
+
 ## Finishing a day
 
 **Finish the day** marks the day as complete: you are saying that everything you ate is in. The header shows a **Finished**
@@ -259,7 +288,7 @@ which are not all of them.
 |---|---|
 | **Eaten** | the energy of all the entries of the day |
 | **Burned** | the energy of the day's exercise |
-| **Budget** | the day's allowance: your daily calorie limit, plus the exercise when your profile says exercise is eaten back. `–` (hover: **no daily limit**) when you have set no limit |
+| **Budget** | the day's allowance: your daily calorie limit, plus the exercise when your profile says exercise is eaten back, less what a [cheat meal](#a-cheat-meal) of the 7 days before takes off. `–` (hover: **no daily limit**) when you have set no limit |
 | **Left** | the budget minus what you ate; negative and in a warning colour when you are over |
 | **Deficit** or **Surplus** | only when exercise does not add to your budget: about how much less (or more) you ate than you spent, marked `≈`. What you spent is your daily energy (BMR, or TDEE when it is computed) plus the logged exercise, unless the TDEE's activity level (above *Sedentary*) already counts it. About 7,700 kcal is a kilogram of body fat. Until the day is over it counts the whole day's energy |
 

@@ -23,9 +23,10 @@ public struct DiaryDay: Codable, Hashable, Sendable {
     public var totals: [NutrientValue]
     public var budget: DayBudget
     public var water: DayWater
+    public var cheat: DayCheat?
     public var mealGroups: [MealGroup]
 
-    public init(day: String, today: String, dayStart: String? = nil, completed: Bool, note: String? = nil, country: String? = nil, aiNote: String? = nil, entries: [DiaryEntry], exercises: [Exercise], biometrics: [Biometric], stacks: [StackOnDay], totals: [NutrientValue], budget: DayBudget, water: DayWater, mealGroups: [MealGroup]) {
+    public init(day: String, today: String, dayStart: String? = nil, completed: Bool, note: String? = nil, country: String? = nil, aiNote: String? = nil, entries: [DiaryEntry], exercises: [Exercise], biometrics: [Biometric], stacks: [StackOnDay], totals: [NutrientValue], budget: DayBudget, water: DayWater, cheat: DayCheat? = nil, mealGroups: [MealGroup]) {
         self.day = day
         self.today = today
         self.dayStart = dayStart
@@ -40,6 +41,7 @@ public struct DiaryDay: Codable, Hashable, Sendable {
         self.totals = totals
         self.budget = budget
         self.water = water
+        self.cheat = cheat
         self.mealGroups = mealGroups
     }
 }

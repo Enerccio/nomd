@@ -380,6 +380,36 @@ class NomdApiTest extends NomdTestBase {
     }
 
     @Test
+    void aDayHasACheatMealOnlyWhenNoOtherIsWithinSevenDays() {
+        JsonObject cheat = ok("GET", "/days/" + DAY, null).object().getAsJsonObject("cheat");
+        assertThat(cheat.get("on").getAsBoolean()).isFalse();
+        assertThat(cheat.has("blockedBy")).isFalse();
+
+        cheat = ok("PUT", "/days/" + DAY, "{\"cheat\": true}").object().getAsJsonObject("cheat");
+        assertThat(cheat.get("on").getAsBoolean()).isTrue();
+        assertThat(cheat.get("day").getAsString()).isEqualTo(DAY);
+        assertThat(cheat.get("until").getAsString()).isEqualTo("2026-07-09");
+        assertThat(cheat.get("deficit").getAsDouble()).isZero();
+        // a day after it is made up for it, and cannot have one of its own
+        JsonObject after = ok("GET", "/days/2026-07-05", null).object().getAsJsonObject("cheat");
+        assertThat(after.get("on").getAsBoolean()).isFalse();
+        assertThat(after.get("day").getAsString()).isEqualTo(DAY);
+        assertThat(after.get("blockedBy").getAsString()).isEqualTo(DAY);
+        assertThat(call("PUT", "/days/2026-07-05", "{\"cheat\": true}").status()).isEqualTo(409);
+
+        // repaying early on a day after it; the cheat meal's own day has nothing to repay
+        JsonObject repaid = ok("PUT", "/days/2026-07-03", "{\"cheatRepay\": 50}").object().getAsJsonObject("cheat");
+        assertThat(repaid.get("repay").getAsDouble()).isZero();
+        assertThat(repaid.get("remaining").getAsDouble()).isZero();
+        assertThat(call("PUT", "/days/" + DAY, "{\"cheatRepay\": 50}").status()).isEqualTo(409);
+        assertThat(call("PUT", "/days/2026-07-03", "{\"cheatRepay\": -5}").status()).isEqualTo(400);
+
+        ok("PUT", "/days/" + DAY, "{\"cheat\": false}");
+        assertThat(ok("PUT", "/days/2026-07-05", "{\"cheat\": true}").object().getAsJsonObject("cheat")
+                .get("on").getAsBoolean()).isTrue();
+    }
+
+    @Test
     void waterIsLoggedOnTheDayAndTheGoalComesFromTheBody() {
         JsonObject water = ok("GET", "/days/" + DAY, null).object().getAsJsonObject("water");
         assertThat(water.get("amount").getAsDouble()).isZero();

@@ -365,6 +365,9 @@ public class NomdLocalizationBundleCZ extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_NUTRIENT_SOURCES, "Odkud pochází");
         setValue(NM_L.LABEL_SHARE, "Podíl");
         setValue(NM_L.LABEL_DAYS_EATEN, "Dní snědeno");
+        setValue(NM_L.LABEL_CHEAT_MEAL, "Cheat meal");
+        setValue(NM_L.LABEL_CHEAT_REPAY, "Splatit dříve");
+        setValue(NM_L.LABEL_CHEAT_REPAY_AMOUNT, "Kcal navíc ubrat tento den");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Odinstalováno");
@@ -587,6 +590,7 @@ public class NomdLocalizationBundleCZ extends TextBundleBase<NM_L> {
         setValue(NM_L.ENUM_WEBHOOK_EVENT_NOTHING_LOGGED, "Nic nezapsáno");
         setValue(NM_L.ENUM_WEBHOOK_EVENT_BIOMETRIC_RECORDED, "Zapsané měření");
         setValue(NM_L.ENUM_WEBHOOK_EVENT_WEEKLY_SUMMARY, "Týdenní souhrn");
+        setValue(NM_L.ENUM_WEBHOOK_EVENT_CHEAT_CHANGED, "Cheat meal změněn");
         setValue(NM_L.ENUM_REVIEW_PERIOD_WEEK, "Týden");
         setValue(NM_L.ENUM_REVIEW_PERIOD_MONTH, "Měsíc");
         setValue(NM_L.ENUM_REVIEW_PERIOD_DAYS, "Dny");
@@ -721,6 +725,8 @@ public class NomdLocalizationBundleCZ extends TextBundleBase<NM_L> {
         setValue(NM_L.ERROR_MARKER_IN_USE, "%s má výsledky ve zprávě: nejdřív je odstraňte.");
         setValue(NM_L.ERROR_MARKER_NAME_EMPTY, "Ukazatel potřebuje název.");
         setValue(NM_L.ERROR_NOT_LESS_LEFT, "Nezbylo méně než předtím: zvažte znovu, nebo zapište snědené množství.");
+        setValue(NM_L.ERROR_CHEAT_BLOCKED, "Cheat meal ze dne %s je do 7 dní od tohoto dne: jen jeden najednou.");
+        setValue(NM_L.ERROR_CHEAT_NO_DEBT, "Žádný cheat meal před tímto dnem nesnižuje jeho rozpočet: není co splácet.");
 
         // --- MSG ---
         setValue(NM_L.MSG_EXTENSION_INSTALLED_SUCCESS, "Rozšíření bylo úspěšně načteno.");
@@ -1008,6 +1014,13 @@ public class NomdLocalizationBundleCZ extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_GAP_NO_FOODS, "Žádná z potravin, které jste jedli za posledních 90 dní, jí nemá mnoho.");
         setValue(NM_L.MSG_GAP_FOOD, "%s: vaše obvyklé množství %s přidá %s (snědeno ve %d dnech)");
         setValue(NM_L.MSG_PICK_NUTRIENT, "Vyberte živinu.");
+        setValue(NM_L.MSG_CHEAT_HINT, "Označit den jako cheat meal: co sní nad svůj rozpočet, se odečte z rozpočtů následujících 7 dní.");
+        setValue(NM_L.MSG_CHEAT_ON_HINT, "Tento den má cheat meal. Kliknutím ho zrušíte.");
+        setValue(NM_L.MSG_CHEAT_TODAY, "Cheat meal: zatím %s kcal nad rozpočet, odečte se z následujících 7 dní (%s kcal denně, do %s).");
+        setValue(NM_L.MSG_CHEAT_EARLIER, "Cheat meal ze dne %s: rozpočet tohoto dne je o %s kcal nižší (do %s).");
+        setValue(NM_L.MSG_CHEAT_PAID, "Cheat meal ze dne %s: splaceno.");
+        setValue(NM_L.MSG_CHEAT_REPAID, "%s kcal z toho splaceno dříve v tento den.");
+        setValue(NM_L.MSG_CHEAT_REPAY_HINT, "Navíc k podílu tohoto dne %s kcal; před tímto dnem zbývá %s kcal dluhu. Dny po něm zaplatí zbytek, nebo nic, jakmile je splaceno.");
         setValue(NM_L.DESC_USERNAME, "Vaše jméno: celé jméno účtu, jinak přihlašovací jméno.");
         setValue(NM_L.DESC_LANGUAGE, "Jazyk rozhraní, ve kterém se má odpovídat.");
         setValue(NM_L.DESC_TODAY, "Dnešní datum.");
@@ -1051,5 +1064,6 @@ public class NomdLocalizationBundleCZ extends TextBundleBase<NM_L> {
         setValue(NM_L.DESC_COUNTRY, "Země, kde žijete, nebo ta, kde jste strávili den, když to deník uvádí.");
         setValue(NM_L.DESC_NOW, "Aktuální čas (HH:mm), jako časy deníku.");
         setValue(NM_L.DESC_CUSTOM_INSTRUCTIONS, "Vlastní pokyny uživatele pro asistenta (Nastavení → Deník), prázdné, když žádné nejsou.");
+        setValue(NM_L.DESC_CHEAT, "Cheat meal dne: zda ho den má (co sní nad svůj rozpočet, se odečte z následujících 7 dní), nebo zda cheat meal z předchozích 7 dní snižuje jeho rozpočet, a o kolik.");
     }
 }

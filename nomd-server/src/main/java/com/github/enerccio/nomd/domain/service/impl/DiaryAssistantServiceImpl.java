@@ -300,8 +300,8 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
         double withPlan = totals.getOrDefault(Nutrient.ENERGY, 0.0);
         double plannedEnergy = planned.getOrDefault(Nutrient.ENERGY, 0.0);
         boolean anyPlanned = !planned.isEmpty();
-        Double budget = profile.limit() == null ? null
-                : profile.limit() + (profile.exerciseAddsToBudget() ? burned : 0);
+        Double budget = diaryDayService.budget(day, burned, profile);
+        data.setCheat(cheatText(day, budget));
         // the totals include the plan: say what is eaten and what is planned apart, so the plan is never added twice
         data.setEaten(!anyPlanned ? kcal(withPlan) : kcal(withPlan - plannedEnergy) + "; planned on top of it, not eaten yet: "
                 + kcal(plannedEnergy) + " (" + kcal(withPlan) + " with the plan)");
@@ -2048,6 +2048,38 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
         }
     }
 
+    /**
+     * The day's cheat meal for the prompts: the day's own (what it ate over its budget and what that takes off the days
+     * after it), the one before it that lowers its budget (the budget given counts it already), or none.
+     */
+    private String cheatText(LocalDate day, Double budget) throws Exception {
+        DiaryDayService.Cheat cheat = diaryDayService.cheatFor(day);
+        if (cheat == null) {
+            return "no";
+        }
+        if (cheat.day().equals(day)) {
+            return "yes: the user planned a cheat meal on this day. Eating over the budget is meant, not a lapse: what "
+                    + "the day eats over its budget (" + kcal(cheat.over()) + " so far) is taken off the budgets of the "
+                    + DiaryDayService.Cheat.DAYS + " days after it in equal parts (" + kcal(cheat.perDay())
+                    + " a day, until " + cheat.until() + ", sooner when the user repays more early)";
+        }
+        if (budget == null) {
+            return "no; there is a cheat meal on " + cheat.day() + ", but with no daily limit set it lowers no budget";
+        }
+        double deficit = cheat.deficit(day);
+        if (deficit < 0.5) {
+            return "no; the cheat meal of " + cheat.day() + " (" + kcal(cheat.over()) + " over its budget) is paid off "
+                    + "before this day, so this day's budget is not lowered";
+        }
+        String repaid = cheat.repaid(day) < 0.5 ? "" : ", " + kcal(cheat.repaid(day)) + " of it repaid early by the "
+                + "user's choice";
+        double left = cheat.remaining(day);
+        return "no; the cheat meal of " + cheat.day() + " went " + kcal(cheat.over()) + " over its budget, so this "
+                + "day's budget is " + kcal(deficit) + " lower to make up for it" + repaid + " (the budget above counts "
+                + "it already; " + (left < 0.5 ? "this day pays it off" : kcal(left) + " left to pay after this day, "
+                + "until " + cheat.until()) + ")";
+    }
+
     /** A day as the system prompt shows the current one. */
     private String dayText(LocalDate day) throws Exception {
         DiaryTemplateData data = data(day, List.of());
@@ -2055,6 +2087,7 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
                 + "- Weight: " + data.getWeight() + "\n"
                 + "- Eaten: " + data.getEaten() + " of a budget of " + data.getBudget() + "; burned by exercise: "
                 + data.getBurned() + "; left: " + data.getLeft() + "\n"
+                + "- Cheat meal: " + data.getCheat() + "\n"
                 + "- Protein " + data.getProtein() + ", carbohydrates " + data.getCarbs() + ", fat " + data.getFat()
                 + ", fiber " + data.getFiber() + "\n"
                 + "- Energy split: " + data.getMacroSplit() + "\n"
@@ -2135,6 +2168,12 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
                     weight.getValue());
         }
         Set<LocalDate> finished = new HashSet<>(diaryDayService.findCompletedDays(from, to));
+        Set<LocalDate> cheats = new HashSet<>();
+        for (DiaryDay row : diaryDayService.findRows(from, to)) {
+            if (row.isCheat()) {
+                cheats.add(row.getDay());
+            }
+        }
         Map<LocalDate, Double> water = diaryDayService.findWater(from, to);
         Map<LocalDate, Double> estimatedWater = waterEstimateService.missingWaterByDay(diaryEntryService.findDays(from, to));
         EnergyProfileService.Profile profile = energyProfileService.profile();
@@ -2162,6 +2201,15 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
             double foodWater = values == null ? 0 : values.getOrDefault(Nutrient.WATER, 0.0);
             if (water.containsKey(day) || values != null) {
                 text.append("; ").append(waterLine(water.get(day), foodWater, estimatedWater.getOrDefault(day, 0.0)));
+            }
+            if (cheats.contains(day)) {
+                text.append("; cheat meal (eating over the budget meant; what it went over comes off the next ")
+                        .append(DiaryDayService.Cheat.DAYS).append(" days)");
+            } else {
+                double deficit = diaryDayService.cheatDeficit(day);
+                if (deficit > 0) {
+                    text.append("; budget ").append(kcal(deficit)).append(" lower for the cheat meal before");
+                }
             }
             if (finished.contains(day)) {
                 text.append("; finished");

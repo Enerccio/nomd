@@ -365,6 +365,9 @@ public class NomdLocalizationBundleIT extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_NUTRIENT_SOURCES, "Da dove viene");
         setValue(NM_L.LABEL_SHARE, "Quota");
         setValue(NM_L.LABEL_DAYS_EATEN, "Giorni mangiato");
+        setValue(NM_L.LABEL_CHEAT_MEAL, "Pasto libero");
+        setValue(NM_L.LABEL_CHEAT_REPAY, "Restituisci prima");
+        setValue(NM_L.LABEL_CHEAT_REPAY_AMOUNT, "Kcal in meno in più in questa giornata");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Disinstallato");
@@ -587,6 +590,7 @@ public class NomdLocalizationBundleIT extends TextBundleBase<NM_L> {
         setValue(NM_L.ENUM_WEBHOOK_EVENT_NOTHING_LOGGED, "Niente registrato");
         setValue(NM_L.ENUM_WEBHOOK_EVENT_BIOMETRIC_RECORDED, "Misurazione registrata");
         setValue(NM_L.ENUM_WEBHOOK_EVENT_WEEKLY_SUMMARY, "Riepilogo settimanale");
+        setValue(NM_L.ENUM_WEBHOOK_EVENT_CHEAT_CHANGED, "Pasto libero modificato");
         setValue(NM_L.ENUM_REVIEW_PERIOD_WEEK, "Settimana");
         setValue(NM_L.ENUM_REVIEW_PERIOD_MONTH, "Mese");
         setValue(NM_L.ENUM_REVIEW_PERIOD_DAYS, "Giorni");
@@ -721,6 +725,8 @@ public class NomdLocalizationBundleIT extends TextBundleBase<NM_L> {
         setValue(NM_L.ERROR_MARKER_IN_USE, "%s ha risultati in un referto: rimuovili prima.");
         setValue(NM_L.ERROR_MARKER_NAME_EMPTY, "Un marcatore ha bisogno di un nome.");
         setValue(NM_L.ERROR_NOT_LESS_LEFT, "Non ne è rimasto meno di prima: ripesalo o registra la quantità mangiata.");
+        setValue(NM_L.ERROR_CHEAT_BLOCKED, "Il pasto libero del %s è entro 7 giorni da questa giornata: uno alla volta.");
+        setValue(NM_L.ERROR_CHEAT_NO_DEBT, "Nessun pasto libero precedente abbassa il budget di questa giornata: non c'è nulla da restituire.");
 
         // --- MSG ---
         setValue(NM_L.MSG_EXTENSION_INSTALLED_SUCCESS, "Estensione caricata con successo.");
@@ -1008,6 +1014,13 @@ public class NomdLocalizationBundleIT extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_GAP_NO_FOODS, "Nessuno degli alimenti mangiati negli ultimi 90 giorni ne ha molto.");
         setValue(NM_L.MSG_GAP_FOOD, "%s: la tua quantità abituale %s aggiunge %s (mangiato in %d giorni)");
         setValue(NM_L.MSG_PICK_NUTRIENT, "Scegli un nutriente.");
+        setValue(NM_L.MSG_CHEAT_HINT, "Segna la giornata come pasto libero: ciò che mangia oltre il budget viene tolto dai budget dei 7 giorni successivi.");
+        setValue(NM_L.MSG_CHEAT_ON_HINT, "Questa giornata ha un pasto libero. Fai clic per annullarlo.");
+        setValue(NM_L.MSG_CHEAT_TODAY, "Pasto libero: finora %s kcal oltre il budget, tolte dai 7 giorni successivi (%s kcal al giorno, fino al %s).");
+        setValue(NM_L.MSG_CHEAT_EARLIER, "Pasto libero del %s: %s kcal in meno nel budget di questa giornata (fino al %s).");
+        setValue(NM_L.MSG_CHEAT_PAID, "Pasto libero del %s: saldato.");
+        setValue(NM_L.MSG_CHEAT_REPAID, "%s kcal restituite in anticipo in questa giornata.");
+        setValue(NM_L.MSG_CHEAT_REPAY_HINT, "Oltre alla quota di questa giornata di %s kcal; prima di questa giornata restano %s kcal del debito. I giorni successivi pagano il resto, o niente una volta saldato.");
         setValue(NM_L.DESC_USERNAME, "Il tuo nome: il nome completo del tuo account, altrimenti il nome di accesso.");
         setValue(NM_L.DESC_LANGUAGE, "La lingua dell'interfaccia, quella in cui rispondere.");
         setValue(NM_L.DESC_TODAY, "La data di oggi.");
@@ -1051,5 +1064,6 @@ public class NomdLocalizationBundleIT extends TextBundleBase<NM_L> {
         setValue(NM_L.DESC_COUNTRY, "Il paese in cui vivi, o quello in cui hai passato la giornata quando il diario lo indica.");
         setValue(NM_L.DESC_NOW, "L'ora attuale (HH:mm), come gli orari del diario.");
         setValue(NM_L.DESC_CUSTOM_INSTRUCTIONS, "Le istruzioni dell'utente all'assistente (Impostazioni → Diario), vuote se non ce ne sono.");
+        setValue(NM_L.DESC_CHEAT, "Il pasto libero della giornata: se la giornata ne ha uno (ciò che mangia oltre il budget viene tolto dai 7 giorni successivi), o se un pasto libero dei 7 giorni precedenti ne abbassa il budget, e di quanto.");
     }
 }

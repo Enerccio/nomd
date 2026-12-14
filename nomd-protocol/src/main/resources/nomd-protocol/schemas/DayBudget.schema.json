@@ -24,7 +24,8 @@
       "description": "Whether exercise adds to the budget."
     },
     "budget": {
-      "type": "number"
+      "type": "number",
+      "description": "The limit, plus the exercise when it adds, less what a cheat meal of the 7 days before takes off (DiaryDay.cheat.deficit)."
     },
     "left": {
       "type": "number"

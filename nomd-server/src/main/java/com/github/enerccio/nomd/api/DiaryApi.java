@@ -90,7 +90,7 @@ public class DiaryApi implements NomdApi.Area {
         return new Routes("Diary")
                 .get("/days/{day}", "A day of the diary: entries, exercise, measurements, supplements, totals, budget",
                         call -> ApiJson.ok(day(day(call))))
-                .put("/days/{day}", "Finishes or reopens a day, sets its note and its water", this::changeDay)
+                .put("/days/{day}", "Finishes or reopens a day, sets its note, its water and its cheat meal", this::changeDay)
                 .get("/calendar", "The days logged and finished between from and to", this::calendar)
                 .post("/days/{day}/entries", "Logs a food on the day", this::addEntry)
                 .put("/entries/{entry}", "Changes an entry's amount, portion, time or group", this::changeEntry)
@@ -167,7 +167,7 @@ public class DiaryApi implements NomdApi.Area {
         budget.addProperty("burned", ApiJson.round(burned));
         ApiJson.put(budget, "limit", profile.limit());
         budget.addProperty("exerciseAdds", profile.exerciseAddsToBudget());
-        Double total = profile.limit() == null ? null : profile.limit() + (profile.exerciseAddsToBudget() ? burned : 0);
+        Double total = dayService.budget(day, burned, profile);
         ApiJson.put(budget, "budget", total);
         ApiJson.put(budget, "left", total == null ? null : total - eaten);
         boolean completed = row != null && row.isCompleted();
@@ -185,7 +185,27 @@ public class DiaryApi implements NomdApi.Area {
         budget.add("macros", macros);
         json.add("budget", budget);
         json.add("water", water(dayService.water(day), waterEstimateService.inFood(day)));
+        json.add("cheat", cheat(day, row != null && row.isCheat()));
         json.add("mealGroups", mealGroups(setting));
+        return json;
+    }
+
+    /** The day's cheat meal: whether it has one or may, and the one that concerns it with what it takes off. */
+    private JsonObject cheat(LocalDate day, boolean on) throws Exception {
+        JsonObject json = new JsonObject();
+        json.addProperty("on", on);
+        LocalDate near = dayService.cheatNear(day);
+        ApiJson.put(json, "blockedBy", near == null ? null : near.toString());
+        DiaryDayService.Cheat cheat = dayService.cheatFor(day);
+        if (cheat != null) {
+            json.addProperty("day", cheat.day().toString());
+            json.addProperty("over", ApiJson.round(cheat.over()));
+            json.addProperty("perDay", ApiJson.round(cheat.perDay()));
+            json.addProperty("until", cheat.until().toString());
+            json.addProperty("deficit", ApiJson.round(cheat.deficit(day)));
+            json.addProperty("repay", ApiJson.round(cheat.repaid(day)));
+            json.addProperty("remaining", ApiJson.round(cheat.remaining(day)));
+        }
         return json;
     }
 
@@ -234,6 +254,13 @@ public class DiaryApi implements NomdApi.Area {
         }
         if (ApiJson.has(body, "waterAdd") && ApiJson.number(body, "waterAdd") != null) {
             dayService.addWater(day, ApiJson.number(body, "waterAdd"));
+        }
+        if (ApiJson.bool(body, "cheat") != null) {
+            dayService.setCheat(day, ApiJson.bool(body, "cheat"));
+        }
+        if (body.has("cheatRepay")) {
+            Double repay = ApiJson.number(body, "cheatRepay");
+            dayService.setCheatRepay(day, repay == null ? 0 : repay);
         }
         if (Boolean.TRUE.equals(completed)) {
             // finished last, after the water of the same call

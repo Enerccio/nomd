@@ -9,7 +9,11 @@ import com.github.enerccio.nomd.domain.model.WaterTargets;
 import com.github.enerccio.nomd.domain.model.impl.DiaryDay;
 import com.github.enerccio.nomd.domain.model.impl.settings.UserSetting;
 import com.github.enerccio.nomd.domain.service.BiometricService;
+import com.github.enerccio.nomd.domain.collections.Nutrient;
+import com.github.enerccio.nomd.domain.model.impl.Exercise;
 import com.github.enerccio.nomd.domain.service.DiaryEntryService;
+import com.github.enerccio.nomd.domain.service.EnergyProfileService;
+import com.github.enerccio.nomd.domain.service.ExerciseService;
 import com.github.enerccio.nomd.domain.service.TrackingStartService;
 import com.github.enerccio.nomd.domain.repository.DiaryDayRepository;
 import com.github.enerccio.nomd.domain.service.DiaryDayService;
@@ -37,6 +41,14 @@ public class DiaryDayServiceImpl extends ExtendableServiceImpl<DiaryDay, DiaryDa
 
     @Autowired
     private TrackingStartService trackingStart;
+
+    @Autowired
+    @Lazy
+    private ExerciseService exerciseService;
+
+    @Autowired
+    @Lazy
+    private EnergyProfileService energyProfileService;
 
     @Autowired
     @Lazy
@@ -108,6 +120,128 @@ public class DiaryDayServiceImpl extends ExtendableServiceImpl<DiaryDay, DiaryDa
             return row.getCountry();
         }
         return settingService.findOrBlank(UserSetting.class, currentUser).getCountry();
+    }
+
+    @Override
+    @CommonTx
+    public DiaryDay setCheat(LocalDate day, boolean cheat) throws Exception {
+        DiaryDay row = dayRow(day);
+        if (row.isCheat() == cheat) {
+            return row;
+        }
+        if (row.isCompleted()) {
+            throw new DiaryEntryService.DayCompletedException(day);
+        }
+        if (cheat) {
+            LocalDate other = cheatNear(day);
+            if (other != null) {
+                throw new CheatActiveException(day, other);
+            }
+        }
+        row.setCheat(cheat);
+        DiaryDay saved = save(row);
+        if (!cheat) {
+            // what was repaid on the days after it belongs to this cheat meal only
+            for (DiaryDay after : findRows(day.plusDays(1), day.plusDays(Cheat.DAYS))) {
+                if (after.getCheatRepay() > 0) {
+                    after.setCheatRepay(0);
+                    save(after);
+                }
+            }
+        }
+        webhookEvents.cheatChanged(day);
+        return saved;
+    }
+
+    @Override
+    @CommonTx
+    public DiaryDay setCheatRepay(LocalDate day, double kcal) throws Exception {
+        if (!(kcal >= 0)) {
+            throw new IllegalArgumentException("A repayment is 0 or more kcal: " + kcal);
+        }
+        DiaryDay row = dayRow(day);
+        if (row.getCheatRepay() == kcal) {
+            return row;
+        }
+        if (row.isCompleted()) {
+            throw new DiaryEntryService.DayCompletedException(day);
+        }
+        Cheat cheat = cheatFor(day);
+        if (kcal > 0 && (cheat == null || cheat.day().equals(day))) {
+            throw new NoCheatDebtException(day);
+        }
+        row.setCheatRepay(kcal);
+        DiaryDay saved = save(row);
+        webhookEvents.cheatChanged(day);
+        return saved;
+    }
+
+    @Override
+    @CommonTxReadOnly
+    public Cheat cheatFor(LocalDate day) throws Exception {
+        List<LocalDate> days = cheatDays(day.minusDays(Cheat.DAYS), day);
+        if (days.isEmpty()) {
+            return null;
+        }
+        return cheat(days.getLast());
+    }
+
+    /** The cheat meal of the day, with what the user repays on the days after it. */
+    private Cheat cheat(LocalDate day) throws Exception {
+        java.util.Map<LocalDate, Double> repay = new java.util.HashMap<>();
+        for (DiaryDay after : findRows(day.plusDays(1), day.plusDays(Cheat.DAYS))) {
+            if (after.getCheatRepay() > 0) {
+                repay.put(after.getDay(), after.getCheatRepay());
+            }
+        }
+        return Cheat.of(day, over(day), repay);
+    }
+
+    @Override
+    @CommonTxReadOnly
+    public double cheatDeficit(LocalDate day) throws Exception {
+        Cheat cheat = cheatFor(day);
+        return cheat == null ? 0 : cheat.deficit(day);
+    }
+
+    @Override
+    @CommonTxReadOnly
+    public LocalDate cheatNear(LocalDate day) throws Exception {
+        for (LocalDate other : cheatDays(day.minusDays(Cheat.DAYS), day.plusDays(Cheat.DAYS))) {
+            // one before the day stops counting once it is paid off; one after it always counts, its debt is not known
+            if (!other.equals(day) && (other.isAfter(day) || !cheat(other).paidBefore(day))) {
+                return other;
+            }
+        }
+        return null;
+    }
+
+    @Override
+    @CommonTxReadOnly
+    public Double budget(LocalDate day, double burned, EnergyProfileService.Profile profile) throws Exception {
+        Double limit = baseBudget(burned, profile);
+        return limit == null ? null : limit - cheatDeficit(day);
+    }
+
+    /** The days with a cheat meal from and to (both included), oldest first. */
+    private List<LocalDate> cheatDays(LocalDate from, LocalDate to) throws Exception {
+        return findRows(from, to).stream().filter(DiaryDay::isCheat).map(DiaryDay::getDay).toList();
+    }
+
+    /**
+     * What the cheat meal's day ate over its own budget, kcal (0 when not over). Its budget is not lowered by another
+     * cheat meal: none is within {@link Cheat#DAYS} days of it.
+     */
+    private double over(LocalDate day) throws Exception {
+        double eaten = diaryEntryService.totals(day, day).getOrDefault(Nutrient.ENERGY, 0.0);
+        double burned = exerciseService.findDays(day, day).stream().mapToDouble(Exercise::getEnergy).sum();
+        Double budget = baseBudget(burned, energyProfileService.profile());
+        return budget == null ? 0 : Math.max(0, eaten - budget);
+    }
+
+    /** The daily limit, plus the exercise when it adds; {@code null} without a limit. */
+    private static Double baseBudget(double burned, EnergyProfileService.Profile profile) {
+        return profile.limit() == null ? null : profile.limit() + (profile.exerciseAddsToBudget() ? burned : 0);
     }
 
     @Override

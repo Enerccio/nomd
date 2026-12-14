@@ -365,6 +365,9 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_NUTRIENT_SOURCES, "摂取源");
         setValue(NM_L.LABEL_SHARE, "割合");
         setValue(NM_L.LABEL_DAYS_EATEN, "食べた日数");
+        setValue(NM_L.LABEL_CHEAT_MEAL, "チートミール");
+        setValue(NM_L.LABEL_CHEAT_REPAY, "早めに返済");
+        setValue(NM_L.LABEL_CHEAT_REPAY_AMOUNT, "この日にさらに減らすkcal");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "アンインストール済み");
@@ -587,6 +590,7 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.ENUM_WEBHOOK_EVENT_NOTHING_LOGGED, "未記録");
         setValue(NM_L.ENUM_WEBHOOK_EVENT_BIOMETRIC_RECORDED, "測定の記録");
         setValue(NM_L.ENUM_WEBHOOK_EVENT_WEEKLY_SUMMARY, "週間サマリー");
+        setValue(NM_L.ENUM_WEBHOOK_EVENT_CHEAT_CHANGED, "チートミールの変更");
         setValue(NM_L.ENUM_REVIEW_PERIOD_WEEK, "週");
         setValue(NM_L.ENUM_REVIEW_PERIOD_MONTH, "月");
         setValue(NM_L.ENUM_REVIEW_PERIOD_DAYS, "任意の日数");
@@ -721,6 +725,8 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.ERROR_MARKER_IN_USE, "%s はどこかの検査結果で使われています。先にその結果を削除してください。");
         setValue(NM_L.ERROR_MARKER_NAME_EMPTY, "マーカーには名前が必要です。");
         setValue(NM_L.ERROR_NOT_LESS_LEFT, "前より減っていません。もう一度量るか、食べた量を記録してください。");
+        setValue(NM_L.ERROR_CHEAT_BLOCKED, "%sのチートミールがこの日から7日以内にあります。一度に1つだけです。");
+        setValue(NM_L.ERROR_CHEAT_NO_DEBT, "この日より前のチートミールはこの日の目標を下げていません。返済するものはありません。");
 
         // --- MSG ---
         setValue(NM_L.MSG_EXTENSION_INSTALLED_SUCCESS, "拡張機能を読み込みました。");
@@ -1008,6 +1014,13 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_GAP_NO_FOODS, "過去90日に食べた食品には、これを多く含むものがありません。");
         setValue(NM_L.MSG_GAP_FOOD, "%s：いつもの%sで%s（%d日食べた）");
         setValue(NM_L.MSG_PICK_NUTRIENT, "栄養素を選んでください。");
+        setValue(NM_L.MSG_CHEAT_HINT, "この日をチートミールにします。目標を超えて食べた分は、次の7日間の目標から差し引かれます。");
+        setValue(NM_L.MSG_CHEAT_ON_HINT, "この日はチートミールです。クリックで取り消します。");
+        setValue(NM_L.MSG_CHEAT_TODAY, "チートミール：今のところ目標を%s kcal超過、次の7日間から差し引きます（1日%s kcal、%sまで）。");
+        setValue(NM_L.MSG_CHEAT_EARLIER, "%sのチートミール：この日の目標が%s kcal少なくなります（%sまで）。");
+        setValue(NM_L.MSG_CHEAT_PAID, "%sのチートミール：返済済み。");
+        setValue(NM_L.MSG_CHEAT_REPAID, "そのうち%s kcalをこの日に早めに返済。");
+        setValue(NM_L.MSG_CHEAT_REPAY_HINT, "この日の割り当て%s kcalに加えて減らします。この日の前に残っている借りは%s kcalです。残りは後の日が払い、返済が済めば払いません。");
         setValue(NM_L.DESC_USERNAME, "あなたの名前：アカウントの氏名。ない場合はログイン名。");
         setValue(NM_L.DESC_LANGUAGE, "インターフェースの言語。回答に使う言語です。");
         setValue(NM_L.DESC_TODAY, "今日の日付。");
@@ -1051,5 +1064,6 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.DESC_COUNTRY, "お住まいの国、または日記にその日の国がある場合はその国。");
         setValue(NM_L.DESC_NOW, "現在の時刻（HH:mm）、日記の時刻と同じ形式。");
         setValue(NM_L.DESC_CUSTOM_INSTRUCTIONS, "ユーザー自身のアシスタントへの指示（設定 → 日記）。ない場合は空。");
+        setValue(NM_L.DESC_CHEAT, "その日のチートミール：その日にあるか（目標を超えて食べた分は次の7日間から差し引かれる）、前の7日間のチートミールがその日の目標を下げているか、そしてどれだけか。");
     }
 }

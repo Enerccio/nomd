@@ -365,6 +365,9 @@ public class NomdLocalizationBundleFR extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_NUTRIENT_SOURCES, "D'où il vient");
         setValue(NM_L.LABEL_SHARE, "Part");
         setValue(NM_L.LABEL_DAYS_EATEN, "Jours mangé");
+        setValue(NM_L.LABEL_CHEAT_MEAL, "Repas plaisir");
+        setValue(NM_L.LABEL_CHEAT_REPAY, "Rembourser plus tôt");
+        setValue(NM_L.LABEL_CHEAT_REPAY_AMOUNT, "Kcal en moins en plus ce jour-là");
 
         // --- ENUM ---
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Désinstallé");
@@ -587,6 +590,7 @@ public class NomdLocalizationBundleFR extends TextBundleBase<NM_L> {
         setValue(NM_L.ENUM_WEBHOOK_EVENT_NOTHING_LOGGED, "Rien saisi");
         setValue(NM_L.ENUM_WEBHOOK_EVENT_BIOMETRIC_RECORDED, "Mesure enregistrée");
         setValue(NM_L.ENUM_WEBHOOK_EVENT_WEEKLY_SUMMARY, "Résumé hebdomadaire");
+        setValue(NM_L.ENUM_WEBHOOK_EVENT_CHEAT_CHANGED, "Repas plaisir modifié");
         setValue(NM_L.ENUM_REVIEW_PERIOD_WEEK, "Semaine");
         setValue(NM_L.ENUM_REVIEW_PERIOD_MONTH, "Mois");
         setValue(NM_L.ENUM_REVIEW_PERIOD_DAYS, "Jours");
@@ -721,6 +725,8 @@ public class NomdLocalizationBundleFR extends TextBundleBase<NM_L> {
         setValue(NM_L.ERROR_MARKER_IN_USE, "%s a des résultats dans un bilan : supprimez-les d'abord.");
         setValue(NM_L.ERROR_MARKER_NAME_EMPTY, "Un marqueur doit avoir un nom.");
         setValue(NM_L.ERROR_NOT_LESS_LEFT, "Il ne reste pas moins qu'avant : pesez à nouveau, ou notez la quantité mangée.");
+        setValue(NM_L.ERROR_CHEAT_BLOCKED, "Le repas plaisir du %s est à moins de 7 jours de cette journée : un seul à la fois.");
+        setValue(NM_L.ERROR_CHEAT_NO_DEBT, "Aucun repas plaisir avant cette journée n'abaisse son budget : il n'y a rien à rembourser.");
 
         // --- MSG ---
         setValue(NM_L.MSG_EXTENSION_INSTALLED_SUCCESS, "Extension chargée.");
@@ -1008,6 +1014,13 @@ public class NomdLocalizationBundleFR extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_GAP_NO_FOODS, "Aucun des aliments mangés ces 90 derniers jours n'en contient beaucoup.");
         setValue(NM_L.MSG_GAP_FOOD, "%s : votre quantité habituelle %s apporte %s (mangé %d jours)");
         setValue(NM_L.MSG_PICK_NUTRIENT, "Choisissez un nutriment.");
+        setValue(NM_L.MSG_CHEAT_HINT, "Marquer la journée comme repas plaisir : ce qu'elle mange au-delà de son budget est retiré des budgets des 7 jours suivants.");
+        setValue(NM_L.MSG_CHEAT_ON_HINT, "Cette journée a un repas plaisir. Cliquez pour l'annuler.");
+        setValue(NM_L.MSG_CHEAT_TODAY, "Repas plaisir : %s kcal au-delà du budget pour l'instant, retirées des 7 jours suivants (%s kcal par jour, jusqu'au %s).");
+        setValue(NM_L.MSG_CHEAT_EARLIER, "Repas plaisir du %s : %s kcal de moins au budget de cette journée (jusqu'au %s).");
+        setValue(NM_L.MSG_CHEAT_PAID, "Repas plaisir du %s : remboursé.");
+        setValue(NM_L.MSG_CHEAT_REPAID, "%s kcal remboursées en avance ce jour-là.");
+        setValue(NM_L.MSG_CHEAT_REPAY_HINT, "En plus de la part de cette journée de %s kcal ; il reste %s kcal de la dette avant cette journée. Les jours suivants paient le reste, ou rien une fois tout remboursé.");
         setValue(NM_L.DESC_USERNAME, "Votre nom : le nom complet de votre compte, sinon l'identifiant.");
         setValue(NM_L.DESC_LANGUAGE, "La langue de l'interface, celle dans laquelle répondre.");
         setValue(NM_L.DESC_TODAY, "La date d'aujourd'hui.");
@@ -1051,5 +1064,6 @@ public class NomdLocalizationBundleFR extends TextBundleBase<NM_L> {
         setValue(NM_L.DESC_COUNTRY, "Le pays où vous vivez, ou celui où vous avez passé la journée quand le journal l'indique.");
         setValue(NM_L.DESC_NOW, "L'heure actuelle (HH:mm), comme les heures du journal.");
         setValue(NM_L.DESC_CUSTOM_INSTRUCTIONS, "Les instructions de l'utilisateur à l'assistant (Paramètres → Journal), vides s'il n'y en a pas.");
+        setValue(NM_L.DESC_CHEAT, "Le repas plaisir de la journée : si elle en a un (ce qu'elle mange au-delà de son budget est retiré des 7 jours suivants), ou si un repas plaisir des 7 jours précédents abaisse son budget, et de combien.");
     }
 }
