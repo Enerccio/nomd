@@ -168,3 +168,4 @@ is unverified, whatever wrote it.
 | `31c5bf9` |  | `claude-opus-5-5` | yes (auto) |
 | `3542e75` |  | `claude-opus-5-5` | yes (auto) |
 | `9de0e32` |  | `claude-opus-5-5` | yes (auto) |
+| `640cbd9` |  | `claude-opus-5-5` | yes (auto) |

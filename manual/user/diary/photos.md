@@ -152,15 +152,23 @@ nomd changes only those that differ, and a European label's carbohydrates get it
 The model tells you what changed, value by value (*protein: none → 32 g*), and the food's note records it. The corrected food
 appears in the list with the created ones.
 
-The foods created or corrected appear under **Foods created or corrected** in the window. They **stay even when you discard the entries**. Open them later
+## Renaming a food with a poor name
+
+A food the model finds may have a name too short or vague to recognize it later: a database entry called just *BREAD* for a
+particular branded loaf, a name cut off or full of codes. The model then renames it, from the package's name in a photo or from
+what you wrote (it may add the brand too). As with a correction, a **database** food is not changed: you get **your own version**
+of it with the new name; **your own food** is renamed in place; a recipe is not renamed. The food's note records the old name,
+and the renamed food is listed with the created ones. A name that is fine is left as it is.
+
+The foods created, corrected or renamed appear under **Foods created or corrected** in the window. They **stay even when you discard the entries**. Open them later
 in **Custom foods** and check them against the package: a label read from a photo can still be misread.
 
 ## Foods from photos, without a diary
 
 In the **Custom foods** section, **Foods from photos** opens the same window without a day. It is for stocking up on foods: photograph
 the packages of what you bought (name, barcode, nutrition label), press **Find the foods**, and the model finds each product among
-your foods and the databases, creates the missing ones from their labels and corrects found ones whose values the labels show
-wrong or missing. Nothing is logged. **Foods created or corrected** lists them, and a
+your foods and the databases, creates the missing ones from their labels, corrects found ones whose values the labels show
+wrong or missing and renames found ones whose names are too poor to recognize them. Nothing is logged. **Foods created or corrected** lists them, and a
 click on one opens it in the section; **Close** ends the window. It has its own prompt in **Settings → Diary → Language model**,
 **Prompt of foods from photos**, see [Chat and evaluation](chat.md#your-own-prompts).
 

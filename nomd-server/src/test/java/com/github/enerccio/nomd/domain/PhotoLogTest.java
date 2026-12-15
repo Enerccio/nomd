@@ -505,6 +505,44 @@ class PhotoLogTest extends NomdTestBase {
     }
 
     @Test
+    void aDatabaseFoodWithAPoorNameIsRenamedAsTheUsersOwnVersion() throws Exception {
+        loginAdmin();
+        AI ai = createAI();
+        Food shared = new Food();
+        shared.setName("BREAD " + uniqueName("x"));
+        shared.setSource("test");
+        shared.setSourceId(java.util.UUID.randomUUID().toString());
+        shared = foodService.saveShared(shared);
+        foodService.setNutrients(shared, Map.of(Nutrient.ENERGY, 240.0, Nutrient.CARBS, 45.0), null);
+        String sharedName = shared.getName();
+        String name = uniqueName("Whole rye bread with sunflower seeds");
+        String rename = "{\"id\": \"%s\", \"name\": \" %s \", \"brand\": \"Example Bakery\"}";
+        llm.enqueue(MockLLMResponse.toolCall("rename_food", rename.formatted(shared.getId(), name)),
+                MockLLMResponse.toolCall("rename_food", "{\"id\": \"%s\", \"name\": \" \"}".formatted(shared.getId())),
+                MockLLMResponse.text("Renamed the bread."));
+
+        DiaryAssistantService.PhotoAnswer answer = assistantService.foodsFromPhotos(ai, List.of(photo("")),
+                (n, a) -> { }, () -> false);
+
+        // the database's food keeps its name; the user's version has the new one, its values and a note
+        assertThat(foodService.findSharedBySource("test", shared.getSourceId()).getName()).isEqualTo(sharedName);
+        Food original = shared;
+        assertThat(answer.created()).singleElement().satisfies(version -> {
+            assertThat(version.isShared()).isFalse();
+            assertThat(foodService.original(version).getId()).isEqualTo(original.getId());
+            assertThat(version.getName()).isEqualTo(name);
+            assertThat(version.getBrand()).isEqualTo("Example Bakery");
+            assertThat(foodService.getNutrients(version).get(Nutrient.ENERGY)).isEqualTo(240.0);
+            assertThat(version.getNotes()).contains("Renamed by the language model").contains(sharedName);
+        });
+        assertThat(llm.getCompletionRequests().get(1).getLastMessage().content())
+                .startsWith("Renamed the user's own version of the database food").contains(name);
+        assertThat(llm.getCompletionRequests().get(2).getLastMessage().content())
+                .startsWith("Nothing was changed: the new name is empty");
+        assertThat(llm.getCompletionRequests().getFirst().getMessages("system").getFirst()).contains("rename_food");
+    }
+
+    @Test
     void theUsersOwnFoodIsCorrectedInPlaceButNotARecipe() throws Exception {
         login();
         AI ai = createAI();

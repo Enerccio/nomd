@@ -9,7 +9,8 @@ import java.util.List;
 
 /**
  * What a model reading food photos can do: find foods (by name or barcode), look into one, create a food from a
- * nutrition label it sees, and correct a found food whose values the label shows wrong or missing. The Foods section
+ * nutrition label it sees, correct a found food whose values the label shows wrong or missing, and rename a found food
+ * whose name is too short or poor. The Foods section
  * uses these alone; logging to the diary adds {@link PhotoTools}.
  */
 public interface LabelTools {
@@ -118,6 +119,20 @@ public interface LabelTools {
             + "changed, value by value (or with what was wrong: then nothing changed).")
     void correctFood(FunctionContinuation continuation,
                      @LLMParam(description = "The food and the label's values") FoodCorrection correction);
+
+    @LLMFunction(name = "rename_food", description = "Renames a food that search_foods, find_barcode or food found "
+            + "when its name is too short, vague or wrong for what it is, so that the user recognizes and finds it "
+            + "again: a database entry called 'Bread' or 'Yogurt' for a particular branded product, a name in capitals, "
+            + "with codes or cut off. The new name comes from the package's name in a photo or a document, or from "
+            + "what the user says, never a guess about a different product. Not to translate or restyle a name that "
+            + "is fine. A database's food is not changed: the user gets their own version of it (their diary and "
+            + "recipes use it from then on); the user's own food is renamed. Not for a recipe. Answers with the "
+            + "food as it is named now (or with what was wrong: then nothing changed).")
+    void renameFood(FunctionContinuation continuation,
+                    @LLMParam(description = "The food's id (from search_foods or find_barcode)") String id,
+                    @LLMParam(description = "The new name, e.g. 'Whole rye bread with sunflower seeds'") String name,
+                    @LLMParam(description = "The brand or producer, when the package shows it and the food has "
+                            + "none or a wrong one", required = false) String brand);
 
     @LLMFunction(name = "create_food", description = "Creates a food of the user's from a nutrition label that a photo "
             + "or a document (a PDF's nutrition table) shows, when neither search_foods nor find_barcode found the product, "

@@ -989,7 +989,10 @@ diary (matched as `LLM`) or discards them. Nothing is logged before that.
   value the label prints, nomd keeps the food's others and changes what differs (a European label's carbohydrates get
   the fiber), adds a missing barcode and notes the change; a database's food gets the user's own version (the database
   is never changed by the model), the user's own food changes, a recipe is refused. The dialog lists corrected foods with
-  the created ones. The model names the photo
+  the created ones. A found food whose name is too short or poor (a database's *BREAD* for a branded loaf) is renamed
+  with `rename_food` (name, optionally brand), from the package or the user's words: the same way, a database's food
+  gets the user's own version with the name, the user's own food is renamed, a recipe is refused, the note keeps the old
+  name. The model names the photo
   that shows the product best (`photo` of `create_food`, 1 the first); it becomes the food's photo.
 - **In the Foods section** (Custom foods, **Foods from photos**) the same dialog without a day: the model gets the
   foods-from-photos prompt and the tools without `propose_entries`, finds each product of the photos and creates the

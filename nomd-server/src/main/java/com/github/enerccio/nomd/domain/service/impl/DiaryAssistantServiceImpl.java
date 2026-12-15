@@ -1005,6 +1005,11 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
         }
 
         @Override
+        public void renameFood(FunctionContinuation continuation, String id, String name, String brand) {
+            photos.renameFood(continuation, id, name, brand);
+        }
+
+        @Override
         public void nutrientCodes(FunctionContinuation continuation) {
             photos.nutrientCodes(continuation);
         }
@@ -1632,6 +1637,48 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
     }
 
     /**
+     * Renames a found food (and gives it a brand) whose name the model finds too short or poor: a shared food gets the
+     * user's own version, named so; the user's own food is renamed. A note says what the name was.
+     */
+    private Correction renameFromModel(String id, String name, String brand) throws Exception {
+        Food food = lookUp(id);
+        if (food == null) {
+            throw new IllegalArgumentException("no food " + id + ": give the id search_foods or find_barcode answered with");
+        }
+        if (food.isRecipe()) {
+            throw new IllegalArgumentException("a recipe is not renamed here");
+        }
+        String newName = name == null ? "" : name.strip().replaceAll("\\s+", " ");
+        if (newName.isEmpty()) {
+            throw new IllegalArgumentException("the new name is empty");
+        }
+        String newBrand = brand == null || brand.isBlank() ? null : brand.strip();
+        boolean sameName = newName.equals(food.getName());
+        boolean sameBrand = newBrand == null || newBrand.equals(food.getBrand());
+        if (sameName && sameBrand) {
+            return new Correction(null, "Nothing changed: the food " + describe(food) + " already has that name.");
+        }
+        if (food.getId() == null) {
+            // a database's food nobody used yet: stored first, as logging it would
+            food = foodService.cache(food);
+        }
+        String before = food.getName() + (food.getBrand() == null ? "" : " (" + food.getBrand() + ")");
+        boolean version = food.isShared();
+        Food target = version ? foodEditService.personalize(food) : food;
+        target.setName(newName);
+        if (newBrand != null) {
+            target.setBrand(newBrand);
+        }
+        String note = "Renamed by the language model on " + LocalDate.now() + "; it was " + before + ".";
+        target.setNotes(target.getNotes() == null || target.getNotes().isBlank() ? note
+                : target.getNotes().strip() + "\n" + note);
+        Food saved = foodEditService.save(target, foodService.getNutrients(target)).food();
+        return new Correction(saved, "Renamed " + (version ? "the user's own version of the database food (the "
+                + "database stays as it is; the user's diary and recipes use the version) " : "the user's food ")
+                + "from " + before + " to " + describe(saved) + ".");
+    }
+
+    /**
      * A food that is the product of the label: one of the user's own named the same but for spaces, case and accents
      * ("kus kus" is "kuskus"), or one of the user's or the databases' (sharing a word of the name, or the brand) whose
      * energy, fat, carbs and protein are those of the label. The model searched, but a name read from a package is
@@ -1796,6 +1843,23 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
                 continuation.complete("Nothing was changed: " + e.getMessage());
             } catch (Exception e) {
                 log.warn("correct_food failed", e);
+                continuation.fail(e);
+            }
+        }
+
+        @Override
+        public void renameFood(FunctionContinuation continuation, String id, String name, String brand) {
+            try {
+                Correction done = renameFromModel(id, name, brand);
+                if (done.food() != null) {
+                    created.removeIf(food -> Objects.equals(food.getId(), done.food().getId()));
+                    created.add(done.food());
+                }
+                continuation.complete(done.text());
+            } catch (IllegalArgumentException e) {
+                continuation.complete("Nothing was changed: " + e.getMessage());
+            } catch (Exception e) {
+                log.warn("rename_food failed", e);
                 continuation.fail(e);
             }
         }

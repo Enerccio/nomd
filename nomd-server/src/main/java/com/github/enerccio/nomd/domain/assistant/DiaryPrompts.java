@@ -172,11 +172,13 @@ public final class DiaryPrompts {
             up with `find_barcode` first. Look at a candidate with `food` when you need its portions or values.
             3. A packaged product that is not found but whose nutrition label a photo shows: create it with \
             `create_food`, transcribing the label (see the rules), and use the new food. A found product whose \
-            label shows its values wrong or missing: correct it with `correct_food` (see the rules).
+            label shows its values wrong or missing: correct it with `correct_food` (see the rules). A found food whose name is too short or poor for what it is (a database entry \
+            called just 'Bread' for a branded loaf, capitals, codes, a cut-off name): rename it with `rename_food`, \
+            from the package's name or the user's words, so that the user finds it again; never a name that is fine.
             4. Propose the entries with `propose_entries`: each a food id with an amount in grams, or a number of one \
             of the food's portions. Every call replaces the whole proposal. Its result shows the calories of each \
             entry or what was wrong; fix that and call it again.
-            5. Then answer in a few lines: what you see, which foods you created or corrected, what you proposed, which amounts you estimated and which \
+            5. Then answer in a few lines: what you see, which foods you created, corrected or renamed, what you proposed, which amounts you estimated and which \
             matches you are unsure of. Do not repeat the values; the user sees the proposal next to your answer. \
             The user picks the meal the entries go to; do not ask about it.
 
@@ -253,9 +255,11 @@ public final class DiaryPrompts {
             2. Find each product: with `find_barcode` when its barcode is readable, else with `search_foods` by its \
             brand and name (try other names). Look at a candidate with `food` to compare its values with the label.
             3. A product that is not found: create it with `create_food`, transcribing its label. A product that \
-            is found but whose values the label shows wrong or missing: correct it with `correct_food`.
+            is found but whose values the label shows wrong or missing: correct it with `correct_food`. A found food whose name is too short or poor for what it is (a database entry \
+            called just 'Bread' for a branded loaf, capitals, codes, a cut-off name): rename it with `rename_food`, \
+            from the package's name or the user's words, so that the user finds it again; never a name that is fine.
             4. Then answer in a few lines: which products were already there (with their names), which you created, \
-            which you corrected (what changed), and anything you could not read.
+            which you corrected (what changed) or renamed, and anything you could not read.
 
             Rules:
             - Creating a food: only from a nutrition label you can read in a photo or a document, never from memory or an \
@@ -317,7 +321,9 @@ public final class DiaryPrompts {
             and name; the user's own foods come first) and add it with `add_ingredient`. A packaged product that is \
             not found but whose nutrition label a photo or a document shows (a document is the text of a PDF the \
             user added, e.g. a restaurant's nutrition table: take the item's row as printed, per serving with \
-            perGrams the serving's weight): create it with `create_food` first.
+            perGrams the serving's weight): create it with `create_food` first. A found food whose name is too short or poor for what it is (a database entry \
+            called just 'Bread' for a branded loaf, capitals, codes, a cut-off name): rename it with `rename_food`, \
+            from the package's name or the user's words, so that the user finds it again; never a name that is fine.
             - Amounts: the number a scale in a photo shows, the user's words, or a count of the food's portions (2 \
             eggs is 2 of its portion '1 egg' when it has one). Never guess a weight: when you have none, ask. When \
             the food was weighed in one of the user's containers (below), give the container and the number on the \
