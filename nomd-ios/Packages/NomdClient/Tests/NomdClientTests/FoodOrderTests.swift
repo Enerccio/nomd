@@ -27,6 +27,19 @@ import Testing
         #expect(names(FoodOrder(.brand), branded) == ["z", "y", "x"])
     }
 
+    @Test func aLongListSortsAtOnce() {
+        // each date is read once, not in every comparison: thousands of recipes sort in well under a second
+        let foods = (0..<5000).map { i in
+            food("recipe \(i)", created: "2026-0\(i % 9 + 1)-1\(i % 9)T10:00:\(10 + i % 50)Z",
+                 modified: "2026-11-0\(i % 9 + 1)T10:00:00.\(100 + i % 900)Z")
+        }
+        let start = ContinuousClock.now
+        for key in [FoodOrder.Key.modified, .created, .name, .energy] {
+            #expect(FoodOrder(key, descending: true).sorted(foods).count == 5000)
+        }
+        #expect(ContinuousClock.now - start < .seconds(2))
+    }
+
     @Test func byDate() {
         let foods = [food("old", created: "2026-01-02T10:00:00Z", modified: "2026-12-01T10:00:00.250Z"),
                      food("new", created: "2026-11-02T10:00:00.5Z", modified: "2026-11-03T10:00:00Z"),

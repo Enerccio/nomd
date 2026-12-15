@@ -7,6 +7,8 @@ struct FoodsView: View {
     @Environment(AppModel.self) private var model
     @State private var kind: FoodKind = .food
     @State private var foods: [FoodSummary] = []
+    /// The foods sorted and filtered, worked out when the foods, the filter or the sort change, not on every redraw.
+    @State private var shown: [FoodSummary] = []
     @State private var filter = ""
     @State private var sheet: Sheet?
     @State private var loaded = false
@@ -71,6 +73,8 @@ struct FoodsView: View {
                 }
             }
             .task(id: kind) { await load() }
+            .onChange(of: filter) { arrange() }
+            .onChange(of: order.wrappedValue) { arrange() }
             .sheet(item: $sheet, onDismiss: { Task { await load() } }) { sheet in
                 switch sheet {
                 case .food: FoodEditorView(food: nil, kind: .food)
@@ -94,11 +98,11 @@ struct FoodsView: View {
             set: { stored.wrappedValue = $0.stored }
     }
 
-    private var shown: [FoodSummary] {
+    /// Sorts and filters the foods into `shown`.
+    private func arrange() {
         let words = filter.lowercased().split(separator: " ")
         let sorted = order.wrappedValue.sorted(foods)
-        guard !words.isEmpty else { return sorted }
-        return sorted.filter { food in
+        shown = words.isEmpty ? sorted : sorted.filter { food in
             let text = (food.name + " " + (food.brand ?? "")).lowercased()
             return words.allSatisfy { text.contains($0) }
         }
@@ -107,6 +111,7 @@ struct FoodsView: View {
     private func load() async {
         do {
             foods = try await model.api.ownFoods(kind: kind)
+            arrange()
             loaded = true
         } catch {
             model.report(error)
