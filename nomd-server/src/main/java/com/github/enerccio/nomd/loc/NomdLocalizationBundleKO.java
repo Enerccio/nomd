@@ -369,6 +369,7 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_CHEAT_REPAY_AMOUNT, "이 날 추가로 줄일 kcal");
 
         // --- ENUM ---
+        setValue(NM_L.LABEL_EXPORT_FOR_LLM, "LLM용 내보내기");
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "설치 제거됨");
         setValue(NM_L.ENUM_BUNDLE_STATE_INSTALLED, "설치됨");
         setValue(NM_L.ENUM_BUNDLE_STATE_RESOLVED, "해결됨");
@@ -1020,6 +1021,11 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_CHEAT_PAID, "%s의 치팅밀: 다 갚았습니다.");
         setValue(NM_L.MSG_CHEAT_REPAID, "그중 %s kcal를 이 날 미리 갚았습니다.");
         setValue(NM_L.MSG_CHEAT_REPAY_HINT, "이 날의 몫 %s kcal에 더해 줄입니다. 이 날 전까지 남은 빚은 %s kcal입니다. 나머지는 이후의 날들이 갚고, 다 갚으면 더 갚지 않습니다.");
+        setValue(NM_L.MSG_LLM_EXPORT_HEADER, "%s의 식단 기록: %s. 양은 먹은 양이며 각 값은 그 양에 대한 것입니다. 식사의 음식과 레시피의 재료는 그 아래에 나열됩니다.");
+        setValue(NM_L.MSG_LLM_EXPORT_HINT, "선택한 각 음식과 모든 영양소를 텍스트로 보여 줍니다. 복사해서 언어 모델과의 채팅에 붙여 넣으세요.");
+        setValue(NM_L.MSG_LLM_EXPORT_TOOLTIP, "선택한 행(없으면 하루 전체)과 모든 영양소를 언어 모델용 텍스트로");
+        setValue(NM_L.MSG_LLM_EXPORT_NO_VALUES, "알려진 값 없음");
+        setValue(NM_L.MSG_LLM_EXPORT_NOT_COPIED, "브라우저가 복사를 허용하지 않았습니다. 텍스트를 선택해 복사하세요(Ctrl+C, Mac에서는 Cmd+C).");
         setValue(NM_L.DESC_USERNAME, "사용자의 이름: 계정의 전체 이름이며, 없으면 로그인 이름.");
         setValue(NM_L.DESC_LANGUAGE, "인터페이스 언어이자 답변에 사용할 언어.");
         setValue(NM_L.DESC_TODAY, "오늘 날짜.");

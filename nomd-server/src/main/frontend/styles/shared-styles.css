@@ -2310,3 +2310,18 @@
     font-size: var(--lumo-font-size-s);
     color: var(--lumo-secondary-text-color);
 }
+
+/* the selection's title with its Export for an LLM button beside it */
+.diary-selection-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--lumo-space-s);
+}
+
+/* the export for a language model: the text, tall enough to see a few foods */
+.llm-export-text {
+    font-family: var(--lumo-font-family-monospace, monospace);
+    font-size: var(--lumo-font-size-s);
+    height: 60vh;
+}

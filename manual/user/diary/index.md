@@ -412,6 +412,11 @@ ingredients in the share you ate. An ingredient without a value for the nutrient
 than its ingredients account for (its values came with an import, or an ingredient has no value), the difference is a line
 **Not accounted for by the ingredients**. Under the list, the total and how many foods have no value for the nutrient, so the real amount may be higher.
 
+**Export for an LLM**, beside the title, shows the selection (or the whole day) as text to paste into a chat with a language
+model: every food fully expanded, a meal with its foods under it and a recipe with its ingredients in the share you ate, each
+with all the nutrients it has for the amount eaten, then the **Total**. **Copy** puts the text on the clipboard. Measurements
+and exercise are left out.
+
 ## The day's note
 
 The phone app has a **Notes** field for a day. The web page does not show or edit it. What the web page keeps on the day is the

@@ -357,6 +357,7 @@ public enum NM_L implements LocalizationKey {
     LABEL_CHEAT_MEAL,
     LABEL_CHEAT_REPAY,
     LABEL_CHEAT_REPAY_AMOUNT,
+    LABEL_EXPORT_FOR_LLM,
     // --- ENUM ---
     ENUM_BUNDLE_STATE_UNINSTALLED,
     ENUM_BUNDLE_STATE_INSTALLED,
@@ -1010,6 +1011,11 @@ public enum NM_L implements LocalizationKey {
     MSG_CHEAT_PAID,
     MSG_CHEAT_REPAID,
     MSG_CHEAT_REPAY_HINT,
+    MSG_LLM_EXPORT_HEADER,
+    MSG_LLM_EXPORT_HINT,
+    MSG_LLM_EXPORT_TOOLTIP,
+    MSG_LLM_EXPORT_NO_VALUES,
+    MSG_LLM_EXPORT_NOT_COPIED,
     // --- template variables ---
     DESC_USERNAME,
     DESC_LANGUAGE,

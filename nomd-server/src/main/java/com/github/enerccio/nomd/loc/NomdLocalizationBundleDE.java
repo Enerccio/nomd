@@ -369,6 +369,7 @@ public class NomdLocalizationBundleDE extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_CHEAT_REPAY_AMOUNT, "Zusätzliche kcal weniger an diesem Tag");
 
         // --- ENUM ---
+        setValue(NM_L.LABEL_EXPORT_FOR_LLM, "Für ein LLM exportieren");
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Deinstalliert");
         setValue(NM_L.ENUM_BUNDLE_STATE_INSTALLED, "Installiert");
         setValue(NM_L.ENUM_BUNDLE_STATE_RESOLVED, "Aufgelöst");
@@ -1020,6 +1021,11 @@ public class NomdLocalizationBundleDE extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_CHEAT_PAID, "Cheat Meal vom %s: abbezahlt.");
         setValue(NM_L.MSG_CHEAT_REPAID, "%s kcal davon an diesem Tag früher zurückgezahlt.");
         setValue(NM_L.MSG_CHEAT_REPAY_HINT, "Zusätzlich zum Anteil dieses Tages von %s kcal; vor diesem Tag sind noch %s kcal offen. Die Tage danach zahlen den Rest, oder nichts mehr, sobald alles abbezahlt ist.");
+        setValue(NM_L.MSG_LLM_EXPORT_HEADER, "Ernährungstagebuch vom %s: %s. Die Mengen sind das Gegessene, jeder Wert gilt für diese Menge; die Lebensmittel einer Mahlzeit und die Zutaten eines Rezepts stehen darunter.");
+        setValue(NM_L.MSG_LLM_EXPORT_HINT, "Jedes Lebensmittel der Auswahl mit allen Nährstoffen als Text: kopieren und in einen Chat mit einem Sprachmodell einfügen.");
+        setValue(NM_L.MSG_LLM_EXPORT_TOOLTIP, "Die ausgewählten Zeilen (sonst der ganze Tag) mit allen Nährstoffen, als Text für ein Sprachmodell");
+        setValue(NM_L.MSG_LLM_EXPORT_NO_VALUES, "keine Werte bekannt");
+        setValue(NM_L.MSG_LLM_EXPORT_NOT_COPIED, "Der Browser hat das Kopieren nicht erlaubt: Text markieren und kopieren (Strg+C, auf dem Mac Cmd+C).");
         setValue(NM_L.DESC_USERNAME, "Dein Name: der vollständige Name deines Kontos, sonst der Login.");
         setValue(NM_L.DESC_LANGUAGE, "Die Sprache der Oberfläche, in der geantwortet werden soll.");
         setValue(NM_L.DESC_TODAY, "Das heutige Datum.");

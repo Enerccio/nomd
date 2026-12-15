@@ -54,6 +54,7 @@ import com.github.enerccio.nomd.ui.workspace.diary.DiaryDayMemory;
 import com.github.enerccio.nomd.ui.workspace.diary.DiaryChat;
 import com.github.enerccio.nomd.ui.workspace.diary.DiaryInfoPanel;
 import com.github.enerccio.nomd.ui.workspace.diary.DiaryTable;
+import com.github.enerccio.nomd.ui.workspace.diary.LlmExportDialog;
 import com.github.enerccio.nomd.ui.workspace.diary.NutrientSourcesDialog;
 import com.github.enerccio.nomd.ui.workspace.diary.WaterDialog;
 import com.vaadin.flow.component.Component;
@@ -195,6 +196,8 @@ public class DiaryPart implements WorkspaceComponent {
             locals = {@APILocals(name = "layout", type = Div.class),
                     @APILocals(name = "side", type = Div.class),
                     @APILocals(name = "content", type = Div.class),
+                    @APILocals(name = "export", type = Button.class),
+                    @APILocals(name = "selectionHeader", type = Div.class),
                     @APILocals(name = "selection", type = Div.class),
                     @APILocals(name = "main", type = Div.class)})
     @Override
@@ -248,7 +251,14 @@ public class DiaryPart implements WorkspaceComponent {
         details.create();
         details.setOnOpen(this::showSources);
         estimatedShare.addClassName(NomdCssStyles.NUTRIENT_ESTIMATED_SHARE);
-        Div selection = new Div(selectionTitle, label, estimatedShare, details);
+        Button export = new Button(loc.getValue(NM_L.LABEL_EXPORT_FOR_LLM), VaadinIcon.CLIPBOARD_TEXT.create(),
+                e -> new LlmExportDialog(day, selectedRows.isEmpty() ? table.getRoots() : selectedRows, selectedBasis)
+                        .open());
+        export.addThemeVariants(ButtonVariant.LUMO_TERTIARY, ButtonVariant.LUMO_SMALL);
+        export.setTooltipText(loc.getValue(NM_L.MSG_LLM_EXPORT_TOOLTIP));
+        Div selectionHeader = new Div(selectionTitle, export);
+        selectionHeader.addClassName(NomdCssStyles.DIARY_SELECTION_HEADER);
+        Div selection = new Div(selectionHeader, label, estimatedShare, details);
         selection.addClassName(NomdCssStyles.DIARY_SELECTION);
         content.add(selection, createDataSection());
         // the day on the left; the calendar and the chat on the right, in view while the day scrolls

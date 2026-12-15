@@ -369,6 +369,7 @@ public class NomdLocalizationBundleCZ extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_CHEAT_REPAY_AMOUNT, "Kcal navíc ubrat tento den");
 
         // --- ENUM ---
+        setValue(NM_L.LABEL_EXPORT_FOR_LLM, "Export pro LLM");
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Odinstalováno");
         setValue(NM_L.ENUM_BUNDLE_STATE_INSTALLED, "Nainstalováno");
         setValue(NM_L.ENUM_BUNDLE_STATE_RESOLVED, "Vyřešeno");
@@ -1020,6 +1021,11 @@ public class NomdLocalizationBundleCZ extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_CHEAT_PAID, "Cheat meal ze dne %s: splaceno.");
         setValue(NM_L.MSG_CHEAT_REPAID, "%s kcal z toho splaceno dříve v tento den.");
         setValue(NM_L.MSG_CHEAT_REPAY_HINT, "Navíc k podílu tohoto dne %s kcal; před tímto dnem zbývá %s kcal dluhu. Dny po něm zaplatí zbytek, nebo nic, jakmile je splaceno.");
+        setValue(NM_L.MSG_LLM_EXPORT_HEADER, "Jídelníček ze dne %s: %s. Množství jsou to, co bylo snědeno, a každá hodnota platí pro toto množství; jídla chodu a suroviny receptu jsou uvedeny pod ním.");
+        setValue(NM_L.MSG_LLM_EXPORT_HINT, "Každé jídlo výběru se všemi živinami jako text: zkopírujte jej a vložte do chatu s jazykovým modelem.");
+        setValue(NM_L.MSG_LLM_EXPORT_TOOLTIP, "Vybrané řádky (jinak celý den) se všemi živinami jako text pro jazykový model");
+        setValue(NM_L.MSG_LLM_EXPORT_NO_VALUES, "žádné známé hodnoty");
+        setValue(NM_L.MSG_LLM_EXPORT_NOT_COPIED, "Prohlížeč kopírování nepovolil: označte text a zkopírujte jej (Ctrl+C, na Macu Cmd+C).");
         setValue(NM_L.DESC_USERNAME, "Vaše jméno: celé jméno účtu, jinak přihlašovací jméno.");
         setValue(NM_L.DESC_LANGUAGE, "Jazyk rozhraní, ve kterém se má odpovídat.");
         setValue(NM_L.DESC_TODAY, "Dnešní datum.");

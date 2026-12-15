@@ -10,6 +10,7 @@ import com.github.enerccio.nomd.domain.service.FoodService;
 import com.github.enerccio.nomd.ui.NomdCssStyles;
 import com.github.enerccio.nomd.ui.components.food.NutrientDetails;
 import com.github.enerccio.nomd.ui.workspace.diary.DiaryTable;
+import com.github.enerccio.nomd.ui.workspace.diary.LlmExportDialog;
 import com.github.enerccio.nomd.ui.workspace.diary.NutrientSourcesDialog;
 import com.vaadin.flow.component.ClickEvent;
 import com.vaadin.flow.component.Component;
@@ -98,6 +99,36 @@ class NutrientSourcesUITest extends PlatformUITestBase {
         NutrientSourcesDialog none = new NutrientSourcesDialog(Nutrient.IODINE, table.getRoots(), "Whole day");
         assertThat(none.sourcesForTest()).isEmpty();
         assertThat(none.unknownForTest()).startsWith("3 ");
+    }
+
+    @Test
+    void theExportForAnLlmListsEveryFoodWithItsIngredientsAndAllNutrients() throws Exception {
+        login();
+        Food cheese = food("cheese", Map.of(Nutrient.ENERGY, 350.0, Nutrient.CALCIUM, 100.0, Nutrient.VITAMIN_B12,
+                1.5));
+        Food kale = food("kale", Map.of(Nutrient.ENERGY, 40.0, Nutrient.CALCIUM, 20.0));
+        Food gratin = new Food();
+        gratin.setName(uniqueName("gratin"));
+        gratin.setKind(FoodKind.RECIPE);
+        gratin = foodService.setIngredients(gratin, List.of(ingredient(cheese, 100), ingredient(kale, 100)));
+        gratin = foodService.computeRecipe(foodService.save(gratin));
+        LocalDate day = DAY.plusDays(1);
+        diaryService.log(day, gratin, 100, null, null);
+        diaryService.log(day, kale, 150, null, null);
+        DiaryTable table = new DiaryTable().create();
+        UI.getCurrent().add(table);
+        table.show(day, false, List.of(), false, diaryService.findDay(day), List.of(), List.of(), List.of());
+
+        String text = new LlmExportDialog(day, table.getRoots(), "Whole day").getText();
+
+        // the recipe and under it its ingredients in the share eaten (half each), each with all its nutrients
+        String gratinPart = text.substring(text.indexOf(gratin.getName()));
+        assertThat(gratinPart).contains("#### " + cheese.getName()).contains("B12 (Cobalamin): 0.75 µg")
+                .contains("Calcium: 50 mg").contains("#### " + kale.getName()).contains("Calcium: 10 mg");
+        // the total: the gratin's 60 mg of calcium and the kale's 30
+        assertThat(text.substring(text.indexOf("## Total"))).contains("Calcium: 90 mg");
+        assertThat(LlmExportDialog.number(1234.56)).isEqualTo("1235");
+        assertThat(LlmExportDialog.number(0.001234)).isEqualTo("0.00123");
     }
 
     @Test
