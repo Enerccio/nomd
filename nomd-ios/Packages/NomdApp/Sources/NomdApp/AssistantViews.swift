@@ -118,10 +118,7 @@ private struct Bubble: View {
                 if let images = message.images, !images.isEmpty {
                     HStack {
                         ForEach(Array(images.enumerated()), id: \.offset) { _, data in
-                            if let image = UIImage(data: data) {
-                                Image(uiImage: image).resizable().scaledToFill().frame(width: 72, height: 72)
-                                    .clipShape(RoundedRectangle(cornerRadius: 8))
-                            }
+                            PhotoThumbnail(data: data, side: 72)
                         }
                     }
                 }

@@ -210,7 +210,8 @@ private struct PastingTextView: UIViewRepresentable {
         let line = view.font?.lineHeight ?? 20
         let most = line * 5 + view.textContainerInset.top + view.textContainerInset.bottom
         let height = view.sizeThatFits(CGSize(width: width, height: .greatestFiniteMagnitude)).height
-        view.isScrollEnabled = height > most
+        // set only when it changes: setting it lays the view out again, which would ask for its size again
+        if view.isScrollEnabled != (height > most) { view.isScrollEnabled = height > most }
         return CGSize(width: width, height: min(height, most))
     }
 }
@@ -374,6 +375,38 @@ struct DocumentStrip: View {
     }
 }
 
+/// A photo as a small square, made from the photo's data once and off the main thread: a chat with many photos of the
+/// scale would otherwise decode every full photo again on each redraw (as when the phone is unlocked).
+struct PhotoThumbnail: View {
+    let data: Data
+    let side: CGFloat
+    @State private var image: UIImage?
+    @Environment(\.displayScale) private var displayScale
+
+    var body: some View {
+        Group {
+            if let image {
+                Image(uiImage: image).resizable().scaledToFill()
+            } else {
+                Color.secondary.opacity(0.12)
+            }
+        }
+        .frame(width: side, height: side)
+        .clipShape(RoundedRectangle(cornerRadius: 8))
+        .task(id: data) {
+            let pixels = side * displayScale
+            let data = data
+            image = await Task.detached(priority: .userInitiated) {
+                // the shorter side fills the square, as scaledToFill shows it
+                guard let full = UIImage(data: data), full.size.width > 0, full.size.height > 0 else { return nil }
+                let scale = min(1, pixels / min(full.size.width, full.size.height))
+                return full.preparingThumbnail(of: CGSize(width: (full.size.width * scale).rounded(),
+                                                          height: (full.size.height * scale).rounded()))
+            }.value
+        }
+    }
+}
+
 /// Photos to send, small, each with a button that removes it.
 struct PhotoStrip: View {
     @Binding var photos: [Data]
@@ -383,20 +416,16 @@ struct PhotoStrip: View {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack {
                     ForEach(Array(photos.enumerated()), id: \.offset) { index, data in
-                        if let image = UIImage(data: data) {
-                            Image(uiImage: image).resizable().scaledToFill()
-                                .frame(width: 64, height: 64)
-                                .clipShape(RoundedRectangle(cornerRadius: 8))
-                                .overlay(alignment: .topTrailing) {
-                                    Button {
-                                        photos.remove(at: index)
-                                    } label: {
-                                        Image(systemName: "xmark.circle.fill").symbolRenderingMode(.palette)
-                                            .foregroundStyle(.white, .black.opacity(0.6))
-                                    }
-                                    .padding(2)
+                        PhotoThumbnail(data: data, side: 64)
+                            .overlay(alignment: .topTrailing) {
+                                Button {
+                                    photos.remove(at: index)
+                                } label: {
+                                    Image(systemName: "xmark.circle.fill").symbolRenderingMode(.palette)
+                                        .foregroundStyle(.white, .black.opacity(0.6))
                                 }
-                        }
+                                .padding(2)
+                            }
                     }
                 }
             }
