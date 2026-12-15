@@ -1,9 +1,11 @@
 package com.github.enerccio.nomd.ui.workspace.diary;
 
+import com.github.enerccio.llm.commons.domain.service.SettingService;
 import com.github.enerccio.llm.commons.test.PlatformUITestBase;
 import com.github.enerccio.nomd.domain.collections.Nutrient;
 import com.github.enerccio.nomd.domain.model.Portion;
 import com.github.enerccio.nomd.domain.model.impl.Food;
+import com.github.enerccio.nomd.domain.model.impl.settings.UserSetting;
 import com.github.enerccio.nomd.domain.service.DiaryEntryService;
 import com.github.enerccio.nomd.domain.service.FoodService;
 import com.github.mvysny.kaributesting.v10.MockVaadin;
@@ -22,6 +24,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /** Add food shows the macronutrients of the amount entered, in grams or a portion, once a food is picked. */
 class DiaryEntryRingsTest extends PlatformUITestBase {
+
+    @Autowired
+    private SettingService settingService;
 
     @Autowired
     private FoodService foodService;
@@ -70,5 +75,23 @@ class DiaryEntryRingsTest extends PlatformUITestBase {
         // the second click of the double click comes before the browser closed the dialog: the button is off
         assertThat(save.isEnabled()).isFalse();
         assertThat(diaryService.findDay(day)).hasSize(1);
+    }
+
+    @Test
+    void aFoodAddedFromOutsideTheDiaryGoesToTheMealPicked() throws Exception {
+        login();
+        Food oats = new Food();
+        oats.setName(uniqueName("Oats"));
+        oats = foodService.save(oats);
+        LocalDate day = LocalDate.of(2026, 3, 5);
+        String meal = settingService.getOrCreate(UserSetting.class).getMealGroups().getFirst().key();
+        DiaryEntryDialog dialog = new DiaryEntryDialog(day, null, null, false, () -> { });
+        UI.getCurrent().add(dialog);
+        dialog.enterForTest(oats, 50, Food.GRAMS);
+        dialog.pickMealForTest(meal);
+        dialog.saveForTest();
+
+        assertThat(diaryService.findDay(day)).singleElement()
+                .satisfies(entry -> assertThat(entry.getMealGroup()).isEqualTo(meal));
     }
 }

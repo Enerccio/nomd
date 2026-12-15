@@ -92,6 +92,8 @@ are offered, and a mistyped word is corrected first (`chese` finds `cheese`). A 
   expired recipes** under the field to find it. Found that way it says *expired* in the list.
 - For a stored recipe, a line under the food says where it is and what is left: *Fridge · Blue pot · 640 g left · use by Dec 14,
   2026*, in red when it is past its use-by day. Logging it takes the amount from what is left.
+- **Group**: the meal the food goes to, with **Other** last. Opened from a meal's row it is that meal; opened from a food's page
+  (**Log**), the Dashboard or the weighing calculator it is **Other** until you pick one.
 - **Amount** and **Unit**: grams, or one of the food's portions (`slice`, `cup`), or `tablet` for a supplement. A food is offered
   in the amount you logged it in last time (your own foods), else in its default portion, else in 100 g. Switching the unit keeps
   the weight: 100 g becomes `2 × slice` when a slice is 50 g. Under the fields the weight in grams of the portions you typed,
@@ -105,7 +107,7 @@ are offered, and a mistyped word is corrected first (`chese` finds `cheese`). A 
 - **Planned**: tick it for food you mean to eat later, a meal you plan ahead (see [Planned food](#planned-food)). On a day after
   today it is ticked and cannot be unticked.
 
-**Save** adds the entry at the end of the group, **Cancel** closes the window. The window asks you to **Pick a food first** when
+**Save** adds the entry at the end of the group picked, **Cancel** closes the window. The window asks you to **Pick a food first** when
 there is none.
 
 #### Weighing what is left

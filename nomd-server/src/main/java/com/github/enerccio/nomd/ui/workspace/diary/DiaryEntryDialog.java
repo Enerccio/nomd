@@ -15,6 +15,7 @@ import java.util.Set;
 import com.github.enerccio.nomd.domain.service.BatchService;
 import com.github.enerccio.nomd.domain.model.impl.Cookware;
 import com.github.enerccio.nomd.domain.model.impl.Batch;
+import com.github.enerccio.nomd.domain.model.MealGroup;
 import com.github.enerccio.nomd.domain.model.impl.Food;
 import com.github.enerccio.nomd.domain.model.impl.settings.UserSetting;
 import com.github.enerccio.nomd.domain.service.DiaryEntryService;
@@ -84,6 +85,8 @@ public class DiaryEntryDialog extends Dialog {
     private final ComboBox<Food> search = new ComboBox<>();
     private final FormulaField amount = new FormulaField();
     private final Select<String> unit = new Select<>();
+    /** The meal an added food goes to (its key; empty: Other). */
+    private final Select<String> meal = new Select<>();
     private final TimePicker time = new TimePicker();
     private final Checkbox planned = new Checkbox();
     private final Span weight = new Span();
@@ -100,7 +103,7 @@ public class DiaryEntryDialog extends Dialog {
     private Food food;
 
     /**
-     * @param group the key of the group to add to ({@code null}: Other)
+     * @param group the key of the group to add to at first, the user may pick another ({@code null}: Other)
      * @param entry the entry to change, {@code null} to add one
      */
     public DiaryEntryDialog(LocalDate day, String group, DiaryEntry entry, boolean portionsFirst, Runnable onSaved) {
@@ -147,7 +150,8 @@ public class DiaryEntryDialog extends Dialog {
             } catch (Exception e) {
                 // nothing hidden then
             }
-            fields.add(search, showExpired);
+            fields.add(search, showExpired, meal);
+            initMeal();
         } else {
             Span name = new Span(food.displayName(loc.getCurrentLanguage().code()));
             name.addClassName(NomdCssStyles.DIARY_DIALOG_FOOD);
@@ -217,6 +221,50 @@ public class DiaryEntryDialog extends Dialog {
         } else {
             amount.focus();
         }
+    }
+
+    /** The meals of the user's groups and Other, the one the dialog was opened for picked. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            locals = {@APILocals(name = "names", type = Map.class),
+                    @APILocals(name = "g", type = MealGroup.class),
+                    @APILocals(name = "keys", type = List.class)})
+    private void initMeal() {
+        Map<String, String> names = new java.util.LinkedHashMap<>();
+        try {
+            for (MealGroup g : settingService.getOrCreate(UserSetting.class)
+                    .getMealGroups()) {
+                names.put(g.key(), g.name());
+            }
+        } catch (Exception e) {
+            // Other only then
+        }
+        if (group != null && !names.containsKey(group)) {
+            // a group the settings no longer have (a day's own): kept
+            names.put(group, group);
+        }
+        List<String> keys = new ArrayList<>(names.keySet());
+        keys.add("");
+        meal.setItems(keys);
+        meal.setItemLabelGenerator(key -> key.isEmpty() ? loc.getValue(NM_L.LABEL_OTHER) : names.get(key));
+        meal.setLabel(loc.getValue(NM_L.LABEL_GROUP));
+        meal.setWidthFull();
+        meal.setValue(group == null ? "" : group);
+    }
+
+    /** The key of the meal picked, {@code null} for Other. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = String.class))
+    private String pickedGroup() {
+        return meal.getValue() == null || meal.getValue().isEmpty() ? null : meal.getValue();
+    }
+
+    /** For tests: picks the meal (its key, {@code null} for Other). */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "key", type = String.class)})
+    public void pickMealForTest(String key) {
+        meal.setValue(key == null ? "" : key);
     }
 
     /**
@@ -615,14 +663,14 @@ public class DiaryEntryDialog extends Dialog {
         try {
             if (entry == null && remaining.getValue() && storage != null) {
                 try {
-                    batchService.logRemaining(day, storage, amount.getValue(), withLid.getValue(), group, timeText);
+                    batchService.logRemaining(day, storage, amount.getValue(), withLid.getValue(), pickedGroup(), timeText);
                 } catch (IllegalArgumentException e) {
                     amount.setInvalid(true);
                     amount.setErrorMessage(loc.getValue(NM_L.ERROR_NOT_LESS_LEFT));
                     return;
                 }
             } else if (entry == null) {
-                diaryService.add(day, food, amount.getValue(), portion, group, timeText, MatchMethod.MANUAL,
+                diaryService.add(day, food, amount.getValue(), portion, pickedGroup(), timeText, MatchMethod.MANUAL,
                         planned.getValue());
             } else {
                 diaryService.change(entry, amount.getValue(), portion, timeText, planned.getValue());
