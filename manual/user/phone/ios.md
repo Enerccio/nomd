@@ -67,7 +67,7 @@ The diary of a day, as a list. The arrows at the top move a day back and forward
   amount. The arrow beside the glass adds another size (100, 200, 330, 500, 750 or 1000 ml), **Add another amount…** or
   **Remove another amount…** (as many millilitres as you type). The goal is recommended from your body unless you set your own under **More → Body and daily energy → Water** (leave it empty for the recommended one, which is shown there); a finished day takes no water.
 - Then each **meal group** of the day, its name with the weight of its foods (`460 g`) and its calories, with its entries and its **Add food** row. Tap an entry to change it: its amount (grams or a portion), the meal group and the time. The same
-  screen has **Copy to another day or meal** and **Delete**; swiping an entry to the left shows **Delete** and **Move**, which
+  screen has **Copy to another day or meal**, **Replace food…** (pick another food: the entry keeps its weight, group and time, as [on the web](../diary/index.md#the-right-click-menu)) and **Delete**; swiping an entry to the left shows **Delete** and **Move**, which
   lists the day's other meals and puts the entry at the end of the one you pick.
   Hold an entry and drag it to put it elsewhere in its meal or into another meal: over the upper half of a row it goes
   before that row, over the lower half after it, and a line shows where. Dropped on a meal's name or its **Add food** row, it

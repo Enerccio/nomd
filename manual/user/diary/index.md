@@ -81,8 +81,9 @@ The window **Add food** has:
 
 - **Food**: type a name; the list shows first the foods the name is about: yours (and the database foods you have logged),
   then the five best such foods of the databases. So `egg` finds *Egg, whole, raw* before *Egg spread* or a recipe with an egg in its
-  name, and `egg` does not mean *Eggplant*. Then come the rest of yours and the rest of the databases. Each shows its brand and where
-  it comes from (a database's name, or **Recipe**). Among yours, a name that is what you typed comes first, then one that is about it
+  name, and `egg` does not mean *Eggplant*. Then come the rest of yours and the rest of the databases. Each shows its brand, its calories
+  (kcal per 100 g, per unit of a supplement), which tell apart foods of one name without a brand, and where it comes from (a
+  database's name, or **Recipe**). Among yours, a name that is what you typed comes first, then one that is about it
   (*Egg, whole*), then one that starts with it (*Egg spread*), then the rest; among matches as good, the one you used last comes
   first: logged last, or made last (a recipe of a newer date in its name comes before the older ones). The same order is in
   **Add an ingredient** of a recipe, in supplements and on the phone. Every word you type has to start a word of the name, brand or aliases of
@@ -211,6 +212,7 @@ Right-click a row (it is selected first) for:
 | **Rename group**, **Disband group** | on a group or one of its foods |
 | **Remove from group** | takes the selected foods out of their group |
 | **Break down into ingredients** | on an entry of a recipe, see above; in a group its ingredients stay in the group |
+| **Replace food…** | gives the selected entries (a meal or a group of foods counts all of its) another food: pick it in the window, **Replace**. Each entry keeps its weight, its group, its time and its place: in the same portion when the new food has one of the same weight (`2 × slice`), else in grams. A supplement by the piece keeps its number of pieces. When a weight cannot be kept (grams into a supplement that does not say what one piece weighs) nothing is changed and nomd says why |
 | **Delete selected** | deletes the selected entries, measurements and exercise, after a question |
 
 **Copy** works on entries of food, not on measurements or exercise. Paste keeps the amount, the unit and the time of each, and works across days: copy, go to

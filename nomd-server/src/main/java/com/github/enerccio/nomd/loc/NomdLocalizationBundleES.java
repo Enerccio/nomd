@@ -370,6 +370,8 @@ public class NomdLocalizationBundleES extends TextBundleBase<NM_L> {
 
         // --- ENUM ---
         setValue(NM_L.LABEL_EXPORT_FOR_LLM, "Exportar para un LLM");
+        setValue(NM_L.LABEL_REPLACE_FOOD, "Reemplazar alimento…");
+        setValue(NM_L.LABEL_REPLACE, "Reemplazar");
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Desinstalado");
         setValue(NM_L.ENUM_BUNDLE_STATE_INSTALLED, "Instalado");
         setValue(NM_L.ENUM_BUNDLE_STATE_RESOLVED, "Resuelto");
@@ -727,6 +729,7 @@ public class NomdLocalizationBundleES extends TextBundleBase<NM_L> {
         setValue(NM_L.ERROR_NOT_LESS_LEFT, "No queda menos que antes: vuelve a pesarlo o registra la cantidad comida.");
         setValue(NM_L.ERROR_CHEAT_BLOCKED, "La comida libre del %s está a menos de 7 días de este día: solo una a la vez.");
         setValue(NM_L.ERROR_CHEAT_NO_DEBT, "Ninguna comida libre anterior reduce el presupuesto de este día: no hay nada que devolver.");
+        setValue(NM_L.ERROR_REPLACE_FOOD, "No se pudo reemplazar el alimento: %s");
 
         // --- MSG ---
         setValue(NM_L.MSG_EXTENSION_INSTALLED_SUCCESS, "Extensión cargada correctamente.");
@@ -1026,6 +1029,8 @@ public class NomdLocalizationBundleES extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_LLM_EXPORT_TOOLTIP, "Las filas seleccionadas (si no, todo el día) con todos sus nutrientes, como texto para un modelo de lenguaje");
         setValue(NM_L.MSG_LLM_EXPORT_NO_VALUES, "sin valores conocidos");
         setValue(NM_L.MSG_LLM_EXPORT_NOT_COPIED, "El navegador no permitió copiar: selecciona el texto y cópialo (Ctrl+C, Cmd+C en un Mac).");
+        setValue(NM_L.MSG_REPLACE_FOOD_HINT, "%d entradas reciben el alimento que elijas en lugar del suyo, cada una con su peso, su grupo y su hora.");
+        setValue(NM_L.MSG_REPLACE_FOOD_HINT_ONE, "La entrada recibe el alimento que elijas en lugar del suyo y conserva su peso, su grupo y su hora.");
         setValue(NM_L.DESC_USERNAME, "Tu nombre: el nombre completo de tu cuenta o, si no, el nombre de usuario.");
         setValue(NM_L.DESC_LANGUAGE, "El idioma de la interfaz, el que se debe usar para responder.");
         setValue(NM_L.DESC_TODAY, "La fecha de hoy.");

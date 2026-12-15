@@ -673,6 +673,22 @@ paths:
           content:
             application/json: {schema: {type: array, items: {$ref: "#/components/schemas/DiaryEntry"}}}
         default: {$ref: "#/components/responses/Error"}
+  /entries/replace:
+    post:
+      tags: [Diary]
+      summary: "Replaces the food of entries, each keeping its weight"
+      security: [{bearer: [write]}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/EntryReplace"}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {type: array, items: {$ref: "#/components/schemas/DiaryEntry"}}}
+        default: {$ref: "#/components/responses/Error"}
   /entries/{entry}:
     put:
       tags: [Diary]
@@ -1883,6 +1899,8 @@ components:
       $ref: "schemas/EntryUnbundle.schema.json"
     EntryCopy:
       $ref: "schemas/EntryCopy.schema.json"
+    EntryReplace:
+      $ref: "schemas/EntryReplace.schema.json"
     EntryInput:
       $ref: "schemas/EntryInput.schema.json"
     Equation:

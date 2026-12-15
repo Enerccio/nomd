@@ -65,6 +65,16 @@ public interface DiaryEntryService extends ExtendableService<DiaryEntry, DiaryEn
     DiaryEntry change(DiaryEntry entry, double amount, String portionKey, String time, Boolean planned) throws Exception;
 
     /**
+     * Replaces the food of entries with another, each keeping its weight: in a portion of the new food when it has the
+     * same portion of the same weight, else in grams (in units of a supplement that knows what one weighs). An entry
+     * without a weight (a supplement by the piece) keeps its number of units for a supplement by the piece. The rest
+     * stays: the group, the time, the place in the group, whether it is planned. All or none are changed.
+     *
+     * @throws IllegalArgumentException when the food is not the user's, or an entry's weight cannot be kept
+     */
+    List<DiaryEntry> replaceFood(List<DiaryEntry> entries, Food food) throws Exception;
+
+    /**
      * Marks a planned entry eaten: an ordinary entry from then on, at the time now when its day is the user's today (it
      * keeps its time on another day). An entry of a later day can't be eaten yet ({@link IllegalArgumentException}).
      */

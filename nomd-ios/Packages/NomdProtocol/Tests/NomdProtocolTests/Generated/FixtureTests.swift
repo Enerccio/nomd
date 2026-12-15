@@ -238,6 +238,13 @@ import Testing
         try roundTrip(EntryInput.self, json)
     }
 
+    @Test func entryReplace() throws {
+        let json = #"""
+{"entries":["text"],"food":"text"}
+"""#
+        try roundTrip(EntryReplace.self, json)
+    }
+
     @Test func entryUnbundle() throws {
         let json = #"""
 {"entries":["text"]}

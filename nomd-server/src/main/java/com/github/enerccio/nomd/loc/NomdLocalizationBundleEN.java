@@ -369,6 +369,8 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
 
         // --- ENUM ---
         setValue(NM_L.LABEL_EXPORT_FOR_LLM, "Export for an LLM");
+        setValue(NM_L.LABEL_REPLACE_FOOD, "Replace food…");
+        setValue(NM_L.LABEL_REPLACE, "Replace");
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Uninstalled");
         setValue(NM_L.ENUM_BUNDLE_STATE_INSTALLED, "Installed");
         setValue(NM_L.ENUM_BUNDLE_STATE_RESOLVED, "Resolved");
@@ -726,6 +728,7 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.ERROR_NOT_LESS_LEFT, "There is not less left than before: weigh it again, or log the amount eaten.");
         setValue(NM_L.ERROR_CHEAT_BLOCKED, "The cheat meal of %s is within 7 days of this day: only one at a time.");
         setValue(NM_L.ERROR_CHEAT_NO_DEBT, "No cheat meal before this day lowers its budget: there is nothing to repay.");
+        setValue(NM_L.ERROR_REPLACE_FOOD, "The food could not be replaced: %s");
 
         // --- MSG ---
         setValue(NM_L.MSG_EXTENSION_INSTALLED_SUCCESS, "Extension loaded successfully.");
@@ -1025,6 +1028,8 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_LLM_EXPORT_TOOLTIP, "The selected rows (else the whole day) with all their nutrients, as text for a language model");
         setValue(NM_L.MSG_LLM_EXPORT_NO_VALUES, "no values known");
         setValue(NM_L.MSG_LLM_EXPORT_NOT_COPIED, "The browser did not allow copying: select the text and copy it (Ctrl+C, Cmd+C on a Mac).");
+        setValue(NM_L.MSG_REPLACE_FOOD_HINT, "%d entries get the food you pick instead of theirs, each keeping its weight, group and time.");
+        setValue(NM_L.MSG_REPLACE_FOOD_HINT_ONE, "The entry gets the food you pick instead of its own, keeping its weight, group and time.");
         setValue(NM_L.DESC_USERNAME, "Your name: the full name of your account, else the login.");
         setValue(NM_L.DESC_LANGUAGE, "The language of the interface, the one to answer in.");
         setValue(NM_L.DESC_TODAY, "Today's date.");

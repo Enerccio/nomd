@@ -370,6 +370,8 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
 
         // --- ENUM ---
         setValue(NM_L.LABEL_EXPORT_FOR_LLM, "LLM용 내보내기");
+        setValue(NM_L.LABEL_REPLACE_FOOD, "음식 바꾸기…");
+        setValue(NM_L.LABEL_REPLACE, "바꾸기");
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "설치 제거됨");
         setValue(NM_L.ENUM_BUNDLE_STATE_INSTALLED, "설치됨");
         setValue(NM_L.ENUM_BUNDLE_STATE_RESOLVED, "해결됨");
@@ -727,6 +729,7 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.ERROR_NOT_LESS_LEFT, "전보다 줄지 않았습니다. 다시 재거나 먹은 양을 기록하세요.");
         setValue(NM_L.ERROR_CHEAT_BLOCKED, "%s의 치팅밀이 이 날로부터 7일 이내에 있습니다. 한 번에 하나만 가능합니다.");
         setValue(NM_L.ERROR_CHEAT_NO_DEBT, "이 날 이전의 치팅밀이 이 날의 목표 열량을 낮추지 않습니다. 갚을 것이 없습니다.");
+        setValue(NM_L.ERROR_REPLACE_FOOD, "음식을 바꾸지 못했습니다: %s");
 
         // --- MSG ---
         setValue(NM_L.MSG_EXTENSION_INSTALLED_SUCCESS, "확장 기능을 불러왔습니다.");
@@ -1026,6 +1029,8 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_LLM_EXPORT_TOOLTIP, "선택한 행(없으면 하루 전체)과 모든 영양소를 언어 모델용 텍스트로");
         setValue(NM_L.MSG_LLM_EXPORT_NO_VALUES, "알려진 값 없음");
         setValue(NM_L.MSG_LLM_EXPORT_NOT_COPIED, "브라우저가 복사를 허용하지 않았습니다. 텍스트를 선택해 복사하세요(Ctrl+C, Mac에서는 Cmd+C).");
+        setValue(NM_L.MSG_REPLACE_FOOD_HINT, "%d개의 기록이 각자의 무게, 그룹, 시간은 그대로 둔 채 고른 음식으로 바뀝니다.");
+        setValue(NM_L.MSG_REPLACE_FOOD_HINT_ONE, "기록은 무게, 그룹, 시간을 그대로 둔 채 고른 음식으로 바뀝니다.");
         setValue(NM_L.DESC_USERNAME, "사용자의 이름: 계정의 전체 이름이며, 없으면 로그인 이름.");
         setValue(NM_L.DESC_LANGUAGE, "인터페이스 언어이자 답변에 사용할 언어.");
         setValue(NM_L.DESC_TODAY, "오늘 날짜.");

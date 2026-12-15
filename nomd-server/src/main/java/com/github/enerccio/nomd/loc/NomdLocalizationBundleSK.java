@@ -370,6 +370,8 @@ public class NomdLocalizationBundleSK extends TextBundleBase<NM_L> {
 
         // --- ENUM ---
         setValue(NM_L.LABEL_EXPORT_FOR_LLM, "Export pre LLM");
+        setValue(NM_L.LABEL_REPLACE_FOOD, "Nahradiť potravinu…");
+        setValue(NM_L.LABEL_REPLACE, "Nahradiť");
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Odinštalované");
         setValue(NM_L.ENUM_BUNDLE_STATE_INSTALLED, "Nainštalované");
         setValue(NM_L.ENUM_BUNDLE_STATE_RESOLVED, "Vyriešené");
@@ -727,6 +729,7 @@ public class NomdLocalizationBundleSK extends TextBundleBase<NM_L> {
         setValue(NM_L.ERROR_NOT_LESS_LEFT, "Nezostalo menej ako predtým: odvážte znova alebo zapíšte zjedené množstvo.");
         setValue(NM_L.ERROR_CHEAT_BLOCKED, "Cheat meal zo dňa %s je do 7 dní od tohto dňa: len jeden naraz.");
         setValue(NM_L.ERROR_CHEAT_NO_DEBT, "Žiadny cheat meal pred týmto dňom neznižuje jeho rozpočet: nie je čo splácať.");
+        setValue(NM_L.ERROR_REPLACE_FOOD, "Potravinu sa nepodarilo nahradiť: %s");
 
         // --- MSG ---
         setValue(NM_L.MSG_EXTENSION_INSTALLED_SUCCESS, "Rozšírenie bolo úspešne načítané.");
@@ -1026,6 +1029,8 @@ public class NomdLocalizationBundleSK extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_LLM_EXPORT_TOOLTIP, "Vybrané riadky (inak celý deň) so všetkými živinami ako text pre jazykový model");
         setValue(NM_L.MSG_LLM_EXPORT_NO_VALUES, "žiadne známe hodnoty");
         setValue(NM_L.MSG_LLM_EXPORT_NOT_COPIED, "Prehliadač kopírovanie nepovolil: označte text a skopírujte ho (Ctrl+C, na Macu Cmd+C).");
+        setValue(NM_L.MSG_REPLACE_FOOD_HINT, "Záznamov: %d. Dostanú vybranú potravinu namiesto svojej, každý s rovnakou hmotnosťou, skupinou a časom.");
+        setValue(NM_L.MSG_REPLACE_FOOD_HINT_ONE, "Záznam dostane vybranú potravinu namiesto svojej a zachová si hmotnosť, skupinu aj čas.");
         setValue(NM_L.DESC_USERNAME, "Vaše meno: celé meno vášho účtu, inak prihlasovacie meno.");
         setValue(NM_L.DESC_LANGUAGE, "Jazyk rozhrania, v ktorom sa má odpovedať.");
         setValue(NM_L.DESC_TODAY, "Dnešný dátum.");

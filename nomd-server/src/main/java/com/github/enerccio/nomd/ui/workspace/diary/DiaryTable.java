@@ -1110,6 +1110,7 @@ public class DiaryTable extends Div {
                     @APILocals(name = "paste", type = GridMenuItem.class),
                     @APILocals(name = "pastePlanned", type = GridMenuItem.class),
                     @APILocals(name = "breakDown", type = GridMenuItem.class),
+                    @APILocals(name = "replace", type = GridMenuItem.class),
                     @APILocals(name = "delete", type = GridMenuItem.class)})
     private void fillMenu(GridContextMenu<Row> menu, Row row) {
         List<DiaryEntry> entries = selectedEntries(row);
@@ -1152,6 +1153,8 @@ public class DiaryTable extends Div {
         GridMenuItem<Row> breakDown = menu.addItem(loc.getValue(NM_L.LABEL_BREAK_DOWN), e -> breakDown(row));
         breakDown.setEnabled(row != null && row.kind == Kind.ENTRY && row.food.isRecipe() && row.grams != null
                 && !completed);
+        GridMenuItem<Row> replace = menu.addItem(loc.getValue(NM_L.LABEL_REPLACE_FOOD), e -> replaceFood(entries));
+        replace.setEnabled(!entries.isEmpty() && !completed);
         GridMenuItem<Row> delete = menu.addItem(loc.getValue(L.LABEL_DELETE_SELECTED),
                 e -> delete(entries, biometrics, exercises));
         delete.setEnabled(!completed && (!entries.isEmpty() || !biometrics.isEmpty() || !exercises.isEmpty()));
@@ -1331,6 +1334,21 @@ public class DiaryTable extends Div {
     private void breakDown(Row row) {
         ConfirmDialog.show(String.format(loc.getLocale(), loc.getValue(NM_L.MSG_CONFIRM_BREAK_DOWN), row.name),
                 () -> run(() -> diaryService.breakDown(row.entry)));
+    }
+
+    /** Replace food: the entries get the food picked, each keeping its weight. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "entries", type = List.class)})
+    private void replaceFood(List<DiaryEntry> entries) {
+        new ReplaceFoodDialog(entries.size(), food -> run(() -> {
+            try {
+                diaryService.replaceFood(entries, food);
+            } catch (IllegalArgumentException e) {
+                Notification.warning(String.format(loc.getLocale(), loc.getValue(NM_L.ERROR_REPLACE_FOOD),
+                        e.getMessage()));
+            }
+        })).open();
     }
 
     @PublicAPI(from = "0.1.0",

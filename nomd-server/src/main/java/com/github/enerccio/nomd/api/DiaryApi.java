@@ -98,6 +98,7 @@ public class DiaryApi implements NomdApi.Area {
                         this::eatenEntry)
                 .delete("/entries/{entry}", "Removes an entry", this::removeEntry)
                 .post("/entries/copy", "Copies entries to a day and group", this::copyEntries)
+                .post("/entries/replace", "Replaces the food of entries, each keeping its weight", this::replaceFood)
                 .post("/days/{day}/arrange", "Puts entries of the day into a group in this order", this::arrange)
                 .post("/days/{day}/bundles", "Groups entries of a meal as one dish; the answer is the day", this::bundle)
                 .put("/days/{day}/bundles/{bundle}", "Names a group of entries; the answer is the day", this::renameBundle)
@@ -391,6 +392,19 @@ public class DiaryApi implements NomdApi.Area {
         List<DiaryEntry> copies = diaryService.copy(entries, ApiJson.day(ApiJson.requiredString(body, "day")), group(body),
                 Boolean.TRUE.equals(ApiJson.bool(body, "planned")));
         return ApiJson.ok(ApiJson.array(reload(copies), views::entry));
+    }
+
+    private ApiResponse replaceFood(ApiCall call) throws Exception {
+        JsonObject body = ApiJson.body(call);
+        List<DiaryEntry> entries = new ArrayList<>();
+        for (String id : ApiJson.strings(body, "entries")) {
+            entries.add(entry(id));
+        }
+        if (entries.isEmpty()) {
+            throw new IllegalArgumentException("entries is empty");
+        }
+        Food food = views.food(ApiJson.requiredString(body, "food"));
+        return ApiJson.ok(ApiJson.array(reload(diaryService.replaceFood(entries, food)), views::entry));
     }
 
     /** Entries of the day into a group (none is Other) in the order of the list; the answer is the day. */

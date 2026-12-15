@@ -370,6 +370,8 @@ public class NomdLocalizationBundleDE extends TextBundleBase<NM_L> {
 
         // --- ENUM ---
         setValue(NM_L.LABEL_EXPORT_FOR_LLM, "Für ein LLM exportieren");
+        setValue(NM_L.LABEL_REPLACE_FOOD, "Lebensmittel ersetzen…");
+        setValue(NM_L.LABEL_REPLACE, "Ersetzen");
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Deinstalliert");
         setValue(NM_L.ENUM_BUNDLE_STATE_INSTALLED, "Installiert");
         setValue(NM_L.ENUM_BUNDLE_STATE_RESOLVED, "Aufgelöst");
@@ -727,6 +729,7 @@ public class NomdLocalizationBundleDE extends TextBundleBase<NM_L> {
         setValue(NM_L.ERROR_NOT_LESS_LEFT, "Es ist nicht weniger übrig als vorher: wiege erneut oder trage die gegessene Menge ein.");
         setValue(NM_L.ERROR_CHEAT_BLOCKED, "Das Cheat Meal vom %s liegt innerhalb von 7 Tagen um diesen Tag: nur eines auf einmal.");
         setValue(NM_L.ERROR_CHEAT_NO_DEBT, "Kein Cheat Meal vor diesem Tag senkt sein Budget: Es gibt nichts zurückzuzahlen.");
+        setValue(NM_L.ERROR_REPLACE_FOOD, "Das Lebensmittel konnte nicht ersetzt werden: %s");
 
         // --- MSG ---
         setValue(NM_L.MSG_EXTENSION_INSTALLED_SUCCESS, "Erweiterung erfolgreich geladen.");
@@ -1026,6 +1029,8 @@ public class NomdLocalizationBundleDE extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_LLM_EXPORT_TOOLTIP, "Die ausgewählten Zeilen (sonst der ganze Tag) mit allen Nährstoffen, als Text für ein Sprachmodell");
         setValue(NM_L.MSG_LLM_EXPORT_NO_VALUES, "keine Werte bekannt");
         setValue(NM_L.MSG_LLM_EXPORT_NOT_COPIED, "Der Browser hat das Kopieren nicht erlaubt: Text markieren und kopieren (Strg+C, auf dem Mac Cmd+C).");
+        setValue(NM_L.MSG_REPLACE_FOOD_HINT, "%d Einträge erhalten das gewählte Lebensmittel statt ihres eigenen, jeweils mit gleichem Gewicht, gleicher Gruppe und Uhrzeit.");
+        setValue(NM_L.MSG_REPLACE_FOOD_HINT_ONE, "Der Eintrag erhält das gewählte Lebensmittel statt seines eigenen und behält Gewicht, Gruppe und Uhrzeit.");
         setValue(NM_L.DESC_USERNAME, "Dein Name: der vollständige Name deines Kontos, sonst der Login.");
         setValue(NM_L.DESC_LANGUAGE, "Die Sprache der Oberfläche, in der geantwortet werden soll.");
         setValue(NM_L.DESC_TODAY, "Das heutige Datum.");

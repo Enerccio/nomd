@@ -1293,6 +1293,7 @@ struct EntryEditView: View {
     @State private var time: String
     @State private var planned: Bool
     @State private var copying = false
+    @State private var replacing = false
 
     init(entry: DiaryEntry, groups: [MealGroup]) {
         self.entry = entry
@@ -1326,6 +1327,7 @@ struct EntryEditView: View {
                 Section {
                     NavigationLink("The food") { FoodDetailView(id: entry.food.id) }
                     Button("Copy to another day or meal") { copying = true }
+                    Button("Replace food…") { replacing = true }
                     AsyncButton {
                         if await model.attempt({ try await model.api.removeEntry(entry.id) }) { dismiss() }
                     } label: {
@@ -1345,6 +1347,17 @@ struct EntryEditView: View {
                 CopyEntriesView(entries: [entry.id], day: entry.day, group: entry.mealGroup ?? "", groups: groups) {
                     dismiss()
                 }
+            }
+            .sheet(isPresented: $replacing) {
+                FoodSearchView(mode: .replace(count: 1) { food in
+                    Task {
+                        if await model.attempt({
+                            _ = try await model.api.replaceFood(EntryReplace(entries: [entry.id], food: food.id))
+                        }) {
+                            dismiss()
+                        }
+                    }
+                })
             }
         }
     }

@@ -8,6 +8,8 @@ struct FoodSearchView: View {
         case log(day: String, group: String?, groups: [MealGroup])
         /// Picks a food with an amount; with `creates`, a new food (by hand or from label photos) can be made and picked.
         case pick(title: LocalizedStringKey, creates: Bool = false, picked: (FoodSummary, Double, String?) -> Void)
+        /// Picks the food that replaces the food of `count` diary entries (each keeps its weight): no amount is asked.
+        case replace(count: Int, picked: (FoodSummary) -> Void)
     }
 
     enum Creating: String, Identifiable {
@@ -43,6 +45,18 @@ struct FoodSearchView: View {
                             .foregroundStyle(.secondary)
                     }
                 }
+                if case .replace(let count, _) = mode {
+                    Section {
+                        Group {
+                            if count == 1 {
+                                Text("The entry gets the food you pick instead of its own, keeping its weight, group and time.")
+                            } else {
+                                Text("\(count) entries get the food you pick instead of theirs, each keeping its weight, group and time.")
+                            }
+                        }
+                        .foregroundStyle(.secondary)
+                    }
+                }
                 if let barcode, results.isEmpty, !searching {
                     Section {
                         Text("No food has the barcode \(barcode). Make it from photos of its label in Foods, or search by its name.")
@@ -51,7 +65,7 @@ struct FoodSearchView: View {
                 }
                 Section {
                     ForEach((query.isEmpty && barcode == nil ? recent : results).filter(shown), id: \.id) { food in
-                        Button { chosen = food } label: { FoodRow(food: food) }
+                        Button { choose(food) } label: { FoodRow(food: food) }
                             .buttonStyle(.plain)
                     }
                 } header: {
@@ -130,7 +144,7 @@ struct FoodSearchView: View {
                 // the amount of the food just made, as of a food found
                 if let made {
                     self.made = nil
-                    chosen = made
+                    choose(made)
                 }
             }) { creating in
                 switch creating {
@@ -154,6 +168,8 @@ struct FoodSearchView: View {
                         chosen = nil
                         dismiss()
                     }
+                case .replace:
+                    EmptyView()
                 }
             }
         }
@@ -163,6 +179,17 @@ struct FoodSearchView: View {
         switch mode {
         case .log: "Add food"
         case .pick(let title, _, _): title
+        case .replace: "Replace food"
+        }
+    }
+
+    /// A food tapped: replacing takes it at once, the others ask for its amount.
+    private func choose(_ food: FoodSummary) {
+        if case .replace(_, let picked) = mode {
+            picked(food)
+            dismiss()
+        } else {
+            chosen = food
         }
     }
 
@@ -189,7 +216,7 @@ struct FoodSearchView: View {
         defer { searching = false }
         do {
             results = try await model.api.barcode(code)
-            if results.count == 1 { chosen = results[0] }
+            if results.count == 1 { choose(results[0]) }
         } catch {
             model.report(error)
         }

@@ -370,6 +370,8 @@ public class NomdLocalizationBundleFR extends TextBundleBase<NM_L> {
 
         // --- ENUM ---
         setValue(NM_L.LABEL_EXPORT_FOR_LLM, "Exporter pour un LLM");
+        setValue(NM_L.LABEL_REPLACE_FOOD, "Remplacer l'aliment…");
+        setValue(NM_L.LABEL_REPLACE, "Remplacer");
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Désinstallé");
         setValue(NM_L.ENUM_BUNDLE_STATE_INSTALLED, "Installé");
         setValue(NM_L.ENUM_BUNDLE_STATE_RESOLVED, "Résolu");
@@ -727,6 +729,7 @@ public class NomdLocalizationBundleFR extends TextBundleBase<NM_L> {
         setValue(NM_L.ERROR_NOT_LESS_LEFT, "Il ne reste pas moins qu'avant : pesez à nouveau, ou notez la quantité mangée.");
         setValue(NM_L.ERROR_CHEAT_BLOCKED, "Le repas plaisir du %s est à moins de 7 jours de cette journée : un seul à la fois.");
         setValue(NM_L.ERROR_CHEAT_NO_DEBT, "Aucun repas plaisir avant cette journée n'abaisse son budget : il n'y a rien à rembourser.");
+        setValue(NM_L.ERROR_REPLACE_FOOD, "L'aliment n'a pas pu être remplacé : %s");
 
         // --- MSG ---
         setValue(NM_L.MSG_EXTENSION_INSTALLED_SUCCESS, "Extension chargée.");
@@ -1026,6 +1029,8 @@ public class NomdLocalizationBundleFR extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_LLM_EXPORT_TOOLTIP, "Les lignes sélectionnées (sinon toute la journée) avec tous leurs nutriments, en texte pour un modèle de langage");
         setValue(NM_L.MSG_LLM_EXPORT_NO_VALUES, "aucune valeur connue");
         setValue(NM_L.MSG_LLM_EXPORT_NOT_COPIED, "Le navigateur n'a pas autorisé la copie : sélectionnez le texte et copiez-le (Ctrl+C, Cmd+C sur un Mac).");
+        setValue(NM_L.MSG_REPLACE_FOOD_HINT, "%d entrées reçoivent l'aliment choisi à la place du leur, chacune gardant son poids, son groupe et son heure.");
+        setValue(NM_L.MSG_REPLACE_FOOD_HINT_ONE, "L'entrée reçoit l'aliment choisi à la place du sien et garde son poids, son groupe et son heure.");
         setValue(NM_L.DESC_USERNAME, "Votre nom : le nom complet de votre compte, sinon l'identifiant.");
         setValue(NM_L.DESC_LANGUAGE, "La langue de l'interface, celle dans laquelle répondre.");
         setValue(NM_L.DESC_TODAY, "La date d'aujourd'hui.");

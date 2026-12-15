@@ -156,6 +156,11 @@ public actor NomdClient {
         try await call("POST", "/entries/copy", body: copy)
     }
 
+    /// Replaces the food of entries with another, each keeping its weight.
+    public func replaceFood(_ replace: EntryReplace) async throws -> [DiaryEntry] {
+        try await call("POST", "/entries/replace", body: replace)
+    }
+
     /// Puts entries of the day into a group in this order (they may come from other groups); the answer is the day.
     public func arrangeEntries(_ day: String, _ arrange: EntryArrange) async throws -> DiaryDay {
         try await call("POST", "/days/" + escaped(day) + "/arrange", body: arrange)

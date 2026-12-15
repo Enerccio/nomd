@@ -264,6 +264,58 @@
         }
       }
     },
+    "%lld entries get the food you pick instead of theirs, each keeping its weight, group and time." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Záznamů: %lld. Dostanou vybranou potravinu místo své, každý se stejnou hmotností, skupinou a časem."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld Einträge erhalten das gewählte Lebensmittel statt ihres eigenen, jeweils mit gleichem Gewicht, gleicher Gruppe und Uhrzeit."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld entradas reciben el alimento que elijas en lugar del suyo, cada una con su peso, su grupo y su hora."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld entrées reçoivent l'aliment choisi à la place du leur, chacune gardant son poids, son groupe et son heure."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld voci ricevono l'alimento scelto al posto del loro, ognuna mantenendo peso, gruppo e ora."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 件の記録が、それぞれの重さ・グループ・時刻はそのままで、選んだ食品に置き換わります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld개의 기록이 각자의 무게, 그룹, 시간은 그대로 둔 채 고른 음식으로 바뀝니다."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Záznamov: %lld. Dostanú vybranú potravinu namiesto svojej, každý s rovnakou hmotnosťou, skupinou a časom."
+          }
+        }
+      }
+    },
     "%lld files are saved with the report." : {
       "localizations" : {
         "cs" : {
@@ -17238,6 +17290,110 @@
         }
       }
     },
+    "Replace food" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nahradit potravinu"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lebensmittel ersetzen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reemplazar alimento"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remplacer l'aliment"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sostituisci alimento"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "食品を置き換え"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "음식 바꾸기"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nahradiť potravinu"
+          }
+        }
+      }
+    },
+    "Replace food…" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nahradit potravinu…"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lebensmittel ersetzen…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reemplazar alimento…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remplacer l'aliment…"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sostituisci alimento…"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "食品を置き換え…"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "음식 바꾸기…"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nahradiť potravinu…"
+          }
+        }
+      }
+    },
     "Report" : {
       "localizations" : {
         "cs" : {
@@ -20302,6 +20458,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Deň pred"
+          }
+        }
+      }
+    },
+    "The entry gets the food you pick instead of its own, keeping its weight, group and time." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Záznam dostane vybranou potravinu místo své a zachová si hmotnost, skupinu i čas."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Eintrag erhält das gewählte Lebensmittel statt seines eigenen und behält Gewicht, Gruppe und Uhrzeit."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La entrada recibe el alimento que elijas en lugar del suyo y conserva su peso, su grupo y su hora."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'entrée reçoit l'aliment choisi à la place du sien et garde son poids, son groupe et son heure."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La voce riceve l'alimento scelto al posto del suo, mantenendo peso, gruppo e ora."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "記録は重さ・グループ・時刻をそのままに、選んだ食品に置き換わります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기록은 무게, 그룹, 시간을 그대로 둔 채 고른 음식으로 바뀝니다."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Záznam dostane vybranú potravinu namiesto svojej a zachová si hmotnosť, skupinu aj čas."
           }
         }
       }

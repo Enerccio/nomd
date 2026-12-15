@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/EntryReplace.schema.json",
+  "title": "EntryReplace",
+  "description": "Entries whose food is replaced by another, each keeping its weight (in a portion of the same weight, else in grams).",
+  "type": "object",
+  "required": [
+    "entries",
+    "food"
+  ],
+  "properties": {
+    "entries": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "food": {
+      "type": "string",
+      "description": "The new food's id, as the foods' search gives it."
+    }
+  }
+}

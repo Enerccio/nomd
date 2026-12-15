@@ -192,6 +192,81 @@ public class DiaryEntryServiceImpl extends ExtendableServiceImpl<DiaryEntry, Dia
 
     @Override
     @CommonTx
+    public List<DiaryEntry> replaceFood(List<DiaryEntry> entries, Food food) throws Exception {
+        Food current = food == null ? null : foodService.find(foodService.cache(food));
+        if (current == null || !(current.isShared() || current.getOwner().getId().equals(currentUser.getId()))) {
+            throw new IllegalArgumentException("Not a food of the user");
+        }
+        Food version = foodService.versionOf(current);
+        if (version != null) {
+            current = version;
+        }
+        // every entry is checked before any is changed
+        List<DiaryEntry> owned = new ArrayList<>();
+        List<Object[]> amounts = new ArrayList<>();
+        for (DiaryEntry entry : entries) {
+            DiaryEntry own = own(entry);
+            checkOpen(own.getDay());
+            owned.add(own);
+            amounts.add(keptAmount(own, current));
+        }
+        List<DiaryEntry> saved = new ArrayList<>();
+        for (int i = 0; i < owned.size(); i++) {
+            DiaryEntry entry = owned.get(i);
+            double amount = (Double) amounts.get(i)[0];
+            String portion = (String) amounts.get(i)[1];
+            Amounts.Resolved resolved = Amounts.resolve(current, amount, portion);
+            entry.setFood(current);
+            entry.setAmount(amount);
+            entry.setPortion(portion);
+            entry.setUnitLabel(resolved.unitLabel());
+            entry.setGrams(resolved.grams());
+            entry.setFactor(resolved.factor());
+            entry.setMatchMethod(MatchMethod.MANUAL);
+            // a stored recipe's entry is taken from its storage; another food's from none
+            entry.setBatch(current.isRecipe() && !current.isShared() ? batchService.storage(current) : null);
+            DiaryEntry done = save(entry);
+            webhookEvents.entryChanged(done);
+            saved.add(done);
+        }
+        return saved;
+    }
+
+    /** The amount and portion of the new food that weigh what the entry weighs (see {@link #replaceFood}). */
+    private static Object[] keptAmount(DiaryEntry entry, Food food) {
+        Double grams = entry.getGrams();
+        String name = entry.getFood() == null ? "the entry" : entry.getFood().getName();
+        if (grams != null && entry.getPortion() != null && entry.getAmount() != null) {
+            com.github.enerccio.nomd.domain.model.Portion same = food.getPortion(entry.getPortion());
+            if (same != null) {
+                try {
+                    Double weight = Amounts.resolve(food, entry.getAmount(), entry.getPortion()).grams();
+                    if (weight != null && Math.abs(weight - grams) <= Math.max(0.01, grams * 0.005)) {
+                        return new Object[]{entry.getAmount(), entry.getPortion()};
+                    }
+                } catch (IllegalArgumentException e) {
+                    // in grams then
+                }
+            }
+        }
+        if (food.isPerUnit()) {
+            if (grams != null && food.getUnitGrams() != null && food.getUnitGrams() > 0) {
+                return new Object[]{grams / food.getUnitGrams(), null};
+            }
+            if (grams == null && entry.getFood() != null && entry.getFood().isPerUnit() && entry.getFactor() > 0) {
+                return new Object[]{entry.getFactor(), null};
+            }
+            throw new IllegalArgumentException(food.getName() + " is taken by the unit and does not say what one "
+                    + "weighs, so the weight of " + name + " cannot be kept");
+        }
+        if (grams == null) {
+            throw new IllegalArgumentException(name + " has no weight to keep");
+        }
+        return new Object[]{grams, null};
+    }
+
+    @Override
+    @CommonTx
     public DiaryEntry eaten(DiaryEntry entry) throws Exception {
         DiaryEntry current = own(entry);
         checkOpen(current.getDay());

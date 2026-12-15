@@ -707,11 +707,7 @@ public class DiaryEntryDialog extends Dialog {
             parameters = {@APIParameter(name = "f", type = Food.class)},
             locals = {@APILocals(name = "parts", type = List.class)})
     private String searchLabel(Food f) {
-        List<String> parts = new ArrayList<>();
-        parts.add(f.displayName(loc.getCurrentLanguage().code()));
-        if (f.getBrand() != null) {
-            parts.add(f.getBrand());
-        }
+        List<String> parts = FoodSearchLabel.parts(f, loc, foodService);
         if (f.isShared()) {
             parts.add(f.getSource());
         } else if (f.isRecipe()) {

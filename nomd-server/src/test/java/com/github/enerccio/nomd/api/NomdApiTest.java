@@ -139,7 +139,7 @@ class NomdApiTest extends NomdTestBase {
                 || path.matches("/days/[^/]+/bundles(/.+)?") || path.matches("/days/[^/]+/unbundle")) {
             return "DiaryDay";
         }
-        if (path.matches("/days/[^/]+/entries") || path.startsWith("/entries/copy") || path.equals("/assistant/log/accept")) {
+        if (path.matches("/days/[^/]+/entries") || path.startsWith("/entries/copy") || path.equals("/entries/replace") || path.equals("/assistant/log/accept")) {
             return "DiaryEntry";
         }
         if (path.startsWith("/entries/")) {
@@ -257,6 +257,12 @@ class NomdApiTest extends NomdTestBase {
         JsonObject planned = ok("POST", "/entries/copy", "{\"entries\": [\"" + changed.get("id").getAsString()
                 + "\"], \"day\": \"2026-07-03\", \"planned\": true}").array().get(0).getAsJsonObject();
         assertThat(planned.get("planned").getAsBoolean()).isTrue();
+        // the planned copy's food replaced by a pear: 200 g of it
+        String pear = food(uniqueName("pear"), 57, 0.4);
+        JsonObject replaced = ok("POST", "/entries/replace", "{\"entries\": [\"" + planned.get("id").getAsString()
+                + "\"], \"food\": \"" + pear + "\"}").array().get(0).getAsJsonObject();
+        assertThat(replaced.get("grams").getAsDouble()).isEqualTo(200);
+        assertThat(replaced.get("energy").getAsDouble()).isCloseTo(114, within(0.01));
 
         // copied into another group of the same day, then arranged: the copy first, then the entry, in Breakfast
         String copy = ok("POST", "/entries/copy", "{\"entries\": [\"" + changed.get("id").getAsString()
