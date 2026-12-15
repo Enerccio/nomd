@@ -109,9 +109,14 @@ docker compose up --build            # the image, port 8080, data in ./data
 ./rebuild.sh --force --stop-first    # rebuild even without new commits / stop the container before the build
 ```
 
-The `Dockerfile` has four stages. `builder` builds the platform from the submodule and the WAR (`mvn clean install -DskipTests
--pl nomd-server -am`, then deletes what the later stages do not need). `extensions-build` and `extensions` build the JARs of the
-extensions named in `ARG EXTENSIONS` (`anthropic google-genai grok prompt-history`) and copy them into a mounted folder;
+The `Dockerfile` has five stages. `poms` keeps only the POMs of the reactor (the parent, both submodules, `nomd-protocol`,
+`nomd-server`) in their folders. `builder` first runs `mvn dependency:go-offline` over them, before it copies any source: that
+layer stays in Docker's cache until a POM changes, so a change of the sources downloads no libraries again (only what a Maven
+plugin loads while it runs and Vaadin's Node.js and npm packages are fetched by the build). Then it builds the platform from the
+submodule and the WAR in one run of the reactor (`mvn clean install -DskipTests -pl nomd-server -am`) and deletes what the later
+stages do not need. `extensions-build` and `extensions` build the JARs of the extensions named in `ARG EXTENSIONS` (`anthropic
+google-genai grok prompt-history`) in one run of Maven, without compiling their tests and not in parallel (`-T` saves no time and
+runs out of heap with AspectJ weaving), and copy them into a mounted folder;
 `docker-compose.extensions.yml` drives that. `runtime` (the default target, so it must stay last) is the Jetty 12 image with the
 WAR as `ROOT.war`. The extensions are not in the image: `rebuild.sh` copies them into `data/extensions`, where the server loads them
 at start, replacing the older versions of the ones it built and leaving the ones installed by hand.
