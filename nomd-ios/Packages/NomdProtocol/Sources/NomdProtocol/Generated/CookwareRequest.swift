@@ -4,13 +4,17 @@
 
 import Foundation
 
-/// A photo of an empty piece (best on the scale) and its weights in words.
+/// Photos of an empty piece (best on the scale; with the lid and without, say) and its weights in words: photo or photos, at least one.
 public struct CookwareRequest: Codable, Hashable, Sendable {
     public var text: String?
-    public var photo: Data
+    /// One photo.
+    public var photo: Data?
+    /// Several photos, kept with the pieces they show.
+    public var photos: [Data]?
 
-    public init(text: String? = nil, photo: Data) {
+    public init(text: String? = nil, photo: Data? = nil, photos: [Data]? = nil) {
         self.text = text
         self.photo = photo
+        self.photos = photos
     }
 }

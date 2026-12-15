@@ -233,7 +233,6 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_PIECE_FROM_PHOTOS, "사진으로 만들기");
         setValue(NM_L.LABEL_EMPTY_WEIGHT, "빈 무게");
         setValue(NM_L.LABEL_LID_WEIGHT, "뚜껑");
-        setValue(NM_L.LABEL_CHANGE_PHOTO, "사진 변경");
         setValue(NM_L.LABEL_READ_PHOTOS, "사진 읽기");
         setValue(NM_L.LABEL_CONTAINER, "용기");
         setValue(NM_L.LABEL_WITH_LID, "뚜껑 포함");

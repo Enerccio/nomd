@@ -194,13 +194,13 @@ public interface DiaryAssistantService {
     /**
      * Reads pieces of cookware from photos: the message has the photos as image attachments and the user's
      * description; the model saves each piece with the weights a scale in a photo shows or the description gives
-     * (never estimated), the photo given kept as the piece's. Waits for the answer (call it off the page's thread).
+     * (never estimated), the photos that show it kept as its photos (the model says which, else all). Waits for the
+     * answer (call it off the page's thread).
      *
-     * @param photoName the name of the photo kept, {@code null} for none
-     * @param photo     the photo kept with each piece saved, {@code null} for none
+     * @param photos the photos sent, by file name, in the order the message has them (empty for none)
      */
-    CookwareAnswer cookwareFromPhotos(AI ai, LLMChatMessage message, String photoName, byte[] photo, Progress progress,
-                                      BooleanSupplier cancelled) throws Exception;
+    CookwareAnswer cookwareFromPhotos(AI ai, LLMChatMessage message, java.util.LinkedHashMap<String, byte[]> photos,
+                                      Progress progress, BooleanSupplier cancelled) throws Exception;
 
     /**
      * A recipe as it stands in the editor: its name, its ingredients (food, amount, portion), its final weight

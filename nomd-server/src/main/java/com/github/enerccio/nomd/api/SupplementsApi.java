@@ -53,13 +53,14 @@ public class SupplementsApi implements NomdApi.Area {
         routes.addAll(new Routes("Kitchenware")
                 .getList("/cookware", "The user's pots, pans, bowls and boxes", call ->
                         ApiJson.ok(ApiJson.array(cookwareService.findPieces(), ApiViews::cookware)))
-                .post("/cookware", "Creates a piece (photo in base64)", call -> savePiece(new Cookware(), ApiJson.body(call)))
-                .put("/cookware/{piece}", "Changes a piece", call -> savePiece(piece(call), ApiJson.body(call)))
+                .post("/cookware", "Creates a piece (photos in base64)", call -> savePiece(new Cookware(), ApiJson.body(call)))
+                .put("/cookware/{piece}", "Changes a piece, adds photos and takes them off", call -> savePiece(piece(call), ApiJson.body(call)))
                 .delete("/cookware/{piece}", "Removes a piece", call -> {
                     cookwareService.delete(piece(call), false);
                     return ApiJson.done();
                 })
-                .get("/cookware/{piece}/photo", "The piece's photo (the image)", this::piecePhoto)
+                .get("/cookware/{piece}/photo", "The piece's main photo (the image)", this::piecePhoto)
+                .get("/cookware/{piece}/photos/{photo}", "One of the piece's photos (the image)", this::piecePhotoOf)
                 .list());
         return routes;
     }
@@ -159,10 +160,34 @@ public class SupplementsApi implements NomdApi.Area {
         if (body.has("lidWeight")) {
             piece.setLidWeight(ApiJson.number(body, "lidWeight"));
         }
+        // photo (one) and photos are added to the piece's photos; removePhotos takes those off (by id)
+        List<byte[]> added = new ArrayList<>();
         byte[] photo = ApiJson.bytes(body, "photo");
-        Cookware saved = cookwareService.savePiece(piece, photo == null ? null : "photo.jpg",
-                photo == null ? null : Photos.scaled(photo));
+        if (photo != null) {
+            added.add(photo);
+        }
+        added.addAll(ApiJson.bytesList(body, "photos"));
+        Cookware saved = cookwareService.savePiece(piece, added.isEmpty() ? null : "photo.jpg",
+                added.isEmpty() ? null : Photos.scaled(added.getFirst()));
+        for (byte[] more : added.subList(Math.min(1, added.size()), added.size())) {
+            saved = cookwareService.savePiece(saved, "photo.jpg", Photos.scaled(more));
+        }
+        for (String removed : ApiJson.strings(body, "removePhotos")) {
+            saved = cookwareService.removePhoto(saved, removed);
+        }
         return ApiJson.ok(ApiViews.cookware(saved));
+    }
+
+    private ApiResponse piecePhotoOf(ApiCall call) throws Exception {
+        Cookware piece = piece(call);
+        String photo = call.parameter("photo");
+        Resource resource = piece.getPhotos().contains(photo)
+                ? cookwareService.photos(piece).stream().filter(r -> r.getUuid().equals(photo)).findFirst().orElse(null)
+                : null;
+        if (resource == null) {
+            throw new ApiException(404, piece.getName() + " has no photo " + photo);
+        }
+        return FoodsApi.image(resource, resourceService.getResourceData(resource));
     }
 
     private ApiResponse piecePhoto(ApiCall call) throws Exception {

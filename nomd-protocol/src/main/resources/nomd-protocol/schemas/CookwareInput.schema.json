@@ -16,7 +16,23 @@
     },
     "photo": {
       "type": "string",
-      "contentEncoding": "base64"
+      "contentEncoding": "base64",
+      "description": "A photo added to the piece's photos."
+    },
+    "photos": {
+      "type": "array",
+      "description": "Photos added to the piece's photos (with the lid and without, say).",
+      "items": {
+        "type": "string",
+        "contentEncoding": "base64"
+      }
+    },
+    "removePhotos": {
+      "type": "array",
+      "description": "The ids of photos taken off the piece.",
+      "items": {
+        "type": "string"
+      }
     }
   }
 }

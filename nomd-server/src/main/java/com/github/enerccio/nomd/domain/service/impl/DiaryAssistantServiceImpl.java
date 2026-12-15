@@ -476,7 +476,7 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
 
     @Override
     @NoTx
-    public CookwareAnswer cookwareFromPhotos(AI ai, LLMChatMessage message, String photoName, byte[] photo,
+    public CookwareAnswer cookwareFromPhotos(AI ai, LLMChatMessage message, java.util.LinkedHashMap<String, byte[]> photos,
                                             Progress progress, BooleanSupplier cancelled) throws Exception {
         if (ai == null) {
             throw new IllegalArgumentException("Reading cookware from photos needs a model");
@@ -485,10 +485,15 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
         payload.add(LLMChatMessage.of(LLMRole.SYSTEM, render(DiaryPrompts.COOKWARE, data(setting().dayOf(LocalDateTime.now()), List.of()))));
         payload.add(message);
         List<Cookware> saved = new ArrayList<>();
-        CookwareTools tools = (continuation, name, withoutLid, withLid, lid) -> {
+        List<Map.Entry<String, byte[]>> sent = new ArrayList<>(photos.entrySet());
+        CookwareTools tools = (continuation, name, withoutLid, withLid, lid, which) -> {
             try {
+                List<Map.Entry<String, byte[]>> kept = photosOf(sent, which);
                 Cookware piece = cookwareService.savePiece(cookwareService.fromWeights(name, withoutLid, withLid, lid),
-                        photoName, photo);
+                        kept.isEmpty() ? null : kept.getFirst().getKey(), kept.isEmpty() ? null : kept.getFirst().getValue());
+                for (Map.Entry<String, byte[]> photo : kept.subList(Math.min(1, kept.size()), kept.size())) {
+                    piece = cookwareService.savePiece(piece, photo.getKey(), photo.getValue());
+                }
                 saved.add(piece);
                 continuation.complete("Saved \"" + piece.getName() + "\": empty weight "
                         + unit(piece.getEmptyWeight(), "g")
@@ -503,6 +508,24 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
         String text = converse(ai, payload, inferenceServices.getFunctionRegistry().bind(CookwareTools.class, tools),
                 progress, cancelled);
         return new CookwareAnswer(text, saved);
+    }
+
+    /** The photos the model named ("1,3", counted from 1), all of them when it named none it has. */
+    static List<Map.Entry<String, byte[]>> photosOf(List<Map.Entry<String, byte[]>> sent, String which) {
+        List<Map.Entry<String, byte[]>> named = new ArrayList<>();
+        if (which != null) {
+            for (String number : which.split("[,;\\s]+")) {
+                try {
+                    int index = Integer.parseInt(number.strip()) - 1;
+                    if (index >= 0 && index < sent.size() && !named.contains(sent.get(index))) {
+                        named.add(sent.get(index));
+                    }
+                } catch (NumberFormatException e) {
+                    // not a number: left out
+                }
+            }
+        }
+        return named.isEmpty() ? sent : named;
     }
 
     @Override

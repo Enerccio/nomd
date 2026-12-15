@@ -16,10 +16,17 @@ public interface CookwareService extends ExtendableService<Cookware, CookwareRep
     /**
      * Saves a piece; a name is needed and the weights must not be negative.
      *
-     * @param photoName the photo's file name, {@code null} to keep the photo the piece has
-     * @param photo     the photo's bytes, {@code null} to keep it
+     * @param photoName the file name of a photo to add, {@code null} for none
+     * @param photo     the bytes of a photo added to the piece's photos (its main one when it has none), {@code null}
+     *                  to add none
      */
     Cookware savePiece(Cookware piece, String photoName, byte[] photo) throws Exception;
+
+    /** Takes a photo off the piece (its uuid); the next one becomes the main one. A uuid it doesn't have is ignored. */
+    Cookware removePhoto(Cookware piece, String photo) throws Exception;
+
+    /** The piece's photos, the main one first; those that are gone are left out. */
+    List<Resource> photos(Cookware piece) throws Exception;
 
     /**
      * A new piece from what was read off a scale or said: the empty weight is the one without the lid, the lid's is

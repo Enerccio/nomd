@@ -233,7 +233,6 @@ public class NomdLocalizationBundleDE extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_PIECE_FROM_PHOTOS, "Aus Fotos");
         setValue(NM_L.LABEL_EMPTY_WEIGHT, "Leergewicht");
         setValue(NM_L.LABEL_LID_WEIGHT, "Deckel");
-        setValue(NM_L.LABEL_CHANGE_PHOTO, "Foto ändern");
         setValue(NM_L.LABEL_READ_PHOTOS, "Fotos auslesen");
         setValue(NM_L.LABEL_CONTAINER, "Behälter");
         setValue(NM_L.LABEL_WITH_LID, "Mit Deckel");

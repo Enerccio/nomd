@@ -18,7 +18,7 @@ import org.springframework.beans.factory.annotation.Configurable;
 
 import java.io.ByteArrayInputStream;
 
-/** The photo of a piece of kitchenware: as an image, as a small picture, and large in a dialog. */
+/** The photos of a piece of kitchenware: the main one as an image and as a small picture, and all of them large in a dialog. */
 @Configurable(preConstruction = true)
 public class CookwarePhotos {
 
@@ -31,26 +31,28 @@ public class CookwarePhotos {
     @Autowired
     private Localization loc;
 
-    /** The piece's photo, {@code null} without one. */
+    /** The piece's main photo, {@code null} without one. */
     public Image image(Cookware piece) {
         try {
             Resource resource = piece == null || piece.getId() == null ? null : cookwareService.photo(piece);
-            if (resource == null) {
-                return null;
-            }
-            StreamResource stream = new StreamResource(resource.getUuid() + "." + resource.getMimeType()
-                    .substring(resource.getMimeType().indexOf('/') + 1), () -> {
-                try {
-                    return new ByteArrayInputStream(resourceService.getResourceData(resource));
-                } catch (Exception ex) {
-                    throw new IllegalStateException(ex);
-                }
-            });
-            stream.setContentType(resource.getMimeType());
-            return new Image(stream, piece.getName());
+            return resource == null ? null : image(resource, piece.getName());
         } catch (Exception e) {
             return null;
         }
+    }
+
+    /** A photo's resource as an image. */
+    public Image image(Resource resource, String alt) {
+        StreamResource stream = new StreamResource(resource.getUuid() + "." + resource.getMimeType()
+                .substring(resource.getMimeType().indexOf('/') + 1), () -> {
+            try {
+                return new ByteArrayInputStream(resourceService.getResourceData(resource));
+            } catch (Exception ex) {
+                throw new IllegalStateException(ex);
+            }
+        });
+        stream.setContentType(resource.getMimeType());
+        return new Image(stream, alt);
     }
 
     /**
@@ -71,14 +73,25 @@ public class CookwarePhotos {
         return image;
     }
 
-    /** The piece's photo large, in a dialog. */
+    /** The piece's photos large, in a dialog, the main one first. */
     public void showLarge(Cookware piece) {
-        Image image = image(piece);
-        if (image == null) {
+        java.util.List<Resource> resources;
+        try {
+            resources = piece == null || piece.getId() == null ? java.util.List.of() : cookwareService.photos(piece);
+        } catch (Exception e) {
             return;
         }
-        image.addClassName(NomdCssStyles.KITCHENWARE_PHOTO_LARGE);
-        Dialog dialog = new Dialog(image);
+        if (resources.isEmpty()) {
+            return;
+        }
+        com.vaadin.flow.component.html.Div all = new com.vaadin.flow.component.html.Div();
+        all.addClassName(NomdCssStyles.KITCHENWARE_PHOTOS_LARGE);
+        for (Resource resource : resources) {
+            Image image = image(resource, piece.getName());
+            image.addClassName(NomdCssStyles.KITCHENWARE_PHOTO_LARGE);
+            all.add(image);
+        }
+        Dialog dialog = new Dialog(all);
         dialog.setHeaderTitle(piece.getName());
         dialog.getFooter().add(new Button(loc.getValue(L.LABEL_CLOSE), e -> dialog.close()));
         dialog.open();

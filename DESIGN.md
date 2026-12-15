@@ -657,7 +657,7 @@ where SQL must query, sort or sum; everything else is an `@ExtendedAttribute`. E
   thumbnail). **Exercise**: day,
   energy (columns), name, minutes, the activity's code and MET value, the weight it was computed with (none when the
   energy was entered), the start time, the place in the day's list.
-- **Cookware**: name, empty weight, lid weight, photo; `netWeight(gross, withLid)`. **Batch**: recipe, cookware,
+- **Cookware**: name, empty weight, lid weight, photos; `netWeight(gross, withLid)`. **Batch**: recipe, cookware,
   status (open, finished, discarded), remaining grams (the net weight at the last weighing), cooked-on day, keep-for days,
   closed-on day; extended attributes: the highest diary entry id at the weighing (`weighedAfter`), the place (fridge,
   freezer, room) and the storage assistant's note. A recipe's open batch is its **storage**; see
@@ -1118,11 +1118,11 @@ Only Open Food Facts: the other databases release rarely and some need a registr
 **Built so far** (`CookwareService`, `KitchenwarePart`, `KitchenwarePhotoDialog`, the container of
 `RecipeIngredients` with the pieces' photos in its list and the picked one's in the field, large on a click
 (`CookwarePhotos`); the phone's pot picker the same): the **Kitchenware** section lists the pieces (photo, name, empty weight, lid) and edits one:
-name, photo (uploaded, scaled and turned upright), empty weight and lid weight; **New piece**, **Delete**. **From
+name, photos (several: with the lid and without; uploaded, scaled and turned upright; the first is the main one, in lists; `photo` plus `morePhotos` in the extended attributes), empty weight and lid weight; **New piece**, **Delete**. **From
 photos** sends photos of the empty piece (best on the kitchen scale) and an optional description of its weights to
 the user's multimodal model, which saves each piece with `save_cookware`: a name and only the weights a scale shows or
 the description gives (a scale's ml are grams), never estimated; given with and without the lid, nomd computes the
-lid's weight. The first photo is kept as the piece's. A recipe's final weight can be weighed in a **container**: with
+lid's weight. Each piece keeps the photos that show it (`save_cookware`'s `photos`: their numbers; all when it names none). A recipe's final weight can be weighed in a **container**: with
 a piece picked (and **With lid** when its lid is on the scale) the field is the weight on the scale and the food's
 weight, the piece's taken off, is shown under it and saved; the container itself is not saved with the recipe. 
 

@@ -15522,30 +15522,30 @@
         }
       }
     },
-    "Photo of the empty piece" : {
+    "Photos of the empty piece" : {
       "localizations" : {
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fotka prázdného kusu"
+            "value" : "Fotky prázdného kusu"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Foto des leeren Stücks"
+            "value" : "Fotos des leeren Stücks"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Foto de la pieza vacía"
+            "value" : "Fotos de la pieza vacía"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Photo de l'ustensile vide"
+            "value" : "Photos de l'ustensile vide"
           }
         },
         "it" : {
@@ -15569,7 +15569,7 @@
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fotka prázdneho kusu"
+            "value" : "Fotky prázdneho kusu"
           }
         }
       }
@@ -23474,6 +23474,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "S pokrievkou"
+          }
+        }
+      }
+    },
+    "With the lid and without, say. The first is shown in lists." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Třeba s pokličkou a bez ní. První se ukazuje v seznamech."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Etwa mit Deckel und ohne. Das erste wird in Listen gezeigt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con la tapa y sin ella, por ejemplo. La primera se muestra en las listas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avec le couvercle et sans, par exemple. La première s'affiche dans les listes."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con il coperchio e senza, per esempio. La prima compare negli elenchi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "たとえば蓋ありと蓋なし。最初の写真が一覧に表示されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "예를 들어 뚜껑을 덮은 것과 덮지 않은 것. 첫 사진이 목록에 표시됩니다."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Napríklad s pokrievkou a bez nej. Prvá sa ukazuje v zoznamoch."
           }
         }
       }

@@ -57,6 +57,17 @@ class KitchenwareUITest extends PlatformUITestBase {
             assertThat(piece.getLidWeight()).isEqualTo(35.0);
             assertThat(cookwareService.photo(piece)).isNotNull();
         });
+        // a second photo (the lid on) is added to the first, which stays the main one; one taken off goes
+        Cookware box = part.piecesForTest().getFirst();
+        String first = box.getPhoto();
+        part.editForTest(box);
+        part.saveForTest("Blue box", 210.0, 35.0, png(30, 40));
+        box = cookwareService.findForUser(box.getUuid());
+        assertThat(box.getPhotos()).hasSize(2).first().isEqualTo(first);
+        assertThat(cookwareService.photos(box)).hasSize(2);
+        box = cookwareService.removePhoto(box, first);
+        assertThat(box.getPhotos()).hasSize(1).doesNotContain(first);
+        assertThat(box.getPhoto()).isEqualTo(box.getPhotos().getFirst());
         // without a name nothing is saved
         part.editForTest(new Cookware());
         part.saveForTest(" ", 100.0, null, null);

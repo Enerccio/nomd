@@ -40,7 +40,9 @@ public class CookwareServiceImpl extends ExtendableServiceImpl<Cookware, Cookwar
         piece.setName(piece.getName().strip());
         Resource image = photo == null ? null : resourceService.uploadImage(photoName, photo);
         if (image != null) {
-            piece.setPhoto(image.getUuid());
+            List<String> photos = piece.getPhotos();
+            photos.add(image.getUuid());
+            piece.setPhotos(photos);
         }
         Cookware saved = save(piece);
         if (image != null) {
@@ -68,6 +70,35 @@ public class CookwareServiceImpl extends ExtendableServiceImpl<Cookware, Cookwar
 
     private static Double positive(Double value) {
         return value == null || !(value > 0) ? null : value;
+    }
+
+    @Override
+    @CommonTx
+    public Cookware removePhoto(Cookware piece, String photo) throws Exception {
+        List<String> photos = piece.getPhotos();
+        if (!photos.remove(photo)) {
+            return piece;
+        }
+        piece.setPhotos(photos);
+        Cookware saved = save(piece);
+        Resource image = resourceService.findImage(photo);
+        if (image != null) {
+            resourceService.unlink(image);
+        }
+        return saved;
+    }
+
+    @Override
+    @CommonTxReadOnly
+    public List<Resource> photos(Cookware piece) throws Exception {
+        List<Resource> photos = new java.util.ArrayList<>();
+        for (String uuid : piece.getPhotos()) {
+            Resource image = resourceService.findImage(uuid);
+            if (image != null) {
+                photos.add(image);
+            }
+        }
+        return photos;
     }
 
     @Override

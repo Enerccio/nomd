@@ -325,6 +325,8 @@ public final class NomdCssStyles {
     public static final String KITCHENWARE_THUMBNAIL = "kitchenware-thumbnail";
     public static final String KITCHENWARE_THUMBNAIL_ZOOM = "kitchenware-thumbnail-zoom";
     public static final String KITCHENWARE_PHOTO_LARGE = "kitchenware-photo-large";
+    public static final String KITCHENWARE_PHOTOS_LARGE = "kitchenware-photos-large";
+    public static final String KITCHENWARE_PHOTO_ITEM = "kitchenware-photo-item";
     public static final String RECIPE_CONTAINER = "recipe-container";
     public static final String RECIPE_CONTAINER_ITEM = "recipe-container-item";
     public static final String NUTRIENT_ESTIMATE_DIALOG = "nutrient-estimate-dialog";

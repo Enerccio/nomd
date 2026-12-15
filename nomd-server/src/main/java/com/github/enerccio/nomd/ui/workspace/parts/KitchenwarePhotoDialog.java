@@ -44,7 +44,7 @@ import java.util.function.Consumer;
 /**
  * Reading a piece of cookware from photos: photos of the empty piece (on the kitchen scale, best) and its weights in
  * words when the scale does not show them; the language model saves the piece with the weights it reads, the first
- * photo kept as the piece's. The dialog closes with the pieces saved, or says why none was.
+ * photos that show each piece kept as its photos. The dialog closes with the pieces saved, or says why none was.
  */
 @Configurable(preConstruction = true)
 @Extendable
@@ -157,7 +157,6 @@ public class KitchenwarePhotoDialog extends Dialog {
             locals = {@APILocals(name = "ai", type = AI.class),
                     @APILocals(name = "text", type = String.class),
                     @APILocals(name = "message", type = LLMChatMessage.class),
-                    @APILocals(name = "kept", type = Map.Entry.class),
                     @APILocals(name = "ui", type = UI.class),
                     @APILocals(name = "request", type = RequestAttributes.class)})
     private void start() {
@@ -173,7 +172,6 @@ public class KitchenwarePhotoDialog extends Dialog {
                 ? "No description: read what you can from the photos." : text);
         photos.forEach((name, data) -> message.addAttachment(LLMAttachment.of(LLMAttachment.Kind.IMAGE, "image/jpeg",
                 name, data)));
-        Map.Entry<String, byte[]> kept = photos.entrySet().iterator().next();
         UI ui = UI.getCurrent();
         RequestAttributes request = ThreadCopyRequestAttributes.create();
         setWorking(true);
@@ -182,7 +180,7 @@ public class KitchenwarePhotoDialog extends Dialog {
         Thread.ofVirtual().name("kitchenware-photo").start(() -> {
             try (ThreadCopyRequestAttributes.InRequestScope _ = new ThreadCopyRequestAttributes.InRequestScope(request)) {
                 DiaryAssistantService.CookwareAnswer answer = assistantService.cookwareFromPhotos(ai, message,
-                        kept.getKey(), kept.getValue(), (name, arguments) -> { },
+                        new LinkedHashMap<>(photos), (name, arguments) -> { },
                         () -> cancelled || ui.isClosing());
                 onPage(ui, () -> finish(answer));
             } catch (Exception e) {

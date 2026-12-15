@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://enerccio.github.io/nomd/protocol/Cookware.schema.json",
   "title": "Cookware",
-  "description": "A pot, pan, bowl or box: what it weighs empty and its lid.",
+  "description": "A pot, pan, bowl or box: what it weighs empty and its lid, and its photos (the first is the main one).",
   "type": "object",
   "required": [
     "id",
@@ -23,7 +23,15 @@
       "type": "number"
     },
     "hasPhoto": {
-      "type": "boolean"
+      "type": "boolean",
+      "description": "Whether it has a photo (photos is not empty)."
+    },
+    "photos": {
+      "type": "array",
+      "description": "The ids of its photos, the main one first; each is GET /cookware/{piece}/photos/{photo}.",
+      "items": {
+        "type": "string"
+      }
     }
   }
 }

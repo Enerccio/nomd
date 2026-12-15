@@ -334,6 +334,11 @@ public actor NomdClient {
         try await image("/cookware/" + escaped(id) + "/photo")
     }
 
+    /// One of the piece's photos (an id of `Cookware.photos`).
+    public func cookwarePhoto(_ id: String, photo: String) async throws -> Data? {
+        try await image("/cookware/" + escaped(id) + "/photos/" + escaped(photo))
+    }
+
     // MARK: storage
 
     /// The stored recipes: what is in the fridge and the freezer.

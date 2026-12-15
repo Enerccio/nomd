@@ -7,7 +7,8 @@ import jakarta.persistence.*;
 
 /**
  * A piece of the user's cookware (pot, pan, baking tray, lunch box) with its empty weight, so the weight on the scale
- * becomes the weight of the food. The photo is a resource linked to the piece.
+ * becomes the weight of the food. Its photos (with the lid and without, say) are resources linked to the piece; the first
+ * is its main photo, shown in lists.
  */
 @Entity
 @Table(name = "cookware")
@@ -27,10 +28,15 @@ public class Cookware extends ExtendableEntity {
     @Transient
     private Double lidWeight;
 
-    /** The uuid of the photo's resource. */
+    /** The uuid of the main photo's resource. */
     @ExtendedAttribute
     @Transient
     private String photo;
+
+    /** The uuids of the other photos' resources, comma-separated, in the order they were added. */
+    @ExtendedAttribute
+    @Transient
+    private String morePhotos;
 
     public String getName() {
         return name;
@@ -62,6 +68,28 @@ public class Cookware extends ExtendableEntity {
 
     public void setPhoto(String photo) {
         this.photo = photo;
+    }
+
+    /** The uuids of all the piece's photos, the main one first. */
+    public java.util.List<String> getPhotos() {
+        java.util.List<String> photos = new java.util.ArrayList<>();
+        if (photo != null) {
+            photos.add(photo);
+        }
+        if (morePhotos != null) {
+            for (String uuid : morePhotos.split(",")) {
+                if (!uuid.isBlank()) {
+                    photos.add(uuid.strip());
+                }
+            }
+        }
+        return photos;
+    }
+
+    /** Sets all the photos: the first is the main one. */
+    public void setPhotos(java.util.List<String> photos) {
+        this.photo = photos == null || photos.isEmpty() ? null : photos.getFirst();
+        this.morePhotos = photos == null || photos.size() < 2 ? null : String.join(",", photos.subList(1, photos.size()));
     }
 
     /**

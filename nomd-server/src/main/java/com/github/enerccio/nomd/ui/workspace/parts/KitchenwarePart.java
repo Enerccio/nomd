@@ -45,11 +45,12 @@ import org.springframework.beans.factory.annotation.Configurable;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.util.List;
+import java.util.Map;
 
 /**
  * The user's kitchenware: the stored recipes (what is in the fridge and the freezer: where, what is left, until when; a
  * click opens the recipe), a list of the pieces with their photos and empty weights, and the one picked (or a new one)
- * in an editor beside it: name, photo, empty weight and the lid's. A piece can also be read from photos by the
+ * in an editor beside it: name, photos (with the lid and without, say), empty weight and the lid's. A piece can also be read from photos by the
  * language model ({@link KitchenwarePhotoDialog}); the weighing calculator ({@link WeighingDialog}) takes a piece's
  * weight off the scale's.
  */
@@ -86,8 +87,10 @@ public class KitchenwarePart implements WorkspaceComponent {
     private final FormulaField lidWeight = new FormulaField();
     private final Button delete = new Button();
     private Cookware edited;
-    private String photoName;
-    private byte[] photo;
+    /** The photos picked, by file name, added when the piece is saved. */
+    private final java.util.LinkedHashMap<String, byte[]> added = new java.util.LinkedHashMap<>();
+    /** The uuids of the piece's photos taken off, taken off when it is saved. */
+    private final java.util.Set<String> removed = new java.util.HashSet<>();
 
     public KitchenwarePart(Workspace workspace) {
         this.workspace = workspace;
@@ -167,9 +170,8 @@ public class KitchenwarePart implements WorkspaceComponent {
         InMemoryUploadHandler handler = new InMemoryUploadHandler((metadata, data) -> pickPhoto(metadata.fileName(),
                 data));
         upload.setUploadHandler(handler);
-        upload.setMaxFiles(1);
         upload.setAcceptedFileExtensions(".jpg", ".jpeg", ".png", ".webp", ".gif");
-        upload.setUploadButton(new Button(loc.getValue(NM_L.LABEL_CHANGE_PHOTO), VaadinIcon.CAMERA.create()));
+        upload.setUploadButton(new Button(loc.getValue(NM_L.LABEL_ADD_PHOTOS), VaadinIcon.CAMERA.create()));
         upload.addClassName(NomdCssStyles.DIARY_PHOTO_UPLOAD);
         JavascriptLibrary.forwardPastedImages(editor.getElement(), upload.getElement(), true);
         name.setLabel(loc.getValue(L.LABEL_NAME));
@@ -332,54 +334,107 @@ public class KitchenwarePart implements WorkspaceComponent {
     /** Shows the piece in the editor (a new one when it has no id). */
     @PublicAPI(from = "0.1.0",
             returns = @APIReturn(type = void.class),
-            parameters = {@APIParameter(name = "piece", type = Cookware.class)},
-            locals = {@APILocals(name = "image", type = Image.class)})
+            parameters = {@APIParameter(name = "piece", type = Cookware.class)})
     private void edit(Cookware piece) {
         edited = piece;
-        photoName = null;
-        photo = null;
+        added.clear();
+        removed.clear();
         upload.clearFileList();
         title.setText(piece.getId() == null ? loc.getValue(NM_L.LABEL_NEW_PIECE) : piece.getName());
         name.setValue(piece.getName() == null ? "" : piece.getName());
         emptyWeight.setValue(piece.getEmptyWeight());
         lidWeight.setValue(piece.getLidWeight());
-        photoBox.removeAll();
-        Image image = piece.getId() == null ? null : image(piece);
-        if (image != null) {
-            photoBox.add(image);
-        }
-        photoBox.setVisible(image != null);
+        showPhotos();
         delete.setVisible(piece.getId() != null);
         editor.setVisible(true);
     }
 
-    /** A photo picked: shown, and kept with the piece when it is saved. */
+    /**
+     * The piece's photos and those picked, each with a button that takes it off (when the piece is saved); a click on
+     * one of the piece's shows them all large.
+     */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            locals = {@APILocals(name = "resource", type = Resource.class),
+                    @APILocals(name = "image", type = Image.class),
+                    @APILocals(name = "e", type = Exception.class),
+                    @APILocals(name = "picked", type = Map.Entry.class),
+                    @APILocals(name = "shown", type = byte[].class),
+                    @APILocals(name = "stream", type = StreamResource.class),
+                    @APILocals(name = "key", type = String.class)})
+    private void showPhotos() {
+        photoBox.removeAll();
+        try {
+            if (edited.getId() != null) {
+                for (Resource resource : cookwareService.photos(edited)) {
+                    if (removed.contains(resource.getUuid())) {
+                        continue;
+                    }
+                    Image image = photos.image(resource, edited.getName());
+                    image.getElement().addEventListener("click", e -> photos.showLarge(edited));
+                    photoBox.add(photoItem(image, () -> removed.add(resource.getUuid())));
+                }
+            }
+        } catch (Exception e) {
+            UIUtils.internalServerError(loc, e);
+        }
+        for (Map.Entry<String, byte[]> picked : added.entrySet()) {
+            byte[] shown = picked.getValue();
+            StreamResource stream = new StreamResource("photo.jpg", () -> new ByteArrayInputStream(shown));
+            stream.setContentType("image/jpeg");
+            String key = picked.getKey();
+            photoBox.add(photoItem(new Image(stream, key), () -> added.remove(key)));
+        }
+        photoBox.setVisible(photoBox.getComponentCount() > 0);
+    }
+
+    /** A photo with a button that takes it off. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = Div.class),
+            parameters = {@APIParameter(name = "image", type = Image.class),
+                    @APIParameter(name = "remove", type = Runnable.class)},
+            locals = {@APILocals(name = "off", type = Button.class),
+                    @APILocals(name = "item", type = Div.class)})
+    private Div photoItem(Image image, Runnable remove) {
+        Button off = new Button(VaadinIcon.CLOSE_SMALL.create(), e -> {
+            remove.run();
+            showPhotos();
+        });
+        off.addThemeVariants(ButtonVariant.LUMO_ICON, ButtonVariant.LUMO_SMALL, ButtonVariant.LUMO_CONTRAST);
+        off.setTooltipText(loc.getValue(L.LABEL_REMOVE));
+        off.setAriaLabel(loc.getValue(L.LABEL_REMOVE));
+        Div item = new Div(image, off);
+        item.addClassName(NomdCssStyles.KITCHENWARE_PHOTO_ITEM);
+        return item;
+    }
+
+    /** A photo picked: shown, and added to the piece's when it is saved. */
     @PublicAPI(from = "0.1.0",
             returns = @APIReturn(type = void.class),
             parameters = {@APIParameter(name = "fileName", type = String.class),
                     @APIParameter(name = "data", type = byte[].class)},
-            locals = {@APILocals(name = "e", type = IOException.class),
-                    @APILocals(name = "shown", type = byte[].class),
-                    @APILocals(name = "stream", type = StreamResource.class)})
+            locals = {@APILocals(name = "key", type = String.class),
+                    @APILocals(name = "e", type = IOException.class)})
     private void pickPhoto(String fileName, byte[] data) {
         try {
-            photo = PhotoLogDialog.scaled(data, PhotoLogDialog.MAX_SIDE);
-            photoName = fileName;
+            // the same name twice (photo.jpg from the camera) is two photos
+            String key = fileName;
+            for (int i = 2; added.containsKey(key); i++) {
+                key = i + "-" + fileName;
+            }
+            added.put(key, PhotoLogDialog.scaled(data, PhotoLogDialog.MAX_SIDE));
         } catch (IOException e) {
             Notification.show(loc.getValue(NM_L.ERROR_NOT_AN_IMAGE).formatted(fileName));
             return;
         }
-        byte[] shown = photo;
-        StreamResource stream = new StreamResource("photo.jpg", () -> new ByteArrayInputStream(shown));
-        stream.setContentType("image/jpeg");
-        photoBox.removeAll();
-        photoBox.add(new Image(stream, fileName));
-        photoBox.setVisible(true);
+        showPhotos();
     }
 
     @PublicAPI(from = "0.1.0",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "text", type = String.class),
+                    @APILocals(name = "picked", type = Map.Entry.class),
+                    @APILocals(name = "photo", type = String.class),
                     @APILocals(name = "e", type = Exception.class)})
     private void save() {
         try {
@@ -397,7 +452,13 @@ public class KitchenwarePart implements WorkspaceComponent {
             edited.setName(text);
             edited.setEmptyWeight(emptyWeight.getValue());
             edited.setLidWeight(lidWeight.getValue());
-            edited = cookwareService.savePiece(edited, photoName, photo);
+            edited = cookwareService.savePiece(edited, null, null);
+            for (Map.Entry<String, byte[]> picked : added.entrySet()) {
+                edited = cookwareService.savePiece(edited, picked.getKey(), picked.getValue());
+            }
+            for (String photo : removed) {
+                edited = cookwareService.removePhoto(edited, photo);
+            }
             Notification.show(loc.getValue(NM_L.MSG_PIECE_SAVED));
             refresh();
             edit(edited);

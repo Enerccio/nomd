@@ -347,7 +347,9 @@ public final class DiaryPrompts {
             A scale showing ml shows grams. The weight without the lid is the piece's empty weight; a weight with \
             the lid on, or the lid alone, gives the lid's. A piece with no weight readable is saved without one: say \
             that it should be weighed.
-            - Save one piece per call; several pieces in the photos are several calls.
+            - Save one piece per call; several pieces in the photos are several calls. The photos are numbered from 1 \
+            in the order they were sent: when they show more than one piece, give each piece the numbers of its \
+            photos (`photos`), so each keeps its own (with the lid and without, say).
             - Then say in a sentence what you saved and which weights you read from where.
             """;
 

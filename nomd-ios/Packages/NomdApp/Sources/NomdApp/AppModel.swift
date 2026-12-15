@@ -233,6 +233,10 @@ public final class AppModel {
         await cachedPhoto("cookware/" + id) { try await $0.cookwarePhoto(id) }
     }
 
+    public func photo(cookware id: String, photo: String) async -> Data? {
+        await cachedPhoto("cookware/" + id + "/" + photo) { try await $0.cookwarePhoto(id, photo: photo) }
+    }
+
     public func photo(biometric id: String) async -> Data? {
         await cachedPhoto("biometric/" + id) { try await $0.biometricPhoto(id) }
     }

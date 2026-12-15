@@ -18,5 +18,8 @@ public interface CookwareTools {
                       @LLMParam(description = "Grams of the empty piece with its lid on", required = false)
                       Double withLid,
                       @LLMParam(description = "Grams of the lid alone, when it was weighed by itself",
-                              required = false) Double lid);
+                              required = false) Double lid,
+                      @LLMParam(description = "The numbers of the photos that show this piece, counted from 1 in the "
+                              + "order they were sent, e.g. '1,3'; kept with the piece. Leave out when all of them "
+                              + "show it", required = false) String photos);
 }

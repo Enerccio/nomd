@@ -527,7 +527,7 @@ class NomdApiTest extends NomdTestBase {
     }
 
     @Test
-    void stacksKitchenwareAndTheProfile() {
+    void stacksKitchenwareAndTheProfile() throws Exception {
         String vitamin = ok("POST", "/foods", """
                 {"name": "%s", "kind": "supplement", "unitName": "tablet", "nutrients": [{"code": "vitamin_c", "value": 500}]}
                 """.formatted(uniqueName("vitamin c"))).object().get("id").getAsString();
@@ -550,6 +550,19 @@ class NomdApiTest extends NomdTestBase {
         JsonObject pot = ok("POST", "/cookware", "{\"name\": \"Blue pot\", \"emptyWeight\": 900, \"lidWeight\": 400}").object();
         assertThat(ok("GET", "/cookware", null).array().asList())
                 .anySatisfy(p -> assertThat(p.getAsJsonObject().get("id").getAsString()).isEqualTo(pot.get("id").getAsString()));
+        // several photos (with the lid and without); one taken off
+        String potId = pot.get("id").getAsString();
+        JsonObject pictured = ok("PUT", "/cookware/" + potId, "{\"photos\": [\"%s\", \"%s\"]}".formatted(png(), png())).object();
+        assertThat(pictured.get("hasPhoto").getAsBoolean()).isTrue();
+        assertThat(pictured.getAsJsonArray("photos")).hasSize(2);
+        String lidOn = pictured.getAsJsonArray("photos").get(0).getAsString();
+        String lidOff = pictured.getAsJsonArray("photos").get(1).getAsString();
+        assertThat(call("GET", "/cookware/" + potId + "/photos/" + lidOff, Map.of(), null).status()).isEqualTo(200);
+        assertThat(call("GET", "/cookware/" + potId + "/photos/nope", Map.of(), null).status()).isEqualTo(404);
+        JsonObject fewer = ok("PUT", "/cookware/" + potId, "{\"removePhotos\": [\"%s\"]}".formatted(lidOn)).object();
+        assertThat(fewer.getAsJsonArray("photos").asList()).singleElement()
+                .satisfies(p -> assertThat(p.getAsString()).isEqualTo(lidOff));
+        assertThat(call("GET", "/cookware/" + potId + "/photo", Map.of(), null).status()).isEqualTo(200);
 
         JsonObject profile = ok("PUT", "/profile", """
                 {"sex": "female", "age": 30, "height": 170, "bmrFormula": "mifflin_st_jeor", "computeTdee": true,

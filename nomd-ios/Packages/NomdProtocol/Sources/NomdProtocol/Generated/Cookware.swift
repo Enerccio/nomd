@@ -4,19 +4,23 @@
 
 import Foundation
 
-/// A pot, pan, bowl or box: what it weighs empty and its lid.
+/// A pot, pan, bowl or box: what it weighs empty and its lid, and its photos (the first is the main one).
 public struct Cookware: Codable, Hashable, Sendable {
     public var id: String
     public var name: String
     public var emptyWeight: Double?
     public var lidWeight: Double?
+    /// Whether it has a photo (photos is not empty).
     public var hasPhoto: Bool
+    /// The ids of its photos, the main one first; each is GET /cookware/{piece}/photos/{photo}.
+    public var photos: [String]?
 
-    public init(id: String, name: String, emptyWeight: Double? = nil, lidWeight: Double? = nil, hasPhoto: Bool) {
+    public init(id: String, name: String, emptyWeight: Double? = nil, lidWeight: Double? = nil, hasPhoto: Bool, photos: [String]? = nil) {
         self.id = id
         self.name = name
         self.emptyWeight = emptyWeight
         self.lidWeight = lidWeight
         self.hasPhoto = hasPhoto
+        self.photos = photos
     }
 }

@@ -277,6 +277,9 @@ public class ApiViews {
         ApiJson.put(json, "emptyWeight", piece.getEmptyWeight());
         ApiJson.put(json, "lidWeight", piece.getLidWeight());
         json.addProperty("hasPhoto", piece.getPhoto() != null);
+        JsonArray photos = new JsonArray();
+        piece.getPhotos().forEach(photos::add);
+        json.add("photos", photos);
         return json;
     }
 }

@@ -233,7 +233,6 @@ public class NomdLocalizationBundleSK extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_PIECE_FROM_PHOTOS, "Z fotiek");
         setValue(NM_L.LABEL_EMPTY_WEIGHT, "Hmotnosť prázdneho");
         setValue(NM_L.LABEL_LID_WEIGHT, "Pokrievka");
-        setValue(NM_L.LABEL_CHANGE_PHOTO, "Zmeniť fotku");
         setValue(NM_L.LABEL_READ_PHOTOS, "Prečítať fotky");
         setValue(NM_L.LABEL_CONTAINER, "Nádoba");
         setValue(NM_L.LABEL_WITH_LID, "S pokrievkou");

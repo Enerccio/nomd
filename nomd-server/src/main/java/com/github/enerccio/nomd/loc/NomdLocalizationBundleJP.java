@@ -233,7 +233,6 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_PIECE_FROM_PHOTOS, "写真から作成");
         setValue(NM_L.LABEL_EMPTY_WEIGHT, "空の重量");
         setValue(NM_L.LABEL_LID_WEIGHT, "蓋");
-        setValue(NM_L.LABEL_CHANGE_PHOTO, "写真を変更");
         setValue(NM_L.LABEL_READ_PHOTOS, "写真を読み取る");
         setValue(NM_L.LABEL_CONTAINER, "容器");
         setValue(NM_L.LABEL_WITH_LID, "蓋付き");

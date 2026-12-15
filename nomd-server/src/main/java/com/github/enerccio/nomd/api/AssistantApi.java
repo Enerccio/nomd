@@ -84,7 +84,7 @@ public class AssistantApi implements NomdApi.Area {
                         + "(recipe: its id, or new for a recipe not saved yet)", this::recipeChat)
                 .delete("/assistant/recipe/chat/{recipe}", "Forgets the kept conversation about a recipe",
                         this::clearRecipeChat)
-                .post("/assistant/cookware", "A piece of kitchenware from a photo and its weights in words",
+                .post("/assistant/cookware", "A piece of kitchenware from photos and its weights in words",
                         this::cookware)
                 .post("/assistant/chat", "A question about the diary of a day", this::chat)
                 .post("/days/{day}/evaluate", "The model's evaluation of a day (kept as the day's note)", this::evaluate)
@@ -317,16 +317,27 @@ public class AssistantApi implements NomdApi.Area {
 
     private ApiResponse cookware(ApiCall call) throws Exception {
         JsonObject body = ApiJson.body(call);
+        // photo (one) or photos: with the lid and without, say
+        List<byte[]> sent = new ArrayList<>();
         byte[] photo = ApiJson.bytes(body, "photo");
-        if (photo == null) {
+        if (photo != null) {
+            sent.add(photo);
+        }
+        sent.addAll(ApiJson.bytesList(body, "photos"));
+        if (sent.isEmpty()) {
             throw new IllegalArgumentException("photo is missing");
         }
-        byte[] scaled = Photos.scaled(photo);
         String text = ApiJson.string(body, "text");
-        LLMChatMessage message = LLMChatMessage.of(LLMRole.USER, text == null ? "(Photo only.)" : text);
-        message.addAttachment(LLMAttachment.of(LLMAttachment.Kind.IMAGE, "image/jpeg", "piece.jpg", scaled));
-        DiaryAssistantService.CookwareAnswer answer = assistantService.cookwareFromPhotos(model(true), message, "piece.jpg",
-                scaled, QUIET, () -> false);
+        LLMChatMessage message = LLMChatMessage.of(LLMRole.USER, text == null ? "(Photos only.)" : text);
+        java.util.LinkedHashMap<String, byte[]> photos = new java.util.LinkedHashMap<>();
+        for (byte[] each : sent) {
+            String name = "piece-" + (photos.size() + 1) + ".jpg";
+            byte[] scaled = Photos.scaled(each);
+            photos.put(name, scaled);
+            message.addAttachment(LLMAttachment.of(LLMAttachment.Kind.IMAGE, "image/jpeg", name, scaled));
+        }
+        DiaryAssistantService.CookwareAnswer answer = assistantService.cookwareFromPhotos(model(true), message, photos,
+                QUIET, () -> false);
         JsonObject json = new JsonObject();
         json.addProperty("text", answer.text() == null ? "" : answer.text());
         json.add("saved", ApiJson.array(answer.saved(), ApiViews::cookware));

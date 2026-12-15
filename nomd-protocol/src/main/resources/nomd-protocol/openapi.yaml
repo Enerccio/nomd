@@ -82,7 +82,7 @@ paths:
   /assistant/cookware:
     post:
       tags: [Assistant]
-      summary: "A piece of kitchenware from a photo and its weights in words"
+      summary: "A piece of kitchenware from photos and its weights in words"
       security: [{bearer: [write]}]
       requestBody:
         required: true
@@ -311,7 +311,7 @@ paths:
         default: {$ref: "#/components/responses/Error"}
     post:
       tags: [Supplements]
-      summary: "Creates a piece (photo in base64)"
+      summary: "Creates a piece (photos in base64)"
       security: [{bearer: [write]}]
       requestBody:
         required: true
@@ -327,7 +327,7 @@ paths:
   /cookware/{piece}:
     put:
       tags: [Supplements]
-      summary: "Changes a piece"
+      summary: "Changes a piece, adds photos and takes them off"
       security: [{bearer: [write]}]
       parameters:
         - name: piece
@@ -363,10 +363,30 @@ paths:
   /cookware/{piece}/photo:
     get:
       tags: [Supplements]
-      summary: "The piece's photo (the image)"
+      summary: "The piece's main photo (the image)"
       security: [{bearer: [read]}]
       parameters:
         - name: piece
+          in: path
+          required: true
+          schema: {type: string}
+      responses:
+        "200":
+          description: OK
+          content:
+            image/*: {schema: {type: string, format: binary}}
+        default: {$ref: "#/components/responses/Error"}
+  /cookware/{piece}/photos/{photo}:
+    get:
+      tags: [Supplements]
+      summary: "One of the piece's photos (the image)"
+      security: [{bearer: [read]}]
+      parameters:
+        - name: piece
+          in: path
+          required: true
+          schema: {type: string}
+        - name: photo
           in: path
           required: true
           schema: {type: string}

@@ -9,12 +9,19 @@ public struct CookwareInput: Codable, Hashable, Sendable {
     public var name: String?
     public var emptyWeight: Double?
     public var lidWeight: Double?
+    /// A photo added to the piece's photos.
     public var photo: Data?
+    /// Photos added to the piece's photos (with the lid and without, say).
+    public var photos: [Data]?
+    /// The ids of photos taken off the piece.
+    public var removePhotos: [String]?
 
-    public init(name: String? = nil, emptyWeight: Double? = nil, lidWeight: Double? = nil, photo: Data? = nil) {
+    public init(name: String? = nil, emptyWeight: Double? = nil, lidWeight: Double? = nil, photo: Data? = nil, photos: [Data]? = nil, removePhotos: [String]? = nil) {
         self.name = name
         self.emptyWeight = emptyWeight
         self.lidWeight = lidWeight
         self.photo = photo
+        self.photos = photos
+        self.removePhotos = removePhotos
     }
 }

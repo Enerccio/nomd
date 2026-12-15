@@ -248,13 +248,17 @@ struct CookwareEditorView: View {
     @State private var name: String
     @State private var empty: Double?
     @State private var lid: Double?
+    /// The photos picked, added when it is saved.
     @State private var photo: [Data] = []
+    /// The ids of the piece's photos it keeps (those taken off go when it is saved).
+    @State private var kept: [String]
 
     init(piece: Cookware?) {
         self.piece = piece
         _name = State(initialValue: piece?.name ?? "")
         _empty = State(initialValue: piece?.emptyWeight)
         _lid = State(initialValue: piece?.lidWeight)
+        _kept = State(initialValue: piece?.photos ?? [])
     }
 
     var body: some View {
@@ -267,9 +271,34 @@ struct CookwareEditorView: View {
                 }
                 #if canImport(UIKit)
                 Section {
-                    if photo.isEmpty, let piece, piece.hasPhoto { ServerPhoto(source: .cookware(piece.id), size: 88) }
+                    if let piece {
+                        if piece.photos == nil, piece.hasPhoto {
+                            // a server that knows one photo only
+                            ZoomablePhoto(source: .cookware(piece.id), size: 88)
+                        } else if !kept.isEmpty {
+                            ScrollView(.horizontal, showsIndicators: false) {
+                                HStack {
+                                    ForEach(kept, id: \.self) { id in
+                                        ZoomablePhoto(source: .cookwarePhoto(piece.id, id), size: 88)
+                                            .overlay(alignment: .topTrailing) {
+                                                Button {
+                                                    kept.removeAll { $0 == id }
+                                                } label: {
+                                                    Image(systemName: "xmark.circle.fill").symbolRenderingMode(.palette)
+                                                        .foregroundStyle(.white, .black.opacity(0.6))
+                                                }
+                                                .accessibilityLabel(Text("Remove"))
+                                                .padding(2)
+                                            }
+                                    }
+                                }
+                            }
+                        }
+                    }
                     PhotoStrip(photos: $photo)
-                    PhotoButton(multiple: false, add: { photo = $0 }) { Label("Photo", systemImage: "camera") }
+                    PhotoButton(add: { photo += $0 }) { Label("Add photos", systemImage: "camera") }
+                } footer: {
+                    Text("With the lid and without, say. The first is shown in lists.")
                 }
                 #endif
             }
@@ -279,7 +308,10 @@ struct CookwareEditorView: View {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
                     AsyncButton("Save") {
-                        let input = CookwareInput(name: name, emptyWeight: empty, lidWeight: lid, photo: photo.first)
+                        let removed = (piece?.photos ?? []).filter { !kept.contains($0) }
+                        let input = CookwareInput(name: name, emptyWeight: empty, lidWeight: lid,
+                                                  photos: photo.isEmpty ? nil : photo,
+                                                  removePhotos: removed.isEmpty ? nil : removed)
                         let ok = await model.attempt {
                             if let piece {
                                 _ = try await model.api.changeCookware(piece.id, input)
@@ -297,7 +329,8 @@ struct CookwareEditorView: View {
     }
 }
 
-/// A piece from a photo of it on the scale and its weights in words; the model saves it.
+/// A piece from photos of it on the scale (with the lid and without, say) and its weights in words; the model saves it
+/// with the photos.
 struct CookwareFromPhotoView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
@@ -311,7 +344,7 @@ struct CookwareFromPhotoView: View {
                 Section {
                     #if canImport(UIKit)
                     PhotoStrip(photos: $photo)
-                    PhotoButton(multiple: false, add: { photo = $0 }) { Label("Photo of the empty piece", systemImage: "camera") }
+                    PhotoButton(add: { photo += $0 }) { Label("Photos of the empty piece", systemImage: "camera") }
                     #endif
                     TextField("Its weights (with the lid 1450 g, without 1120 g)", text: $text, axis: .vertical)
                 } footer: {
@@ -319,9 +352,9 @@ struct CookwareFromPhotoView: View {
                 }
                 Section {
                     AsyncButton("Read the piece") {
-                        guard let first = photo.first else { return }
+                        guard !photo.isEmpty else { return }
                         await model.attempt {
-                            answer = try await model.api.assistantCookware(CookwareRequest(text: text.isEmpty ? nil : text, photo: first))
+                            answer = try await model.api.assistantCookware(CookwareRequest(text: text.isEmpty ? nil : text, photos: photo))
                         }
                     }
                     .disabled(photo.isEmpty)

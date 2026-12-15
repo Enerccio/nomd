@@ -193,6 +193,19 @@ public final class ApiJson {
         }
     }
 
+    /** A list of bytes, each sent as base64 (empty when missing). */
+    public static List<byte[]> bytesList(JsonObject json, String name) {
+        List<byte[]> list = new ArrayList<>();
+        for (String text : strings(json, name)) {
+            try {
+                list.add(Base64.getDecoder().decode(text));
+            } catch (IllegalArgumentException e) {
+                throw new IllegalArgumentException(name + " has an item that is not base64");
+            }
+        }
+        return list;
+    }
+
     public static LocalDate day(String text) {
         if (text == null) {
             throw new IllegalArgumentException("A day is missing");

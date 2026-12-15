@@ -20,7 +20,7 @@ starts an empty one, **From photos** makes pieces from pictures, see [below](#fr
 
 | Field | Meaning |
 |---|---|
-| **Change photo** | a picture of the piece (a JPEG, PNG, GIF or WebP image; it is made smaller and turned upright). A picture helps to find the piece in a list of several similar ones |
+| **Add photos** | pictures of the piece, as many as you like: with the lid and without, say (JPEG, PNG, GIF or WebP images; they are made smaller and turned upright). The first one is the piece's photo in lists; a click on a photo shows all of them large, and the **×** on a photo takes it off when you save. Pictures help to find the piece in a list of several similar ones |
 | **Name** | what you call it: *Blue pot*, *Lunch box*. A piece needs a name |
 | **Empty weight** | what it weighs empty, in grams |
 | **Lid** | what the lid weighs, in grams, when it has one. Leave it empty for a piece without a lid |
@@ -47,7 +47,8 @@ best picture is one of the empty piece on the kitchen scale, with its display in
 
 The model saves each piece it finds, with a name and **only the weights a scale shows or that you wrote**: it never estimates
 one. When it is given the weight with and without the lid, nomd computes the lid's weight. The pieces appear in the list and the
-first one opens so that you can check it; the first photo is kept as the piece's photo. If nothing could be saved, the dialog says why,
+first one opens so that you can check it. Each piece keeps the photos that show it (with several pieces in the photos, the model
+says which photos are whose; otherwise a piece keeps all of them). If nothing could be saved, the dialog says why,
 for example that the model sees no weight.
 
 ## Weighing a dish in a piece
@@ -77,7 +78,9 @@ scale shows in **Weight on the scale**, and tick **With lid** when the lid is on
 
 ## In the iPhone app
 
-The [iPhone app](phone/ios.md#more) has the same list under **More → Kitchenware**, with **New piece** and **From a photo** in the **+** menu.
+The [iPhone app](phone/ios.md#more) has the same list under **More → Kitchenware**, with **New piece** and **From a photo** in the **+** menu. A piece
+there takes several photos too (**Add photos**; the **×** on one takes it off when you save, a tap shows it large), and **From a photo**
+sends all the photos you add.
 It also has the **weighing calculator**, because it is used standing in the kitchen with a spoon in one hand: **More → Weighing
 calculator**, and the stored recipes: **More → Stored food**.
 
