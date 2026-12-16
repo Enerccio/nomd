@@ -372,6 +372,17 @@ public class NomdLocalizationBundleDE extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_EXPORT_FOR_LLM, "Für ein LLM exportieren");
         setValue(NM_L.LABEL_REPLACE_FOOD, "Lebensmittel ersetzen…");
         setValue(NM_L.LABEL_REPLACE, "Ersetzen");
+        setValue(NM_L.LABEL_SEARCH_DIARY, "Tagebuch durchsuchen");
+        setValue(NM_L.LABEL_SEARCH_DIARY_GO, "Suchen");
+        setValue(NM_L.LABEL_SEARCH_DAY, "Tag");
+        setValue(NM_L.LABEL_SEARCH_NUTRIENT, "Menge von");
+        setValue(NM_L.LABEL_SEARCH_ANY, "Beliebig");
+        setValue(NM_L.LABEL_SEARCH_AT_LEAST, "Mindestens");
+        setValue(NM_L.LABEL_SEARCH_AT_MOST, "Höchstens");
+        setValue(NM_L.LABEL_SEARCH_FORWARD, "Vorwärts suchen");
+        setValue(NM_L.LABEL_SORT_BY, "Sortieren nach");
+        setValue(NM_L.LABEL_SORT_DATE, "Nächster Tag");
+        setValue(NM_L.LABEL_SORT_NAME, "Name");
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Deinstalliert");
         setValue(NM_L.ENUM_BUNDLE_STATE_INSTALLED, "Installiert");
         setValue(NM_L.ENUM_BUNDLE_STATE_RESOLVED, "Aufgelöst");
@@ -730,6 +741,7 @@ public class NomdLocalizationBundleDE extends TextBundleBase<NM_L> {
         setValue(NM_L.ERROR_CHEAT_BLOCKED, "Das Cheat Meal vom %s liegt innerhalb von 7 Tagen um diesen Tag: nur eines auf einmal.");
         setValue(NM_L.ERROR_CHEAT_NO_DEBT, "Kein Cheat Meal vor diesem Tag senkt sein Budget: Es gibt nichts zurückzuzahlen.");
         setValue(NM_L.ERROR_REPLACE_FOOD, "Das Lebensmittel konnte nicht ersetzt werden: %s");
+        setValue(NM_L.ERROR_SEARCH_DAYS, "Der letzte Tag liegt vor dem ersten.");
 
         // --- MSG ---
         setValue(NM_L.MSG_EXTENSION_INSTALLED_SUCCESS, "Erweiterung erfolgreich geladen.");
@@ -1031,6 +1043,10 @@ public class NomdLocalizationBundleDE extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_LLM_EXPORT_NOT_COPIED, "Der Browser hat das Kopieren nicht erlaubt: Text markieren und kopieren (Strg+C, auf dem Mac Cmd+C).");
         setValue(NM_L.MSG_REPLACE_FOOD_HINT, "%d Einträge erhalten das gewählte Lebensmittel statt ihres eigenen, jeweils mit gleichem Gewicht, gleicher Gruppe und Uhrzeit.");
         setValue(NM_L.MSG_REPLACE_FOOD_HINT_ONE, "Der Eintrag erhält das gewählte Lebensmittel statt seines eigenen und behält Gewicht, Gruppe und Uhrzeit.");
+        setValue(NM_L.MSG_SEARCH_DIARY_PLACEHOLDER, "Wörter aus Name oder Marke des Lebensmittels");
+        setValue(NM_L.MSG_SEARCH_FORWARD_HINT, "Sucht ab dem ersten Tag (sonst heute) vorwärts; ohne dies rückwärts ab dem letzten Tag (sonst heute).");
+        setValue(NM_L.MSG_SEARCH_DIARY_FOUND, "%d Einträge gefunden.");
+        setValue(NM_L.MSG_SEARCH_DIARY_LIMIT, "Die ersten %d gefundenen Einträge; grenze die Suche ein, um den Rest zu sehen.");
         setValue(NM_L.DESC_USERNAME, "Dein Name: der vollständige Name deines Kontos, sonst der Login.");
         setValue(NM_L.DESC_LANGUAGE, "Die Sprache der Oberfläche, in der geantwortet werden soll.");
         setValue(NM_L.DESC_TODAY, "Das heutige Datum.");

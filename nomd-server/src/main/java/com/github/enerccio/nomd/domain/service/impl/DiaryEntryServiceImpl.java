@@ -190,6 +190,115 @@ public class DiaryEntryServiceImpl extends ExtendableServiceImpl<DiaryEntry, Dia
         return saved;
     }
 
+    /** How many days a search loads at once. */
+    private static final int SEARCH_CHUNK = 62;
+
+    @Override
+    @CommonTxReadOnly
+    public List<Found> search(Search search) throws Exception {
+        LocalDate today = search.today() == null ? LocalDate.now() : search.today();
+        int limit = search.limit() <= 0 ? 100 : search.limit();
+        LocalDate first = search.from() == null ? LocalDate.of(1900, 1, 1) : search.from();
+        LocalDate last = search.to() == null ? LocalDate.of(2999, 12, 31) : search.to();
+        if (last.isBefore(first)) {
+            throw new IllegalArgumentException("The last day is before the first");
+        }
+        List<LocalDate> days = findLoggedDays(first, last);
+        LocalDate start = search.forward() ? (search.from() == null ? today : search.from())
+                : (search.to() == null ? today : search.to());
+        List<LocalDate> order = new ArrayList<>(days.stream()
+                .filter(day -> search.forward() ? !day.isBefore(start) : !day.isAfter(start)).toList());
+        if (!search.forward()) {
+            java.util.Collections.reverse(order);
+        }
+        List<String> words = searchWords(search.text());
+        List<MealGroup> groups = groups();
+        String group = searchGroup(groups, search.mealGroup());
+        List<Found> found = new ArrayList<>();
+        for (int i = 0; i < order.size() && found.size() < limit; i += SEARCH_CHUNK) {
+            List<LocalDate> chunk = order.subList(i, Math.min(order.size(), i + SEARCH_CHUNK));
+            LocalDate low = chunk.stream().min(LocalDate::compareTo).orElseThrow();
+            LocalDate high = chunk.stream().max(LocalDate::compareTo).orElseThrow();
+            List<DiaryEntry> entries = new ArrayList<>(findDays(low, high));
+            entries.sort(java.util.Comparator.comparing(DiaryEntry::getDay));
+            if (!search.forward()) {
+                java.util.Collections.reverse(entries);
+            }
+            for (DiaryEntry entry : entries) {
+                if (found.size() >= limit) {
+                    break;
+                }
+                if (entry.getFood() == null || !matches(entry, words)
+                        || group != null && !group.equals(Objects.toString(MealGroup.resolve(groups, entry.getMealGroup()), ""))) {
+                    continue;
+                }
+                Map<Nutrient, Double> values = new EnumMap<>(Nutrient.class);
+                foodService.getEntryNutrients(entry).forEach((nutrient, value) -> {
+                    if (value != null) {
+                        values.put(nutrient, value * entry.getFactor());
+                    }
+                });
+                if (search.nutrient() != null) {
+                    Double value = values.get(search.nutrient());
+                    if (value == null || search.min() != null && value < search.min()
+                            || search.max() != null && value > search.max()) {
+                        continue;
+                    }
+                }
+                found.add(new Found(entry, values));
+            }
+        }
+        java.util.Comparator<Found> byDay = java.util.Comparator
+                .comparingLong((Found f) -> Math.abs(f.entry().getDay().toEpochDay() - today.toEpochDay()))
+                .thenComparing(f -> f.entry().getDay(), java.util.Comparator.reverseOrder())
+                .thenComparing(f -> Objects.toString(f.entry().getTime(), ""));
+        if (search.byName()) {
+            java.text.Collator collator = java.text.Collator.getInstance();
+            collator.setStrength(java.text.Collator.PRIMARY);
+            found.sort(java.util.Comparator.<Found, String>comparing(f -> f.entry().getFood().getName(), collator)
+                    .thenComparing(byDay));
+        } else {
+            found.sort(byDay);
+        }
+        return found;
+    }
+
+    /** The words of a search's text, lower case, without diacritics. */
+    private static List<String> searchWords(String text) {
+        return com.github.enerccio.nomd.domain.repository.FoodTextQuery.words(text);
+    }
+
+    /** Whether every word is in the entry's food name, its brand or its group of foods' name. */
+    private static boolean matches(DiaryEntry entry, List<String> words) {
+        if (words.isEmpty()) {
+            return true;
+        }
+        Food food = entry.getFood();
+        String text = String.join(" ", searchWords(food.getName() + " " + Objects.toString(food.getBrand(), "") + " "
+                + Objects.toString(entry.getBundleName(), "")));
+        for (String word : words) {
+            if (!text.contains(word)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /** The key of the group searched: "" for Other, {@code null} for any group. */
+    private static String searchGroup(List<MealGroup> groups, String text) {
+        if (text == null) {
+            return null;
+        }
+        if (text.isBlank() || text.trim().equalsIgnoreCase("other")) {
+            return "";
+        }
+        String key = MealGroup.resolve(groups, text);
+        if (key == null) {
+            throw new IllegalArgumentException("No meal group " + text);
+        }
+        return key;
+    }
+
     @Override
     @CommonTx
     public List<DiaryEntry> replaceFood(List<DiaryEntry> entries, Food food) throws Exception {

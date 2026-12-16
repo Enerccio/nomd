@@ -54,7 +54,7 @@ The app has four tabs: **Diary**, **Foods**, **Statistics** and **More**.
 
 ![The Diary tab](../../images/ios-diary.png)
 
-The diary of a day, as a list. The arrows at the top move a day back and forward, the calendar button picks any day, and **Today** brings you back. The **+** menu offers **Add food**,
+The diary of a day, as a list. The arrows at the top move a day back and forward, the calendar button picks any day, and **Today** brings you back. The magnifying glass searches the diary as [on the web](../diary/index.md#searching-the-diary): words of the food's name, the first and last day, the meal, an amount of energy or a macronutrient, forward or back in time, sorted by the closest day or by name; tap an entry found to show its day. The **+** menu offers **Add food**,
 **Log by words or photos**, **Add exercise** and **Add a measurement**. Pull the list down to reload it.
 
 - The first block is the **budget**: **Eaten**, **Burned** and **Budget**, with bars, as in the web's [diary](../diary/index.md), and *Finished* when the day is finished.

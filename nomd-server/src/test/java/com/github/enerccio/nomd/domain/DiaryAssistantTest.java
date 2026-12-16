@@ -322,6 +322,30 @@ class DiaryAssistantTest extends NomdTestBase {
     }
 
     @Test
+    void theDiaryIsSearchedByTheModel() throws Exception {
+        login();
+        AI ai = createAI();
+        Food cheese = food("cheese", 400, 25);
+        Food apple = food("apple", 50, 0.3);
+        LocalDate monday = DAY.minusDays(1);
+        diaryService.log(monday, cheese, 100, null, "Lunch");
+        diaryService.log(monday, apple, 200, null, "Snacks");
+        diaryService.log(DAY, cheese, 20, null, "Breakfast");
+        llm.enqueue(MockLLMResponse.toolCall("search_diary", "{\"query\": \"" + cheese.getName() + "\", \"from\": \""
+                                + monday + "\", \"forward\": true, \"nutrient\": \"protein\", \"min\": 10}")
+                        .andToolCall("search_diary", "{\"from\": \"" + monday + "\", \"to\": \"" + DAY
+                                + "\", \"meal\": \"snacks\"}"),
+                MockLLMResponse.text("Found."));
+
+        assertThat(assistantService.evaluate(ai, DAY, List.of(), (n, a) -> { }, () -> false)).isEqualTo("Found.");
+        List<String> results = llm.lastCompletionRequest().getMessages("tool");
+        // the cheese of Monday has 25 g of protein, of Tuesday 5 g
+        assertThat(results.get(0)).contains("- 2026-07-13 MON, Lunch: " + cheese.getName() + " [food " + cheese.getId()
+                + "], 100 g, 400 kcal, P 25 g").doesNotContain("2026-07-14");
+        assertThat(results.get(1)).contains("Snacks: " + apple.getName()).doesNotContain(cheese.getName());
+    }
+
+    @Test
     void theDaySaysWhatIsEatenAndWhatIsPlannedApart() throws Exception {
         login();
         AI ai = createAI();

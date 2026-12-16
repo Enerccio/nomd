@@ -9,6 +9,7 @@ import org.springframework.web.context.request.RequestAttributes;
 import com.vaadin.flow.component.UIDetachedException;
 import com.vaadin.flow.component.UI;
 import com.github.enerccio.nomd.ui.workspace.diary.CheatRepayDialog;
+import com.github.enerccio.nomd.ui.workspace.diary.DiarySearchDialog;
 import com.github.enerccio.nomd.ui.workspace.diary.DayCountryDialog;
 import com.github.enerccio.nomd.domain.Countries;
 import com.github.enerccio.nomd.domain.service.DiaryAssistantService;
@@ -279,6 +280,7 @@ public class DiaryPart implements WorkspaceComponent {
                     @APILocals(name = "next", type = Button.class),
                     @APILocals(name = "todayButton", type = Button.class),
                     @APILocals(name = "spacer", type = Span.class),
+                    @APILocals(name = "search", type = Button.class),
                     @APILocals(name = "header", type = Div.class)})
     protected Component createHeader() {
         Button previous = new Button(VaadinIcon.ANGLE_LEFT.create(), e -> showDay(day.minusDays(1)));
@@ -303,7 +305,12 @@ public class DiaryPart implements WorkspaceComponent {
         repayButton.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
         Span spacer = new Span();
         spacer.addClassName(NomdCssStyles.DIARY_HEADER_SPACER);
-        Div header = new Div(previous, dayTitle, next, todayButton, spacer, cheatButton, repayButton, countryButton, finishedBadge,
+        Button search = new Button(VaadinIcon.SEARCH.create(), e -> new DiarySearchDialog(today,
+                setting.getMealGroups(), this::showDay).open());
+        search.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
+        search.setTooltipText(loc.getValue(NM_L.LABEL_SEARCH_DIARY));
+        search.setAriaLabel(loc.getValue(NM_L.LABEL_SEARCH_DIARY));
+        Div header = new Div(previous, dayTitle, next, todayButton, spacer, search, cheatButton, repayButton, countryButton, finishedBadge,
                 finishButton);
         header.addClassName(NomdCssStyles.DIARY_HEADER);
         return header;

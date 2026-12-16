@@ -67,6 +67,33 @@ public interface DiaryTools {
                   @LLMParam(description = "The last day (included), an ISO date") String to,
                   @LLMParam(description = "How many foods (default 10, at most 30)", required = false) Integer limit);
 
+    @LLMFunction(name = "search_diary", description = "Finds the entries of the diary (what the user logged, on any "
+            + "day) by words of the food's name or brand, a range of days, a meal and the amount of a nutrient eaten. "
+            + "Searches back from today (or from `to`) by default, or forward from today (or from `from`). Returns each "
+            + "entry's day, meal, food with its id, amount, calories and macronutrients, the day closest to today first "
+            + "(or by name). Use it to answer when the user ate something, how often, or which meals had much of a "
+            + "nutrient.")
+    void searchDiary(FunctionContinuation continuation,
+                     @LLMParam(description = "Words that must all be in the food's name or brand, e.g. 'yogurt'; "
+                             + "leave out for any food", required = false) String query,
+                     @LLMParam(description = "The first day searched, an ISO date", required = false) String from,
+                     @LLMParam(description = "The last day searched (included), an ISO date", required = false)
+                     String to,
+                     @LLMParam(description = "A meal group's name, e.g. Breakfast; Other for food of no meal",
+                             required = false) String meal,
+                     @LLMParam(description = "A nutrient whose amount eaten in the entry is filtered by min and max: "
+                             + "energy, protein, carbs, fat, fiber, sugars, or any nutrient's code", required = false)
+                     String nutrient,
+                     @LLMParam(description = "The least of the nutrient in the entry (kcal for energy, g for "
+                             + "macronutrients)", required = false) Double min,
+                     @LLMParam(description = "The most of the nutrient in the entry", required = false) Double max,
+                     @LLMParam(description = "true to search forward (from `from`, else today, onwards); default "
+                             + "false, back in time", required = false) Boolean forward,
+                     @LLMParam(description = "date (default, the day closest to today first) or name",
+                             required = false) String sort,
+                     @LLMParam(description = "How many entries at most (default 30, at most 100)", required = false)
+                     Integer limit);
+
     @LLMFunction(name = "evaluations", description = "The evaluations of single days written by the language model "
             + "(the Evaluate button) and the user's own notes of the days, between two days (at most 92).")
     void evaluations(FunctionContinuation continuation,

@@ -65,6 +65,32 @@ public interface DiaryEntryService extends ExtendableService<DiaryEntry, DiaryEn
     DiaryEntry change(DiaryEntry entry, double amount, String portionKey, String time, Boolean planned) throws Exception;
 
     /**
+     * A search of the diary's food. Every part may be left out ({@code null}).
+     *
+     * @param text      words that must all be in the food's name, its brand or the name of its group of foods (case and
+     *                  diacritics do not matter)
+     * @param from      the first day searched
+     * @param to        the last day searched (included)
+     * @param mealGroup the meal group's key or name; empty (or "Other") for food of no group
+     * @param nutrient  a nutrient the entry must have between {@code min} and {@code max} (in the nutrient's unit, for
+     *                  the amount eaten)
+     * @param forward   searched from the start ({@code from}, else today) onwards; else back from {@code to}, else today
+     * @param byName    the results by the food's name; else by the day, the one closest to today first
+     * @param limit     the most entries found (from the start, in the direction searched)
+     * @param today     the user's today
+     */
+    record Search(String text, LocalDate from, LocalDate to, String mealGroup, Nutrient nutrient, Double min, Double max,
+                  boolean forward, boolean byName, int limit, LocalDate today) {
+    }
+
+    /** An entry found, with its values for the amount eaten. */
+    record Found(DiaryEntry entry, Map<Nutrient, Double> values) {
+    }
+
+    /** The user's entries that match the search, sorted as it asks. */
+    List<Found> search(Search search) throws Exception;
+
+    /**
      * Replaces the food of entries with another, each keeping its weight: in a portion of the new food when it has the
      * same portion of the same weight, else in grams (in units of a supplement that knows what one weighs). An entry
      * without a weight (a supplement by the piece) keeps its number of units for a supplement by the piece. The rest

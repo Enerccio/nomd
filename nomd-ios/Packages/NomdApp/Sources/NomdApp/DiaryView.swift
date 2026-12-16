@@ -32,6 +32,7 @@ struct DiaryView: View {
         case biometric(Biometric?)
         case note
         case chat
+        case search
         case copy(entries: [String], group: String)
         /// A group of foods of a meal: a new one starting with the entries chosen, or the group of the key.
         case bundle(group: String, key: String?, chosen: [String], name: String)
@@ -45,6 +46,7 @@ struct DiaryView: View {
             case .biometric(let biometric): "biometric-" + (biometric?.id ?? "")
             case .note: "note"
             case .chat: "chat"
+            case .search: "search"
             case .copy(let entries, _): "copy-" + entries.joined(separator: ",")
             case .bundle(_, let key, let chosen, _): "bundle-" + (key ?? chosen.joined(separator: ","))
             }
@@ -469,6 +471,8 @@ struct DiaryView: View {
                 picking = true
             } label: { Image(systemName: "calendar") }
                 .accessibilityLabel("Another day")
+            Button { sheet = .search } label: { Image(systemName: "magnifyingglass") }
+                .accessibilityLabel("Search the diary")
         }
         ToolbarItemGroup(placement: .topBarTrailing) {
             if let diary, diary.day != diary.today {
@@ -507,6 +511,8 @@ struct DiaryView: View {
             NoteEditView(day: day, note: diary?.note ?? "")
         case .chat:
             DayChatView(day: day)
+        case .search:
+            DiarySearchView(groups: diary.map { self.groups($0) } ?? []) { found in self.day = found }
         case .copy(let entries, let group):
             CopyEntriesView(entries: entries, day: day, group: group, groups: groups)
         case .bundle(let group, let key, let chosen, let name):

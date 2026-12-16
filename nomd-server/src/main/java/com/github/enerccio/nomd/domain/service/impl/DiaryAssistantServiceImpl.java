@@ -2047,6 +2047,15 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
         }
 
         @Override
+        public void searchDiary(FunctionContinuation continuation, String query, String from, String to, String meal,
+                                String nutrient, Double min, Double max, Boolean forward, String sort, Integer limit) {
+            run(continuation, "search_diary", () -> searchDiaryText(query, blankDay(from), blankDay(to), meal,
+                    nutrient == null || nutrient.isBlank() ? null : nutrientOf(nutrient), min, max,
+                    Boolean.TRUE.equals(forward), sort != null && sort.strip().equalsIgnoreCase("name"),
+                    limit == null || limit <= 0 ? 30 : Math.min(limit, 100)));
+        }
+
+        @Override
         public void evaluations(FunctionContinuation continuation, String from, String to) {
             run(continuation, "evaluations", () -> evaluationsText(parseDay(from), parseDay(to)));
         }
@@ -2381,6 +2390,53 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
     }
 
     /** The foods that gave the most of the nutrient in the range. */
+    private LocalDate blankDay(String text) {
+        return text == null || text.isBlank() ? null : parseDay(text);
+    }
+
+    /** The entries a search of the diary finds, one line each. */
+    private String searchDiaryText(String query, LocalDate from, LocalDate to, String meal, Nutrient nutrient, Double min,
+                                   Double max, boolean forward, boolean byName, int limit) throws Exception {
+        LocalDate today = setting().dayOf(LocalDateTime.now());
+        List<MealGroup> groups = setting().getMealGroups();
+        List<DiaryEntryService.Found> found = diaryEntryService.search(new DiaryEntryService.Search(query, from, to,
+                meal == null || meal.isBlank() ? null : meal, nutrient, nutrient == null ? null : min,
+                nutrient == null ? null : max, forward, byName, limit, today));
+        StringBuilder text = new StringBuilder("# Entries found (today is ").append(today).append(", searched ")
+                .append(forward ? "forward" : "back").append(")\n");
+        if (found.isEmpty()) {
+            return text.append("No entry matches.").toString();
+        }
+        for (DiaryEntryService.Found f : found) {
+            DiaryEntry entry = f.entry();
+            String group = MealGroup.resolve(groups, entry.getMealGroup());
+            String groupName = group == null ? "Other" : groups.stream().filter(g -> g.key().equals(group))
+                    .map(MealGroup::name).findFirst().orElse(group);
+            text.append("- ").append(entry.getDay()).append(' ').append(entry.getDay().getDayOfWeek().toString(), 0, 3)
+                    .append(entry.getTime() == null ? "" : " " + entry.getTime()).append(", ").append(groupName)
+                    .append(entry.isPlanned() ? " (planned)" : "").append(": ").append(describe(entry.getFood()))
+                    .append(", ").append(amountOf(entry)).append(", ").append(kcal(f.values().get(Nutrient.ENERGY)))
+                    .append(", P ").append(grams(f.values().get(Nutrient.PROTEIN)))
+                    .append(" C ").append(grams(f.values().get(Nutrient.CARBS)))
+                    .append(" F ").append(grams(f.values().get(Nutrient.FAT)));
+            if (nutrient != null && nutrient != Nutrient.ENERGY && nutrient != Nutrient.PROTEIN
+                    && nutrient != Nutrient.CARBS && nutrient != Nutrient.FAT) {
+                Double value = f.values().get(nutrient);
+                text.append(", ").append(name(nutrient)).append(' ')
+                        .append(value == null ? "unknown" : num(value) + " " + nutrient.getUnit().getSymbol());
+            }
+            text.append('\n');
+        }
+        if (found.size() >= limit) {
+            text.append("(the first ").append(limit).append(" found; narrow the search or raise the limit for more)\n");
+        }
+        return text.toString().strip();
+    }
+
+    private static String grams(Double value) {
+        return value == null ? "?" : num(value) + " g";
+    }
+
     private String topFoodsText(String nutrientText, LocalDate from, LocalDate to, int limit) throws Exception {
         Nutrient nutrient = nutrientOf(nutrientText);
         checkRange(from, to);

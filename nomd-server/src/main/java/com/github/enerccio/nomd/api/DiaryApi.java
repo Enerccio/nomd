@@ -92,6 +92,7 @@ public class DiaryApi implements NomdApi.Area {
                         call -> ApiJson.ok(day(day(call))))
                 .put("/days/{day}", "Finishes or reopens a day, sets its note, its water and its cheat meal", this::changeDay)
                 .get("/calendar", "The days logged and finished between from and to", this::calendar)
+                .get("/diary/search", "Finds entries by words, days, meal and a nutrient's amount", this::search)
                 .post("/days/{day}/entries", "Logs a food on the day", this::addEntry)
                 .put("/entries/{entry}", "Changes an entry's amount, portion, time or group", this::changeEntry)
                 .post("/entries/{entry}/eaten", "Marks a planned entry eaten, at the time now when its day is today",
@@ -280,6 +281,43 @@ public class DiaryApi implements NomdApi.Area {
         json.add("logged", ApiJson.strings(diaryService.findLoggedDays(from, to), LocalDate::toString));
         json.add("completed", ApiJson.strings(dayService.findCompletedDays(from, to), LocalDate::toString));
         return ApiJson.ok(json);
+    }
+
+    /** The entries of a search of the diary (see {@link DiaryEntryService.Search}). */
+    private ApiResponse search(ApiCall call) throws Exception {
+        var request = call.request();
+        String nutrientCode = blank(request.query("nutrient"));
+        Nutrient nutrient = nutrientCode == null ? null : Nutrient.ofCode(nutrientCode);
+        if (nutrientCode != null && nutrient == null) {
+            throw new IllegalArgumentException("No nutrient " + nutrientCode);
+        }
+        String limit = blank(request.query("limit"));
+        DiaryEntryService.Search search = new DiaryEntryService.Search(blank(request.query("q")),
+                dayOrNull(request.query("from")), dayOrNull(request.query("to")), request.query("mealGroup"), nutrient,
+                number(request.query("min")), number(request.query("max")), "true".equals(request.query("forward")),
+                "name".equals(request.query("sort")), limit == null ? 100 : Math.max(1, Math.min(500, Integer.parseInt(limit))),
+                setting().dayOf(LocalDateTime.now()));
+        com.google.gson.JsonArray array = new com.google.gson.JsonArray();
+        for (DiaryEntryService.Found found : diaryService.search(search)) {
+            array.add(views.entry(found.entry()));
+        }
+        return ApiJson.ok(array);
+    }
+
+    private static String blank(String text) {
+        return text == null || text.isBlank() ? null : text.strip();
+    }
+
+    private static LocalDate dayOrNull(String text) {
+        return blank(text) == null ? null : ApiJson.day(text.strip());
+    }
+
+    private static Double number(String text) {
+        try {
+            return blank(text) == null ? null : Double.valueOf(text.strip());
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException("Not a number: " + text);
+        }
     }
 
     // --- entries ---

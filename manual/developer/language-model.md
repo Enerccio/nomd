@@ -96,7 +96,7 @@ prompts of translating names are `TranslationPrompts`.
 
 | Interface | Tools |
 |---|---|
-| `DiaryTools` | `search_foods`, `selected_items`, `food`, `day`, `week`, `days` (up to 92), `biometrics`, `top_foods` |
+| `DiaryTools` | `search_foods`, `selected_items`, `food`, `day`, `week`, `days` (up to 92), `biometrics`, `top_foods`, `search_diary` |
 | `ReviewTools` | `usual_meals` (each meal group's days, averages and most frequent foods with their usual amount), `periods` (the averages of up to 26 weeks or 12 months, one line each), `reviews`, `review`, `evaluations` (the days' `aiNote` and note) |
 | `LabelTools` | `search_foods`, `food`, `find_barcode`, `create_food`, `correct_food` |
 | `PhotoTools` (extends `LabelTools`) | `propose_entries` |

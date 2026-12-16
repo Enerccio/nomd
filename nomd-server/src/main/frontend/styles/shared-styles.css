@@ -2325,3 +2325,36 @@
     font-size: var(--lumo-font-size-s);
     height: 60vh;
 }
+
+/* the diary's search: the fields wrap, the results fill the dialog */
+.diary-search-fields {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 var(--lumo-space-m);
+}
+
+.diary-search-fields vaadin-text-field {
+    flex: 1 1 14em;
+}
+
+.diary-search-fields vaadin-date-picker,
+.diary-search-fields vaadin-select {
+    width: 11em;
+}
+
+.diary-search-fields vaadin-number-field {
+    width: 7em;
+}
+
+.diary-search-summary {
+    display: block;
+    margin: var(--lumo-space-s) 0;
+    color: var(--lumo-secondary-text-color);
+    font-size: var(--lumo-font-size-s);
+}
+
+.diary-search-results {
+    height: 50vh;
+    cursor: pointer;
+}

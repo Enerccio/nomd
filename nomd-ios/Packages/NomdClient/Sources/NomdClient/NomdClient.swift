@@ -100,6 +100,33 @@ public actor NomdClient {
         try await get("/calendar" + query(["from": from, "to": to]))
     }
 
+    /// A search of the diary's entries; every part may be left out. `mealGroup` "Other" is food of no group;
+    /// `forward` searches from `from` (else today) onwards, else back from `to` (else today); `sort` is "date" or "name".
+    public struct DiarySearch: Sendable, Equatable {
+        public var text = ""
+        public var from: String?
+        public var to: String?
+        public var mealGroup: String?
+        public var nutrient: String?
+        public var min: Double?
+        public var max: Double?
+        public var forward = false
+        public var sort = "date"
+        public var limit = 100
+
+        public init() {}
+    }
+
+    /// The entries the search finds, each with its day.
+    public func searchDiary(_ search: DiarySearch) async throws -> [DiaryEntry] {
+        try await get("/diary/search" + query([
+            "q": search.text.trimmingCharacters(in: .whitespaces), "from": search.from, "to": search.to,
+            "mealGroup": search.mealGroup, "nutrient": search.nutrient, "min": search.min.map { String($0) },
+            "max": search.max.map { String($0) }, "forward": search.forward ? "true" : nil, "sort": search.sort,
+            "limit": String(search.limit),
+        ]))
+    }
+
     /// Logs a food; without a connection kept to be sent later (`food` shows it on the day meanwhile).
     public func addEntry(_ day: String, _ entry: EntryInput, food: FoodSummary? = nil) async throws -> DiaryEntry {
         try await mutate(.addEntry, "POST", "/days/" + escaped(day) + "/entries", body: entry, day: day, food: food)

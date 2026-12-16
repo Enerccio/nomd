@@ -49,6 +49,26 @@ The calendar has arrows to page through the months. Each day with something logg
 day](#finishing-a-day) another (**Finished**); today and the day shown are marked. Weeks start on the day your language's
 calendar starts them.
 
+### Searching the diary
+
+The magnifying glass in the diary's header (**Search the diary**) opens a window that finds the food you logged on any
+day. Fill in what you know, leave the rest empty, then **Search** (or **Enter** in a field):
+
+| Field | What it does |
+|---|---|
+| **Food** | words that must all be in the food's name, its brand or its group of foods' name, in any order; capitals and accents do not matter (`olympos yogurt`) |
+| **From**, **To** | the first and last day searched |
+| **Group** | one meal group, **Other** (food of no group) or **Any** |
+| **Amount of**, **At least**, **At most** | the energy or a macronutrient (protein, carbs, fat, fiber, sugars) of the entry as eaten, between the two amounts: `Protein` at least `30` finds the entries that gave 30 g of protein or more |
+| **Sort by** | **Closest day** (the day closest to today first) or **Name** |
+| **Search forward** | off: the search goes back in time from **To** (else today); on: forward from **From** (else today), which finds planned food ahead |
+
+The results list each entry's day, group, food (with its brand, and *Planned* for planned food), amount, calories and
+protein · carbs · fat. A search shows at most 200 entries, the first ones in the direction searched, and says so when
+there are more; narrow it with the days or the words. Click an entry to show its day in the diary.
+
+The [Diary assistant](chat.md) searches the diary the same way when you ask it when you last ate something.
+
 ## The table
 
 The table has the columns **Name**, **Time**, **Calories** and **Protein · Carbs · Fat** (in grams), and buttons at the end of a

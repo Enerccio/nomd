@@ -372,6 +372,17 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_EXPORT_FOR_LLM, "LLM용 내보내기");
         setValue(NM_L.LABEL_REPLACE_FOOD, "음식 바꾸기…");
         setValue(NM_L.LABEL_REPLACE, "바꾸기");
+        setValue(NM_L.LABEL_SEARCH_DIARY, "일기 검색");
+        setValue(NM_L.LABEL_SEARCH_DIARY_GO, "검색");
+        setValue(NM_L.LABEL_SEARCH_DAY, "날짜");
+        setValue(NM_L.LABEL_SEARCH_NUTRIENT, "양");
+        setValue(NM_L.LABEL_SEARCH_ANY, "모두");
+        setValue(NM_L.LABEL_SEARCH_AT_LEAST, "최소");
+        setValue(NM_L.LABEL_SEARCH_AT_MOST, "최대");
+        setValue(NM_L.LABEL_SEARCH_FORWARD, "앞으로 검색");
+        setValue(NM_L.LABEL_SORT_BY, "정렬");
+        setValue(NM_L.LABEL_SORT_DATE, "가까운 날짜");
+        setValue(NM_L.LABEL_SORT_NAME, "이름");
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "설치 제거됨");
         setValue(NM_L.ENUM_BUNDLE_STATE_INSTALLED, "설치됨");
         setValue(NM_L.ENUM_BUNDLE_STATE_RESOLVED, "해결됨");
@@ -730,6 +741,7 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.ERROR_CHEAT_BLOCKED, "%s의 치팅밀이 이 날로부터 7일 이내에 있습니다. 한 번에 하나만 가능합니다.");
         setValue(NM_L.ERROR_CHEAT_NO_DEBT, "이 날 이전의 치팅밀이 이 날의 목표 열량을 낮추지 않습니다. 갚을 것이 없습니다.");
         setValue(NM_L.ERROR_REPLACE_FOOD, "음식을 바꾸지 못했습니다: %s");
+        setValue(NM_L.ERROR_SEARCH_DAYS, "마지막 날이 첫날보다 앞입니다.");
 
         // --- MSG ---
         setValue(NM_L.MSG_EXTENSION_INSTALLED_SUCCESS, "확장 기능을 불러왔습니다.");
@@ -1031,6 +1043,10 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_LLM_EXPORT_NOT_COPIED, "브라우저가 복사를 허용하지 않았습니다. 텍스트를 선택해 복사하세요(Ctrl+C, Mac에서는 Cmd+C).");
         setValue(NM_L.MSG_REPLACE_FOOD_HINT, "%d개의 기록이 각자의 무게, 그룹, 시간은 그대로 둔 채 고른 음식으로 바뀝니다.");
         setValue(NM_L.MSG_REPLACE_FOOD_HINT_ONE, "기록은 무게, 그룹, 시간을 그대로 둔 채 고른 음식으로 바뀝니다.");
+        setValue(NM_L.MSG_SEARCH_DIARY_PLACEHOLDER, "음식 이름이나 브랜드의 단어");
+        setValue(NM_L.MSG_SEARCH_FORWARD_HINT, "첫날(없으면 오늘)부터 앞으로 검색합니다. 끄면 마지막 날(없으면 오늘)부터 거꾸로 검색합니다.");
+        setValue(NM_L.MSG_SEARCH_DIARY_FOUND, "기록 %d개를 찾았습니다.");
+        setValue(NM_L.MSG_SEARCH_DIARY_LIMIT, "처음 찾은 기록 %d개입니다. 나머지를 보려면 검색 범위를 좁히세요.");
         setValue(NM_L.DESC_USERNAME, "사용자의 이름: 계정의 전체 이름이며, 없으면 로그인 이름.");
         setValue(NM_L.DESC_LANGUAGE, "인터페이스 언어이자 답변에 사용할 언어.");
         setValue(NM_L.DESC_TODAY, "오늘 날짜.");

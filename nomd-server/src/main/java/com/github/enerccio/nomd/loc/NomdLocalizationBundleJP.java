@@ -372,6 +372,17 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_EXPORT_FOR_LLM, "LLM 用にエクスポート");
         setValue(NM_L.LABEL_REPLACE_FOOD, "食品を置き換え…");
         setValue(NM_L.LABEL_REPLACE, "置き換え");
+        setValue(NM_L.LABEL_SEARCH_DIARY, "日記を検索");
+        setValue(NM_L.LABEL_SEARCH_DIARY_GO, "検索");
+        setValue(NM_L.LABEL_SEARCH_DAY, "日付");
+        setValue(NM_L.LABEL_SEARCH_NUTRIENT, "量");
+        setValue(NM_L.LABEL_SEARCH_ANY, "すべて");
+        setValue(NM_L.LABEL_SEARCH_AT_LEAST, "以上");
+        setValue(NM_L.LABEL_SEARCH_AT_MOST, "以下");
+        setValue(NM_L.LABEL_SEARCH_FORWARD, "先へ検索");
+        setValue(NM_L.LABEL_SORT_BY, "並べ替え");
+        setValue(NM_L.LABEL_SORT_DATE, "近い日付");
+        setValue(NM_L.LABEL_SORT_NAME, "名前");
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "アンインストール済み");
         setValue(NM_L.ENUM_BUNDLE_STATE_INSTALLED, "インストール済み");
         setValue(NM_L.ENUM_BUNDLE_STATE_RESOLVED, "解決済み");
@@ -730,6 +741,7 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.ERROR_CHEAT_BLOCKED, "%sのチートミールがこの日から7日以内にあります。一度に1つだけです。");
         setValue(NM_L.ERROR_CHEAT_NO_DEBT, "この日より前のチートミールはこの日の目標を下げていません。返済するものはありません。");
         setValue(NM_L.ERROR_REPLACE_FOOD, "食品を置き換えられませんでした: %s");
+        setValue(NM_L.ERROR_SEARCH_DAYS, "最終日が開始日より前です。");
 
         // --- MSG ---
         setValue(NM_L.MSG_EXTENSION_INSTALLED_SUCCESS, "拡張機能を読み込みました。");
@@ -1031,6 +1043,10 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_LLM_EXPORT_NOT_COPIED, "ブラウザーがコピーを許可しませんでした。テキストを選択してコピーしてください(Ctrl+C、Mac では Cmd+C)。");
         setValue(NM_L.MSG_REPLACE_FOOD_HINT, "%d 件の記録が、それぞれの重さ・グループ・時刻はそのままで、選んだ食品に置き換わります。");
         setValue(NM_L.MSG_REPLACE_FOOD_HINT_ONE, "記録は重さ・グループ・時刻をそのままに、選んだ食品に置き換わります。");
+        setValue(NM_L.MSG_SEARCH_DIARY_PLACEHOLDER, "食品名やブランドの語");
+        setValue(NM_L.MSG_SEARCH_FORWARD_HINT, "開始日（なければ今日）から先へ検索します。オフにすると最終日（なければ今日）からさかのぼります。");
+        setValue(NM_L.MSG_SEARCH_DIARY_FOUND, "%d 件の記録が見つかりました。");
+        setValue(NM_L.MSG_SEARCH_DIARY_LIMIT, "最初の %d 件です。残りを見るには検索を絞り込んでください。");
         setValue(NM_L.DESC_USERNAME, "あなたの名前：アカウントの氏名。ない場合はログイン名。");
         setValue(NM_L.DESC_LANGUAGE, "インターフェースの言語。回答に使う言語です。");
         setValue(NM_L.DESC_TODAY, "今日の日付。");

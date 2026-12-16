@@ -28,7 +28,8 @@ import java.util.Set;
 public class NomdMcpTools implements McpToolProvider {
 
     /** The functions of the diary's model an agent gets: all but the rows selected in the web. */
-    static final Set<String> DIARY_FUNCTIONS = Set.of("search_foods", "food", "day", "week", "days", "biometrics", "top_foods");
+    static final Set<String> DIARY_FUNCTIONS = Set.of("search_foods", "food", "day", "week", "days", "biometrics", "top_foods",
+            "search_diary");
 
     private static final String DAY = "A day, an ISO date like 2026-12-04";
     private static final String TIME = "The time on the day, HH:mm";

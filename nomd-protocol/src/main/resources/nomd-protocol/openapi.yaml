@@ -456,6 +456,68 @@ paths:
           content:
             application/json: {schema: {$ref: "#/components/schemas/Biometric"}}
         default: {$ref: "#/components/responses/Error"}
+  /diary/search:
+    get:
+      tags: [Diary]
+      summary: "Finds entries by words, days, meal and a nutrient's amount, back or forward from a day; sorted by the day closest to today, or by name"
+      security: [{bearer: [read]}]
+      parameters:
+        - name: q
+          in: query
+          required: false
+          schema: {type: string}
+          description: "Words that must all be in the food's name, its brand or its group of foods' name"
+        - name: from
+          in: query
+          required: false
+          schema: {type: string}
+          description: "The first day searched, an ISO date"
+        - name: to
+          in: query
+          required: false
+          schema: {type: string}
+          description: "The last day searched (included), an ISO date"
+        - name: mealGroup
+          in: query
+          required: false
+          schema: {type: string}
+          description: "A meal group's key or name; empty or Other for food of no group"
+        - name: nutrient
+          in: query
+          required: false
+          schema: {type: string}
+          description: "A nutrient's code (energy, protein, carbs, fat, ...) whose amount eaten is between min and max"
+        - name: min
+          in: query
+          required: false
+          schema: {type: number}
+          description: "The least of the nutrient, in its unit"
+        - name: max
+          in: query
+          required: false
+          schema: {type: number}
+          description: "The most of the nutrient, in its unit"
+        - name: forward
+          in: query
+          required: false
+          schema: {type: boolean}
+          description: "Searches from from (else today) onwards; without it back from to (else today)"
+        - name: sort
+          in: query
+          required: false
+          schema: {type: string}
+          description: "date (the day closest to today first, the default) or name"
+        - name: limit
+          in: query
+          required: false
+          schema: {type: integer}
+          description: "The most entries found, in the direction searched (default 100, at most 500)"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {type: array, items: {$ref: "#/components/schemas/DiaryEntry"}}}
+        default: {$ref: "#/components/responses/Error"}
   /days/{day}/entries:
     post:
       tags: [Diary]

@@ -21,7 +21,8 @@ public final class DiaryPrompts {
             finds foods by name, `selected_items` shows what the user selected in the diary. For other days: `day` \
             shows any day like the one below, `week` a week (Monday to Sunday) and `days` any range of days, day by \
             day with the averages; `biometrics` the history of a measurement (weight, sleep...), `top_foods` the \
-            foods that gave the most of a nutrient in a range of days; `evaluations` the evaluations of days written \
+            foods that gave the most of a nutrient in a range of days; `search_diary` finds entries of any day by the \
+            food's name, days, meal and a nutrient's amount (when the user ate something, how often); `evaluations` the evaluations of days written \
             before (the Evaluate button, the day below's too) and the user's notes of the days. Compare with earlier days when it helps the \
             answer. You may call tools up to \
             {{maxToolCalls}} rounds; call them when they help, not for what the diary below already says.
@@ -107,7 +108,7 @@ public final class DiaryPrompts {
             targets); `usual_meals` what the user usually eats in each meal of a range of days; `periods` the averages \
             of earlier weeks or months, one line each, to see trends; `reviews` lists the earlier reviews and `review` \
             shows one; `evaluations` the evaluations of single days and the user's notes; `days`, `week`, \
-            `biometrics`, `top_foods`, `food` and `search_foods` as in the diary. Look at the days that stand out, \
+            `biometrics`, `top_foods`, `search_diary`, `food` and `search_foods` as in the diary. Look at the days that stand out, \
             compare with the period before and with earlier reviews (did the user follow their goals?). You may call \
             tools up to {{maxToolCalls}} rounds; call them when they help, not for what the period below already says.
             - Before you say which foods gave a nutrient, look them up (`top_foods`, `food`); never guess.
