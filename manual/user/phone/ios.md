@@ -67,7 +67,7 @@ The diary of a day, as a list. The arrows at the top move a day back and forward
   amount. The arrow beside the glass adds another size (100, 200, 330, 500, 750 or 1000 ml), **Add another amount…** or
   **Remove another amount…** (as many millilitres as you type). The goal is recommended from your body unless you set your own under **More → Body and daily energy → Water** (leave it empty for the recommended one, which is shown there); a finished day takes no water.
 - Then each **meal group** of the day, its name with the weight of its foods (`460 g`) and its calories, with its entries and its **Add food** row. Tap an entry to change it: its amount (grams or a portion), the meal group and the time. The same
-  screen has **Copy to another day or meal**, **Replace food…** (pick another food: the entry keeps its weight, group and time, as [on the web](../diary/index.md#the-right-click-menu)) and **Delete**; swiping an entry to the left shows **Delete** and **Move**, which
+  screen has **Copy to another day or meal**, **Copy to today** (on another day: a menu of the meals, the entry is copied into the one you pick and you stay on the day), **Replace food…** (pick another food: the entry keeps its weight, group and time, as [on the web](../diary/index.md#the-right-click-menu)) and **Delete**; swiping an entry to the left shows **Delete** and **Move**, which
   lists the day's other meals and puts the entry at the end of the one you pick.
   Hold an entry and drag it to put it elsewhere in its meal or into another meal: over the upper half of a row it goes
   before that row, over the lower half after it, and a line shows where. Dropped on a meal's name or its **Add food** row, it
@@ -82,7 +82,7 @@ The diary of a day, as a list. The arrows at the top move a day back and forward
   weight and calories of its foods, its foods under it; tap it to rename it, change its foods or **Disband the group**, swipe it to the right for
   **Copy** and **Disband** and to the left for **Move** (the whole group into another meal), hold it to drag it whole. A food dropped among a group's foods (under its row, or between two of
   them) joins the group there. Swiping a food of a group to the right shows **Remove from group**.
-  The **…** button beside a meal's name copies the whole meal into a meal of the same day, into one of its meals as planned (**This day, as planned**, on today and earlier days), or to **Another day…** (a day, a meal and **Planned**).
+  The **…** button beside a meal's name copies the whole meal into a meal of the same day, into one of its meals as planned (**This day, as planned**, on today and earlier days), into a meal of today at once (**Copy to today**, on any other day: the day shown stays, so you can copy one meal after another), or to **Another day…** (a day, a meal and **Planned**).
 - **Supplements** has a switch for each supplement stack planned that day. Turn it on to log the stack, off to take it out. Stacks that log themselves show *logs itself*.
 - **Exercise** and **Measurements** list the day's, each with **Add exercise** and **Add a measurement**. An exercise is an activity you search for (*running, cycling...*), the
   **Minutes**, an optional **Energy** (leave it empty to have it counted from the activity, the minutes and your weight) and the time. A measurement is picked by name, with

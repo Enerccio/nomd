@@ -383,6 +383,7 @@ public class NomdLocalizationBundleDE extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_SORT_BY, "Sortieren nach");
         setValue(NM_L.LABEL_SORT_DATE, "Nächster Tag");
         setValue(NM_L.LABEL_SORT_NAME, "Name");
+        setValue(NM_L.LABEL_COPY_TO_TODAY, "Nach heute kopieren");
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Deinstalliert");
         setValue(NM_L.ENUM_BUNDLE_STATE_INSTALLED, "Installiert");
         setValue(NM_L.ENUM_BUNDLE_STATE_RESOLVED, "Aufgelöst");
@@ -1047,6 +1048,7 @@ public class NomdLocalizationBundleDE extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_SEARCH_FORWARD_HINT, "Sucht ab dem ersten Tag (sonst heute) vorwärts; ohne dies rückwärts ab dem letzten Tag (sonst heute).");
         setValue(NM_L.MSG_SEARCH_DIARY_FOUND, "%d Einträge gefunden.");
         setValue(NM_L.MSG_SEARCH_DIARY_LIMIT, "Die ersten %d gefundenen Einträge; grenze die Suche ein, um den Rest zu sehen.");
+        setValue(NM_L.MSG_COPIED_TO_TODAY, "%d Einträge in die heutige Gruppe %s kopiert.");
         setValue(NM_L.DESC_USERNAME, "Dein Name: der vollständige Name deines Kontos, sonst der Login.");
         setValue(NM_L.DESC_LANGUAGE, "Die Sprache der Oberfläche, in der geantwortet werden soll.");
         setValue(NM_L.DESC_TODAY, "Das heutige Datum.");

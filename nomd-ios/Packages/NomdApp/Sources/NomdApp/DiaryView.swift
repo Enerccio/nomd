@@ -440,6 +440,16 @@ struct DiaryView: View {
                     Label("This day, as planned", systemImage: "calendar.badge.clock")
                 }
             }
+            // into a meal of today at once; the day shown stays, so more can follow
+            if let diary, diary.day != diary.today {
+                Menu {
+                    ForEach(groups, id: \.key) { target in
+                        Button(target.name) { Task { await copy(ids, day: diary.today, group: target.key) } }
+                    }
+                } label: {
+                    Label("Copy to today", systemImage: "arrow.uturn.forward")
+                }
+            }
             Button { sheet = .copy(entries: ids, group: group) } label: {
                 Label("Another day…", systemImage: "calendar")
             }
@@ -500,7 +510,7 @@ struct DiaryView: View {
         case .add(let group):
             FoodSearchView(mode: .log(day: day, group: group, groups: groups))
         case .edit(let entry):
-            EntryEditView(entry: entry, groups: groups)
+            EntryEditView(entry: entry, groups: groups, today: diary?.today)
         case .assistant(let group):
             AssistantLogView(day: day, group: group, groups: groups)
         case .exercise(let exercise):
@@ -1293,6 +1303,8 @@ struct EntryEditView: View {
     @Environment(\.dismiss) private var dismiss
     let entry: DiaryEntry
     let groups: [MealGroup]
+    /// The user's today, for Copy to today (not offered on today itself).
+    var today: String? = nil
     @State private var amount: Double?
     @State private var portion: String?
     @State private var group: String
@@ -1301,9 +1313,10 @@ struct EntryEditView: View {
     @State private var copying = false
     @State private var replacing = false
 
-    init(entry: DiaryEntry, groups: [MealGroup]) {
+    init(entry: DiaryEntry, groups: [MealGroup], today: String? = nil) {
         self.entry = entry
         self.groups = groups
+        self.today = today
         _amount = State(initialValue: entry.amount)
         _portion = State(initialValue: entry.portion)
         _group = State(initialValue: entry.mealGroup ?? "")
@@ -1333,6 +1346,15 @@ struct EntryEditView: View {
                 Section {
                     NavigationLink("The food") { FoodDetailView(id: entry.food.id) }
                     Button("Copy to another day or meal") { copying = true }
+                    if let today, today != entry.day {
+                        // into a meal of today at once; the day shown stays
+                        Menu("Copy to today") {
+                            ForEach(groups.filter { !$0.key.isEmpty }, id: \.key) { target in
+                                Button(target.name) { Task { await copyToToday(today, group: target.key) } }
+                            }
+                            Button("Other") { Task { await copyToToday(today, group: "") } }
+                        }
+                    }
                     Button("Replace food…") { replacing = true }
                     AsyncButton {
                         if await model.attempt({ try await model.api.removeEntry(entry.id) }) { dismiss() }
@@ -1366,6 +1388,11 @@ struct EntryEditView: View {
                 })
             }
         }
+    }
+
+    private func copyToToday(_ today: String, group: String) async {
+        let copy = EntryCopy(entries: [entry.id], day: today, mealGroup: group)
+        if await model.attempt({ _ = try await model.api.copyEntries(copy) }) { dismiss() }
     }
 
     private func save() async {

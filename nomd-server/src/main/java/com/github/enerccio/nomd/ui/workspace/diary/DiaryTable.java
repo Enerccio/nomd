@@ -227,6 +227,9 @@ public class DiaryTable extends Div {
     @Autowired
     private DiaryDayService diaryDayService;
 
+    @Autowired
+    private com.github.enerccio.llm.commons.domain.service.SettingService settingService;
+
     private final TreeGrid<Row> grid = new TreeGrid<>();
     private final List<Row> roots = new ArrayList<>();
     private final Map<Long, Map<Nutrient, Double>> foodValues = new HashMap<>();
@@ -1106,6 +1109,8 @@ public class DiaryTable extends Div {
                     @APILocals(name = "planned", type = List.class),
                     @APILocals(name = "eaten", type = GridMenuItem.class),
                     @APILocals(name = "copy", type = GridMenuItem.class),
+                    @APILocals(name = "copyToToday", type = GridMenuItem.class),
+                    @APILocals(name = "meal", type = MealGroup.class),
                     @APILocals(name = "group", type = String.class),
                     @APILocals(name = "paste", type = GridMenuItem.class),
                     @APILocals(name = "pastePlanned", type = GridMenuItem.class),
@@ -1141,6 +1146,14 @@ public class DiaryTable extends Div {
             Notification.success(String.format(loc.getLocale(), loc.getValue(NM_L.MSG_DIARY_COPIED), entries.size()));
         });
         copy.setEnabled(!entries.isEmpty());
+        // into a meal of today at once, the day shown stays
+        GridMenuItem<Row> copyToToday = menu.addItem(loc.getValue(NM_L.LABEL_COPY_TO_TODAY));
+        for (MealGroup meal : groups) {
+            copyToToday.getSubMenu().addItem(meal.name(), e -> copyToToday(entries, meal.key(), meal.name()));
+        }
+        copyToToday.getSubMenu().addItem(loc.getValue(NM_L.LABEL_OTHER),
+                e -> copyToToday(entries, null, loc.getValue(NM_L.LABEL_OTHER)));
+        copyToToday.setEnabled(!entries.isEmpty());
         String group = row == null || row.kind != Kind.GROUP && row.kind != Kind.ENTRY && row.kind != Kind.INGREDIENT
                 ? null : row.group;
         GridMenuItem<Row> paste = menu.addItem(loc.getValue(NM_L.LABEL_PASTE), e -> paste(group, false));
@@ -1326,6 +1339,23 @@ public class DiaryTable extends Div {
                     @APIParameter(name = "planned", type = boolean.class)})
     private void paste(String group, boolean planned) {
         run(() -> diaryService.copy(clipboard, day, group, planned));
+    }
+
+    /** Copy to today: the entries copied into a meal of the user's today; the day shown stays. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "entries", type = List.class),
+                    @APIParameter(name = "group", type = String.class),
+                    @APIParameter(name = "name", type = String.class)})
+    void copyToToday(List<DiaryEntry> entries, String group, String name) {
+        run(() -> {
+            LocalDate today = settingService.getOrCreate(
+                    com.github.enerccio.nomd.domain.model.impl.settings.UserSetting.class)
+                    .dayOf(java.time.LocalDateTime.now());
+            diaryService.copy(entries, today, group, false);
+            Notification.success(String.format(loc.getLocale(), loc.getValue(NM_L.MSG_COPIED_TO_TODAY),
+                    entries.size(), name));
+        });
     }
 
     @PublicAPI(from = "0.1.0",

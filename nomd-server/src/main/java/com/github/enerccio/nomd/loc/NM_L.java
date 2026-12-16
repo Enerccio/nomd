@@ -371,6 +371,7 @@ public enum NM_L implements LocalizationKey {
     LABEL_SORT_BY,
     LABEL_SORT_DATE,
     LABEL_SORT_NAME,
+    LABEL_COPY_TO_TODAY,
     // --- ENUM ---
     ENUM_BUNDLE_STATE_UNINSTALLED,
     ENUM_BUNDLE_STATE_INSTALLED,
@@ -1037,6 +1038,7 @@ public enum NM_L implements LocalizationKey {
     MSG_SEARCH_FORWARD_HINT,
     MSG_SEARCH_DIARY_FOUND,
     MSG_SEARCH_DIARY_LIMIT,
+    MSG_COPIED_TO_TODAY,
     // --- template variables ---
     DESC_USERNAME,
     DESC_LANGUAGE,

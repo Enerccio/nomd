@@ -383,6 +383,7 @@ public class NomdLocalizationBundleCZ extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_SORT_BY, "Řadit podle");
         setValue(NM_L.LABEL_SORT_DATE, "Nejbližší den");
         setValue(NM_L.LABEL_SORT_NAME, "Názvu");
+        setValue(NM_L.LABEL_COPY_TO_TODAY, "Kopírovat do dneška");
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Odinstalováno");
         setValue(NM_L.ENUM_BUNDLE_STATE_INSTALLED, "Nainstalováno");
         setValue(NM_L.ENUM_BUNDLE_STATE_RESOLVED, "Vyřešeno");
@@ -1047,6 +1048,7 @@ public class NomdLocalizationBundleCZ extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_SEARCH_FORWARD_HINT, "Hledá od prvního dne (jinak od dneška) dopředu; bez toho zpět od posledního dne (jinak od dneška).");
         setValue(NM_L.MSG_SEARCH_DIARY_FOUND, "Nalezeno záznamů: %d.");
         setValue(NM_L.MSG_SEARCH_DIARY_LIMIT, "Prvních %d nalezených záznamů; zužte hledání, abyste viděli zbytek.");
+        setValue(NM_L.MSG_COPIED_TO_TODAY, "Záznamů zkopírováno do dnešní skupiny: %d (%s).");
         setValue(NM_L.DESC_USERNAME, "Vaše jméno: celé jméno účtu, jinak přihlašovací jméno.");
         setValue(NM_L.DESC_LANGUAGE, "Jazyk rozhraní, ve kterém se má odpovídat.");
         setValue(NM_L.DESC_TODAY, "Dnešní datum.");
