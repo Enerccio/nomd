@@ -8,4 +8,14 @@ version=$(sed -n '/<artifactId>nomd-parent<\/artifactId>/,/<\/version>/s/.*<vers
 [ -n "$version" ] || version=dev
 commit=$(git rev-parse --short HEAD)
 override="{\"branding\":{\"label\":\"Manual $version\"},\"footer\":{\"copyright\":\"&copy; Copyright 2026. MIT License. Version $version ($commit).\"}}"
-retype build --override "$override" "$@"
+# Retype 4.6 writes pages in parallel into a dictionary that is not thread-safe, so a build fails now and then
+# ("Failed to deploy" for random pages): it builds on one processor, and a failed build is tried again.
+retype_build() {
+    for attempt in 1 2 3; do
+        DOTNET_PROCESSOR_COUNT=1 retype build "$@" && return 0
+        echo "retype build failed (attempt $attempt of 3)" >&2
+    done
+    return 1
+}
+
+retype_build --override "$override" "$@"
