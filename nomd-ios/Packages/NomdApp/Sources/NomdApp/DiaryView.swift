@@ -305,13 +305,17 @@ struct DiaryView: View {
                     Text("Extra kcal off this day on top of its share of \(Format.kcal(share)); \(Format.kcal((cheat.remaining ?? 0) + (cheat.deficit ?? 0))) of the debt are left before it. The days after it pay the rest.")
                 }
             }
-            AsyncButton {
-                await change { _ = try await model.api.changeDay(diary.day, DayChange(completed: !diary.completed)) }
-            } label: {
-                Label(diary.completed ? "Reopen the day" : "Finish the day", systemImage: diary.completed ? "lock.open" : "checkmark.seal")
+            if diary.beforeStart != true {
+                AsyncButton {
+                    await change { _ = try await model.api.changeDay(diary.day, DayChange(completed: !diary.completed)) }
+                } label: {
+                    Label(diary.completed ? "Reopen the day" : "Finish the day", systemImage: diary.completed ? "lock.open" : "checkmark.seal")
+                }
             }
         } footer: {
-            if diary.completed {
+            if diary.beforeStart == true {
+                Text("Before the start of the tracking (Settings): shown as it was, it can't be changed.")
+            } else if diary.completed {
                 Text("A finished day can't be changed until it is reopened.")
             } else if let cheat = diary.cheat, !cheat.on, let other = cheat.blockedBy {
                 Text("The cheat meal of \(Days.title(other, today: diary.today)) is within 7 days of this day: only one at a time.")

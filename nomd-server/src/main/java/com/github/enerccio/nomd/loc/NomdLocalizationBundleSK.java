@@ -919,7 +919,7 @@ public class NomdLocalizationBundleSK extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_ESTIMATE_SAVED, "Uložené odhadnuté hodnoty %d potravín; znova vypočítaných %d receptov.");
         setValue(NM_L.MSG_ESTIMATE_DAY, "Odhadnúť chýbajúce hodnoty potravín dňa…");
         setValue(NM_L.MSG_HINT_VALUE_ESTIMATED, "%s (%s g na 100 g) je odhad AI; zadajte hodnotu, ktorá ho nahradí.");
-        setValue(NM_L.MSG_TRACKING_START_HINT, "Nič s dátumom pred týmto dňom sa nikde nezobrazuje (denník, merania, štatistiky, asistent, telefón) a nedá sa to meniť, ale zostáva uložené. Prázdne: zobrazuje sa všetko.");
+        setValue(NM_L.MSG_TRACKING_START_HINT, "Nový začiatok: štatistiky, ciele, merania a asistent začínajú týmto dňom a nič pred ním sa nedá meniť. Denník a jeho hľadanie dni pred ním ďalej ukazujú, len na čítanie. Prázdne: počíta sa všetko.");
         setValue(NM_L.MSG_NET_ENERGY_HINT, "Odhad: vaša denná energia (BMR, alebo TDEE, ak sa počíta) a zapísaný pohyb (ak ho TDEE nezahŕňa) mínus to, čo ste zjedli. Asi 7 700 kcal je kilogram telesného tuku. Kým sa deň neskončí, počíta s energiou celého dňa.");
         setValue(NM_L.MSG_LOG_FOOD_HINT, "Pridá potravinu do denníka, na deň, na ktorom denník je (dnešok, alebo deň, na ktorom ste ho nechali).");
         setValue(NM_L.MSG_DOCUMENT_CHIP, "%s (strán: %d)");
@@ -1051,6 +1051,7 @@ public class NomdLocalizationBundleSK extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_SEARCH_DIARY_LIMIT, "Prvých %d nájdených záznamov; zúžte hľadanie, aby ste videli zvyšok.");
         setValue(NM_L.MSG_COPIED_TO_TODAY, "Záznamov skopírovaných do dnešnej skupiny: %d (%s).");
         setValue(NM_L.MSG_COPIED_TO_TODAY_PLANNED, "Záznamov skopírovaných ako plánované do dnešnej skupiny: %d (%s).");
+        setValue(NM_L.MSG_BEFORE_TRACKING_START, "Pred začiatkom sledovania (Nastavenia): zobrazený, ako bol, nedá sa meniť.");
         setValue(NM_L.DESC_USERNAME, "Vaše meno: celé meno vášho účtu, inak prihlasovacie meno.");
         setValue(NM_L.DESC_LANGUAGE, "Jazyk rozhrania, v ktorom sa má odpovedať.");
         setValue(NM_L.DESC_TODAY, "Dnešný dátum.");

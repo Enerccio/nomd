@@ -919,7 +919,7 @@ public class NomdLocalizationBundleCZ extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_ESTIMATE_SAVED, "Uloženy odhadnuté hodnoty %d potravin; znovu spočítáno %d receptů.");
         setValue(NM_L.MSG_ESTIMATE_DAY, "Odhadnout chybějící hodnoty potravin dne…");
         setValue(NM_L.MSG_HINT_VALUE_ESTIMATED, "%s (%s g na 100 g) je odhad AI; zadejte hodnotu, která ho nahradí.");
-        setValue(NM_L.MSG_TRACKING_START_HINT, "Nic s datem před tímto dnem se nikde nezobrazuje (deník, měření, statistiky, asistent, telefon) a nelze to měnit, ale zůstává uloženo. Prázdné: zobrazuje se vše.");
+        setValue(NM_L.MSG_TRACKING_START_HINT, "Nový začátek: statistiky, cíle, měření a asistent začínají tímto dnem a nic před ním nelze měnit. Deník a jeho hledání dny před ním dál ukazují, jen ke čtení. Prázdné: počítá se vše.");
         setValue(NM_L.MSG_NET_ENERGY_HINT, "Odhad: vaše denní energie (BMR, nebo TDEE, pokud se počítá) a zapsaný pohyb (pokud ho TDEE nezahrnuje) mínus to, co jste snědli. Asi 7 700 kcal je kilogram tělesného tuku. Dokud den neskončí, počítá s energií celého dne.");
         setValue(NM_L.MSG_LOG_FOOD_HINT, "Přidá potravinu do deníku, na den, na kterém deník je (dnešek, nebo den, na kterém jste ho nechali).");
         setValue(NM_L.MSG_DOCUMENT_CHIP, "%s (stran: %d)");
@@ -1051,6 +1051,7 @@ public class NomdLocalizationBundleCZ extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_SEARCH_DIARY_LIMIT, "Prvních %d nalezených záznamů; zužte hledání, abyste viděli zbytek.");
         setValue(NM_L.MSG_COPIED_TO_TODAY, "Záznamů zkopírováno do dnešní skupiny: %d (%s).");
         setValue(NM_L.MSG_COPIED_TO_TODAY_PLANNED, "Záznamů zkopírováno jako plánované do dnešní skupiny: %d (%s).");
+        setValue(NM_L.MSG_BEFORE_TRACKING_START, "Před začátkem sledování (Nastavení): zobrazen, jak byl, nelze jej měnit.");
         setValue(NM_L.DESC_USERNAME, "Vaše jméno: celé jméno účtu, jinak přihlašovací jméno.");
         setValue(NM_L.DESC_LANGUAGE, "Jazyk rozhraní, ve kterém se má odpovídat.");
         setValue(NM_L.DESC_TODAY, "Dnešní datum.");

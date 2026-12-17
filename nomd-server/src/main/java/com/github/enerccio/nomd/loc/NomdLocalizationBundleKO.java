@@ -919,7 +919,7 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_ESTIMATE_SAVED, "식품 %d개의 추정값을 저장했습니다. 레시피 %d개를 다시 계산했습니다.");
         setValue(NM_L.MSG_ESTIMATE_DAY, "이날 식품의 빠진 값 추정…");
         setValue(NM_L.MSG_HINT_VALUE_ESTIMATED, "%s(100 g당 %s g): AI 추정값입니다. 값을 입력하면 대체됩니다.");
-        setValue(NM_L.MSG_TRACKING_START_HINT, "이 날짜 이전의 기록은 어디에도 표시되지 않고(일기, 측정, 통계, 어시스턴트, 휴대폰) 변경할 수도 없지만 저장은 유지됩니다. 비워 두면 모두 표시합니다.");
+        setValue(NM_L.MSG_TRACKING_START_HINT, "새로운 시작: 통계, 목표, 측정, 어시스턴트는 이 날부터 시작하며 그 이전은 변경할 수 없습니다. 일기와 일기 검색에서는 이전 날도 읽기 전용으로 계속 표시됩니다. 비워 두면 모두 포함합니다.");
         setValue(NM_L.MSG_NET_ENERGY_HINT, "추정치: 하루 에너지(기초대사량, 계산하는 경우 TDEE)와 기록한 운동(TDEE에 포함되지 않은 경우)에서 먹은 양을 뺀 값입니다. 체지방 1 kg은 약 7,700 kcal입니다. 하루가 끝나기 전에는 하루 전체의 에너지로 계산합니다.");
         setValue(NM_L.MSG_LOG_FOOD_HINT, "일기가 보고 있는 날(오늘, 또는 마지막으로 열어 둔 날)에 이 식품을 추가합니다.");
         setValue(NM_L.MSG_DOCUMENT_CHIP, "%s (%d페이지)");
@@ -1051,6 +1051,7 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_SEARCH_DIARY_LIMIT, "처음 찾은 기록 %d개입니다. 나머지를 보려면 검색 범위를 좁히세요.");
         setValue(NM_L.MSG_COPIED_TO_TODAY, "기록 %d개를 오늘의 %s에 복사했습니다.");
         setValue(NM_L.MSG_COPIED_TO_TODAY_PLANNED, "기록 %d개를 오늘의 %s에 계획으로 복사했습니다.");
+        setValue(NM_L.MSG_BEFORE_TRACKING_START, "추적 시작일(설정) 이전: 그때 그대로 표시되며 변경할 수 없습니다.");
         setValue(NM_L.DESC_USERNAME, "사용자의 이름: 계정의 전체 이름이며, 없으면 로그인 이름.");
         setValue(NM_L.DESC_LANGUAGE, "인터페이스 언어이자 답변에 사용할 언어.");
         setValue(NM_L.DESC_TODAY, "오늘 날짜.");

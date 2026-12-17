@@ -11,6 +11,7 @@ import com.github.enerccio.nomd.domain.model.impl.DiaryEntry;
 import com.github.enerccio.nomd.domain.model.impl.Food;
 import com.github.enerccio.nomd.domain.service.DiaryEntryService;
 import com.github.enerccio.nomd.domain.service.DiaryEntryService.Found;
+import com.github.enerccio.nomd.domain.service.TrackingStartService;
 import com.github.enerccio.nomd.loc.NM_L;
 import com.github.enerccio.nomd.ui.NomdCssStyles;
 import com.github.enerccio.nomd.ui.components.food.NutrientFormat;
@@ -60,6 +61,9 @@ public class DiarySearchDialog extends Dialog {
 
     @Autowired
     private DiaryEntryService diaryService;
+
+    @Autowired
+    private TrackingStartService trackingStart;
 
     private final LocalDate today;
     private final List<MealGroup> groups;
@@ -172,7 +176,8 @@ public class DiarySearchDialog extends Dialog {
             return;
         }
         try {
-            List<Found> found = diaryService.search(query());
+            // the diary's search reaches before the start of the tracking, as the diary does
+            List<Found> found = trackingStart.everything(() -> diaryService.search(query()));
             results.setItems(found);
             summary.setText(found.size() >= LIMIT
                     ? String.format(loc.getLocale(), loc.getValue(NM_L.MSG_SEARCH_DIARY_LIMIT), LIMIT)

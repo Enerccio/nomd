@@ -32,7 +32,7 @@ The tab **General Settings** starts with four defaults.
 | **Default Model** | the [language model](language-models.md) your requests go to: the evaluation of your day, the diary chat, logging and foods from photos, the recipe assistant, kitchenware from photos, reading blood test reports. Leave it empty to use your only model, when you have just one |
 | **Default unit of foods** | what a food without a default portion of its own is offered in first: **Grams**, or **First portion**. It is used by the diary and by recipes |
 | **Day starts at** | when your day turns over, 04:00 unless you change it: what you log before it belongs to the day before. An open diary on today and the dashboard move to the new day at that time, on the web and on the phone. |
-| **Tracking starts on** | to start over: nothing dated before this day is shown anywhere (the diary, measurements, statistics, the assistant, the phone) and it cannot be changed there, but it is kept. Clear it to see everything again |
+| **Tracking starts on** | a fresh start: statistics, targets, measurements and the assistant begin on this day, and nothing before it can be changed. The diary (on the web and the phone) and its search still show the days before it as they were, closed like a finished day, so you can look up what you ate or cooked then. Clear it to count everything again |
 
 ![The General Settings tab](../images/settings-general.png)
 

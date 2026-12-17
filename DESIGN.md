@@ -1508,6 +1508,10 @@ are long (years), so the trend view needs ranges from a month to all of it.
   statistics and streaks, the language model's data and tools, the HTTP API and so the phone, the lists of logged foods),
   and the user changes nothing there (`TrackingStartService.BeforeStartException`, a `DayCompletedException`: the
   same refusal as a finished day, 409 in the API). It is kept: clearing the date shows everything again.
+- The exception is the diary itself and its search, on the web and in the API (so the phone): a fresh start, not a
+  lost history. A day before the start is read in `TrackingStartService.everything` and shown as it was, closed as a
+  finished day (`beforeStart` in the API's day, its stacks not logged, it cannot be reopened); the calendar marks those
+  days and the diary's search finds their entries. The language model's `search_diary` still begins at the start.
 - The services clamp what they read (`TrackingStartService.clamp`, `isHidden`), so every reader follows; the
   repositories stay unfiltered. What the program follows up itself still reaches the old entries (a portion's new
   weight, a recipe computed again). The data file's export and import and the health sync run in

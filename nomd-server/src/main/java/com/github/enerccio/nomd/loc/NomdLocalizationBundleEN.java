@@ -918,7 +918,7 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_ESTIMATE_SAVED, "Saved the estimated values of %d foods; %d recipes computed again.");
         setValue(NM_L.MSG_ESTIMATE_DAY, "Estimate the missing values of the day's foods…");
         setValue(NM_L.MSG_HINT_VALUE_ESTIMATED, "%s (%s g per 100 g) is estimated by AI; enter a value to replace it.");
-        setValue(NM_L.MSG_TRACKING_START_HINT, "Nothing dated before this day is shown anywhere (the diary, measurements, statistics, the assistant, the phone) and it cannot be changed, but it is kept. Empty: everything is shown.");
+        setValue(NM_L.MSG_TRACKING_START_HINT, "A fresh start: statistics, targets, measurements and the assistant begin on this day, and nothing before it can be changed. The diary and its search still show the days before it, read only. Empty: everything counts.");
         setValue(NM_L.MSG_NET_ENERGY_HINT, "An estimate: your daily energy (BMR, or TDEE when it is computed) and the logged exercise (unless the TDEE has it) less what you ate. About 7,700 kcal is a kilogram of body fat. Until the day is over it counts the whole day's energy.");
         setValue(NM_L.MSG_LOG_FOOD_HINT, "Adds the food to the diary, on the day the diary is on (today, or the day you left it on).");
         setValue(NM_L.MSG_DOCUMENT_CHIP, "%s (%d page(s))");
@@ -1050,6 +1050,7 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_SEARCH_DIARY_LIMIT, "The first %d entries found; narrow the search to see the rest.");
         setValue(NM_L.MSG_COPIED_TO_TODAY, "%d entries copied to today's %s.");
         setValue(NM_L.MSG_COPIED_TO_TODAY_PLANNED, "%d entries copied to today's %s as planned.");
+        setValue(NM_L.MSG_BEFORE_TRACKING_START, "Before the start of the tracking (Settings): shown as it was, it cannot be changed.");
         setValue(NM_L.DESC_USERNAME, "Your name: the full name of your account, else the login.");
         setValue(NM_L.DESC_LANGUAGE, "The language of the interface, the one to answer in.");
         setValue(NM_L.DESC_TODAY, "Today's date.");

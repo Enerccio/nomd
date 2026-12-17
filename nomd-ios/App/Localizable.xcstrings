@@ -3656,6 +3656,58 @@
         }
       }
     },
+    "Before the start of the tracking (Settings): shown as it was, it can't be changed." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Před začátkem sledování (Nastavení): zobrazen, jak byl, nelze jej měnit."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vor dem Beginn der Erfassung (Einstellungen): so angezeigt, wie er war, er kann nicht geändert werden."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antes del inicio del seguimiento (Ajustes): se muestra como fue, no se puede cambiar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avant le début du suivi (Paramètres) : affiché tel quel, il ne peut pas être modifié."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prima dell'inizio del monitoraggio (Impostazioni): mostrato com'era, non si può modificare."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "記録の開始日(設定)より前:当時のまま表示され、変更できません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "추적 시작일(설정) 이전: 그때 그대로 표시되며 변경할 수 없습니다."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pred začiatkom sledovania (Nastavenia): zobrazený, ako bol, nedá sa meniť."
+          }
+        }
+      }
+    },
     "Best match" : {
       "localizations" : {
         "cs" : {

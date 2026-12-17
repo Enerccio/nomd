@@ -909,4 +909,35 @@ class NomdApiTest extends NomdTestBase {
         ImageIO.write(image, "png", out);
         return Base64.getEncoder().encodeToString(out.toByteArray());
     }
+
+    @Test
+    void theDiaryAndItsSearchShowTheDaysBeforeTheStartOfTheTrackingClosed() throws Exception {
+        String goose = food(uniqueName("christmas goose"), 300, 25);
+        ok("POST", "/days/2025-12-24/entries", """
+                {"food": "%s", "amount": 4, "portion": "1 piece", "mealGroup": "Dinner"}""".formatted(goose));
+        UserSetting setting = settingService.getOrCreate(UserSetting.class);
+        setting.setTrackingStart(java.time.LocalDate.of(2026, 6, 1));
+        settingService.save(setting);
+        try {
+            JsonObject day = ok("GET", "/days/2025-12-24", null).object();
+            assertThat(day.get("beforeStart").getAsBoolean()).isTrue();
+            assertThat(day.get("completed").getAsBoolean()).isTrue();
+            assertThat(day.getAsJsonArray("entries")).hasSize(1);
+            String entry = day.getAsJsonArray("entries").get(0).getAsJsonObject().get("id").getAsString();
+            assertThat(call("GET", "/calendar", Map.of("from", "2025-12-01", "to", "2025-12-31"), null).object()
+                    .getAsJsonArray("logged").toString()).contains("2025-12-24");
+            JsonArray found = call("GET", "/diary/search", Map.of("q", "christmas goose"), null).array();
+            assertThat(found).hasSize(1);
+            // shown, not changed
+            assertThat(call("PUT", "/entries/" + entry, "{\"amount\": 1}").status()).isIn(404, 409);
+            assertThat(call("POST", "/days/2025-12-24/entries", """
+                    {"food": "%s", "amount": 1, "portion": "1 piece"}""".formatted(goose)).status()).isEqualTo(409);
+            // a day after the start is as it was
+            assertThat(ok("GET", "/days/2026-06-02", null).object().has("beforeStart")).isFalse();
+        } finally {
+            setting = settingService.getOrCreate(UserSetting.class);
+            setting.setTrackingStart(null);
+            settingService.save(setting);
+        }
+    }
 }

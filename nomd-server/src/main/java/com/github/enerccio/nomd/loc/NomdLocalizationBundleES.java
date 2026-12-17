@@ -919,7 +919,7 @@ public class NomdLocalizationBundleES extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_ESTIMATE_SAVED, "Guardados los valores estimados de %d alimentos; %d recetas calculadas de nuevo.");
         setValue(NM_L.MSG_ESTIMATE_DAY, "Estimar los valores que faltan de los alimentos del día…");
         setValue(NM_L.MSG_HINT_VALUE_ESTIMATED, "%s (%s g por 100 g): estimación de la IA; introduzca un valor para sustituirla.");
-        setValue(NM_L.MSG_TRACKING_START_HINT, "Nada fechado antes de este día se muestra en ningún sitio (el diario, las mediciones, las estadísticas, el asistente, el teléfono) ni se puede cambiar, pero se conserva. Vacío: se muestra todo.");
+        setValue(NM_L.MSG_TRACKING_START_HINT, "Un nuevo comienzo: las estadísticas, los objetivos, las mediciones y el asistente empiezan este día, y nada anterior se puede cambiar. El diario y su búsqueda siguen mostrando los días anteriores, solo para leer. Vacío: todo cuenta.");
         setValue(NM_L.MSG_NET_ENERGY_HINT, "Una estimación: su energía diaria (metabolismo basal, o TDEE si se calcula) y el ejercicio registrado (salvo que el TDEE ya lo incluya) menos lo que ha comido. Unas 7700 kcal son un kilogramo de grasa corporal. Hasta que el día termina, cuenta la energía del día entero.");
         setValue(NM_L.MSG_LOG_FOOD_HINT, "Añade el alimento al diario, en el día en que está el diario (hoy, o el día en que lo dejó).");
         setValue(NM_L.MSG_DOCUMENT_CHIP, "%s (%d página(s))");
@@ -1051,6 +1051,7 @@ public class NomdLocalizationBundleES extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_SEARCH_DIARY_LIMIT, "Las primeras %d entradas encontradas; acota la búsqueda para ver el resto.");
         setValue(NM_L.MSG_COPIED_TO_TODAY, "%d entradas copiadas al grupo %s de hoy.");
         setValue(NM_L.MSG_COPIED_TO_TODAY_PLANNED, "%d entradas copiadas como planificadas al grupo %s de hoy.");
+        setValue(NM_L.MSG_BEFORE_TRACKING_START, "Antes del inicio del seguimiento (Ajustes): se muestra como fue, no se puede cambiar.");
         setValue(NM_L.DESC_USERNAME, "Tu nombre: el nombre completo de tu cuenta o, si no, el nombre de usuario.");
         setValue(NM_L.DESC_LANGUAGE, "El idioma de la interfaz, el que se debe usar para responder.");
         setValue(NM_L.DESC_TODAY, "La fecha de hoy.");

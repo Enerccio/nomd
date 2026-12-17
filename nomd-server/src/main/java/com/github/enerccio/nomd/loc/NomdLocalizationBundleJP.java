@@ -919,7 +919,7 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_ESTIMATE_SAVED, "%d件の食品の推定値を保存しました。%d件のレシピを再計算しました。");
         setValue(NM_L.MSG_ESTIMATE_DAY, "この日の食品の不足している値を推定…");
         setValue(NM_L.MSG_HINT_VALUE_ESTIMATED, "%s（100 gあたり %s g）はAIの推定です。値を入力すると置き換わります。");
-        setValue(NM_L.MSG_TRACKING_START_HINT, "この日より前の日付のものは、どこにも表示されず(日記、測定、統計、アシスタント、スマートフォン)変更もできませんが、保存は続きます。空欄:すべて表示します。");
+        setValue(NM_L.MSG_TRACKING_START_HINT, "新しいスタート:統計、目標、測定、アシスタントはこの日から始まり、それより前は変更できません。日記とその検索では、それより前の日も閲覧のみで表示されます。空欄:すべてを対象にします。");
         setValue(NM_L.MSG_NET_ENERGY_HINT, "推定値:1日のエネルギー(基礎代謝、または計算している場合はTDEE)と記録した運動(TDEEに含まれない場合)から、食べた分を引いたものです。体脂肪1 kgは約7,700 kcalです。1日が終わるまでは、その日全体のエネルギーで計算します。");
         setValue(NM_L.MSG_LOG_FOOD_HINT, "日記が表示している日(今日、または最後に開いていた日)にこの食品を追加します。");
         setValue(NM_L.MSG_DOCUMENT_CHIP, "%s（%dページ）");
@@ -1051,6 +1051,7 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_SEARCH_DIARY_LIMIT, "最初の %d 件です。残りを見るには検索を絞り込んでください。");
         setValue(NM_L.MSG_COPIED_TO_TODAY, "%d 件の記録を今日の %s にコピーしました。");
         setValue(NM_L.MSG_COPIED_TO_TODAY_PLANNED, "%d 件の記録を今日の %s に予定としてコピーしました。");
+        setValue(NM_L.MSG_BEFORE_TRACKING_START, "記録の開始日(設定)より前:当時のまま表示され、変更できません。");
         setValue(NM_L.DESC_USERNAME, "あなたの名前：アカウントの氏名。ない場合はログイン名。");
         setValue(NM_L.DESC_LANGUAGE, "インターフェースの言語。回答に使う言語です。");
         setValue(NM_L.DESC_TODAY, "今日の日付。");

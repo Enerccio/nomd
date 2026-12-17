@@ -35,6 +35,10 @@
     "completed": {
       "type": "boolean"
     },
+    "beforeStart": {
+      "type": "boolean",
+      "description": "The day is before the start of the tracking: shown as it was, closed (completed) and not changed"
+    },
     "note": {
       "type": "string"
     },

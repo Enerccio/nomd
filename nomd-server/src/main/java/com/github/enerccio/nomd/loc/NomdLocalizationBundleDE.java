@@ -919,7 +919,7 @@ public class NomdLocalizationBundleDE extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_ESTIMATE_SAVED, "Die geschätzten Werte von %d Lebensmitteln gespeichert; %d Rezepte neu berechnet.");
         setValue(NM_L.MSG_ESTIMATE_DAY, "Fehlende Werte der Lebensmittel des Tages schätzen…");
         setValue(NM_L.MSG_HINT_VALUE_ESTIMATED, "%s (%s g pro 100 g) ist von der KI geschätzt; geben Sie einen Wert ein, um ihn zu ersetzen.");
-        setValue(NM_L.MSG_TRACKING_START_HINT, "Nichts, was vor diesem Tag datiert ist, wird irgendwo angezeigt (Tagebuch, Messungen, Statistiken, Assistent, Telefon) oder kann geändert werden, aber es bleibt gespeichert. Leer: Alles wird angezeigt.");
+        setValue(NM_L.MSG_TRACKING_START_HINT, "Ein Neuanfang: Statistiken, Ziele, Messungen und der Assistent beginnen an diesem Tag, und nichts davor kann geändert werden. Das Tagebuch und seine Suche zeigen die Tage davor weiterhin, nur zum Lesen. Leer: Alles zählt.");
         setValue(NM_L.MSG_NET_ENERGY_HINT, "Eine Schätzung: Ihre tägliche Energie (Grundumsatz, oder TDEE, wenn er berechnet wird) und die erfasste Bewegung (sofern der TDEE sie nicht enthält) abzüglich dessen, was Sie gegessen haben. Etwa 7.700 kcal sind ein Kilogramm Körperfett. Bis der Tag vorbei ist, zählt sie die Energie des ganzen Tages.");
         setValue(NM_L.MSG_LOG_FOOD_HINT, "Trägt das Lebensmittel ins Tagebuch ein, an dem Tag, auf dem das Tagebuch steht (heute oder der Tag, auf dem Sie es gelassen haben).");
         setValue(NM_L.MSG_DOCUMENT_CHIP, "%s (%d Seite(n))");
@@ -1051,6 +1051,7 @@ public class NomdLocalizationBundleDE extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_SEARCH_DIARY_LIMIT, "Die ersten %d gefundenen Einträge; grenze die Suche ein, um den Rest zu sehen.");
         setValue(NM_L.MSG_COPIED_TO_TODAY, "%d Einträge in die heutige Gruppe %s kopiert.");
         setValue(NM_L.MSG_COPIED_TO_TODAY_PLANNED, "%d Einträge als geplant in die heutige Gruppe %s kopiert.");
+        setValue(NM_L.MSG_BEFORE_TRACKING_START, "Vor dem Beginn der Erfassung (Einstellungen): so angezeigt, wie er war, er kann nicht geändert werden.");
         setValue(NM_L.DESC_USERNAME, "Dein Name: der vollständige Name deines Kontos, sonst der Login.");
         setValue(NM_L.DESC_LANGUAGE, "Die Sprache der Oberfläche, in der geantwortet werden soll.");
         setValue(NM_L.DESC_TODAY, "Das heutige Datum.");

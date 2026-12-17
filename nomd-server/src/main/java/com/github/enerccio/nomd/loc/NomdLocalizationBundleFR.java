@@ -919,7 +919,7 @@ public class NomdLocalizationBundleFR extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_ESTIMATE_SAVED, "Valeurs estimées de %d aliments enregistrées ; %d recettes recalculées.");
         setValue(NM_L.MSG_ESTIMATE_DAY, "Estimer les valeurs manquantes des aliments du jour…");
         setValue(NM_L.MSG_HINT_VALUE_ESTIMATED, "%s (%s g pour 100 g) : estimation de l'IA ; saisissez une valeur pour la remplacer.");
-        setValue(NM_L.MSG_TRACKING_START_HINT, "Rien de daté avant ce jour n'est affiché nulle part (le journal, les mesures, les statistiques, l'assistant, le téléphone) ni modifiable, mais tout est conservé. Vide : tout est affiché.");
+        setValue(NM_L.MSG_TRACKING_START_HINT, "Un nouveau départ : les statistiques, les objectifs, les mesures et l'assistant commencent ce jour-là, et rien d'antérieur ne peut être modifié. Le journal et sa recherche montrent toujours les jours précédents, en lecture seule. Vide : tout compte.");
         setValue(NM_L.MSG_NET_ENERGY_HINT, "Une estimation : votre énergie quotidienne (métabolisme de base, ou TDEE s'il est calculé) et l'activité enregistrée (sauf si le TDEE la contient) moins ce que vous avez mangé. Environ 7 700 kcal font un kilogramme de graisse corporelle. Tant que la journée n'est pas finie, elle compte l'énergie de toute la journée.");
         setValue(NM_L.MSG_LOG_FOOD_HINT, "Ajoute l'aliment au journal, au jour où se trouve le journal (aujourd'hui, ou le jour où vous l'avez laissé).");
         setValue(NM_L.MSG_DOCUMENT_CHIP, "%s (%d page(s))");
@@ -1051,6 +1051,7 @@ public class NomdLocalizationBundleFR extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_SEARCH_DIARY_LIMIT, "Les %d premières entrées trouvées ; affinez la recherche pour voir les autres.");
         setValue(NM_L.MSG_COPIED_TO_TODAY, "%d entrées copiées dans le groupe %s d'aujourd'hui.");
         setValue(NM_L.MSG_COPIED_TO_TODAY_PLANNED, "%d entrées copiées comme prévues dans le groupe %s d'aujourd'hui.");
+        setValue(NM_L.MSG_BEFORE_TRACKING_START, "Avant le début du suivi (Paramètres) : affiché tel quel, il ne peut pas être modifié.");
         setValue(NM_L.DESC_USERNAME, "Votre nom : le nom complet de votre compte, sinon l'identifiant.");
         setValue(NM_L.DESC_LANGUAGE, "La langue de l'interface, celle dans laquelle répondre.");
         setValue(NM_L.DESC_TODAY, "La date d'aujourd'hui.");

@@ -37,6 +37,7 @@ import com.github.enerccio.nomd.domain.service.DiaryEntryService;
 import com.github.enerccio.nomd.domain.service.EnergyProfileService;
 import com.github.enerccio.nomd.domain.service.ExerciseService;
 import com.github.enerccio.nomd.domain.service.SupplementStackService;
+import com.github.enerccio.nomd.domain.service.TrackingStartService;
 import com.github.enerccio.nomd.domain.service.NutrientEstimateService;
 import com.github.enerccio.nomd.domain.service.WaterEstimateService;
 import com.github.enerccio.nomd.ui.workspace.foods.MicroEstimateDialog;
@@ -143,6 +144,9 @@ public class DiaryPart implements WorkspaceComponent {
     @Autowired
     private SupplementStackService stackService;
 
+    @Autowired
+    private TrackingStartService trackingStart;
+
     private UnorderedList importWarnings;
 
     private final Workspace workspace;
@@ -177,6 +181,8 @@ public class DiaryPart implements WorkspaceComponent {
     private LocalDate day;
     private LocalDate today;
     private boolean completed;
+    /** The day shown is before the start of the tracking: shown as it was, not changed. */
+    private boolean beforeStart;
     private UserSetting setting;
     // moves the diary from the day before to the new day when the day start passes, while the diary is on the page
     private Registration dayTurn;
@@ -237,9 +243,10 @@ public class DiaryPart implements WorkspaceComponent {
         info.setOnWaterEstimate(this::estimateValues);
         info.setOnMicroEstimate(this::estimateMicro);
         calendar.create();
-        calendar.setLoader((from, to) -> new DiaryCalendar.Marks(
+        // the calendar marks the days before the start of the tracking too: the diary shows them
+        calendar.setLoader((from, to) -> trackingStart.everything(() -> new DiaryCalendar.Marks(
                 new HashSet<>(diaryService.findLoggedDays(from, to)),
-                new HashSet<>(diaryDayService.findCompletedDays(from, to))));
+                new HashSet<>(diaryDayService.findCompletedDays(from, to)))));
         calendar.setOnSelect(this::showDay);
         info.create();
         chat.create();
@@ -427,10 +434,31 @@ public class DiaryPart implements WorkspaceComponent {
         }
     }
 
+    /**
+     * Shows the day. A day before the start of the tracking is read as if there were none and shown as it was, closed
+     * as a finished day: the diary and its search reach back, the statistics and the assistant begin at the start.
+     */
     @PublicAPI(from = "0.1.0",
             returns = @APIReturn(type = void.class),
-            locals = {@APILocals(name = "start", type = LocalDate.class),
-                    @APILocals(name = "dayRow", type = DiaryDay.class),
+            locals = {@APILocals(name = "start", type = LocalDate.class)})
+    private void load() throws Exception {
+        setting = settingService.getOrCreate(UserSetting.class);
+        today = setting.dayOf(LocalDateTime.now());
+        LocalDate start = setting.getTrackingStart();
+        beforeStart = start != null && day.isBefore(start);
+        if (beforeStart) {
+            trackingStart.everything(() -> {
+                loadDay();
+                return null;
+            });
+        } else {
+            loadDay();
+        }
+    }
+
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            locals = {@APILocals(name = "dayRow", type = DiaryDay.class),
                     @APILocals(name = "entries", type = List.class),
                     @APILocals(name = "biometrics", type = List.class),
                     @APILocals(name = "exercises", type = List.class),
@@ -441,23 +469,18 @@ public class DiaryPart implements WorkspaceComponent {
                     @APILocals(name = "root", type = DiaryTable.Row.class),
                     @APILocals(name = "byCategory", type = List.class),
                     @APILocals(name = "row", type = DiaryDay.class)})
-    private void load() throws Exception {
-        setting = settingService.getOrCreate(UserSetting.class);
-        today = setting.dayOf(LocalDateTime.now());
-        LocalDate start = setting.getTrackingStart();
-        if (start != null && day.isBefore(start)) {
-            // nothing before the start of the tracking is shown: the diary begins there
-            day = start;
-        }
+    private void loadDay() throws Exception {
         DiaryDayMemory.set(day, today);
-        completed = diaryService.isCompleted(day);
+        completed = beforeStart || diaryService.isCompleted(day);
         dayCountry = dayCountryOf(day);
         DiaryDay dayRow = diaryDayService.findDay(day);
         cheatOn = dayRow != null && dayRow.isCheat();
         cheatBlockedBy = diaryDayService.cheatNear(day);
         dayCheat = diaryDayService.cheatFor(day);
         // the stacks that log themselves are logged when their day is opened (not before it comes)
-        stackService.logAutomatic(day, today);
+        if (!beforeStart) {
+            stackService.logAutomatic(day, today);
+        }
         List<DiaryEntry> entries = diaryService.findDay(day);
         List<Biometric> biometrics = biometricService.findDay(day);
         List<Exercise> exercises = exerciseService.findDays(day, day);
@@ -530,6 +553,9 @@ public class DiaryPart implements WorkspaceComponent {
         finishButton.setText(loc.getValue(completed ? NM_L.LABEL_REOPEN_DAY : NM_L.LABEL_FINISH_DAY));
         finishButton.setIcon((completed ? VaadinIcon.UNLOCK : VaadinIcon.CHECK).create());
         finishButton.removeThemeVariants(ButtonVariant.LUMO_PRIMARY);
+        // a day before the start of the tracking is only shown
+        finishButton.setEnabled(!beforeStart);
+        finishButton.setTooltipText(beforeStart ? loc.getValue(NM_L.MSG_BEFORE_TRACKING_START) : null);
         if (!completed) {
             finishButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
         }

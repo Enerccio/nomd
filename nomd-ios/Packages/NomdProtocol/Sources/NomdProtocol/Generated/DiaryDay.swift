@@ -12,6 +12,8 @@ public struct DiaryDay: Codable, Hashable, Sendable {
     /// When the user's day starts (their setting, 04:00 by default): before it, today is still the day before.
     public var dayStart: String?
     public var completed: Bool
+    /// The day is before the start of the tracking: shown as it was, closed (completed) and not changed
+    public var beforeStart: Bool?
     public var note: String?
     /// The country the user spent the day in when not the one they live in, ISO 3166-1 alpha-2; left out: where they live.
     public var country: String?
@@ -26,11 +28,12 @@ public struct DiaryDay: Codable, Hashable, Sendable {
     public var cheat: DayCheat?
     public var mealGroups: [MealGroup]
 
-    public init(day: String, today: String, dayStart: String? = nil, completed: Bool, note: String? = nil, country: String? = nil, aiNote: String? = nil, entries: [DiaryEntry], exercises: [Exercise], biometrics: [Biometric], stacks: [StackOnDay], totals: [NutrientValue], budget: DayBudget, water: DayWater, cheat: DayCheat? = nil, mealGroups: [MealGroup]) {
+    public init(day: String, today: String, dayStart: String? = nil, completed: Bool, beforeStart: Bool? = nil, note: String? = nil, country: String? = nil, aiNote: String? = nil, entries: [DiaryEntry], exercises: [Exercise], biometrics: [Biometric], stacks: [StackOnDay], totals: [NutrientValue], budget: DayBudget, water: DayWater, cheat: DayCheat? = nil, mealGroups: [MealGroup]) {
         self.day = day
         self.today = today
         self.dayStart = dayStart
         self.completed = completed
+        self.beforeStart = beforeStart
         self.note = note
         self.country = country
         self.aiNote = aiNote

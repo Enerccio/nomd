@@ -1041,6 +1041,7 @@ public enum NM_L implements LocalizationKey {
     MSG_SEARCH_DIARY_LIMIT,
     MSG_COPIED_TO_TODAY,
     MSG_COPIED_TO_TODAY_PLANNED,
+    MSG_BEFORE_TRACKING_START,
     // --- template variables ---
     DESC_USERNAME,
     DESC_LANGUAGE,

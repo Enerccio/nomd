@@ -85,6 +85,9 @@ public class DiaryApi implements NomdApi.Area {
     @Autowired
     private EnergyProfileService energyProfileService;
 
+    @Autowired
+    private com.github.enerccio.nomd.domain.service.TrackingStartService trackingStart;
+
     @Override
     public List<ApiRoute> routes() {
         return new Routes("Diary")
@@ -126,11 +129,23 @@ public class DiaryApi implements NomdApi.Area {
         return settingService.getOrCreate(UserSetting.class);
     }
 
-    /** The day as the app shows it; stacks that log themselves are logged first, as when the web opens the day. */
+    /**
+     * The day as the app shows it; stacks that log themselves are logged first, as when the web opens the day. A day
+     * before the start of the tracking is shown as it was, closed.
+     */
     JsonObject day(LocalDate day) throws Exception {
+        if (trackingStart.isHidden(day)) {
+            return trackingStart.everything(() -> dayJson(day, true));
+        }
+        return dayJson(day, false);
+    }
+
+    private JsonObject dayJson(LocalDate day, boolean beforeStart) throws Exception {
         UserSetting setting = setting();
         LocalDate today = setting.dayOf(LocalDateTime.now());
-        stackService.logAutomatic(day, today);
+        if (!beforeStart) {
+            stackService.logAutomatic(day, today);
+        }
         DiaryDay row = dayService.findDay(day);
         // each group in the order the user gave it
         List<DiaryEntry> entries = com.github.enerccio.nomd.domain.model.DiaryOrder.sort(diaryService.findDay(day));
@@ -139,7 +154,10 @@ public class DiaryApi implements NomdApi.Area {
         json.addProperty("day", day.toString());
         json.addProperty("today", today.toString());
         json.addProperty("dayStart", setting.getDayStart().toString());
-        json.addProperty("completed", row != null && row.isCompleted());
+        json.addProperty("completed", beforeStart || row != null && row.isCompleted());
+        if (beforeStart) {
+            json.addProperty("beforeStart", true);
+        }
         ApiJson.put(json, "note", row == null ? null : row.getNote());
         ApiJson.put(json, "country", row == null ? null : row.getCountry());
         ApiJson.put(json, "aiNote", row == null ? null : row.getAiNote());
@@ -172,7 +190,7 @@ public class DiaryApi implements NomdApi.Area {
         Double total = dayService.budget(day, burned, profile);
         ApiJson.put(budget, "budget", total);
         ApiJson.put(budget, "left", total == null ? null : total - eaten);
-        boolean completed = row != null && row.isCompleted();
+        boolean completed = beforeStart || row != null && row.isCompleted();
         JsonArray macros = new JsonArray();
         for (MacroTargets.Target target : MacroTargets.of(setting, total).values()) {
             JsonObject macro = new JsonObject();
@@ -277,10 +295,13 @@ public class DiaryApi implements NomdApi.Area {
         if (to.isBefore(from) || from.plusDays(400).isBefore(to)) {
             throw new IllegalArgumentException("from is before to, at most 400 days apart");
         }
-        JsonObject json = new JsonObject();
-        json.add("logged", ApiJson.strings(diaryService.findLoggedDays(from, to), LocalDate::toString));
-        json.add("completed", ApiJson.strings(dayService.findCompletedDays(from, to), LocalDate::toString));
-        return ApiJson.ok(json);
+        // the days before the start of the tracking too: the diary shows them
+        return trackingStart.everything(() -> {
+            JsonObject json = new JsonObject();
+            json.add("logged", ApiJson.strings(diaryService.findLoggedDays(from, to), LocalDate::toString));
+            json.add("completed", ApiJson.strings(dayService.findCompletedDays(from, to), LocalDate::toString));
+            return ApiJson.ok(json);
+        });
     }
 
     /** The entries of a search of the diary (see {@link DiaryEntryService.Search}). */
@@ -298,7 +319,8 @@ public class DiaryApi implements NomdApi.Area {
                 "name".equals(request.query("sort")), limit == null ? 100 : Math.max(1, Math.min(500, Integer.parseInt(limit))),
                 setting().dayOf(LocalDateTime.now()));
         com.google.gson.JsonArray array = new com.google.gson.JsonArray();
-        for (DiaryEntryService.Found found : diaryService.search(search)) {
+        // the search reaches before the start of the tracking, as the diary does
+        for (DiaryEntryService.Found found : trackingStart.everything(() -> diaryService.search(search))) {
             array.add(views.entry(found.entry()));
         }
         return ApiJson.ok(array);
