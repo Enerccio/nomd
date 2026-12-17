@@ -89,6 +89,10 @@
     "category": {
       "type": "string"
     },
+    "notes": {
+      "type": "string",
+      "description": "The user's notes of their own food."
+    },
     "created": {
       "type": "string",
       "format": "date-time",

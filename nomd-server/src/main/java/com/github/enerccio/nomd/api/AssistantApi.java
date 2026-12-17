@@ -9,6 +9,7 @@ import com.github.enerccio.llm.commons.domain.service.SettingService;
 import com.github.enerccio.llm.commons.domain.service.inference.LLMAttachment;
 import com.github.enerccio.llm.commons.domain.service.inference.LLMChatMessage;
 import com.github.enerccio.llm.commons.domain.service.inference.LLMRole;
+import com.github.enerccio.nomd.domain.collections.FoodKind;
 import com.github.enerccio.nomd.domain.collections.Nutrient;
 import com.github.enerccio.nomd.domain.model.Amounts;
 import com.github.enerccio.nomd.domain.model.MealGroup;
@@ -78,6 +79,8 @@ public class AssistantApi implements NomdApi.Area {
                         this::log)
                 .post("/assistant/log/accept", "Logs a proposal on a day", this::accept)
                 .post("/assistant/foods", "Foods from label photos: the model finds or creates them", this::foods)
+                .post("/assistant/find", "A turn of finding the user's own foods from a description: the model's "
+                        + "answer or question, and the foods it shows", this::find)
                 .post("/assistant/recipe", "A turn of the recipe assistant: the recipe as the model changed it",
                         this::recipe)
                 .get("/assistant/recipe/chat/{recipe}", "The kept conversation with the recipe assistant about a recipe "
@@ -241,6 +244,23 @@ public class AssistantApi implements NomdApi.Area {
         JsonObject json = new JsonObject();
         json.addProperty("text", answer.text() == null ? "" : answer.text());
         json.add("created", created(answer.created()));
+        return ApiJson.ok(json);
+    }
+
+    private ApiResponse find(ApiCall call) throws Exception {
+        JsonObject body = ApiJson.body(call);
+        java.util.Set<FoodKind> kinds = java.util.EnumSet.noneOf(FoodKind.class);
+        if (body.has("kinds") && body.get("kinds").isJsonArray()) {
+            for (var kind : body.getAsJsonArray("kinds")) {
+                kinds.add(ApiJson.enumOf(FoodKind.class, kind.getAsString()));
+            }
+        }
+        List<LLMChatMessage> conversation = conversation(body);
+        DiaryAssistantService.FindAnswer answer = assistantService.findFoods(model(hasImages(conversation)), kinds,
+                conversation, QUIET, () -> false);
+        JsonObject json = new JsonObject();
+        json.addProperty("text", answer.text() == null ? "" : answer.text());
+        json.add("foods", ApiJson.array(answer.foods(), views::foodSummary));
         return ApiJson.ok(json);
     }
 

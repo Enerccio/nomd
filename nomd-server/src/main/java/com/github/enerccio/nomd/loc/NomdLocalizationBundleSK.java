@@ -385,6 +385,15 @@ public class NomdLocalizationBundleSK extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_SORT_NAME, "Názvu");
         setValue(NM_L.LABEL_COPY_TO_TODAY, "Kopírovať do dneška");
         setValue(NM_L.LABEL_COPY_TO_TODAY_PLANNED, "Kopírovať do dneška ako plánované");
+        setValue(NM_L.LABEL_ADVANCED_SEARCH, "Pokročilé hľadanie");
+        setValue(NM_L.LABEL_FIND_WITH_AI, "Nájsť s AI");
+        setValue(NM_L.LABEL_SEARCH_WORDS, "Slová");
+        setValue(NM_L.LABEL_MADE_FROM, "Vytvorené od");
+        setValue(NM_L.LABEL_MADE_UNTIL, "Vytvorené do");
+        setValue(NM_L.LABEL_HAS_NOTE, "S poznámkou");
+        setValue(NM_L.LABEL_SORT_NEWEST, "Najnovšie prvé");
+        setValue(NM_L.LABEL_MADE, "Vytvorené");
+        setValue(NM_L.LABEL_FOUND_FOODS, "Nájdené");
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Odinštalované");
         setValue(NM_L.ENUM_BUNDLE_STATE_INSTALLED, "Nainštalované");
         setValue(NM_L.ENUM_BUNDLE_STATE_RESOLVED, "Vyriešené");
@@ -744,6 +753,7 @@ public class NomdLocalizationBundleSK extends TextBundleBase<NM_L> {
         setValue(NM_L.ERROR_CHEAT_NO_DEBT, "Žiadny cheat meal pred týmto dňom neznižuje jeho rozpočet: nie je čo splácať.");
         setValue(NM_L.ERROR_REPLACE_FOOD, "Potravinu sa nepodarilo nahradiť: %s");
         setValue(NM_L.ERROR_SEARCH_DAYS, "Posledný deň je pred prvým.");
+        setValue(NM_L.ERROR_FIND_FAILED, "Nič sa nenašlo: %s");
 
         // --- MSG ---
         setValue(NM_L.MSG_EXTENSION_INSTALLED_SUCCESS, "Rozšírenie bolo úspešne načítané.");
@@ -1052,6 +1062,13 @@ public class NomdLocalizationBundleSK extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_COPIED_TO_TODAY, "Záznamov skopírovaných do dnešnej skupiny: %d (%s).");
         setValue(NM_L.MSG_COPIED_TO_TODAY_PLANNED, "Záznamov skopírovaných ako plánované do dnešnej skupiny: %d (%s).");
         setValue(NM_L.MSG_BEFORE_TRACKING_START, "Pred začiatkom sledovania (Nastavenia): zobrazený, ako bol, nedá sa meniť.");
+        setValue(NM_L.MSG_FOOD_SEARCH_PLACEHOLDER, "Názov, značka, kategória alebo poznámka");
+        setValue(NM_L.MSG_FOOD_SEARCH_NUTRIENT_HINT, "Na 100 g (na jednotku pri doplnku).");
+        setValue(NM_L.MSG_FOOD_SEARCH_FORWARD_HINT, "Hľadá od prvého dňa vytvorenia ďalej, najstaršie prvé; bez toho späť od posledného dňa (inak od dneška), najnovšie prvé.");
+        setValue(NM_L.MSG_FOOD_SEARCH_FOUND, "Nájdené potraviny: %d.");
+        setValue(NM_L.MSG_FOOD_SEARCH_LIMIT, "Prvých %d nájdených potravín; zúžte hľadanie, aby ste videli zvyšok.");
+        setValue(NM_L.MSG_FOOD_FINDER_HINT, "Opíšte, čo hľadáte, napr. polievku z minulých Vianoc alebo koláč s poznámkou od babky");
+        setValue(NM_L.MSG_FOOD_FINDER_NONE, "Čo asistent nájde, sa zobrazí tu; kliknutím otvoríte.");
         setValue(NM_L.DESC_USERNAME, "Vaše meno: celé meno vášho účtu, inak prihlasovacie meno.");
         setValue(NM_L.DESC_LANGUAGE, "Jazyk rozhrania, v ktorom sa má odpovedať.");
         setValue(NM_L.DESC_TODAY, "Dnešný dátum.");

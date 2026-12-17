@@ -127,7 +127,10 @@ picture or PDF joins the message instead of going into the text. iOS asks once w
 ![The Foods tab](../../images/ios-foods.png)
 
 The tab **Foods** has three kinds under a switch: **Foods**, **Recipes** and **Supplements**, your own. Type in the search field to filter. The **magnifying glass** at the top left opens **All
-foods**: a search of everything, the food databases too. The **+** menu makes a **New food**, a **New recipe**, a **New supplement**, or **Foods from label photos** (the model makes foods from photos of a
+foods**: a search of everything, the food databases too. The **search menu** beside it searches your own foods of the kind shown:
+**Advanced search** (words of the name, brand, category or note, the category, the days made, a macronutrient's amount
+per 100 g, with a note only, back or forward, the newest first or by name) and **Find with AI** (describe what you are
+looking for and the model lists what fits, or asks; see [Searching your foods](../foods/index.md#searching-your-foods)). A food found opens on a tap. The **+** menu makes a **New food**, a **New recipe**, a **New supplement**, or **Foods from label photos** (the model makes foods from photos of a
 package and its label, like [in the web](../foods/custom-foods.md#foods-from-photos)). Swipe a row to the left to delete the food: it goes to the [trash](../trash.md).
 The arrows beside **+** sort the list: by **Name**, **Brand**, **Category**, **Energy**, **Created** or **Last modified**, and which
 way (*A to Z*, *Highest first*, *Newest first*...). Each kind keeps its own sort on the phone, also after the app is closed. **All foods**

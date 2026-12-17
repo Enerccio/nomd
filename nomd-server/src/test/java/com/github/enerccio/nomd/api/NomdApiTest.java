@@ -126,7 +126,10 @@ class NomdApiTest extends NomdTestBase {
         if (path.equals("/storage") || path.matches("/foods/[^/]+/storage(/.+)?")) {
             return "Storage";
         }
-        if (path.startsWith("/foods/search") || path.startsWith("/foods?")) {
+        if (path.equals("/assistant/find")) {
+            return "FindAnswer";
+        }
+        if (path.startsWith("/foods/search") || path.startsWith("/foods/find") || path.startsWith("/foods?")) {
             return "FoodSummary";
         }
         if (path.equals("/foods") || path.startsWith("/foods/") && !path.endsWith("/photo") || path.startsWith("/recipes/") && !path.equals("/recipes/preview") || path.equals("/recipes")) {
@@ -939,5 +942,40 @@ class NomdApiTest extends NomdTestBase {
             setting.setTrackingStart(null);
             settingService.save(setting);
         }
+    }
+
+    @Test
+    void theUsersFoodsAreFoundByTheirNotesAndByTheModel() throws Exception {
+        String tag = uniqueName("tag").replaceAll("[^A-Za-z0-9]", "");
+        String soup = ok("POST", "/foods", """
+                {"name": "Soup %s", "kind": "food", "category": "Soups", "notes": "Made for Christmas with grandma",
+                 "nutrients": [{"code": "energy", "value": 60}]}""".formatted(tag)).object().get("id").getAsString();
+        food("Bread " + tag, 250, 9);
+
+        JsonArray found = call("GET", "/foods/find", Map.of("q", tag + " christmas", "hasNote", "true"), null).array();
+        check("FoodSummary", found);
+        assertThat(found).hasSize(1);
+        assertThat(found.get(0).getAsJsonObject().get("id").getAsString()).isEqualTo(soup);
+        assertThat(found.get(0).getAsJsonObject().get("notes").getAsString()).contains("grandma");
+        assertThat(call("GET", "/foods/find", Map.of("q", tag, "kind", "recipe"), null).array()).isEmpty();
+        assertThat(call("GET", "/foods/find", Map.of("q", tag, "nutrient", "energy", "min", "100", "sort", "name"),
+                null).array()).hasSize(1);
+        assertThat(call("GET", "/foods/find", Map.of("from", "2026-02-01", "to", "2026-01-01"), null).status())
+                .isEqualTo(400);
+
+        // the model searches, then shows the soup
+        createAI();
+        llm.enqueue(MockLLMResponse.toolCall("search_my_foods", "{\"words\": \"christmas\", \"hasNote\": true}"));
+        llm.enqueue(MockLLMResponse.toolCall("show_foods", "{\"ids\": \"" + soup + "\"}"));
+        llm.enqueue(MockLLMResponse.text("Your Christmas soup."));
+        JsonObject answer = ok("POST", "/assistant/find", """
+                {"kinds": ["food", "supplement"], "messages": [{"role": "user", "text": "the soup for Christmas"}]}
+                """).object();
+        assertThat(answer.get("text").getAsString()).isEqualTo("Your Christmas soup.");
+        assertThat(answer.getAsJsonArray("foods")).hasSize(1);
+        assertThat(answer.getAsJsonArray("foods").get(0).getAsJsonObject().get("id").getAsString()).isEqualTo(soup);
+        // the model saw the soup's notes in the search
+        assertThat(llm.getCompletionRequests().get(1).getLastMessage().content()).contains("Soup " + tag)
+                .contains("grandma");
     }
 }

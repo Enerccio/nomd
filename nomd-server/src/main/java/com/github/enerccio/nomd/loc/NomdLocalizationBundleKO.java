@@ -385,6 +385,15 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_SORT_NAME, "이름");
         setValue(NM_L.LABEL_COPY_TO_TODAY, "오늘로 복사");
         setValue(NM_L.LABEL_COPY_TO_TODAY_PLANNED, "오늘로 계획으로 복사");
+        setValue(NM_L.LABEL_ADVANCED_SEARCH, "고급 검색");
+        setValue(NM_L.LABEL_FIND_WITH_AI, "AI로 찾기");
+        setValue(NM_L.LABEL_SEARCH_WORDS, "검색어");
+        setValue(NM_L.LABEL_MADE_FROM, "만든 날짜(부터)");
+        setValue(NM_L.LABEL_MADE_UNTIL, "만든 날짜(까지)");
+        setValue(NM_L.LABEL_HAS_NOTE, "메모 있음");
+        setValue(NM_L.LABEL_SORT_NEWEST, "최신순");
+        setValue(NM_L.LABEL_MADE, "만든 날짜");
+        setValue(NM_L.LABEL_FOUND_FOODS, "찾은 항목");
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "설치 제거됨");
         setValue(NM_L.ENUM_BUNDLE_STATE_INSTALLED, "설치됨");
         setValue(NM_L.ENUM_BUNDLE_STATE_RESOLVED, "해결됨");
@@ -744,6 +753,7 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.ERROR_CHEAT_NO_DEBT, "이 날 이전의 치팅밀이 이 날의 목표 열량을 낮추지 않습니다. 갚을 것이 없습니다.");
         setValue(NM_L.ERROR_REPLACE_FOOD, "음식을 바꾸지 못했습니다: %s");
         setValue(NM_L.ERROR_SEARCH_DAYS, "마지막 날이 첫날보다 앞입니다.");
+        setValue(NM_L.ERROR_FIND_FAILED, "찾지 못했습니다: %s");
 
         // --- MSG ---
         setValue(NM_L.MSG_EXTENSION_INSTALLED_SUCCESS, "확장 기능을 불러왔습니다.");
@@ -1052,6 +1062,13 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_COPIED_TO_TODAY, "기록 %d개를 오늘의 %s에 복사했습니다.");
         setValue(NM_L.MSG_COPIED_TO_TODAY_PLANNED, "기록 %d개를 오늘의 %s에 계획으로 복사했습니다.");
         setValue(NM_L.MSG_BEFORE_TRACKING_START, "추적 시작일(설정) 이전: 그때 그대로 표시되며 변경할 수 없습니다.");
+        setValue(NM_L.MSG_FOOD_SEARCH_PLACEHOLDER, "이름, 브랜드, 카테고리 또는 메모");
+        setValue(NM_L.MSG_FOOD_SEARCH_NUTRIENT_HINT, "100 g당(보충제는 1단위당).");
+        setValue(NM_L.MSG_FOOD_SEARCH_FORWARD_HINT, "만든 날짜(부터) 이후를 오래된 순으로 찾습니다. 끄면 만든 날짜(까지)(없으면 오늘)부터 거꾸로 최신순으로 찾습니다.");
+        setValue(NM_L.MSG_FOOD_SEARCH_FOUND, "식품 %d개를 찾았습니다.");
+        setValue(NM_L.MSG_FOOD_SEARCH_LIMIT, "처음 %d개의 식품입니다. 나머지를 보려면 검색 조건을 좁히세요.");
+        setValue(NM_L.MSG_FOOD_FINDER_HINT, "찾는 것을 설명하세요. 예: 지난 크리스마스에 만든 수프, 할머니 메모가 있는 케이크");
+        setValue(NM_L.MSG_FOOD_FINDER_NONE, "어시스턴트가 찾은 항목이 여기에 표시됩니다. 클릭하면 열립니다.");
         setValue(NM_L.DESC_USERNAME, "사용자의 이름: 계정의 전체 이름이며, 없으면 로그인 이름.");
         setValue(NM_L.DESC_LANGUAGE, "인터페이스 언어이자 답변에 사용할 언어.");
         setValue(NM_L.DESC_TODAY, "오늘 날짜.");

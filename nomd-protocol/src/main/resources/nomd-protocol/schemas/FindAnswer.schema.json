@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/FindAnswer.schema.json",
+  "title": "FindAnswer",
+  "description": "The model's answer (or its question) and the foods it shows, the best first.",
+  "type": "object",
+  "required": [
+    "text",
+    "foods"
+  ],
+  "properties": {
+    "text": {
+      "type": "string"
+    },
+    "foods": {
+      "type": "array",
+      "items": {
+        "$ref": "FoodSummary.schema.json"
+      }
+    }
+  }
+}

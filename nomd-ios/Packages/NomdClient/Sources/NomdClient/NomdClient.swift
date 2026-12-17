@@ -127,6 +127,38 @@ public actor NomdClient {
         ]))
     }
 
+    /// A search of the user's own foods; every part may be left out. `kinds` empty for every kind; `forward` searches
+    /// from `from` (else the first food) onwards, the oldest first, else back from `to` (else today); `sort` is "date"
+    /// (the newest first) or "name".
+    public struct FoodFind: Sendable, Equatable {
+        public var text = ""
+        public var kinds: [FoodKind] = []
+        public var category: String?
+        public var from: String?
+        public var to: String?
+        public var nutrient: String?
+        public var min: Double?
+        public var max: Double?
+        public var hasNote = false
+        public var forward = false
+        public var sort = "date"
+        public var limit = 200
+
+        public init() {}
+    }
+
+    /// The user's own foods the search finds (words of the name, brand, category, aliases or notes).
+    public func findFoods(_ search: FoodFind) async throws -> [FoodSummary] {
+        try await get("/foods/find" + query([
+            "q": search.text.trimmingCharacters(in: .whitespaces),
+            "kind": search.kinds.isEmpty ? nil : search.kinds.map(\.rawValue).joined(separator: ","),
+            "category": search.category, "from": search.from, "to": search.to, "nutrient": search.nutrient,
+            "min": search.min.map { String($0) }, "max": search.max.map { String($0) },
+            "hasNote": search.hasNote ? "true" : nil, "forward": search.forward ? "true" : nil, "sort": search.sort,
+            "limit": String(search.limit),
+        ]))
+    }
+
     /// Logs a food; without a connection kept to be sent later (`food` shows it on the day meanwhile).
     public func addEntry(_ day: String, _ entry: EntryInput, food: FoodSummary? = nil) async throws -> DiaryEntry {
         try await mutate(.addEntry, "POST", "/days/" + escaped(day) + "/entries", body: entry, day: day, food: food)
@@ -555,6 +587,11 @@ public actor NomdClient {
     /// Foods from label photos: the model finds or creates them.
     public func assistantFoods(_ request: FoodsRequest) async throws -> FoodsAnswer {
         try await call("POST", "/assistant/foods", body: request, timeout: Self.assistantTimeout)
+    }
+
+    /// A turn of finding the user's own foods from a description: the model's answer or question, and the foods it shows.
+    public func assistantFind(_ request: FindRequest) async throws -> FindAnswer {
+        try await call("POST", "/assistant/find", body: request, timeout: Self.assistantTimeout)
     }
 
     /// A turn of the recipe assistant: the recipe as the model changed it (not saved).

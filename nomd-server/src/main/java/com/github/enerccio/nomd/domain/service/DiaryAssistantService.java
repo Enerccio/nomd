@@ -188,6 +188,21 @@ public interface DiaryAssistantService {
                                BooleanSupplier cancelled) throws Exception;
 
     /** What reading cookware from photos gave: the model's answer and the pieces it saved. */
+    /** The model's answer to a search of the user's foods and the foods it shows, in its order. */
+    record FindAnswer(String text, List<Food> foods) {
+    }
+
+    /**
+     * A turn of finding the user's own foods from a description: the model searches them with its tools
+     * ({@link com.github.enerccio.nomd.domain.assistant.FoodFinderTools}), asks when the description is unclear and
+     * shows the foods that answer it.
+     *
+     * @param kinds the kinds searched (the custom foods: foods and supplements; the recipes)
+     */
+    FindAnswer findFoods(AI ai, java.util.Set<com.github.enerccio.nomd.domain.collections.FoodKind> kinds,
+                         List<LLMChatMessage> conversation, Progress progress, BooleanSupplier cancelled)
+            throws Exception;
+
     record CookwareAnswer(String text, List<Cookware> saved) {
     }
 

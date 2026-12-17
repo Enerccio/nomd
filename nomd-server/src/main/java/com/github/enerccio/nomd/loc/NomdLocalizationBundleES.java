@@ -385,6 +385,15 @@ public class NomdLocalizationBundleES extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_SORT_NAME, "Nombre");
         setValue(NM_L.LABEL_COPY_TO_TODAY, "Copiar a hoy");
         setValue(NM_L.LABEL_COPY_TO_TODAY_PLANNED, "Copiar a hoy, como planificado");
+        setValue(NM_L.LABEL_ADVANCED_SEARCH, "Búsqueda avanzada");
+        setValue(NM_L.LABEL_FIND_WITH_AI, "Buscar con IA");
+        setValue(NM_L.LABEL_SEARCH_WORDS, "Palabras");
+        setValue(NM_L.LABEL_MADE_FROM, "Creado desde");
+        setValue(NM_L.LABEL_MADE_UNTIL, "Creado hasta");
+        setValue(NM_L.LABEL_HAS_NOTE, "Con nota");
+        setValue(NM_L.LABEL_SORT_NEWEST, "Más recientes primero");
+        setValue(NM_L.LABEL_MADE, "Creado");
+        setValue(NM_L.LABEL_FOUND_FOODS, "Encontrados");
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Desinstalado");
         setValue(NM_L.ENUM_BUNDLE_STATE_INSTALLED, "Instalado");
         setValue(NM_L.ENUM_BUNDLE_STATE_RESOLVED, "Resuelto");
@@ -744,6 +753,7 @@ public class NomdLocalizationBundleES extends TextBundleBase<NM_L> {
         setValue(NM_L.ERROR_CHEAT_NO_DEBT, "Ninguna comida libre anterior reduce el presupuesto de este día: no hay nada que devolver.");
         setValue(NM_L.ERROR_REPLACE_FOOD, "No se pudo reemplazar el alimento: %s");
         setValue(NM_L.ERROR_SEARCH_DAYS, "El último día es anterior al primero.");
+        setValue(NM_L.ERROR_FIND_FAILED, "No se encontró nada: %s");
 
         // --- MSG ---
         setValue(NM_L.MSG_EXTENSION_INSTALLED_SUCCESS, "Extensión cargada correctamente.");
@@ -1052,6 +1062,13 @@ public class NomdLocalizationBundleES extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_COPIED_TO_TODAY, "%d entradas copiadas al grupo %s de hoy.");
         setValue(NM_L.MSG_COPIED_TO_TODAY_PLANNED, "%d entradas copiadas como planificadas al grupo %s de hoy.");
         setValue(NM_L.MSG_BEFORE_TRACKING_START, "Antes del inicio del seguimiento (Ajustes): se muestra como fue, no se puede cambiar.");
+        setValue(NM_L.MSG_FOOD_SEARCH_PLACEHOLDER, "Nombre, marca, categoría o nota");
+        setValue(NM_L.MSG_FOOD_SEARCH_NUTRIENT_HINT, "Por 100 g (por unidad en un suplemento).");
+        setValue(NM_L.MSG_FOOD_SEARCH_FORWARD_HINT, "Busca desde el primer día de creación en adelante, los más antiguos primero; sin ello, hacia atrás desde el último día (si no, hoy), los más recientes primero.");
+        setValue(NM_L.MSG_FOOD_SEARCH_FOUND, "%d alimentos encontrados.");
+        setValue(NM_L.MSG_FOOD_SEARCH_LIMIT, "Los primeros %d alimentos encontrados; acota la búsqueda para ver el resto.");
+        setValue(NM_L.MSG_FOOD_FINDER_HINT, "Describe lo que buscas, p. ej. la sopa que hice la última Navidad o el pastel con una nota de la abuela");
+        setValue(NM_L.MSG_FOOD_FINDER_NONE, "Lo que encuentre el asistente aparece aquí; haz clic para abrirlo.");
         setValue(NM_L.DESC_USERNAME, "Tu nombre: el nombre completo de tu cuenta o, si no, el nombre de usuario.");
         setValue(NM_L.DESC_LANGUAGE, "El idioma de la interfaz, el que se debe usar para responder.");
         setValue(NM_L.DESC_TODAY, "La fecha de hoy.");

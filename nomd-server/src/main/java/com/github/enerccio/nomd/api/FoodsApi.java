@@ -65,6 +65,9 @@ public class FoodsApi implements NomdApi.Area {
                         + "their use-by day or thrown away, as the diary searches)", this::search)
                 .getList("/foods/barcode/{code}", "The foods with a barcode", this::barcode)
                 .getList("/foods", "The user's own foods (kind: food, recipe, supplement)", this::own)
+                .getList("/foods/find", "Finds the user's own foods by words (of the name, brand, category, aliases or notes), "
+                        + "kinds, category, days made, a nutrient's amount per 100 g and notes, back or forward; the "
+                        + "newest first, or by name", this::find)
                 .get("/foods/names", "The categories and brands the user's foods have", this::names)
                 .get("/foods/{food}", "A food whole, a recipe with its ingredients", call ->
                         ApiJson.ok(views.food(views.food(call.parameter("food")))))
@@ -126,6 +129,47 @@ public class FoodsApi implements NomdApi.Area {
         }
         foods.sort(Comparator.comparing(f -> f.getName() == null ? "" : f.getName().toLowerCase(java.util.Locale.ROOT)));
         return ApiJson.ok(ApiJson.array(foods, views::foodSummary));
+    }
+
+    /** The user's own foods of a search (see {@link FoodService.OwnSearch}). */
+    private ApiResponse find(ApiCall call) throws Exception {
+        var request = call.request();
+        java.util.Set<FoodKind> kinds = java.util.EnumSet.noneOf(FoodKind.class);
+        String kindText = blank(request.query("kind"));
+        if (kindText != null) {
+            for (String kind : kindText.split("[,\\s]+")) {
+                kinds.add(ApiJson.enumOf(FoodKind.class, kind));
+            }
+        }
+        String nutrientCode = blank(request.query("nutrient"));
+        Nutrient nutrient = nutrientCode == null ? null : Nutrient.ofCode(nutrientCode);
+        if (nutrientCode != null && nutrient == null) {
+            throw new IllegalArgumentException("No nutrient " + nutrientCode);
+        }
+        String limit = blank(request.query("limit"));
+        List<Food> foods = foodService.searchOwn(new FoodService.OwnSearch(blank(request.query("q")), kinds,
+                blank(request.query("category")), dayOrNull(request.query("from")), dayOrNull(request.query("to")),
+                nutrient, number(request.query("min")), number(request.query("max")),
+                "true".equals(request.query("hasNote")), "true".equals(request.query("forward")),
+                "name".equals(request.query("sort")),
+                limit == null ? 100 : Math.max(1, Math.min(500, Integer.parseInt(limit)))));
+        return ApiJson.ok(ApiJson.array(foods, views::foodSummary));
+    }
+
+    private static String blank(String text) {
+        return text == null || text.isBlank() ? null : text.strip();
+    }
+
+    private static java.time.LocalDate dayOrNull(String text) {
+        return blank(text) == null ? null : ApiJson.day(text.strip());
+    }
+
+    private static Double number(String text) {
+        try {
+            return blank(text) == null ? null : Double.valueOf(text.strip());
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException("Not a number: " + text);
+        }
     }
 
     private ApiResponse names(ApiCall call) throws Exception {

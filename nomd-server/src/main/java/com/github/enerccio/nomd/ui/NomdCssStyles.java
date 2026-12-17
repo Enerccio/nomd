@@ -334,6 +334,10 @@ public final class NomdCssStyles {
     public static final String DIARY_SEARCH_FIELDS = "diary-search-fields";
     public static final String DIARY_SEARCH_SUMMARY = "diary-search-summary";
     public static final String DIARY_SEARCH_RESULTS = "diary-search-results";
+    public static final String FOOD_FINDER_DIALOG = "food-finder-dialog";
+    public static final String FOOD_FINDER_MESSAGES = "food-finder-messages";
+    public static final String FOOD_FINDER_INPUT = "food-finder-input";
+    public static final String FOOD_FINDER_RESULTS = "food-finder-results";
     public static final String RECIPE_CONTAINER = "recipe-container";
     public static final String RECIPE_CONTAINER_ITEM = "recipe-container-item";
     public static final String NUTRIENT_ESTIMATE_DIALOG = "nutrient-estimate-dialog";

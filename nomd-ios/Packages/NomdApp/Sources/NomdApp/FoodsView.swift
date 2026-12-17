@@ -18,7 +18,7 @@ struct FoodsView: View {
     @AppStorage("sort.supplements") private var supplementSort = FoodOrder(.name).stored
 
     enum Sheet: String, Identifiable {
-        case food, supplement, recipe, photos, search
+        case food, supplement, recipe, photos, search, advanced, finder
         var id: String { rawValue }
     }
 
@@ -57,6 +57,15 @@ struct FoodsView: View {
                     Button { sheet = .search } label: { Image(systemName: "magnifyingglass") }
                         .accessibilityLabel("All foods")
                 }
+                ToolbarItem(placement: .topBarLeading) {
+                    Menu {
+                        Button { sheet = .advanced } label: { Label("Advanced search", systemImage: "line.3.horizontal.decrease.circle") }
+                        Button { sheet = .finder } label: { Label("Find with AI", systemImage: "sparkles") }
+                    } label: {
+                        Image(systemName: "text.magnifyingglass")
+                    }
+                    .accessibilityLabel("Search my foods")
+                }
                 ToolbarItem(placement: .primaryAction) {
                     SortMenu(order: order, keys: kind == .recipe ? [.name, .category, .energy, .created, .modified]
                              : [.name, .brand, .category, .energy, .created, .modified])
@@ -82,6 +91,8 @@ struct FoodsView: View {
                 case .recipe: RecipeEditorView(recipe: nil)
                 case .photos: FoodsFromPhotosView()
                 case .search: FoodBrowserView()
+                case .advanced: FoodAdvancedSearchView(kind: kind)
+                case .finder: FoodFinderView(kind: kind)
                 }
             }
         }

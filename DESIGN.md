@@ -770,6 +770,15 @@ Extensions) and nomd's Food databases; **Update** works with the update watcher 
   databases (`FoodServiceImpl.nameFirst`), so a one-word search finds the food before recipes that only contain it. The food tables (Recipes, Custom foods, Food database) sort by
   any column and keep each table's sort in the user's settings (`UserSetting.foodSorts`); the search does not follow
   them (a table sort by energy or brand does not help typing).
+- **Searching one's own foods** (Custom foods and Recipes, web and iPhone): the advanced search
+  (`FoodService.searchOwn`, `GET /foods/find`) takes words that must all be in the name (or a translation), brand,
+  category, aliases or notes (diacritics and case aside), the kinds, a category, the days made (`creation`), a
+  nutrient's amount per 100 g and with notes only; back from the last day (else today) the newest first, or forward
+  from the first the oldest first, the limit counted in that direction, then by day or by name. **Find with AI**
+  (`DiaryAssistantService.findFoods`, `DiaryPrompts.FOOD_FINDER`, `FoodFinderTools`, `POST /assistant/find`) is a
+  conversation: the model searches with that search, looks into foods with `food`, asks when the description is
+  unclear, and shows the foods that answer it with `show_foods` (only the user's own of the kinds searched); the
+  conversation stays in the window.
 - The **table** (a TreeGrid): Biometrics first (only biometrics; the day's biometrics are those of the calendar day,
   since Garmin's daily values are stamped at midnight), then Exercise, then the user's groups, then Other
   (always there: entries of a removed or unknown group show in it), then Supplements when the day has a stack planned
@@ -1282,7 +1291,7 @@ tests, `mvn -Pswift`), `NomdClient` (the HTTP client, an actor; the session in t
   label photos, the recipe assistant beside the recipe editor; each takes PDFs from Files too (sent as their text).
   Every photo menu has Paste: the clipboard's pictures (and PDFs, where PDFs are taken). The chats' text field
   (`ChatTextField`, a UITextView: SwiftUI's field pastes text only) pastes pictures and PDFs into the message too.
-- **Foods**: search and own foods, a food's page with its values and photo, new and edited own foods, recipes by weight
+- **Foods**: search and own foods (with the advanced search and Find with AI), a food's page with its values and photo, new and edited own foods, recipes by weight
   (ingredients, final weight also in a container, portions, the server's preview); a missing ingredient is made from
   the ingredient picker, by hand or from label photos, and picked.
 - **Statistics** (with the **Reviews** of weeks, months or days: asking for one, reading and deleting them), **Supplements** (stacks with days, time and items), **Kitchenware** (pieces with their weights and

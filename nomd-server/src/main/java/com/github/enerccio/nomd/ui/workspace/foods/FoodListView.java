@@ -111,6 +111,8 @@ public class FoodListView {
             locals = {@APILocals(name = "layout", type = VerticalLayout.class),
                     @APILocals(name = "top", type = HorizontalLayout.class),
                     @APILocals(name = "create", type = Button.class),
+                    @APILocals(name = "advanced", type = Button.class),
+                    @APILocals(name = "finder", type = Button.class),
                     @APILocals(name = "supplement", type = Button.class),
                     @APILocals(name = "fromPhotos", type = Button.class),
                     @APILocals(name = "estimate", type = Button.class),
@@ -170,6 +172,14 @@ public class FoodListView {
             Button create = new Button(loc.getValue(section == FoodSection.RECIPES ? NM_L.LABEL_NEW_RECIPE
                     : NM_L.LABEL_NEW_FOOD), VaadinIcon.PLUS.create(), e -> open(newFood()));
             top.add(create);
+            // the search of every detail (the notes too), and the language model's search from a description
+            Button advanced = new Button(VaadinIcon.SEARCH_PLUS.create(),
+                    e -> new FoodSearchDialog(section, this::open).open());
+            advanced.setTooltipText(loc.getValue(NM_L.LABEL_ADVANCED_SEARCH));
+            advanced.setAriaLabel(loc.getValue(NM_L.LABEL_ADVANCED_SEARCH));
+            Button finder = new Button(loc.getValue(NM_L.LABEL_FIND_WITH_AI), VaadinIcon.COMMENTS_O.create(),
+                    e -> new FoodFinderDialog(section, this::open).open());
+            top.add(advanced, finder);
         }
         if (section == FoodSection.CUSTOM_FOODS) {
             kindFilter = new Select<>();

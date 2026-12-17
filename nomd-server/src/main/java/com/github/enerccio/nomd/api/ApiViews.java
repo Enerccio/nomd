@@ -118,6 +118,9 @@ public class ApiViews {
         ApiJson.put(json, "lastPortion", food.getLastPortion());
         json.addProperty("hasPhoto", food.getPhoto() != null);
         ApiJson.put(json, "category", food.getCategory());
+        if (!food.isShared() && food.getNotes() != null && !food.getNotes().isBlank()) {
+            json.addProperty("notes", food.getNotes().strip());
+        }
         if (food.isRecipe() && !food.isShared() && food.getId() != null) {
             try {
                 Batch storage = batchService.storage(food);

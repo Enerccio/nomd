@@ -111,6 +111,22 @@ paths:
           content:
             application/json: {schema: {$ref: "#/components/schemas/StorageAnswer"}}
         default: {$ref: "#/components/responses/Error"}
+  /assistant/find:
+    post:
+      tags: [Assistant]
+      summary: "A turn of finding the user's own foods from a description: the model's answer or question, and the foods it shows"
+      security: [{bearer: [write]}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/FindRequest"}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/FindAnswer"}}
+        default: {$ref: "#/components/responses/Error"}
   /assistant/foods:
     post:
       tags: [Assistant]
@@ -881,6 +897,78 @@ paths:
           required: true
           schema: {type: string}
           description: "A barcode"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {type: array, items: {$ref: "#/components/schemas/FoodSummary"}}}
+        default: {$ref: "#/components/responses/Error"}
+  /foods/find:
+    get:
+      tags: [Foods]
+      summary: "Finds the user's own foods by words (of the name, brand, category, aliases or notes), kinds, category, days made, a nutrient's amount per 100 g and notes, back or forward; the newest first, or by name"
+      security: [{bearer: [read]}]
+      parameters:
+        - name: q
+          in: query
+          required: false
+          schema: {type: string}
+          description: "Words that must all be in the name, brand, category, aliases or notes"
+        - name: kind
+          in: query
+          required: false
+          schema: {type: string}
+          description: "The kinds searched, separated by commas (food, supplement, recipe); none for every kind"
+        - name: category
+          in: query
+          required: false
+          schema: {type: string}
+          description: "The category (case does not matter)"
+        - name: from
+          in: query
+          required: false
+          schema: {type: string}
+          description: "The first day made, an ISO date"
+        - name: to
+          in: query
+          required: false
+          schema: {type: string}
+          description: "The last day made (included), an ISO date"
+        - name: nutrient
+          in: query
+          required: false
+          schema: {type: string}
+          description: "A nutrient's code (energy, protein, carbs, fat, ...) whose amount per 100 g is between min and max"
+        - name: min
+          in: query
+          required: false
+          schema: {type: number}
+          description: "The least of the nutrient, in its unit"
+        - name: max
+          in: query
+          required: false
+          schema: {type: number}
+          description: "The most of the nutrient, in its unit"
+        - name: hasNote
+          in: query
+          required: false
+          schema: {type: boolean}
+          description: "Only the foods with notes"
+        - name: forward
+          in: query
+          required: false
+          schema: {type: boolean}
+          description: "Searches from from (else the first food) onwards, the oldest first; without it back from to (else today)"
+        - name: sort
+          in: query
+          required: false
+          schema: {type: string}
+          description: "date (the newest first, the default) or name"
+        - name: limit
+          in: query
+          required: false
+          schema: {type: integer}
+          description: "The most foods found, in the direction searched (default 100, at most 500)"
       responses:
         "200":
           description: OK
@@ -1971,6 +2059,10 @@ components:
       $ref: "schemas/Exercise.schema.json"
     ExerciseInput:
       $ref: "schemas/ExerciseInput.schema.json"
+    FindAnswer:
+      $ref: "schemas/FindAnswer.schema.json"
+    FindRequest:
+      $ref: "schemas/FindRequest.schema.json"
     Food:
       $ref: "schemas/Food.schema.json"
     FoodInput:

@@ -20,6 +20,8 @@ Above the list:
 |---|---|
 | **Filter** | narrows the list to the foods whose name or brand has the words you type |
 | **All kinds** | a choice: **All kinds**, **Food** or **Supplement** |
+| **Advanced search** | the magnifying glass with a plus: a search by words (the note too), type, category, days made, a macronutrient's amount and notes, see [Searching your foods](index.md#searching-your-foods) |
+| **Find with AI** | describe the food you are looking for and the language model finds it, see [Searching your foods](index.md#searching-your-foods) |
 | **New food** | starts an empty food |
 | **New supplement** | starts an empty supplement, whose values are per unit (a tablet, a capsule), see [Supplements](../supplements.md) |
 | **Foods from photos** | makes foods from photos of packages and labels, see [below](#foods-from-photos) |

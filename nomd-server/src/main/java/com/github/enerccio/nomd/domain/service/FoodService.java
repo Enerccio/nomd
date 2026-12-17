@@ -2,6 +2,7 @@ package com.github.enerccio.nomd.domain.service;
 
 import com.github.enerccio.llm.commons.domain.model.impl.Resource;
 import com.github.enerccio.llm.commons.domain.service.ExtendableService;
+import com.github.enerccio.nomd.domain.collections.FoodKind;
 import com.github.enerccio.nomd.domain.collections.Nutrient;
 import com.github.enerccio.nomd.domain.importer.ImportedFood;
 import com.github.enerccio.nomd.domain.model.impl.DiaryEntry;
@@ -131,6 +132,31 @@ public interface FoodService extends ExtendableService<Food, FoodRepository> {
 
     /** The food's photo, {@code null} when it has none (or it is gone). */
     Resource photo(Food food) throws Exception;
+
+    /**
+     * A search of the user's own foods, supplements and recipes. Every part may be left out ({@code null}).
+     *
+     * @param text     words that must all be in the food's name (or a translation of it), brand, category, aliases or
+     *                 notes (case and diacritics do not matter)
+     * @param kinds    the kinds searched; empty or {@code null} for every kind
+     * @param category the category (case does not matter)
+     * @param from     the first day the food was created on
+     * @param to       the last day it was created on (included)
+     * @param nutrient a nutrient the food must have between {@code min} and {@code max} per 100 g (per unit for a
+     *                 supplement), in the nutrient's unit
+     * @param hasNote  only the foods with notes
+     * @param forward  searched from {@code from} (else the first food) onwards, the oldest first; else back from
+     *                 {@code to} (else today), the newest first
+     * @param byName   the results by name; else by the day created, the newest first
+     * @param limit    the most foods found (from the start, in the direction searched)
+     */
+    record OwnSearch(String text, java.util.Set<FoodKind> kinds, String category, java.time.LocalDate from,
+                     java.time.LocalDate to, Nutrient nutrient, Double min, Double max, boolean hasNote,
+                     boolean forward, boolean byName, int limit) {
+    }
+
+    /** The user's own foods that match the search, sorted as it asks. */
+    List<Food> searchOwn(OwnSearch search) throws Exception;
 
     /** The food's values, per 100 g (per unit for a supplement), in catalog order. */
     Map<Nutrient, Double> getNutrients(Food food) throws Exception;

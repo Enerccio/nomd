@@ -14,7 +14,8 @@ the finished dish weighs**, and the nutrients of every gram follow from those tw
 
 **Recipes** lists your recipes with **Name**, **Brand**, **Category**, **kcal / 100 g** (of the cooked dish), **Created** and
 **Last Modified**, as [Custom foods](custom-foods.md#the-list) does. **Filter** narrows the list and **New recipe** starts an
-empty one. A click on a row opens the recipe.
+empty one. **Advanced search** and **Find with AI** find a recipe by its words and note, days made, values, or a
+description, see [Searching your foods](index.md#searching-your-foods). A click on a row opens the recipe.
 
 ## A recipe's view
 

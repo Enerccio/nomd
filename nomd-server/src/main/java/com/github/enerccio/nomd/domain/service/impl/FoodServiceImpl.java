@@ -617,6 +617,80 @@ public class FoodServiceImpl extends ExtendableServiceImpl<Food, FoodRepository>
 
     @Override
     @CommonTxReadOnly
+    public List<Food> searchOwn(OwnSearch search) throws Exception {
+        if (search.from() != null && search.to() != null && search.to().isBefore(search.from())) {
+            throw new IllegalArgumentException("The last day is before the first");
+        }
+        List<String> words = words(search.text());
+        String category = search.category() == null || search.category().isBlank() ? null
+                : search.category().strip().toLowerCase(java.util.Locale.ROOT);
+        java.time.ZoneId zone = java.time.ZoneId.systemDefault();
+        List<Food> found = new ArrayList<>();
+        for (Food food : findAllForUser()) {
+            if (food.isDeleted() || search.kinds() != null && !search.kinds().isEmpty()
+                    && !search.kinds().contains(food.getKind())) {
+                continue;
+            }
+            if (category != null && (food.getCategory() == null
+                    || !food.getCategory().strip().toLowerCase(java.util.Locale.ROOT).equals(category))) {
+                continue;
+            }
+            if (search.hasNote() && (food.getNotes() == null || food.getNotes().isBlank())) {
+                continue;
+            }
+            java.time.LocalDate created = food.getCreation() == null ? null
+                    : food.getCreation().toInstant().atZone(zone).toLocalDate();
+            if ((search.from() != null || search.to() != null) && created == null
+                    || search.from() != null && created.isBefore(search.from())
+                    || search.to() != null && created.isAfter(search.to())) {
+                continue;
+            }
+            if (!words.isEmpty()) {
+                String text = plain(String.join(" ", food.getName() == null ? "" : food.getName(),
+                        String.join(" ", food.getTranslatedNames().values()),
+                        food.getBrand() == null ? "" : food.getBrand(),
+                        food.getCategory() == null ? "" : food.getCategory(),
+                        food.getAliases() == null ? "" : String.join(" ", food.getAliases()),
+                        food.getNotes() == null ? "" : food.getNotes()));
+                if (!words.stream().allMatch(text::contains)) {
+                    continue;
+                }
+            }
+            if (search.nutrient() != null && (search.min() != null || search.max() != null)) {
+                Double value = getNutrients(food).get(search.nutrient());
+                if (value == null || search.min() != null && value < search.min()
+                        || search.max() != null && value > search.max()) {
+                    continue;
+                }
+            }
+            found.add(food);
+        }
+        // the limit counts from the start, in the direction searched
+        Comparator<Food> oldestFirst = Comparator.comparing(Food::getCreation,
+                Comparator.nullsFirst(Comparator.naturalOrder()));
+        found.sort(search.forward() ? oldestFirst : oldestFirst.reversed());
+        if (search.limit() > 0 && found.size() > search.limit()) {
+            found = new ArrayList<>(found.subList(0, search.limit()));
+        }
+        if (search.byName()) {
+            found.sort(Comparator.comparing((Food food) -> food.getName() == null ? ""
+                    : plain(food.getName())).thenComparing(oldestFirst.reversed()));
+        } else {
+            found.sort(oldestFirst.reversed());
+        }
+        return found;
+    }
+
+    /** The words of a search, plain (no case, no diacritics). */
+    private static List<String> words(String text) {
+        if (text == null || text.isBlank()) {
+            return List.of();
+        }
+        return java.util.Arrays.stream(plain(text).split("\\s+")).filter(word -> !word.isEmpty()).toList();
+    }
+
+    @Override
+    @CommonTxReadOnly
     public Map<Nutrient, Double> getNutrients(Food food) throws Exception {
         Map<Nutrient, Double> values = new EnumMap<>(Nutrient.class);
         if (food != null && food.getId() == null && food.getSourceId() != null) {

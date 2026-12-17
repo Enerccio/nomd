@@ -50,7 +50,7 @@ public class DiarySearchDialog extends Dialog {
     static final int LIMIT = 200;
 
     /** The nutrients searched by their amount: the macronutrients. */
-    static final List<Nutrient> NUTRIENTS = List.of(Nutrient.ENERGY, Nutrient.PROTEIN, Nutrient.CARBS, Nutrient.FAT,
+    public static final List<Nutrient> NUTRIENTS = List.of(Nutrient.ENERGY, Nutrient.PROTEIN, Nutrient.CARBS, Nutrient.FAT,
             Nutrient.FIBER, Nutrient.SUGARS);
 
     /** The meal of the select that stands for any meal. */

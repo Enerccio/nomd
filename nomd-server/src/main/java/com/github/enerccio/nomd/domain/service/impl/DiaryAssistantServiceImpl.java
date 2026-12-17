@@ -21,6 +21,7 @@ import com.github.enerccio.llm.commons.domain.traits.CommonTx;
 import com.github.enerccio.llm.commons.domain.traits.NoTx;
 import com.github.enerccio.llm.commons.loc.Localization;
 import com.github.enerccio.nomd.domain.assistant.CookwareTools;
+import com.github.enerccio.nomd.domain.assistant.FoodFinderTools;
 import com.github.enerccio.nomd.domain.assistant.DiaryPrompts;
 import com.github.enerccio.nomd.domain.assistant.LabTools;
 import com.github.enerccio.nomd.domain.assistant.DiaryTemplateData;
@@ -99,6 +100,7 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.HashMap;
+import java.util.EnumSet;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.Map;
@@ -508,6 +510,140 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
         String text = converse(ai, payload, inferenceServices.getFunctionRegistry().bind(CookwareTools.class, tools),
                 progress, cancelled);
         return new CookwareAnswer(text, saved);
+    }
+
+    @Override
+    @NoTx
+    public FindAnswer findFoods(AI ai, Set<FoodKind> kinds, List<LLMChatMessage> conversation, Progress progress,
+                                BooleanSupplier cancelled) throws Exception {
+        if (ai == null) {
+            throw new IllegalArgumentException("Finding foods needs a model");
+        }
+        Set<FoodKind> searched = kinds == null || kinds.isEmpty() ? EnumSet.allOf(FoodKind.class) : EnumSet.copyOf(kinds);
+        List<LLMChatMessage> payload = new ArrayList<>();
+        payload.add(LLMChatMessage.of(LLMRole.SYSTEM, render(DiaryPrompts.FOOD_FINDER,
+                data(setting().dayOf(LocalDateTime.now()), List.of())) + "\n\nThe user searches their own "
+                + searched.stream().map(kind -> switch (kind) {
+                    case FOOD -> "foods";
+                    case SUPPLEMENT -> "supplements";
+                    case RECIPE -> "recipes";
+                }).collect(java.util.stream.Collectors.joining(" and ")) + "."));
+        payload.addAll(turns(conversation));
+        FinderTools tools = new FinderTools(searched);
+        String text = converse(ai, payload, inferenceServices.getFunctionRegistry().bind(FoodFinderTools.class, tools),
+                progress, cancelled);
+        return new FindAnswer(text, List.copyOf(tools.shown));
+    }
+
+    /** The food finder's tools: the search of the user's own foods of the kinds searched, and the list shown. */
+    private final class FinderTools implements FoodFinderTools {
+
+        private final Set<FoodKind> kinds;
+        private final Tools lookups = new Tools(List.of());
+        private final List<Food> shown = new ArrayList<>();
+
+        private FinderTools(Set<FoodKind> kinds) {
+            this.kinds = kinds;
+        }
+
+        @Override
+        public void searchMyFoods(FunctionContinuation continuation, String words, String kind, String category,
+                                  String from, String to, String nutrient, Double min, Double max, Boolean hasNote,
+                                  Boolean forward, String sort, Integer limit) {
+            lookups.run(continuation, "search_my_foods", () -> {
+                Set<FoodKind> searched = kinds;
+                if (kind != null && !kind.isBlank()) {
+                    FoodKind one = FoodKind.valueOf(kind.strip().toUpperCase(Locale.ROOT));
+                    if (!kinds.contains(one)) {
+                        return "Error: the search is not about " + kind.strip() + "s.";
+                    }
+                    searched = EnumSet.of(one);
+                }
+                int most = limit == null || limit <= 0 ? 50 : Math.min(limit, 200);
+                List<Food> found = foodService.searchOwn(new FoodService.OwnSearch(words, searched, category,
+                        blankDay(from), blankDay(to), nutrient == null || nutrient.isBlank() ? null : nutrientOf(nutrient),
+                        min, max, Boolean.TRUE.equals(hasNote), Boolean.TRUE.equals(forward),
+                        sort != null && sort.strip().equalsIgnoreCase("name"), most));
+                if (found.isEmpty()) {
+                    return "No food matches.";
+                }
+                StringBuilder text = new StringBuilder(found.size() >= most ? "The first " + most + " found"
+                        : found.size() + " found").append(":\n");
+                for (Food food : found) {
+                    text.append(finderLine(food)).append('\n');
+                }
+                return text.toString().strip();
+            });
+        }
+
+        @Override
+        public void categories(FunctionContinuation continuation) {
+            lookups.run(continuation, "categories", () -> {
+                Map<String, Integer> counts = new java.util.TreeMap<>(String.CASE_INSENSITIVE_ORDER);
+                for (Food food : foodService.searchOwn(new FoodService.OwnSearch(null, kinds, null, null, null, null,
+                        null, null, false, false, false, 0))) {
+                    String name = food.getCategory() == null || food.getCategory().isBlank() ? "(none)"
+                            : food.getCategory().strip();
+                    counts.merge(name, 1, Integer::sum);
+                }
+                return counts.isEmpty() ? "No foods." : counts.entrySet().stream()
+                        .map(e -> e.getKey() + ": " + e.getValue()).collect(java.util.stream.Collectors.joining("\n"));
+            });
+        }
+
+        @Override
+        public void food(FunctionContinuation continuation, String id) {
+            lookups.food(continuation, id);
+        }
+
+        @Override
+        public void showFoods(FunctionContinuation continuation, String ids) {
+            lookups.run(continuation, "show_foods", () -> {
+                List<Food> foods = new ArrayList<>();
+                List<String> unknown = new ArrayList<>();
+                for (String id : ids == null ? new String[0] : ids.split("[,;\\s]+")) {
+                    if (id.isBlank()) {
+                        continue;
+                    }
+                    Food food = lookUp(id);
+                    // only the user's own foods of the kinds searched
+                    if (food == null || food.isShared() || food.isDeleted() || !kinds.contains(food.getKind())) {
+                        unknown.add(id.strip());
+                    } else if (!foods.contains(food)) {
+                        foods.add(food);
+                    }
+                }
+                shown.clear();
+                shown.addAll(foods);
+                return "Shown " + foods.size() + " foods." + (unknown.isEmpty() ? ""
+                        : " Not the user's foods searched, left out: " + String.join(", ", unknown) + ".");
+            });
+        }
+    }
+
+    /** A food in a line of the finder's search: id, name, brand, category, day made, main values, notes. */
+    private String finderLine(Food food) throws Exception {
+        StringBuilder text = new StringBuilder("- ").append(label(food));
+        if (food.getCreation() != null) {
+            text.append(", made ").append(food.getCreation().toInstant().atZone(java.time.ZoneId.systemDefault())
+                    .toLocalDate());
+        }
+        Map<Nutrient, Double> values = foodService.getNutrients(food);
+        String basis = food.isPerUnit() ? "per unit" : "per 100 g";
+        List<String> main = new ArrayList<>();
+        for (Nutrient nutrient : List.of(Nutrient.ENERGY, Nutrient.PROTEIN, Nutrient.CARBS, Nutrient.FAT)) {
+            Double value = values.get(nutrient);
+            if (value != null) {
+                main.add(num(value) + (nutrient == Nutrient.ENERGY ? " kcal" : " g " + nutrient.getCode()));
+            }
+        }
+        if (!main.isEmpty()) {
+            text.append("; ").append(basis).append(": ").append(String.join(", ", main));
+        }
+        if (food.getNotes() != null && !food.getNotes().isBlank()) {
+            text.append("; notes: ").append(StringUtils.abbreviate(food.getNotes().strip().replace('\n', ' '), 160));
+        }
+        return text.toString();
     }
 
     /** The photos the model named ("1,3", counted from 1), all of them when it named none it has. */

@@ -49,6 +49,23 @@ section:
 - [Custom foods](custom-foods.md): a food's whole view, entering a label, saving, supplements and foods from photos.
 - [Recipes](recipes.md): ingredients, final weight, portions and the recipe assistant.
 
+## Searching your foods
+
+**Custom foods** and **Recipes** have two more ways to find one of your own, beside **Filter**:
+
+- **Advanced search** (the magnifying glass with a plus) searches by every detail: **Words** that must all be in the
+  name, brand, category, aliases or the note, **Type** (Custom foods: food or supplement), **Category**, **Made from** and
+  **Made until** (the days the food was made), **Amount of** a macronutrient per 100 g (per unit of a supplement) with
+  **At least** and **At most**, and **Has a note**. It searches back from the last day (else today), the newest first;
+  **Search forward** searches from the first day onwards, the oldest first. **Sort by** shows the foods found the
+  **Newest first** or by **Name**. Up to 300 are shown; a click opens one.
+- **Find with AI** is a conversation with your [language model](../language-models.md): describe what you are looking
+  for (*the soup I made last Christmas*, *a cake with a note from grandma*, *something with lots of protein*). It
+  searches your foods by their words, notes, categories, days and values, looks into the likely ones, and lists the ones
+  that answer under the conversation, saying why. When your description could mean many things, or nothing fits, it
+  asks for a detail (roughly when you made it, a word of its name, what was in it); answer and it searches again.
+  A click on a food opens it. It never makes up foods or values: everything it shows is from your foods.
+
 ## A food that is open
 
 When you leave a food that has unsaved changes (by the arrow, or by opening another food), nomd asks: **Discard Changes**,

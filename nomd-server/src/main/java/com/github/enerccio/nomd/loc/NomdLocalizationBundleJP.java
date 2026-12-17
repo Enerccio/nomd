@@ -385,6 +385,15 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_SORT_NAME, "名前");
         setValue(NM_L.LABEL_COPY_TO_TODAY, "今日へコピー");
         setValue(NM_L.LABEL_COPY_TO_TODAY_PLANNED, "今日へ予定としてコピー");
+        setValue(NM_L.LABEL_ADVANCED_SEARCH, "詳細検索");
+        setValue(NM_L.LABEL_FIND_WITH_AI, "AIで探す");
+        setValue(NM_L.LABEL_SEARCH_WORDS, "キーワード");
+        setValue(NM_L.LABEL_MADE_FROM, "作成日(から)");
+        setValue(NM_L.LABEL_MADE_UNTIL, "作成日(まで)");
+        setValue(NM_L.LABEL_HAS_NOTE, "メモあり");
+        setValue(NM_L.LABEL_SORT_NEWEST, "新しい順");
+        setValue(NM_L.LABEL_MADE, "作成日");
+        setValue(NM_L.LABEL_FOUND_FOODS, "見つかったもの");
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "アンインストール済み");
         setValue(NM_L.ENUM_BUNDLE_STATE_INSTALLED, "インストール済み");
         setValue(NM_L.ENUM_BUNDLE_STATE_RESOLVED, "解決済み");
@@ -744,6 +753,7 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.ERROR_CHEAT_NO_DEBT, "この日より前のチートミールはこの日の目標を下げていません。返済するものはありません。");
         setValue(NM_L.ERROR_REPLACE_FOOD, "食品を置き換えられませんでした: %s");
         setValue(NM_L.ERROR_SEARCH_DAYS, "最終日が開始日より前です。");
+        setValue(NM_L.ERROR_FIND_FAILED, "見つかりませんでした:%s");
 
         // --- MSG ---
         setValue(NM_L.MSG_EXTENSION_INSTALLED_SUCCESS, "拡張機能を読み込みました。");
@@ -1052,6 +1062,13 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_COPIED_TO_TODAY, "%d 件の記録を今日の %s にコピーしました。");
         setValue(NM_L.MSG_COPIED_TO_TODAY_PLANNED, "%d 件の記録を今日の %s に予定としてコピーしました。");
         setValue(NM_L.MSG_BEFORE_TRACKING_START, "記録の開始日(設定)より前:当時のまま表示され、変更できません。");
+        setValue(NM_L.MSG_FOOD_SEARCH_PLACEHOLDER, "名前、ブランド、カテゴリ、メモ");
+        setValue(NM_L.MSG_FOOD_SEARCH_NUTRIENT_HINT, "100 gあたり(サプリメントは1単位あたり)。");
+        setValue(NM_L.MSG_FOOD_SEARCH_FORWARD_HINT, "作成日(から)以降を古い順に検索します。オフの場合は作成日(まで)(なければ今日)からさかのぼり、新しい順に検索します。");
+        setValue(NM_L.MSG_FOOD_SEARCH_FOUND, "%d 件の食品が見つかりました。");
+        setValue(NM_L.MSG_FOOD_SEARCH_LIMIT, "最初の %d 件の食品です。残りを見るには条件を絞り込んでください。");
+        setValue(NM_L.MSG_FOOD_FINDER_HINT, "探しているものを説明してください(例:去年のクリスマスに作ったスープ、祖母のメモがあるケーキ)");
+        setValue(NM_L.MSG_FOOD_FINDER_NONE, "アシスタントが見つけたものがここに表示されます。クリックで開きます。");
         setValue(NM_L.DESC_USERNAME, "あなたの名前：アカウントの氏名。ない場合はログイン名。");
         setValue(NM_L.DESC_LANGUAGE, "インターフェースの言語。回答に使う言語です。");
         setValue(NM_L.DESC_TODAY, "今日の日付。");

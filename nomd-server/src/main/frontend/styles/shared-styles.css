@@ -2358,3 +2358,18 @@
     height: 50vh;
     cursor: pointer;
 }
+
+.food-finder-messages {
+    height: 32vh;
+    overflow-y: auto;
+}
+
+.food-finder-input {
+    display: flex;
+    align-items: center;
+    gap: var(--lumo-space-s);
+}
+
+.food-finder-results.diary-search-results {
+    height: 30vh;
+}

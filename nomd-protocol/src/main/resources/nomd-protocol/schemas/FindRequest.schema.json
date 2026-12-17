@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/FindRequest.schema.json",
+  "title": "FindRequest",
+  "description": "A turn of finding the user's own foods from a description.",
+  "type": "object",
+  "required": [
+    "messages"
+  ],
+  "properties": {
+    "kinds": {
+      "type": "array",
+      "description": "The kinds searched (the custom foods: food and supplement; recipe); none for every kind.",
+      "items": {
+        "$ref": "FoodKind.schema.json"
+      }
+    },
+    "messages": {
+      "type": "array",
+      "items": {
+        "$ref": "ChatMessage.schema.json"
+      }
+    }
+  }
+}
