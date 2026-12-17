@@ -449,6 +449,13 @@ struct DiaryView: View {
                 } label: {
                     Label("Copy to today", systemImage: "arrow.uturn.forward")
                 }
+                Menu {
+                    ForEach(groups, id: \.key) { target in
+                        Button(target.name) { Task { await copy(ids, day: diary.today, group: target.key, planned: true) } }
+                    }
+                } label: {
+                    Label("Copy to today, as planned", systemImage: "calendar.badge.clock")
+                }
             }
             Button { sheet = .copy(entries: ids, group: group) } label: {
                 Label("Another day…", systemImage: "calendar")
@@ -1354,6 +1361,12 @@ struct EntryEditView: View {
                             }
                             Button("Other") { Task { await copyToToday(today, group: "") } }
                         }
+                        Menu("Copy to today, as planned") {
+                            ForEach(groups.filter { !$0.key.isEmpty }, id: \.key) { target in
+                                Button(target.name) { Task { await copyToToday(today, group: target.key, planned: true) } }
+                            }
+                            Button("Other") { Task { await copyToToday(today, group: "", planned: true) } }
+                        }
                     }
                     Button("Replace food…") { replacing = true }
                     AsyncButton {
@@ -1390,8 +1403,8 @@ struct EntryEditView: View {
         }
     }
 
-    private func copyToToday(_ today: String, group: String) async {
-        let copy = EntryCopy(entries: [entry.id], day: today, mealGroup: group)
+    private func copyToToday(_ today: String, group: String, planned: Bool = false) async {
+        let copy = EntryCopy(entries: [entry.id], day: today, mealGroup: group, planned: planned ? true : nil)
         if await model.attempt({ _ = try await model.api.copyEntries(copy) }) { dismiss() }
     }
 

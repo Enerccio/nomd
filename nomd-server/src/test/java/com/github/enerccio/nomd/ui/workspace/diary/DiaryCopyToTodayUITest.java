@@ -41,14 +41,18 @@ class DiaryCopyToTodayUITest extends PlatformUITestBase {
         DiaryEntry entry = diaryService.add(today.minusDays(3), oats, 60, null, "Breakfast", "07:30");
 
         DiaryTable table = new DiaryTable();
-        table.copyToToday(List.of(entry), "Breakfast", "Breakfast");
-        table.copyToToday(List.of(entry), null, "Other");
+        table.copyToToday(List.of(entry), "Breakfast", "Breakfast", false);
+        table.copyToToday(List.of(entry), null, "Other", false);
+        table.copyToToday(List.of(entry), "Dinner", "Dinner", true);
 
         Long id = oats.getId();
         List<DiaryEntry> copies = diaryService.findDay(today).stream()
                 .filter(e -> e.getFood().getId().equals(id)).toList();
-        assertThat(copies).hasSize(2);
-        assertThat(copies).extracting(DiaryEntry::getMealGroup).containsExactlyInAnyOrder("Breakfast", null);
+        assertThat(copies).hasSize(3);
+        assertThat(copies).extracting(DiaryEntry::getMealGroup).containsExactlyInAnyOrder("Breakfast", null, "Dinner");
+        // the planned copy only
+        assertThat(copies).filteredOn(DiaryEntry::isPlanned).extracting(DiaryEntry::getMealGroup)
+                .containsExactly("Dinner");
         assertThat(copies).allSatisfy(copy -> assertThat(copy.getGrams()).isEqualTo(60.0));
         // the day copied from keeps its entry
         assertThat(diaryService.findDay(today.minusDays(3))).hasSize(1);

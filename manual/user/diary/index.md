@@ -223,10 +223,12 @@ Right-click a row (it is selected first) for:
 | Item | What it does |
 |---|---|
 | **Open** *name* | on a food, a recipe or one of a recipe's ingredients: shows it on its page in its section (Recipes, Custom foods or Food database), also on a finished day. When that section has a food with changes not saved, it stays there and nomd says so |
+| **Add food** | opens **Add food** for the meal of the row you right-clicked (a meal, one of its foods or a group of foods; **Other** for any other row), as the meal's **+** does |
 | **Edit** | changes the entry, measurement or exercise, as a double-click |
 | **Mark as eaten** | on planned entries: makes them ordinary entries, see [Planned food](#planned-food) |
 | **Copy** | copies the selected entries. nomd says `N entries copied: paste them into a group from the right-click menu` |
 | **Copy to today** | a menu of your meals (and **Other**): copies the selected entries into that meal of today at once, as a copy and paste would, while the diary stays on the day shown, so you can copy one meal after another from an old day. nomd says `N entries copied to today's Lunch.` |
+| **Copy to today, as planned** | the same, as [planned](#planned-food) food in today's meal: what you mean to eat today, not eaten yet |
 | **Paste** | pastes the copied entries into the group of the row you right-clicked (**Other** for a row that is not in a group), at its end |
 | **Paste as planned** | pastes them the same way as [planned](#planned-food) food: what you mean to eat, not eaten yet (not offered on a later day, where everything is planned) |
 | **Group together** | groups the selected foods of one meal as one dish, see [Groups of foods](#groups-of-foods) |

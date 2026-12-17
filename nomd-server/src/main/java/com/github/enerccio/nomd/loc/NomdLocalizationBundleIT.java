@@ -384,6 +384,7 @@ public class NomdLocalizationBundleIT extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_SORT_DATE, "Giorno più vicino");
         setValue(NM_L.LABEL_SORT_NAME, "Nome");
         setValue(NM_L.LABEL_COPY_TO_TODAY, "Copia a oggi");
+        setValue(NM_L.LABEL_COPY_TO_TODAY_PLANNED, "Copia a oggi, come pianificato");
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Disinstallato");
         setValue(NM_L.ENUM_BUNDLE_STATE_INSTALLED, "Installato");
         setValue(NM_L.ENUM_BUNDLE_STATE_RESOLVED, "Risolto");
@@ -1049,6 +1050,7 @@ public class NomdLocalizationBundleIT extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_SEARCH_DIARY_FOUND, "%d voci trovate.");
         setValue(NM_L.MSG_SEARCH_DIARY_LIMIT, "Le prime %d voci trovate; restringi la ricerca per vedere le altre.");
         setValue(NM_L.MSG_COPIED_TO_TODAY, "%d voci copiate nel gruppo %s di oggi.");
+        setValue(NM_L.MSG_COPIED_TO_TODAY_PLANNED, "%d voci copiate come pianificate nel gruppo %s di oggi.");
         setValue(NM_L.DESC_USERNAME, "Il tuo nome: il nome completo del tuo account, altrimenti il nome di accesso.");
         setValue(NM_L.DESC_LANGUAGE, "La lingua dell'interfaccia, quella in cui rispondere.");
         setValue(NM_L.DESC_TODAY, "La data di oggi.");

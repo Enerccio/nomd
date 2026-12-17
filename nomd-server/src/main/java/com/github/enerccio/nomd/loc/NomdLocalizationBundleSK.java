@@ -384,6 +384,7 @@ public class NomdLocalizationBundleSK extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_SORT_DATE, "Najbližší deň");
         setValue(NM_L.LABEL_SORT_NAME, "Názvu");
         setValue(NM_L.LABEL_COPY_TO_TODAY, "Kopírovať do dneška");
+        setValue(NM_L.LABEL_COPY_TO_TODAY_PLANNED, "Kopírovať do dneška ako plánované");
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Odinštalované");
         setValue(NM_L.ENUM_BUNDLE_STATE_INSTALLED, "Nainštalované");
         setValue(NM_L.ENUM_BUNDLE_STATE_RESOLVED, "Vyriešené");
@@ -1049,6 +1050,7 @@ public class NomdLocalizationBundleSK extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_SEARCH_DIARY_FOUND, "Nájdených záznamov: %d.");
         setValue(NM_L.MSG_SEARCH_DIARY_LIMIT, "Prvých %d nájdených záznamov; zúžte hľadanie, aby ste videli zvyšok.");
         setValue(NM_L.MSG_COPIED_TO_TODAY, "Záznamov skopírovaných do dnešnej skupiny: %d (%s).");
+        setValue(NM_L.MSG_COPIED_TO_TODAY_PLANNED, "Záznamov skopírovaných ako plánované do dnešnej skupiny: %d (%s).");
         setValue(NM_L.DESC_USERNAME, "Vaše meno: celé meno vášho účtu, inak prihlasovacie meno.");
         setValue(NM_L.DESC_LANGUAGE, "Jazyk rozhrania, v ktorom sa má odpovedať.");
         setValue(NM_L.DESC_TODAY, "Dnešný dátum.");

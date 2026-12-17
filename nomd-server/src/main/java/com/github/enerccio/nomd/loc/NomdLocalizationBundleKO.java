@@ -384,6 +384,7 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_SORT_DATE, "가까운 날짜");
         setValue(NM_L.LABEL_SORT_NAME, "이름");
         setValue(NM_L.LABEL_COPY_TO_TODAY, "오늘로 복사");
+        setValue(NM_L.LABEL_COPY_TO_TODAY_PLANNED, "오늘로 계획으로 복사");
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "설치 제거됨");
         setValue(NM_L.ENUM_BUNDLE_STATE_INSTALLED, "설치됨");
         setValue(NM_L.ENUM_BUNDLE_STATE_RESOLVED, "해결됨");
@@ -1049,6 +1050,7 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_SEARCH_DIARY_FOUND, "기록 %d개를 찾았습니다.");
         setValue(NM_L.MSG_SEARCH_DIARY_LIMIT, "처음 찾은 기록 %d개입니다. 나머지를 보려면 검색 범위를 좁히세요.");
         setValue(NM_L.MSG_COPIED_TO_TODAY, "기록 %d개를 오늘의 %s에 복사했습니다.");
+        setValue(NM_L.MSG_COPIED_TO_TODAY_PLANNED, "기록 %d개를 오늘의 %s에 계획으로 복사했습니다.");
         setValue(NM_L.DESC_USERNAME, "사용자의 이름: 계정의 전체 이름이며, 없으면 로그인 이름.");
         setValue(NM_L.DESC_LANGUAGE, "인터페이스 언어이자 답변에 사용할 언어.");
         setValue(NM_L.DESC_TODAY, "오늘 날짜.");

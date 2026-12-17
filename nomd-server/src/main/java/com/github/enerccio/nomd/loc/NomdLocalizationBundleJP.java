@@ -384,6 +384,7 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_SORT_DATE, "近い日付");
         setValue(NM_L.LABEL_SORT_NAME, "名前");
         setValue(NM_L.LABEL_COPY_TO_TODAY, "今日へコピー");
+        setValue(NM_L.LABEL_COPY_TO_TODAY_PLANNED, "今日へ予定としてコピー");
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "アンインストール済み");
         setValue(NM_L.ENUM_BUNDLE_STATE_INSTALLED, "インストール済み");
         setValue(NM_L.ENUM_BUNDLE_STATE_RESOLVED, "解決済み");
@@ -1049,6 +1050,7 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_SEARCH_DIARY_FOUND, "%d 件の記録が見つかりました。");
         setValue(NM_L.MSG_SEARCH_DIARY_LIMIT, "最初の %d 件です。残りを見るには検索を絞り込んでください。");
         setValue(NM_L.MSG_COPIED_TO_TODAY, "%d 件の記録を今日の %s にコピーしました。");
+        setValue(NM_L.MSG_COPIED_TO_TODAY_PLANNED, "%d 件の記録を今日の %s に予定としてコピーしました。");
         setValue(NM_L.DESC_USERNAME, "あなたの名前：アカウントの氏名。ない場合はログイン名。");
         setValue(NM_L.DESC_LANGUAGE, "インターフェースの言語。回答に使う言語です。");
         setValue(NM_L.DESC_TODAY, "今日の日付。");
