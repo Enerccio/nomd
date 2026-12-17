@@ -176,3 +176,4 @@ is unverified, whatever wrote it.
 | `856cf85` |  | `claude-opus-5-5` | yes (auto) |
 | `7e20cfc` |  | `claude-opus-5-5` | yes (auto) |
 | `939f6b6` |  | `claude-opus-5-5` | yes (auto) |
+| `82e0b73` |  | `claude-opus-5-5` | yes (auto) |

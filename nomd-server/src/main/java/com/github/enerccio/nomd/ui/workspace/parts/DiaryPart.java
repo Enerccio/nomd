@@ -251,6 +251,7 @@ public class DiaryPart implements WorkspaceComponent {
         selectionTitle.addClassName(NomdCssStyles.DIARY_SECTION_TITLE);
         details.create();
         details.setOnOpen(this::showSources);
+        label.setOnOpen(this::showSources);
         estimatedShare.addClassName(NomdCssStyles.NUTRIENT_ESTIMATED_SHARE);
         Button export = new Button(loc.getValue(NM_L.LABEL_EXPORT_FOR_LLM), VaadinIcon.CLIPBOARD_TEXT.create(),
                 e -> new LlmExportDialog(day, selectedRows.isEmpty() ? table.getRoots() : selectedRows, selectedBasis)

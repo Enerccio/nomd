@@ -17,6 +17,7 @@ import org.springframework.beans.factory.annotation.Configurable;
 
 import java.util.Locale;
 import java.util.Map;
+import java.util.function.Consumer;
 
 /**
  * A food's nutrition label, read only, drawn as the label template says: the US "Nutrition Facts" box or the European
@@ -29,8 +30,22 @@ public class NutritionLabel extends Div {
     @Autowired
     private Localization loc;
 
+    /** Opens where a nutrient comes from (double-click on its line), {@code null} when the lines do not open. */
+    private Consumer<Nutrient> onOpen;
+
     public NutritionLabel() {
         addClassName(NomdCssStyles.NUTRITION_LABEL);
+    }
+
+    /**
+     * Makes the lines of nutrients open where the nutrient comes from on a double-click (salt opens sodium), as the
+     * other nutrients' lines do; takes effect at the next {@link #show}.
+     */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "onOpen", type = Consumer.class)})
+    public void setOnOpen(Consumer<Nutrient> onOpen) {
+        this.onOpen = onOpen;
     }
 
     /**
@@ -73,8 +88,29 @@ public class NutritionLabel extends Div {
             } else {
                 line = line(name(row, usa), value(row.item(), values, factor, usa), row.indent());
             }
+            opens(line, row.item());
             add(line);
         }
+    }
+
+    /** A line of a nutrient opens where it comes from, when the label's lines open. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "line", type = Div.class),
+                    @APIParameter(name = "item", type = String.class)},
+            locals = {@APILocals(name = "nutrient", type = Nutrient.class)})
+    private void opens(Div line, String item) {
+        Nutrient nutrient = LabelItems.SALT.equals(item) ? Nutrient.SODIUM : Nutrient.ofCode(item);
+        if (onOpen == null || nutrient == null) {
+            return;
+        }
+        line.addClassName(NomdCssStyles.NUTRIENT_DETAILS_OPENS);
+        line.getElement().setAttribute("title", loc.getValue(NM_L.MSG_NUTRIENT_SOURCES_HINT));
+        line.addClickListener(e -> {
+            if (e.getClickCount() == 2) {
+                onOpen.accept(nutrient);
+            }
+        });
     }
 
     @PublicAPI(from = "0.1.0",

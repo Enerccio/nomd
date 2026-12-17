@@ -8,7 +8,9 @@ import com.github.enerccio.nomd.domain.model.impl.RecipeIngredient;
 import com.github.enerccio.nomd.domain.service.DiaryEntryService;
 import com.github.enerccio.nomd.domain.service.FoodService;
 import com.github.enerccio.nomd.ui.NomdCssStyles;
+import com.github.enerccio.nomd.domain.label.LabelTemplates;
 import com.github.enerccio.nomd.ui.components.food.NutrientDetails;
+import com.github.enerccio.nomd.ui.components.food.NutritionLabel;
 import com.github.enerccio.nomd.ui.workspace.diary.DiaryTable;
 import com.github.enerccio.nomd.ui.workspace.diary.LlmExportDialog;
 import com.github.enerccio.nomd.ui.workspace.diary.NutrientSourcesDialog;
@@ -148,6 +150,29 @@ class NutrientSourcesUITest extends PlatformUITestBase {
         assertThat(opened).isEmpty();
         ComponentUtil.fireEvent(line, new ClickEvent<>(line, true, 0, 0, 0, 0, 2, 0, false, false, false, false));
         assertThat(opened).containsExactly(Nutrient.CALCIUM);
+    }
+
+    @Test
+    void aDoubleClickOnALineOfTheNutritionLabelOpensItsNutrient() throws Exception {
+        login();
+        Map<Nutrient, Double> values = new EnumMap<>(Nutrient.class);
+        values.put(Nutrient.ENERGY, 250.0);
+        values.put(Nutrient.PROTEIN, 12.0);
+        values.put(Nutrient.SODIUM, 400.0);
+        NutritionLabel label = new NutritionLabel();
+        List<Nutrient> opened = new ArrayList<>();
+        label.setOnOpen(opened::add);
+        UI.getCurrent().add(label);
+        label.show(LabelTemplates.defaultOf(LabelTemplates.EUROPE), values, 1, "Whole day");
+
+        List<Component> lines = walk(label).filter(c -> c instanceof HasStyle style
+                && style.hasClassName(NomdCssStyles.NUTRIENT_DETAILS_OPENS)).toList();
+        for (Component line : lines) {
+            ComponentUtil.fireEvent(line, new ClickEvent<>(line, true, 0, 0, 0, 0, 2, 0, false, false, false, false));
+        }
+        // every line of the label opens, salt as sodium
+        assertThat(opened).contains(Nutrient.ENERGY, Nutrient.PROTEIN, Nutrient.FAT, Nutrient.CARBS, Nutrient.SODIUM)
+                .hasSize(lines.size());
     }
 
     private static Stream<Component> walk(Component root) {
