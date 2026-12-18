@@ -2027,6 +2027,42 @@
     border: none;
 }
 
+.food-photo-picture img {
+    cursor: zoom-in;
+}
+
+.food-photo-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--lumo-space-xs);
+}
+
+.food-photo-item {
+    position: relative;
+}
+
+.food-photo-thumbnail {
+    display: block;
+    width: 3.5em;
+    height: 3.5em;
+    object-fit: cover;
+    border-radius: var(--lumo-border-radius-s);
+    cursor: zoom-in;
+}
+
+.food-photo-remove {
+    position: absolute;
+    top: -0.4em;
+    right: -0.4em;
+    min-width: 1.4em;
+    width: 1.4em;
+    height: 1.4em;
+    padding: 0;
+    margin: 0;
+    border-radius: 50%;
+    background: var(--lumo-base-color);
+}
+
 .kitchenware-thumbnail {
     width: 3.5em;
     height: 3.5em;

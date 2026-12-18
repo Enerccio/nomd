@@ -85,6 +85,14 @@ public class Food extends ExtendableEntity {
     @Transient
     private String photo;
 
+    /**
+     * The uuids of the food's other photos (its nutrition label, the ingredients, the back of the package),
+     * comma-separated, in the order they were added; resources linked to the food like the main one.
+     */
+    @ExtendedAttribute
+    @Transient
+    private String morePhotos;
+
     /** Grams per millilitre, for liquids logged by volume. */
     @ExtendedAttribute
     @Transient
@@ -355,6 +363,36 @@ public class Food extends ExtendableEntity {
 
     public void setPhoto(String photo) {
         this.photo = photo;
+    }
+
+    public String getMorePhotos() {
+        return morePhotos;
+    }
+
+    public void setMorePhotos(String morePhotos) {
+        this.morePhotos = morePhotos;
+    }
+
+    /** The uuids of all the food's photos, the main one first. */
+    public List<String> getPhotos() {
+        List<String> photos = new ArrayList<>();
+        if (photo != null) {
+            photos.add(photo);
+        }
+        if (morePhotos != null) {
+            for (String uuid : morePhotos.split(",")) {
+                if (!uuid.isBlank()) {
+                    photos.add(uuid.strip());
+                }
+            }
+        }
+        return photos;
+    }
+
+    /** Sets all the photos: the first is the main one. */
+    public void setPhotos(List<String> photos) {
+        this.photo = photos == null || photos.isEmpty() ? null : photos.getFirst();
+        this.morePhotos = photos == null || photos.size() < 2 ? null : String.join(",", photos.subList(1, photos.size()));
     }
 
     public Double getDensity() {

@@ -25,6 +25,8 @@ public struct Food: Codable, Hashable, Sendable {
     public var lastAmount: Double?
     public var lastPortion: String?
     public var hasPhoto: Bool
+    /// The ids of its photos, the main one first, then its label, the ingredients...; each is GET /foods/{food}/photos/{photo}.
+    public var photos: [String]?
     public var category: String?
     public var created: String?
     public var modified: String?
@@ -53,7 +55,7 @@ public struct Food: Codable, Hashable, Sendable {
     /// A deep-fried recipe's oil (not among the ingredients).
     public var frying: Frying?
 
-    public init(id: String, name: String, brand: String? = nil, kind: FoodKind, own: Bool, perUnit: Bool, unitName: String? = nil, unitGrams: Double? = nil, source: String? = nil, energy: Double? = nil, protein: Double? = nil, carbs: Double? = nil, fat: Double? = nil, portions: [Portion], defaultPortion: String? = nil, lastAmount: Double? = nil, lastPortion: String? = nil, hasPhoto: Bool, category: String? = nil, created: String? = nil, modified: String? = nil, barcodes: [String], notes: String? = nil, basedOn: String? = nil, version: String? = nil, aiDescription: String? = nil, sourceUrl: String? = nil, provenance: String? = nil, carbsWithoutFiber: Bool? = nil, nutrients: [NutrientValue], ingredients: [Ingredient]? = nil, rawWeight: Double? = nil, finalWeight: Double? = nil, storage: Storage? = nil, frying: Frying? = nil) {
+    public init(id: String, name: String, brand: String? = nil, kind: FoodKind, own: Bool, perUnit: Bool, unitName: String? = nil, unitGrams: Double? = nil, source: String? = nil, energy: Double? = nil, protein: Double? = nil, carbs: Double? = nil, fat: Double? = nil, portions: [Portion], defaultPortion: String? = nil, lastAmount: Double? = nil, lastPortion: String? = nil, hasPhoto: Bool, photos: [String]? = nil, category: String? = nil, created: String? = nil, modified: String? = nil, barcodes: [String], notes: String? = nil, basedOn: String? = nil, version: String? = nil, aiDescription: String? = nil, sourceUrl: String? = nil, provenance: String? = nil, carbsWithoutFiber: Bool? = nil, nutrients: [NutrientValue], ingredients: [Ingredient]? = nil, rawWeight: Double? = nil, finalWeight: Double? = nil, storage: Storage? = nil, frying: Frying? = nil) {
         self.id = id
         self.name = name
         self.brand = brand
@@ -72,6 +74,7 @@ public struct Food: Codable, Hashable, Sendable {
         self.lastAmount = lastAmount
         self.lastPortion = lastPortion
         self.hasPhoto = hasPhoto
+        self.photos = photos
         self.category = category
         self.created = created
         self.modified = modified

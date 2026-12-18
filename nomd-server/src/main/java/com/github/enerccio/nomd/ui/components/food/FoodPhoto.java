@@ -14,6 +14,7 @@ import com.github.enerccio.nomd.ui.workspace.diary.PhotoLogDialog;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
+import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Image;
 import com.vaadin.flow.component.icon.VaadinIcon;
@@ -25,11 +26,14 @@ import org.springframework.beans.factory.annotation.Configurable;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
- * A food's photo on its page: shown, and for the user's own food changed (a photo uploaded, scaled as the photo
- * dialogs scale them) or removed. The change is kept until the food is saved ({@link #isChanged()},
- * {@link #getPhoto()}).
+ * A food's photos on its page: the main one shown, all of them in a strip below (a click shows them large); for the
+ * user's own food photos are added (uploaded or pasted, scaled as the photo dialogs scale them: its label, the
+ * ingredients) and taken away. The changes are kept until the food is saved ({@link #isChanged()},
+ * {@link #apply(Food)}).
  */
 @Configurable(preConstruction = true)
 public class FoodPhoto extends Div {
@@ -43,42 +47,41 @@ public class FoodPhoto extends Div {
     @Autowired
     private ResourceService resourceService;
 
+    /** A photo shown: a saved one (its resource) or one added and not saved (its bytes). */
+    private record Shown(Resource resource, String name, byte[] data) {
+    }
+
     private final boolean editable;
     private final Div picture = new Div();
+    private final Div strip = new Div();
     private final Upload upload = new Upload();
-    private final Button remove = new Button();
+    private final List<Shown> photos = new ArrayList<>();
+    private final List<String> removed = new ArrayList<>();
     private Runnable onChange = () -> { };
-    private boolean hadPhoto;
-    private boolean changed;
-    private String photoName;
-    private byte[] photo;
+    private String foodName = "";
 
     public FoodPhoto(boolean editable) {
         this.editable = editable;
         addClassName(NomdCssStyles.FOOD_PHOTO);
         picture.addClassName(NomdCssStyles.FOOD_PHOTO_PICTURE);
-        add(picture);
+        strip.addClassName(NomdCssStyles.FOOD_PHOTO_STRIP);
+        add(picture, strip);
         if (editable) {
             upload.setUploadHandler(new InMemoryUploadHandler((metadata, data) -> pick(metadata.fileName(), data)));
-            upload.setMaxFiles(1);
+            upload.setMaxFiles(10);
             upload.setAcceptedFileExtensions(".jpg", ".jpeg", ".png", ".webp", ".gif");
-            upload.setUploadButton(new Button(loc.getValue(NM_L.LABEL_PHOTO), VaadinIcon.CAMERA.create()));
+            upload.setUploadButton(new Button(loc.getValue(NM_L.LABEL_ADD_PHOTOS), VaadinIcon.CAMERA.create()));
             upload.setDropAllowed(false);
             upload.addClassName(NomdCssStyles.FOOD_PHOTO_UPLOAD);
-            remove.setIcon(VaadinIcon.TRASH.create());
-            remove.addThemeVariants(ButtonVariant.LUMO_TERTIARY, ButtonVariant.LUMO_ERROR);
-            remove.setTooltipText(loc.getValue(L.LABEL_REMOVE));
-            remove.setAriaLabel(loc.getValue(L.LABEL_REMOVE));
-            remove.addClickListener(e -> removePhoto());
-            Div buttons = new Div(upload, remove);
+            Div buttons = new Div(upload);
             buttons.addClassName(NomdCssStyles.FOOD_PHOTO_BUTTONS);
             add(buttons);
         }
     }
 
     /**
-     * Lets the user paste a picture (Ctrl+V) anywhere in the component, such as the food's page: it replaces the photo
-     * as a picked one does. Nothing happens for a photo that cannot be changed.
+     * Lets the user paste a picture (Ctrl+V) anywhere in the component, such as the food's page: it is added as a
+     * picked one is. Nothing happens for photos that cannot be changed.
      */
     public void pasteInto(Component area) {
         if (editable) {
@@ -90,33 +93,45 @@ public class FoodPhoto extends Div {
         this.onChange = onChange;
     }
 
-    /** Shows the food's photo as saved; a change not saved is dropped. */
+    /** Shows the food's photos as saved; the changes not saved are dropped. */
     public void show(Food food) {
-        changed = false;
-        photoName = null;
-        photo = null;
+        photos.clear();
+        removed.clear();
         upload.clearFileList();
-        Image image = image(foodService, resourceService, food);
-        hadPhoto = image != null;
-        picture.removeAll();
-        if (image != null) {
-            picture.add(image);
+        foodName = food == null || food.getName() == null ? "" : food.getName();
+        try {
+            if (food != null && food.getId() != null) {
+                for (Resource resource : foodService.photos(food)) {
+                    photos.add(new Shown(resource, resource.getOriginalName(), null));
+                }
+            }
+        } catch (Exception e) {
+            photos.clear();
         }
         refresh();
     }
 
-    /** Whether the photo was changed or removed since {@link #show}. */
+    /** Whether photos were added or taken away since {@link #show}. */
     public boolean isChanged() {
-        return changed;
+        return !removed.isEmpty() || photos.stream().anyMatch(photo -> photo.resource() == null);
     }
 
-    /** The photo picked, {@code null} when it was removed. */
-    public byte[] getPhoto() {
-        return photo;
+    /** Saves the changes into the food: the photos taken away go, the added ones come after the others. */
+    public Food apply(Food food) throws Exception {
+        for (String uuid : removed) {
+            food = foodService.removePhoto(food, uuid);
+        }
+        for (Shown photo : photos) {
+            if (photo.resource() == null) {
+                food = foodService.addPhoto(food, photo.name(), photo.data());
+            }
+        }
+        return food;
     }
 
-    public String getPhotoName() {
-        return photoName;
+    /** How many photos are shown (saved and added). */
+    public int countForTest() {
+        return photos.size();
     }
 
     /** For tests: picks a photo as if uploaded. */
@@ -124,9 +139,11 @@ public class FoodPhoto extends Div {
         pick(name, data);
     }
 
-    /** For tests: removes the photo as the bin does. */
+    /** For tests: takes the main photo away as its button does. */
     public void removeForTest() {
-        removePhoto();
+        if (!photos.isEmpty()) {
+            remove(photos.getFirst());
+        }
     }
 
     private void pick(String fileName, byte[] data) {
@@ -137,32 +154,91 @@ public class FoodPhoto extends Div {
             Notification.error(loc.getValue(NM_L.ERROR_NOT_AN_IMAGE).formatted(fileName));
             return;
         }
-        photo = scaled;
-        photoName = fileName;
-        changed = true;
-        StreamResource stream = new StreamResource("photo.jpg", () -> new ByteArrayInputStream(scaled));
-        stream.setContentType("image/jpeg");
-        picture.removeAll();
-        picture.add(new Image(stream, fileName));
+        photos.add(new Shown(null, fileName, scaled));
         refresh();
         onChange.run();
     }
 
-    private void removePhoto() {
-        photo = null;
-        photoName = null;
-        changed = hadPhoto;
-        upload.clearFileList();
-        picture.removeAll();
+    private void remove(Shown photo) {
+        photos.remove(photo);
+        if (photo.resource() != null) {
+            removed.add(photo.resource().getUuid());
+        }
         refresh();
         onChange.run();
     }
 
     private void refresh() {
-        boolean shown = picture.getChildren().findAny().isPresent();
-        picture.setVisible(shown);
-        remove.setVisible(shown);
-        setVisible(editable || shown);
+        picture.removeAll();
+        strip.removeAll();
+        if (!photos.isEmpty()) {
+            Image main = image(photos.getFirst());
+            main.getElement().addEventListener("click", e -> showLarge());
+            picture.add(main);
+        }
+        // the strip when there is more than the main one to see or to take away
+        if (photos.size() > 1 || editable) {
+            for (Shown photo : photos) {
+                Image thumbnail = image(photo);
+                thumbnail.addClassName(NomdCssStyles.FOOD_PHOTO_THUMBNAIL);
+                thumbnail.getElement().addEventListener("click", e -> showLarge());
+                Div item = new Div(thumbnail);
+                item.addClassName(NomdCssStyles.FOOD_PHOTO_ITEM);
+                if (editable) {
+                    Button remove = new Button(VaadinIcon.CLOSE_SMALL.create(), e -> remove(photo));
+                    remove.addThemeVariants(ButtonVariant.LUMO_ICON, ButtonVariant.LUMO_SMALL,
+                            ButtonVariant.LUMO_ERROR);
+                    remove.addClassName(NomdCssStyles.FOOD_PHOTO_REMOVE);
+                    remove.setTooltipText(loc.getValue(L.LABEL_REMOVE));
+                    remove.setAriaLabel(loc.getValue(L.LABEL_REMOVE));
+                    item.add(remove);
+                }
+                strip.add(item);
+            }
+        }
+        picture.setVisible(!photos.isEmpty());
+        strip.setVisible(photos.size() > 1 || editable && !photos.isEmpty());
+        setVisible(editable || !photos.isEmpty());
+    }
+
+    /** All the photos large, in a dialog, the main one first. */
+    private void showLarge() {
+        Div all = new Div();
+        all.addClassName(NomdCssStyles.KITCHENWARE_PHOTOS_LARGE);
+        for (Shown photo : photos) {
+            Image image = image(photo);
+            image.addClassName(NomdCssStyles.KITCHENWARE_PHOTO_LARGE);
+            all.add(image);
+        }
+        Dialog dialog = new Dialog(all);
+        dialog.setHeaderTitle(foodName);
+        dialog.getFooter().add(new Button(loc.getValue(L.LABEL_CLOSE), e -> dialog.close()));
+        dialog.open();
+    }
+
+    private Image image(Shown photo) {
+        if (photo.resource() == null) {
+            byte[] data = photo.data();
+            StreamResource stream = new StreamResource("photo.jpg", () -> new ByteArrayInputStream(data));
+            stream.setContentType("image/jpeg");
+            return new Image(stream, photo.name() == null ? foodName : photo.name());
+        }
+        return image(resourceService, photo.resource(), foodName);
+    }
+
+    /** A saved photo's resource as an image. */
+    private static Image image(ResourceService resourceService, Resource resource, String alt) {
+        String type = resource.getMimeType() == null ? "image/jpeg" : resource.getMimeType();
+        StreamResource stream = new StreamResource(resource.getUuid() + "." + type.substring(type.indexOf('/') + 1),
+                () -> {
+                    try {
+                        return new ByteArrayInputStream(resourceService.getResourceData(resource));
+                    } catch (Exception ex) {
+                        throw new IllegalStateException(ex);
+                    }
+                });
+        stream.setContentType(type);
+        return new Image(stream, alt);
     }
 
     /** The food's photo as an image, {@code null} without one. */

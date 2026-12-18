@@ -10,7 +10,7 @@ import com.github.enerccio.llm.commons.domain.traits.LLMParam;
  * or a range of days, the history of a measurement and the foods that gave the most of a nutrient. Answers are text;
  * days are ISO dates.
  */
-public interface DiaryTools {
+public interface DiaryTools extends FoodPhotoTools {
 
     @LLMFunction(name = "search_foods", description = "Finds foods by name in the user's own foods, recipes and the food "
             + "databases. Returns each food's id, name, brand, category and energy per 100 g. Use the id with `food`.")

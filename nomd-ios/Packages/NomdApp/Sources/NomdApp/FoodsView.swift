@@ -249,11 +249,21 @@ struct FoodDetailView: View {
             if let food {
                 Section {
                     HStack(alignment: .top, spacing: 12) {
-                        if food.hasPhoto { ServerPhoto(source: .food(food.id), size: 88) }
+                        if food.hasPhoto { ZoomablePhoto(source: .food(food.id), size: 88) }
                         VStack(alignment: .leading, spacing: 4) {
                             Text(food.name).font(.title3.bold())
                             if let brand = food.brand, !brand.isEmpty { Text(brand).foregroundStyle(.secondary) }
                             Text([food.category, food.source].compactMap { $0 }.joined(separator: " · ")).font(.caption).foregroundStyle(.secondary)
+                        }
+                    }
+                    // the other photos: its label, the ingredients
+                    if let photos = food.photos, photos.count > 1 {
+                        ScrollView(.horizontal, showsIndicators: false) {
+                            HStack {
+                                ForEach(photos.dropFirst(), id: \.self) { photo in
+                                    ZoomablePhoto(source: .foodPhoto(food.id, photo), size: 56)
+                                }
+                            }
                         }
                     }
                     MacroLine(energy: food.energy, protein: food.protein, carbs: food.carbs, fat: food.fat)
@@ -470,8 +480,10 @@ struct FoodEditorView: View {
     @State private var allNutrients = false
     /// Values typed from a European label, whose carbohydrates are without fiber (nomd keeps the total).
     @AppStorage("europeanLabel") private var europeanLabel = Locale.current.region?.identifier != "US"
-    @State private var photo: Data?
-    @State private var removePhoto = false
+    /// The photos picked, added when it is saved.
+    @State private var newPhotos: [Data] = []
+    /// The ids of the food's photos it keeps (those taken off go when it is saved).
+    @State private var kept: [String]
     /// Told of the food saved (a recipe's new ingredient).
     let saved: ((Food) -> Void)?
 
@@ -498,6 +510,7 @@ struct FoodEditorView: View {
             return portion
         })
         _defaultPortion = State(initialValue: food?.defaultPortion)
+        _kept = State(initialValue: food?.photos ?? [])
         _values = State(initialValue: Dictionary(uniqueKeysWithValues: (food?.nutrients ?? []).map { ($0.code, $0.value) }))
     }
 
@@ -519,25 +532,29 @@ struct FoodEditorView: View {
                 }
                 #if canImport(UIKit)
                 Section {
-                    HStack {
-                        if let photo, let image = UIImage(data: photo) {
-                            Image(uiImage: image).resizable().scaledToFill().frame(width: 64, height: 64)
-                                .clipShape(RoundedRectangle(cornerRadius: 8))
-                        } else if let food, food.hasPhoto, !removePhoto {
-                            ServerPhoto(source: .food(food.id), size: 64)
-                        }
-                        PhotoButton(multiple: false, add: { photo = $0.first; removePhoto = false }) {
-                            Label("Photo", systemImage: "camera")
-                        }
-                        Spacer()
-                        if photo != nil || (food?.hasPhoto == true && !removePhoto) {
-                            Button(role: .destructive) {
-                                photo = nil
-                                removePhoto = true
-                            } label: { Image(systemName: "trash") }
-                                .buttonStyle(.borderless)
+                    if let food, !kept.isEmpty {
+                        ScrollView(.horizontal, showsIndicators: false) {
+                            HStack {
+                                ForEach(kept, id: \.self) { id in
+                                    ZoomablePhoto(source: .foodPhoto(food.id, id), size: 64)
+                                        .overlay(alignment: .topTrailing) {
+                                            Button {
+                                                kept.removeAll { $0 == id }
+                                            } label: {
+                                                Image(systemName: "xmark.circle.fill").symbolRenderingMode(.palette)
+                                                    .foregroundStyle(.white, .black.opacity(0.6))
+                                            }
+                                            .accessibilityLabel(Text("Remove"))
+                                            .padding(2)
+                                        }
+                                }
+                            }
                         }
                     }
+                    PhotoStrip(photos: $newPhotos)
+                    PhotoButton(add: { newPhotos += $0 }) { Label("Add photos", systemImage: "camera") }
+                } footer: {
+                    Text("The package, its label, the ingredients. The first is shown in lists; the language models can look at all of them.")
                 }
                 #endif
                 PortionsSection(portions: $portions, defaultPortion: $defaultPortion, perUnit: kind == .supplement,
@@ -590,7 +607,7 @@ struct FoodEditorView: View {
         var portions: [Portion]
         var defaultPortion: String?
         var values: [String: Double]
-        var removePhoto: Bool
+        var kept: [String]?
     }
 
     /// The draft of a food (`food.<id>`) or of a new one of the kind (`food.new-<kind>`).
@@ -604,7 +621,7 @@ struct FoodEditorView: View {
 
     private var draft: Draft {
         Draft(name: name, brand: brand, category: category, notes: notes, barcodes: barcodes, unitName: unitName,
-              unitGrams: unitGrams, portions: portions, defaultPortion: defaultPortion, values: values, removePhoto: removePhoto)
+              unitGrams: unitGrams, portions: portions, defaultPortion: defaultPortion, values: values, kept: kept)
     }
 
     private func apply(_ draft: Draft) {
@@ -618,7 +635,7 @@ struct FoodEditorView: View {
         portions = draft.portions
         defaultPortion = draft.defaultPortion
         values = draft.values
-        removePhoto = draft.removePhoto
+        if let kept = draft.kept { self.kept = kept }
     }
 
     /// Whether the carbohydrates are shown and typed as a European label prints them, without fiber.
@@ -682,10 +699,15 @@ struct FoodEditorView: View {
             } else {
                 try await model.api.createFood(input)
             }
-            if photo != nil || removePhoto {
-                try await model.api.setFoodPhoto(saved.id, photo: photo)
+            let removed = (food?.photos ?? []).filter { !kept.contains($0) }
+            for photo in removed {
+                saved = try await model.api.removeFoodPhoto(saved.id, photo: photo)
+            }
+            for photo in newPhotos {
+                saved = try await model.api.addFoodPhoto(saved.id, photo: photo)
+            }
+            if !removed.isEmpty || !newPhotos.isEmpty {
                 model.forgetPhoto(food: saved.id)
-                saved.hasPhoto = photo != nil
             }
             result = saved
         }

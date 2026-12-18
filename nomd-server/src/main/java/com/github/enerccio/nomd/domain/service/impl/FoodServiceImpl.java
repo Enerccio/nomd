@@ -562,7 +562,15 @@ public class FoodServiceImpl extends ExtendableServiceImpl<Food, FoodRepository>
         }
         Resource image = photo == null ? null : resourceService.uploadImage(photoName == null ? "photo.jpg" : photoName,
                 photo);
-        food.setPhoto(image == null ? null : image.getUuid());
+        // the main photo replaced or taken away; the others stay (without a main one, the next is)
+        List<String> photos = food.getPhotos();
+        if (!photos.isEmpty() && food.getPhoto() != null) {
+            photos.removeFirst();
+        }
+        if (image != null) {
+            photos.addFirst(image.getUuid());
+        }
+        food.setPhotos(photos);
         Food saved = save(food);
         if (image != null) {
             resourceService.link(image, Food.class, saved.getId());
@@ -574,6 +582,60 @@ public class FoodServiceImpl extends ExtendableServiceImpl<Food, FoodRepository>
     @CommonTxReadOnly
     public Resource photo(Food food) throws Exception {
         return food == null || food.getPhoto() == null ? null : resourceService.findImage(food.getPhoto());
+    }
+
+    @Override
+    @CommonTx
+    public Food addPhoto(Food food, String photoName, byte[] photo) throws Exception {
+        if (food.isShared()) {
+            throw new IllegalArgumentException("Only the user's own foods have photos");
+        }
+        if (photo == null) {
+            return food;
+        }
+        Resource image = resourceService.uploadImage(photoName == null ? "photo.jpg" : photoName, photo);
+        List<String> photos = food.getPhotos();
+        photos.add(image.getUuid());
+        food.setPhotos(photos);
+        Food saved = save(food);
+        resourceService.link(image, Food.class, saved.getId());
+        return saved;
+    }
+
+    @Override
+    @CommonTx
+    public Food removePhoto(Food food, String photo) throws Exception {
+        List<String> photos = food.getPhotos();
+        if (food.isShared() || !photos.remove(photo)) {
+            return food;
+        }
+        food.setPhotos(photos);
+        Food saved = save(food);
+        Resource image = resourceService.findImage(photo);
+        if (image != null) {
+            resourceService.unlink(image);
+        }
+        return saved;
+    }
+
+    @Override
+    @CommonTxReadOnly
+    public List<Resource> photos(Food food) throws Exception {
+        List<Resource> photos = new ArrayList<>();
+        for (String uuid : food == null ? List.<String>of() : food.getPhotos()) {
+            Resource image = resourceService.findImage(uuid);
+            if (image != null) {
+                photos.add(image);
+            }
+        }
+        return photos;
+    }
+
+    @Override
+    @CommonTxReadOnly
+    public Resource photo(Food food, String photo) throws Exception {
+        return food == null || photo == null || !food.getPhotos().contains(photo) ? null
+                : resourceService.findImage(photo);
     }
 
     @Override

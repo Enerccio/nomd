@@ -12,7 +12,7 @@ import java.util.List;
  * lacks: look up foods and propose the references (a food, or a mix by shares). It never gives a number: nomd copies the
  * references' values, and the user confirms them.
  */
-public interface MicroTools {
+public interface MicroTools extends FoodPhotoTools {
 
     /** A measured food of the databases and its share of the mix. */
     record Reference(

@@ -44,8 +44,11 @@ Three fields: **Name**, **Brand** and **Category**. The category and the brand a
 can type a new one. The category is what the diary's *Energy by food category* ring groups by. A supplement has a fourth
 field, **Unit**: what one is called (*tablet*, *capsule*, *scoop*).
 
-**Photo** adds a picture of the food from a file (a JPEG, PNG, GIF or WebP image; it is made smaller). The bin removes it. The
-photo is kept when you save.
+**Add photos** adds pictures of the food from files (JPEG, PNG, GIF or WebP images; they are made smaller), or a picture pasted with
+Ctrl+V (Cmd+V) on the page: the package, its nutrition label, the list of ingredients. The first is the food's photo, shown in lists
+and in the diary; all of them are in the strip under it, and a click shows them large. The cross on one takes it off. The photos
+are kept when you save. The [language models](../language-models.md) can look at all of a food's photos when they need to, such
+as the list of ingredients when they look for [vitamins and minerals from similar foods](../diary/index.md#vitamins-and-minerals-from-similar-foods).
 
 ### Barcode
 
@@ -200,7 +203,7 @@ copy them from the same food measured in the databases with
 *Label photo* and its note says to check it. A product that already exists (the same barcode, the same name, or a food of the same brand or
 with a word of the name in common and the same energy, fat, carbohydrates and protein, when it has some energy) is not made
 twice: the model names the food that matches. When you ask for a new food anyway, it is made. The best photo of the product becomes the food's
-photo.
+photo, and the model keeps the label's and the ingredients' photos with it.
 
 The foods stay when you close the dialog. **Check them against the packages**: a reading of a label by a model is never as safe as
 typing it yourself.

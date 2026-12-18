@@ -13,7 +13,7 @@ import java.util.List;
  * whose name is too short or poor. The Foods section
  * uses these alone; logging to the diary adds {@link PhotoTools}.
  */
-public interface LabelTools {
+public interface LabelTools extends FoodPhotoTools {
     /** A value read from a nutrition label. */
     record LabelValue(
             @JsonPropertyDescription("The nutrient's code: energy (kcal), energy_kj, fat, saturated, monounsaturated, "
@@ -64,6 +64,9 @@ public interface LabelTools {
             @JsonPropertyDescription("Which photo shows the product best (its front or package), kept as the food's "
                     + "photo: 1 for the first photo the user sent, 2 for the second; leave it out when none does")
             Integer photo,
+            @JsonPropertyDescription("The other photos of this same product, kept with the food: its nutrition "
+                    + "label, the ingredients, the back of the package (2 for the second photo the user sent...); "
+                    + "never a photo of another product") List<Integer> morePhotos,
             @JsonPropertyDescription("True only when the user explicitly asked to create this food although a food "
                     + "like it exists or the label lacks energy or macronutrients: it is created anyway (with only "
                     + "the values given)") Boolean override) {
@@ -83,7 +86,10 @@ public interface LabelTools {
             @JsonPropertyDescription("Whether the label's carbohydrates include the fiber (a US 'Total "
                     + "Carbohydrate'); false or left out for a European label") Boolean carbsIncludeFiber,
             @JsonPropertyDescription("The barcode digits when the photo shows all of them and the food lacks it")
-            String barcode) {
+            String barcode,
+            @JsonPropertyDescription("The photos of this product the user sent (its label, the ingredients), kept "
+                    + "with the corrected food: 1 for the first photo, 2 for the second; leave it out when none shows "
+                    + "it") List<Integer> photos) {
     }
 
     @LLMFunction(name = "search_foods", description = "Finds foods by name in the user's own foods, recipes and the food "

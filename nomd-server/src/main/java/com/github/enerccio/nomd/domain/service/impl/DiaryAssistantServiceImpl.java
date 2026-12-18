@@ -97,6 +97,7 @@ import java.time.temporal.TemporalAdjusters;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.EnumMap;
+import com.github.enerccio.llm.commons.domain.model.impl.Resource;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -127,6 +128,28 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
     private static final DateTimeFormatter HH_MM = DateTimeFormatter.ofPattern("HH:mm");
     /** How long one round may take. */
     private static final long ROUND_MINUTES = 10;
+
+    /** How many food photos get_photo shows in one conversation turn at most. */
+    private static final int MAX_SHOWN_PHOTOS = 6;
+
+    /**
+     * The photos get_photo asked for in the round running on this thread (the tools run on the thread of
+     * {@link #converse}), sent to the model as one message after the tools' answers; {@code null} outside a round.
+     */
+    private static final ThreadLocal<ShownPhotos> SHOWN_PHOTOS = new ThreadLocal<>();
+
+    private static final class ShownPhotos {
+        private final boolean sees;
+        private final List<LLMAttachment> pending = new ArrayList<>();
+        private int shown;
+
+        ShownPhotos(boolean sees) {
+            this.sees = sees;
+        }
+    }
+
+    @Autowired
+    private com.github.enerccio.llm.commons.domain.service.ResourceService resourceService;
 
     @Autowired
     private com.github.enerccio.nomd.domain.service.OwnNutrientService ownNutrientService;
@@ -598,6 +621,11 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
         }
 
         @Override
+        public void getPhoto(FunctionContinuation continuation, String food, Integer number) {
+            lookups.getPhoto(continuation, food, number);
+        }
+
+        @Override
         public void showFoods(FunctionContinuation continuation, String ids) {
             lookups.run(continuation, "show_foods", () -> {
                 List<Food> foods = new ArrayList<>();
@@ -946,6 +974,11 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
         }
 
         @Override
+        public void getPhoto(FunctionContinuation continuation, String food, Integer number) {
+            lookups.getPhoto(continuation, food, number);
+        }
+
+        @Override
         public void proposeValue(FunctionContinuation continuation, String food, String nutrient, Double grams,
                                  String reason) {
             try {
@@ -1044,6 +1077,11 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
         @Override
         public void food(FunctionContinuation continuation, String id) {
             lookups.food(continuation, id);
+        }
+
+        @Override
+        public void getPhoto(FunctionContinuation continuation, String food, Integer number) {
+            lookups.getPhoto(continuation, food, number);
         }
 
         @Override
@@ -1173,6 +1211,11 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
         @Override
         public void food(FunctionContinuation continuation, String id) {
             photos.food(continuation, id);
+        }
+
+        @Override
+        public void getPhoto(FunctionContinuation continuation, String food, Integer number) {
+            photos.getPhoto(continuation, food, number);
         }
 
         @Override
@@ -1972,6 +2015,11 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
         }
 
         @Override
+        public void getPhoto(FunctionContinuation continuation, String food, Integer number) {
+            lookups.getPhoto(continuation, food, number);
+        }
+
+        @Override
         public void findBarcode(FunctionContinuation continuation, String barcode) {
             try {
                 String code = barcode == null ? "" : Food.normalizeBarcode(barcode);
@@ -2005,7 +2053,7 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
         public void createFood(FunctionContinuation continuation, NewFood food) {
             try {
                 Food saved = createFromLabel(food);
-                saved = withPhoto(saved, food.photo(), images);
+                saved = withPhotos(saved, food.photo(), food.morePhotos(), images);
                 created.add(saved);
                 continuation.complete(createdText(saved));
             } catch (IllegalArgumentException e) {
@@ -2019,7 +2067,10 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
         @Override
         public void correctFood(FunctionContinuation continuation, LabelTools.FoodCorrection correction) {
             try {
-                Correction done = correctFromLabel(correction);
+                Correction corrected = correctFromLabel(correction);
+                Food kept = corrected.food() == null || corrected.food().isShared() ? corrected.food()
+                        : withPhotos(corrected.food(), null, correction.photos(), images);
+                Correction done = new Correction(kept, corrected.text());
                 if (done.food() != null) {
                     created.removeIf(food -> Objects.equals(food.getId(), done.food().getId()));
                     created.add(done.food());
@@ -2078,24 +2129,85 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
         }
     }
 
-    /** The food with the user's photo of the number given (1 the first) as its photo; as it is without one. */
-    private Food withPhoto(Food food, Integer number, List<LLMAttachment> images) {
-        if (number == null || number < 1 || number > images.size()) {
-            return food;
+    /**
+     * The food with the user's photos of the numbers given (1 the first) added to its photos: the main one first (it
+     * becomes the food's main photo when the food has none), then the others (its label, the ingredients); a number
+     * that is no photo of the user's is passed over.
+     */
+    private Food withPhotos(Food food, Integer main, List<Integer> more, List<LLMAttachment> images) {
+        Set<Integer> numbers = new java.util.LinkedHashSet<>();
+        if (main != null) {
+            numbers.add(main);
         }
-        LLMAttachment image = images.get(number - 1);
-        try {
-            return foodService.setPhoto(food, image.getName(), image.getData());
-        } catch (Exception e) {
-            log.warn("Keeping the photo of {} failed", food.getName(), e);
-            return food;
+        if (more != null) {
+            numbers.addAll(more);
         }
+        for (Integer number : numbers) {
+            if (number == null || number < 1 || number > images.size()
+                    || images.get(number - 1).getKind() != LLMAttachment.Kind.IMAGE) {
+                continue;
+            }
+            LLMAttachment image = images.get(number - 1);
+            try {
+                food = foodService.addPhoto(food, image.getName(), image.getData());
+            } catch (Exception e) {
+                log.warn("Keeping a photo of {} failed", food.getName(), e);
+            }
+        }
+        return food;
+    }
+
+    /** What get_photo answers: the food's photo goes into the pending ones of the round, the text says so. */
+    private String showPhoto(String id, Integer number) throws Exception {
+        ShownPhotos shown = SHOWN_PHOTOS.get();
+        if (shown == null || !shown.sees) {
+            return "This model does not take images, so it cannot see the food's photos.";
+        }
+        Food food = lookUp(id);
+        if (food == null) {
+            return "There is no food " + id + " (or it is not yours).";
+        }
+        List<Resource> photos = foodService.photos(food);
+        if (photos.isEmpty()) {
+            return describe(food) + " has no photo.";
+        }
+        int which = number == null ? 1 : number;
+        if (which < 1 || which > photos.size()) {
+            return describe(food) + " has " + photos.size() + (photos.size() == 1 ? " photo" : " photos")
+                    + ": ask for 1" + (photos.size() == 1 ? "" : " to " + photos.size()) + ".";
+        }
+        if (shown.shown >= MAX_SHOWN_PHOTOS) {
+            return "No more photos in this turn: " + MAX_SHOWN_PHOTOS + " were shown already.";
+        }
+        Resource photo = photos.get(which - 1);
+        byte[] data = resourceService.getResourceData(photo);
+        shown.pending.add(LLMAttachment.of(LLMAttachment.Kind.IMAGE,
+                photo.getMimeType() == null ? "image/jpeg" : photo.getMimeType(),
+                "food-" + food.getId() + "-" + which + ".jpg", data));
+        shown.shown++;
+        return "Photo " + which + " of " + photos.size() + " of " + describe(food) + " follows in the next message.";
     }
 
     /** Asks the model, runs the tools it calls and asks again, until it answers or the rounds run out. */
     private String converse(AI ai, List<LLMChatMessage> payload, FunctionSet functions, Progress progress,
                             BooleanSupplier cancelled) throws Exception {
         InferenceService service = inferenceServices.forAIOrThrow(ai);
+        ShownPhotos outer = SHOWN_PHOTOS.get();
+        ShownPhotos shown = new ShownPhotos(ai.isMultimodal());
+        SHOWN_PHOTOS.set(shown);
+        try {
+            return converse(service, payload, functions, progress, cancelled, shown);
+        } finally {
+            if (outer == null) {
+                SHOWN_PHOTOS.remove();
+            } else {
+                SHOWN_PHOTOS.set(outer);
+            }
+        }
+    }
+
+    private String converse(InferenceService service, List<LLMChatMessage> payload, FunctionSet functions,
+                            Progress progress, BooleanSupplier cancelled, ShownPhotos shown) throws Exception {
         for (int round = 0; ; round++) {
             if (cancelled.getAsBoolean()) {
                 throw new CancellationException();
@@ -2119,6 +2231,14 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
                 }
                 log.debug("Diary tool answer {}: {}", call.getName(), StringUtils.abbreviate(result, 300));
                 payload.add(LLMChatMessage.ofToolResult(call.getId(), result));
+            }
+            if (!shown.pending.isEmpty()) {
+                // a tool's answer is text only: the photos come as the next message
+                LLMChatMessage photos = LLMChatMessage.of(LLMRole.USER, shown.pending.size() == 1
+                        ? "The photo get_photo showed." : "The photos get_photo showed, in the order asked.");
+                shown.pending.forEach(photos::addAttachment);
+                shown.pending.clear();
+                payload.add(photos);
             }
         }
     }
@@ -2201,6 +2321,11 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
                 log.warn("food failed", e);
                 continuation.fail(e);
             }
+        }
+
+        @Override
+        public void getPhoto(FunctionContinuation continuation, String id, Integer number) {
+            run(continuation, "get_photo", () -> showPhoto(id, number));
         }
         @Override
         public void day(FunctionContinuation continuation, String date) {
@@ -2962,6 +3087,10 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
         }
         if (food.getNotes() != null && !food.getNotes().isBlank()) {
             text.append("Note: ").append(food.getNotes().strip()).append('\n');
+        }
+        int photos = food.getPhotos().size();
+        if (photos > 0) {
+            text.append("Photos: ").append(photos).append(" (get_photo shows them)\n");
         }
         String basis = food.isPerUnit() ? unitOf(food) : "100 g";
         Map<Nutrient, Double> values = foodService.getNutrients(food);

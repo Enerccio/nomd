@@ -75,6 +75,11 @@
     "hasPhoto": {
       "type": "boolean"
     },
+    "photos": {
+      "type": "array",
+      "items": {"type": "string"},
+      "description": "The ids of its photos, the main one first, then its label, the ingredients...; each is GET /foods/{food}/photos/{photo}."
+    },
     "category": {
       "type": "string"
     },

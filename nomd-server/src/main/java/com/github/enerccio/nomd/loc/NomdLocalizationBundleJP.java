@@ -240,7 +240,6 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_RESOURCE_FILES, "リソースファイル");
         setValue(NM_L.LABEL_JOBS, "ジョブ");
         setValue(NM_L.LABEL_UPDATE, "更新");
-        setValue(NM_L.LABEL_PHOTO, "写真");
         setValue(NM_L.LABEL_RECIPE_ASSISTANT, "レシピアシスタント");
         setValue(NM_L.LABEL_TRANSLATED_NAMES, "翻訳された名前");
         setValue(NM_L.LABEL_TRANSLATE_NAMES, "名前を翻訳");

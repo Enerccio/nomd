@@ -30290,6 +30290,58 @@
           }
         }
       }
+    },
+    "The package, its label, the ingredients. The first is shown in lists; the language models can look at all of them." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Balení, jeho štítek, složení. První se ukazuje v seznamech; jazykové modely si mohou prohlédnout všechny."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Packung, ihr Etikett, die Zutaten. Das erste wird in Listen gezeigt; die Sprachmodelle können sich alle ansehen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El envase, su etiqueta, los ingredientes. La primera se muestra en las listas; los modelos de lenguaje pueden ver todas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’emballage, son étiquette, les ingrédients. La première s’affiche dans les listes ; les modèles de langage peuvent toutes les regarder."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La confezione, la sua etichetta, gli ingredienti. La prima compare negli elenchi; i modelli linguistici possono guardarle tutte."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "パッケージ、ラベル、原材料。最初の写真が一覧に表示されます。言語モデルはすべての写真を見られます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "포장, 라벨, 원재료. 첫 사진이 목록에 표시되며, 언어 모델은 모든 사진을 볼 수 있습니다."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Balenie, jeho štítok, zloženie. Prvá sa zobrazuje v zoznamoch; jazykové modely si môžu pozrieť všetky."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

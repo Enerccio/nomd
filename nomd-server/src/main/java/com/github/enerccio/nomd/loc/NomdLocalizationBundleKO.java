@@ -240,7 +240,6 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_RESOURCE_FILES, "리소스 파일");
         setValue(NM_L.LABEL_JOBS, "작업");
         setValue(NM_L.LABEL_UPDATE, "업데이트");
-        setValue(NM_L.LABEL_PHOTO, "사진");
         setValue(NM_L.LABEL_RECIPE_ASSISTANT, "레시피 어시스턴트");
         setValue(NM_L.LABEL_TRANSLATED_NAMES, "번역된 이름");
         setValue(NM_L.LABEL_TRANSLATE_NAMES, "이름 번역");

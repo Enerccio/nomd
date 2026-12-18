@@ -8,7 +8,7 @@ import com.github.enerccio.llm.commons.domain.traits.LLMParam;
  * The tools of finding the user's own foods, supplements or recipes from a description: search them, look into one,
  * and show the ones found to the user.
  */
-public interface FoodFinderTools {
+public interface FoodFinderTools extends FoodPhotoTools {
 
     @LLMFunction(name = "search_my_foods", description = "Searches the user's own foods, supplements or recipes (those "
             + "the search is about) by words of the name, brand, category, aliases or notes, the category, the day "

@@ -993,6 +993,11 @@ diary (matched as `LLM`) or discards them. Nothing is logged before that.
   values per unit and needs no energy or macronutrients (those printed are kept: an oil capsule's fat), its `unitGrams`
   (or the package's grams over its `units`) and portions of `units` (the serving, the package); an ingredient that is a nutrient, its amount printed
   (glucomannan, inulin, psyllium, beta-glucan as fiber; a vitamin or mineral by its elemental amount), is that nutrient.
+- A food keeps **several photos** (`photo` the main one, `morePhotos`; web strip, iPhone strip, API `photos`): the model
+  keeps the label's and the ingredients' photos with the food it creates (`morePhotos`) or corrects (`photos`), and every
+  tool set with `food` has `get_photo` (`FoodPhotoTools`), so a model looks at a food's photos when it needs them (the
+  ingredients list when it picks references for the vitamins and minerals). Tool results are text, so the image follows
+  in a user message after the round's results; only a multimodal model, at most 6 a request.
   The user has the last word: asked for a new food anyway, the model passes `override`, which skips the duplicate
   check and the required values (nothing is filled in). Foods created stay even when the entries are discarded; the dialog lists them.
   A found product whose label shows its values wrong or missing is corrected with `correct_food`: the model gives every

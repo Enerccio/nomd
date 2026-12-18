@@ -1082,7 +1082,7 @@ public class FoodItemView {
                 recipeChatService.adopt(food.getUuid());
             }
             if (photoView.isChanged()) {
-                food = foodService.setPhoto(food, photoView.getPhotoName(), photoView.getPhoto());
+                food = photoView.apply(food);
             }
             if (!aiDescription.getValue().strip().equals(savedDescription)) {
                 foodDescriptionService.setDescription(food, aiDescription.getValue());

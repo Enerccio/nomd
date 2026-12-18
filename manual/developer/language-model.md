@@ -98,6 +98,7 @@ prompts of translating names are `TranslationPrompts`.
 |---|---|
 | `DiaryTools` | `search_foods`, `selected_items`, `food`, `day`, `week`, `days` (up to 92), `biometrics`, `top_foods`, `search_diary` |
 | `ReviewTools` | `usual_meals` (each meal group's days, averages and most frequent foods with their usual amount), `periods` (the averages of up to 26 weeks or 12 months, one line each), `reviews`, `review`, `evaluations` (the days' `aiNote` and note) |
+| `FoodPhotoTools` | `get_photo` (one of a food's photos, by its number); every interface with `food` extends it |
 | `LabelTools` | `search_foods`, `food`, `find_barcode`, `create_food`, `correct_food` |
 | `PhotoTools` (extends `LabelTools`) | `propose_entries` |
 | `RecipeTools` (extends `LabelTools`) | `add_ingredient`, `change_ingredient`, `remove_ingredient`, `set_final_weight`, `set_portion`, `set_recipe_name` |
@@ -141,6 +142,13 @@ added; a database's food gets the user's own version (`FoodEditService.personali
 user's own food changes in place; the note records the change and the model is told each value that changed. The dialog
 lists the corrected foods with the created ones (`PhotoAnswer.created`). The `food` tool says what a food's carbohydrates are (the total
 with the fiber and without it, or that the fiber is unknown), so the model compares them rightly with a European label.
+
+**A food's photos** (`Food.getPhotos()`: the main `photo` first, then `morePhotos`) are kept by `create_food` (`photo` the main
+one, `morePhotos` the label's and the ingredients'), and `correct_food` adds `photos` to the user's own food. `food` says how many a
+food has. `get_photo` shows the model one of them: tool results are text only, so the tool answers *Photo n of N … follows in the
+next message* and queues the image in a thread-local (`SHOWN_PHOTOS`); after the round's tool results `converse` adds a user
+message with the images. A model not marked multimodal is told it does not take images; at most `MAX_SHOWN_PHOTOS` = 6 photos a
+request. The prompt of vitamins and minerals asks the model to read the ingredients from them.
 
 ## Testing
 

@@ -240,7 +240,6 @@ public class NomdLocalizationBundleSK extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_RESOURCE_FILES, "Súbory zdrojov");
         setValue(NM_L.LABEL_JOBS, "Úlohy");
         setValue(NM_L.LABEL_UPDATE, "Aktualizácia");
-        setValue(NM_L.LABEL_PHOTO, "Fotka");
         setValue(NM_L.LABEL_RECIPE_ASSISTANT, "Asistent receptov");
         setValue(NM_L.LABEL_TRANSLATED_NAMES, "Preložené názvy");
         setValue(NM_L.LABEL_TRANSLATE_NAMES, "Preložiť názvy");

@@ -341,6 +341,21 @@ public actor NomdClient {
         try await image("/foods/" + escaped(id) + "/photo")
     }
 
+    /// One of the food's photos (an id of `Food.photos`).
+    public func foodPhoto(_ id: String, photo: String) async throws -> Data? {
+        try await image("/foods/" + escaped(id) + "/photos/" + escaped(photo))
+    }
+
+    /// Adds a photo to the food's photos (its label, the ingredients); the server scales it.
+    public func addFoodPhoto(_ id: String, photo: Data) async throws -> Food {
+        try await call("POST", "/foods/" + escaped(id) + "/photos", body: PhotoInput(photo: photo), timeout: 120)
+    }
+
+    /// Takes one of the food's photos away.
+    public func removeFoodPhoto(_ id: String, photo: String) async throws -> Food {
+        try await call("DELETE", "/foods/" + escaped(id) + "/photos/" + escaped(photo), body: EmptyBody?.none)
+    }
+
     /// Sets the food's photo (the server scales it); nil removes it.
     public func setFoodPhoto(_ id: String, photo: Data?) async throws {
         let _: Done = try await call("PUT", "/foods/" + escaped(id) + "/photo", body: PhotoInput(photo: photo), timeout: 120)

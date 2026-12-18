@@ -240,7 +240,6 @@ public class NomdLocalizationBundleCZ extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_RESOURCE_FILES, "Soubory zdrojů");
         setValue(NM_L.LABEL_JOBS, "Úlohy");
         setValue(NM_L.LABEL_UPDATE, "Aktualizace");
-        setValue(NM_L.LABEL_PHOTO, "Fotka");
         setValue(NM_L.LABEL_RECIPE_ASSISTANT, "Asistent receptů");
         setValue(NM_L.LABEL_TRANSLATED_NAMES, "Přeložené názvy");
         setValue(NM_L.LABEL_TRANSLATE_NAMES, "Přeložit názvy");

@@ -240,7 +240,6 @@ public class NomdLocalizationBundleES extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_RESOURCE_FILES, "Archivos de recursos");
         setValue(NM_L.LABEL_JOBS, "Tareas");
         setValue(NM_L.LABEL_UPDATE, "Actualizar");
-        setValue(NM_L.LABEL_PHOTO, "Foto");
         setValue(NM_L.LABEL_RECIPE_ASSISTANT, "Asistente de recetas");
         setValue(NM_L.LABEL_TRANSLATED_NAMES, "Nombres traducidos");
         setValue(NM_L.LABEL_TRANSLATE_NAMES, "Traducir los nombres");

@@ -136,7 +136,7 @@ class NomdApiTest extends NomdTestBase {
             return "FoodSummary";
         }
         if (path.equals("/foods") || path.startsWith("/foods/") && !path.endsWith("/photo") || path.startsWith("/recipes/") && !path.equals("/recipes/preview") || path.equals("/recipes")) {
-            return method.equals("DELETE") ? "Done" : "Food";
+            return method.equals("DELETE") && !path.contains("/photos/") ? "Done" : "Food";
         }
         if (path.equals("/recipes/preview")) {
             return "RecipePreview";
@@ -980,6 +980,29 @@ class NomdApiTest extends NomdTestBase {
         // the model saw the soup's notes in the search
         assertThat(llm.getCompletionRequests().get(1).getLastMessage().content()).contains("Soup " + tag)
                 .contains("grandma");
+    }
+
+    @Test
+    void aFoodKeepsSeveralPhotos() throws Exception {
+        String id = ok("POST", "/foods", """
+                {"name": "%s", "kind": "food", "nutrients": [{"code": "energy", "value": 100}]}
+                """.formatted(uniqueName("Vitamin drops"))).object().get("id").getAsString();
+        ok("PUT", "/foods/" + id + "/photo", "{\"photo\": \"%s\"}".formatted(png()));
+        JsonObject food = ok("POST", "/foods/" + id + "/photos", "{\"photo\": \"%s\"}".formatted(png())).object();
+        assertThat(food.getAsJsonArray("photos")).hasSize(2);
+        String main = food.getAsJsonArray("photos").get(0).getAsString();
+        String label = food.getAsJsonArray("photos").get(1).getAsString();
+        assertThat(call("GET", "/foods/" + id + "/photos/" + label, Map.of(), null).status()).isEqualTo(200);
+        assertThat(call("GET", "/foods/" + id + "/photos/nope", Map.of(), null).status()).isEqualTo(404);
+        // the main photo replaced: the label stays
+        food = ok("PUT", "/foods/" + id + "/photo", "{\"photo\": \"%s\"}".formatted(png())).object();
+        assertThat(food.getAsJsonArray("photos")).hasSize(2);
+        assertThat(food.getAsJsonArray("photos").get(1).getAsString()).isEqualTo(label);
+        assertThat(food.getAsJsonArray("photos").get(0).getAsString()).isNotEqualTo(main);
+        food = ok("DELETE", "/foods/" + id + "/photos/" + food.getAsJsonArray("photos").get(0).getAsString(), null).object();
+        assertThat(food.getAsJsonArray("photos").asList()).singleElement()
+                .satisfies(photo -> assertThat(photo.getAsString()).isEqualTo(label));
+        assertThat(food.get("hasPhoto").getAsBoolean()).isTrue();
     }
 
     @Test

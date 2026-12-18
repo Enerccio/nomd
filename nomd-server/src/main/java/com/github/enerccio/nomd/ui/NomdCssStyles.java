@@ -325,6 +325,10 @@ public final class NomdCssStyles {
     public static final String FOOD_PHOTO_PICTURE = "food-photo-picture";
     public static final String FOOD_PHOTO_BUTTONS = "food-photo-buttons";
     public static final String FOOD_PHOTO_UPLOAD = "food-photo-upload";
+    public static final String FOOD_PHOTO_STRIP = "food-photo-strip";
+    public static final String FOOD_PHOTO_ITEM = "food-photo-item";
+    public static final String FOOD_PHOTO_THUMBNAIL = "food-photo-thumbnail";
+    public static final String FOOD_PHOTO_REMOVE = "food-photo-remove";
     public static final String KITCHENWARE_THUMBNAIL = "kitchenware-thumbnail";
     public static final String KITCHENWARE_THUMBNAIL_ZOOM = "kitchenware-thumbnail-zoom";
     public static final String KITCHENWARE_PHOTO_LARGE = "kitchenware-photo-large";

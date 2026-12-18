@@ -509,6 +509,8 @@ public final class DiaryPrompts {
             - Search the databases with `search_foods` in English words ("beef ground 85% lean raw", "beans kidney \
             canned drained") and read the candidates with `food`. Only foods of the databases are references, not the \
             user's own foods or recipes.
+            - When the food has photos (`food` says how many), look at them with `get_photo` before choosing: the \
+            package's list of ingredients tells what it is made of and in which order, which a mix follows.
             - Match the kind, the part or cut, the processing and the state: raw or cooked as the food is logged, \
             canned, drained or with the liquid, dried or fresh, whole grain or refined. The energy, fat, protein and \
             carbohydrates per 100 g of the reference should be close to the food's own; when they are far apart, \

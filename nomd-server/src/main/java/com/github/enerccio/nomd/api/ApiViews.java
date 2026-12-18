@@ -151,6 +151,9 @@ public class ApiViews {
         ApiJson.put(json, "version", version == null ? null : foodId(version));
         ApiJson.put(json, "aiDescription", foodDescriptionService.describe(food));
         ApiJson.put(json, "sourceUrl", food.getSourceUrl());
+        JsonArray photos = new JsonArray();
+        food.getPhotos().forEach(photos::add);
+        json.add("photos", photos);
         json.addProperty("provenance", ApiJson.enumName(food.getProvenance()));
         if (food.isCarbsWithoutFiber()) {
             json.addProperty("carbsWithoutFiber", true);

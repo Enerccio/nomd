@@ -134,6 +134,25 @@ public interface FoodService extends ExtendableService<Food, FoodRepository> {
     Resource photo(Food food) throws Exception;
 
     /**
+     * Adds a photo to a food of the user's (its label, the ingredients): the main one when it has none, else after
+     * the others.
+     *
+     * @param photoName the photo's file name
+     * @param photo     the photo's bytes (scaled already)
+     * @return the food as saved
+     */
+    Food addPhoto(Food food, String photoName, byte[] photo) throws Exception;
+
+    /** Takes one of the food's photos away (the next becomes the main one); the food as it is when it has not that one. */
+    Food removePhoto(Food food, String photo) throws Exception;
+
+    /** All the food's photos, the main one first (those gone are left out). */
+    List<Resource> photos(Food food) throws Exception;
+
+    /** One of the food's photos by its uuid, {@code null} when the food has not that one. */
+    Resource photo(Food food, String photo) throws Exception;
+
+    /**
      * A search of the user's own foods, supplements and recipes. Every part may be left out ({@code null}).
      *
      * @param text     words that must all be in the food's name (or a translation of it), brand, category, aliases or

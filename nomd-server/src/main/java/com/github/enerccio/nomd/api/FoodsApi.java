@@ -77,6 +77,10 @@ public class FoodsApi implements NomdApi.Area {
                 .post("/foods/{food}/duplicate", "A copy of a food as the user's own", this::duplicate)
                 .get("/foods/{food}/photo", "The food's photo (the image)", this::photo)
                 .put("/foods/{food}/photo", "Sets the food's photo (base64 in photo; none removes it)", this::setPhoto)
+                .get("/foods/{food}/photos/{photo}", "One of the food's photos (the image)", this::photoOf)
+                .post("/foods/{food}/photos", "Adds a photo to the food's photos (its label, the ingredients; base64 "
+                        + "in photo)", this::addPhoto)
+                .delete("/foods/{food}/photos/{photo}", "Takes one of the food's photos away", this::removePhoto)
                 .put("/foods/{food}/description", "Sets the user's own description of a food for the AI, of any food"
                         + " they see (empty removes it)", this::setDescription)
                 .post("/foods/{food}/version", "The user's own version of a database's food to edit, made when they have"
@@ -319,6 +323,30 @@ public class FoodsApi implements NomdApi.Area {
         byte[] photo = ApiJson.bytes(body, "photo");
         food = foodService.setPhoto(food, photo == null ? null : "photo.jpg", photo == null ? null : Photos.scaled(photo));
         return ApiJson.ok(views.food(food));
+    }
+
+    private ApiResponse photoOf(ApiCall call) throws Exception {
+        Food food = views.food(call.parameter("food"));
+        String photo = call.parameter("photo");
+        Resource resource = food.getId() == null ? null : foodService.photo(food, photo);
+        if (resource == null) {
+            throw new ApiException(404, food.getName() + " has no photo " + photo);
+        }
+        return image(resource, resourceService.getResourceData(resource));
+    }
+
+    private ApiResponse addPhoto(ApiCall call) throws Exception {
+        Food food = views.ownFood(call.parameter("food"));
+        byte[] photo = ApiJson.bytes(ApiJson.body(call), "photo");
+        if (photo == null) {
+            throw new IllegalArgumentException("photo is required");
+        }
+        return ApiJson.ok(views.food(foodService.addPhoto(food, "photo.jpg", Photos.scaled(photo))));
+    }
+
+    private ApiResponse removePhoto(ApiCall call) throws Exception {
+        Food food = views.ownFood(call.parameter("food"));
+        return ApiJson.ok(views.food(foodService.removePhoto(food, call.parameter("photo"))));
     }
 
     // --- recipes ---

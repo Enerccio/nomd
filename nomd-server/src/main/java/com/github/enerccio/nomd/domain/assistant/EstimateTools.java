@@ -9,7 +9,7 @@ import com.github.enerccio.llm.commons.domain.traits.LLMParam;
  * databases have them measured) and propose a missing value of each food it was given. Nothing is stored: the user
  * confirms each proposal.
  */
-public interface EstimateTools {
+public interface EstimateTools extends FoodPhotoTools {
 
     @LLMFunction(name = "search_foods", description = "Finds foods by name in the user's own foods, recipes and the food "
             + "databases. Returns each food's id, name, brand, category and energy per 100 g. Use the id with `food` to "

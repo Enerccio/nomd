@@ -230,6 +230,8 @@ struct ServerPhoto: View {
     @Environment(AppModel.self) private var model
     enum Source: Equatable {
         case food(String)
+        /// One of a food's photos: the food's id and the photo's.
+        case foodPhoto(String, String)
         case cookware(String)
         /// One of a piece's photos: the piece's id and the photo's.
         case cookwarePhoto(String, String)
@@ -263,6 +265,7 @@ struct ServerPhoto: View {
         .task(id: source) {
             switch source {
             case .food(let id): data = await model.photo(food: id)
+            case .foodPhoto(let id, let photo): data = await model.photo(food: id, photo: photo)
             case .cookware(let id): data = await model.photo(cookware: id)
             case .cookwarePhoto(let id, let photo): data = await model.photo(cookware: id, photo: photo)
             case .biometric(let id): data = await model.photo(biometric: id)
