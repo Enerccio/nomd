@@ -332,17 +332,50 @@ public final class ApiJson {
 
     /** The portions of a body: a portion without a key gets one from its name. */
     public static List<Portion> portions(JsonObject json, String name) {
+        return portions(json, name, null);
+    }
+
+    /**
+     * The portions of a body: a portion without a key gets one; one without a name keeps the name of the portion of
+     * {@code current} with its key, else is named by its amount ({@code 150 g}, {@code 1/4}, {@code 2 units}); one
+     * with neither a name nor an amount is left out.
+     */
+    public static List<Portion> portions(JsonObject json, String name, List<Portion> current) {
         List<Portion> list = new ArrayList<>();
         for (JsonObject item : objects(json, name)) {
             String portionName = string(item, "name");
-            if (portionName == null) {
-                throw new IllegalArgumentException("A portion has no name: give it one or remove it");
-            }
             String key = string(item, "key");
+            if (portionName == null && key != null && current != null) {
+                portionName = current.stream().filter(p -> key.equals(p.key()) && p.name() != null
+                        && !p.name().isBlank()).map(Portion::name).findFirst().orElse(null);
+            }
+            if (portionName == null) {
+                portionName = nameByAmount(number(item, "grams"), number(item, "servings"), number(item, "units"));
+                if (portionName == null) {
+                    continue;
+                }
+            }
             list.add(new Portion(key == null ? "p-" + java.util.UUID.randomUUID().toString().substring(0, 8) : key, portionName,
                     number(item, "grams"), number(item, "servings"), number(item, "units")));
         }
         return list;
+    }
+
+    private static String nameByAmount(Double grams, Double servings, Double units) {
+        if (servings != null && servings > 0) {
+            return "1/" + plain(servings);
+        }
+        if (units != null && units > 0) {
+            return plain(units) + " units";
+        }
+        if (grams != null && grams > 0) {
+            return plain(grams) + " g";
+        }
+        return null;
+    }
+
+    private static String plain(double value) {
+        return value == Math.rint(value) ? String.valueOf((long) value) : String.valueOf(Math.round(value * 10) / 10.0);
     }
 
     public static <E extends Enum<E>> E enumOf(Class<E> type, String value) {

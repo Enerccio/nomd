@@ -216,7 +216,7 @@ public class FoodsApi implements NomdApi.Area {
             food.setUnitName(ApiJson.string(body, "unitName"));
         }
         if (body.has("portions")) {
-            food.setPortions(ApiJson.portions(body, "portions"));
+            food.setPortions(ApiJson.portions(body, "portions", food.getPortions()));
         }
         if (body.has("defaultPortion")) {
             String key = ApiJson.string(body, "defaultPortion");

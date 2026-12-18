@@ -983,12 +983,20 @@ class NomdApiTest extends NomdTestBase {
     }
 
     @Test
-    void aPortionWithoutANameIsRefusedSayingSo() throws Exception {
-        Answer answer = call("POST", "/foods", Map.of(), """
-                {"name": "%s", "kind": "food", "portions": [{"name": " ", "grams": 30}]}
-                """.formatted(uniqueName("Biscuit")));
-        assertThat(answer.status()).isEqualTo(400);
-        assertThat(answer.json().toString()).contains("A portion has no name");
+    void aPortionWithoutANameKeepsItsNameOrIsNamedByItsAmount() throws Exception {
+        JsonObject food = ok("POST", "/foods", """
+                {"name": "%s", "kind": "food", "portions": [{"name": "1 biscuit", "grams": 12}, {"name": " ", "grams": 30},
+                 {"name": ""}]}
+                """.formatted(uniqueName("Biscuit"))).object();
+        JsonArray portions = food.getAsJsonArray("portions");
+        assertThat(portions).hasSize(2);
+        assertThat(portions.get(1).getAsJsonObject().get("name").getAsString()).isEqualTo("30 g");
+        // sent back without its name, a portion keeps the one it has
+        String key = portions.get(0).getAsJsonObject().get("key").getAsString();
+        food = ok("PUT", "/foods/" + food.get("id").getAsString(), """
+                {"portions": [{"key": "%s", "name": "", "grams": 12}]}
+                """.formatted(key)).object();
+        assertThat(food.getAsJsonArray("portions").get(0).getAsJsonObject().get("name").getAsString()).isEqualTo("1 biscuit");
     }
 
     @Test

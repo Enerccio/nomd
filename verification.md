@@ -183,3 +183,4 @@ is unverified, whatever wrote it.
 | `ef9dad1` |  | `claude-opus-5-5` | yes (auto) |
 | `589daa7` |  | `claude-opus-5-5` | yes (auto) |
 | `92c9f9e` |  | `claude-opus-5-5` | yes (auto) |
+| `a9b77d8` |  | `claude-opus-5-5` | yes (auto) |
