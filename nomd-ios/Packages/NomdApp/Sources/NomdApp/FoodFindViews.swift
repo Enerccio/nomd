@@ -140,7 +140,7 @@ struct FoodFinderView: View {
     var body: some View {
         NomdNavigation {
             ChatPanel(conversation: conversation, placeholder: "Describe what you are looking for", photos: false,
-                      send: send) {
+                      draftKey: draftKey, send: send) {
                 if conversation.messages.isEmpty {
                     Text("Describe what you are looking for, e.g. the soup I made last Christmas, or the cake with a note from grandma")
                         .font(.callout).foregroundStyle(.secondary)
@@ -157,9 +157,21 @@ struct FoodFinderView: View {
             }
             .navigationTitle("Find with AI")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() } } }
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close") { Drafts.remove(draftKey); dismiss() } } }
+            .keepsDraft(draftKey, title: "", value: FindDraft(conversation: conversation, found: found)) { draft in
+                conversation = draft.conversation
+                found = draft.found
+            }
         }
     }
+
+    /// The conversation and the foods found, kept until the window is closed.
+    private struct FindDraft: Codable, Equatable {
+        var conversation: Conversation
+        var found: [FoodSummary]
+    }
+
+    private var draftKey: String { "chat.find." + kind.rawValue }
 
     private func send(_ text: String, _ photos: [Data], _ documents: [DocumentInput]) async {
         conversation.user(text, photos, documents)

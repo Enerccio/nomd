@@ -179,3 +179,4 @@ is unverified, whatever wrote it.
 | `82e0b73` |  | `claude-opus-5-5` | yes (auto) |
 | `0258038` |  | `claude-opus-5-5` | yes (auto) |
 | `fa9f3b2` |  | `claude-opus-5-5` | yes (auto) |
+| `761c82d` |  | `claude-opus-5-5` | yes (auto) |

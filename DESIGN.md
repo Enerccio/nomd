@@ -1310,6 +1310,11 @@ policy (HealthKit) and a demo server with a login for the reviewers.
   shown on the day at once (calories and macronutrients from the foods' values) and sent in order when the server answers; a change
   the server refuses is told and dropped. Only a request that surely never reached the server is queued, so nothing is logged twice.
   Searching the databases needs the server; the foods logged before are found offline.
+- **Drafts** (`Drafts`, `keepsDraft`): iOS may stop the app in the background, so every editor (foods, recipes, stacks,
+  kitchenware, entries, the note, exercise, measurements), the chats (log by words with its proposal, Ask, Find with AI)
+  and the text not sent of any chat are written to a file per server as they change, with the value the editor started
+  from; the editor opening from that same value brings the draft back (a food changed meanwhile elsewhere does not get
+  an old draft). Save, Cancel and Close forget it; the Foods tab lists the unsaved foods and recipes. Photos are not kept.
 
 Still to do: voice logging, the Android app (Health Connect there).
 

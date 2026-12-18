@@ -12,6 +12,9 @@ struct FoodsView: View {
     @State private var filter = ""
     @State private var sheet: Sheet?
     @State private var loaded = false
+    /// The foods and recipes being written and not saved (the app may have been stopped meanwhile).
+    @State private var unsaved: [Drafts.Info] = []
+    @State private var resume: Drafts.Info?
     // the sort of each kind, kept on the phone
     @AppStorage("sort.foods") private var foodSort = FoodOrder(.name).stored
     @AppStorage("sort.recipes") private var recipeSort = FoodOrder(.name).stored
@@ -33,6 +36,23 @@ struct FoodsView: View {
                 .pickerStyle(.segmented)
                 .listRowBackground(Color.clear)
                 .listRowInsets(EdgeInsets())
+                if !unsaved.isEmpty {
+                    Section("Not saved") {
+                        ForEach(unsaved) { draft in
+                            Button { resume = draft } label: {
+                                HStack {
+                                    Label(draft.title, systemImage: "pencil.circle")
+                                    Spacer()
+                                    Text(draft.saved, format: .relative(presentation: .named)).font(.caption).foregroundStyle(.secondary)
+                                }
+                            }
+                        }
+                        .onDelete { offsets in
+                            offsets.map { unsaved[$0].key }.forEach(Drafts.remove)
+                            findUnsaved()
+                        }
+                    }
+                }
                 ForEach(shown, id: \.id) { food in
                     NavigationLink { FoodDetailView(id: food.id) } label: { FoodRow(food: food) }
                 }
@@ -82,9 +102,13 @@ struct FoodsView: View {
                 }
             }
             .task(id: kind) { await load() }
+            .onAppear { findUnsaved() }
+            .sheet(item: $resume, onDismiss: { findUnsaved(); Task { await load() } }) { draft in
+                DraftEditorView(key: draft.key)
+            }
             .onChange(of: filter) { arrange() }
             .onChange(of: order.wrappedValue) { arrange() }
-            .sheet(item: $sheet, onDismiss: { Task { await load() } }) { sheet in
+            .sheet(item: $sheet, onDismiss: { findUnsaved(); Task { await load() } }) { sheet in
                 switch sheet {
                 case .food: FoodEditorView(food: nil, kind: .food)
                 case .supplement: FoodEditorView(food: nil, kind: .supplement)
@@ -109,6 +133,10 @@ struct FoodsView: View {
             set: { stored.wrappedValue = $0.stored }
     }
 
+    private func findUnsaved() {
+        unsaved = Drafts.list("food.") + Drafts.list("recipe.")
+    }
+
     /// Sorts and filters the foods into `shown`.
     private func arrange() {
         let words = filter.lowercased().split(separator: " ")
@@ -126,6 +154,43 @@ struct FoodsView: View {
             loaded = true
         } catch {
             model.report(error)
+        }
+    }
+}
+
+/// The editor of a food or recipe kept as a draft (`food.new-<kind>`, `food.<id>`, `recipe.new`, `recipe.<id>`), which
+/// brings the draft back.
+private struct DraftEditorView: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.dismiss) private var dismiss
+    let key: String
+    @State private var food: Food?
+    @State private var failed = false
+
+    var body: some View {
+        if key == "recipe.new" {
+            RecipeEditorView(recipe: nil)
+        } else if key.hasPrefix("food.new-") {
+            FoodEditorView(food: nil, kind: FoodKind(rawValue: String(key.dropFirst("food.new-".count))))
+        } else if let food {
+            if food.kind == .recipe { RecipeEditorView(recipe: food) } else { FoodEditorView(food: food, kind: food.kind) }
+        } else if failed {
+            NomdNavigation {
+                ContentUnavailableView("The food is gone", systemImage: "questionmark.circle",
+                                       description: Text("It was deleted, so its changes cannot be saved."))
+                    .toolbar {
+                        ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() } }
+                        ToolbarItem(placement: .destructiveAction) {
+                            Button("Discard", role: .destructive) { Drafts.remove(key); dismiss() }
+                        }
+                    }
+            }
+        } else {
+            ProgressView()
+                .task {
+                    let id = key.hasPrefix("recipe.") ? String(key.dropFirst("recipe.".count)) : String(key.dropFirst("food.".count))
+                    do { food = try await model.api.food(id) } catch { failed = true }
+                }
         }
     }
 }
@@ -494,8 +559,9 @@ struct FoodEditorView: View {
             }
             .navigationTitle(food == nil ? (kind == .supplement ? "New supplement" : "New food") : "Change")
             .navigationBarTitleDisplayMode(.inline)
+            .keepsDraft(draftKey, title: draftTitle, value: draft) { apply($0) }
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { Drafts.remove(draftKey); dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
                     AsyncButton("Save") { await save() }
                         .disabled(name.trimmingCharacters(in: .whitespaces).isEmpty)
@@ -503,6 +569,44 @@ struct FoodEditorView: View {
             }
         }
         .interactiveDismissDisabled()
+    }
+
+    /// The fields kept while they are not saved.
+    struct Draft: Codable, Equatable {
+        var name, brand, category, notes, barcodes, unitName: String
+        var unitGrams: Double?
+        var portions: [Portion]
+        var defaultPortion: String?
+        var values: [String: Double]
+        var removePhoto: Bool
+    }
+
+    /// The draft of a food (`food.<id>`) or of a new one of the kind (`food.new-<kind>`).
+    static func draftKey(_ food: Food?, _ kind: FoodKind) -> String { "food." + (food?.id ?? "new-" + kind.rawValue) }
+
+    private var draftKey: String { Self.draftKey(food, kind) }
+
+    private var draftTitle: String {
+        name.isEmpty ? String(localized: kind == .supplement ? "New supplement" : "New food") : name
+    }
+
+    private var draft: Draft {
+        Draft(name: name, brand: brand, category: category, notes: notes, barcodes: barcodes, unitName: unitName,
+              unitGrams: unitGrams, portions: portions, defaultPortion: defaultPortion, values: values, removePhoto: removePhoto)
+    }
+
+    private func apply(_ draft: Draft) {
+        name = draft.name
+        brand = draft.brand
+        category = draft.category
+        notes = draft.notes
+        barcodes = draft.barcodes
+        unitName = draft.unitName
+        unitGrams = draft.unitGrams
+        portions = draft.portions
+        defaultPortion = draft.defaultPortion
+        values = draft.values
+        removePhoto = draft.removePhoto
     }
 
     /// Whether the carbohydrates are shown and typed as a European label prints them, without fiber.
@@ -574,6 +678,7 @@ struct FoodEditorView: View {
             result = saved
         }
         if ok {
+            Drafts.remove(draftKey)
             if let result { saved?(result) }
             dismiss()
         }

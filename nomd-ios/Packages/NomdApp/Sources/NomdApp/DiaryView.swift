@@ -1382,8 +1382,15 @@ struct EntryEditView: View {
             }
             .navigationTitle("Entry")
             .navigationBarTitleDisplayMode(.inline)
+            .keepsDraft(draftKey, title: entry.food.name, value: Draft(amount: amount, portion: portion, group: group, time: time, planned: planned)) { draft in
+                amount = draft.amount
+                portion = draft.portion
+                group = draft.group
+                time = draft.time
+                planned = draft.planned
+            }
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { Drafts.remove(draftKey); dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
                     AsyncButton("Save") { await save() }.disabled((amount ?? 0) <= 0)
                 }
@@ -1407,6 +1414,17 @@ struct EntryEditView: View {
         }
     }
 
+    /// The fields kept while they are not saved.
+    private struct Draft: Codable, Equatable {
+        var amount: Double?
+        var portion: String?
+        var group: String
+        var time: String
+        var planned: Bool
+    }
+
+    private var draftKey: String { "entry." + entry.id }
+
     private func copyToToday(_ today: String, group: String, planned: Bool = false) async {
         let copy = EntryCopy(entries: [entry.id], day: today, mealGroup: group, planned: planned ? true : nil)
         if await model.attempt({ _ = try await model.api.copyEntries(copy) }) { dismiss() }
@@ -1417,6 +1435,7 @@ struct EntryEditView: View {
         let change = EntryChange(amount: amount, portion: portion ?? "", time: time.isEmpty ? "" : time, mealGroup: group,
                                  planned: planned)
         if await model.attempt({ _ = try await model.api.changeEntry(entry.id, change) }) {
+            Drafts.remove(draftKey)
             dismiss()
         }
     }
@@ -1511,6 +1530,8 @@ struct NoteEditView: View {
     let day: String
     @State var note: String
 
+    private var draftKey: String { "note." + day }
+
     var body: some View {
         NomdNavigation {
             Form {
@@ -1518,11 +1539,15 @@ struct NoteEditView: View {
             }
             .navigationTitle("Note")
             .navigationBarTitleDisplayMode(.inline)
+            .keepsDraft(draftKey, title: "", value: note) { note = $0 }
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { Drafts.remove(draftKey); dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
                     AsyncButton("Save") {
-                        if await model.attempt({ _ = try await model.api.changeDay(day, DayChange(note: note)) }) { dismiss() }
+                        if await model.attempt({ _ = try await model.api.changeDay(day, DayChange(note: note)) }) {
+                            Drafts.remove(draftKey)
+                            dismiss()
+                        }
                     }
                 }
             }
@@ -1588,8 +1613,14 @@ struct ExerciseEditView: View {
             }
             .navigationTitle(exercise == nil ? "Exercise" : "Change exercise")
             .navigationBarTitleDisplayMode(.inline)
+            .keepsDraft(draftKey, title: "", value: Draft(activity: activity, minutes: minutes, energy: energy, time: time)) { draft in
+                activity = draft.activity
+                minutes = draft.minutes
+                energy = draft.energy
+                time = draft.time
+            }
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { Drafts.remove(draftKey); dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
                     AsyncButton("Save") { await save() }
                         .disabled(exercise == nil && (activity == nil || minutes == nil))
@@ -1603,6 +1634,16 @@ struct ExerciseEditView: View {
         }
     }
 
+    /// The fields kept while they are not saved.
+    private struct Draft: Codable, Equatable {
+        var activity: Activity?
+        var minutes: Double?
+        var energy: Double?
+        var time: String
+    }
+
+    private var draftKey: String { "exercise." + (exercise?.id ?? "new-" + day) }
+
     private func save() async {
         let input = ExerciseInput(activity: activity?.code, minutes: minutes, time: time.isEmpty ? nil : time,
                                   energy: activity != nil && energy == exercise?.energy ? nil : energy)
@@ -1613,7 +1654,10 @@ struct ExerciseEditView: View {
                 _ = try await model.api.addExercise(day, input)
             }
         }
-        if ok { dismiss() }
+        if ok {
+            Drafts.remove(draftKey)
+            dismiss()
+        }
     }
 }
 
@@ -1674,12 +1718,17 @@ struct BiometricEditView: View {
             }
             .navigationTitle("Measurement")
             .navigationBarTitleDisplayMode(.inline)
+            .keepsDraft(draftKey, title: "", value: Draft(metric: metric, value: value, isPrivate: isPrivate)) { draft in
+                metric = draft.metric
+                value = draft.value
+                isPrivate = draft.isPrivate
+            }
             .alert("This photo is private. Show it now? Make sure nobody else can see your screen.", isPresented: $askingToReveal) {
                 Button("Show") { revealed = true }
                 Button("Cancel", role: .cancel) {}
             }
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { Drafts.remove(draftKey); dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
                     AsyncButton("Save") { await save() }
                         .disabled(metric == "body_photo" ? photo.isEmpty && biometric == nil : value == nil)
@@ -1687,6 +1736,15 @@ struct BiometricEditView: View {
             }
         }
     }
+
+    /// The fields kept while they are not saved (a photo is not).
+    private struct Draft: Codable, Equatable {
+        var metric: String
+        var value: Double?
+        var isPrivate: Bool
+    }
+
+    private var draftKey: String { "biometric." + (biometric?.id ?? "new-" + day) }
 
     private func save() async {
         let isPhoto = metric == "body_photo"
@@ -1698,7 +1756,10 @@ struct BiometricEditView: View {
                 _ = try await model.api.addBiometric(day, input)
             }
         }
-        if ok { dismiss() }
+        if ok {
+            Drafts.remove(draftKey)
+            dismiss()
+        }
     }
 }
 

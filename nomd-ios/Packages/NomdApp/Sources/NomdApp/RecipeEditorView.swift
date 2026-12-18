@@ -114,7 +114,7 @@ struct RecipeEditorView: View {
             .navigationTitle(recipe == nil ? "New recipe" : "Change the recipe")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { Drafts.remove(draftKey); dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
                     AsyncButton("Save") { await save() }
                         .disabled(name.trimmingCharacters(in: .whitespaces).isEmpty || ingredients.isEmpty)
@@ -124,6 +124,7 @@ struct RecipeEditorView: View {
                 }
             }
             .task { await restoreConversation() }
+            .keepsDraft(draftKey, title: name.isEmpty ? String(localized: "New recipe") : name, value: draft) { apply($0) }
             .task(id: previewKey) {
                 try? await Task.sleep(for: .milliseconds(400))
                 guard !Task.isCancelled else { return }
@@ -152,7 +153,8 @@ struct RecipeEditorView: View {
             .sheet(isPresented: $assistant) {
                 NomdNavigation {
                     ChatPanel(conversation: conversation,
-                              placeholder: "Add 200 g of rice, the pot weighs…", send: askAssistant) {
+                              placeholder: "Add 200 g of rice, the pot weighs…",
+                              draftKey: "recipe-chat." + (recipe?.id ?? "new"), send: askAssistant) {
                         if conversation.messages.isEmpty {
                             Text("Tell the assistant what goes into the recipe, or add photos of the scale with an ingredient, a package or the pot. It changes the recipe here; you save it. Weights come from the scale or your words, never guesses.")
                                 .font(.callout).foregroundStyle(.secondary)
@@ -179,6 +181,41 @@ struct RecipeEditorView: View {
         ingredients.map { "\($0.food.id)\($0.amount)\($0.portion ?? "")" }.joined() + "\(finalWeight ?? 0)"
     }
 
+    /// The fields kept while they are not saved.
+    struct Draft: Codable, Equatable {
+        struct Ingredient: Codable, Equatable {
+            var food: FoodSummary
+            var amount: Double
+            var portion: String?
+        }
+        var name, category, notes: String
+        var ingredients: [Ingredient]
+        var finalWeight: Double?
+        var portions: [Portion]
+        var defaultPortion: String?
+    }
+
+    /// The draft of a recipe (`recipe.<id>`) or of a new one (`recipe.new`).
+    static func draftKey(_ recipe: Food?) -> String { "recipe." + (recipe?.id ?? "new") }
+
+    private var draftKey: String { Self.draftKey(recipe) }
+
+    private var draft: Draft {
+        Draft(name: name, category: category, notes: notes,
+              ingredients: ingredients.map { Draft.Ingredient(food: $0.food, amount: $0.amount, portion: $0.portion) },
+              finalWeight: finalWeight, portions: portions, defaultPortion: defaultPortion)
+    }
+
+    private func apply(_ draft: Draft) {
+        name = draft.name
+        category = draft.category
+        notes = draft.notes
+        ingredients = draft.ingredients.map { EditIngredient(food: $0.food, amount: $0.amount, portion: $0.portion) }
+        finalWeight = draft.finalWeight
+        portions = draft.portions
+        defaultPortion = draft.defaultPortion
+    }
+
     private var input: RecipeInput {
         RecipeInput(name: name, category: category, notes: notes, portions: portions, defaultPortion: defaultPortion ?? "",
                     finalWeight: finalWeight ?? 0, ingredients: ingredients.map(\.input))
@@ -198,7 +235,10 @@ struct RecipeEditorView: View {
                 _ = try await model.api.createRecipe(input, adoptChat: !conversation.messages.isEmpty)
             }
         }
-        if ok { dismiss() }
+        if ok {
+            Drafts.remove(draftKey)
+            dismiss()
+        }
     }
 
     /// The conversation the server kept (the assistant may have been open before the app was closed).

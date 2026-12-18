@@ -67,6 +67,7 @@ public final class AppModel {
     }
 
     private func makeClient(_ url: URL) -> NomdClient {
+        Drafts.folder = Drafts.folder(for: url)
         let client = NomdClient(server: url, store: store, transport: transport, clientID: "nomd-ios", clientName: Self.deviceName,
                                 offlineFolder: Self.offlineFolder(url))
         Task { [weak self] in
@@ -190,6 +191,7 @@ public final class AppModel {
             Task { await client.signOut() }
         }
         signedIn = false
+        Drafts.clear()
         catalog = nil
         photos = [:]
         health.forgetLastSync()

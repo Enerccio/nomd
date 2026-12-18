@@ -5,7 +5,7 @@ import SwiftUI
 // MARK: a conversation
 
 /// The messages of a conversation with the assistant, as the API takes them (the whole conversation each turn).
-struct Conversation {
+struct Conversation: Codable, Equatable {
     var messages: [ChatMessage] = []
 
     mutating func user(_ text: String, _ photos: [Data], _ documents: [DocumentInput] = []) {
@@ -23,6 +23,8 @@ struct ChatPanel<Extra: View>: View {
     let conversation: Conversation
     let placeholder: LocalizedStringKey
     var photos = true
+    /// Keeps the text written and not sent under this key, so it outlives the app being stopped.
+    var draftKey: String?
     let send: (String, [Data], [DocumentInput]) async -> Void
     @ViewBuilder let extra: () -> Extra
     @State private var text = ""
@@ -103,7 +105,16 @@ struct ChatPanel<Extra: View>: View {
             .padding(10)
             .background(.bar)
         }
+        .onAppear {
+            if let key = textKey, text.isEmpty, let kept = Drafts.load(key, base: "") { text = kept }
+        }
+        .onChange(of: text) { _, now in
+            guard let key = textKey else { return }
+            if now.isEmpty { Drafts.remove(key) } else { Drafts.save(key, title: "", base: "", value: now) }
+        }
     }
+
+    private var textKey: String? { draftKey.map { "chat-text." + $0 } }
 }
 
 private struct Bubble: View {
@@ -163,7 +174,8 @@ struct AssistantLogView: View {
 
     var body: some View {
         NomdNavigation {
-            ChatPanel(conversation: conversation, placeholder: "What did you eat? (2 eggs, a coffee with milk…)", send: send) {
+            ChatPanel(conversation: conversation, placeholder: "What did you eat? (2 eggs, a coffee with milk…)", draftKey: draftKey,
+                      send: send) {
                 if conversation.messages.isEmpty {
                     Text("Write what you ate, or add photos of the plate, the package or the scale. Nothing is logged until you log the proposal.")
                         .font(.callout).foregroundStyle(.secondary)
@@ -207,7 +219,12 @@ struct AssistantLogView: View {
             }
             .navigationTitle("Log by words")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() } } }
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close") { Drafts.remove(draftKey); dismiss() } } }
+            .keepsDraft(draftKey, title: "", value: LogDraft(group: group, conversation: conversation, proposal: proposal)) { draft in
+                group = draft.group
+                conversation = draft.conversation
+                proposal = draft.proposal
+            }
             .sheet(item: Binding(get: { editing.map { EditIndex(index: $0) } }, set: { editing = $0?.index })) { edit in
                 let entry = proposal[edit.index]
                 PickAmountView(food: entry.food, amount: entry.amount, portion: entry.portion) { amount, portion in
@@ -228,6 +245,15 @@ struct AssistantLogView: View {
             }
         }
     }
+
+    /// The conversation and its proposal, kept until they are logged or closed.
+    private struct LogDraft: Codable, Equatable {
+        var group: String
+        var conversation: Conversation
+        var proposal: [ProposedEntry]
+    }
+
+    private var draftKey: String { "chat.log." + day }
 
     private func amountText(_ entry: ProposedEntry) -> String {
         // the server writes the amount as the web shows it; the app's own text only when it sends none
@@ -259,6 +285,7 @@ struct AssistantLogView: View {
     private func accept() async {
         let request = AcceptRequest(day: day, mealGroup: group.isEmpty ? nil : group, proposal: inputs)
         if await model.attempt({ _ = try await model.api.acceptProposal(request) }) {
+            Drafts.remove(draftKey)
             model.diaryChanged()
             dismiss()
         }
@@ -341,9 +368,11 @@ struct DayChatView: View {
     let day: String
     @State private var conversation = Conversation()
 
+    private var draftKey: String { "chat.day." + day }
+
     var body: some View {
         NomdNavigation {
-            ChatPanel(conversation: conversation, placeholder: "Ask about your diary", photos: false, send: send) {
+            ChatPanel(conversation: conversation, placeholder: "Ask about your diary", photos: false, draftKey: draftKey, send: send) {
                 if conversation.messages.isEmpty {
                     Text("Ask anything about your diary: what you ate this week, which nutrients are low, what to eat tonight.")
                         .font(.callout).foregroundStyle(.secondary)
@@ -351,7 +380,8 @@ struct DayChatView: View {
             }
             .navigationTitle("Ask")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() } } }
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close") { Drafts.remove(draftKey); dismiss() } } }
+            .keepsDraft(draftKey, title: "", value: conversation) { conversation = $0 }
         }
     }
 

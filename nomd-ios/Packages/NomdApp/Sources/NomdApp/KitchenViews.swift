@@ -131,8 +131,17 @@ struct StackEditorView: View {
             }
             .navigationTitle(stack == nil ? "New stack" : "Stack")
             .navigationBarTitleDisplayMode(.inline)
+            .keepsDraft(draftKey, title: name, value: draft) { draft in
+                name = draft.name
+                items = draft.items.map { StackItemEdit(food: $0.food, amount: $0.amount, portion: $0.portion) }
+                days = draft.days
+                time = draft.time
+                autoLog = draft.autoLog
+                from = draft.from
+                to = draft.to
+            }
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { Drafts.remove(draftKey); dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
                     AsyncButton("Save") { await save() }.disabled(name.isEmpty || items.isEmpty || days.isEmpty)
                 }
@@ -143,6 +152,29 @@ struct StackEditorView: View {
                 })
             }
         }
+    }
+
+    /// The fields kept while they are not saved.
+    private struct Draft: Codable, Equatable {
+        struct Item: Codable, Equatable {
+            var food: FoodSummary
+            var amount: Double
+            var portion: String?
+        }
+        var name: String
+        var items: [Item]
+        var days: Set<String>
+        var time: String
+        var autoLog: Bool
+        var from: Date?
+        var to: Date?
+    }
+
+    private var draftKey: String { "stack." + (stack?.id ?? "new") }
+
+    private var draft: Draft {
+        Draft(name: name, items: items.map { Draft.Item(food: $0.food, amount: $0.amount, portion: $0.portion) }, days: days,
+              time: time, autoLog: autoLog, from: from, to: to)
     }
 
     private func save() async {
@@ -156,7 +188,10 @@ struct StackEditorView: View {
                 _ = try await model.api.createStack(input)
             }
         }
-        if ok { dismiss() }
+        if ok {
+            Drafts.remove(draftKey)
+            dismiss()
+        }
     }
 }
 
@@ -253,6 +288,16 @@ struct CookwareEditorView: View {
     /// The ids of the piece's photos it keeps (those taken off go when it is saved).
     @State private var kept: [String]
 
+    /// The fields kept while they are not saved (new photos are not).
+    private struct Draft: Codable, Equatable {
+        var name: String
+        var empty: Double?
+        var lid: Double?
+        var kept: [String]
+    }
+
+    private var draftKey: String { "cookware." + (piece?.id ?? "new") }
+
     init(piece: Cookware?) {
         self.piece = piece
         _name = State(initialValue: piece?.name ?? "")
@@ -304,8 +349,14 @@ struct CookwareEditorView: View {
             }
             .navigationTitle(piece == nil ? "New piece" : "Piece")
             .navigationBarTitleDisplayMode(.inline)
+            .keepsDraft(draftKey, title: name, value: Draft(name: name, empty: empty, lid: lid, kept: kept)) { draft in
+                name = draft.name
+                empty = draft.empty
+                lid = draft.lid
+                kept = draft.kept
+            }
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { Drafts.remove(draftKey); dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
                     AsyncButton("Save") {
                         let removed = (piece?.photos ?? []).filter { !kept.contains($0) }
@@ -320,7 +371,10 @@ struct CookwareEditorView: View {
                                 _ = try await model.api.createCookware(input)
                             }
                         }
-                        if ok { dismiss() }
+                        if ok {
+                            Drafts.remove(draftKey)
+                            dismiss()
+                        }
                     }
                     .disabled(name.isEmpty)
                 }

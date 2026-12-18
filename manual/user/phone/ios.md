@@ -234,6 +234,20 @@ on another device meanwhile, the entry was removed there), the app tells you why
 assistant need the server. Foods, recipes, statistics and the other screens show what was loaded last where they can; changing them
 needs the connection. Logging out removes what the iPhone kept, changes still waiting included.
 
+## Unsaved changes
+
+iOS may close the app in the background at any time, for instance while you look up a label in another app. What you
+are writing is kept on the iPhone as you type, so none of it is lost: a food, a recipe, a supplement stack, a piece of
+kitchenware, a diary entry, the day's note, exercise and a measurement, the conversations of **Log by words**, **Ask**
+and **Find with AI** (with the proposal or the foods found), and any message written and not sent yet. Photos added and
+not saved are not kept.
+
+Open the same thing again and it comes back as you left it, under **Restored where you left off**; **Discard** throws the
+changes away. A new food, supplement or recipe, and one you were changing, is also listed under **Not saved** at the
+top of **Foods**: a tap continues it, a swipe to the left throws it away. **Save** and **Cancel** (or **Close**) end the
+draft. When the food changed on the server meanwhile (on the web, say), its old draft does not come back over it.
+Logging out removes the drafts.
+
 ## Not in the app yet
 
 Voice logging and an Android app.
