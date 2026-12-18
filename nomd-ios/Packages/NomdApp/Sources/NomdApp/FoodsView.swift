@@ -688,7 +688,8 @@ struct FoodEditorView: View {
         let input = FoodInput(name: name, kind: kind.rawValue, brand: brand, category: category, notes: notes,
                               barcodes: barcodes.split(whereSeparator: { $0 == "," || $0 == " " }).map(String.init),
                               unitName: kind == .supplement ? unitName : nil,
-                              unitGrams: kind == .supplement ? (unitGrams ?? 0) : nil, portions: portions, defaultPortion: defaultPortion ?? "",
+                              unitGrams: kind == .supplement ? (unitGrams ?? 0) : nil, portions: portions.filled,
+                              defaultPortion: portions.filled.defaultKey(defaultPortion),
                               nutrients: sent.compactMap { code, value in NutrientValue(code: code, value: value) }
                                   .sorted { $0.code < $1.code },
                               carbsWithoutFiber: europeanCarbs ? true : nil)
@@ -716,6 +717,19 @@ struct FoodEditorView: View {
             if let result { saved?(result) }
             dismiss()
         }
+    }
+}
+
+extension Array where Element == Portion {
+    /// The portions to save: a row added and left empty (no name, no amount) is dropped; one with a number keeps it.
+    var filled: [Portion] {
+        filter { !$0.name.trimmingCharacters(in: .whitespaces).isEmpty || $0.grams != nil || $0.servings != nil || $0.units != nil }
+    }
+
+    /// The default portion to save: none when it is not among the portions saved.
+    func defaultKey(_ key: String?) -> String {
+        guard let key, key == "@grams" || contains(where: { $0.key == key }) else { return "" }
+        return key
     }
 }
 

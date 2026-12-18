@@ -334,7 +334,10 @@ public final class ApiJson {
     public static List<Portion> portions(JsonObject json, String name) {
         List<Portion> list = new ArrayList<>();
         for (JsonObject item : objects(json, name)) {
-            String portionName = requiredString(item, "name");
+            String portionName = string(item, "name");
+            if (portionName == null) {
+                throw new IllegalArgumentException("A portion has no name: give it one or remove it");
+            }
             String key = string(item, "key");
             list.add(new Portion(key == null ? "p-" + java.util.UUID.randomUUID().toString().substring(0, 8) : key, portionName,
                     number(item, "grams"), number(item, "servings"), number(item, "units")));

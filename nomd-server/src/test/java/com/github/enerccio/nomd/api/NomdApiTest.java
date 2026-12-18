@@ -983,6 +983,15 @@ class NomdApiTest extends NomdTestBase {
     }
 
     @Test
+    void aPortionWithoutANameIsRefusedSayingSo() throws Exception {
+        Answer answer = call("POST", "/foods", Map.of(), """
+                {"name": "%s", "kind": "food", "portions": [{"name": " ", "grams": 30}]}
+                """.formatted(uniqueName("Biscuit")));
+        assertThat(answer.status()).isEqualTo(400);
+        assertThat(answer.json().toString()).contains("A portion has no name");
+    }
+
+    @Test
     void aFoodKeepsSeveralPhotos() throws Exception {
         String id = ok("POST", "/foods", """
                 {"name": "%s", "kind": "food", "nutrients": [{"code": "energy", "value": 100}]}

@@ -234,7 +234,8 @@ struct RecipeEditorView: View {
     }
 
     private var input: RecipeInput {
-        RecipeInput(name: name, category: category, notes: notes, portions: portions, defaultPortion: defaultPortion ?? "",
+        RecipeInput(name: name, category: category, notes: notes, portions: portions.filled,
+                    defaultPortion: portions.filled.defaultKey(defaultPortion),
                     finalWeight: finalWeight ?? 0, ingredients: ingredients.map(\.input), frying: frying.input)
     }
 
