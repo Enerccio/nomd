@@ -36,10 +36,14 @@ public final class NomdFile {
     }
 
     public record RecipeEntry(List<IngredientEntry> ingredients, Double cookedWeight, Double servings, String cookedOn,
-                              Boolean valuesAsGiven) {
+                              Boolean valuesAsGiven, FryingEntry frying) {
     }
 
-    public record IngredientEntry(FoodRef food, Double amount, String portion, Double grams, String note) {
+    /** A deep-fried recipe's oil weights; its oil is the ingredient marked {@code frying}. */
+    public record FryingEntry(Double before, Double after, Double crumbs, Double loss, String note) {
+    }
+
+    public record IngredientEntry(FoodRef food, Double amount, String portion, Double grams, String note, Boolean frying) {
     }
 
     /** A food of the same file ({@code ref}) or one on the server ({@code source} and {@code sourceId}). */

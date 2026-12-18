@@ -180,3 +180,4 @@ is unverified, whatever wrote it.
 | `0258038` |  | `claude-opus-5-5` | yes (auto) |
 | `fa9f3b2` |  | `claude-opus-5-5` | yes (auto) |
 | `761c82d` |  | `claude-opus-5-5` | yes (auto) |
+| `ef9dad1` |  | `claude-opus-5-5` | yes (auto) |

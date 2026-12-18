@@ -10,6 +10,8 @@ struct FoodSearchView: View {
         case pick(title: LocalizedStringKey, creates: Bool = false, picked: (FoodSummary, Double, String?) -> Void)
         /// Picks the food that replaces the food of `count` diary entries (each keeps its weight): no amount is asked.
         case replace(count: Int, picked: (FoodSummary) -> Void)
+        /// Picks a food only, no amount (a recipe's frying oil).
+        case choose(title: LocalizedStringKey, picked: (FoodSummary) -> Void)
     }
 
     enum Creating: String, Identifiable {
@@ -168,7 +170,7 @@ struct FoodSearchView: View {
                         chosen = nil
                         dismiss()
                     }
-                case .replace:
+                case .replace, .choose:
                     EmptyView()
                 }
             }
@@ -180,12 +182,16 @@ struct FoodSearchView: View {
         case .log: "Add food"
         case .pick(let title, _, _): title
         case .replace: "Replace food"
+        case .choose(let title, _): title
         }
     }
 
     /// A food tapped: replacing takes it at once, the others ask for its amount.
     private func choose(_ food: FoodSummary) {
         if case .replace(_, let picked) = mode {
+            picked(food)
+            dismiss()
+        } else if case .choose(_, let picked) = mode {
             picked(food)
             dismiss()
         } else {

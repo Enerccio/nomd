@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/Frying.schema.json",
+  "title": "Frying",
+  "description": "A deep-fried recipe's oil: the food took in uptake = before − after + crumbs − loss grams of it, counted as an ingredient.",
+  "type": "object",
+  "required": [
+    "oil",
+    "uptake"
+  ],
+  "properties": {
+    "oil": {
+      "$ref": "FoodSummary.schema.json"
+    },
+    "before": {
+      "type": "number",
+      "minimum": 0,
+      "description": "g"
+    },
+    "after": {
+      "type": "number",
+      "minimum": 0,
+      "description": "g"
+    },
+    "crumbs": {
+      "type": "number",
+      "minimum": 0,
+      "description": "g"
+    },
+    "loss": {
+      "type": "number",
+      "minimum": 0,
+      "description": "g"
+    },
+    "note": {
+      "type": "string"
+    },
+    "uptake": {
+      "type": "number",
+      "minimum": 0,
+      "description": "g of oil the food took in."
+    }
+  }
+}

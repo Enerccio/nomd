@@ -70,6 +70,28 @@ scale**: type what the scale shows, and nomd takes the pot's empty weight off, a
 for a pot with a lid weight). Under the field it says what it saved: *Food: 1,430 g (1,880 g on the scale, less the container).* The
 container is only a help for this one weighing, it is not saved with the recipe.
 
+### Deep frying
+
+Tick **Deep fried** for a dish cooked in a fryer or a pot of oil. Pick the **Frying oil** (a food of yours or of the
+databases), weigh the oil **without the fryer** before frying and after it, and type both weights: **Oil before
+frying** and **Oil after frying**. The oil the food took in counts as an ingredient:
+
+*took in = before − after + crumbs in the oil − oil lost otherwise*
+
+- **Crumbs in the oil**: batter, breading and bits of the food left in the oil. They weigh on the oil after frying, yet
+  they are not oil, so they are added back.
+- **Oil lost otherwise**: oil that spattered, smoked or stayed on the basket and the paper. The food did not take it
+  in, so it is taken off.
+
+The line under the fields says *The food took in 62 g of oil (513 kcal).* That much oil is the last ingredient of the
+recipe (on its page it says **Taken in deep frying**), it is part of the raw weight, and the values follow from it as
+from any ingredient. Untick **Deep fried** and the oil leaves the recipe.
+
+**Estimate with AI** asks your language model for the crumbs and the loss, which are hard to weigh. Add photos of the
+oil after frying (its sediment), the skimmer and the fried food, and say what you fried and how (*battered fish, two
+batches*). The model knows the recipe and the weights; it fills in both fields and says why in a line under them.
+Check them before saving; you can change them like any field.
+
 ### Portions
 
 The **Portions** table has the columns **Name**, **Share** and **Grams**. A recipe has two kinds of portion, and may have both:

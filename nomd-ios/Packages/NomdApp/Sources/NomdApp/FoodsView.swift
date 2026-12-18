@@ -270,6 +270,18 @@ struct FoodDetailView: View {
                                 }
                             }
                         }
+                        if let frying = food.frying {
+                            NavigationLink { FoodDetailView(id: frying.oil.id) } label: {
+                                HStack {
+                                    VStack(alignment: .leading) {
+                                        Text(frying.oil.name)
+                                        Text("Taken in deep frying").font(.caption).foregroundStyle(.secondary)
+                                    }
+                                    Spacer()
+                                    Text(Format.grams(frying.uptake)).foregroundStyle(.secondary).monospacedDigit()
+                                }
+                            }
+                        }
                         if let raw = food.rawWeight { ValueRow(title: "Raw weight", value: Format.grams(raw)) }
                         if let final = food.finalWeight { ValueRow(title: "Final weight", value: Format.grams(final)) }
                     }

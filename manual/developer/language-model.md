@@ -102,6 +102,7 @@ prompts of translating names are `TranslationPrompts`.
 | `PhotoTools` (extends `LabelTools`) | `propose_entries` |
 | `RecipeTools` (extends `LabelTools`) | `add_ingredient`, `change_ingredient`, `remove_ingredient`, `set_final_weight`, `set_portion`, `set_recipe_name` |
 | `CookwareTools` | `save_cookware` |
+| `FryingTools` | `set_frying_estimate` (the crumbs left in the oil and the oil lost otherwise of a deep-fried recipe, with the reason; prompt `DiaryPrompts.FRYING`) |
 | `FoodFinderTools` | `search_my_foods` (the user's own foods of the kinds searched, `FoodService.searchOwn`), `categories`, `food`, `show_foods` (the list the user sees) |
 | `StorageTools` | `set_keeps_for` |
 | `LabTools` | `fill_report` |

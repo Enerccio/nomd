@@ -337,6 +337,55 @@ public class FoodsApi implements NomdApi.Area {
         return list;
     }
 
+    /**
+     * The ingredients with the recipe's frying oil: the body's {@code frying} ({@code {"oil": id, "before": g, "after":
+     * g, "crumbs": g, "loss": g, "note": text}}) set on the recipe, its oil added as the ingredient marked frying; an
+     * object without oil removes it; left out, the frying of {@code current} stays.
+     */
+    List<RecipeIngredient> withFrying(Food recipe, JsonObject body, List<RecipeIngredient> ingredients,
+                                      List<RecipeIngredient> current) throws Exception {
+        List<RecipeIngredient> list = new ArrayList<>();
+        for (RecipeIngredient ingredient : ingredients) {
+            if (!ingredient.isFrying()) {
+                list.add(ingredient);
+            }
+        }
+        if (!body.has("frying") || body.get("frying").isJsonNull()) {
+            if (!body.has("frying")) {
+                current.stream().filter(RecipeIngredient::isFrying).findFirst().ifPresent(list::add);
+            }
+            return list;
+        }
+        JsonObject frying = body.getAsJsonObject("frying");
+        String oil = ApiJson.string(frying, "oil");
+        if (oil == null || oil.isBlank()) {
+            return list;
+        }
+        recipe.setFryingBefore(grams(frying, "before"));
+        recipe.setFryingAfter(grams(frying, "after"));
+        recipe.setFryingCrumbs(grams(frying, "crumbs"));
+        recipe.setFryingLoss(grams(frying, "loss"));
+        String note = ApiJson.string(frying, "note");
+        recipe.setFryingNote(note == null || note.isBlank() ? null : note.strip());
+        RecipeIngredient row = new RecipeIngredient();
+        row.setFood(views.food(oil));
+        row.setFrying(true);
+        row.setAmount(recipe.fryingUptake());
+        row.setGrams(recipe.fryingUptake());
+        row.setPosition(list.size());
+        list.add(row);
+        return list;
+    }
+
+    /** A weight of the frying: grams, 0 or more, {@code null} when missing. */
+    private static Double grams(JsonObject body, String key) {
+        Double value = ApiJson.number(body, key);
+        if (value != null && value < 0) {
+            throw new IllegalArgumentException(key + " is 0 or more grams");
+        }
+        return value;
+    }
+
     private void recipeDetails(Food recipe, JsonObject body) {
         details(recipe, body);
         if (body.has("finalWeight")) {
@@ -357,7 +406,7 @@ public class FoodsApi implements NomdApi.Area {
         recipe.setKind(FoodKind.RECIPE);
         recipe.setSource(FoodSources.RECIPE);
         recipeDetails(recipe, body);
-        recipe = foodEditService.saveRecipe(recipe, ingredients(body)).food();
+        recipe = foodEditService.saveRecipe(recipe, withFrying(recipe, body, ingredients(body), List.of())).food();
         describe(recipe, body);
         if ("adopt".equals(call.request().query("chat"))) {
             // the conversation with the assistant about this recipe, held while it was not saved
@@ -373,8 +422,9 @@ public class FoodsApi implements NomdApi.Area {
         }
         JsonObject body = ApiJson.body(call);
         recipeDetails(recipe, body);
-        List<RecipeIngredient> ingredients = body.has("ingredients") ? ingredients(body)
-                : new ArrayList<>(foodService.getIngredients(recipe));
+        List<RecipeIngredient> current = new ArrayList<>(foodService.getIngredients(recipe));
+        List<RecipeIngredient> ingredients = withFrying(recipe, body, body.has("ingredients") ? ingredients(body) : current,
+                current);
         recipe = foodEditService.saveRecipe(recipe, ingredients).food();
         describe(recipe, body);
         return ApiJson.ok(views.food(recipe));
@@ -383,7 +433,8 @@ public class FoodsApi implements NomdApi.Area {
     private ApiResponse preview(ApiCall call) throws Exception {
         JsonObject body = ApiJson.body(call);
         Double weight = ApiJson.number(body, "finalWeight");
-        FoodService.RecipeValues values = foodService.computeValues(ingredients(body), weight != null && weight > 0 ? weight : null);
+        FoodService.RecipeValues values = foodService.computeValues(withFrying(new Food(), body, ingredients(body), List.of()),
+                weight != null && weight > 0 ? weight : null);
         JsonObject json = new JsonObject();
         json.addProperty("rawWeight", ApiJson.round(values.rawWeight()));
         ApiJson.put(json, "finalWeight", values.finalWeight());

@@ -129,6 +129,9 @@ class NomdApiTest extends NomdTestBase {
         if (path.equals("/assistant/find")) {
             return "FindAnswer";
         }
+        if (path.equals("/assistant/frying")) {
+            return "FryingEstimate";
+        }
         if (path.startsWith("/foods/search") || path.startsWith("/foods/find") || path.startsWith("/foods?")) {
             return "FoodSummary";
         }
@@ -977,5 +980,66 @@ class NomdApiTest extends NomdTestBase {
         // the model saw the soup's notes in the search
         assertThat(llm.getCompletionRequests().get(1).getLastMessage().content()).contains("Soup " + tag)
                 .contains("grandma");
+    }
+
+    @Test
+    void aDeepFriedRecipeCountsTheOilTheFoodTookIn() throws Exception {
+        String tag = uniqueName("fry").replaceAll("[^A-Za-z0-9]", "");
+        String oil = ok("POST", "/foods", """
+                {"name": "Frying oil %s", "kind": "food", "nutrients": [{"code": "energy", "value": 900}, {"code": "fat", "value": 100}]}
+                """.formatted(tag)).object().get("id").getAsString();
+        String potatoes = ok("POST", "/foods", """
+                {"name": "Potatoes %s", "kind": "food", "nutrients": [{"code": "energy", "value": 80}]}
+                """.formatted(tag)).object().get("id").getAsString();
+        // 1000 g of oil, 940 g after with 5 g of crumbs in it, 3 g spattered: the fries took in 62 g
+        JsonObject recipe = ok("POST", "/recipes", """
+                {"name": "Fries %s", "finalWeight": 400, "ingredients": [{"food": "%s", "amount": 500}],
+                 "frying": {"oil": "%s", "before": 1000, "after": 940, "crumbs": 5, "loss": 3, "note": "battered"}}
+                """.formatted(tag, potatoes, oil)).object();
+        String id = recipe.get("id").getAsString();
+        assertThat(recipe.getAsJsonArray("ingredients")).hasSize(1);
+        JsonObject frying = recipe.getAsJsonObject("frying");
+        assertThat(frying.getAsJsonObject("oil").get("id").getAsString()).isEqualTo(oil);
+        assertThat(frying.get("uptake").getAsDouble()).isEqualTo(62.0);
+        assertThat(frying.get("note").getAsString()).isEqualTo("battered");
+        assertThat(recipe.get("rawWeight").getAsDouble()).isEqualTo(562.0);
+        // (500 × 0.8 + 62 × 9) kcal in 400 g
+        assertThat(recipe.get("energy").getAsDouble()).isCloseTo((400 + 558) / 4.0, within(0.1));
+
+        // a change that says nothing of the frying keeps it; new weights count again
+        recipe = ok("PUT", "/recipes/" + id, "{\"finalWeight\": 380}").object();
+        assertThat(recipe.getAsJsonObject("frying").get("uptake").getAsDouble()).isEqualTo(62.0);
+        recipe = ok("PUT", "/recipes/" + id, """
+                {"ingredients": [{"food": "%s", "amount": 500}], "frying": {"oil": "%s", "before": 1000, "after": 950}}
+                """.formatted(potatoes, oil)).object();
+        assertThat(recipe.getAsJsonObject("frying").get("uptake").getAsDouble()).isEqualTo(50.0);
+        assertThat(recipe.getAsJsonObject("frying").has("crumbs")).isFalse();
+
+        JsonObject preview = ok("POST", "/recipes/preview", """
+                {"finalWeight": 400, "ingredients": [{"food": "%s", "amount": 500}],
+                 "frying": {"oil": "%s", "before": 1000, "after": 900}}
+                """.formatted(potatoes, oil)).object();
+        assertThat(preview.get("rawWeight").getAsDouble()).isEqualTo(600.0);
+
+        // the model estimates the crumbs and the loss; nothing is saved
+        createAI();
+        llm.enqueue(MockLLMResponse.toolCall("set_frying_estimate", "{\"crumbs\": 4, \"loss\": 2, \"reason\": \"Little sediment.\"}"));
+        llm.enqueue(MockLLMResponse.text("About 4 g of crumbs and 2 g spattered: the fries took in 52 g."));
+        JsonObject estimate = ok("POST", "/assistant/frying", """
+                {"draft": {"name": "Fries", "ingredients": [{"food": "%s", "amount": 500}], "finalWeight": 400},
+                 "frying": {"oil": "%s", "before": 1000, "after": 950},
+                 "message": {"role": "user", "text": "deep fried for 6 minutes"}}
+                """.formatted(potatoes, oil)).object();
+        assertThat(estimate.get("crumbs").getAsDouble()).isEqualTo(4.0);
+        assertThat(estimate.get("loss").getAsDouble()).isEqualTo(2.0);
+        assertThat(estimate.get("reason").getAsString()).isEqualTo("Little sediment.");
+        assertThat(llm.getCompletionRequests().getFirst().getMessages().getFirst().content())
+                .contains("Oil before frying: 1000 g").contains("Potatoes " + tag);
+        assertThat(ok("GET", "/foods/" + id, null).object().getAsJsonObject("frying").has("crumbs")).isFalse();
+
+        // an object without oil: not fried any more
+        recipe = ok("PUT", "/recipes/" + id, "{\"frying\": {}}").object();
+        assertThat(recipe.has("frying")).isFalse();
+        assertThat(recipe.get("rawWeight").getAsDouble()).isEqualTo(500.0);
     }
 }

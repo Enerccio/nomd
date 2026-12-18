@@ -394,6 +394,13 @@ public class NomdLocalizationBundleFR extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_SORT_NEWEST, "Plus récents d'abord");
         setValue(NM_L.LABEL_MADE, "Créé");
         setValue(NM_L.LABEL_FOUND_FOODS, "Trouvés");
+        setValue(NM_L.LABEL_DEEP_FRIED, "Frit");
+        setValue(NM_L.LABEL_FRYING_OIL, "Huile de friture");
+        setValue(NM_L.LABEL_OIL_BEFORE, "Huile avant la friture");
+        setValue(NM_L.LABEL_OIL_AFTER, "Huile après la friture");
+        setValue(NM_L.LABEL_FRYING_CRUMBS, "Miettes dans l'huile");
+        setValue(NM_L.LABEL_FRYING_LOSS, "Huile perdue autrement");
+        setValue(NM_L.LABEL_ESTIMATE_WITH_AI, "Estimer avec l'IA");
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Désinstallé");
         setValue(NM_L.ENUM_BUNDLE_STATE_INSTALLED, "Installé");
         setValue(NM_L.ENUM_BUNDLE_STATE_RESOLVED, "Résolu");
@@ -1069,6 +1076,14 @@ public class NomdLocalizationBundleFR extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_FOOD_SEARCH_LIMIT, "Les %d premiers aliments trouvés ; affinez la recherche pour voir les autres.");
         setValue(NM_L.MSG_FOOD_FINDER_HINT, "Décrivez ce que vous cherchez, par ex. la soupe du dernier Noël ou le gâteau avec une note de mamie");
         setValue(NM_L.MSG_FOOD_FINDER_NONE, "Ce que l'assistant trouve s'affiche ici ; cliquez pour l'ouvrir.");
+        setValue(NM_L.MSG_FRYING_HINT, "Pesez l'huile sans la friteuse avant et après la friture. L'aliment a absorbé ce que l'huile a perdu, plus les miettes restées dedans, moins l'huile projetée ou fumée ; cette huile compte comme un ingrédient.");
+        setValue(NM_L.MSG_FRYING_CRUMBS_HINT, "Pâte, panure et morceaux restés dans l'huile");
+        setValue(NM_L.MSG_FRYING_LOSS_HINT, "Projetée, fumée, restée sur le panier et le papier");
+        setValue(NM_L.MSG_FRYING_UPTAKE, "L'aliment a absorbé %s d'huile (%s).");
+        setValue(NM_L.MSG_FRYING_WEIGH, "Pesez l'huile avant et après la friture.");
+        setValue(NM_L.MSG_FRYING_ESTIMATE_HINT, "Ajoutez des photos de l'huile après la friture (son dépôt), de l'écumoire et de l'aliment frit, et dites ce que vous avez frit et comment. Le modèle estime les miettes restées dans l'huile et l'huile perdue autrement ; vérifiez-les avant d'enregistrer.");
+        setValue(NM_L.MSG_FRYING_WORKING, "Estimation…");
+        setValue(NM_L.MSG_FRYING_NO_ESTIMATE, "Le modèle n'a rien estimé : %s");
         setValue(NM_L.DESC_USERNAME, "Votre nom : le nom complet de votre compte, sinon l'identifiant.");
         setValue(NM_L.DESC_LANGUAGE, "La langue de l'interface, celle dans laquelle répondre.");
         setValue(NM_L.DESC_TODAY, "La date d'aujourd'hui.");

@@ -394,6 +394,13 @@ public class NomdLocalizationBundleSK extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_SORT_NEWEST, "Najnovšie prvé");
         setValue(NM_L.LABEL_MADE, "Vytvorené");
         setValue(NM_L.LABEL_FOUND_FOODS, "Nájdené");
+        setValue(NM_L.LABEL_DEEP_FRIED, "Vyprážané vo fritéze");
+        setValue(NM_L.LABEL_FRYING_OIL, "Olej na vyprážanie");
+        setValue(NM_L.LABEL_OIL_BEFORE, "Olej pred vyprážaním");
+        setValue(NM_L.LABEL_OIL_AFTER, "Olej po vyprážaní");
+        setValue(NM_L.LABEL_FRYING_CRUMBS, "Omrvinky v oleji");
+        setValue(NM_L.LABEL_FRYING_LOSS, "Olej stratený inak");
+        setValue(NM_L.LABEL_ESTIMATE_WITH_AI, "Odhadnúť s AI");
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Odinštalované");
         setValue(NM_L.ENUM_BUNDLE_STATE_INSTALLED, "Nainštalované");
         setValue(NM_L.ENUM_BUNDLE_STATE_RESOLVED, "Vyriešené");
@@ -1069,6 +1076,14 @@ public class NomdLocalizationBundleSK extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_FOOD_SEARCH_LIMIT, "Prvých %d nájdených potravín; zúžte hľadanie, aby ste videli zvyšok.");
         setValue(NM_L.MSG_FOOD_FINDER_HINT, "Opíšte, čo hľadáte, napr. polievku z minulých Vianoc alebo koláč s poznámkou od babky");
         setValue(NM_L.MSG_FOOD_FINDER_NONE, "Čo asistent nájde, sa zobrazí tu; kliknutím otvoríte.");
+        setValue(NM_L.MSG_FRYING_HINT, "Odvážte olej bez fritézy pred vyprážaním a po ňom. Jedlo nasalo, o koľko olej ubudol, plus omrvinky, ktoré v ňom zostali, mínus olej, ktorý vystrekol alebo sa odparil; toľko oleja sa počíta ako prísada.");
+        setValue(NM_L.MSG_FRYING_CRUMBS_HINT, "Cestíčko, strúhanka a kúsky jedla, ktoré zostali v oleji");
+        setValue(NM_L.MSG_FRYING_LOSS_HINT, "Vystrekol, odparil sa, zostal na košíku a papieri");
+        setValue(NM_L.MSG_FRYING_UPTAKE, "Jedlo nasalo %s oleja (%s).");
+        setValue(NM_L.MSG_FRYING_WEIGH, "Odvážte olej pred vyprážaním a po ňom.");
+        setValue(NM_L.MSG_FRYING_ESTIMATE_HINT, "Pridajte fotky oleja po vyprážaní (jeho usadeniny), cedidla a vyprážaného jedla a napíšte, čo a ako ste vyprážali. Model odhadne omrvinky v oleji a olej stratený inak; pred uložením ich skontrolujte.");
+        setValue(NM_L.MSG_FRYING_WORKING, "Odhadujem…");
+        setValue(NM_L.MSG_FRYING_NO_ESTIMATE, "Model nič neodhadol: %s");
         setValue(NM_L.DESC_USERNAME, "Vaše meno: celé meno vášho účtu, inak prihlasovacie meno.");
         setValue(NM_L.DESC_LANGUAGE, "Jazyk rozhrania, v ktorom sa má odpovedať.");
         setValue(NM_L.DESC_TODAY, "Dnešný dátum.");

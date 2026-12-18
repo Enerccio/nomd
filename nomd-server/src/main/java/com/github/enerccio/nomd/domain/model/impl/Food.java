@@ -183,6 +183,33 @@ public class Food extends ExtendableEntity {
     @Transient
     private String copiedFrom;
 
+    // --- deep frying: the oil is the recipe's ingredient marked as frying, its grams what the food took in ---
+
+    /** What the frying oil weighed before frying (without the fryer). */
+    @ExtendedAttribute
+    @Transient
+    private Double fryingBefore;
+
+    /** What the frying oil weighed after frying, with the crumbs fallen into it. */
+    @ExtendedAttribute
+    @Transient
+    private Double fryingAfter;
+
+    /** The crumbs of the food left in the oil, in grams (they weigh on the oil after frying). */
+    @ExtendedAttribute
+    @Transient
+    private Double fryingCrumbs;
+
+    /** The oil lost in frying other than into the food (spattered, smoked), in grams. */
+    @ExtendedAttribute
+    @Transient
+    private Double fryingLoss;
+
+    /** The language model's reasoning of the crumbs and the loss, when it estimated them. */
+    @ExtendedAttribute
+    @Transient
+    private String fryingNote;
+
     public String getName() {
         return name;
     }
@@ -534,6 +561,62 @@ public class Food extends ExtendableEntity {
 
     public String getCopiedFrom() {
         return copiedFrom;
+    }
+
+    public Double getFryingBefore() {
+        return fryingBefore;
+    }
+
+    public void setFryingBefore(Double fryingBefore) {
+        this.fryingBefore = fryingBefore;
+    }
+
+    public Double getFryingAfter() {
+        return fryingAfter;
+    }
+
+    public void setFryingAfter(Double fryingAfter) {
+        this.fryingAfter = fryingAfter;
+    }
+
+    public Double getFryingCrumbs() {
+        return fryingCrumbs;
+    }
+
+    public void setFryingCrumbs(Double fryingCrumbs) {
+        this.fryingCrumbs = fryingCrumbs;
+    }
+
+    public Double getFryingLoss() {
+        return fryingLoss;
+    }
+
+    public void setFryingLoss(Double fryingLoss) {
+        this.fryingLoss = fryingLoss;
+    }
+
+    public String getFryingNote() {
+        return fryingNote;
+    }
+
+    public void setFryingNote(String fryingNote) {
+        this.fryingNote = fryingNote;
+    }
+
+    /** The oil the food took in frying: {@link #fryingUptake(Double, Double, Double, Double)} of the recipe's weights. */
+    public double fryingUptake() {
+        return fryingUptake(fryingBefore, fryingAfter, fryingCrumbs, fryingLoss);
+    }
+
+    /**
+     * The oil a fried food took in: what the oil lost in weight, plus the crumbs that fell into it (they weigh on it
+     * after), less what was lost otherwise (spattered, smoked). 0 when a weight is missing, never below 0.
+     */
+    public static double fryingUptake(Double before, Double after, Double crumbs, Double loss) {
+        if (before == null || after == null) {
+            return 0;
+        }
+        return Math.max(0, before - after + (crumbs == null ? 0 : crumbs) - (loss == null ? 0 : loss));
     }
 
     public void setCopiedFrom(String copiedFrom) {

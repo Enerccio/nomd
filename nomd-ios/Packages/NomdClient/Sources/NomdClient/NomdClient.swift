@@ -594,6 +594,11 @@ public actor NomdClient {
         try await call("POST", "/assistant/find", body: request, timeout: Self.assistantTimeout)
     }
 
+    /// The model's estimate of a deep frying's crumbs left in the oil and the oil lost otherwise (nothing is saved).
+    public func assistantFrying(_ request: FryingRequest) async throws -> FryingEstimate {
+        try await call("POST", "/assistant/frying", body: request, timeout: Self.assistantTimeout)
+    }
+
     /// A turn of the recipe assistant: the recipe as the model changed it (not saved).
     public func assistantRecipe(_ request: RecipeRequest) async throws -> RecipeAnswer {
         try await call("POST", "/assistant/recipe", body: request, timeout: Self.assistantTimeout)

@@ -1086,6 +1086,14 @@ on Thursday. So in nomd a recipe is **weight-based** by default:
   one, and the difference is counted as water. Without a cooked weight the raw weight is used, and the recipe shows
   that it was not weighed.
 - **Cookware**: the weight on the scale includes the pot; see [Cookware and the weighing calculator](#cookware-and-the-weighing-calculator).
+- **Deep frying** (built): a recipe may be deep fried in one oil. The oil weighed before and after frying (without the
+  fryer), the crumbs of the food left in it and the oil lost otherwise (spatter, smoke, the basket) give what the food
+  took in: before − after + crumbs − loss, never below 0. That much oil is a `RecipeIngredient` flagged `frying`,
+  always last, its grams recomputed from the recipe's attributes (`fryingBefore`, `fryingAfter`, `fryingCrumbs`,
+  `fryingLoss`, `fryingNote`) whenever the ingredients are saved; so it is in the raw weight and the values like any
+  ingredient. The API gives it apart as the food's `frying` and takes `frying` in a recipe's input (left out: kept;
+  without an oil: removed). The crumbs and the loss may be estimated by the language model (`FryingTools`,
+  `POST /assistant/frying`) from photos and words; nothing is saved until the user saves.
 - A portion is logged in grams of the cooked dish, or in a portion: by count ("1/5" of the dish, its weight following
   the cooked weight) or of a fixed weight.
 - Recipes are dated batches (named, for example, "Risotto 261115"), so "the same as last time" copies a recipe into a

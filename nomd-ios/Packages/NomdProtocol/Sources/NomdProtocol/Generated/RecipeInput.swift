@@ -20,8 +20,10 @@ public struct RecipeInput: Codable, Hashable, Sendable {
     public var finalWeight: Double?
     /// In their order.
     public var ingredients: [IngredientInput]?
+    /// Deep frying; left out keeps it, an object without oil removes it.
+    public var frying: FryingInput?
 
-    public init(name: String? = nil, brand: String? = nil, category: String? = nil, notes: String? = nil, aiDescription: String? = nil, barcodes: [String]? = nil, portions: [Portion]? = nil, defaultPortion: String? = nil, finalWeight: Double? = nil, ingredients: [IngredientInput]? = nil) {
+    public init(name: String? = nil, brand: String? = nil, category: String? = nil, notes: String? = nil, aiDescription: String? = nil, barcodes: [String]? = nil, portions: [Portion]? = nil, defaultPortion: String? = nil, finalWeight: Double? = nil, ingredients: [IngredientInput]? = nil, frying: FryingInput? = nil) {
         self.name = name
         self.brand = brand
         self.category = category
@@ -32,5 +34,6 @@ public struct RecipeInput: Codable, Hashable, Sendable {
         self.defaultPortion = defaultPortion
         self.finalWeight = finalWeight
         self.ingredients = ingredients
+        self.frying = frying
     }
 }

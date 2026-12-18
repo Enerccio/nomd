@@ -160,13 +160,30 @@ public class ApiViews {
             JsonArray ingredients = new JsonArray();
             if (food.getId() != null) {
                 for (RecipeIngredient ingredient : foodService.getIngredients(food)) {
-                    ingredients.add(ingredient(ingredient));
+                    if (ingredient.isFrying()) {
+                        json.add("frying", frying(food, ingredient));
+                    } else {
+                        ingredients.add(ingredient(ingredient));
+                    }
                 }
             }
             json.add("ingredients", ingredients);
             ApiJson.put(json, "rawWeight", food.getRawWeight());
             ApiJson.put(json, "finalWeight", food.getCookedWeight());
         }
+        return json;
+    }
+
+    /** A deep-fried recipe's oil and its weights. */
+    private JsonObject frying(Food recipe, RecipeIngredient oil) throws Exception {
+        JsonObject json = new JsonObject();
+        json.add("oil", foodSummary(oil.getFood()));
+        ApiJson.put(json, "before", recipe.getFryingBefore());
+        ApiJson.put(json, "after", recipe.getFryingAfter());
+        ApiJson.put(json, "crumbs", recipe.getFryingCrumbs());
+        ApiJson.put(json, "loss", recipe.getFryingLoss());
+        ApiJson.put(json, "note", recipe.getFryingNote());
+        ApiJson.put(json, "uptake", recipe.fryingUptake());
         return json;
     }
 

@@ -394,6 +394,13 @@ public class NomdLocalizationBundleIT extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_SORT_NEWEST, "Più recenti prima");
         setValue(NM_L.LABEL_MADE, "Creato");
         setValue(NM_L.LABEL_FOUND_FOODS, "Trovati");
+        setValue(NM_L.LABEL_DEEP_FRIED, "Fritto");
+        setValue(NM_L.LABEL_FRYING_OIL, "Olio per friggere");
+        setValue(NM_L.LABEL_OIL_BEFORE, "Olio prima di friggere");
+        setValue(NM_L.LABEL_OIL_AFTER, "Olio dopo la frittura");
+        setValue(NM_L.LABEL_FRYING_CRUMBS, "Residui nell'olio");
+        setValue(NM_L.LABEL_FRYING_LOSS, "Olio perso altrimenti");
+        setValue(NM_L.LABEL_ESTIMATE_WITH_AI, "Stima con l'IA");
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Disinstallato");
         setValue(NM_L.ENUM_BUNDLE_STATE_INSTALLED, "Installato");
         setValue(NM_L.ENUM_BUNDLE_STATE_RESOLVED, "Risolto");
@@ -1069,6 +1076,14 @@ public class NomdLocalizationBundleIT extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_FOOD_SEARCH_LIMIT, "I primi %d alimenti trovati; restringi la ricerca per vedere gli altri.");
         setValue(NM_L.MSG_FOOD_FINDER_HINT, "Descrivi cosa cerchi, ad es. la zuppa dello scorso Natale o la torta con una nota della nonna");
         setValue(NM_L.MSG_FOOD_FINDER_NONE, "Ciò che l'assistente trova appare qui; fai clic per aprirlo.");
+        setValue(NM_L.MSG_FRYING_HINT, "Pesa l'olio senza la friggitrice prima e dopo la frittura. Il cibo ha assorbito quanto l'olio ha perso, più i residui rimasti, meno l'olio schizzato o evaporato; quell'olio conta come ingrediente.");
+        setValue(NM_L.MSG_FRYING_CRUMBS_HINT, "Pastella, panatura e pezzetti rimasti nell'olio");
+        setValue(NM_L.MSG_FRYING_LOSS_HINT, "Schizzato, evaporato, rimasto sul cestello e sulla carta");
+        setValue(NM_L.MSG_FRYING_UPTAKE, "Il cibo ha assorbito %s di olio (%s).");
+        setValue(NM_L.MSG_FRYING_WEIGH, "Pesa l'olio prima e dopo la frittura.");
+        setValue(NM_L.MSG_FRYING_ESTIMATE_HINT, "Aggiungi foto dell'olio dopo la frittura (il suo sedimento), della schiumarola e del cibo fritto, e di' cosa hai fritto e come. Il modello stima i residui nell'olio e l'olio perso altrimenti; controllali prima di salvare.");
+        setValue(NM_L.MSG_FRYING_WORKING, "Stima in corso…");
+        setValue(NM_L.MSG_FRYING_NO_ESTIMATE, "Il modello non ha dato una stima: %s");
         setValue(NM_L.DESC_USERNAME, "Il tuo nome: il nome completo del tuo account, altrimenti il nome di accesso.");
         setValue(NM_L.DESC_LANGUAGE, "La lingua dell'interfaccia, quella in cui rispondere.");
         setValue(NM_L.DESC_TODAY, "La data di oggi.");

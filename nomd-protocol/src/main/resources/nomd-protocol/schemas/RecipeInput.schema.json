@@ -48,6 +48,10 @@
         "$ref": "IngredientInput.schema.json"
       },
       "description": "In their order."
+    },
+    "frying": {
+      "$ref": "FryingInput.schema.json",
+      "description": "Deep frying; left out keeps it, an object without oil removes it."
     }
   }
 }

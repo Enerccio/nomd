@@ -2226,6 +2226,24 @@
     border-radius: var(--lumo-border-radius-m);
 }
 
+.recipe-frying {
+    display: flex;
+    flex-direction: column;
+    gap: var(--lumo-space-xs);
+    max-width: 60em;
+}
+
+.recipe-frying-oil {
+    width: 16em;
+}
+
+.recipe-frying-result {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--lumo-space-m);
+}
+
 .recipe-storage-header {
     display: flex;
     flex-wrap: wrap;

@@ -394,6 +394,13 @@ public class NomdLocalizationBundleES extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_SORT_NEWEST, "Más recientes primero");
         setValue(NM_L.LABEL_MADE, "Creado");
         setValue(NM_L.LABEL_FOUND_FOODS, "Encontrados");
+        setValue(NM_L.LABEL_DEEP_FRIED, "Frito en freidora");
+        setValue(NM_L.LABEL_FRYING_OIL, "Aceite de freír");
+        setValue(NM_L.LABEL_OIL_BEFORE, "Aceite antes de freír");
+        setValue(NM_L.LABEL_OIL_AFTER, "Aceite después de freír");
+        setValue(NM_L.LABEL_FRYING_CRUMBS, "Restos en el aceite");
+        setValue(NM_L.LABEL_FRYING_LOSS, "Aceite perdido de otro modo");
+        setValue(NM_L.LABEL_ESTIMATE_WITH_AI, "Estimar con IA");
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Desinstalado");
         setValue(NM_L.ENUM_BUNDLE_STATE_INSTALLED, "Instalado");
         setValue(NM_L.ENUM_BUNDLE_STATE_RESOLVED, "Resuelto");
@@ -1069,6 +1076,14 @@ public class NomdLocalizationBundleES extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_FOOD_SEARCH_LIMIT, "Los primeros %d alimentos encontrados; acota la búsqueda para ver el resto.");
         setValue(NM_L.MSG_FOOD_FINDER_HINT, "Describe lo que buscas, p. ej. la sopa que hice la última Navidad o el pastel con una nota de la abuela");
         setValue(NM_L.MSG_FOOD_FINDER_NONE, "Lo que encuentre el asistente aparece aquí; haz clic para abrirlo.");
+        setValue(NM_L.MSG_FRYING_HINT, "Pesa el aceite sin la freidora antes y después de freír. El alimento absorbió lo que perdió el aceite, más los restos que quedaron en él, menos el aceite que salpicó o humeó; ese aceite cuenta como ingrediente.");
+        setValue(NM_L.MSG_FRYING_CRUMBS_HINT, "Rebozado, empanado y trocitos que quedaron en el aceite");
+        setValue(NM_L.MSG_FRYING_LOSS_HINT, "Salpicado, humeado, quedado en la cesta y el papel");
+        setValue(NM_L.MSG_FRYING_UPTAKE, "El alimento absorbió %s de aceite (%s).");
+        setValue(NM_L.MSG_FRYING_WEIGH, "Pesa el aceite antes y después de freír.");
+        setValue(NM_L.MSG_FRYING_ESTIMATE_HINT, "Añade fotos del aceite después de freír (su sedimento), la espumadera y la comida frita, y di qué freíste y cómo. El modelo estima los restos en el aceite y el aceite perdido de otro modo; revísalos antes de guardar.");
+        setValue(NM_L.MSG_FRYING_WORKING, "Estimando…");
+        setValue(NM_L.MSG_FRYING_NO_ESTIMATE, "El modelo no dio ninguna estimación: %s");
         setValue(NM_L.DESC_USERNAME, "Tu nombre: el nombre completo de tu cuenta o, si no, el nombre de usuario.");
         setValue(NM_L.DESC_LANGUAGE, "El idioma de la interfaz, el que se debe usar para responder.");
         setValue(NM_L.DESC_TODAY, "La fecha de hoy.");

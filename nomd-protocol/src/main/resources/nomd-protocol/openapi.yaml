@@ -127,6 +127,22 @@ paths:
           content:
             application/json: {schema: {$ref: "#/components/schemas/FindAnswer"}}
         default: {$ref: "#/components/responses/Error"}
+  /assistant/frying:
+    post:
+      tags: [Assistant]
+      summary: "Estimates a deep-fried recipe's crumbs left in the oil and the oil lost otherwise, from photos and the recipe; nothing is saved"
+      security: [{bearer: [write]}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/FryingRequest"}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/FryingEstimate"}}
+        default: {$ref: "#/components/responses/Error"}
   /assistant/foods:
     post:
       tags: [Assistant]
@@ -2077,6 +2093,14 @@ components:
       $ref: "schemas/FoodsAnswer.schema.json"
     FoodsRequest:
       $ref: "schemas/FoodsRequest.schema.json"
+    Frying:
+      $ref: "schemas/Frying.schema.json"
+    FryingEstimate:
+      $ref: "schemas/FryingEstimate.schema.json"
+    FryingInput:
+      $ref: "schemas/FryingInput.schema.json"
+    FryingRequest:
+      $ref: "schemas/FryingRequest.schema.json"
     GapFood:
       $ref: "schemas/GapFood.schema.json"
     HealthSample:

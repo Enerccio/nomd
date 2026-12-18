@@ -128,12 +128,15 @@ public class DataTransferServiceImpl implements DataTransferService {
                     }
                     NomdFile.FoodRef ref = ref(used);
                     ingredients.add(new NomdFile.IngredientEntry(ref, ingredient.getAmount(), ingredient.getPortion(),
-                            ingredient.getGrams(), ingredient.getNote()));
+                            ingredient.getGrams(), ingredient.getNote(), ingredient.isFrying() ? true : null));
                 }
                 String valueSource = foodService.getValueSource(food);
                 recipe = new NomdFile.RecipeEntry(ingredients, food.getCookedWeight(), food.getServings(),
                         food.getCookedOn() == null ? null : food.getCookedOn().toString(),
-                        !FoodServiceImpl.RECIPE_VALUE_SOURCE.equals(valueSource) && valueSource != null ? true : null);
+                        !FoodServiceImpl.RECIPE_VALUE_SOURCE.equals(valueSource) && valueSource != null ? true : null,
+                        food.getFryingBefore() == null && food.getFryingAfter() == null ? null
+                                : new NomdFile.FryingEntry(food.getFryingBefore(), food.getFryingAfter(),
+                                food.getFryingCrumbs(), food.getFryingLoss(), food.getFryingNote()));
             }
             Map<String, Double> nutrients = new TreeMap<>();
             for (Map.Entry<Nutrient, Double> value : foodService.getNutrients(food).entrySet()) {
@@ -640,6 +643,14 @@ public class DataTransferServiceImpl implements DataTransferService {
                 food.setPortions(portions);
             }
             food.setCookedOn(date(run, entry, entry.recipe().cookedOn()));
+            NomdFile.FryingEntry frying = entry.recipe().frying();
+            if (frying != null) {
+                food.setFryingBefore(positive(frying.before()));
+                food.setFryingAfter(positive(frying.after()));
+                food.setFryingCrumbs(positive(frying.crumbs()));
+                food.setFryingLoss(positive(frying.loss()));
+                food.setFryingNote(trim(frying.note()));
+            }
         }
         food = foodService.save(food);
         if (entry.aiDescription() != null) {
@@ -691,6 +702,7 @@ public class DataTransferServiceImpl implements DataTransferService {
             ingredient.setPortion(portion);
             ingredient.setGrams(grams);
             ingredient.setNote(trim(line.note()));
+            ingredient.setFrying(Boolean.TRUE.equals(line.frying()));
             ingredients.add(ingredient);
             if (grams != null && !food.isPerUnit()) {
                 raw += grams;

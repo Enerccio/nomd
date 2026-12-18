@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/FryingRequest.schema.json",
+  "title": "FryingRequest",
+  "description": "Estimating a deep frying's crumbs and oil loss: the recipe as it stands in the editor, its frying and the user's message (photos of the oil and the food, words).",
+  "type": "object",
+  "required": [
+    "draft",
+    "frying",
+    "message"
+  ],
+  "properties": {
+    "draft": {
+      "$ref": "RecipeDraftInput.schema.json"
+    },
+    "frying": {
+      "$ref": "FryingInput.schema.json"
+    },
+    "message": {
+      "$ref": "ChatMessage.schema.json"
+    }
+  }
+}

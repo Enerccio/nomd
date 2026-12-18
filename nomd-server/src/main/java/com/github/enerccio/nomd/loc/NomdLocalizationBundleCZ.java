@@ -394,6 +394,13 @@ public class NomdLocalizationBundleCZ extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_SORT_NEWEST, "Nejnovější první");
         setValue(NM_L.LABEL_MADE, "Vytvořeno");
         setValue(NM_L.LABEL_FOUND_FOODS, "Nalezeno");
+        setValue(NM_L.LABEL_DEEP_FRIED, "Smaženo ve fritéze");
+        setValue(NM_L.LABEL_FRYING_OIL, "Olej na smažení");
+        setValue(NM_L.LABEL_OIL_BEFORE, "Olej před smažením");
+        setValue(NM_L.LABEL_OIL_AFTER, "Olej po smažení");
+        setValue(NM_L.LABEL_FRYING_CRUMBS, "Drobky v oleji");
+        setValue(NM_L.LABEL_FRYING_LOSS, "Olej ztracený jinak");
+        setValue(NM_L.LABEL_ESTIMATE_WITH_AI, "Odhadnout s AI");
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Odinstalováno");
         setValue(NM_L.ENUM_BUNDLE_STATE_INSTALLED, "Nainstalováno");
         setValue(NM_L.ENUM_BUNDLE_STATE_RESOLVED, "Vyřešeno");
@@ -1069,6 +1076,14 @@ public class NomdLocalizationBundleCZ extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_FOOD_SEARCH_LIMIT, "Prvních %d nalezených potravin; zužte hledání, abyste viděli zbytek.");
         setValue(NM_L.MSG_FOOD_FINDER_HINT, "Popište, co hledáte, např. polévku z minulých Vánoc nebo dort s poznámkou od babičky");
         setValue(NM_L.MSG_FOOD_FINDER_NONE, "Co asistent najde, se zobrazí zde; kliknutím otevřete.");
+        setValue(NM_L.MSG_FRYING_HINT, "Zvažte olej bez fritézy před smažením a po něm. Jídlo nasálo, o kolik olej ubyl, plus drobky, které v něm zůstaly, minus olej, který vystříkl nebo se odpařil; tolik oleje se počítá jako přísada.");
+        setValue(NM_L.MSG_FRYING_CRUMBS_HINT, "Těstíčko, strouhanka a kousky jídla, které zůstaly v oleji");
+        setValue(NM_L.MSG_FRYING_LOSS_HINT, "Vystříkl, odpařil se, zůstal na košíku a papíru");
+        setValue(NM_L.MSG_FRYING_UPTAKE, "Jídlo nasálo %s oleje (%s).");
+        setValue(NM_L.MSG_FRYING_WEIGH, "Zvažte olej před smažením a po něm.");
+        setValue(NM_L.MSG_FRYING_ESTIMATE_HINT, "Přidejte fotky oleje po smažení (jeho usazeniny), cedníku a usmaženého jídla a napište, co a jak jste smažili. Model odhadne drobky v oleji a olej ztracený jinak; před uložením je zkontrolujte.");
+        setValue(NM_L.MSG_FRYING_WORKING, "Odhaduji…");
+        setValue(NM_L.MSG_FRYING_NO_ESTIMATE, "Model nic neodhadl: %s");
         setValue(NM_L.DESC_USERNAME, "Vaše jméno: celé jméno účtu, jinak přihlašovací jméno.");
         setValue(NM_L.DESC_LANGUAGE, "Jazyk rozhraní, ve kterém se má odpovídat.");
         setValue(NM_L.DESC_TODAY, "Dnešní datum.");

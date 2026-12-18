@@ -27,6 +27,9 @@ struct RecipeEditorView: View {
     @State private var finalWeight: Double?
     @State private var portions: [Portion]
     @State private var defaultPortion: String?
+    @State private var frying: FryingEdit
+    @State private var choosingOil = false
+    @State private var estimatingFrying = false
     @State private var preview: RecipePreview?
     @State private var adding = false
     @State private var editing: EditIngredient?
@@ -45,6 +48,7 @@ struct RecipeEditorView: View {
         _finalWeight = State(initialValue: recipe?.finalWeight)
         _portions = State(initialValue: recipe?.portions ?? [])
         _defaultPortion = State(initialValue: recipe?.defaultPortion)
+        _frying = State(initialValue: FryingEdit(recipe?.frying))
     }
 
     var body: some View {
@@ -90,6 +94,7 @@ struct RecipeEditorView: View {
                 } footer: {
                     Text("What the cooked recipe weighs; the difference from the raw weight is counted as water. Empty: the raw weight.")
                 }
+                FryingSection(frying: $frying, choosingOil: $choosingOil, estimating: $estimatingFrying)
                 PortionsSection(portions: $portions, defaultPortion: $defaultPortion, byCount: true)
                 Section {
                     if let preview {
@@ -129,6 +134,16 @@ struct RecipeEditorView: View {
                 try? await Task.sleep(for: .milliseconds(400))
                 guard !Task.isCancelled else { return }
                 await loadPreview()
+            }
+            .sheet(isPresented: $choosingOil) {
+                FoodSearchView(mode: .choose(title: "Frying oil") { frying.oil = $0 })
+            }
+            .sheet(isPresented: $estimatingFrying) {
+                FryingEstimateView(draft: assistantDraft, frying: frying.input) { estimate in
+                    frying.crumbs = estimate.crumbs
+                    frying.loss = estimate.loss
+                    frying.note = estimate.reason
+                }
             }
             .sheet(isPresented: $adding) {
                 FoodSearchView(mode: .pick(title: "Ingredient", creates: true) { food, amount, portion in
@@ -178,7 +193,7 @@ struct RecipeEditorView: View {
     }
 
     private var previewKey: String {
-        ingredients.map { "\($0.food.id)\($0.amount)\($0.portion ?? "")" }.joined() + "\(finalWeight ?? 0)"
+        ingredients.map { "\($0.food.id)\($0.amount)\($0.portion ?? "")" }.joined() + "\(finalWeight ?? 0)" + frying.key
     }
 
     /// The fields kept while they are not saved.
@@ -193,6 +208,7 @@ struct RecipeEditorView: View {
         var finalWeight: Double?
         var portions: [Portion]
         var defaultPortion: String?
+        var frying: FryingEdit
     }
 
     /// The draft of a recipe (`recipe.<id>`) or of a new one (`recipe.new`).
@@ -203,7 +219,7 @@ struct RecipeEditorView: View {
     private var draft: Draft {
         Draft(name: name, category: category, notes: notes,
               ingredients: ingredients.map { Draft.Ingredient(food: $0.food, amount: $0.amount, portion: $0.portion) },
-              finalWeight: finalWeight, portions: portions, defaultPortion: defaultPortion)
+              finalWeight: finalWeight, portions: portions, defaultPortion: defaultPortion, frying: frying)
     }
 
     private func apply(_ draft: Draft) {
@@ -214,16 +230,24 @@ struct RecipeEditorView: View {
         finalWeight = draft.finalWeight
         portions = draft.portions
         defaultPortion = draft.defaultPortion
+        frying = draft.frying
     }
 
     private var input: RecipeInput {
         RecipeInput(name: name, category: category, notes: notes, portions: portions, defaultPortion: defaultPortion ?? "",
-                    finalWeight: finalWeight ?? 0, ingredients: ingredients.map(\.input))
+                    finalWeight: finalWeight ?? 0, ingredients: ingredients.map(\.input), frying: frying.input)
+    }
+
+    /// The recipe as it stands, as the models are told it.
+    private var assistantDraft: RecipeDraftInput {
+        RecipeDraftInput(name: name.isEmpty ? nil : name, ingredients: ingredients.map(\.input), finalWeight: finalWeight,
+                         portions: portions)
     }
 
     private func loadPreview() async {
         guard !ingredients.isEmpty else { preview = nil; return }
-        preview = try? await model.api.previewRecipe(RecipeInput(finalWeight: finalWeight, ingredients: ingredients.map(\.input)))
+        preview = try? await model.api.previewRecipe(RecipeInput(finalWeight: finalWeight, ingredients: ingredients.map(\.input),
+                                                                 frying: frying.input))
     }
 
     private func save() async {

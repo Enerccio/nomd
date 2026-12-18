@@ -247,6 +247,35 @@
           "type": "boolean",
           "default": false,
           "description": "true: the food's nutrients are kept as they are (another program's totals); false: they are computed from the ingredients on import."
+        },
+        "frying": {
+          "type": "object",
+          "description": "A deep-fried recipe: what its oil weighed before and after frying (without the fryer). The oil is the ingredient marked frying; the food took in before − after + crumbs − loss grams of it.",
+          "properties": {
+            "before": {
+              "type": "number",
+              "minimum": 0
+            },
+            "after": {
+              "type": "number",
+              "minimum": 0
+            },
+            "crumbs": {
+              "type": "number",
+              "minimum": 0,
+              "description": "Grams of the food left in the oil."
+            },
+            "loss": {
+              "type": "number",
+              "minimum": 0,
+              "description": "Grams of oil lost otherwise (spattered, smoked)."
+            },
+            "note": {
+              "type": "string",
+              "description": "Why the crumbs and the loss are what they are (the language model's estimate)."
+            }
+          },
+          "additionalProperties": false
         }
       },
       "additionalProperties": false
@@ -277,6 +306,11 @@
         "note": {
           "type": "string",
           "description": "The line as entered elsewhere (\"2 tbsp\")."
+        },
+        "frying": {
+          "type": "boolean",
+          "default": false,
+          "description": "The recipe's frying oil: its grams are what the food took in, computed from the recipe's frying weights."
         }
       },
       "additionalProperties": false

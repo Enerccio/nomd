@@ -1,5 +1,6 @@
 package com.github.enerccio.nomd.ui.workspace.foods;
 
+import com.github.enerccio.nomd.domain.model.impl.RecipeIngredient;
 import com.github.enerccio.nomd.ui.workspace.diary.DiaryEntryDialog;
 import com.github.enerccio.nomd.ui.workspace.diary.DiaryDayMemory;
 import java.time.LocalDateTime;
@@ -36,6 +37,7 @@ import com.github.enerccio.nomd.ui.components.food.NutrientFormat;
 import com.github.enerccio.nomd.ui.components.food.NutritionLabel;
 import com.github.enerccio.nomd.ui.components.food.PortionTable;
 import com.github.enerccio.nomd.ui.components.food.RecipeIngredients;
+import com.github.enerccio.nomd.ui.components.food.RecipeFrying;
 import com.github.enerccio.nomd.ui.components.food.RecipeStorage;
 import com.github.enerccio.nomd.ui.components.food.FoodPhoto;
 import com.github.enerccio.nomd.ui.components.food.MacroRings;
@@ -153,6 +155,7 @@ public class FoodItemView {
     private String savedDescription = "";
     private NutrientDetails details;
     private RecipeIngredients ingredients;
+    private RecipeFrying frying;
     private RecipeStorage storage;
     private Button duplicateButton;
     private boolean loading;
@@ -203,6 +206,10 @@ public class FoodItemView {
             ingredients.setOnChange(this::ingredientsChanged);
             ingredients.setOnOpen(onOpenIngredient::accept);
             root.add(ingredients);
+            frying = new RecipeFrying(editable);
+            frying.setOnChange(this::ingredientsChanged);
+            frying.setDraft(this::recipeDraft);
+            root.add(frying);
             if (editable && food.getId() != null) {
                 // where the cooked recipe is kept, what is left and how long it keeps
                 storage = new RecipeStorage(food).create();
@@ -558,7 +565,8 @@ public class FoodItemView {
     /** Shows the food as saved. */
     @PublicAPI(from = "0.1.0",
             returns = @APIReturn(type = void.class),
-            locals = {@APILocals(name = "selected", type = String.class),
+            locals = {@APILocals(name = "oil", type = List.class),
+                    @APILocals(name = "selected", type = String.class),
                     @APILocals(name = "description", type = String.class),
                     @APILocals(name = "templates", type = List.class)})
     private void load() throws Exception {
@@ -577,8 +585,9 @@ public class FoodItemView {
             photoView.show(food);
             duplicateButton.setEnabled(food.getId() != null || food.isTransient());
             if (ingredients != null) {
-                ingredients.show(food, food.getId() == null ? List.of() : foodService.getIngredients(food),
-                        food.getCookedWeight(), setting.isPortionsFirst());
+                ingredients.show(food, savedIngredients(false), food.getCookedWeight(), setting.isPortionsFirst());
+                List<RecipeIngredient> oil = savedIngredients(true);
+                frying.show(food, oil.isEmpty() ? null : oil.getFirst());
                 ingredients.setRawWeight(food.getRawWeight() == null ? 0 : food.getRawWeight());
                 portions.setFinalWeight(food.getFinalWeight());
             }
@@ -795,7 +804,7 @@ public class FoodItemView {
                     @APILocals(name = "e", type = Exception.class)})
     private void ingredientsChanged() {
         try {
-            FoodService.RecipeValues computed = foodService.computeValues(ingredients.getIngredients(),
+            FoodService.RecipeValues computed = foodService.computeValues(allIngredients(),
                     ingredients.getCookedWeight());
             values.clear();
             values.putAll(computed.per100());
@@ -806,6 +815,38 @@ public class FoodItemView {
         } catch (Exception e) {
             UIUtils.internalServerError(loc, e);
         }
+    }
+
+    /** The saved recipe's ingredients: its frying oil ({@code oil}), or the others. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = List.class),
+            parameters = {@APIParameter(name = "oil", type = boolean.class)})
+    private List<RecipeIngredient> savedIngredients(boolean oil) throws Exception {
+        if (food.getId() == null) {
+            return List.of();
+        }
+        return foodService.getIngredients(food).stream().filter(i -> i.isFrying() == oil).toList();
+    }
+
+    /** The ingredients in the editor with the frying oil, as the recipe is computed and saved. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = List.class),
+            locals = {@APILocals(name = "all", type = List.class),
+                    @APILocals(name = "oil", type = RecipeIngredient.class)})
+    private List<RecipeIngredient> allIngredients() {
+        List<RecipeIngredient> all = new ArrayList<>(ingredients.getIngredients());
+        RecipeIngredient oil = frying.getRow();
+        if (oil != null) {
+            all.add(oil);
+        }
+        return all;
+    }
+
+    /** For tests: the recipe's deep frying. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = RecipeFrying.class))
+    public RecipeFrying fryingForTest() {
+        return frying;
     }
 
     // --- the recipe assistant ---
@@ -913,6 +954,7 @@ public class FoodItemView {
         return !Objects.equals(nameField.getValue().trim(), food.getName())
                 || photoView.isChanged()
                 || (ingredients != null && ingredients.isChanged())
+                || (frying != null && frying.isChanged())
                 || !Objects.equals(blankToNull(categoryField.getValue()), blankToNull(food.getCategory()))
                 || !Objects.equals(blankToNull(brandField.getValue()), blankToNull(food.getBrand()))
                 || unitField != null && !Objects.equals(blankToNull(unitField.getValue()), blankToNull(food.getUnitName()))
@@ -1026,7 +1068,8 @@ public class FoodItemView {
             FoodEditService.Saved saved;
             if (ingredients != null) {
                 food.setCookedWeight(ingredients.getCookedWeight());
-                saved = foodEditService.saveRecipe(food, ingredients.getIngredients());
+                frying.applyTo(food);
+                saved = foodEditService.saveRecipe(food, allIngredients());
             } else {
                 if (valuesChanged && entry != null) {
                     food.setCarbsWithoutFiber(entry.isCarbsWithoutFiber());

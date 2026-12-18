@@ -394,6 +394,13 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_SORT_NEWEST, "新しい順");
         setValue(NM_L.LABEL_MADE, "作成日");
         setValue(NM_L.LABEL_FOUND_FOODS, "見つかったもの");
+        setValue(NM_L.LABEL_DEEP_FRIED, "揚げ物");
+        setValue(NM_L.LABEL_FRYING_OIL, "揚げ油");
+        setValue(NM_L.LABEL_OIL_BEFORE, "揚げる前の油");
+        setValue(NM_L.LABEL_OIL_AFTER, "揚げた後の油");
+        setValue(NM_L.LABEL_FRYING_CRUMBS, "油に残ったかす");
+        setValue(NM_L.LABEL_FRYING_LOSS, "その他で失われた油");
+        setValue(NM_L.LABEL_ESTIMATE_WITH_AI, "AIで推定");
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "アンインストール済み");
         setValue(NM_L.ENUM_BUNDLE_STATE_INSTALLED, "インストール済み");
         setValue(NM_L.ENUM_BUNDLE_STATE_RESOLVED, "解決済み");
@@ -1069,6 +1076,14 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_FOOD_SEARCH_LIMIT, "最初の %d 件の食品です。残りを見るには条件を絞り込んでください。");
         setValue(NM_L.MSG_FOOD_FINDER_HINT, "探しているものを説明してください(例:去年のクリスマスに作ったスープ、祖母のメモがあるケーキ)");
         setValue(NM_L.MSG_FOOD_FINDER_NONE, "アシスタントが見つけたものがここに表示されます。クリックで開きます。");
+        setValue(NM_L.MSG_FRYING_HINT, "揚げる前と後にフライヤーを除いた油を量ってください。食品が吸った油は、油の減った分に油に残ったかすを足し、はねたり煙になったりした油を引いた量で、その油が材料として数えられます。");
+        setValue(NM_L.MSG_FRYING_CRUMBS_HINT, "油に残った衣やパン粉、食品のかけら");
+        setValue(NM_L.MSG_FRYING_LOSS_HINT, "はねた分、煙になった分、バスケットや紙に残った分");
+        setValue(NM_L.MSG_FRYING_UPTAKE, "食品は油を%s吸いました（%s）。");
+        setValue(NM_L.MSG_FRYING_WEIGH, "揚げる前と後に油を量ってください。");
+        setValue(NM_L.MSG_FRYING_ESTIMATE_HINT, "揚げた後の油（沈殿物）、網じゃくし、揚げた食品の写真を加え、何をどう揚げたかを書いてください。モデルが油に残ったかすとその他で失われた油を推定します。保存前に確認してください。");
+        setValue(NM_L.MSG_FRYING_WORKING, "推定しています…");
+        setValue(NM_L.MSG_FRYING_NO_ESTIMATE, "モデルは推定しませんでした: %s");
         setValue(NM_L.DESC_USERNAME, "あなたの名前：アカウントの氏名。ない場合はログイン名。");
         setValue(NM_L.DESC_LANGUAGE, "インターフェースの言語。回答に使う言語です。");
         setValue(NM_L.DESC_TODAY, "今日の日付。");

@@ -393,6 +393,13 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_SORT_NEWEST, "Newest first");
         setValue(NM_L.LABEL_MADE, "Made");
         setValue(NM_L.LABEL_FOUND_FOODS, "Found");
+        setValue(NM_L.LABEL_DEEP_FRIED, "Deep fried");
+        setValue(NM_L.LABEL_FRYING_OIL, "Frying oil");
+        setValue(NM_L.LABEL_OIL_BEFORE, "Oil before frying");
+        setValue(NM_L.LABEL_OIL_AFTER, "Oil after frying");
+        setValue(NM_L.LABEL_FRYING_CRUMBS, "Crumbs in the oil");
+        setValue(NM_L.LABEL_FRYING_LOSS, "Oil lost otherwise");
+        setValue(NM_L.LABEL_ESTIMATE_WITH_AI, "Estimate with AI");
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Uninstalled");
         setValue(NM_L.ENUM_BUNDLE_STATE_INSTALLED, "Installed");
         setValue(NM_L.ENUM_BUNDLE_STATE_RESOLVED, "Resolved");
@@ -1068,6 +1075,14 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_FOOD_SEARCH_LIMIT, "The first %d foods found; narrow the search to see the rest.");
         setValue(NM_L.MSG_FOOD_FINDER_HINT, "Describe what you are looking for, e.g. the soup I made last Christmas, or the cake with a note from grandma");
         setValue(NM_L.MSG_FOOD_FINDER_NONE, "What the assistant finds shows here; click one to open it.");
+        setValue(NM_L.MSG_FRYING_HINT, "Weigh the oil without the fryer before and after frying. The food took in what the oil lost, plus the crumbs left in it, less the oil that spattered or smoked; that much oil counts as an ingredient.");
+        setValue(NM_L.MSG_FRYING_CRUMBS_HINT, "Batter, breading and bits of the food left in the oil");
+        setValue(NM_L.MSG_FRYING_LOSS_HINT, "Spattered, smoked, left on the basket and the paper");
+        setValue(NM_L.MSG_FRYING_UPTAKE, "The food took in %s of oil (%s).");
+        setValue(NM_L.MSG_FRYING_WEIGH, "Weigh the oil before and after frying.");
+        setValue(NM_L.MSG_FRYING_ESTIMATE_HINT, "Add photos of the oil after frying (its sediment), the skimmer and the fried food, and say what you fried and how. The model estimates the crumbs left in the oil and the oil lost otherwise; check them before saving.");
+        setValue(NM_L.MSG_FRYING_WORKING, "Estimating…");
+        setValue(NM_L.MSG_FRYING_NO_ESTIMATE, "The model gave no estimate: %s");
         setValue(NM_L.DESC_USERNAME, "Your name: the full name of your account, else the login.");
         setValue(NM_L.DESC_LANGUAGE, "The language of the interface, the one to answer in.");
         setValue(NM_L.DESC_TODAY, "Today's date.");

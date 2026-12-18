@@ -143,6 +143,10 @@
     "storage": {
       "$ref": "Storage.schema.json",
       "description": "The user's recipe in storage, when it is stored."
+    },
+    "frying": {
+      "$ref": "Frying.schema.json",
+      "description": "A deep-fried recipe's oil (not among the ingredients)."
     }
   }
 }

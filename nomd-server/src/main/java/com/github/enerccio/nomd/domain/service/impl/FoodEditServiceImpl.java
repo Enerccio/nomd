@@ -304,6 +304,11 @@ public class FoodEditServiceImpl implements FoodEditService {
         copy.setCookedWeight(source.getCookedWeight());
         copy.setServings(source.getServings());
         copy.setCookedOn(source.getCookedOn());
+        copy.setFryingBefore(source.getFryingBefore());
+        copy.setFryingAfter(source.getFryingAfter());
+        copy.setFryingCrumbs(source.getFryingCrumbs());
+        copy.setFryingLoss(source.getFryingLoss());
+        copy.setFryingNote(source.getFryingNote());
         if (source.isRecipe()) {
             copy.setCopiedFrom(source.getUuid());
         }
@@ -329,6 +334,7 @@ public class FoodEditServiceImpl implements FoodEditService {
                 ingredient.setPortion(old.getPortion());
                 ingredient.setGrams(old.getGrams());
                 ingredient.setNote(old.getNote());
+                ingredient.setFrying(old.isFrying());
                 ingredients.add(ingredient);
             }
             foodService.setIngredientsAsGiven(saved, ingredients);

@@ -394,6 +394,13 @@ public class NomdLocalizationBundleDE extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_SORT_NEWEST, "Neueste zuerst");
         setValue(NM_L.LABEL_MADE, "Erstellt");
         setValue(NM_L.LABEL_FOUND_FOODS, "Gefunden");
+        setValue(NM_L.LABEL_DEEP_FRIED, "Frittiert");
+        setValue(NM_L.LABEL_FRYING_OIL, "Frittieröl");
+        setValue(NM_L.LABEL_OIL_BEFORE, "Öl vor dem Frittieren");
+        setValue(NM_L.LABEL_OIL_AFTER, "Öl nach dem Frittieren");
+        setValue(NM_L.LABEL_FRYING_CRUMBS, "Krümel im Öl");
+        setValue(NM_L.LABEL_FRYING_LOSS, "Sonst verlorenes Öl");
+        setValue(NM_L.LABEL_ESTIMATE_WITH_AI, "Mit KI schätzen");
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Deinstalliert");
         setValue(NM_L.ENUM_BUNDLE_STATE_INSTALLED, "Installiert");
         setValue(NM_L.ENUM_BUNDLE_STATE_RESOLVED, "Aufgelöst");
@@ -1069,6 +1076,14 @@ public class NomdLocalizationBundleDE extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_FOOD_SEARCH_LIMIT, "Die ersten %d gefundenen Lebensmittel; grenzen Sie die Suche ein, um den Rest zu sehen.");
         setValue(NM_L.MSG_FOOD_FINDER_HINT, "Beschreiben Sie, was Sie suchen, z. B. die Suppe von letztem Weihnachten oder den Kuchen mit Omas Notiz");
         setValue(NM_L.MSG_FOOD_FINDER_NONE, "Was der Assistent findet, erscheint hier; klicken Sie zum Öffnen darauf.");
+        setValue(NM_L.MSG_FRYING_HINT, "Wiege das Öl ohne die Fritteuse vor und nach dem Frittieren. Das Essen hat aufgenommen, was das Öl verloren hat, plus die Krümel darin, abzüglich des verspritzten oder verdampften Öls; so viel Öl zählt als Zutat.");
+        setValue(NM_L.MSG_FRYING_CRUMBS_HINT, "Teig, Panade und Stückchen des Essens im Öl");
+        setValue(NM_L.MSG_FRYING_LOSS_HINT, "Verspritzt, verdampft, am Korb und Papier geblieben");
+        setValue(NM_L.MSG_FRYING_UPTAKE, "Das Essen hat %s Öl aufgenommen (%s).");
+        setValue(NM_L.MSG_FRYING_WEIGH, "Wiege das Öl vor und nach dem Frittieren.");
+        setValue(NM_L.MSG_FRYING_ESTIMATE_HINT, "Füge Fotos des Öls nach dem Frittieren (mit Bodensatz), des Schaumlöffels und des frittierten Essens hinzu und sag, was und wie du frittiert hast. Das Modell schätzt die Krümel im Öl und das sonst verlorene Öl; prüfe sie vor dem Speichern.");
+        setValue(NM_L.MSG_FRYING_WORKING, "Wird geschätzt…");
+        setValue(NM_L.MSG_FRYING_NO_ESTIMATE, "Das Modell hat nichts geschätzt: %s");
         setValue(NM_L.DESC_USERNAME, "Dein Name: der vollständige Name deines Kontos, sonst der Login.");
         setValue(NM_L.DESC_LANGUAGE, "Die Sprache der Oberfläche, in der geantwortet werden soll.");
         setValue(NM_L.DESC_TODAY, "Das heutige Datum.");

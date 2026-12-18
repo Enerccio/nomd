@@ -303,6 +303,9 @@ public final class NomdCssStyles {
     public static final String KITCHENWARE_BUTTONS = "kitchenware-buttons";
     public static final String KITCHENWARE_STORED = "kitchenware-stored";
     public static final String RECIPE_STORAGE = "recipe-storage";
+    public static final String RECIPE_FRYING = "recipe-frying";
+    public static final String RECIPE_FRYING_OIL = "recipe-frying-oil";
+    public static final String RECIPE_FRYING_RESULT = "recipe-frying-result";
     public static final String RECIPE_STORAGE_BUTTONS = "recipe-storage-buttons";
     public static final String RECIPE_STORAGE_EXPIRED = "recipe-storage-expired";
     public static final String RECIPE_STORAGE_FIELDS = "recipe-storage-fields";

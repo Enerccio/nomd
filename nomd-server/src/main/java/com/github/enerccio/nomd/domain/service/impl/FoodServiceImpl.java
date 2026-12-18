@@ -1036,13 +1036,51 @@ public class FoodServiceImpl extends ExtendableServiceImpl<Food, FoodRepository>
             ingredientRepository.delete(old, true);
         }
         int position = 0;
+        // the frying oil goes last, its grams from the recipe's frying weights
+        List<RecipeIngredient> rows = new ArrayList<>();
+        RecipeIngredient oil = null;
         for (RecipeIngredient ingredient : ingredients) {
+            if (!ingredient.isFrying()) {
+                rows.add(ingredient);
+            } else if (oil == null) {
+                oil = ingredient;
+            } else {
+                throw new IllegalArgumentException("A recipe is fried in one oil");
+            }
+        }
+        if (oil != null) {
+            rows.add(oil);
+        } else {
+            saved.setFryingBefore(null);
+            saved.setFryingAfter(null);
+            saved.setFryingCrumbs(null);
+            saved.setFryingLoss(null);
+            saved.setFryingNote(null);
+            saved = save(saved);
+        }
+        for (RecipeIngredient ingredient : rows) {
             Food food = ingredient.getFood() == null ? null : find(cache(ingredient.getFood()));
             if (food == null) {
                 throw new IllegalArgumentException("An ingredient has no food");
             }
             if (food.getId().equals(saved.getId()) || uses(food, saved.getId(), new HashSet<>())) {
                 throw new IllegalArgumentException("A recipe can't contain itself");
+            }
+            if (ingredient.isFrying()) {
+                if (food.isPerUnit() || food.isRecipe()) {
+                    throw new IllegalArgumentException("The frying oil is a food weighed in grams: " + food.getName());
+                }
+                double uptake = saved.fryingUptake();
+                RecipeIngredient row = new RecipeIngredient();
+                row.setRecipe(saved);
+                row.setFood(food);
+                row.setOwner(saved.getOwner());
+                row.setAmount(uptake);
+                row.setGrams(uptake);
+                row.setPosition(position++);
+                row.setFrying(true);
+                ingredientRepository.save(row);
+                continue;
             }
             double amount = ingredient.getAmount() == null ? 0 : ingredient.getAmount();
             Amounts.Resolved resolved = Amounts.resolve(food, amount, ingredient.getPortion());
@@ -1101,6 +1139,7 @@ public class FoodServiceImpl extends ExtendableServiceImpl<Food, FoodRepository>
             row.setGrams(ingredient.getGrams());
             row.setPosition(position++);
             row.setNote(ingredient.getNote());
+            row.setFrying(ingredient.isFrying());
             ingredientRepository.save(row);
         }
     }

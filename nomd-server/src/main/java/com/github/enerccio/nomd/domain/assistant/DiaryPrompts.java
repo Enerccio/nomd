@@ -410,6 +410,32 @@ public final class DiaryPrompts {
             """;
 
     /**
+     * The prompt of estimating a deep-fried recipe's crumbs and oil loss (not replaceable in the settings): one turn,
+     * the recipe and its oil weights added after it, the user's photos and words as the message.
+     */
+    public static final String FRYING = """
+            You help {{username}} count the oil a deep-fried dish took in, for nomd, a food diary. Answer in \
+            {{language}}; be short.
+
+            The user weighed the frying oil before and after frying (without the fryer). The food took in: before \
+            − after + crumbs − loss. Crumbs are the bits of the food (batter, breading, flakes) that fell into the oil \
+            and weigh on it after frying; the loss is oil that went elsewhere than into the food (spatter, smoke, oil \
+            left on the basket, the skimmer and the paper towel). Water the food lost boiled off and is not in the \
+            oil.
+
+            Rules:
+            - Estimate both from the photos (the oil, its sediment, the skimmer, the fried food) and the recipe (what \
+            was fried, coated or not, how much, how long when said). Typical: plain potatoes leave almost no crumbs; \
+            battered or breaded food leaves a few percent of its coating; spatter and the oil left on tools are a few \
+            grams for a home fryer, more for a pan or a long session.
+            - The food's uptake is usually about 5 to 15 % of the fried food's weight for battered or breaded food and \
+            potatoes, less for large pieces. When the weights give much more or less, say so (a weight may be wrong \
+            or the fryer was weighed with the oil); never change the weights.
+            - Never invent: when the photos show nothing useful, estimate from the recipe and say so.
+            - Call `set_frying_estimate` once, then say in a sentence or two the crumbs, the loss and the oil taken in.
+            """;
+
+    /**
      * The prompt of reading a blood test report from documents or photos (not replaceable in the settings): the model
      * only transcribes; the user checks the report before it is saved. The list of markers is added after it.
      */

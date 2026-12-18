@@ -48,6 +48,14 @@ public class RecipeIngredient extends ExtendableEntity {
     @Transient
     private String note;
 
+    /**
+     * The recipe's frying oil: its grams are what the food took in, worked out from the recipe's frying weights
+     * ({@link Food#fryingUptake()}), not entered.
+     */
+    @ExtendedAttribute
+    @Transient
+    private Boolean frying;
+
     public Food getRecipe() {
         return recipe;
     }
@@ -102,5 +110,13 @@ public class RecipeIngredient extends ExtendableEntity {
 
     public void setNote(String note) {
         this.note = note;
+    }
+
+    public boolean isFrying() {
+        return Boolean.TRUE.equals(frying);
+    }
+
+    public void setFrying(boolean frying) {
+        this.frying = frying ? Boolean.TRUE : null;
     }
 }

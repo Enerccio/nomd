@@ -394,6 +394,13 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_SORT_NEWEST, "최신순");
         setValue(NM_L.LABEL_MADE, "만든 날짜");
         setValue(NM_L.LABEL_FOUND_FOODS, "찾은 항목");
+        setValue(NM_L.LABEL_DEEP_FRIED, "튀김");
+        setValue(NM_L.LABEL_FRYING_OIL, "튀김 기름");
+        setValue(NM_L.LABEL_OIL_BEFORE, "튀기기 전 기름");
+        setValue(NM_L.LABEL_OIL_AFTER, "튀긴 후 기름");
+        setValue(NM_L.LABEL_FRYING_CRUMBS, "기름 속 부스러기");
+        setValue(NM_L.LABEL_FRYING_LOSS, "다른 경로로 줄어든 기름");
+        setValue(NM_L.LABEL_ESTIMATE_WITH_AI, "AI로 추정");
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "설치 제거됨");
         setValue(NM_L.ENUM_BUNDLE_STATE_INSTALLED, "설치됨");
         setValue(NM_L.ENUM_BUNDLE_STATE_RESOLVED, "해결됨");
@@ -1069,6 +1076,14 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_FOOD_SEARCH_LIMIT, "처음 %d개의 식품입니다. 나머지를 보려면 검색 조건을 좁히세요.");
         setValue(NM_L.MSG_FOOD_FINDER_HINT, "찾는 것을 설명하세요. 예: 지난 크리스마스에 만든 수프, 할머니 메모가 있는 케이크");
         setValue(NM_L.MSG_FOOD_FINDER_NONE, "어시스턴트가 찾은 항목이 여기에 표시됩니다. 클릭하면 열립니다.");
+        setValue(NM_L.MSG_FRYING_HINT, "튀기기 전과 후에 튀김기를 뺀 기름 무게를 재세요. 음식이 흡수한 기름은 줄어든 기름에 기름 속 부스러기를 더하고 튀거나 연기로 날아간 기름을 뺀 양이며, 그만큼의 기름이 재료로 계산됩니다.");
+        setValue(NM_L.MSG_FRYING_CRUMBS_HINT, "기름에 남은 반죽, 빵가루, 음식 조각");
+        setValue(NM_L.MSG_FRYING_LOSS_HINT, "튄 것, 연기로 날아간 것, 바구니와 종이에 남은 것");
+        setValue(NM_L.MSG_FRYING_UPTAKE, "음식이 기름 %s을(를) 흡수했습니다(%s).");
+        setValue(NM_L.MSG_FRYING_WEIGH, "튀기기 전과 후에 기름 무게를 재세요.");
+        setValue(NM_L.MSG_FRYING_ESTIMATE_HINT, "튀긴 후 기름(침전물), 거름망, 튀긴 음식의 사진을 추가하고 무엇을 어떻게 튀겼는지 적어 주세요. 모델이 기름 속 부스러기와 다른 경로로 줄어든 기름을 추정합니다. 저장하기 전에 확인하세요.");
+        setValue(NM_L.MSG_FRYING_WORKING, "추정하는 중…");
+        setValue(NM_L.MSG_FRYING_NO_ESTIMATE, "모델이 추정하지 않았습니다: %s");
         setValue(NM_L.DESC_USERNAME, "사용자의 이름: 계정의 전체 이름이며, 없으면 로그인 이름.");
         setValue(NM_L.DESC_LANGUAGE, "인터페이스 언어이자 답변에 사용할 언어.");
         setValue(NM_L.DESC_TODAY, "오늘 날짜.");

@@ -4,6 +4,7 @@ import com.github.enerccio.nomd.domain.service.BatchService;
 import com.github.enerccio.nomd.domain.model.impl.Batch;
 import com.github.enerccio.nomd.domain.collections.StoragePlace;
 import com.github.enerccio.nomd.domain.assistant.StorageTools;
+import com.github.enerccio.nomd.domain.assistant.FryingTools;
 import com.github.enerccio.llm.commons.domain.model.impl.AI;
 import com.github.enerccio.llm.commons.domain.security.model.User;
 import com.github.enerccio.llm.commons.domain.service.AIService;
@@ -725,6 +726,55 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
                 progress, cancelled);
         Batch now = batchService.storage(current);
         return new StorageAnswer(text, now == null ? storage[0] : now);
+    }
+
+    @Override
+    @NoTx
+    public FryingEstimate estimateFrying(AI ai, RecipeDraft draft, FryingDraft frying, LLMChatMessage message,
+                                         Progress progress, BooleanSupplier cancelled) throws Exception {
+        if (ai == null) {
+            throw new IllegalArgumentException("Estimating the frying needs a model");
+        }
+        if (frying == null || frying.before() == null || frying.after() == null) {
+            throw new IllegalArgumentException("Weigh the oil before and after frying first");
+        }
+        if (message == null || message.getRole() != LLMRole.USER) {
+            throw new IllegalArgumentException("The estimate needs the user's message");
+        }
+        List<RecipeIngredient> food = new ArrayList<>();
+        for (RecipeIngredient ingredient : draft.ingredients()) {
+            if (!ingredient.isFrying()) {
+                food.add(ingredient);
+            }
+        }
+        RecipeToolsImpl recipe = new RecipeToolsImpl(null, new RecipeDraft(draft.name(), food, draft.cookedWeight(),
+                draft.portions()), List.of());
+        StringBuilder system = new StringBuilder(render(DiaryPrompts.FRYING,
+                data(setting().dayOf(LocalDateTime.now()), List.of())).strip());
+        system.append("\n\n").append(recipe.recipeText().strip()).append("\n\n## The frying\n");
+        system.append("Oil: ").append(frying.oil() == null ? "not chosen" : describe(frying.oil())).append('\n');
+        system.append("Oil before frying: ").append(num(frying.before())).append(" g\n");
+        system.append("Oil after frying: ").append(num(frying.after())).append(" g\n");
+        system.append("Crumbs now: ").append(frying.crumbs() == null ? "not set" : num(frying.crumbs()) + " g").append('\n');
+        system.append("Loss now: ").append(frying.loss() == null ? "not set" : num(frying.loss()) + " g").append('\n');
+        List<LLMChatMessage> payload = new ArrayList<>();
+        payload.add(LLMChatMessage.of(LLMRole.SYSTEM, system.toString()));
+        payload.add(message);
+        FryingEstimate[] estimate = {null};
+        FryingTools tools = (continuation, crumbs, loss, reason) -> {
+            if (crumbs == null || loss == null || crumbs < 0 || loss < 0) {
+                continuation.complete("Nothing was set: give the crumbs and the loss in grams, 0 or more.");
+                return;
+            }
+            estimate[0] = new FryingEstimate(null, crumbs, loss, reason);
+            continuation.complete("Set: the food took in " + num(Food.fryingUptake(frying.before(), frying.after(),
+                    crumbs, loss)) + " g of oil.");
+        };
+        String text = converse(ai, payload, inferenceServices.getFunctionRegistry().bind(FryingTools.class, tools),
+                progress, cancelled);
+        FryingEstimate set = estimate[0];
+        return set == null ? new FryingEstimate(text, null, null, null)
+                : new FryingEstimate(text, set.crumbs(), set.loss(), set.reason());
     }
 
     /** The storage of a recipe for the gauge's system prompt. */

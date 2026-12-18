@@ -188,6 +188,23 @@ public interface DiaryAssistantService {
                                BooleanSupplier cancelled) throws Exception;
 
     /** What reading cookware from photos gave: the model's answer and the pieces it saved. */
+    /** A recipe's deep frying as it is edited: the oil and its weights before and after, the crumbs and the loss. */
+    record FryingDraft(Food oil, Double before, Double after, Double crumbs, Double loss) {
+    }
+
+    /** The model's estimate of a deep frying: its answer, the crumbs and the loss in grams, and why. */
+    record FryingEstimate(String text, Double crumbs, Double loss, String reason) {
+    }
+
+    /**
+     * Estimates the crumbs a deep-fried recipe left in its oil and the oil lost otherwise, from the user's message
+     * (photos of the oil and the food, words) and the recipe: one turn, nothing saved (the editor shows the numbers).
+     *
+     * @throws java.util.concurrent.CancellationException when it was cancelled
+     */
+    FryingEstimate estimateFrying(AI ai, RecipeDraft draft, FryingDraft frying, LLMChatMessage message, Progress progress,
+                                  BooleanSupplier cancelled) throws Exception;
+
     /** The model's answer to a search of the user's foods and the foods it shows, in its order. */
     record FindAnswer(String text, List<Food> foods) {
     }

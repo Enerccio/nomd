@@ -87,6 +87,8 @@ public class AssistantApi implements NomdApi.Area {
                         + "(recipe: its id, or new for a recipe not saved yet)", this::recipeChat)
                 .delete("/assistant/recipe/chat/{recipe}", "Forgets the kept conversation about a recipe",
                         this::clearRecipeChat)
+                .post("/assistant/frying", "Estimates a deep-fried recipe's crumbs left in the oil and the oil lost "
+                        + "otherwise, from photos and the recipe; nothing is saved", this::frying)
                 .post("/assistant/cookware", "A piece of kitchenware from photos and its weights in words",
                         this::cookware)
                 .post("/assistant/chat", "A question about the diary of a day", this::chat)
@@ -269,6 +271,20 @@ public class AssistantApi implements NomdApi.Area {
     private ApiResponse recipe(ApiCall call) throws Exception {
         JsonObject body = ApiJson.body(call);
         Food recipe = ApiJson.string(body, "recipe") == null ? null : views.ownFood(ApiJson.string(body, "recipe"));
+        DiaryAssistantService.RecipeDraft draft = recipeDraft(body);
+        List<LLMChatMessage> conversation = conversation(body);
+        AI ai = model(hasImages(conversation));
+        DiaryAssistantService.RecipeAnswer answer = assistantService.recipeTurn(ai, recipe, draft, conversation, QUIET,
+                () -> false);
+        JsonObject json = new JsonObject();
+        json.addProperty("text", answer.text() == null ? "" : answer.text());
+        json.add("draft", draft(answer.draft()));
+        json.add("created", created(answer.created()));
+        return ApiJson.ok(json);
+    }
+
+    /** The body's {@code draft}: a recipe as it stands in the app's editor. */
+    private DiaryAssistantService.RecipeDraft recipeDraft(JsonObject body) throws Exception {
         JsonObject draftJson = ApiJson.has(body, "draft") ? body.getAsJsonObject("draft") : new JsonObject();
         List<RecipeIngredient> ingredients = new ArrayList<>();
         for (JsonObject item : ApiJson.objects(draftJson, "ingredients")) {
@@ -280,16 +296,37 @@ public class AssistantApi implements NomdApi.Area {
             ingredients.add(ingredient);
         }
         Double weight = ApiJson.number(draftJson, "finalWeight");
-        DiaryAssistantService.RecipeDraft draft = new DiaryAssistantService.RecipeDraft(ApiJson.string(draftJson, "name"),
-                ingredients, weight != null && weight > 0 ? weight : null, ApiJson.portions(draftJson, "portions"));
-        List<LLMChatMessage> conversation = conversation(body);
+        return new DiaryAssistantService.RecipeDraft(ApiJson.string(draftJson, "name"), ingredients,
+                weight != null && weight > 0 ? weight : null, ApiJson.portions(draftJson, "portions"));
+    }
+
+    private ApiResponse frying(ApiCall call) throws Exception {
+        JsonObject body = ApiJson.body(call);
+        DiaryAssistantService.RecipeDraft draft = recipeDraft(body);
+        if (!ApiJson.has(body, "frying") || !ApiJson.has(body, "message")) {
+            throw new IllegalArgumentException("frying and message are required");
+        }
+        JsonObject fryingJson = body.getAsJsonObject("frying");
+        String oil = ApiJson.string(fryingJson, "oil");
+        DiaryAssistantService.FryingDraft frying = new DiaryAssistantService.FryingDraft(
+                oil == null || oil.isBlank() ? null : views.food(oil), ApiJson.number(fryingJson, "before"),
+                ApiJson.number(fryingJson, "after"), ApiJson.number(fryingJson, "crumbs"),
+                ApiJson.number(fryingJson, "loss"));
+        JsonObject wrapped = new JsonObject();
+        JsonArray messages = new JsonArray();
+        messages.add(body.getAsJsonObject("message"));
+        wrapped.add("messages", messages);
+        List<LLMChatMessage> conversation = conversation(wrapped);
         AI ai = model(hasImages(conversation));
-        DiaryAssistantService.RecipeAnswer answer = assistantService.recipeTurn(ai, recipe, draft, conversation, QUIET,
-                () -> false);
+        DiaryAssistantService.FryingEstimate estimate = assistantService.estimateFrying(ai, draft, frying,
+                conversation.getLast(), QUIET, () -> false);
         JsonObject json = new JsonObject();
-        json.addProperty("text", answer.text() == null ? "" : answer.text());
-        json.add("draft", draft(answer.draft()));
-        json.add("created", created(answer.created()));
+        json.addProperty("text", estimate.text() == null ? "" : estimate.text());
+        ApiJson.put(json, "crumbs", estimate.crumbs());
+        ApiJson.put(json, "loss", estimate.loss());
+        if (estimate.reason() != null) {
+            json.addProperty("reason", estimate.reason());
+        }
         return ApiJson.ok(json);
     }
 
