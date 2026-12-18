@@ -30342,6 +30342,266 @@
           }
         }
       }
+    },
+    "A tap on an ingredient opens its food. Change the ingredients to change an amount or take one out." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klepnutím na surovinu se otevře její potravina. Množství změníte nebo surovinu odeberete v Změnit suroviny."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Tippen auf eine Zutat öffnet ihr Lebensmittel. Mit „Zutaten ändern“ änderst du eine Menge oder nimmst eine heraus."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un toque en un ingrediente abre su alimento. Con Cambiar los ingredientes cambias una cantidad o quitas uno."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un toucher sur un ingrédient ouvre son aliment. Modifier les ingrédients change une quantité ou en retire un."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un tocco su un ingrediente apre il suo alimento. Con Modifica gli ingredienti cambi una quantità o ne togli uno."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "材料をタップするとその食品が開きます。量の変更や削除は「材料を変更」で行います。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "재료를 탭하면 그 식품이 열립니다. 양을 바꾸거나 빼려면 재료 변경을 사용하세요."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ťuknutím na surovinu sa otvorí jej potravina. Množstvo zmeníte alebo surovinu odoberiete v Zmeniť suroviny."
+          }
+        }
+      }
+    },
+    "Change the ingredients" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Změnit suroviny"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zutaten ändern"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambiar los ingredientes"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modifier les ingrédients"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modifica gli ingredienti"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "材料を変更"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "재료 변경"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zmeniť suroviny"
+          }
+        }
+      }
+    },
+    "Delete %@?" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Smazat %@?"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ löschen?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Eliminar %@?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer %@ ?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminare %@?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@を削除しますか?"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@을(를) 삭제할까요?"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odstrániť %@?"
+          }
+        }
+      }
+    },
+    "Tap an ingredient to change its amount; swipe it to the left to take it out." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klepnutím na surovinu změníte její množství; přejetím doleva ji odeberete."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tippe auf eine Zutat, um ihre Menge zu ändern; wische sie nach links, um sie herauszunehmen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toca un ingrediente para cambiar su cantidad; deslízalo a la izquierda para quitarlo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touchez un ingrédient pour changer sa quantité ; balayez-le vers la gauche pour le retirer."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tocca un ingrediente per cambiarne la quantità; scorrilo a sinistra per toglierlo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "材料をタップすると量を変更できます。左にスワイプすると削除します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "재료를 탭하면 양을 바꿀 수 있고, 왼쪽으로 밀면 뺍니다."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ťuknutím na surovinu zmeníte jej množstvo; potiahnutím doľava ju odoberiete."
+          }
+        }
+      }
+    },
+    "The food goes to the trash; you can bring it back from there." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Potravina půjde do koše; odtud ji můžete vrátit."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Lebensmittel kommt in den Papierkorb; von dort kannst du es zurückholen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El alimento va a la papelera; puedes recuperarlo desde allí."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’aliment va à la corbeille ; vous pouvez l’en récupérer."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’alimento va nel cestino; puoi recuperarlo da lì."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "食品はゴミ箱に移動します。そこから元に戻せます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "식품은 휴지통으로 갑니다. 거기서 되돌릴 수 있습니다."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Potravina pôjde do koša; odtiaľ ju môžete vrátiť."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

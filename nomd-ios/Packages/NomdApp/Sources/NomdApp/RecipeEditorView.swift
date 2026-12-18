@@ -87,6 +87,8 @@ struct RecipeEditorView: View {
                     Button { adding = true } label: { Label("Add an ingredient", systemImage: "plus") }
                 } header: {
                     Text("Ingredients")
+                } footer: {
+                    Text("Tap an ingredient to change its amount; swipe it to the left to take it out.")
                 }
                 Section {
                     NumberField(title: "Final weight", value: $finalWeight, unit: "g")

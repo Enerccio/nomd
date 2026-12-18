@@ -140,17 +140,19 @@ A food opens to its page: the name, brand and category, the macronutrients, the 
 (the main ones, then **All nutrients**), notes, barcodes and where the values come from. The **+** at the top, and **Log** at the bottom, log it (to the day the diary is on: today, or the day
 you left the diary on, so you can log tomorrow's meals ahead). Also at the bottom: **Change** (a food of yours), **Edit for me** on a food of a database
 (**My version** once you have one; see [Edit for me](../foods/food-database.md#edit-for-me)), which makes your own version and opens its
-editor, **Back to the original** on that version, **Duplicate** (**Copy as my own** for a food of a database) and **Delete**.
+editor, **Back to the original** on that version, **Duplicate** (**Copy as my own** for a food of a database) and **Delete**, which asks first (the food goes to the [trash](../trash.md)).
 
 - **A food's editor** has **Name**, **Brand**, **Category**, **Unit** and **Weight of one unit** (supplements), **Barcodes**, the **Photos** (the first is the food's photo; **Add photos** adds the label or the ingredients, the cross takes one off; the food's page shows them all, a tap opens one large), the **Portions** (a name and its grams, a count for a dish, or for a supplement how many units it is; **Add a portion**, a row left empty is not saved; the default),
   and the **Values per 100 g** (per unit for a supplement), with **All nutrients** for the rest. Write the label's values; an empty field is not known, which is not 0. **Label** (Europe or USA, remembered) says how the carbohydrates are typed: on a European label they are without fiber, as the package prints them, and nomd adds the fiber (see [Entering the values](../foods/custom-foods.md#entering-the-values)); on a US label they are the total. A food whose European carbohydrates still lack the fiber says so under its nutrients.
   [Your own nutrients](../settings.md#my-nutrients) come last among **All nutrients** (you add them in the web). Where a nutrient has more units (g, mg or µg, IU), its unit beside the field is a menu that switches it; the choice is kept on the phone, and touching and holding a nutrient on a food's page switches it there too. Vitamin A is shown in µg even when it is typed in IU, since the IU counts the carotenes of plants as far too little.
-- **A recipe's editor** has the **Name**, **Category**, the **Ingredients** (**Add an ingredient**; an ingredient you don't have yet is made
+- **A recipe's editor** has the **Name**, **Category**, the **Ingredients** (a tap on one changes its amount, swiping it to the left takes it out; **Add an ingredient**; an ingredient you don't have yet is made
   right there with **New food**, or with **New food from label photos** and **Use** on the food the model made: it is saved among your foods and goes in the recipe), the **Final weight**, **Deep fried** (the frying oil, its weight before and after frying, the crumbs left in it and the oil lost otherwise, and **Estimate with AI** from photos and words; see [Deep frying](../foods/recipes.md#deep-frying)), the computed **Values** and **Notes**. **Weighed in a pot** takes
   a weight from the [calculator](../kitchenware.md#in-the-iphone-app) and puts it in the final weight. **Assistant** (the sparkles in the corner) opens the
   [recipe assistant](../foods/recipes.md#the-recipe-assistant): tell it what goes in, or send a photo of the scale; it changes the recipe, and you press **Save**. The conversation is kept
   on the server with the recipe (**Clear** in the assistant starts it over), so it is there after the app was closed.
-- **A recipe's page** (your own) has **Storage**, as [in the web](../foods/recipes.md#storage): **Store**, then what is left and the
+- **A recipe's page** lists its ingredients; a tap on one opens that ingredient's food (its own page, where **Delete** would delete the food itself),
+  and **Change the ingredients** under them opens the recipe's editor.
+- **A recipe's page** (your own) also has **Storage**, as [in the web](../foods/recipes.md#storage): **Store**, then what is left and the
   use-by day, the **Container**, **Kept in**, **Made on** and **Keeps for** (saved as you change them), **Gauge with AI** (the chat
   opens asking how long it keeps; tell it how it was cooked or that it went into the freezer), **Weigh what is left**, **Eaten up**
   and **Thrown away**.

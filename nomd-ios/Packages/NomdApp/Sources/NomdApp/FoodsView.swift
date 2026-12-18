@@ -243,6 +243,7 @@ struct FoodDetailView: View {
     @State private var logging = false
     @State private var allNutrients = false
     @State private var confirmRevert = false
+    @State private var confirmDelete = false
 
     var body: some View {
         List {
@@ -270,7 +271,7 @@ struct FoodDetailView: View {
                     Text(food.perUnit ? "Values per \(food.unitName ?? String(localized: "unit"))" : "Values per 100 g").font(.caption).foregroundStyle(.secondary)
                 }
                 if let ingredients = food.ingredients, !ingredients.isEmpty {
-                    Section("Ingredients") {
+                    Section {
                         ForEach(Array(ingredients.enumerated()), id: \.offset) { _, ingredient in
                             NavigationLink { FoodDetailView(id: ingredient.food.id) } label: {
                                 HStack {
@@ -294,6 +295,15 @@ struct FoodDetailView: View {
                         }
                         if let raw = food.rawWeight { ValueRow(title: "Raw weight", value: Format.grams(raw)) }
                         if let final = food.finalWeight { ValueRow(title: "Final weight", value: Format.grams(final)) }
+                        if food.own {
+                            Button { editing = true } label: { Label("Change the ingredients", systemImage: "pencil") }
+                        }
+                    } header: {
+                        Text("Ingredients")
+                    } footer: {
+                        if food.own {
+                            Text("A tap on an ingredient opens its food. Change the ingredients to change an amount or take one out.")
+                        }
                     }
                 }
                 if food.kind == .recipe && food.own {
@@ -378,9 +388,7 @@ struct FoodDetailView: View {
                         Label(food.own ? "Duplicate" : "Copy as my own", systemImage: "doc.on.doc")
                     }
                     if food.own {
-                        AsyncButton {
-                            if await model.attempt({ try await model.api.removeFood(food.id) }) { dismiss() }
-                        } label: {
+                        Button { confirmDelete = true } label: {
                             Label("Delete", systemImage: "trash").foregroundStyle(.red)
                         }
                     }
@@ -388,6 +396,16 @@ struct FoodDetailView: View {
             } else {
                 ProgressView().frame(maxWidth: .infinity)
             }
+        }
+        .confirmationDialog(Text("Delete \(food?.name ?? "")?"), isPresented: $confirmDelete, titleVisibility: .visible) {
+            Button("Delete", role: .destructive) {
+                guard let food else { return }
+                Task {
+                    if await model.attempt({ try await model.api.removeFood(food.id) }) { dismiss() }
+                }
+            }
+        } message: {
+            Text("The food goes to the trash; you can bring it back from there.")
         }
         .confirmationDialog("Your diary entries and recipes go back to the original food and this version goes to the trash.",
                             isPresented: $confirmRevert, titleVisibility: .visible) {
