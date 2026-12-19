@@ -113,7 +113,7 @@ prompts of translating names are `TranslationPrompts`.
 | `StorageTools` | `set_keeps_for` |
 | `LabTools` | `fill_report` |
 | `WebTools` | `web_search` (a question), `read_web_page` (an address and a question); added to every tool set by `converse` when the user may use the web |
-| `WebResearchTools` | `search`, `read_page`: the tools of the model for the web |
+| `WebResearchTools` | `search`, `read_page` (a part of a long page, or `find`: the passages with given words): the tools of the model for the web |
 
 A food is known to the model by its id: a number, or `source:sourceId` for a database food not used yet. `food` shows a recipe's
 ingredients with their ids, so the model goes down a recipe in a recipe one call at a time.
@@ -169,7 +169,9 @@ The options are the administrators' (Admin → Web search, `WebSearchPanel`, `We
 crawl4ai) and `webSecrets` (the sources' keys `source:<id>`, `proxy`, `token`, `pageProxy`, one JSON object encrypted with the
 installation key, `Configuration.encrypt`). `domain.web` is Joi's search client: `WebSearchClient` (DuckDuckGo's HTML page, SearXNG,
 Google, Brave, Tavily, Perplexity), `PageFetcher` (HTML to text with jsoup, a PDF through `PdfText` with PDFBox, page by page,
-cut at `maxChars`) and `WebHttp`. A page read directly never reaches the server's own network (`OutboundAddressGuard`) unless
+given in parts of `maxChars`, `part`, or the lines around the words of `find`) and `WebHttp`. With a crawl4ai reader an address ending in
+`.pdf`, and a page the reader gives no text for, are read directly (crawl4ai gives no text for a PDF). The research prompt and the
+photo prompts (`PHOTO`, `FOOD_PHOTO`) carry the user's country (`{{country}}`, the day's when abroad). A page read directly never reaches the server's own network (`OutboundAddressGuard`) unless
 `allowPrivate`; the sources are set up by administrators and may be on it (a local SearXNG).
 
 ## Testing

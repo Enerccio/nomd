@@ -18,7 +18,14 @@ public interface WebResearchTools {
                 @LLMParam(description = "The name of the source to search, one of those listed; leave it out for the "
                         + "first", required = false) String source);
 
-    @LLMFunction(name = "read_page", description = "Reads a web page or a document (a PDF) and gives its text.")
+    @LLMFunction(name = "read_page", description = "Reads a web page or a document (a PDF) and gives its text: its "
+            + "first part; a long one is read in parts (part 2, 3...), or find gives the passages of the whole of it "
+            + "with given words (e.g. a product's name in a restaurant's nutrition PDF).")
     void readPage(FunctionContinuation continuation,
-                  @LLMParam(description = "The address of the page, as the search gave it") String url);
+                  @LLMParam(description = "The address of the page, as the search gave it") String url,
+                  @LLMParam(description = "Words to look for in a long page or document, e.g. the product's name in "
+                          + "its language and in English", required = false)
+                  String find,
+                  @LLMParam(description = "Which part of a long page or document to read, from 1 (the page says how "
+                          + "many it has)", required = false) Integer part);
 }

@@ -73,6 +73,16 @@ class WebSearchTest extends PlatformUITestBase {
                 throw new java.io.IOException(e);
             }
         });
+        // a crawl4ai proxy that gives no text, as for a page built by JavaScript or a PDF
+        server.createContext("/crawl", exchange -> send(exchange, "application/json",
+                "{\"content\": \"\"}".getBytes(StandardCharsets.UTF_8)));
+        server.createContext("/long.pdf", exchange -> {
+            try {
+                send(exchange, "application/pdf", longPdf());
+            } catch (Exception e) {
+                throw new java.io.IOException(e);
+            }
+        });
         server.start();
     }
 
@@ -103,6 +113,50 @@ class WebSearchTest extends PlatformUITestBase {
             document.save(out);
             return out.toByteArray();
         }
+    }
+
+    /** Forty pages of allergens, then the values of the sandwich on the last one. */
+    private static byte[] longPdf() throws Exception {
+        try (PDDocument document = new PDDocument(); ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+            for (int number = 1; number <= 40; number++) {
+                PDPage page = new PDPage();
+                document.addPage(page);
+                try (PDPageContentStream content = new PDPageContentStream(document, page)) {
+                    content.beginText();
+                    content.setFont(new PDType1Font(Standard14Fonts.FontName.HELVETICA), 10);
+                    content.setLeading(12);
+                    content.newLineAtOffset(40, 740);
+                    for (int line = 0; line < 55; line++) {
+                        content.showText(number == 40 && line == 30 ? "Crispy Sandwich 250 g 690 kcal fat 35 g"
+                                : "Allergens of product " + number + "-" + line + ": gluten, milk, egg, mustard");
+                        content.newLine();
+                    }
+                    content.endText();
+                }
+            }
+            document.save(out);
+            return out.toByteArray();
+        }
+    }
+
+    @Test
+    void aPdfIsReadByTheServerWithACrawlReaderAndFoundInPastTheCut() throws Exception {
+        loginAdmin();
+        webSearchService.save(new WebSearchConfig(List.of(searxng()), null, 0, 0, null, false, null, false, 3, 3),
+                new PageConfig(PageSourceType.CRAWL4AI_PROXY, base + "/crawl", false, null, 0, 0, true), Map.of());
+        String start = webSearchService.page(base + "/long.pdf", null, null);
+        assertThat(start).contains("A PDF document").contains("Allergens of product 1-0")
+                .doesNotContain("690 kcal").contains("[Part 1 of ").contains("read_page with part 2");
+        int parts = Integer.parseInt(start.replaceAll("(?s).*\\[Part 1 of (\\d+) .*", "$1"));
+        StringBuilder all = new StringBuilder();
+        for (int part = 1; part <= parts; part++) {
+            all.append(webSearchService.page(base + "/long.pdf", null, part));
+        }
+        assertThat(all.toString()).contains("690 kcal").contains("Allergens of product 40-54").endsWith("[The end of the page.]");
+        assertThat(webSearchService.page(base + "/long.pdf", null, parts + 1)).contains("there is no part");
+        String found = webSearchService.page(base + "/long.pdf", "crispy sandwich", null);
+        assertThat(found).contains("Crispy Sandwich 250 g 690 kcal").contains("1 lines matched");
+        assertThat(webSearchService.page(base + "/label.pdf?download=1", null, null)).contains("Calcium 120 mg");
     }
 
     private SearchSource searxng() {

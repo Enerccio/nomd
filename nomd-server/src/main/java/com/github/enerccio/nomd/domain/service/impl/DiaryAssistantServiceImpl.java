@@ -2331,9 +2331,11 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
         int maxSearches = withSearch ? config.maxSearches() : 0;
         int maxPages = config.maxPages();
         List<LLMChatMessage> payload = new ArrayList<>();
+        UserSetting setting = setting();
+        LocalDate today = setting.dayOf(LocalDateTime.now());
         payload.add(LLMChatMessage.of(LLMRole.SYSTEM, DiaryPrompts.WEB_RESEARCH.formatted(maxSearches, maxPages,
                 withSearch ? String.join(", ", webSearchService.sourceNames()) : "none, read the page given",
-                setting().dayOf(LocalDateTime.now()))));
+                today, countryText(setting.getCountry(), diaryDayService.countryOn(today)))));
         payload.add(LLMChatMessage.of(LLMRole.USER, question));
         Research research = new Research(maxSearches, maxPages);
         FunctionSet tools = inferenceServices.getFunctionRegistry().bind(WebResearchTools.class, research);
@@ -2378,7 +2380,7 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
         }
 
         @Override
-        public void readPage(FunctionContinuation continuation, String url) {
+        public void readPage(FunctionContinuation continuation, String url, String find, Integer part) {
             if (StringUtils.isBlank(url)) {
                 continuation.fail("Give the address of the page");
                 return;
@@ -2388,7 +2390,7 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
                 return;
             }
             try {
-                continuation.complete(webSearchService.page(url.strip()));
+                continuation.complete(webSearchService.page(url.strip(), find, part));
             } catch (Exception e) {
                 continuation.fail(e.getMessage());
             }

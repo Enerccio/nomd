@@ -65,8 +65,11 @@ public interface WebSearchService {
     /** One search with the saved options: the named source, else the first that gives anything. The text for a model. */
     String search(String query, String source) throws Exception, WebException;
 
-    /** One page or document (a PDF) with the saved options: its text for a model. */
-    String page(String url) throws Exception, WebException;
+    /**
+     * One page or document (a PDF) with the saved options: its text for a model, one part of a long one or, with
+     * {@code find}, the passages with those words.
+     */
+    String page(String url, String find, Integer part) throws Exception, WebException;
 
     /**
      * One search with a source as it is being set up, for the administrators' test. A blank key or proxy login is the

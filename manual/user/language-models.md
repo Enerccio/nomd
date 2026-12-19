@@ -87,7 +87,8 @@ In the iPhone app the same shows as *No language model is set up*.
 
 When your model needs something from the web and you may use the [web search](administration/index.md#web-search), it asks
 the **Model for the web** of your settings (else itself) and waits for its answer: that model searches, reads the pages and PDFs and
-answers with the addresses it used. The feature shows what it looks up while it works.
+answers with the addresses it used. The feature shows what it looks up while it works. Both models are told the country you set
+in [Settings](settings.md), or where you spent the day, so they look for that country's products and menus.
 
 Translating the names of the food databases is the administrator's, with a model of their own choosing in **Admin → Food databases**, not your default.
 

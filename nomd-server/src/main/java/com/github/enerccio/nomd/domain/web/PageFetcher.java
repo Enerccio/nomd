@@ -15,6 +15,8 @@ import org.jsoup.nodes.Element;
 import java.net.InetAddress;
 import java.net.URI;
 import java.net.UnknownHostException;
+import java.util.Arrays;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
@@ -46,19 +48,109 @@ public final class PageFetcher {
         this.userAgent = userAgent;
     }
 
-    /** The page as text (Markdown from crawl4ai), at most {@code maxChars} of it. */
+    /**
+     * The page as text (Markdown from crawl4ai), at most {@code maxChars} of it. With a crawl4ai reader, a PDF (an address
+     * ending in {@code .pdf}) and a page the reader gives no text for are read by the server itself, a PDF with PDFBox:
+     * crawl4ai gives no text for a PDF.
+     */
     public String fetch(String page) throws WebException {
+        return fetch(page, null, null);
+    }
+
+    /**
+     * The page as {@link #fetch(String)}; with {@code find}, the passages of the whole page (a PDF up to
+     * {@code documentMaxChars}) with any of its words instead of its beginning, at most {@code maxChars} of them: a long
+     * document's part that matters is found past the cut.
+     *
+     * @param find words to look for, separated by spaces or commas; blank for the part of the page
+     * @param part which part of {@code maxChars} characters of a long page, from 1; null for the first
+     */
+    public String fetch(String page, String find, Integer part) throws WebException {
         URI uri = target(page);
         String text = switch (config.type()) {
             case DIRECT -> direct(uri);
-            case CRAWL4AI -> crawl4ai(uri);
-            case CRAWL4AI_PROXY -> proxy(uri);
+            case CRAWL4AI, CRAWL4AI_PROXY -> throughReader(uri);
         };
         text = tidy(text);
         if (text.isEmpty()) {
             throw new WebException("The page has no text to read");
         }
-        return text.length() > config.maxChars() ? text.substring(0, config.maxChars()) + "\n\n[The page goes on; it was cut here.]" : text;
+        if (StringUtils.isNotBlank(find) && text.length() > config.maxChars() && part == null) {
+            return passages(text, find, config.maxChars());
+        }
+        return part(text, part == null ? 1 : part, config.maxChars());
+    }
+
+    /** One part of a long text, with a note of how many there are; the whole text when it is short. */
+    static String part(String text, int part, int max) {
+        int parts = (text.length() + max - 1) / max;
+        if (parts <= 1) {
+            return text;
+        }
+        if (part < 1 || part > parts) {
+            return "The page has " + parts + " parts; there is no part " + part + ".";
+        }
+        String piece = text.substring((part - 1) * max, Math.min(text.length(), part * max));
+        return "[Part " + part + " of " + parts + " of the page.]\n\n" + piece + "\n\n[" + (part < parts
+                ? "Part " + (part + 1) + " follows: read_page with part " + (part + 1) + "; or find for the passages with given words."
+                : "The end of the page.") + "]";
+    }
+
+    /** The lines with any of the words, each with a few lines around it, at most {@code max} characters. */
+    static String passages(String text, String find, int max) {
+        List<String> words = Arrays.stream(find.toLowerCase(Locale.ROOT).split("[,;\\s]+"))
+                .filter(word -> word.length() > 1).toList();
+        String[] lines = text.split("\n");
+        boolean[] taken = new boolean[lines.length];
+        int found = 0;
+        for (int i = 0; i < lines.length; i++) {
+            String line = lines[i].toLowerCase(Locale.ROOT);
+            if (words.stream().anyMatch(line::contains)) {
+                found++;
+                for (int j = Math.max(0, i - 2); j <= Math.min(lines.length - 1, i + 8); j++) {
+                    taken[j] = true;
+                }
+            }
+        }
+        if (found == 0) {
+            return "None of the words \"" + find.strip() + "\" is on the page. Its beginning:\n\n"
+                    + text.substring(0, Math.min(text.length(), max));
+        }
+        StringBuilder out = new StringBuilder("The passages with \"" + find.strip() + "\" (" + found + " lines matched):\n");
+        boolean gap = true;
+        for (int i = 0; i < lines.length; i++) {
+            if (!taken[i]) {
+                gap = true;
+                continue;
+            }
+            if (gap) {
+                out.append("\n[…]\n");
+                gap = false;
+            }
+            out.append(lines[i]).append('\n');
+            if (out.length() > max) {
+                return out.substring(0, max) + "\n\n[More passages follow; use other words to narrow it.]";
+            }
+        }
+        return out.toString().strip();
+    }
+
+    /** A page through crawl4ai, else (a PDF, or no text from it) read by the server itself. */
+    private String throughReader(URI uri) throws WebException {
+        String path = StringUtils.defaultString(uri.getPath()).toLowerCase(Locale.ROOT);
+        if (path.endsWith(".pdf")) {
+            return direct(uri);
+        }
+        String text = config.type() == PageSourceType.CRAWL4AI ? crawl4ai(uri) : proxy(uri);
+        if (!tidy(text).isEmpty()) {
+            return text;
+        }
+        try {
+            return direct(uri);
+        } catch (WebException e) {
+            // what the reader said stands: no text
+            return "";
+        }
     }
 
     private static URI target(String page) throws WebException {
@@ -112,8 +204,7 @@ public final class PageFetcher {
                 return body;
             }
             if (!type.isEmpty() && !type.contains("html") && !type.contains("xml")) {
-                throw new WebException("The page is " + StringUtils.substringBefore(type, ";") + ", not text; a task can download it into "
-                        + "the workspace");
+                throw new WebException("The page is " + StringUtils.substringBefore(type, ";") + ", not text");
             }
             return text(Jsoup.parse(body, got.uri().toString()));
         } catch (IOException e) {
@@ -129,12 +220,12 @@ public final class PageFetcher {
         }
     }
 
-    /** The text of a PDF read at a link, a little less than {@code maxChars} so the note of a cut fits. */
+    /** The text of a PDF read at a link, up to {@code documentMaxChars} ({@link #fetch} cuts it or finds in it). */
     private String pdf(Path file, String name) throws WebException, IOException {
         Path text = Files.createTempFile("nomd-pdf-", ".txt");
         try {
-            PdfText.convert(file, text, Math.max(1000, config.maxChars() - 300), name);
-            return "(A PDF document, as text; a task can download it into the workspace to read all of it.)\n\n" + Files.readString(text);
+            PdfText.convert(file, text, config.documentMaxChars(), name);
+            return "(A PDF document, as text.)\n\n" + Files.readString(text);
         } catch (PdfText.DocumentException e) {
             throw new WebException(e.getMessage());
         } finally {

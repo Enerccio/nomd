@@ -976,7 +976,9 @@ from its maker, a supplement's forms, a menu, a study), ported from Joi:
   is named with its source.
 - **Where**: Admin → Web search, one setup for the installation (`NomdAppSettings`): the sources in order (DuckDuckGo,
   SearXNG, Google, Brave, Tavily, Perplexity; the next one is tried when one gives nothing), the searches and pages a
-  question may use, and the page reader (the server itself, HTML and PDFs with PDFBox; or crawl4ai). Keys and logins
+  question may use, and the page reader (the server itself, HTML and PDFs with PDFBox; or crawl4ai, which needs to
+  render pages built by JavaScript; a PDF is always read by the server). A long document comes in parts the model
+  pages through, or as the passages with given words. Both models know the user's country. Keys and logins
   are encrypted with the installation key. A page read by the server never reaches its own network unless allowed.
 - Not kept: the searches and pages are not stored or cached (Joi keeps them per assistant); no downloads, no
   local-only mode.

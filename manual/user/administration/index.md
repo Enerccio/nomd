@@ -132,8 +132,10 @@ next. **Add a source** opens a source:
 has reached them and answers with what it has), **Results per search**, the **Language of the results**, the timeout, **Safe search**, and a
 proxy with its login.
 
-**Reading pages** is done by the server itself (HTML and PDFs, their text cut at **Most characters of a page**), or by a
-[crawl4ai](https://github.com/unclecode/crawl4ai) server (its address and token). Read by the server itself, a page cannot lead it to
+**Reading pages** is done by the server itself (HTML and PDFs), or by a
+[crawl4ai](https://github.com/unclecode/crawl4ai) server (its address and token), which also reads pages built by JavaScript when it
+renders them. A PDF is always read by the server, and so is a page crawl4ai gives no text for. A long page or document comes to the
+model in parts of **Most characters of a page**: it reads the next part, or asks for the passages with a product's name. Read by the server itself, a page cannot lead it to
 localhost or your local network unless **Pages on the server's own network** is on. **Test** reads the page at the address typed.
 
 Keys, tokens and proxy logins are stored encrypted and never shown again: a saved one says *Saved; type to replace it.* **Save**
