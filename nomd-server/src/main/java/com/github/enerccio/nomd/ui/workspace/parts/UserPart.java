@@ -78,6 +78,11 @@ public class UserPart implements WorkspaceComponent {
     protected Button discardButton;
 
     private ComboBox<AI> defaultModelCombo;
+    /** The model that looks things up on the web; shown only to a user who may use the web. */
+    private ComboBox<AI> webSearchModelCombo;
+
+    @Autowired
+    private com.github.enerccio.nomd.domain.service.WebSearchService webSearchService;
     private Select<Boolean> portionsFirstSelect;
     private TimePicker dayStartPicker;
     private DatePicker trackingStartPicker;
@@ -138,7 +143,7 @@ public class UserPart implements WorkspaceComponent {
 
         FormLayout defaultsFormLayout = new FormLayout();
         defaultsFormLayout.setWidthFull();
-        defaultsFormLayout.add(defaultModelCombo, portionsFirstSelect, dayStartPicker, trackingStartPicker);
+        defaultsFormLayout.add(defaultModelCombo, webSearchModelCombo, portionsFirstSelect, dayStartPicker, trackingStartPicker);
 
         Div generalLayout = new Div(defaultsFormLayout, profileSection.create());
         generalLayout.addClassName(NomdCssStyles.SETTINGS_GENERAL);
@@ -254,6 +259,11 @@ public class UserPart implements WorkspaceComponent {
         defaultModelCombo.setWidthFull();
         defaultModelCombo.setItemLabelGenerator(AI::getName);
         defaultModelCombo.setClearButtonVisible(true);
+        webSearchModelCombo = new ComboBox<>(loc.getValue(NM_L.LABEL_WEB_SEARCH_MODEL));
+        webSearchModelCombo.setWidthFull();
+        webSearchModelCombo.setItemLabelGenerator(AI::getName);
+        webSearchModelCombo.setClearButtonVisible(true);
+        webSearchModelCombo.setHelperText(loc.getValue(NM_L.MSG_WEB_SEARCH_MODEL_HINT));
         portionsFirstSelect = new Select<>();
         portionsFirstSelect.setLabel(loc.getValue(NM_L.LABEL_DEFAULT_UNIT));
         portionsFirstSelect.setItems(false, true);
@@ -295,6 +305,11 @@ public class UserPart implements WorkspaceComponent {
             } else {
                 defaultModelCombo.setValue(null);
             }
+            webSearchModelCombo.setItems(allModels);
+            webSearchModelCombo.setValue(allModels.stream()
+                    .filter(ai -> !ai.isDeleted() && ai.getId().equals(userSetting.getWebSearchAiId()))
+                    .findFirst().orElse(null));
+            webSearchModelCombo.setVisible(webSearchService.allowed());
             portionsFirstSelect.setValue(userSetting.isPortionsFirst());
             dayStartPicker.setValue(userSetting.getDayStart());
             trackingStartPicker.setMax(userSetting.dayOf(LocalDateTime.now()));
@@ -402,6 +417,8 @@ public class UserPart implements WorkspaceComponent {
             }
             AI selectedModel = defaultModelCombo.getValue();
             userSetting.setDefaultModel(selectedModel != null ? selectedModel.getId() : null);
+            userSetting.setWebSearchAiId(webSearchModelCombo.getValue() == null ? null
+                    : webSearchModelCombo.getValue().getId());
 
             userSetting.setPortionsFirst(Boolean.TRUE.equals(portionsFirstSelect.getValue()));
             userSetting.setDayStart(dayStartPicker.getValue() == null ? UserSetting.DEFAULT_DAY_START

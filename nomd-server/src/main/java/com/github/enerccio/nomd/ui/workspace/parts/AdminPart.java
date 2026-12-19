@@ -88,6 +88,8 @@ public class AdminPart implements WorkspaceComponent {
     private final JobsPanel jobsPanel = new JobsPanel();
     private final GpuPanel gpuPanel = new GpuPanel();
     private final UpdatePanel updatePanel = new UpdatePanel();
+    private final com.github.enerccio.nomd.ui.workspace.parts.admin.WebSearchPanel webSearchPanel =
+            new com.github.enerccio.nomd.ui.workspace.parts.admin.WebSearchPanel();
 
     public AdminPart(Workspace workspace) {
         this.workspace = workspace;
@@ -106,6 +108,7 @@ public class AdminPart implements WorkspaceComponent {
                     @APILocals(name = "gpusTab", type = Tab.class),
                     @APILocals(name = "updateTab", type = Tab.class),
                     @APILocals(name = "apiAccessTab", type = Tab.class),
+                    @APILocals(name = "webSearchTab", type = Tab.class),
                     @APILocals(name = "extensionsTab", type = Tab.class),
                     @APILocals(name = "extensionsContent", type = Component.class),
                     @APILocals(name = "container", type = Div.class)})
@@ -142,6 +145,10 @@ public class AdminPart implements WorkspaceComponent {
         // the login of clients of the HTTP API: keys, the OAuth device login, who may use it
         Tab apiAccessTab = new Tab(loc.getValue(L.ENUM_PERMISSION_API));
         tabSheet.add(apiAccessTab, new ApiAccessView());
+
+        // the sources and page reader of the language models' web search; who may use it is a permission
+        Tab webSearchTab = new Tab(loc.getValue(L.ENUM_PERMISSION_WEB_SEARCH));
+        tabSheet.add(webSearchTab, webSearchPanel.create());
 
         Tab extensionsTab = new Tab(loc.getValue(NM_L.LABEL_EXTENSIONS));
         Component extensionsContent = createExtensionsTab();
@@ -531,6 +538,7 @@ public class AdminPart implements WorkspaceComponent {
         resourceGarbagePanel.refresh();
         gpuPanel.refresh();
         updatePanel.refresh();
+        webSearchPanel.refresh();
     }
 
     @PublicAPI(from = "0.1.0",

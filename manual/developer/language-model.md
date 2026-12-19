@@ -13,6 +13,11 @@ covers:
   - nomd-server/src/main/java/com/github/enerccio/nomd/ui/workspace/parts/ReviewsPanel.java
   - nomd-server/src/main/java/com/github/enerccio/nomd/domain/service/ReviewService.java
   - nomd-server/src/test/java/com/github/enerccio/nomd/domain/DiaryAssistantTest.java
+  - nomd-server/src/main/java/com/github/enerccio/nomd/domain/web
+  - nomd-server/src/main/java/com/github/enerccio/nomd/domain/service/WebSearchService.java
+  - nomd-server/src/main/java/com/github/enerccio/nomd/domain/service/impl/WebSearchServiceImpl.java
+  - nomd-server/src/main/java/com/github/enerccio/nomd/ui/workspace/parts/admin/WebSearchPanel.java
+  - nomd-server/src/test/java/com/github/enerccio/nomd/domain/WebSearchTest.java
   - nomd-server/src/test/java/com/github/enerccio/nomd/domain/PhotoLogTest.java
   - nomd-server/src/main/java/com/github/enerccio/nomd/ui/workspace/foods/NutrientEstimateDialog.java
   - nomd-server/src/main/java/com/github/enerccio/nomd/domain/service/NutrientEstimateService.java
@@ -107,6 +112,8 @@ prompts of translating names are `TranslationPrompts`.
 | `FoodFinderTools` | `search_my_foods` (the user's own foods of the kinds searched, `FoodService.searchOwn`), `categories`, `food`, `show_foods` (the list the user sees) |
 | `StorageTools` | `set_keeps_for` |
 | `LabTools` | `fill_report` |
+| `WebTools` | `web_search` (a question), `read_web_page` (an address and a question); added to every tool set by `converse` when the user may use the web |
+| `WebResearchTools` | `search`, `read_page`: the tools of the model for the web |
 
 A food is known to the model by its id: a number, or `source:sourceId` for a database food not used yet. `food` shows a recipe's
 ingredients with their ids, so the model goes down a recipe in a recipe one call at a time.
@@ -150,9 +157,25 @@ next message* and queues the image in a thread-local (`SHOWN_PHOTOS`); after the
 message with the images. A model not marked multimodal is told it does not take images; at most `MAX_SHOWN_PHOTOS` = 6 photos a
 request. The prompt of vitamins and minerals asks the model to read the ingredients from them.
 
+**The web search.** `converse(AI, …)` adds `WebTools` to any tool set when `WebSearchService.allowed()` (an administrator, or the
+platform's permission `PermissionType.WEB_SEARCH`) and a search source is usable. `web_search` and `read_web_page` run a second
+tool loop on the calling thread, which the calling model waits for: the user's model for the web (`UserSetting.webSearchAiId`, else the
+model of the conversation) gets `DiaryPrompts.WEB_RESEARCH`, the question and `WebResearchTools` (`read_page` only for
+`read_web_page`), within `maxSearches` searches and `maxPages` pages (a call over a limit is answered that it is over) and at most
+`maxSearches + maxPages + 2` rounds; its answer is the tool's result. Its tool calls go to the same `Progress`.
+
+The options are the administrators' (Admin → Web search, `WebSearchPanel`, `WebSourceDialog`), kept in `NomdAppSettings`:
+`webSearch` (a `WebSearchConfig`: the sources, tried in order, and the limits), `webPages` (a `PageConfig`: read directly, or through
+crawl4ai) and `webSecrets` (the sources' keys `source:<id>`, `proxy`, `token`, `pageProxy`, one JSON object encrypted with the
+installation key, `Configuration.encrypt`). `domain.web` is Joi's search client: `WebSearchClient` (DuckDuckGo's HTML page, SearXNG,
+Google, Brave, Tavily, Perplexity), `PageFetcher` (HTML to text with jsoup, a PDF through `PdfText` with PDFBox, page by page,
+cut at `maxChars`) and `WebHttp`. A page read directly never reaches the server's own network (`OutboundAddressGuard`) unless
+`allowPrivate`; the sources are set up by administrators and may be on it (a local SearXNG).
+
 ## Testing
 
 `DiaryAssistantTest` and `PhotoLogTest` run against the platform's mock model server (`MockLLMServer`, `MockLLMResponse`), which
 scripts the model's answers and tool calls, so no real model is needed. `DiaryChatTest`, `PhotoLogDialogTest` and
-`FoodPhotoAndRecipeAssistantTest` test the dialogs without a browser. A prompt, a tool or a proposal check is changed together with
+`FoodPhotoAndRecipeAssistantTest` test the dialogs without a browser. `WebSearchTest` runs a web search against a fake SearXNG and a
+PDF on a local HTTP server. A prompt, a tool or a proposal check is changed together with
 its test. See [Testing](testing.md).

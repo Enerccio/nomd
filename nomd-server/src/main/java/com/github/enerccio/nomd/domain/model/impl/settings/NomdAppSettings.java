@@ -60,6 +60,51 @@ public class NomdAppSettings extends Setting {
     @ExtendedAttribute
     private String offSyncExportModified;
 
+    /**
+     * The web search of the language models ({@code WebSearchService}): the sources and limits, the JSON of a
+     * {@code WebSearchConfig}; {@code null}: none set up.
+     */
+    @Transient
+    @ExtendedAttribute
+    private String webSearch;
+
+    /** How the web search reads pages and documents: the JSON of a {@code PageConfig}; {@code null}: the defaults. */
+    @Transient
+    @ExtendedAttribute
+    private String webPages;
+
+    /**
+     * The secrets of the web search (the sources' API keys, the proxy's login, the page reader's token): a JSON object
+     * encrypted with the installation key.
+     */
+    @Transient
+    @ExtendedAttribute
+    private String webSecrets;
+
+    public String getWebSearch() {
+        return webSearch;
+    }
+
+    public void setWebSearch(String webSearch) {
+        this.webSearch = webSearch;
+    }
+
+    public String getWebPages() {
+        return webPages;
+    }
+
+    public void setWebPages(String webPages) {
+        this.webPages = webPages;
+    }
+
+    public String getWebSecrets() {
+        return webSecrets;
+    }
+
+    public void setWebSecrets(String webSecrets) {
+        this.webSecrets = webSecrets;
+    }
+
     public String getTranslationAiUuid() {
         return translationAiUuid;
     }

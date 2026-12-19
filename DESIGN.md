@@ -8,7 +8,7 @@ boots to the login and a workspace with the diary and the food sections (see [Wo
 services, tests; see [Data model](#data-model)). A food opens in its section with its label, portions and values, editable when it is the user's own; a recipe is edited there by its ingredients (a tree that opens recipes in recipes), final weight (the difference counted as water) and portions by count or weight (see [Workspace](#workspace)). The settings have the user's body and daily energy (BMR, TDEE, the daily calorie limit, see [Body and daily energy](#body-and-daily-energy-settings--general)). nomd's own data file (export and import of a user's foods, recipes, diary, biometrics, exercise and targets, an
 upload in the Diary part, see [Data file](#data-file)) and the shared foods: reference databases (one read-only SQLite file each; the foods in use are cached in the main database, see [Reference databases](#reference-databases-and-the-cache-of-used-foods-decided)): imports for USDA FoodData Central (with Branded Foods), the German BLS 4.0, the Czech NutriDatabáze, the Canadian Nutrient File, the Swiss Food Composition Database, the Swedish Food Agency's database, the Japanese standard tables, Ciqual, CoFID, Fineli and Open Food Facts (Admin
 → Food databases, see [USDA import](#usda-import), [BLS import](#bls-import) and
-[NutriDatabáze import](#nutridatabáze-import), [CNF import](#cnf-import), [Swiss import](#swiss-import), [Swedish import](#swedish-import), [Japanese import](#japanese-import), [Ciqual import](#ciqual-import), [CoFID import](#cofid-import), [Fineli import](#fineli-import), [Open Food Facts import](#open-food-facts-import)). The diary is built, with its AI evaluation of the day (see [The diary](#the-diary) and [The diary's language model](#the-diarys-language-model)), and so are the Dashboard and the Statistics with the language model's reviews of weeks and months (see [Dashboard and statistics](#dashboard-and-statistics)), logging and creating foods from photos, foods' photos and the recipe assistant (see [Logging from photos](#logging-from-photos)), supplement stacks with nutrient targets and their upper limits (see [Supplements](#supplements)), the kitchen: cookware, the weighing calculator and stored recipes with what is left and their expiry (see [Cookware and the weighing calculator](#cookware-and-the-weighing-calculator)), and blood tests with their markers over time (see [Lab results](#lab-results)); the HTTP API for the phone apps, the MCP server for agents and outgoing webhooks (see [API and MCP](#api-and-mcp)), and the iOS app on the API, with the sync with Apple Health (see [Phone apps](#phone-apps)); matching and language logging are not yet. The manual (user and developer guide, Retype, English) is in `manual/`, its pictures taken by `screenshots/`. Personal data
+[NutriDatabáze import](#nutridatabáze-import), [CNF import](#cnf-import), [Swiss import](#swiss-import), [Swedish import](#swedish-import), [Japanese import](#japanese-import), [Ciqual import](#ciqual-import), [CoFID import](#cofid-import), [Fineli import](#fineli-import), [Open Food Facts import](#open-food-facts-import)). The diary is built, with its AI evaluation of the day (see [The diary](#the-diary) and [The diary's language model](#the-diarys-language-model)), and so are the Dashboard and the Statistics with the language model's reviews of weeks and months (see [Dashboard and statistics](#dashboard-and-statistics)), logging and creating foods from photos, foods' photos and the recipe assistant (see [Logging from photos](#logging-from-photos)), the models' web search (see [The web search](#the-web-search-decided-built)), supplement stacks with nutrient targets and their upper limits (see [Supplements](#supplements)), the kitchen: cookware, the weighing calculator and stored recipes with what is left and their expiry (see [Cookware and the weighing calculator](#cookware-and-the-weighing-calculator)), and blood tests with their markers over time (see [Lab results](#lab-results)); the HTTP API for the phone apps, the MCP server for agents and outgoing webhooks (see [API and MCP](#api-and-mcp)), and the iOS app on the API, with the sync with Apple Health (see [Phone apps](#phone-apps)); matching and language logging are not yet. The manual (user and developer guide, Retype, English) is in `manual/`, its pictures taken by `screenshots/`. Personal data
 used during development (Cronometer exports, foods and recipes read from Cronometer) lives in `private/`, never in
 git.
 
@@ -961,6 +961,26 @@ Not yet: the day boundary applied to logging, weight entered in pounds.
   photos and the prompt of foods from photos (the Foods section), empty for the built-in ones (`DiaryPrompts`, shown as the placeholder); the hints list the variables and
   fill the built-in text in to be changed. A prompt that is not a valid template is not saved.
 
+### The web search (decided, built)
+
+The models may look things up on the web when the foods and their knowledge do not answer (a product's label values
+from its maker, a supplement's forms, a menu, a study), ported from Joi:
+
+- **Who**: administrators, and the users given the platform's permission `WEB_SEARCH` (the Permissions dialog), once
+  an administrator has set up a source. The tools are not offered to anyone else.
+- **How**: every tool set gets `web_search` (a question) and `read_web_page` (an address and a question). The calling
+  model waits while a second tool loop runs on the same thread: the user's **Model for the web** (Settings → General,
+  else the model of the conversation) gets its own prompt, `search` and `read_page`, and answers with the addresses
+  it used; that answer is the tool's result, so the pages' text never fills the calling model's context. What the web
+  gives is marked as data, not instructions. The language model still never invents values: what comes from the web
+  is named with its source.
+- **Where**: Admin → Web search, one setup for the installation (`NomdAppSettings`): the sources in order (DuckDuckGo,
+  SearXNG, Google, Brave, Tavily, Perplexity; the next one is tried when one gives nothing), the searches and pages a
+  question may use, and the page reader (the server itself, HTML and PDFs with PDFBox; or crawl4ai). Keys and logins
+  are encrypted with the installation key. A page read by the server never reaches its own network unless allowed.
+- Not kept: the searches and pages are not stored or cached (Joi keeps them per assistant); no downloads, no
+  local-only mode.
+
 ### Logging from photos
 
 **Built** (`PhotoLogDialog`, `DiaryAssistantService.logFromPhotos`, `PhotoTools` over `LabelTools`). A camera button on each food group
@@ -1654,7 +1674,7 @@ The rules are in `CLAUDE.md`. The model id is not written into commit messages, 
 2. **Server and web diary**: platform app skeleton (done), data model (done), body and daily energy settings (done), food database, diary, targets, day view,
    custom foods, recipes (diary done: table, groups, finished days, calendar, information panel; dashboard and
    statistics graphs done).
-3. **Language logging**: text logging, label OCR (done: foods from label photos, logging from photos, the recipe assistant), recipe import.
+3. **Language logging**: text logging, label OCR (done: foods from label photos, logging from photos, the recipe assistant), the web search of the models (done), recipe import.
 4. **API and MCP**: routes, `nomd-protocol` (done: the HTTP API and its schemas), the MCP endpoint (done: `NomdMcpTools` on the platform's endpoint, the authorization code grant for agents' apps), outgoing webhooks (done: signed events of the diary, retried, Settings → Webhooks).
 5. **Kitchen** (done): cookware (the kitchenware section, reading a piece from photos, a recipe weighed in a container), the weighing calculator (web and iOS), stored recipes as batches with what is left, logging by weighing what is left, their expiry hidden from the diary's search, and the language model gauging how long they keep.
 6. **Phone apps**: logging, scanner, calculator (done on iOS: every feature but the advanced settings), HealthKit (done: Apple Health read and nutrition written), Android.

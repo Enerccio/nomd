@@ -400,6 +400,30 @@ public class NomdLocalizationBundleES extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_FRYING_CRUMBS, "Restos en el aceite");
         setValue(NM_L.LABEL_FRYING_LOSS, "Aceite perdido de otro modo");
         setValue(NM_L.LABEL_ESTIMATE_WITH_AI, "Estimar con IA");
+        setValue(NM_L.LABEL_WEB_SEARCH_MODEL, "Modelo para la web");
+        setValue(NM_L.LABEL_SOURCE, "Fuente de búsqueda");
+        setValue(NM_L.LABEL_SOURCE_ENABLED, "Activada");
+        setValue(NM_L.LABEL_SOURCE_REMOVE_KEY, "Quitar la clave guardada");
+        setValue(NM_L.LABEL_SOURCE_ENGINE_ID, "ID del motor de búsqueda (cx)");
+        setValue(NM_L.LABEL_SOURCE_SITES, "Solo estos sitios");
+        setValue(NM_L.LABEL_TEST_QUERY, "Buscar");
+        setValue(NM_L.LABEL_ADD_SOURCE, "Añadir una fuente");
+        setValue(NM_L.LABEL_WEB_SOURCES, "Fuentes de búsqueda");
+        setValue(NM_L.LABEL_SOURCE_WHERE, "Dirección, o los sitios");
+        setValue(NM_L.LABEL_WEB_PROXY, "Proxy (http://host:puerto)");
+        setValue(NM_L.LABEL_WEB_PROXY_AUTH, "Inicio de sesión del proxy (usuario:contraseña)");
+        setValue(NM_L.LABEL_WEB_MAX_RESULTS, "Resultados por búsqueda");
+        setValue(NM_L.LABEL_WEB_LANGUAGE, "Idioma de los resultados (en, de…)");
+        setValue(NM_L.LABEL_WEB_MAX_SEARCHES, "Búsquedas por pregunta");
+        setValue(NM_L.LABEL_WEB_MAX_PAGES, "Páginas por pregunta");
+        setValue(NM_L.LABEL_WEB_SAFE_SEARCH, "Búsqueda segura");
+        setValue(NM_L.LABEL_WEB_OPTIONS, "Búsqueda");
+        setValue(NM_L.LABEL_PAGE_READER, "Lectura de páginas");
+        setValue(NM_L.LABEL_PAGE_URL, "Dirección del lector");
+        setValue(NM_L.LABEL_PAGE_TOKEN, "Token del lector");
+        setValue(NM_L.LABEL_PAGE_MAX_CHARS, "Máximo de caracteres de una página");
+        setValue(NM_L.LABEL_PAGE_ALLOW_PRIVATE, "Páginas de la red del servidor");
+        setValue(NM_L.LABEL_TEST_PAGE_URL, "Dirección de una página de prueba");
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Desinstalado");
         setValue(NM_L.ENUM_BUNDLE_STATE_INSTALLED, "Instalado");
         setValue(NM_L.ENUM_BUNDLE_STATE_RESOLVED, "Resuelto");
@@ -706,6 +730,15 @@ public class NomdLocalizationBundleES extends TextBundleBase<NM_L> {
         setValue(NM_L.ENUM_STORAGE_PLACE_ROOM, "Temperatura ambiente");
         setValue(NM_L.ENUM_RANGE_LAST_THREE_MONTHS, "Últimos tres meses");
         setValue(NM_L.ENUM_RANGE_LAST_YEAR, "Último año");
+        setValue(NM_L.ENUM_SOURCE_TYPE_DDGS, "DuckDuckGo (sin clave)");
+        setValue(NM_L.ENUM_SOURCE_TYPE_SEARXNG, "SearXNG (instancia propia)");
+        setValue(NM_L.ENUM_SOURCE_TYPE_GOOGLE, "Google Programmable Search");
+        setValue(NM_L.ENUM_SOURCE_TYPE_BRAVE, "Brave Search");
+        setValue(NM_L.ENUM_SOURCE_TYPE_TAVILY, "Tavily");
+        setValue(NM_L.ENUM_SOURCE_TYPE_PERPLEXITY, "Perplexity");
+        setValue(NM_L.ENUM_PAGE_TYPE_DIRECT, "La lee el servidor");
+        setValue(NM_L.ENUM_PAGE_TYPE_CRAWL4AI, "crawl4ai");
+        setValue(NM_L.ENUM_PAGE_TYPE_CRAWL4AI_PROXY, "crawl4ai detrás de un proxy");
 
         // --- ERROR ---
         setValue(NM_L.ERROR_EXTENSION_INSTALL_FAILED, "No se pudo cargar la extensión: %s");
@@ -760,6 +793,9 @@ public class NomdLocalizationBundleES extends TextBundleBase<NM_L> {
         setValue(NM_L.ERROR_REPLACE_FOOD, "No se pudo reemplazar el alimento: %s");
         setValue(NM_L.ERROR_SEARCH_DAYS, "El último día es anterior al primero.");
         setValue(NM_L.ERROR_FIND_FAILED, "No se encontró nada: %s");
+        setValue(NM_L.ERROR_SOURCE_NEEDS_URL, "SearXNG necesita su dirección");
+        setValue(NM_L.ERROR_SOURCE_NEEDS_KEY, "Esta fuente necesita una clave de API");
+        setValue(NM_L.ERROR_SOURCE_NEEDS_ENGINE, "Google necesita el ID del motor de búsqueda");
 
         // --- MSG ---
         setValue(NM_L.MSG_EXTENSION_INSTALLED_SUCCESS, "Extensión cargada correctamente.");
@@ -1083,6 +1119,16 @@ public class NomdLocalizationBundleES extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_FRYING_ESTIMATE_HINT, "Añade fotos del aceite después de freír (su sedimento), la espumadera y la comida frita, y di qué freíste y cómo. El modelo estima los restos en el aceite y el aceite perdido de otro modo; revísalos antes de guardar.");
         setValue(NM_L.MSG_FRYING_WORKING, "Estimando…");
         setValue(NM_L.MSG_FRYING_NO_ESTIMATE, "El modelo no dio ninguna estimación: %s");
+        setValue(NM_L.MSG_WEB_SEARCH_MODEL_HINT, "Busca en la web y lee las páginas cuando el asistente lo pide; vacío: el modelo del propio asistente.");
+        setValue(NM_L.MSG_WEB_SEARCH_ADMIN_HINT, "Dónde buscan en la web los modelos de lenguaje y cómo leen páginas y PDF. Los administradores y los usuarios con el permiso Búsqueda en la web obtienen las herramientas web_search y read_web_page en cuanto se configura aquí una fuente.");
+        setValue(NM_L.MSG_NO_WEB_SOURCES, "Aún no hay fuentes: añada una, p. ej. DuckDuckGo, que no necesita clave.");
+        setValue(NM_L.MSG_SECRET_SAVED, "Guardado; escríbalo para reemplazarlo.");
+        setValue(NM_L.MSG_SOURCE_URL_HINT, "Necesaria para SearXNG; en las demás reemplaza la dirección del proveedor (un espejo, un proxy).");
+        setValue(NM_L.MSG_SOURCE_SITES_HINT, "Un dominio por línea. Vacío: toda la web.");
+        setValue(NM_L.MSG_PAGE_ALLOW_PRIVATE_HINT, "Desactivado: una página no puede llevar al servidor a localhost ni a la red local.");
+        setValue(NM_L.MSG_WEB_TEST_RESULTS, "%d resultados en %d ms. Primero: %s");
+        setValue(NM_L.MSG_WEB_TEST_PAGE_OK, "%d caracteres en %d ms: %s");
+        setValue(NM_L.MSG_WEB_TEST_FAILED, "Error: %s");
         setValue(NM_L.DESC_USERNAME, "Tu nombre: el nombre completo de tu cuenta o, si no, el nombre de usuario.");
         setValue(NM_L.DESC_LANGUAGE, "El idioma de la interfaz, el que se debe usar para responder.");
         setValue(NM_L.DESC_TODAY, "La fecha de hoy.");

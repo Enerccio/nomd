@@ -400,6 +400,30 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_FRYING_CRUMBS, "기름 속 부스러기");
         setValue(NM_L.LABEL_FRYING_LOSS, "다른 경로로 줄어든 기름");
         setValue(NM_L.LABEL_ESTIMATE_WITH_AI, "AI로 추정");
+        setValue(NM_L.LABEL_WEB_SEARCH_MODEL, "웹용 모델");
+        setValue(NM_L.LABEL_SOURCE, "검색 소스");
+        setValue(NM_L.LABEL_SOURCE_ENABLED, "켜짐");
+        setValue(NM_L.LABEL_SOURCE_REMOVE_KEY, "저장된 키 삭제");
+        setValue(NM_L.LABEL_SOURCE_ENGINE_ID, "검색 엔진 ID (cx)");
+        setValue(NM_L.LABEL_SOURCE_SITES, "이 사이트만");
+        setValue(NM_L.LABEL_TEST_QUERY, "검색어");
+        setValue(NM_L.LABEL_ADD_SOURCE, "소스 추가");
+        setValue(NM_L.LABEL_WEB_SOURCES, "검색 소스 목록");
+        setValue(NM_L.LABEL_SOURCE_WHERE, "주소 또는 사이트");
+        setValue(NM_L.LABEL_WEB_PROXY, "프록시 (http://host:port)");
+        setValue(NM_L.LABEL_WEB_PROXY_AUTH, "프록시 로그인 (사용자:비밀번호)");
+        setValue(NM_L.LABEL_WEB_MAX_RESULTS, "검색당 결과 수");
+        setValue(NM_L.LABEL_WEB_LANGUAGE, "결과 언어 (en, de…)");
+        setValue(NM_L.LABEL_WEB_MAX_SEARCHES, "질문당 검색 수");
+        setValue(NM_L.LABEL_WEB_MAX_PAGES, "질문당 페이지 수");
+        setValue(NM_L.LABEL_WEB_SAFE_SEARCH, "세이프서치");
+        setValue(NM_L.LABEL_WEB_OPTIONS, "검색");
+        setValue(NM_L.LABEL_PAGE_READER, "페이지 읽기");
+        setValue(NM_L.LABEL_PAGE_URL, "리더 주소");
+        setValue(NM_L.LABEL_PAGE_TOKEN, "리더 토큰");
+        setValue(NM_L.LABEL_PAGE_MAX_CHARS, "페이지당 최대 문자 수");
+        setValue(NM_L.LABEL_PAGE_ALLOW_PRIVATE, "서버 자체 네트워크의 페이지");
+        setValue(NM_L.LABEL_TEST_PAGE_URL, "테스트할 페이지 주소");
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "설치 제거됨");
         setValue(NM_L.ENUM_BUNDLE_STATE_INSTALLED, "설치됨");
         setValue(NM_L.ENUM_BUNDLE_STATE_RESOLVED, "해결됨");
@@ -706,6 +730,15 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.ENUM_STORAGE_PLACE_ROOM, "실온");
         setValue(NM_L.ENUM_RANGE_LAST_THREE_MONTHS, "최근 3개월");
         setValue(NM_L.ENUM_RANGE_LAST_YEAR, "최근 1년");
+        setValue(NM_L.ENUM_SOURCE_TYPE_DDGS, "DuckDuckGo (키 불필요)");
+        setValue(NM_L.ENUM_SOURCE_TYPE_SEARXNG, "SearXNG (자체 운영)");
+        setValue(NM_L.ENUM_SOURCE_TYPE_GOOGLE, "Google Programmable Search");
+        setValue(NM_L.ENUM_SOURCE_TYPE_BRAVE, "Brave Search");
+        setValue(NM_L.ENUM_SOURCE_TYPE_TAVILY, "Tavily");
+        setValue(NM_L.ENUM_SOURCE_TYPE_PERPLEXITY, "Perplexity");
+        setValue(NM_L.ENUM_PAGE_TYPE_DIRECT, "서버가 읽음");
+        setValue(NM_L.ENUM_PAGE_TYPE_CRAWL4AI, "crawl4ai");
+        setValue(NM_L.ENUM_PAGE_TYPE_CRAWL4AI_PROXY, "프록시 뒤의 crawl4ai");
 
         // --- ERROR ---
         setValue(NM_L.ERROR_EXTENSION_INSTALL_FAILED, "확장 기능을 불러오지 못했습니다: %s");
@@ -760,6 +793,9 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.ERROR_REPLACE_FOOD, "음식을 바꾸지 못했습니다: %s");
         setValue(NM_L.ERROR_SEARCH_DAYS, "마지막 날이 첫날보다 앞입니다.");
         setValue(NM_L.ERROR_FIND_FAILED, "찾지 못했습니다: %s");
+        setValue(NM_L.ERROR_SOURCE_NEEDS_URL, "SearXNG에는 주소가 필요합니다");
+        setValue(NM_L.ERROR_SOURCE_NEEDS_KEY, "이 소스에는 API 키가 필요합니다");
+        setValue(NM_L.ERROR_SOURCE_NEEDS_ENGINE, "Google에는 검색 엔진 ID가 필요합니다");
 
         // --- MSG ---
         setValue(NM_L.MSG_EXTENSION_INSTALLED_SUCCESS, "확장 기능을 불러왔습니다.");
@@ -1083,6 +1119,16 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_FRYING_ESTIMATE_HINT, "튀긴 후 기름(침전물), 거름망, 튀긴 음식의 사진을 추가하고 무엇을 어떻게 튀겼는지 적어 주세요. 모델이 기름 속 부스러기와 다른 경로로 줄어든 기름을 추정합니다. 저장하기 전에 확인하세요.");
         setValue(NM_L.MSG_FRYING_WORKING, "추정하는 중…");
         setValue(NM_L.MSG_FRYING_NO_ESTIMATE, "모델이 추정하지 않았습니다: %s");
+        setValue(NM_L.MSG_WEB_SEARCH_MODEL_HINT, "어시스턴트가 요청하면 웹을 검색하고 페이지를 읽습니다. 비워 두면 어시스턴트 자신의 모델.");
+        setValue(NM_L.MSG_WEB_SEARCH_ADMIN_HINT, "언어 모델이 웹을 검색하는 곳과 페이지·PDF를 읽는 방법. 여기에서 소스를 설정하면 관리자와 '웹 검색' 권한이 있는 사용자에게 web_search와 read_web_page 도구가 제공됩니다.");
+        setValue(NM_L.MSG_NO_WEB_SOURCES, "아직 소스가 없습니다. 키가 필요 없는 DuckDuckGo 등을 추가하세요.");
+        setValue(NM_L.MSG_SECRET_SAVED, "저장됨. 바꾸려면 입력하세요.");
+        setValue(NM_L.MSG_SOURCE_URL_HINT, "SearXNG에는 필수이며, 다른 소스에서는 제공자 주소를 대신합니다 (미러, 프록시).");
+        setValue(NM_L.MSG_SOURCE_SITES_HINT, "한 줄에 도메인 하나. 비워 두면 웹 전체.");
+        setValue(NM_L.MSG_PAGE_ALLOW_PRIVATE_HINT, "끄면 페이지가 서버를 localhost나 로컬 네트워크로 이끌 수 없습니다.");
+        setValue(NM_L.MSG_WEB_TEST_RESULTS, "결과 %d개, %d ms. 첫 번째: %s");
+        setValue(NM_L.MSG_WEB_TEST_PAGE_OK, "%d자, %d ms: %s");
+        setValue(NM_L.MSG_WEB_TEST_FAILED, "실패: %s");
         setValue(NM_L.DESC_USERNAME, "사용자의 이름: 계정의 전체 이름이며, 없으면 로그인 이름.");
         setValue(NM_L.DESC_LANGUAGE, "인터페이스 언어이자 답변에 사용할 언어.");
         setValue(NM_L.DESC_TODAY, "오늘 날짜.");

@@ -400,6 +400,30 @@ public class NomdLocalizationBundleCZ extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_FRYING_CRUMBS, "Drobky v oleji");
         setValue(NM_L.LABEL_FRYING_LOSS, "Olej ztracený jinak");
         setValue(NM_L.LABEL_ESTIMATE_WITH_AI, "Odhadnout s AI");
+        setValue(NM_L.LABEL_WEB_SEARCH_MODEL, "Model pro web");
+        setValue(NM_L.LABEL_SOURCE, "Zdroj hledání");
+        setValue(NM_L.LABEL_SOURCE_ENABLED, "Zapnuto");
+        setValue(NM_L.LABEL_SOURCE_REMOVE_KEY, "Odebrat uložený klíč");
+        setValue(NM_L.LABEL_SOURCE_ENGINE_ID, "ID vyhledávače (cx)");
+        setValue(NM_L.LABEL_SOURCE_SITES, "Jen tyto weby");
+        setValue(NM_L.LABEL_TEST_QUERY, "Hledat");
+        setValue(NM_L.LABEL_ADD_SOURCE, "Přidat zdroj");
+        setValue(NM_L.LABEL_WEB_SOURCES, "Zdroje hledání");
+        setValue(NM_L.LABEL_SOURCE_WHERE, "Adresa, nebo weby");
+        setValue(NM_L.LABEL_WEB_PROXY, "Proxy (http://host:port)");
+        setValue(NM_L.LABEL_WEB_PROXY_AUTH, "Přihlášení k proxy (uživatel:heslo)");
+        setValue(NM_L.LABEL_WEB_MAX_RESULTS, "Výsledků na hledání");
+        setValue(NM_L.LABEL_WEB_LANGUAGE, "Jazyk výsledků (en, de…)");
+        setValue(NM_L.LABEL_WEB_MAX_SEARCHES, "Hledání na otázku");
+        setValue(NM_L.LABEL_WEB_MAX_PAGES, "Stránek na otázku");
+        setValue(NM_L.LABEL_WEB_SAFE_SEARCH, "Bezpečné hledání");
+        setValue(NM_L.LABEL_WEB_OPTIONS, "Hledání");
+        setValue(NM_L.LABEL_PAGE_READER, "Čtení stránek");
+        setValue(NM_L.LABEL_PAGE_URL, "Adresa čtečky");
+        setValue(NM_L.LABEL_PAGE_TOKEN, "Token čtečky");
+        setValue(NM_L.LABEL_PAGE_MAX_CHARS, "Nejvýše znaků ze stránky");
+        setValue(NM_L.LABEL_PAGE_ALLOW_PRIVATE, "Stránky ve vlastní síti serveru");
+        setValue(NM_L.LABEL_TEST_PAGE_URL, "Adresa stránky k vyzkoušení");
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Odinstalováno");
         setValue(NM_L.ENUM_BUNDLE_STATE_INSTALLED, "Nainstalováno");
         setValue(NM_L.ENUM_BUNDLE_STATE_RESOLVED, "Vyřešeno");
@@ -706,6 +730,15 @@ public class NomdLocalizationBundleCZ extends TextBundleBase<NM_L> {
         setValue(NM_L.ENUM_STORAGE_PLACE_ROOM, "Pokojová teplota");
         setValue(NM_L.ENUM_RANGE_LAST_THREE_MONTHS, "Poslední tři měsíce");
         setValue(NM_L.ENUM_RANGE_LAST_YEAR, "Poslední rok");
+        setValue(NM_L.ENUM_SOURCE_TYPE_DDGS, "DuckDuckGo (bez klíče)");
+        setValue(NM_L.ENUM_SOURCE_TYPE_SEARXNG, "SearXNG (vlastní)");
+        setValue(NM_L.ENUM_SOURCE_TYPE_GOOGLE, "Google Programmable Search");
+        setValue(NM_L.ENUM_SOURCE_TYPE_BRAVE, "Brave Search");
+        setValue(NM_L.ENUM_SOURCE_TYPE_TAVILY, "Tavily");
+        setValue(NM_L.ENUM_SOURCE_TYPE_PERPLEXITY, "Perplexity");
+        setValue(NM_L.ENUM_PAGE_TYPE_DIRECT, "Čte ji server");
+        setValue(NM_L.ENUM_PAGE_TYPE_CRAWL4AI, "crawl4ai");
+        setValue(NM_L.ENUM_PAGE_TYPE_CRAWL4AI_PROXY, "crawl4ai za proxy");
 
         // --- ERROR ---
         setValue(NM_L.ERROR_EXTENSION_INSTALL_FAILED, "Rozšíření se nepodařilo načíst: %s");
@@ -760,6 +793,9 @@ public class NomdLocalizationBundleCZ extends TextBundleBase<NM_L> {
         setValue(NM_L.ERROR_REPLACE_FOOD, "Potravinu se nepodařilo nahradit: %s");
         setValue(NM_L.ERROR_SEARCH_DAYS, "Poslední den je před prvním.");
         setValue(NM_L.ERROR_FIND_FAILED, "Nic nenalezeno: %s");
+        setValue(NM_L.ERROR_SOURCE_NEEDS_URL, "SearXNG potřebuje svou adresu");
+        setValue(NM_L.ERROR_SOURCE_NEEDS_KEY, "Tento zdroj potřebuje klíč API");
+        setValue(NM_L.ERROR_SOURCE_NEEDS_ENGINE, "Google potřebuje ID vyhledávače");
 
         // --- MSG ---
         setValue(NM_L.MSG_EXTENSION_INSTALLED_SUCCESS, "Rozšíření bylo úspěšně načteno.");
@@ -1083,6 +1119,16 @@ public class NomdLocalizationBundleCZ extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_FRYING_ESTIMATE_HINT, "Přidejte fotky oleje po smažení (jeho usazeniny), cedníku a usmaženého jídla a napište, co a jak jste smažili. Model odhadne drobky v oleji a olej ztracený jinak; před uložením je zkontrolujte.");
         setValue(NM_L.MSG_FRYING_WORKING, "Odhaduji…");
         setValue(NM_L.MSG_FRYING_NO_ESTIMATE, "Model nic neodhadl: %s");
+        setValue(NM_L.MSG_WEB_SEARCH_MODEL_HINT, "Hledá na webu a čte stránky, když se asistent zeptá; prázdné: model asistenta.");
+        setValue(NM_L.MSG_WEB_SEARCH_ADMIN_HINT, "Kde jazykové modely hledají na webu a jak čtou stránky a PDF. Správci a uživatelé s oprávněním Hledání na webu dostanou nástroje web_search a read_web_page, jakmile je zde nastaven zdroj.");
+        setValue(NM_L.MSG_NO_WEB_SOURCES, "Zatím žádný zdroj: přidejte jeden, např. DuckDuckGo, který nepotřebuje klíč.");
+        setValue(NM_L.MSG_SECRET_SAVED, "Uloženo; napište nový pro nahrazení.");
+        setValue(NM_L.MSG_SOURCE_URL_HINT, "Nutná pro SearXNG; u ostatních nahrazuje adresu poskytovatele (zrcadlo, proxy).");
+        setValue(NM_L.MSG_SOURCE_SITES_HINT, "Jedna doména na řádek. Prázdné: celý web.");
+        setValue(NM_L.MSG_PAGE_ALLOW_PRIVATE_HINT, "Vypnuto: stránka nemůže server zavést na localhost ani do místní sítě.");
+        setValue(NM_L.MSG_WEB_TEST_RESULTS, "%d výsledků za %d ms. První: %s");
+        setValue(NM_L.MSG_WEB_TEST_PAGE_OK, "%d znaků za %d ms: %s");
+        setValue(NM_L.MSG_WEB_TEST_FAILED, "Selhalo: %s");
         setValue(NM_L.DESC_USERNAME, "Vaše jméno: celé jméno účtu, jinak přihlašovací jméno.");
         setValue(NM_L.DESC_LANGUAGE, "Jazyk rozhraní, ve kterém se má odpovídat.");
         setValue(NM_L.DESC_TODAY, "Dnešní datum.");

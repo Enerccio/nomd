@@ -400,6 +400,30 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_FRYING_CRUMBS, "油に残ったかす");
         setValue(NM_L.LABEL_FRYING_LOSS, "その他で失われた油");
         setValue(NM_L.LABEL_ESTIMATE_WITH_AI, "AIで推定");
+        setValue(NM_L.LABEL_WEB_SEARCH_MODEL, "ウェブ用のモデル");
+        setValue(NM_L.LABEL_SOURCE, "検索ソース");
+        setValue(NM_L.LABEL_SOURCE_ENABLED, "オン");
+        setValue(NM_L.LABEL_SOURCE_REMOVE_KEY, "保存したキーを削除");
+        setValue(NM_L.LABEL_SOURCE_ENGINE_ID, "検索エンジン ID (cx)");
+        setValue(NM_L.LABEL_SOURCE_SITES, "これらのサイトのみ");
+        setValue(NM_L.LABEL_TEST_QUERY, "検索語");
+        setValue(NM_L.LABEL_ADD_SOURCE, "ソースを追加");
+        setValue(NM_L.LABEL_WEB_SOURCES, "検索ソース一覧");
+        setValue(NM_L.LABEL_SOURCE_WHERE, "アドレスまたはサイト");
+        setValue(NM_L.LABEL_WEB_PROXY, "プロキシ (http://host:port)");
+        setValue(NM_L.LABEL_WEB_PROXY_AUTH, "プロキシのログイン (ユーザー:パスワード)");
+        setValue(NM_L.LABEL_WEB_MAX_RESULTS, "検索ごとの結果数");
+        setValue(NM_L.LABEL_WEB_LANGUAGE, "結果の言語 (en、de…)");
+        setValue(NM_L.LABEL_WEB_MAX_SEARCHES, "質問ごとの検索数");
+        setValue(NM_L.LABEL_WEB_MAX_PAGES, "質問ごとのページ数");
+        setValue(NM_L.LABEL_WEB_SAFE_SEARCH, "セーフサーチ");
+        setValue(NM_L.LABEL_WEB_OPTIONS, "検索");
+        setValue(NM_L.LABEL_PAGE_READER, "ページの読み取り");
+        setValue(NM_L.LABEL_PAGE_URL, "リーダーのアドレス");
+        setValue(NM_L.LABEL_PAGE_TOKEN, "リーダーのトークン");
+        setValue(NM_L.LABEL_PAGE_MAX_CHARS, "1 ページの最大文字数");
+        setValue(NM_L.LABEL_PAGE_ALLOW_PRIVATE, "サーバー自身のネットワークのページ");
+        setValue(NM_L.LABEL_TEST_PAGE_URL, "テストするページのアドレス");
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "アンインストール済み");
         setValue(NM_L.ENUM_BUNDLE_STATE_INSTALLED, "インストール済み");
         setValue(NM_L.ENUM_BUNDLE_STATE_RESOLVED, "解決済み");
@@ -706,6 +730,15 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.ENUM_STORAGE_PLACE_ROOM, "常温");
         setValue(NM_L.ENUM_RANGE_LAST_THREE_MONTHS, "過去3か月");
         setValue(NM_L.ENUM_RANGE_LAST_YEAR, "過去1年");
+        setValue(NM_L.ENUM_SOURCE_TYPE_DDGS, "DuckDuckGo (キー不要)");
+        setValue(NM_L.ENUM_SOURCE_TYPE_SEARXNG, "SearXNG (自前)");
+        setValue(NM_L.ENUM_SOURCE_TYPE_GOOGLE, "Google Programmable Search");
+        setValue(NM_L.ENUM_SOURCE_TYPE_BRAVE, "Brave Search");
+        setValue(NM_L.ENUM_SOURCE_TYPE_TAVILY, "Tavily");
+        setValue(NM_L.ENUM_SOURCE_TYPE_PERPLEXITY, "Perplexity");
+        setValue(NM_L.ENUM_PAGE_TYPE_DIRECT, "サーバーが読む");
+        setValue(NM_L.ENUM_PAGE_TYPE_CRAWL4AI, "crawl4ai");
+        setValue(NM_L.ENUM_PAGE_TYPE_CRAWL4AI_PROXY, "プロキシ経由の crawl4ai");
 
         // --- ERROR ---
         setValue(NM_L.ERROR_EXTENSION_INSTALL_FAILED, "拡張機能の読み込みに失敗しました：%s");
@@ -760,6 +793,9 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.ERROR_REPLACE_FOOD, "食品を置き換えられませんでした: %s");
         setValue(NM_L.ERROR_SEARCH_DAYS, "最終日が開始日より前です。");
         setValue(NM_L.ERROR_FIND_FAILED, "見つかりませんでした:%s");
+        setValue(NM_L.ERROR_SOURCE_NEEDS_URL, "SearXNG にはアドレスが必要です");
+        setValue(NM_L.ERROR_SOURCE_NEEDS_KEY, "このソースには API キーが必要です");
+        setValue(NM_L.ERROR_SOURCE_NEEDS_ENGINE, "Google には検索エンジンの ID が必要です");
 
         // --- MSG ---
         setValue(NM_L.MSG_EXTENSION_INSTALLED_SUCCESS, "拡張機能を読み込みました。");
@@ -1083,6 +1119,16 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_FRYING_ESTIMATE_HINT, "揚げた後の油（沈殿物）、網じゃくし、揚げた食品の写真を加え、何をどう揚げたかを書いてください。モデルが油に残ったかすとその他で失われた油を推定します。保存前に確認してください。");
         setValue(NM_L.MSG_FRYING_WORKING, "推定しています…");
         setValue(NM_L.MSG_FRYING_NO_ESTIMATE, "モデルは推定しませんでした: %s");
+        setValue(NM_L.MSG_WEB_SEARCH_MODEL_HINT, "アシスタントが求めたときにウェブを検索し、ページを読みます。空欄: アシスタント自身のモデル。");
+        setValue(NM_L.MSG_WEB_SEARCH_ADMIN_HINT, "言語モデルがウェブを検索する場所と、ページや PDF の読み方。ここでソースを設定すると、管理者と「ウェブ検索」の権限を持つユーザーにツール web_search と read_web_page が使えるようになります。");
+        setValue(NM_L.MSG_NO_WEB_SOURCES, "ソースがまだありません。キー不要の DuckDuckGo などを追加してください。");
+        setValue(NM_L.MSG_SECRET_SAVED, "保存済み。置き換えるには入力してください。");
+        setValue(NM_L.MSG_SOURCE_URL_HINT, "SearXNG では必須。その他ではプロバイダー自身のアドレスを置き換えます (ミラー、プロキシ)。");
+        setValue(NM_L.MSG_SOURCE_SITES_HINT, "1 行に 1 ドメイン。空欄: ウェブ全体。");
+        setValue(NM_L.MSG_PAGE_ALLOW_PRIVATE_HINT, "オフ: ページがサーバーを localhost やローカルネットワークに誘導できません。");
+        setValue(NM_L.MSG_WEB_TEST_RESULTS, "%d 件 (%d ms)。最初: %s");
+        setValue(NM_L.MSG_WEB_TEST_PAGE_OK, "%d 文字 (%d ms): %s");
+        setValue(NM_L.MSG_WEB_TEST_FAILED, "失敗: %s");
         setValue(NM_L.DESC_USERNAME, "あなたの名前：アカウントの氏名。ない場合はログイン名。");
         setValue(NM_L.DESC_LANGUAGE, "インターフェースの言語。回答に使う言語です。");
         setValue(NM_L.DESC_TODAY, "今日の日付。");

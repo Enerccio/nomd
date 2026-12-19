@@ -262,6 +262,8 @@
     <!-- downloads and imports Open Food Facts on the administrator's schedule -->
     <bean class="com.github.enerccio.nomd.domain.service.impl.FoodDatabaseSyncServiceImpl" />
     <bean class="com.github.enerccio.nomd.domain.service.impl.NameTranslationServiceImpl" />
+    <!-- the web search of the language models: the sources and page reader of the administrators, the permission -->
+    <bean class="com.github.enerccio.nomd.domain.service.impl.WebSearchServiceImpl" />
     <bean class="com.github.enerccio.nomd.domain.service.impl.DataTransferServiceImpl" />
     <bean class="com.github.enerccio.nomd.domain.service.impl.EnergyProfileServiceImpl" />
     <bean class="com.github.enerccio.nomd.domain.service.impl.FoodEditServiceImpl" />

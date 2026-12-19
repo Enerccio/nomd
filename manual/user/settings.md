@@ -25,11 +25,12 @@ the workspace waits: *Unsaved changes - save or discard them to leave the tab.* 
 
 ## General
 
-The tab **General Settings** starts with four defaults.
+The tab **General Settings** starts with these defaults.
 
 | Field | Meaning |
 |---|---|
 | **Default Model** | the [language model](language-models.md) your requests go to: the evaluation of your day, the diary chat, logging and foods from photos, the recipe assistant, kitchenware from photos, reading blood test reports. Leave it empty to use your only model, when you have just one |
+| **Model for the web** | shown when you may use the [web search](administration/index.md#web-search): the model that searches the web and reads the pages when your model asks it to. Empty: your model does it itself |
 | **Default unit of foods** | what a food without a default portion of its own is offered in first: **Grams**, or **First portion**. It is used by the diary and by recipes |
 | **Day starts at** | when your day turns over, 04:00 unless you change it: what you log before it belongs to the day before. An open diary on today and the dashboard move to the new day at that time, on the web and on the phone. |
 | **Tracking starts on** | a fresh start: statistics, targets, measurements and the assistant begin on this day, and nothing before it can be changed. The diary (on the web and the phone) and its search still show the days before it as they were, closed like a finished day, so you can look up what you ate or cooked then. Clear it to count everything again |

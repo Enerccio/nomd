@@ -5,6 +5,8 @@ import com.github.enerccio.nomd.domain.model.impl.Batch;
 import com.github.enerccio.nomd.domain.collections.StoragePlace;
 import com.github.enerccio.nomd.domain.assistant.StorageTools;
 import com.github.enerccio.nomd.domain.assistant.FryingTools;
+import com.github.enerccio.nomd.domain.assistant.WebResearchTools;
+import com.github.enerccio.nomd.domain.assistant.WebTools;
 import com.github.enerccio.llm.commons.domain.model.impl.AI;
 import com.github.enerccio.llm.commons.domain.security.model.User;
 import com.github.enerccio.llm.commons.domain.service.AIService;
@@ -210,6 +212,9 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
 
     @Autowired
     private RecipeChatService recipeChatService;
+
+    @Autowired
+    private com.github.enerccio.nomd.domain.service.WebSearchService webSearchService;
 
     @Autowired
     private AIService aiService;
@@ -2196,7 +2201,8 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
         ShownPhotos shown = new ShownPhotos(ai.isMultimodal());
         SHOWN_PHOTOS.set(shown);
         try {
-            return converse(service, payload, functions, progress, cancelled, shown);
+            return converse(service, payload, withWeb(ai, functions, progress, cancelled), progress, cancelled, shown,
+                    MAX_TOOL_ROUNDS);
         } finally {
             if (outer == null) {
                 SHOWN_PHOTOS.remove();
@@ -2207,12 +2213,13 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
     }
 
     private String converse(InferenceService service, List<LLMChatMessage> payload, FunctionSet functions,
-                            Progress progress, BooleanSupplier cancelled, ShownPhotos shown) throws Exception {
+                            Progress progress, BooleanSupplier cancelled, ShownPhotos shown, int rounds)
+            throws Exception {
         for (int round = 0; ; round++) {
             if (cancelled.getAsBoolean()) {
                 throw new CancellationException();
             }
-            boolean last = round >= MAX_TOOL_ROUNDS;
+            boolean last = round >= rounds;
             Round answer = ask(service, payload, functions, last);
             if (answer.calls().isEmpty() || last) {
                 return answer.text() == null ? "" : answer.text().strip();
@@ -2244,6 +2251,148 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
     }
 
     private record Round(String text, List<LLMToolCall> calls) {
+    }
+
+    // --- the web ---
+
+    /**
+     * The tools with {@link WebTools} when the user may use the web and a search source is set up; as they are
+     * otherwise.
+     */
+    private FunctionSet withWeb(AI ai, FunctionSet functions, Progress progress, BooleanSupplier cancelled) {
+        try {
+            if (functions.contains("web_search") || !webSearchService.allowed() || !webSearchService.searchable()) {
+                return functions;
+            }
+        } catch (Exception e) {
+            log.warn("Whether the web may be used is not known: {}", e.getMessage(), e);
+            return functions;
+        }
+        return functions.and(inferenceServices.getFunctionRegistry().bind(WebTools.class,
+                new WebLookups(ai, progress, cancelled)));
+    }
+
+    /** {@link WebTools} of one conversation: the question goes to the user's model for the web, which this waits for. */
+    private final class WebLookups implements WebTools {
+
+        private final AI ai;
+        private final Progress progress;
+        private final BooleanSupplier cancelled;
+
+        WebLookups(AI ai, Progress progress, BooleanSupplier cancelled) {
+            this.ai = ai;
+            this.progress = progress;
+            this.cancelled = cancelled;
+        }
+
+        @Override
+        public void webSearch(FunctionContinuation continuation, String question) {
+            if (StringUtils.isBlank(question)) {
+                continuation.fail("Give the question");
+                return;
+            }
+            answer(continuation, question.strip(), true);
+        }
+
+        @Override
+        public void readWebPage(FunctionContinuation continuation, String url, String question) {
+            if (StringUtils.isBlank(url)) {
+                continuation.fail("Give the address of the page");
+                return;
+            }
+            answer(continuation, "Read " + url.strip() + " and " + (StringUtils.isBlank(question)
+                    ? "say in short what it says." : "answer: " + question.strip()), false);
+        }
+
+        private void answer(FunctionContinuation continuation, String question, boolean withSearch) {
+            try {
+                String answer = research(ai, question, withSearch, progress, cancelled);
+                continuation.complete(answer.isBlank() ? "The web search gave no answer." : answer);
+            } catch (CancellationException e) {
+                throw e;
+            } catch (Exception e) {
+                log.debug("The web search failed: {}", e.getMessage(), e);
+                continuation.fail("The web search failed: " + e.getMessage());
+            }
+        }
+    }
+
+    /**
+     * Looks something up: the user's model for the web (else the model of the conversation) gets the question and
+     * {@link WebResearchTools}, with {@code search} only when {@code withSearch}, and its answer is the result.
+     */
+    private String research(AI conversation, String question, boolean withSearch, Progress progress,
+                            BooleanSupplier cancelled) throws Exception {
+        AI model = webSearchService.model(conversation);
+        if (model == null) {
+            throw new IllegalStateException("there is no model to search the web with");
+        }
+        com.github.enerccio.nomd.domain.web.WebSearchConfig config = webSearchService.searchConfig();
+        int maxSearches = withSearch ? config.maxSearches() : 0;
+        int maxPages = config.maxPages();
+        List<LLMChatMessage> payload = new ArrayList<>();
+        payload.add(LLMChatMessage.of(LLMRole.SYSTEM, DiaryPrompts.WEB_RESEARCH.formatted(maxSearches, maxPages,
+                withSearch ? String.join(", ", webSearchService.sourceNames()) : "none, read the page given",
+                setting().dayOf(LocalDateTime.now()))));
+        payload.add(LLMChatMessage.of(LLMRole.USER, question));
+        Research research = new Research(maxSearches, maxPages);
+        FunctionSet tools = inferenceServices.getFunctionRegistry().bind(WebResearchTools.class, research);
+        if (!withSearch) {
+            // a page only: no search is offered
+            tools = FunctionSet.bind(tools.getDefinitions().stream()
+                    .filter(definition -> definition.getName().equals("read_page")).toList(), research);
+        }
+        log.debug("Web research with {}: {}", model.getName(), question);
+        return converse(inferenceServices.forAIOrThrow(model), payload, tools, progress, cancelled,
+                new ShownPhotos(false), Math.min(maxSearches + maxPages + 2, 30));
+    }
+
+    /** The searches and pages of one research, counted against the limits. */
+    private final class Research implements WebResearchTools {
+
+        private final int maxSearches;
+        private final int maxPages;
+        private int searches;
+        private int pages;
+
+        Research(int maxSearches, int maxPages) {
+            this.maxSearches = maxSearches;
+            this.maxPages = maxPages;
+        }
+
+        @Override
+        public void search(FunctionContinuation continuation, String query, String source) {
+            if (StringUtils.isBlank(query)) {
+                continuation.fail("Give the words to search for");
+                return;
+            }
+            if (++searches > maxSearches) {
+                continuation.fail("The limit of " + maxSearches + " searches is reached. Answer with what you have.");
+                return;
+            }
+            try {
+                continuation.complete(webSearchService.search(query.strip(), source));
+            } catch (Exception e) {
+                continuation.fail(e.getMessage());
+            }
+        }
+
+        @Override
+        public void readPage(FunctionContinuation continuation, String url) {
+            if (StringUtils.isBlank(url)) {
+                continuation.fail("Give the address of the page");
+                return;
+            }
+            if (++pages > maxPages) {
+                continuation.fail("The limit of " + maxPages + " pages is reached. Answer with what you have.");
+                return;
+            }
+            try {
+                continuation.complete(webSearchService.page(url.strip()));
+            } catch (Exception e) {
+                continuation.fail(e.getMessage());
+            }
+        }
     }
 
     private Round ask(InferenceService service, List<LLMChatMessage> payload, FunctionSet functions, boolean last)

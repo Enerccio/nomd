@@ -85,13 +85,18 @@ Your requests go to the **Default Model** of [Settings → General Settings](set
 one is used. With several models and no default, the features say *No model to ask: add one in AI providers, or choose your default model in Settings.*
 In the iPhone app the same shows as *No language model is set up*.
 
+When your model needs something from the web and you may use the [web search](administration/index.md#web-search), it asks
+the **Model for the web** of your settings (else itself) and waits for its answer: that model searches, reads the pages and PDFs and
+answers with the addresses it used. The feature shows what it looks up while it works.
+
 Translating the names of the food databases is the administrator's, with a model of their own choosing in **Admin → Food databases**, not your default.
 
 ## What a model sees
 
 A model receives what the feature needs and no more. The evaluation and the chat get a description of the day shown (you: age, sex, height, weight; the
 day's food, measurements and exercise; your targets) and can look up other days and foods. The photo features get the photos you send (they are
-shrunk to 1568 pixels on the long side) and the foods they look up. Translating the names sends only names, never values.
+shrunk to 1568 pixels on the long side) and the foods they look up. Translating the names sends only names, never values. A web search
+sends its question to the search source (DuckDuckGo, Google…), never your diary.
 
 Whether any of it leaves your network depends on the model you choose. A model that runs on your own machine keeps all of it at home; a hosted
 service gets what is sent to it. If that matters to you, run a local model.

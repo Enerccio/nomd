@@ -270,6 +270,22 @@ public class UserSetting extends BaseUserSetting {
     @Transient
     private Boolean labelEntryPerPortion;
 
+    /**
+     * The id of the AI that looks things up on the web for the user's models (searches, reads the pages and answers);
+     * {@code null}: the model of the conversation does it.
+     */
+    @ExtendedAttribute
+    @Transient
+    private Long webSearchAiId;
+
+    public Long getWebSearchAiId() {
+        return webSearchAiId;
+    }
+
+    public void setWebSearchAiId(Long webSearchAiId) {
+        this.webSearchAiId = webSearchAiId;
+    }
+
     public LocalTime getDayStart() {
         return dayStart == null || dayStart.isBlank() ? DEFAULT_DAY_START : LocalTime.parse(dayStart);
     }

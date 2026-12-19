@@ -21,6 +21,7 @@ phone has none, so use a wider window.
 | **GPUs** | GPU locks, [below](#gpus) |
 | **Update** | updates a Docker server from its Git checkout, [below](#update) |
 | **API access** | who may use the API and how, [below](#api-access) |
+| **Web search** | where the language models search the web and how they read pages, [below](#web-search) |
 | **Extensions** | the model providers and features loaded from the extensions folder, [below](#extensions) |
 
 ![The Administration page](../../images/admin-users.png)
@@ -34,6 +35,7 @@ the user out everywhere. The table lists the accounts with their **Username**, *
 - the pencil edits the account;
 - the key opens the **Permissions** of the user, what they may do. The one that matters to most is *Create own models*: without it a user
   cannot add [language models](../language-models.md) of their own and uses the ones you share. *API access* lets them use keys and the device login;
+  *Web search* lets their models look things up on the web ([below](#web-search));
 - the bin deletes the account.
 
 You cannot delete your own account, and the last administrator cannot be deleted.
@@ -107,6 +109,35 @@ How programs and devices may log in to the HTTP API:
   token by itself while it is used.
 
 A client on the server's own machine always works. **Save** stores the settings.
+
+## Web search
+
+With a search source set up here, the language models of administrators and of the users who have the *Web search*
+[permission](#users) can look things up on the web when the diary's foods and their own knowledge do not answer: a product's label
+values from its maker, a supplement's forms, a restaurant's menu, a study. The model asks a question and waits while a model for the
+web (each user chooses it in [Settings → General Settings](../settings.md#general)) searches, reads the pages and PDFs and answers with
+the addresses it used. Users without the permission get no web tools.
+
+**Search sources** are tried in the order of the table (the arrows move one); a source that gives nothing passes the search to the
+next. **Add a source** opens a source:
+
+- **Type**: *DuckDuckGo* (no key), *SearXNG* (your own instance, its **URL** needed; its `json` format must be on), *Google
+  Programmable Search* (an **API key** and the **Search engine ID**), *Brave Search*, *Tavily* or *Perplexity* (an **API key**).
+- **URL**: replaces the provider's own address for the others (a mirror, a proxy).
+- **Only these sites**: one domain per line limits the source to them; empty is the whole web.
+- **On**: a source that is off is never used.
+- **Test** searches with the source as it is typed, before it is saved.
+
+**Searching** limits each question: **Searches per question** and **Pages per question** (a model that keeps going is told it
+has reached them and answers with what it has), **Results per search**, the **Language of the results**, the timeout, **Safe search**, and a
+proxy with its login.
+
+**Reading pages** is done by the server itself (HTML and PDFs, their text cut at **Most characters of a page**), or by a
+[crawl4ai](https://github.com/unclecode/crawl4ai) server (its address and token). Read by the server itself, a page cannot lead it to
+localhost or your local network unless **Pages on the server's own network** is on. **Test** reads the page at the address typed.
+
+Keys, tokens and proxy logins are stored encrypted and never shown again: a saved one says *Saved; type to replace it.* **Save**
+stores the whole tab.
 
 ## Extensions
 
