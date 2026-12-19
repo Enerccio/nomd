@@ -155,7 +155,7 @@ class WebSearchTest extends PlatformUITestBase {
         assertThat(all.toString()).contains("690 kcal").contains("Allergens of product 40-54").endsWith("[The end of the page.]");
         assertThat(webSearchService.page(base + "/long.pdf", null, parts + 1)).contains("there is no part");
         String found = webSearchService.page(base + "/long.pdf", "crispy sandwich", null);
-        assertThat(found).contains("Crispy Sandwich 250 g 690 kcal").contains("1 lines matched");
+        assertThat(found).contains("Crispy Sandwich 250 g 690 kcal").contains("1 matching line");
         assertThat(webSearchService.page(base + "/label.pdf?download=1", null, null)).contains("Calcium 120 mg");
     }
 

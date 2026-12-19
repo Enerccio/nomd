@@ -169,7 +169,7 @@ The options are the administrators' (Admin → Web search, `WebSearchPanel`, `We
 crawl4ai) and `webSecrets` (the sources' keys `source:<id>`, `proxy`, `token`, `pageProxy`, one JSON object encrypted with the
 installation key, `Configuration.encrypt`). `domain.web` is Joi's search client: `WebSearchClient` (DuckDuckGo's HTML page, SearXNG,
 Google, Brave, Tavily, Perplexity), `PageFetcher` (HTML to text with jsoup, a PDF through `PdfText` with PDFBox, page by page,
-given in parts of `maxChars`, `part`, or the lines around the words of `find`) and `WebHttp`. With a crawl4ai reader an address ending in
+given in parts of `maxChars`, `part`, or for `find` the lines with the most of its words, with the top of their page of a PDF for the column headers) and `WebHttp`. With a crawl4ai reader an address ending in
 `.pdf`, and a page the reader gives no text for, are read directly (crawl4ai gives no text for a PDF). The research prompt and the
 photo prompts (`PHOTO`, `FOOD_PHOTO`) carry the user's country (`{{country}}`, the day's when abroad). A page read directly never reaches the server's own network (`OutboundAddressGuard`) unless
 `allowPrivate`; the sources are set up by administrators and may be on it (a local SearXNG).

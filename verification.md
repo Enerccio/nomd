@@ -187,3 +187,4 @@ is unverified, whatever wrote it.
 | `9395037` |  | `claude-opus-5-5` | yes (auto) |
 | `1d1f675` |  | `claude-opus-5-5` | yes (auto) |
 | `b498cd4` |  | `claude-opus-5-5` | yes (auto) |
+| `d48d375` |  | `claude-opus-5-5` | yes (auto) |

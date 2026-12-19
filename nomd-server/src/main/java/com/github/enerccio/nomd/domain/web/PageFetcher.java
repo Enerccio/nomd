@@ -96,27 +96,46 @@ public final class PageFetcher {
                 : "The end of the page.") + "]";
     }
 
-    /** The lines with any of the words, each with a few lines around it, at most {@code max} characters. */
+    /**
+     * The lines with the most of the words (all of them when some line has them all), each with a few lines around it
+     * and the top of its page of a PDF (a table's column headers), at most {@code max} characters.
+     */
     static String passages(String text, String find, int max) {
-        List<String> words = Arrays.stream(find.toLowerCase(Locale.ROOT).split("[,;\\s]+"))
-                .filter(word -> word.length() > 1).toList();
+        List<String> words = Arrays.stream(find.toLowerCase(Locale.ROOT).split("[,;\\s/]+"))
+                .filter(word -> word.length() > 1).distinct().toList();
         String[] lines = text.split("\n");
-        boolean[] taken = new boolean[lines.length];
-        int found = 0;
+        int[] scores = new int[lines.length];
+        int best = 0;
         for (int i = 0; i < lines.length; i++) {
             String line = lines[i].toLowerCase(Locale.ROOT);
-            if (words.stream().anyMatch(line::contains)) {
-                found++;
-                for (int j = Math.max(0, i - 2); j <= Math.min(lines.length - 1, i + 8); j++) {
-                    taken[j] = true;
-                }
+            scores[i] = (int) words.stream().filter(line::contains).count();
+            best = Math.max(best, scores[i]);
+        }
+        boolean[] taken = new boolean[lines.length];
+        int found = 0;
+        int pageStart = 0;
+        for (int i = 0; i < lines.length; i++) {
+            if (lines[i].startsWith("--- page ")) {
+                pageStart = i;
+            }
+            if (best == 0 || scores[i] < best) {
+                continue;
+            }
+            found++;
+            for (int j = pageStart; j <= Math.min(lines.length - 1, pageStart + 8); j++) {
+                taken[j] = true;
+            }
+            for (int j = Math.max(0, i - 2); j <= Math.min(lines.length - 1, i + 6); j++) {
+                taken[j] = true;
             }
         }
         if (found == 0) {
             return "None of the words \"" + find.strip() + "\" is on the page. Its beginning:\n\n"
                     + text.substring(0, Math.min(text.length(), max));
         }
-        StringBuilder out = new StringBuilder("The passages with \"" + find.strip() + "\" (" + found + " lines matched):\n");
+        StringBuilder out = new StringBuilder("The passages with \"" + find.strip() + "\" (" + found + " matching "
+                + (found == 1 ? "line" : "lines") + (best < words.size() ? ", none with all the words" : "")
+                + "; with the top of each page):\n");
         boolean gap = true;
         for (int i = 0; i < lines.length; i++) {
             if (!taken[i]) {
