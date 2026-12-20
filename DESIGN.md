@@ -1326,6 +1326,8 @@ tests, `mvn -Pswift`), `NomdClient` (the HTTP client, an actor; the session in t
   label photos, the recipe assistant beside the recipe editor; each takes PDFs from Files too (sent as their text).
   Every photo menu has Paste: the clipboard's pictures (and PDFs, where PDFs are taken). The chats' text field
   (`ChatTextField`, a UITextView: SwiftUI's field pastes text only) pastes pictures and PDFs into the message too.
+  A turn is sent with a key (`?turn=`): iOS cuts the connection of an app in the background, so the client sends it again
+  with the same key and the server (`ApiTurns`) answers with the turn it kept or still runs, not a second turn.
 - **Foods**: search and own foods (with the advanced search and Find with AI), a food's page with its values and photo, new and edited own foods, recipes by weight
   (ingredients, final weight also in a container, portions, the server's preview); a missing ingredient is made from
   the ingredient picker, by hand or from label photos, and picked.

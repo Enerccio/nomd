@@ -236,6 +236,13 @@ on another device meanwhile, the entry was removed there), the app tells you why
 assistant need the server. Foods, recipes, statistics and the other screens show what was loaded last where they can; changing them
 needs the connection. Logging out removes what the iPhone kept, changes still waiting included.
 
+## Leaving the app while the model works
+
+You can switch to another app while the model answers (in **Log by words**, **Ask**, **Find with AI**, the recipe
+assistant and the others). iOS cuts the app's connection in the background, but the server finishes the answer and keeps
+it for a quarter of an hour: when you come back the app asks for it again and shows it. Only when you stay away longer,
+or the server cannot be reached, does it say so; then send the message again.
+
 ## Unsaved changes
 
 iOS may close the app in the background at any time, for instance while you look up a label in another app. What you

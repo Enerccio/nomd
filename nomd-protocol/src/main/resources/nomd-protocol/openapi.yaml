@@ -16,6 +16,11 @@ info:
     **Errors.** 400 a wrong request, 401 no valid key or token, 403 not the user's (a shared food can't be changed), 404
     not found, 409 not possible now (no model set up, a model that can't see photos); the body is `ApiError`.
 
+    **Turns of the language model.** A `POST` may carry a key of the client's, `?turn=<key>` (up to 100 characters, a
+    UUID): the same request (the same user, path and body) sent again with the same key gets the answer of the first
+    instead of a second turn, kept for 15 minutes, and waits for it while the first still runs. A phone app that loses its
+    connection in the background sends its turn again this way; a turn that failed is not kept.
+
     **Paths** are under `/api/v1`. The platform's own calls (`GET /api/v1`, the commands) and its login of devices
     (OAuth: the device code, the pairing QR `nomd://pair?server=...&offer=...`, login and password) are documented by
     the server itself (`GET /api/v1`, `/.well-known/oauth-authorization-server`).

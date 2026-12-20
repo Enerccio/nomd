@@ -82,4 +82,28 @@ import NomdProtocol
         let body = try JSONSerialization.jsonObject(with: fake.requests[0].httpBody!) as? [String: Any]
         #expect(body?["day"] as? String == "2026-12-04")
     }
+
+    @Test func aTurnWhoseConnectionWasLostIsSentAgainWithItsKey() async throws {
+        let fake = FakeServer()
+        fake.on("POST", "/api/v1/assistant/chat", 200, #"{"text":"Fine."}"#)
+        let client = NomdClient(server: server, store: MemoryCredentialStore(Credentials(token: "k")), transport: fake)
+        await client.setTurnRetryDelay(.milliseconds(1))
+        // the app went to the background: the connection was lost, twice
+        fake.drop(.networkConnectionLost, .notConnectedToInternet)
+        let answer = try await client.assistantChat(ChatRequest(day: "2026-12-04", messages: [ChatMessage(role: "user", text: "ok?")]))
+        #expect(answer.text == "Fine.")
+        let turns = fake.requests.map { URLComponents(url: $0.url!, resolvingAgainstBaseURL: false)!.queryItems?.first { $0.name == "turn" }?.value }
+        #expect(turns.count == 3)
+        #expect(turns[0] != nil && turns.allSatisfy { $0 == turns[0] })
+        #expect(fake.requests.allSatisfy { $0.httpBody == fake.requests[0].httpBody })
+
+        // a turn that ran out of time is not sent again, and a new turn has a new key
+        fake.drop(.timedOut)
+        await #expect(throws: URLError.self) {
+            _ = try await client.assistantChat(ChatRequest(day: "2026-12-04", messages: [ChatMessage(role: "user", text: "ok?")]))
+        }
+        #expect(fake.requests.count == 4)
+        let last = URLComponents(url: fake.requests[3].url!, resolvingAgainstBaseURL: false)!.queryItems?.first { $0.name == "turn" }?.value
+        #expect(last != nil && last != turns[0])
+    }
 }

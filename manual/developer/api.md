@@ -63,6 +63,13 @@ starts:
 | `HealthApi` | `POST /health/sync` from the phone's health store |
 | `LabApi` | bloodwork (`LabReportService`): `GET /lab/markers` (the catalog's and the user's own, with `measured`), `GET`/`POST /lab/reports`, `GET`/`PUT`/`DELETE /lab/reports/{report}` (`LabReportInput`: results given replace the report's, files given (a PDF kept as it is, an image through `Photos`) are added, fields left out stay), `GET`/`DELETE /lab/reports/{report}/files/{file}`, `GET /lab/history/{marker}` (the marker's results, the earliest first), `POST /assistant/bloodwork` (`BloodworkRequest`: the model fills a report from photos and PDFs, `labReportFromDocuments`, answered unsaved in `BloodworkAnswer`). A result names its marker by code; a result with a name and no marker becomes one of the user's own markers |
 
+**A turn sent again.** iOS cuts the connection of an app in the background while the server still works on a turn of the
+language model. So every `POST` goes through `ApiTurns` (in `Routes`): one with `?turn=<key>` keeps its answer for 15
+minutes under the user, path, key and the body's hash, and the same request again gets that answer, or waits (up to 10
+minutes) for the turn still running; a failed turn (an exception, a status of 400 or more) is not kept. The iPhone's
+client sends every turn of the assistant with a new UUID and sends it again with the same one when the connection was
+lost (up to five times), not when it ran out of time.
+
 Not in the API: prompt templates, nutrition labels, meal groups and other advanced settings, administration. Those stay in the web.
 
 An area is written with the small DSL `Routes`:

@@ -12,6 +12,12 @@ final class FakeServer: HTTPTransport, @unchecked Sendable {
     private var answers: [String: [Answer]] = [:]
     private(set) var requests: [URLRequest] = []
     private var downWith: URLError.Code?
+    private var drops: [URLError.Code] = []
+
+    /// The next calls reach the server, but their connection is lost before the answer (one call per code).
+    func drop(_ codes: URLError.Code...) {
+        lock.withLock { drops += codes }
+    }
 
     /// The server can't be reached (`.notConnectedToInternet`, `.timedOut`...); nil: it answers again.
     func down(_ code: URLError.Code?) {
@@ -26,6 +32,12 @@ final class FakeServer: HTTPTransport, @unchecked Sendable {
     func send(_ request: URLRequest) async throws -> (Data, HTTPURLResponse) {
         if let code = lock.withLock({ downWith }) { throw URLError(code) }
         let key = (request.httpMethod ?? "GET") + " " + (request.url?.path ?? "")
+        let dropped: URLError.Code? = lock.withLock {
+            guard !drops.isEmpty else { return nil }
+            requests.append(request)
+            return drops.removeFirst()
+        }
+        if let dropped { throw URLError(dropped) }
         let answer: Answer? = lock.withLock {
             requests.append(request)
             guard var list = answers[key], !list.isEmpty else { return nil }

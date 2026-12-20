@@ -190,3 +190,4 @@ is unverified, whatever wrote it.
 | `d48d375` |  | `claude-opus-5-5` | yes (auto) |
 | `c43efc0` |  | `claude-opus-5-5` | yes (auto) |
 | `b80d849` |  | `claude-opus-5-5` | yes (auto) |
+| `483a192` |  | `claude-opus-5-5` | yes (auto) |

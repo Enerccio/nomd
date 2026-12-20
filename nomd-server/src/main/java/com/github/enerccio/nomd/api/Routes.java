@@ -17,7 +17,8 @@ import java.util.regex.Pattern;
  * "A day", call -> ...)}. Each becomes an {@link ApiRoute} that {@link NomdApi} registers with the platform's dispatcher,
  * which authenticates the key, runs the call as its user, checks the scope ({@code GET} needs {@link ApiScope#READ}, the
  * others {@link ApiScope#WRITE}) and maps the exceptions (400 for {@link IllegalArgumentException}, 409 for
- * {@link IllegalStateException}).
+ * {@link IllegalStateException}). A POST sent with a key ({@code ?turn=}) is answered once: its repeat gets the same
+ * answer ({@link ApiTurns}).
  */
 public final class Routes {
 
@@ -28,6 +29,9 @@ public final class Routes {
     }
 
     private static final Pattern PARAMETER = Pattern.compile("\\{([a-zA-Z]+)}");
+
+    /** The answers of the POSTs sent with a key ({@code ?turn=}), for their repeats after a lost connection. */
+    static final ApiTurns TURNS = new ApiTurns();
 
     private final String tag;
     private final List<ApiRoute> routes = new ArrayList<>();
@@ -84,7 +88,7 @@ public final class Routes {
 
             @Override
             public ApiResponse handle(ApiCall call) throws Exception {
-                return handler.handle(call);
+                return method.equals("POST") ? TURNS.answer(call, handler) : handler.handle(call);
             }
         });
         return this;

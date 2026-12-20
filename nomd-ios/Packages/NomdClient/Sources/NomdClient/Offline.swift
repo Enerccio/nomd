@@ -79,6 +79,14 @@ enum Offline {
         }
     }
 
+    /// The connection was lost or could not be made (not a call that ran out of time): a turn of the language model, sent
+    /// with its key, is sent again.
+    static func lost(_ error: Error) -> Bool {
+        if undelivered(error) { return true }
+        guard let error = error as? URLError else { return false }
+        return [.networkConnectionLost, .secureConnectionFailed].contains(error.code)
+    }
+
     /// No connection or no answer: what was read before is shown instead.
     static func unreachable(_ error: Error) -> Bool {
         if undelivered(error) { return true }

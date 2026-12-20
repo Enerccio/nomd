@@ -26,6 +26,17 @@ public actor NomdClient {
     /// Seconds a call of the language model may take (a photo, a recipe turn): far more than a call of the diary.
     public static let assistantTimeout: TimeInterval = 300
 
+    /// How often a turn of the language model is sent again after its connection was lost.
+    static let turnRetries = 5
+
+    /// The wait before the first repeat of a turn (the next ones wait twice, three times as long...).
+    private var turnRetryDelay: Duration = .seconds(1)
+
+    /// For tests: a shorter wait before a turn is sent again.
+    func setTurnRetryDelay(_ delay: Duration) {
+        turnRetryDelay = delay
+    }
+
     /// - Parameters:
     ///   - server: its address (`https://nomd.example.com`), without the path of the API.
     ///   - clientID: what the server lists the device under (the OAuth `client_id`).
@@ -569,7 +580,7 @@ public actor NomdClient {
 
     /// Reads a report from photos or PDFs: the model's answer and the report it filled (not saved).
     public func assistantBloodwork(_ request: BloodworkRequest) async throws -> BloodworkAnswer {
-        try await call("POST", "/assistant/bloodwork", body: request, timeout: Self.assistantTimeout)
+        try await turn("/assistant/bloodwork", body: request)
     }
 
     /// Names and units: nutrients, measurements, meal groups, the choices of the profile.
@@ -591,7 +602,7 @@ public actor NomdClient {
 
     /// Logging from words and photos: the model's answer and its proposal (nothing is logged yet).
     public func assistantLog(_ request: LogRequest) async throws -> LogAnswer {
-        try await call("POST", "/assistant/log", body: request, timeout: Self.assistantTimeout)
+        try await turn("/assistant/log", body: request)
     }
 
     /// Logs a proposal (as the user changed it) on a day.
@@ -601,22 +612,22 @@ public actor NomdClient {
 
     /// Foods from label photos: the model finds or creates them.
     public func assistantFoods(_ request: FoodsRequest) async throws -> FoodsAnswer {
-        try await call("POST", "/assistant/foods", body: request, timeout: Self.assistantTimeout)
+        try await turn("/assistant/foods", body: request)
     }
 
     /// A turn of finding the user's own foods from a description: the model's answer or question, and the foods it shows.
     public func assistantFind(_ request: FindRequest) async throws -> FindAnswer {
-        try await call("POST", "/assistant/find", body: request, timeout: Self.assistantTimeout)
+        try await turn("/assistant/find", body: request)
     }
 
     /// The model's estimate of a deep frying's crumbs left in the oil and the oil lost otherwise (nothing is saved).
     public func assistantFrying(_ request: FryingRequest) async throws -> FryingEstimate {
-        try await call("POST", "/assistant/frying", body: request, timeout: Self.assistantTimeout)
+        try await turn("/assistant/frying", body: request)
     }
 
     /// A turn of the recipe assistant: the recipe as the model changed it (not saved).
     public func assistantRecipe(_ request: RecipeRequest) async throws -> RecipeAnswer {
-        try await call("POST", "/assistant/recipe", body: request, timeout: Self.assistantTimeout)
+        try await turn("/assistant/recipe", body: request)
     }
 
     /// The conversation with the recipe assistant the server kept about a recipe (nil: a recipe not saved yet).
@@ -631,22 +642,22 @@ public actor NomdClient {
 
     /// A piece of kitchenware from a photo and its weights in words (saved by the model).
     public func assistantCookware(_ request: CookwareRequest) async throws -> CookwareAnswer {
-        try await call("POST", "/assistant/cookware", body: request, timeout: Self.assistantTimeout)
+        try await turn("/assistant/cookware", body: request)
     }
 
     /// A turn of gauging how long a stored recipe keeps (the model sets the days).
     public func assistantStorage(_ request: StorageRequest) async throws -> StorageAnswer {
-        try await call("POST", "/assistant/storage", body: request, timeout: Self.assistantTimeout)
+        try await turn("/assistant/storage", body: request)
     }
 
     /// A question about the diary of a day.
     public func assistantChat(_ request: ChatRequest) async throws -> TextAnswer {
-        try await call("POST", "/assistant/chat", body: request, timeout: Self.assistantTimeout)
+        try await turn("/assistant/chat", body: request)
     }
 
     /// The model's evaluation of a day (kept as the day's note).
     public func evaluate(_ day: String) async throws -> TextAnswer {
-        try await call("POST", "/days/" + escaped(day) + "/evaluate", body: EmptyBody?.none, timeout: Self.assistantTimeout)
+        try await turn("/days/" + escaped(day) + "/evaluate", body: EmptyBody?.none)
     }
 
     // MARK: credentials
@@ -891,6 +902,22 @@ public actor NomdClient {
         offline?.keep(data, for: path)
         connected()
         return data
+    }
+
+    /// A turn of the language model: a POST sent with a key of its own (`?turn=`). iOS cuts the connection of an app that
+    /// goes to the background while the server still works on the turn; the same request with the same key, sent again
+    /// when the connection was lost, gets the turn's answer (the server keeps it, or waits for it), not a second turn.
+    private func turn<T: Decodable, B: Encodable>(_ path: String, body: B?) async throws -> T {
+        let keyed = path + (path.contains("?") ? "&" : "?") + "turn=" + UUID().uuidString
+        var attempt = 0
+        while true {
+            do {
+                return try await call("POST", keyed, body: body, timeout: Self.assistantTimeout)
+            } catch let error where Offline.lost(error) && attempt < Self.turnRetries {
+                attempt += 1
+                try await Task.sleep(for: turnRetryDelay * attempt)
+            }
+        }
     }
 
     private func call<T: Decodable, B: Encodable>(_ method: String, _ path: String, body: B?, timeout: TimeInterval = 30) async throws -> T {
