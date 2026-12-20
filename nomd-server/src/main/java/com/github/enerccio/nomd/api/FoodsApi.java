@@ -102,7 +102,7 @@ public class FoodsApi implements NomdApi.Area {
         }
         Integer limit = parse(call.request().query("limit"));
         List<Food> foods = foodService.search(text.strip(), limit == null ? SEARCH_LIMIT : Math.min(limit, 200));
-        // the diary's search leaves out recipes past their use-by day or thrown away
+        // the diary's search leaves out recipes past their use-by day, eaten up or thrown away
         java.util.Set<Long> hidden = "true".equalsIgnoreCase(call.request().query("hideExpired"))
                 ? batchService.hiddenRecipes() : java.util.Set.of();
         return ApiJson.ok(ApiJson.array(foods.stream().filter(f -> !f.isDeleted()

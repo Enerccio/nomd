@@ -336,7 +336,7 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_NO_CONTAINER, "용기 없음");
         setValue(NM_L.LABEL_SET_LEFT, "남은 양으로 설정");
         setValue(NM_L.LABEL_SET_LEFT_OF, "남은 음식");
-        setValue(NM_L.LABEL_SHOW_EXPIRED, "기한 지난 레시피 표시");
+        setValue(NM_L.LABEL_SHOW_EXPIRED, "기한 지난 레시피와 다 먹은 레시피 표시");
         setValue(NM_L.LABEL_STORAGE, "보관");
         setValue(NM_L.LABEL_STORAGE_PLACE, "보관 장소");
         setValue(NM_L.LABEL_STORE, "보관하기");
@@ -1137,6 +1137,7 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_CONFIRM_MASS_EATEN, "찾은 레시피 %d개를 다 먹음으로 표시할까요?");
         setValue(NM_L.MSG_CONFIRM_MASS_NOT_EATEN, "찾은 레시피 %d개를 다 먹지 않음으로 표시할까요?");
         setValue(NM_L.MSG_MASS_CHANGED, "레시피 %d개를 변경했습니다.");
+        setValue(NM_L.MSG_EATEN_UP_TAG, "다 먹음");
         setValue(NM_L.DESC_USERNAME, "사용자의 이름: 계정의 전체 이름이며, 없으면 로그인 이름.");
         setValue(NM_L.DESC_LANGUAGE, "인터페이스 언어이자 답변에 사용할 언어.");
         setValue(NM_L.DESC_TODAY, "오늘 날짜.");

@@ -336,7 +336,7 @@ public class NomdLocalizationBundleFR extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_NO_CONTAINER, "Aucun récipient");
         setValue(NM_L.LABEL_SET_LEFT, "Définir le reste");
         setValue(NM_L.LABEL_SET_LEFT_OF, "Reste de");
-        setValue(NM_L.LABEL_SHOW_EXPIRED, "Afficher les recettes périmées");
+        setValue(NM_L.LABEL_SHOW_EXPIRED, "Afficher les recettes périmées et mangées");
         setValue(NM_L.LABEL_STORAGE, "Conservation");
         setValue(NM_L.LABEL_STORAGE_PLACE, "Conservé au");
         setValue(NM_L.LABEL_STORE, "Conserver");
@@ -1137,6 +1137,7 @@ public class NomdLocalizationBundleFR extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_CONFIRM_MASS_EATEN, "Marquer les %d recettes trouvées comme mangées ?");
         setValue(NM_L.MSG_CONFIRM_MASS_NOT_EATEN, "Marquer les %d recettes trouvées comme non mangées ?");
         setValue(NM_L.MSG_MASS_CHANGED, "%d recettes modifiées.");
+        setValue(NM_L.MSG_EATEN_UP_TAG, "tout mangé");
         setValue(NM_L.DESC_USERNAME, "Votre nom : le nom complet de votre compte, sinon l'identifiant.");
         setValue(NM_L.DESC_LANGUAGE, "La langue de l'interface, celle dans laquelle répondre.");
         setValue(NM_L.DESC_TODAY, "La date d'aujourd'hui.");

@@ -20410,54 +20410,54 @@
         }
       }
     },
-    "Show expired recipes" : {
+    "Show expired and eaten-up recipes" : {
       "localizations" : {
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zobrazit prošlé recepty"
+            "value" : "Zobrazit prošlé a snědené recepty"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abgelaufene Rezepte zeigen"
+            "value" : "Abgelaufene und aufgegessene Rezepte zeigen"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mostrar recetas caducadas"
+            "value" : "Mostrar recetas caducadas y terminadas"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Afficher les recettes périmées"
+            "value" : "Afficher les recettes périmées et mangées"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mostra ricette scadute"
+            "value" : "Mostra le ricette scadute e finite"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "期限切れのレシピを表示"
+            "value" : "期限切れ・食べ切ったレシピも表示"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "기한 지난 레시피 표시"
+            "value" : "기한 지난 레시피와 다 먹은 레시피 표시"
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zobraziť recepty po spotrebe"
+            "value" : "Zobraziť prešlé a zjedené recepty"
           }
         }
       }

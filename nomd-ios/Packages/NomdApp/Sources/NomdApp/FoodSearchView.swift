@@ -75,7 +75,7 @@ struct FoodSearchView: View {
                 }
                 if logs {
                     Section {
-                        Toggle("Show expired recipes", isOn: $showExpired)
+                        Toggle("Show expired and eaten-up recipes", isOn: $showExpired)
                     }
                 }
                 if creates {
@@ -204,7 +204,7 @@ struct FoodSearchView: View {
         return false
     }
 
-    /// A stored recipe past its use-by day only when asked for (logging).
+    /// A stored recipe past its use-by day only when asked for (logging); the server leaves out the eaten-up and thrown-away ones.
     private func shown(_ food: FoodSummary) -> Bool {
         !logs || showExpired || food.storage?.expired != true
     }

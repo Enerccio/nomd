@@ -1005,7 +1005,7 @@ paths:
   /foods/search:
     get:
       tags: [Foods]
-      summary: "The user's foods and the databases' with the words of q (hideExpired=true: without the recipes past their use-by day or thrown away, as the diary searches)"
+      summary: "The user's foods and the databases' with the words of q (hideExpired=true: without the recipes past their use-by day, eaten up or thrown away, as the diary searches)"
       security: [{bearer: [read]}]
       parameters:
         - name: q

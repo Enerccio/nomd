@@ -1184,8 +1184,8 @@ left**: the user weighs the pot or box after eating and the difference from what
 less); the server works it out, so the phone does it only online. **Weighing** sets what is left without logging (after
 moving leftovers, or to correct the count), and the calculator's **Set what is left** moves the batch into the piece weighed.
 **Expiry**: use by = made on + keep-for days; past it the recipe is marked expired (red in its panel, the Kitchenware list and
-the diary's dialog), and the diary's search hides it (and a thrown-away one) unless **Show expired recipes** is ticked (API:
-`hideExpired`). **Gauge with AI** is a chat with the user's model (`DiaryPrompts.STORAGE`, the tool `set_keeps_for`): from the
+the diary's dialog), and the diary's search hides it (and an eaten-up or thrown-away one: the last batch decides, so storing
+it again shows it) unless **Show expired and eaten-up recipes** is ticked (API: `hideExpired`). **Gauge with AI** is a chat with the user's model (`DiaryPrompts.STORAGE`, the tool `set_keeps_for`): from the
 recipe's name and ingredients and what the user says (how it was cooked and cooled, the freezer) it sets the days and says
 why; the prompt follows home food-safety guidance (cooked leftovers 3 to 4 days in the fridge, less for rice, fish, cream and
 eggs; the freezer's days are about quality), takes the most perishable ingredient and the shorter time when unsure. Eaten up

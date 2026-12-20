@@ -336,7 +336,7 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_NO_CONTAINER, "容器なし");
         setValue(NM_L.LABEL_SET_LEFT, "残りとして設定");
         setValue(NM_L.LABEL_SET_LEFT_OF, "残りの料理");
-        setValue(NM_L.LABEL_SHOW_EXPIRED, "期限切れのレシピも表示");
+        setValue(NM_L.LABEL_SHOW_EXPIRED, "期限切れ・食べ切ったレシピも表示");
         setValue(NM_L.LABEL_STORAGE, "保存");
         setValue(NM_L.LABEL_STORAGE_PLACE, "保存場所");
         setValue(NM_L.LABEL_STORE, "保存する");
@@ -1137,6 +1137,7 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_CONFIRM_MASS_EATEN, "見つかった %d 件のレシピを食べ切ったにしますか?");
         setValue(NM_L.MSG_CONFIRM_MASS_NOT_EATEN, "見つかった %d 件のレシピを食べ切っていないにしますか?");
         setValue(NM_L.MSG_MASS_CHANGED, "%d 件のレシピを変更しました。");
+        setValue(NM_L.MSG_EATEN_UP_TAG, "食べ切った");
         setValue(NM_L.DESC_USERNAME, "あなたの名前：アカウントの氏名。ない場合はログイン名。");
         setValue(NM_L.DESC_LANGUAGE, "インターフェースの言語。回答に使う言語です。");
         setValue(NM_L.DESC_TODAY, "今日の日付。");

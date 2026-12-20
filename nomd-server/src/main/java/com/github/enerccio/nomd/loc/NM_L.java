@@ -1127,6 +1127,7 @@ public enum NM_L implements LocalizationKey {
     MSG_CONFIRM_MASS_EATEN,
     MSG_CONFIRM_MASS_NOT_EATEN,
     MSG_MASS_CHANGED,
+    MSG_EATEN_UP_TAG,
     // --- template variables ---
     DESC_USERNAME,
     DESC_LANGUAGE,

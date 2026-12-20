@@ -97,6 +97,8 @@ public class DiaryEntryDialog extends Dialog {
     private final Checkbox remaining = new Checkbox();
     private final Checkbox withLid = new Checkbox();
     private Set<Long> hidden = Set.of();
+    /** Of the hidden recipes, those eaten up (the others are past their use-by day or thrown away). */
+    private Set<Long> eatenUp = Set.of();
     private Batch storage;
     private Double left;
     private Double presetGrams;
@@ -147,6 +149,7 @@ public class DiaryEntryDialog extends Dialog {
             showExpired.addValueChangeListener(e -> search.getDataProvider().refreshAll());
             try {
                 hidden = batchService.hiddenRecipes();
+                eatenUp = batchService.eatenUpRecipes();
             } catch (Exception e) {
                 // nothing hidden then
             }
@@ -713,7 +716,7 @@ public class DiaryEntryDialog extends Dialog {
         } else if (f.isRecipe()) {
             parts.add(loc.getValue(NM_L.ENUM_FOOD_KIND_RECIPE));
             if (f.getId() != null && hidden.contains(f.getId())) {
-                parts.add(loc.getValue(NM_L.MSG_EXPIRED_TAG));
+                parts.add(loc.getValue(eatenUp.contains(f.getId()) ? NM_L.MSG_EATEN_UP_TAG : NM_L.MSG_EXPIRED_TAG));
             }
         }
         return String.join(" · ", parts);

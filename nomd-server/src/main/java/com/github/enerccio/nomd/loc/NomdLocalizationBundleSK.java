@@ -336,7 +336,7 @@ public class NomdLocalizationBundleSK extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_NO_CONTAINER, "Bez nádoby");
         setValue(NM_L.LABEL_SET_LEFT, "Nastaviť zvyšok");
         setValue(NM_L.LABEL_SET_LEFT_OF, "Zvyšok z");
-        setValue(NM_L.LABEL_SHOW_EXPIRED, "Zobraziť prešlé recepty");
+        setValue(NM_L.LABEL_SHOW_EXPIRED, "Zobraziť prešlé a zjedené recepty");
         setValue(NM_L.LABEL_STORAGE, "Uskladnenie");
         setValue(NM_L.LABEL_STORAGE_PLACE, "Uložené v");
         setValue(NM_L.LABEL_STORE, "Uložiť do zásob");
@@ -1137,6 +1137,7 @@ public class NomdLocalizationBundleSK extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_CONFIRM_MASS_EATEN, "Označiť %d nájdených receptov ako zjedené?");
         setValue(NM_L.MSG_CONFIRM_MASS_NOT_EATEN, "Označiť %d nájdených receptov ako nezjedené?");
         setValue(NM_L.MSG_MASS_CHANGED, "Zmenených receptov: %d.");
+        setValue(NM_L.MSG_EATEN_UP_TAG, "zjedené");
         setValue(NM_L.DESC_USERNAME, "Vaše meno: celé meno vášho účtu, inak prihlasovacie meno.");
         setValue(NM_L.DESC_LANGUAGE, "Jazyk rozhrania, v ktorom sa má odpovedať.");
         setValue(NM_L.DESC_TODAY, "Dnešný dátum.");

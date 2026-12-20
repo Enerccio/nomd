@@ -133,7 +133,7 @@ Each time you log the recipe in the diary, what you logged comes off what is lef
   Its answer is guidance from food safety rules for home cooking: food that smells or looks off goes out whatever the date.
 - **Weigh what is left** puts the container on the scale: type what the scale shows (tick **With lid** when the lid is on it), and
   that becomes what is left. Use it when what is left no longer matches what you logged.
-- **Eaten up** and **Thrown away** end the storage. A thrown-away recipe is left out of the diary's search like an expired one.
+- **Eaten up** and **Thrown away** end the storage. The recipe is then left out of the diary's search like an expired one.
 
 You can [log it by weighing what is left](../diary/index.md#weighing-what-is-left) instead of what you took.
 

@@ -237,19 +237,35 @@ public class BatchServiceImpl extends ExtendableServiceImpl<Batch, BatchReposito
     @CommonTxReadOnly
     public Set<Long> hiddenRecipes() throws Exception {
         LocalDate today = today();
-        // each recipe's last batch decides
-        Map<Long, Batch> last = new HashMap<>();
-        for (Batch batch : getRepository().findAll(currentUser)) {
-            last.merge(batch.getRecipe().getId(), batch, (a, b) -> b.getId() > a.getId() ? b : a);
-        }
         Set<Long> hidden = new HashSet<>();
-        for (Map.Entry<Long, Batch> entry : last.entrySet()) {
+        for (Map.Entry<Long, Batch> entry : lastBatches().entrySet()) {
             Batch batch = entry.getValue();
-            if (batch.isExpired(today) || batch.getStatus() == BatchStatus.DISCARDED) {
+            if (batch.isExpired(today) || batch.getStatus() != BatchStatus.OPEN) {
                 hidden.add(entry.getKey());
             }
         }
         return hidden;
+    }
+
+    @Override
+    @CommonTxReadOnly
+    public Set<Long> eatenUpRecipes() throws Exception {
+        Set<Long> eaten = new HashSet<>();
+        for (Map.Entry<Long, Batch> entry : lastBatches().entrySet()) {
+            if (entry.getValue().getStatus() == BatchStatus.FINISHED) {
+                eaten.add(entry.getKey());
+            }
+        }
+        return eaten;
+    }
+
+    /** Each recipe's last batch, by the recipe's id: it decides whether the recipe is stored. */
+    private Map<Long, Batch> lastBatches() throws Exception {
+        Map<Long, Batch> last = new HashMap<>();
+        for (Batch batch : getRepository().findAll(currentUser)) {
+            last.merge(batch.getRecipe().getId(), batch, (a, b) -> b.getId() > a.getId() ? b : a);
+        }
+        return last;
     }
 
     /** The batch with its recipe and container loaded, to be read outside the transaction. */

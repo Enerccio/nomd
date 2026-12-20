@@ -77,9 +77,13 @@ public interface BatchService extends ExtendableService<Batch, BatchRepository> 
     boolean isExpired(Batch batch) throws Exception;
 
     /**
-     * The ids of the recipes the diary's search leaves out: stored and past their use-by day, or thrown away last.
+     * The ids of the recipes the diary's search leaves out: stored and past their use-by day, or eaten up or thrown away
+     * last.
      */
     Set<Long> hiddenRecipes() throws Exception;
+
+    /** The ids of the recipes whose last storage is closed as eaten up. */
+    Set<Long> eatenUpRecipes() throws Exception;
 
     /**
      * Whether each recipe is eaten up: its last storage is closed as eaten up. A recipe never stored is not in the map.

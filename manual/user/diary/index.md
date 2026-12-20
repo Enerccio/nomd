@@ -109,8 +109,9 @@ The window **Add food** has:
   **Add an ingredient** of a recipe, in supplements and on the phone. Every word you type has to start a word of the name, brand or aliases of
   the food, so `sunk` finds `Šunka`, accents do not matter and a plural finds the singular (`pancakes`, `Pancake`); when no food has them all, the foods with all but one (else any)
 are offered, and a mistyped word is corrected first (`chese` finds `cheese`). A barcode (8 to 14 digits) finds its product. Names are searched in your language when the administrator translated the
-  database. A [stored recipe](../foods/recipes.md#storage) past its use-by day, or one you threw away, is left out; tick **Show
-  expired recipes** under the field to find it. Found that way it says *expired* in the list.
+  database. A [stored recipe](../foods/recipes.md#storage) past its use-by day, eaten up or thrown away, is left out; tick **Show
+  expired and eaten-up recipes** under the field to find it. Found that way it says *expired* (or *eaten up*) in the list. A
+  recipe never stored is always offered, and one you cook again shows once you store it again.
 - For a stored recipe, a line under the food says where it is and what is left: *Fridge · Blue pot · 640 g left · use by Dec 14,
   2026*, in red when it is past its use-by day. Logging it takes the amount from what is left.
 - **Group**: the meal the food goes to, with **Other** last. Opened from a meal's row it is that meal; opened from a food's page

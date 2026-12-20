@@ -139,12 +139,18 @@ class StorageTest extends NomdTestBase {
     }
 
     @Test
-    void anExpiredOrThrownAwayRecipeIsHiddenFromTheDiary() throws Exception {
+    void anExpiredEatenUpOrThrownAwayRecipeIsHiddenFromTheDiary() throws Exception {
         login();
         Food fresh = recipe("soup", null);
         Food old = recipe("stew", null);
         Food binned = recipe("curry", null);
         Food untouched = recipe("salad", null);
+        Food eaten = recipe("goulash", null);
+        Food again = recipe("chili", null);
+        batchService.close(batchService.store(eaten, null), BatchStatus.FINISHED, null);
+        // eaten up, then cooked and stored again: the new storage decides
+        batchService.close(batchService.store(again, today().minusDays(3)), BatchStatus.FINISHED, null);
+        batchService.store(again, null);
         batchService.change(batchService.store(fresh, today().minusDays(2)), null, null, null, 4);
         Batch stew = batchService.change(batchService.store(old, today().minusDays(5)), null, null, null, 4);
         batchService.close(batchService.store(binned, null), BatchStatus.DISCARDED, null);
@@ -152,8 +158,10 @@ class StorageTest extends NomdTestBase {
         assertThat(stew.getUseBy()).isEqualTo(today().minusDays(1));
         assertThat(batchService.isExpired(stew)).isTrue();
         assertThat(batchService.isExpired(batchService.storage(fresh))).isFalse();
-        assertThat(batchService.hiddenRecipes()).contains(old.getId(), binned.getId())
-                .doesNotContain(fresh.getId(), untouched.getId());
+        assertThat(batchService.hiddenRecipes()).contains(old.getId(), binned.getId(), eaten.getId())
+                .doesNotContain(fresh.getId(), untouched.getId(), again.getId());
+        assertThat(batchService.eatenUpRecipes()).contains(eaten.getId())
+                .doesNotContain(binned.getId(), old.getId(), again.getId());
         // not weighed after cooking: what is left is the raw weight
         assertThat(batchService.remaining(stew)).isEqualTo(1000.0);
     }

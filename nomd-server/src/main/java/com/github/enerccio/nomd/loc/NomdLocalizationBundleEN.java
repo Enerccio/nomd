@@ -335,7 +335,7 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_NO_CONTAINER, "No container");
         setValue(NM_L.LABEL_SET_LEFT, "Set what is left");
         setValue(NM_L.LABEL_SET_LEFT_OF, "What is left of");
-        setValue(NM_L.LABEL_SHOW_EXPIRED, "Show expired recipes");
+        setValue(NM_L.LABEL_SHOW_EXPIRED, "Show expired and eaten-up recipes");
         setValue(NM_L.LABEL_STORAGE, "Storage");
         setValue(NM_L.LABEL_STORAGE_PLACE, "Kept in");
         setValue(NM_L.LABEL_STORE, "Store");
@@ -1136,6 +1136,7 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_CONFIRM_MASS_EATEN, "Mark the %d recipes found eaten up?");
         setValue(NM_L.MSG_CONFIRM_MASS_NOT_EATEN, "Mark the %d recipes found not eaten up?");
         setValue(NM_L.MSG_MASS_CHANGED, "%d recipes changed.");
+        setValue(NM_L.MSG_EATEN_UP_TAG, "eaten up");
         setValue(NM_L.DESC_USERNAME, "Your name: the full name of your account, else the login.");
         setValue(NM_L.DESC_LANGUAGE, "The language of the interface, the one to answer in.");
         setValue(NM_L.DESC_TODAY, "Today's date.");

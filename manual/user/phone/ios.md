@@ -104,8 +104,8 @@ also when you come back to the app after the night.
 scanner: point the camera at the code of a product and the food comes up. If no food has the barcode, the app says so (*No food has the barcode 5901234123457. Make it from photos of its label in Foods,
 or search by its name.*). Pick the food, then the **Amount** in grams or in one of its portions, the meal group and the time, and press **Log**.
 
-A [stored recipe](../foods/recipes.md#storage) past its use-by day, or thrown away, is left out of the search; **Show expired
-recipes** under the results brings it back. A stored recipe shows where it is and what is left, in red when it is past its use-by
+A [stored recipe](../foods/recipes.md#storage) past its use-by day, eaten up or thrown away, is left out of the search; **Show
+expired and eaten-up recipes** under the results brings it back. A stored recipe shows where it is and what is left, in red when it is past its use-by
 day. **Weigh what is left** logs it by the scale instead of the amount: type what **The scale shows** (or **What is left** without a
 container), tick **With the lid** when it is on, and the footer says *Left 520 g, so 120 g eaten*; **Log** logs the difference. This
 needs the connection: the server works out the difference.
