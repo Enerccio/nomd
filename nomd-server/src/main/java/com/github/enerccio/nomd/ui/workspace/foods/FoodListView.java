@@ -116,7 +116,9 @@ public class FoodListView {
                     @APILocals(name = "supplement", type = Button.class),
                     @APILocals(name = "fromPhotos", type = Button.class),
                     @APILocals(name = "estimate", type = Button.class),
-                    @APILocals(name = "estimates", type = ContextMenu.class)})
+                    @APILocals(name = "estimates", type = ContextMenu.class),
+                    @APILocals(name = "massChanges", type = Button.class),
+                    @APILocals(name = "changes", type = ContextMenu.class)})
     public Component create() throws Exception {
         VerticalLayout layout = new VerticalLayout();
         listLayout = layout;
@@ -203,6 +205,15 @@ public class FoodListView {
             estimates.addItem(loc.getValue(NM_L.LABEL_ESTIMATE_WATER_FIBER_SUGARS), e -> estimateValues());
             estimates.addItem(loc.getValue(NM_L.LABEL_ESTIMATE_MICRO), e -> estimateMicro());
             top.add(estimate);
+        }
+        if (section == FoodSection.RECIPES) {
+            // changes of many recipes at once: a search, its preview, then the change of all it found
+            Button massChanges = new Button(loc.getValue(NM_L.LABEL_MASS_CHANGES), VaadinIcon.LIST_SELECT.create());
+            ContextMenu changes = new ContextMenu(massChanges);
+            changes.setOpenOnClick(true);
+            changes.addItem(loc.getValue(NM_L.LABEL_EATEN_UP) + "…",
+                    e -> FoodSearchDialog.massEatenUp(this::showSafely).open());
+            top.add(massChanges);
         }
         corrected.addClassName(NomdCssStyles.FOOD_LIST_HINT);
         corrected.setVisible(false);

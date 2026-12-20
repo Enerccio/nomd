@@ -424,6 +424,10 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_PAGE_MAX_CHARS, "페이지당 최대 문자 수");
         setValue(NM_L.LABEL_PAGE_ALLOW_PRIVATE, "서버 자체 네트워크의 페이지");
         setValue(NM_L.LABEL_TEST_PAGE_URL, "테스트할 페이지 주소");
+        setValue(NM_L.LABEL_MASS_CHANGES, "일괄 변경");
+        setValue(NM_L.LABEL_NOT_STORED, "보관 안 함");
+        setValue(NM_L.LABEL_MARK_EATEN_UP, "모두 다 먹음으로 표시");
+        setValue(NM_L.LABEL_MARK_NOT_EATEN_UP, "모두 다 먹지 않음으로 표시");
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "설치 제거됨");
         setValue(NM_L.ENUM_BUNDLE_STATE_INSTALLED, "설치됨");
         setValue(NM_L.ENUM_BUNDLE_STATE_RESOLVED, "해결됨");
@@ -1129,6 +1133,10 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_WEB_TEST_RESULTS, "결과 %d개, %d ms. 첫 번째: %s");
         setValue(NM_L.MSG_WEB_TEST_PAGE_OK, "%d자, %d ms: %s");
         setValue(NM_L.MSG_WEB_TEST_FAILED, "실패: %s");
+        setValue(NM_L.MSG_MASS_EATEN_HINT, "레시피를 검색하고 목록을 확인한 뒤 모두 다 먹음 또는 아님으로 표시하세요. 다 먹음은 레시피 보관과 같이 동작합니다. 켜면 보관을 닫고 (보관한 적 없는 레시피는 닫힌 보관이 생깁니다), 끄면 마지막 보관을 다시 엽니다.");
+        setValue(NM_L.MSG_CONFIRM_MASS_EATEN, "찾은 레시피 %d개를 다 먹음으로 표시할까요?");
+        setValue(NM_L.MSG_CONFIRM_MASS_NOT_EATEN, "찾은 레시피 %d개를 다 먹지 않음으로 표시할까요?");
+        setValue(NM_L.MSG_MASS_CHANGED, "레시피 %d개를 변경했습니다.");
         setValue(NM_L.DESC_USERNAME, "사용자의 이름: 계정의 전체 이름이며, 없으면 로그인 이름.");
         setValue(NM_L.DESC_LANGUAGE, "인터페이스 언어이자 답변에 사용할 언어.");
         setValue(NM_L.DESC_TODAY, "오늘 날짜.");

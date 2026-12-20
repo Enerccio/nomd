@@ -424,6 +424,10 @@ public class NomdLocalizationBundleDE extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_PAGE_MAX_CHARS, "Höchstens Zeichen einer Seite");
         setValue(NM_L.LABEL_PAGE_ALLOW_PRIVATE, "Seiten im eigenen Netz des Servers");
         setValue(NM_L.LABEL_TEST_PAGE_URL, "Adresse einer Seite zum Testen");
+        setValue(NM_L.LABEL_MASS_CHANGES, "Massenänderungen");
+        setValue(NM_L.LABEL_NOT_STORED, "Nicht gelagert");
+        setValue(NM_L.LABEL_MARK_EATEN_UP, "Alle als aufgegessen markieren");
+        setValue(NM_L.LABEL_MARK_NOT_EATEN_UP, "Alle als nicht aufgegessen markieren");
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Deinstalliert");
         setValue(NM_L.ENUM_BUNDLE_STATE_INSTALLED, "Installiert");
         setValue(NM_L.ENUM_BUNDLE_STATE_RESOLVED, "Aufgelöst");
@@ -1129,6 +1133,10 @@ public class NomdLocalizationBundleDE extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_WEB_TEST_RESULTS, "%d Ergebnisse in %d ms. Erstes: %s");
         setValue(NM_L.MSG_WEB_TEST_PAGE_OK, "%d Zeichen in %d ms: %s");
         setValue(NM_L.MSG_WEB_TEST_FAILED, "Fehlgeschlagen: %s");
+        setValue(NM_L.MSG_MASS_EATEN_HINT, "Suchen Sie die Rezepte, prüfen Sie die Liste und markieren Sie dann alle als aufgegessen oder nicht. Aufgegessen wirkt wie bei der Lagerung eines Rezepts: an schließt die Lagerung (ein nie gelagertes Rezept bekommt eine, geschlossen); aus öffnet die letzte wieder.");
+        setValue(NM_L.MSG_CONFIRM_MASS_EATEN, "Die %d gefundenen Rezepte als aufgegessen markieren?");
+        setValue(NM_L.MSG_CONFIRM_MASS_NOT_EATEN, "Die %d gefundenen Rezepte als nicht aufgegessen markieren?");
+        setValue(NM_L.MSG_MASS_CHANGED, "%d Rezepte geändert.");
         setValue(NM_L.DESC_USERNAME, "Dein Name: der vollständige Name deines Kontos, sonst der Login.");
         setValue(NM_L.DESC_LANGUAGE, "Die Sprache der Oberfläche, in der geantwortet werden soll.");
         setValue(NM_L.DESC_TODAY, "Das heutige Datum.");

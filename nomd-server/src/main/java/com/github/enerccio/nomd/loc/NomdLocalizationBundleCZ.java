@@ -424,6 +424,10 @@ public class NomdLocalizationBundleCZ extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_PAGE_MAX_CHARS, "Nejvýše znaků ze stránky");
         setValue(NM_L.LABEL_PAGE_ALLOW_PRIVATE, "Stránky ve vlastní síti serveru");
         setValue(NM_L.LABEL_TEST_PAGE_URL, "Adresa stránky k vyzkoušení");
+        setValue(NM_L.LABEL_MASS_CHANGES, "Hromadné změny");
+        setValue(NM_L.LABEL_NOT_STORED, "Neuloženo");
+        setValue(NM_L.LABEL_MARK_EATEN_UP, "Označit vše jako snědené");
+        setValue(NM_L.LABEL_MARK_NOT_EATEN_UP, "Označit vše jako nesnědené");
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Odinstalováno");
         setValue(NM_L.ENUM_BUNDLE_STATE_INSTALLED, "Nainstalováno");
         setValue(NM_L.ENUM_BUNDLE_STATE_RESOLVED, "Vyřešeno");
@@ -1129,6 +1133,10 @@ public class NomdLocalizationBundleCZ extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_WEB_TEST_RESULTS, "%d výsledků za %d ms. První: %s");
         setValue(NM_L.MSG_WEB_TEST_PAGE_OK, "%d znaků za %d ms: %s");
         setValue(NM_L.MSG_WEB_TEST_FAILED, "Selhalo: %s");
+        setValue(NM_L.MSG_MASS_EATEN_HINT, "Vyhledejte recepty, zkontrolujte seznam a pak je všechny označte jako snědené, nebo ne. Snědeno funguje jako u uložení receptu: zapnuto uložení uzavře (recept, který nikdy nebyl uložen, dostane uzavřené); vypnuto znovu otevře poslední.");
+        setValue(NM_L.MSG_CONFIRM_MASS_EATEN, "Označit %d nalezených receptů jako snědené?");
+        setValue(NM_L.MSG_CONFIRM_MASS_NOT_EATEN, "Označit %d nalezených receptů jako nesnědené?");
+        setValue(NM_L.MSG_MASS_CHANGED, "Změněno receptů: %d.");
         setValue(NM_L.DESC_USERNAME, "Vaše jméno: celé jméno účtu, jinak přihlašovací jméno.");
         setValue(NM_L.DESC_LANGUAGE, "Jazyk rozhraní, ve kterém se má odpovídat.");
         setValue(NM_L.DESC_TODAY, "Dnešní datum.");

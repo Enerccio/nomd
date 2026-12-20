@@ -10,6 +10,8 @@ import com.github.enerccio.nomd.domain.collections.Nutrient;
 import com.github.enerccio.nomd.domain.model.impl.Food;
 import com.github.enerccio.nomd.domain.service.FoodEditService;
 import com.github.enerccio.nomd.domain.service.FoodService;
+import com.github.enerccio.nomd.domain.service.BatchService;
+import com.github.enerccio.llm.commons.ui.dialogs.ConfirmDialog;
 import com.github.enerccio.nomd.loc.NM_L;
 import com.github.enerccio.nomd.ui.NomdCssStyles;
 import com.github.enerccio.nomd.ui.workspace.diary.DiarySearchDialog;
@@ -42,7 +44,9 @@ import java.util.function.Consumer;
 /**
  * Searches the user's own foods and supplements (Custom foods) or recipes: words of the name, brand, category, aliases
  * or notes, the kind, the category, the days made, a macronutrient's amount per 100 g, with notes only, back or forward;
- * the foods found by the day made (the newest first) or by name. A click opens one.
+ * the foods found by the day made (the newest first) or by name. A click opens one. As the mass change of the recipes'
+ * Eaten up ({@link #massEatenUp}) the same search previews the recipes with whether each is eaten up, and two buttons
+ * mark all of them.
  */
 @Configurable(preConstruction = true)
 public class FoodSearchDialog extends Dialog {
@@ -61,6 +65,15 @@ public class FoodSearchDialog extends Dialog {
 
     private final FoodSection section;
     private final Consumer<Food> onOpen;
+    /** The mass change of the recipes' Eaten up: what to run after a change, {@code null} for the search. */
+    private final Runnable onChanged;
+    /** Whether each recipe found is eaten up (not there: never stored), for the preview of the mass change. */
+    private final Map<Long, Boolean> eatenUp = new HashMap<>();
+    private final Button markEaten = new Button();
+    private final Button markNotEaten = new Button();
+
+    @Autowired
+    private BatchService batchService;
 
     private final TextField text = new TextField();
     private final Select<FoodKind> kind = new Select<>();
@@ -82,9 +95,26 @@ public class FoodSearchDialog extends Dialog {
      * @param onOpen  opens a food (the dialog closes)
      */
     public FoodSearchDialog(FoodSection section, Consumer<Food> onOpen) {
+        this(section, onOpen, null);
+    }
+
+    /**
+     * The mass change of the recipes' Eaten up: the search's fields find the recipes, the list previews them with
+     * whether each is eaten up, and the buttons mark all of them eaten up or not (as the storage's Eaten up does).
+     *
+     * @param onChanged runs after a change (the list of recipes shows it)
+     */
+    public static FoodSearchDialog massEatenUp(Runnable onChanged) {
+        return new FoodSearchDialog(FoodSection.RECIPES, null, onChanged);
+    }
+
+    private FoodSearchDialog(FoodSection section, Consumer<Food> onOpen, Runnable onChanged) {
         this.section = section;
         this.onOpen = onOpen;
-        setHeaderTitle(loc.getValue(NM_L.LABEL_ADVANCED_SEARCH) + " · " + loc.getValue(section.getLabel()));
+        this.onChanged = onChanged;
+        setHeaderTitle(onChanged != null
+                ? loc.getValue(NM_L.LABEL_MASS_CHANGES) + " · " + loc.getValue(NM_L.LABEL_EATEN_UP)
+                : loc.getValue(NM_L.LABEL_ADVANCED_SEARCH) + " · " + loc.getValue(section.getLabel()));
         addClassName(NomdCssStyles.DIARY_SEARCH_DIALOG);
         setWidth("min(68em, 96vw)");
 
@@ -151,10 +181,31 @@ public class FoodSearchDialog extends Dialog {
         results.addColumn(food -> food.getCreation() == null ? "" : food.getCreation().toInstant()
                         .atZone(ZoneId.systemDefault()).toLocalDate().format(dates))
                 .setHeader(loc.getValue(NM_L.LABEL_MADE)).setAutoWidth(true).setFlexGrow(0);
+        if (onChanged != null) {
+            results.addColumn(food -> {
+                Boolean eaten = eatenUp.get(food.getId());
+                return eaten == null ? loc.getValue(NM_L.LABEL_NOT_STORED) : loc.getValue(eaten ? L.LABEL_YES : L.LABEL_NO);
+            }).setHeader(loc.getValue(NM_L.LABEL_EATEN_UP)).setAutoWidth(true).setFlexGrow(0);
+        }
         FoodResults.addColumns(results, loc, this::valuesOf);
-        results.addItemClickListener(e -> open(e.getItem()));
+        if (onOpen != null) {
+            results.addItemClickListener(e -> open(e.getItem()));
+        }
         summary.addClassName(NomdCssStyles.DIARY_SEARCH_SUMMARY);
         add(fields, summary, results);
+        if (onChanged != null) {
+            Span hint = new Span(loc.getValue(NM_L.MSG_MASS_EATEN_HINT));
+            hint.addClassName(NomdCssStyles.DIARY_SEARCH_SUMMARY);
+            addComponentAtIndex(0, hint);
+            markEaten.setText(loc.getValue(NM_L.LABEL_MARK_EATEN_UP));
+            markEaten.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
+            markEaten.addClickListener(e -> confirmChange(true));
+            markNotEaten.setText(loc.getValue(NM_L.LABEL_MARK_NOT_EATEN_UP));
+            markNotEaten.addClickListener(e -> confirmChange(false));
+            markEaten.setEnabled(false);
+            markNotEaten.setEnabled(false);
+            getFooter().add(markNotEaten, markEaten);
+        }
         getFooter().add(new Button(loc.getValue(L.LABEL_CLOSE), e -> close()));
         text.focus();
     }
@@ -168,6 +219,12 @@ public class FoodSearchDialog extends Dialog {
         try {
             List<Food> found = foodService.searchOwn(query());
             values.clear();
+            if (onChanged != null) {
+                eatenUp.clear();
+                eatenUp.putAll(batchService.eatenUp(found));
+                markEaten.setEnabled(!found.isEmpty());
+                markNotEaten.setEnabled(!found.isEmpty());
+            }
             results.setItems(found);
             summary.setText(found.size() >= LIMIT
                     ? String.format(loc.getLocale(), loc.getValue(NM_L.MSG_FOOD_SEARCH_LIMIT), LIMIT)
@@ -198,6 +255,27 @@ public class FoodSearchDialog extends Dialog {
         });
     }
 
+    /** Asks, then marks every recipe found eaten up or not. */
+    private void confirmChange(boolean eaten) {
+        List<Food> found = results.getListDataView().getItems().toList();
+        if (found.isEmpty()) {
+            return;
+        }
+        ConfirmDialog.show(String.format(loc.getLocale(), loc.getValue(eaten ? NM_L.MSG_CONFIRM_MASS_EATEN
+                : NM_L.MSG_CONFIRM_MASS_NOT_EATEN), found.size()), () -> change(found, eaten));
+    }
+
+    private void change(List<Food> found, boolean eaten) {
+        try {
+            int changed = batchService.setEatenUp(found, eaten);
+            Notification.success(String.format(loc.getLocale(), loc.getValue(NM_L.MSG_MASS_CHANGED), changed));
+            search();
+            onChanged.run();
+        } catch (Exception e) {
+            UIUtils.internalServerError(loc, e);
+        }
+    }
+
     private void open(Food food) {
         close();
         onOpen.accept(food);
@@ -222,6 +300,16 @@ public class FoodSearchDialog extends Dialog {
     /** For tests: the foods found, in their order. */
     List<Food> resultsForTest() {
         return results.getListDataView().getItems().toList();
+    }
+
+    /** For tests: the change of every recipe found, without the question. */
+    void changeForTest(boolean eaten) {
+        change(results.getListDataView().getItems().toList(), eaten);
+    }
+
+    /** For tests: what the preview says of a recipe's Eaten up ({@code null}: never stored). */
+    Boolean eatenUpForTest(Food food) {
+        return eatenUp.get(food.getId());
     }
 
     /** For tests: a click on a result. */

@@ -424,6 +424,10 @@ public class NomdLocalizationBundleES extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_PAGE_MAX_CHARS, "Máximo de caracteres de una página");
         setValue(NM_L.LABEL_PAGE_ALLOW_PRIVATE, "Páginas de la red del servidor");
         setValue(NM_L.LABEL_TEST_PAGE_URL, "Dirección de una página de prueba");
+        setValue(NM_L.LABEL_MASS_CHANGES, "Cambios masivos");
+        setValue(NM_L.LABEL_NOT_STORED, "No guardada");
+        setValue(NM_L.LABEL_MARK_EATEN_UP, "Marcar todas como terminadas");
+        setValue(NM_L.LABEL_MARK_NOT_EATEN_UP, "Marcar todas como no terminadas");
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Desinstalado");
         setValue(NM_L.ENUM_BUNDLE_STATE_INSTALLED, "Instalado");
         setValue(NM_L.ENUM_BUNDLE_STATE_RESOLVED, "Resuelto");
@@ -1129,6 +1133,10 @@ public class NomdLocalizationBundleES extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_WEB_TEST_RESULTS, "%d resultados en %d ms. Primero: %s");
         setValue(NM_L.MSG_WEB_TEST_PAGE_OK, "%d caracteres en %d ms: %s");
         setValue(NM_L.MSG_WEB_TEST_FAILED, "Error: %s");
+        setValue(NM_L.MSG_MASS_EATEN_HINT, "Busque las recetas, revise la lista y márquelas todas como terminadas o no. Terminado actúa como en la conservación de una receta: sí cierra la conservación (una receta nunca guardada recibe una, cerrada); no vuelve a abrir la última.");
+        setValue(NM_L.MSG_CONFIRM_MASS_EATEN, "¿Marcar las %d recetas encontradas como terminadas?");
+        setValue(NM_L.MSG_CONFIRM_MASS_NOT_EATEN, "¿Marcar las %d recetas encontradas como no terminadas?");
+        setValue(NM_L.MSG_MASS_CHANGED, "%d recetas cambiadas.");
         setValue(NM_L.DESC_USERNAME, "Tu nombre: el nombre completo de tu cuenta o, si no, el nombre de usuario.");
         setValue(NM_L.DESC_LANGUAGE, "El idioma de la interfaz, el que se debe usar para responder.");
         setValue(NM_L.DESC_TODAY, "La fecha de hoy.");

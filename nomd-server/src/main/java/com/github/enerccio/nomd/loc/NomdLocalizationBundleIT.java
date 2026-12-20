@@ -424,6 +424,10 @@ public class NomdLocalizationBundleIT extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_PAGE_MAX_CHARS, "Massimo di caratteri di una pagina");
         setValue(NM_L.LABEL_PAGE_ALLOW_PRIVATE, "Pagine della rete del server");
         setValue(NM_L.LABEL_TEST_PAGE_URL, "Indirizzo di una pagina da provare");
+        setValue(NM_L.LABEL_MASS_CHANGES, "Modifiche in blocco");
+        setValue(NM_L.LABEL_NOT_STORED, "Non conservata");
+        setValue(NM_L.LABEL_MARK_EATEN_UP, "Segna tutte come finite");
+        setValue(NM_L.LABEL_MARK_NOT_EATEN_UP, "Segna tutte come non finite");
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Disinstallato");
         setValue(NM_L.ENUM_BUNDLE_STATE_INSTALLED, "Installato");
         setValue(NM_L.ENUM_BUNDLE_STATE_RESOLVED, "Risolto");
@@ -1129,6 +1133,10 @@ public class NomdLocalizationBundleIT extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_WEB_TEST_RESULTS, "%d risultati in %d ms. Primo: %s");
         setValue(NM_L.MSG_WEB_TEST_PAGE_OK, "%d caratteri in %d ms: %s");
         setValue(NM_L.MSG_WEB_TEST_FAILED, "Non riuscito: %s");
+        setValue(NM_L.MSG_MASS_EATEN_HINT, "Cerca le ricette, controlla l'elenco, poi segnale tutte come finite o no. Finito agisce come sulla conservazione di una ricetta: sì chiude la conservazione (una ricetta mai conservata ne riceve una, chiusa); no riapre l'ultima.");
+        setValue(NM_L.MSG_CONFIRM_MASS_EATEN, "Segnare le %d ricette trovate come finite?");
+        setValue(NM_L.MSG_CONFIRM_MASS_NOT_EATEN, "Segnare le %d ricette trovate come non finite?");
+        setValue(NM_L.MSG_MASS_CHANGED, "%d ricette modificate.");
         setValue(NM_L.DESC_USERNAME, "Il tuo nome: il nome completo del tuo account, altrimenti il nome di accesso.");
         setValue(NM_L.DESC_LANGUAGE, "La lingua dell'interfaccia, quella in cui rispondere.");
         setValue(NM_L.DESC_TODAY, "La data di oggi.");

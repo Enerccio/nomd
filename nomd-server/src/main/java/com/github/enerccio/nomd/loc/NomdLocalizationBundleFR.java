@@ -424,6 +424,10 @@ public class NomdLocalizationBundleFR extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_PAGE_MAX_CHARS, "Caractères au plus d'une page");
         setValue(NM_L.LABEL_PAGE_ALLOW_PRIVATE, "Pages du réseau du serveur");
         setValue(NM_L.LABEL_TEST_PAGE_URL, "Adresse d'une page à tester");
+        setValue(NM_L.LABEL_MASS_CHANGES, "Modifications groupées");
+        setValue(NM_L.LABEL_NOT_STORED, "Non conservée");
+        setValue(NM_L.LABEL_MARK_EATEN_UP, "Tout marquer comme mangé");
+        setValue(NM_L.LABEL_MARK_NOT_EATEN_UP, "Tout marquer comme non mangé");
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Désinstallé");
         setValue(NM_L.ENUM_BUNDLE_STATE_INSTALLED, "Installé");
         setValue(NM_L.ENUM_BUNDLE_STATE_RESOLVED, "Résolu");
@@ -1129,6 +1133,10 @@ public class NomdLocalizationBundleFR extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_WEB_TEST_RESULTS, "%d résultats en %d ms. Premier : %s");
         setValue(NM_L.MSG_WEB_TEST_PAGE_OK, "%d caractères en %d ms : %s");
         setValue(NM_L.MSG_WEB_TEST_FAILED, "Échec : %s");
+        setValue(NM_L.MSG_MASS_EATEN_HINT, "Cherchez les recettes, vérifiez la liste, puis marquez-les toutes comme mangées ou non. Tout mangé agit comme sur la conservation d'une recette : oui clôt la conservation (une recette jamais conservée en reçoit une, close) ; non rouvre la dernière.");
+        setValue(NM_L.MSG_CONFIRM_MASS_EATEN, "Marquer les %d recettes trouvées comme mangées ?");
+        setValue(NM_L.MSG_CONFIRM_MASS_NOT_EATEN, "Marquer les %d recettes trouvées comme non mangées ?");
+        setValue(NM_L.MSG_MASS_CHANGED, "%d recettes modifiées.");
         setValue(NM_L.DESC_USERNAME, "Votre nom : le nom complet de votre compte, sinon l'identifiant.");
         setValue(NM_L.DESC_LANGUAGE, "La langue de l'interface, celle dans laquelle répondre.");
         setValue(NM_L.DESC_TODAY, "La date d'aujourd'hui.");

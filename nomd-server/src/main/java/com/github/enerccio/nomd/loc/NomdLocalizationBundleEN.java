@@ -423,6 +423,10 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_PAGE_MAX_CHARS, "Most characters of a page");
         setValue(NM_L.LABEL_PAGE_ALLOW_PRIVATE, "Pages on the server's own network");
         setValue(NM_L.LABEL_TEST_PAGE_URL, "Address of a page to test");
+        setValue(NM_L.LABEL_MASS_CHANGES, "Mass changes");
+        setValue(NM_L.LABEL_NOT_STORED, "Not stored");
+        setValue(NM_L.LABEL_MARK_EATEN_UP, "Mark all eaten up");
+        setValue(NM_L.LABEL_MARK_NOT_EATEN_UP, "Mark all not eaten up");
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Uninstalled");
         setValue(NM_L.ENUM_BUNDLE_STATE_INSTALLED, "Installed");
         setValue(NM_L.ENUM_BUNDLE_STATE_RESOLVED, "Resolved");
@@ -1128,6 +1132,10 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_WEB_TEST_RESULTS, "%d results in %d ms. First: %s");
         setValue(NM_L.MSG_WEB_TEST_PAGE_OK, "%d characters in %d ms: %s");
         setValue(NM_L.MSG_WEB_TEST_FAILED, "Failed: %s");
+        setValue(NM_L.MSG_MASS_EATEN_HINT, "Search for the recipes, check the list, then mark all of them eaten up or not. Eaten up works as on a recipe's storage: on closes the storage (a recipe never stored gets one, closed); off opens the last one again.");
+        setValue(NM_L.MSG_CONFIRM_MASS_EATEN, "Mark the %d recipes found eaten up?");
+        setValue(NM_L.MSG_CONFIRM_MASS_NOT_EATEN, "Mark the %d recipes found not eaten up?");
+        setValue(NM_L.MSG_MASS_CHANGED, "%d recipes changed.");
         setValue(NM_L.DESC_USERNAME, "Your name: the full name of your account, else the login.");
         setValue(NM_L.DESC_LANGUAGE, "The language of the interface, the one to answer in.");
         setValue(NM_L.DESC_TODAY, "Today's date.");

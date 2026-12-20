@@ -1439,7 +1439,9 @@ together pass one (vitamin A, D, B6, zinc, iron, iodine, selenium are the usual 
 A batch knows when it was cooked, which piece of cookware it is in and how much is left (see
 [Cookware](#cookware-and-the-weighing-calculator)), so the kitchen view lists what is in the fridge: "Risotto, blue box,
 640 g, 4 days old". Each batch gets a keep-for (default per kind of dish, editable) and a warning before it runs out;
-finishing or throwing away a batch closes it (thrown away is recorded, not logged as eaten).
+finishing or throwing away a batch closes it (thrown away is recorded, not logged as eaten). Recipes → Mass changes →
+Eaten up marks many recipes at once, found with the advanced search and previewed first (`BatchService.setEatenUp`: a
+recipe never stored gets a batch closed as eaten up; unmarking opens the last batch again).
 
 ### Nutrient gaps from the user's own food
 

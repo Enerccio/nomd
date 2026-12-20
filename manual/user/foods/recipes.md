@@ -17,6 +17,12 @@ the finished dish weighs**, and the nutrients of every gram follow from those tw
 empty one. **Advanced search** and **Find with AI** find a recipe by its words and note, days made, values, or a
 description, see [Searching your foods](index.md#searching-your-foods). A click on a row opens the recipe.
 
+**Mass changes** changes many recipes at once. **Eaten up…** opens the fields of Advanced search: search, and the list
+shows the recipes found with whether each is **Eaten up** (*Yes*, *No*, or *Not stored* for a recipe never stored). Check
+it, then **Mark all eaten up** or **Mark all not eaten up**, and confirm. It works as **Eaten up** on a recipe's
+[storage](#storage) does: marking it closes the storage (a recipe never stored gets one, made on its day and closed; a
+thrown-away one counts as eaten up), and unmarking opens the last storage again.
+
 ## A recipe's view
 
 ![A recipe: ingredients, final weight and portions](../../images/recipe-editor.png)

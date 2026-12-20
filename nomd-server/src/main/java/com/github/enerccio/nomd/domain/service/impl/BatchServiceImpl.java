@@ -290,6 +290,65 @@ public class BatchServiceImpl extends ExtendableServiceImpl<Batch, BatchReposito
         return current;
     }
 
+    @Override
+    @CommonTxReadOnly
+    public Map<Long, Boolean> eatenUp(java.util.Collection<Food> recipes) throws Exception {
+        Map<Long, Boolean> eaten = new HashMap<>();
+        for (Food recipe : recipes) {
+            Batch last = last(recipe);
+            if (last != null) {
+                eaten.put(recipe.getId(), last.getStatus() == BatchStatus.FINISHED);
+            }
+        }
+        return eaten;
+    }
+
+    /** The recipe's newest storage, null for none. */
+    private Batch last(Food recipe) throws Exception {
+        Batch last = null;
+        for (Batch batch : findByRecipe(recipe)) {
+            if (last == null || batch.getId() > last.getId()) {
+                last = batch;
+            }
+        }
+        return last;
+    }
+
+    @Override
+    @CommonTx
+    public int setEatenUp(java.util.Collection<Food> recipes, boolean eaten) throws Exception {
+        LocalDate today = today();
+        int changed = 0;
+        for (Food recipe : recipes) {
+            Food current = recipe == null || recipe.getId() == null ? null : foodService.find(recipe.getId());
+            if (current == null || !current.isRecipe() || current.isShared() || current.isDeleted()
+                    || !current.getOwner().getId().equals(currentUser.getId())) {
+                continue;
+            }
+            Batch last = last(current);
+            if (eaten) {
+                if (last != null && last.getStatus() == BatchStatus.FINISHED) {
+                    continue;
+                }
+                if (last == null) {
+                    LocalDate made = current.getCookedOn() != null ? current.getCookedOn()
+                            : current.getCreation() == null ? today
+                            : current.getCreation().toInstant().atZone(java.time.ZoneId.systemDefault()).toLocalDate();
+                    last = store(current, made.isAfter(today) ? today : made);
+                }
+                close(last, BatchStatus.FINISHED, last.getClosedOn() != null ? last.getClosedOn() : today);
+                changed++;
+            } else if (last != null && last.getStatus() == BatchStatus.FINISHED) {
+                Batch reopened = find(last);
+                reopened.setStatus(BatchStatus.OPEN);
+                reopened.setClosedOn(null);
+                save(reopened);
+                changed++;
+            }
+        }
+        return changed;
+    }
+
     private LocalDate today() throws Exception {
         return settingService.getOrCreate(UserSetting.class).dayOf(LocalDateTime.now());
     }
