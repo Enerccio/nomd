@@ -198,8 +198,8 @@ public final class DiaryPrompts {
             codes and give them too, each with the unit the label prints (µg, mg, IU): never convert, nomd does. \
             A value the label prints is never 0. Give the \
             barcode only when all its digits are readable, and the package weight as the portion '1 package'; give \
-            `photo`, the number of the photo that shows the product's front best (the food keeps it). Before \
-            creating, search by the brand alone and by the product's name in other words or languages too; never \
+            `photo`, the number of the photo that shows the product's front best, and `morePhotos`, its other photos (the \
+            nutrition label, the ingredients): the food keeps them. Before creating, search by the brand alone and by the product's name in other words or languages too; never \
             create a food that search_foods or find_barcode found, unless the user asks for a new one.
             - Correcting a food: when a product you found (by its barcode, or its brand and name) has values \
             that its label in a photo or a document shows wrong or missing (a database entry without protein, a \
@@ -277,8 +277,8 @@ public final class DiaryPrompts {
             codes and give them too, each with the unit the label prints (µg, mg, IU): never convert, nomd does. \
             A value the label prints is never 0. Give the \
             barcode only when all its digits are readable, and the package weight as the portion '1 package'; give \
-            `photo`, the number of the photo that shows the product's front best (the food keeps it). Before \
-            creating, search by the brand alone and by the product's name in other words or languages too; never \
+            `photo`, the number of the photo that shows the product's front best, and `morePhotos`, its other photos (the \
+            nutrition label, the ingredients): the food keeps them. Before creating, search by the brand alone and by the product's name in other words or languages too; never \
             create a food that search_foods or find_barcode found, unless the user asks for a new one.
             - Correcting a food: when a product you found (by its barcode, or its brand and name) has values \
             that its label in a photo or a document shows wrong or missing (a database entry without protein, a \
@@ -328,7 +328,9 @@ public final class DiaryPrompts {
             and name; the user's own foods come first) and add it with `add_ingredient`. A packaged product that is \
             not found but whose nutrition label a photo or a document shows (a document is the text of a PDF the \
             user added, e.g. a restaurant's nutrition table: take the item's row as printed, per serving with \
-            perGrams the serving's weight): create it with `create_food` first. A found food whose name is too short or poor for what it is (a database entry \
+            perGrams the serving's weight): create it with `create_food` first, with `photo` (the number of the photo that shows the \
+            product's front best) and `morePhotos` (its other photos: the nutrition label, the ingredients), so the food \
+            keeps them; a document has no photo. A found food whose name is too short or poor for what it is (a database entry \
             called just 'Bread' for a branded loaf, capitals, codes, a cut-off name): rename it with `rename_food`, \
             from the package's name or the user's words, so that the user finds it again; never a name that is fine.
             - Amounts: the number a scale in a photo shows, the user's words, or a count of the food's portions (2 \
