@@ -106,4 +106,22 @@ import NomdProtocol
         let last = URLComponents(url: fake.requests[3].url!, resolvingAgainstBaseURL: false)!.queryItems?.first { $0.name == "turn" }?.value
         #expect(last != nil && last != turns[0])
     }
+
+    @Test func anOfferIsLookedAtAndAccepted() async throws {
+        let fake = FakeServer()
+        let share = #"{"id":"s1","kind":"recipe","status":"pending","name":"Soup","person":{"login":"anna","name":"Anna"},"update":false}"#
+        fake.on("GET", "/api/v1/shares", 200, #"{"received":[\#(share)],"sent":[],"people":[{"login":"anna","name":"Anna"}]}"#)
+        fake.on("GET", "/api/v1/shares/s1", 200, #"{"share":\#(share),"perUnit":false,"nutrients":[],"parts":[{"name":"Leek","amount":200,"perUnit":false,"copied":true}],"copied":1}"#)
+        fake.on("POST", "/api/v1/shares/s1/accept", 200, #"{"food":"f9"}"#)
+        let store = MemoryCredentialStore()
+        let client = NomdClient(server: server, store: store, transport: fake)
+        await client.useKey("k")
+        let shares = try await client.shares()
+        #expect(shares.received.first?.person.name == "Anna")
+        let look = try await client.lookAtShare("s1")
+        #expect(look.parts.first?.copied == true)
+        #expect(look.mine == nil)
+        #expect(try await client.acceptShare("s1", ShareAccept(update: true)).food == "f9")
+        #expect(fake.requests.last?.httpMethod == "POST")
+    }
 }

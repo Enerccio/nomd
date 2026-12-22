@@ -384,4 +384,11 @@ public final class NomdCssStyles {
     public static final String NUTRIENT_DETAILS_OPENS = "nutrient-details-opens";
     public static final String NUTRIENT_SOURCES_DIALOG = "nutrient-sources-dialog";
     public static final String NUTRIENT_SOURCES_TOTAL = "nutrient-sources-total";
+    public static final String SHARING_PART = "sharing-part";
+    public static final String SHARE_LIST = "share-list";
+    public static final String SHARE_ROW = "share-row";
+    public static final String SHARE_TEXT = "share-text";
+    public static final String SHARE_NOTE = "share-note";
+    public static final String SHARE_MESSAGE = "share-message";
+    public static final String SHARE_MEAL = "share-meal";
 }

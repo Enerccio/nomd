@@ -66,7 +66,12 @@ public class UserDataChanges {
         changed(owner.getId(), UI.getCurrent());
     }
 
-    static void changed(long userId, Object origin) {
+    /**
+     * Tells of a change of the user's data that no entity of theirs says (another user offered them something).
+     *
+     * @param origin the page that made it, not told; {@code null} for none
+     */
+    public static void changed(long userId, Object origin) {
         if (!TransactionSynchronizationManager.isSynchronizationActive()) {
             tell(Set.of(userId), origin);
             return;

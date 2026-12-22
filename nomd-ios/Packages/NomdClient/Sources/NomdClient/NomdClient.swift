@@ -535,6 +535,36 @@ public actor NomdClient {
         let _: Done = try await call("DELETE", "/reviews/" + escaped(id), body: EmptyBody?.none)
     }
 
+    // MARK: sharing
+
+    /// The offers waiting for the user's answer, what they offered, and the people they shared with before.
+    public func shares() async throws -> Shares {
+        try await get("/shares")
+    }
+
+    /// Offers a food, a recipe or a meal to another user; a food offered to them before is offered again as it is now.
+    public func share(_ input: ShareInput) async throws -> Share {
+        try await call("POST", "/shares", body: input)
+    }
+
+    /// What accepting an offer would do.
+    public func lookAtShare(_ id: String) async throws -> ShareLook {
+        try await get("/shares/" + escaped(id))
+    }
+
+    public func acceptShare(_ id: String, _ accept: ShareAccept) async throws -> ShareAccepted {
+        try await call("POST", "/shares/" + escaped(id) + "/accept", body: accept)
+    }
+
+    public func declineShare(_ id: String) async throws {
+        let _: Done = try await call("POST", "/shares/" + escaped(id) + "/decline", body: EmptyBody?.none)
+    }
+
+    /// Takes back an offer of the user's, or an answered one off the list.
+    public func withdrawShare(_ id: String) async throws {
+        let _: Done = try await call("DELETE", "/shares/" + escaped(id), body: EmptyBody?.none)
+    }
+
     // MARK: bloodwork
 
     /// The markers a result can have: the catalog's and the user's own, by category.

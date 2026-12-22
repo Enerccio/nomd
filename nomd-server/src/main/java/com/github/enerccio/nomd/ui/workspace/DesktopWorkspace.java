@@ -24,6 +24,7 @@ import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.html.Div;
 import com.github.enerccio.llm.commons.utils.UIUtils;
 import com.vaadin.flow.component.Component;
+import com.vaadin.flow.component.HasComponents;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.orderedlayout.FlexComponent.Alignment;
@@ -79,6 +80,8 @@ public class DesktopWorkspace implements Workspace {
     private Component kitchenwarePartComponent;
     private final BloodworkPart bloodworkPart = new BloodworkPart(this);
     private Component bloodworkPartComponent;
+    private final SharingPart sharingPart = new SharingPart();
+    private Component sharingPartComponent;
     private Component statisticsPartComponent;
 
     private final UserPart userPart = new UserPart(this);
@@ -119,6 +122,8 @@ public class DesktopWorkspace implements Workspace {
                     @APILocals(name = "kitchenwareTab", type = Tab.class),
                     @APILocals(name = "bloodworkTab", type = Tab.class),
                     @APILocals(name = "statisticsTab", type = Tab.class),
+                    @APILocals(name = "sharingHeader", type = Component.class),
+                    @APILocals(name = "sharingTab", type = Tab.class),
                     @APILocals(name = "userTabHeader", type = HorizontalLayout.class),
                     @APILocals(name = "userNameSpan", type = Span.class),
                     @APILocals(name = "userTab", type = Tab.class),
@@ -146,6 +151,7 @@ public class DesktopWorkspace implements Workspace {
         supplementsPartComponent = supplementsPart.create();
         kitchenwarePartComponent = kitchenwarePart.create();
         bloodworkPartComponent = bloodworkPart.create();
+        sharingPartComponent = sharingPart.create();
         userPartComponent = userPart.create();
         aiPartComponent = aiPart.create();
         resourcesPartComponent = resourcesPart.create();
@@ -187,6 +193,13 @@ public class DesktopWorkspace implements Workspace {
         Tab statisticsTab = tabs.add(tabHeader(NM_L.LABEL_STATISTICS), statisticsPartComponent);
         tabToComponent.put(statisticsTab, statisticsPart);
         tabIds.put("statistics", statisticsTab);
+
+        // how many offers wait, beside the name
+        Component sharingHeader = tabHeader(NM_L.LABEL_SHARING);
+        ((HasComponents) sharingHeader).add(sharingPart.getBadge());
+        Tab sharingTab = tabs.add(sharingHeader, sharingPartComponent);
+        tabToComponent.put(sharingTab, sharingPart);
+        tabIds.put("sharing", sharingTab);
 
         HorizontalLayout userTabHeader = new HorizontalLayout();
         userTabHeader.setAlignItems(Alignment.CENTER);
@@ -602,6 +615,7 @@ public class DesktopWorkspace implements Workspace {
         supplementsPart.refresh();
         kitchenwarePart.refresh();
         bloodworkPart.refresh();
+        sharingPart.refresh();
         userPart.refresh();
         aiPart.refresh();
         resourcesPart.refresh();

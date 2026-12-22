@@ -36,6 +36,8 @@ the **Ingredients**, the **Final weight**, the **Portions**, and the label with 
 as last time": cook the copy, change what was different, weigh it, and the old recipe and the diary entries that use it stay as
 they were.
 
+**Share…** offers the recipe to another user of the server, see [Sharing](../sharing.md).
+
 ### Ingredients
 
 The ingredients are a table, in the order you want them:

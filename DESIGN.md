@@ -84,7 +84,7 @@ custom foods, recipes, biometrics. The MCP server is a thin layer that exposes t
 API and MCP cannot drift apart. Both are described in `nomd-protocol`.
 
 Built (the HTTP API): the routes are in `nomd-server`'s `api` package (`DiaryApi`, `FoodsApi`, `SupplementsApi`,
-`ProfileApi`, `AssistantApi`, `HealthApi`, registered by `NomdApi`), described by `nomd-protocol`'s `openapi.yaml` and its JSON
+`ProfileApi`, `AssistantApi`, `HealthApi`, `SharesApi`, registered by `NomdApi`), described by `nomd-protocol`'s `openapi.yaml` and its JSON
 Schemas, which `NomdApiTest` checks the answers against. They cover everything a phone user does without the web: the
 diary day (entries, exercise, measurements, supplement ticks, the budget, finishing, the note, the evaluation and the
 chat), foods (search, barcode, own foods with their photos, recipes with a preview), supplement stacks, kitchenware,
@@ -670,12 +670,16 @@ where SQL must query, sort or sum; everything else is an `@ExtendedAttribute`. E
   fat 30 %, ± 5 points; fiber 14 g per 1000 kcal; the lower limit warns once the day is finished), or warnings below and above an
   amount in grams (`NutrientWarning`); the API gives them in the day's `budget.macros`.
 
-Not built yet: lab results, household sharing of batches, aliases learned from use.
+- **FoodShare** (`food_shares`, V9): an offer of a food, a recipe or a meal to another user, owned by the sender: recipient,
+  the source food's uuid, status, kind, name, message and, until it is answered, a snapshot of the foods. **Food.sharedFrom**
+  (column) is the uuid of the food a copy was made of. See [Sharing between users](#sharing-between-users).
+
+Not built yet: household sharing of batches, aliases learned from use.
 
 ## Workspace
 
 The desktop workspace is the platform's navigation on the left (Dashboard, Diary, Recipes, Custom foods, Food database,
-Supplements, Kitchenware, Statistics, then the platform's Settings, Models, Resources, Trash) and the content on the right. **Built** (the sections' lists and a food's view).
+Supplements, Kitchenware, Bloodwork, Statistics, Sharing, then the platform's Settings, Models, Resources, Trash) and the content on the right. **Built** (the sections' lists and a food's view).
 Under the navigation: Admin (for administrators), the language with the **light / dark theme** switch beside it (the
 platform's `ThemeSwitch`, kept in the user's settings), Change password, Logout. **Admin** has the platform's tabs
 (Users, Database backups, Cleanup, Resource files, Jobs with the live page `/jobs`, GPUs, Update, API access,
@@ -1348,6 +1352,7 @@ tests, `mvn -Pswift`), `NomdClient` (the HTTP client, an actor; the session in t
 - **Foods**: search and own foods (with the advanced search and Find with AI), a food's page with its values and photo, new and edited own foods, recipes by weight
   (ingredients, final weight also in a container, portions, the server's preview); a missing ingredient is made from
   the ingredient picker, by hand or from label photos, and picked.
+- **Sharing** (More): offers to look at and answer, what the user shared, **Share…** on a food's page and a meal's menu.
 - **Statistics** (with the **Reviews** of weeks, months or days: asking for one, reading and deleting them), **Supplements** (stacks with days, time and items), **Kitchenware** (pieces with their weights and
   photos, from photos too) and the **weighing calculator**.
 - **Settings**: body and daily energy (the BMR equation, activity, the deficit or surplus); nutrient targets are
@@ -1606,9 +1611,24 @@ the user corrects.
 Shown at a glance on the day: water from drinks and food (the USDA water values), caffeine (already a Cronometer
 column), alcohol in grams and standard drinks. Fasting windows (Cronometer has them) are optional and off by default.
 
+### Sharing between users
+
+Built: a user offers a food, a recipe or a meal (diary entries) to another user of the server, who accepts or declines it, on the
+web (**Sharing** in the navigation), the iPhone (More → Sharing) and the API (`/shares`).
+
+- **What is accepted is a copy**, a food of the recipient's own. Nothing is shared live: neither side's later changes reach the
+  other. The offer holds a snapshot made when it is sent, so what the recipient looks at is what they get.
+- **Foods the recipient has are used, the others copied**: a database's food as it is (or their own version of it), a copy or the
+  original of an earlier share (`sharedFrom`), the same source and id, the same barcode, or the same name and brand with alike energy
+  and macronutrients. A recipe inside a recipe is matched by the link only, since two recipes of one name are rarely the same.
+- **An update is pushed by hand**: offering the same food to the same person again. The recipient puts it onto their copy (their
+  changes to it are lost, the days logged follow), adds it as a new food, or declines. Meals have no updates.
+- **The recipient is named by their login**; only people shared with before are suggested, so the server's users are not
+  listed to each other. Own nutrients are not copied.
+
 ### Household
 
-Several users of one server share recipes, batches and cookware when they want to: one pot of risotto, each person
+Recipes are given to each other as copies (see [Sharing between users](#sharing-between-users)). Not built: several users of one server share batches and cookware when they want to: one pot of risotto, each person
 logs their own grams from the same batch, and the batch's remaining weight counts both. Foods and diaries stay each
 user's own (the platform's ownership).
 
@@ -1707,7 +1727,7 @@ The rules are in `CLAUDE.md`. The model id is not written into commit messages, 
 9. **AI evaluation of the day** (done): the diary's Evaluate sends the day to the language model with the user's
    prompt templates and tools to look into foods and recipes, and keeps its comment on the day; the diary's chat
    (done) asks the same model anything about the diary.
-10. **Later**: receipts, household sharing, export to Cronometer CSV, the manual in the interface's other languages (English done). (The interface in the platform's nine languages,
+10. **Sharing** (done): foods, recipes and meals offered to other users of the server, see [Sharing between users](#sharing-between-users). **Later**: receipts, shared batches and cookware, export to Cronometer CSV, the manual in the interface's other languages (English done). (The interface in the platform's nine languages,
     web and iOS, is done: see [Translated names](#translated-names).)
 11. **Translated names** (done): food and exercise names come in the databases' language (mostly English). An
     administrator translates a whole database into a language (Admin → Food databases, see

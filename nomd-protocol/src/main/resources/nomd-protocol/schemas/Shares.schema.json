@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/Shares.schema.json",
+  "title": "Shares",
+  "description": "The offers to the user and the user's own.",
+  "type": "object",
+  "required": [
+    "received",
+    "sent",
+    "people"
+  ],
+  "properties": {
+    "received": {
+      "type": "array",
+      "items": {
+        "$ref": "Share.schema.json"
+      },
+      "description": "Waiting for the user's answer, the newest first; person is who offers."
+    },
+    "sent": {
+      "type": "array",
+      "items": {
+        "$ref": "Share.schema.json"
+      },
+      "description": "What the user offered, the newest first; person is whom."
+    },
+    "people": {
+      "type": "array",
+      "items": {
+        "$ref": "SharePerson.schema.json"
+      },
+      "description": "The users shared with before, to pick from; others are addressed by their login."
+    }
+  }
+}

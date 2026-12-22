@@ -66,6 +66,13 @@ public class Food extends ExtendableEntity {
     @Column(length = 36)
     private String basedOn;
 
+    /**
+     * The uuid of another user's food this one was copied from when the user accepted it: a weak link (that food may be
+     * gone, and nothing follows its changes), by which an update they send finds the copy. {@code null} for any other.
+     */
+    @Column(length = 36)
+    private String sharedFrom;
+
     @Fulltextable
     @ExtendedAttribute
     @Transient
@@ -190,6 +197,11 @@ public class Food extends ExtendableEntity {
     @ExtendedAttribute
     @Transient
     private String copiedFrom;
+
+    /** The name of the user who shared the food ({@link #sharedFrom}), as it was then. */
+    @ExtendedAttribute
+    @Transient
+    private String sharedBy;
 
     // --- deep frying: the oil is the recipe's ingredient marked as frying, its grams what the food took in ---
 
@@ -595,6 +607,22 @@ public class Food extends ExtendableEntity {
 
     public void setBasedOn(String basedOn) {
         this.basedOn = basedOn;
+    }
+
+    public String getSharedFrom() {
+        return sharedFrom;
+    }
+
+    public void setSharedFrom(String sharedFrom) {
+        this.sharedFrom = sharedFrom;
+    }
+
+    public String getSharedBy() {
+        return sharedBy;
+    }
+
+    public void setSharedBy(String sharedBy) {
+        this.sharedBy = sharedBy;
     }
 
     public String getCopiedFrom() {

@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/Share.schema.json",
+  "title": "Share",
+  "description": "A food, a recipe or a meal one user offers another.",
+  "type": "object",
+  "required": [
+    "id",
+    "kind",
+    "status",
+    "name",
+    "person",
+    "update"
+  ],
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "food",
+        "recipe",
+        "supplement",
+        "meal"
+      ]
+    },
+    "status": {
+      "type": "string",
+      "description": "Only a pending offer can be accepted or declined.",
+      "enum": [
+        "pending",
+        "accepted",
+        "declined"
+      ]
+    },
+    "name": {
+      "type": "string"
+    },
+    "person": {
+      "$ref": "SharePerson.schema.json"
+    },
+    "message": {
+      "type": "string",
+      "description": "What the user who offers it wrote."
+    },
+    "update": {
+      "type": "boolean",
+      "description": "The recipient accepted the food before: this is its newer version."
+    },
+    "sent": {
+      "type": "string",
+      "description": "When it was offered last.",
+      "format": "date-time"
+    },
+    "answered": {
+      "type": "string",
+      "description": "When it was accepted or declined.",
+      "format": "date-time"
+    },
+    "food": {
+      "type": "string",
+      "description": "Of an offer the user made: the id of their food, none for a meal. Offering it again sends an update."
+    },
+    "changed": {
+      "type": "boolean",
+      "description": "Of an offer the user made: their food changed since."
+    }
+  }
+}

@@ -45,4 +45,16 @@ public interface FoodRepository extends ExtendableRepository<Food> {
     /** The user's own versions of shared foods (with {@code basedOn}), not deleted. */
     List<Food> findVersions(User user) throws Exception;
 
+    /**
+     * The user's own foods that are one of these foods or were copied from one of them when it was shared, not deleted,
+     * the newest first.
+     */
+    List<Food> findSame(User user, java.util.Collection<String> uuids) throws Exception;
+
+    /**
+     * The food apart from the transaction, for changing it as a page does: what is stored can still be compared with it.
+     * {@code null} when there is none.
+     */
+    Food findDetached(long id) throws Exception;
+
 }

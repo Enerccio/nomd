@@ -23,6 +23,8 @@ public final class AppModel {
     public private(set) var loggingIn = false
     /// Bumped when the diary should load again (an entry was logged elsewhere).
     public private(set) var diaryVersion = 0
+    /// How many foods, recipes and meals other users offer, waiting for an answer (the badge of More).
+    public var offersWaiting = 0
     /// The day the diary shows, and the server's today when it showed it (see `diaryDay(today:)`).
     public private(set) var diaryShown: String?
     private var diaryShownToday: String?
@@ -316,6 +318,12 @@ public final class AppModel {
 
     public func metric(_ code: String) -> Metric? {
         catalog?.metrics.first { $0.code == code }
+    }
+
+    /// Asks how many offers wait; a server that can't say (no connection, an older one) changes nothing.
+    public func countOffers() async {
+        guard let client, signedIn, let shares = try? await client.shares() else { return }
+        offersWaiting = shares.received.count
     }
 
     // MARK: errors

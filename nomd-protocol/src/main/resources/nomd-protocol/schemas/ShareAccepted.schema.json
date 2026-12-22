@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/ShareAccepted.schema.json",
+  "title": "ShareAccepted",
+  "description": "What accepting an offer made.",
+  "type": "object",
+  "properties": {
+    "food": {
+      "type": "string",
+      "description": "The id of the user's food or recipe made or changed."
+    },
+    "day": {
+      "type": "string",
+      "description": "The day a meal was logged on.",
+      "format": "date"
+    }
+  }
+}

@@ -34,6 +34,7 @@ struct DiaryView: View {
         case chat
         case search
         case copy(entries: [String], group: String)
+        case share(entries: [String], name: String)
         /// A group of foods of a meal: a new one starting with the entries chosen, or the group of the key.
         case bundle(group: String, key: String?, chosen: [String], name: String)
 
@@ -48,6 +49,7 @@ struct DiaryView: View {
             case .chat: "chat"
             case .search: "search"
             case .copy(let entries, _): "copy-" + entries.joined(separator: ",")
+            case .share(let entries, _): "share-" + entries.joined(separator: ",")
             case .bundle(_, let key, let chosen, _): "bundle-" + (key ?? chosen.joined(separator: ","))
             }
         }
@@ -465,6 +467,11 @@ struct DiaryView: View {
     private func groupMenu(_ entries: [DiaryEntry], group: String, groups: [MealGroup]) -> some View {
         Menu {
             copyMenu(entries.map(\.id), group: group, groups: groups)
+            Button {
+                sheet = .share(entries: entries.map(\.id), name: groups.first { $0.key == group }?.name ?? group)
+            } label: {
+                Label("Share…", systemImage: "person.2")
+            }
         } label: {
             Image(systemName: "ellipsis.circle")
         }
@@ -583,6 +590,8 @@ struct DiaryView: View {
             DiarySearchView(groups: diary.map { self.groups($0) } ?? []) { found in self.day = found }
         case .copy(let entries, let group):
             CopyEntriesView(entries: entries, day: day, group: group, groups: groups)
+        case .share(let entries, let name):
+            ShareView(name: name, entries: entries)
         case .bundle(let group, let key, let chosen, let name):
             BundleEditView(day: day, meal: (diary?.entries ?? []).filter { ($0.mealGroup ?? "") == group && $0.fromStack != true },
                            key: key, original: chosen, chosen: Set(chosen), name: name, originalName: name)

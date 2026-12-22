@@ -27,6 +27,7 @@ import com.github.enerccio.nomd.domain.service.ExerciseService;
 import com.github.enerccio.nomd.domain.service.FoodService;
 import com.github.enerccio.nomd.domain.service.SupplementStackService;
 import com.github.enerccio.nomd.loc.NM_L;
+import com.github.enerccio.nomd.ui.workspace.sharing.ShareDialog;
 import com.github.enerccio.nomd.ui.NomdCssStyles;
 import com.github.enerccio.nomd.ui.components.food.NutrientFormat;
 import com.vaadin.flow.component.Component;
@@ -1170,6 +1171,7 @@ public class DiaryTable extends Div {
                     @APILocals(name = "group", type = String.class),
                     @APILocals(name = "paste", type = GridMenuItem.class),
                     @APILocals(name = "pastePlanned", type = GridMenuItem.class),
+                    @APILocals(name = "share", type = GridMenuItem.class),
                     @APILocals(name = "breakDown", type = GridMenuItem.class),
                     @APILocals(name = "replace", type = GridMenuItem.class),
                     @APILocals(name = "delete", type = GridMenuItem.class)})
@@ -1231,6 +1233,8 @@ public class DiaryTable extends Div {
         GridMenuItem<Row> pastePlanned = menu.addItem(loc.getValue(NM_L.LABEL_PASTE_PLANNED), e -> paste(group, true));
         pastePlanned.setEnabled(!clipboard.isEmpty() && !completed);
         pastePlanned.setVisible(!ahead);
+        GridMenuItem<Row> share = menu.addItem(loc.getValue(NM_L.LABEL_SHARE_WITH_USER), e -> new ShareDialog(entries).open());
+        share.setEnabled(!entries.isEmpty());
         addBundleItems(menu, row, entries);
         GridMenuItem<Row> breakDown = menu.addItem(loc.getValue(NM_L.LABEL_BREAK_DOWN), e -> breakDown(row));
         breakDown.setEnabled(row != null && row.kind == Kind.ENTRY && row.food.isRecipe() && row.grams != null

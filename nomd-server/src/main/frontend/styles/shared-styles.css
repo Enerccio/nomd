@@ -2450,3 +2450,53 @@
 .food-finder-results.diary-search-results {
     height: 30vh;
 }
+
+.sharing-part {
+    display: flex;
+    flex-direction: column;
+    gap: var(--lumo-space-s);
+    max-width: 48em;
+    height: 100%;
+    padding: var(--lumo-space-m);
+    box-sizing: border-box;
+}
+
+.share-list {
+    display: flex;
+    flex-direction: column;
+    flex: none;
+    margin-bottom: var(--lumo-space-m);
+}
+
+.share-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--lumo-space-s);
+    padding: var(--lumo-space-s) 0;
+    border-bottom: 1px solid var(--lumo-contrast-10pct);
+}
+
+.share-text {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 14em;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.share-note {
+    color: var(--lumo-secondary-text-color);
+    font-size: var(--lumo-font-size-s);
+}
+
+.share-message {
+    white-space: pre-wrap;
+}
+
+.share-meal {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--lumo-space-s) var(--lumo-space-m);
+}

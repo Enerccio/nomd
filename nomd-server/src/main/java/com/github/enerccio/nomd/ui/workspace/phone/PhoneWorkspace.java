@@ -20,6 +20,7 @@ import com.github.enerccio.nomd.ui.workspace.Workspace;
 import com.github.enerccio.nomd.ui.workspace.WorkspaceComponent;
 import com.github.enerccio.nomd.ui.workspace.parts.DiaryPart;
 import com.github.enerccio.nomd.ui.workspace.parts.ResourcesPart;
+import com.github.enerccio.nomd.ui.workspace.parts.SharingPart;
 import com.github.enerccio.nomd.ui.workspace.phone.parts.*;
 import com.github.enerccio.llm.commons.utils.UIUtils;
 import com.vaadin.flow.component.Component;
@@ -55,6 +56,7 @@ public class PhoneWorkspace implements Workspace {
     private User currentUser;
 
     private final DiaryPart diaryPart = new DiaryPart(this);
+    private final SharingPart sharingPart = new SharingPart();
     private final PhoneSettingsPart settingsPart = new PhoneSettingsPart(this);
     private final PhoneAIPart aiPart = new PhoneAIPart(this);
     private final ResourcesPart resourcesPart = new ResourcesPart(this);
@@ -96,6 +98,8 @@ public class PhoneWorkspace implements Workspace {
         tabs.setWidthFull();
 
         addTab("diary", NM_L.LABEL_DIARY, diaryPart);
+        addTab("sharing", NM_L.LABEL_SHARING, sharingPart);
+        tabIds.get("sharing").add(sharingPart.getBadge());
         addTab("settings", NM_L.LABEL_SETTINGS, settingsPart);
         addTab("models", NM_L.LABEL_MODELS, aiPart);
         addTab("resources", NM_L.LABEL_RESOURCES, resourcesPart);
@@ -206,6 +210,7 @@ public class PhoneWorkspace implements Workspace {
     @Override
     public void refresh() throws Exception {
         diaryPart.refresh();
+        sharingPart.refresh();
         settingsPart.refresh();
         aiPart.refresh();
         resourcesPart.refresh();

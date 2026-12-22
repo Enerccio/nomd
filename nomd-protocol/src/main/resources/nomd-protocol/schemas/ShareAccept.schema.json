@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/ShareAccept.schema.json",
+  "title": "ShareAccept",
+  "description": "Accepts an offer.",
+  "type": "object",
+  "properties": {
+    "update": {
+      "type": "boolean",
+      "description": "A food or recipe: put it onto the user's copy from before (the user's own changes to it are lost); without it a new one is made."
+    },
+    "day": {
+      "type": "string",
+      "description": "A meal: the day it is logged on (required).",
+      "format": "date"
+    },
+    "mealGroup": {
+      "type": "string",
+      "description": "A meal: the key of the diary group, none for Other."
+    },
+    "planned": {
+      "type": "boolean",
+      "description": "A meal: food the user means to eat (always on a day ahead)."
+    }
+  }
+}

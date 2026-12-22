@@ -173,6 +173,10 @@ its grams; a supplement's entries keep the values they were logged with.
 **Delete** sends the food to the [trash](../trash.md) after you confirm. The days it is logged on still count it, and your
 recipes keep it as an ingredient; to move those to another food, merge it instead.
 
+## Sharing
+
+**Share…** at the top offers the food to another user of the server, who gets a copy of their own; see [Sharing](../sharing.md).
+
 ## Foods from photos
 
 **Foods from photos** (in the list) makes the foods of packages you have at hand by looking at them, or of the items a

@@ -47,6 +47,7 @@ nomd has four parts.
 | Back up your diary, move it to another server | [Your data](diary/import-export.md) |
 | See today at a glance | [Dashboard](dashboard.md) |
 | See how your weeks and months went | [Statistics](statistics.md) |
+| Give a recipe, a food or a meal to another user | [Sharing](sharing.md) |
 
 ## Where to start
 
@@ -74,6 +75,7 @@ food database.
 | [Bloodwork](bloodwork.md) | Your blood tests, their markers over time |
 | [Dashboard](dashboard.md) | Today at a glance |
 | [Statistics](statistics.md) | Graphs over time |
+| [Sharing](sharing.md) | Foods, recipes and meals users offer each other |
 | [Settings](settings.md) | Your profile, diary, labels and targets |
 | [Language models](language-models.md) | Connecting and choosing models |
 | [Trash](trash.md) | Restoring what you deleted |

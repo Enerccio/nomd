@@ -142,7 +142,7 @@ A food opens to its page: the name, brand and category, the macronutrients, the 
 (the main ones, then **All nutrients**), notes, barcodes and where the values come from. The **+** at the top, and **Log** at the bottom, log it (to the day the diary is on: today, or the day
 you left the diary on, so you can log tomorrow's meals ahead). Also at the bottom: **Change** (a food of yours), **Edit for me** on a food of a database
 (**My version** once you have one; see [Edit for me](../foods/food-database.md#edit-for-me)), which makes your own version and opens its
-editor, **Back to the original** on that version, **Duplicate** (**Copy as my own** for a food of a database) and **Delete**, which asks first (the food goes to the [trash](../trash.md)).
+editor, **Back to the original** on that version, **Duplicate** (**Copy as my own** for a food of a database), **Share…** (a food of yours, see [Sharing](#sharing)) and **Delete**, which asks first (the food goes to the [trash](../trash.md)).
 
 - **A food's editor** has **Name**, **Brand**, **Category**, **Unit** and **Weight of one unit** (supplements), **Barcodes**, the **Photos** (the first is the food's photo; **Add photos** adds the label or the ingredients, the cross takes one off; the food's page shows them all, a tap opens one large), the **Portions** (a name and its grams, a count for a dish, or for a supplement how many units it is; **Add a portion**, a row left empty is not saved; the default),
   and the **Values per 100 g** (per unit for a supplement), with **All nutrients** for the rest. Write the label's values; an empty field is not known, which is not 0. **Label** (Europe or USA, remembered) says how the carbohydrates are typed: on a European label they are without fiber, as the package prints them, and nomd adds the fiber (see [Entering the values](../foods/custom-foods.md#entering-the-values)); on a US label they are the total. A food whose European carbohydrates still lack the fiber says so under its nutrients.
@@ -158,6 +158,16 @@ editor, **Back to the original** on that version, **Duplicate** (**Copy as my ow
   use-by day, the **Container**, **Kept in**, **Made on** and **Keeps for** (saved as you change them), **Gauge with AI** (the chat
   opens asking how long it keeps; tell it how it was cooked or that it went into the freezer), **Weigh what is left**, **Eaten up**
   and **Thrown away**.
+
+## Sharing
+
+**More → Sharing** has the foods, recipes and meals other users of the server offer you, and those you offered; the number of offers
+waiting is on **More**. A tap on an offer shows its values and foods, then **Accept** (a meal: the **Day**, the **Meal**,
+**Planned** and **Add to the diary**), **Update mine** or **Add as new** for a newer version of what you have, or **Decline**. Swipe
+something you shared to the left to **Withdraw** or **Remove** it; **Send update** is on what you changed since.
+
+To offer one, **Share…** is at the bottom of a food's or recipe's page, and in the **…** menu of a meal of the diary. See
+[Sharing](../sharing.md).
 
 ## Statistics
 

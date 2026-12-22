@@ -33,6 +33,7 @@ public struct RootView: View {
                 await model.loadCatalog()
             }
             if model.signedIn {
+                await model.countOffers()
                 model.health.startObserving()
                 await model.health.syncIfDue()
             }
@@ -41,6 +42,7 @@ public struct RootView: View {
             if phase == .active && model.signedIn {
                 Task {
                     await model.sendWaiting()
+                    await model.countOffers()
                     await model.health.syncIfDue()
                 }
             }
@@ -61,6 +63,7 @@ struct MainView: View {
                 .tabItem { Label("Statistics", systemImage: "chart.xyaxis.line") }
             MoreView()
                 .tabItem { Label("More", systemImage: "ellipsis.circle") }
+                .badge(model.offersWaiting)
         }
     }
 }
@@ -79,6 +82,10 @@ struct MoreView: View {
                     NavigationLink { WeighView() } label: { Label("Weighing calculator", systemImage: "scalemass") }
                     NavigationLink { StoredFoodView() } label: { Label("Stored food", systemImage: "refrigerator") }
                     NavigationLink { BloodworkView() } label: { Label("Bloodwork", systemImage: "drop") }
+                }
+                Section {
+                    NavigationLink { SharingView() } label: { Label("Sharing", systemImage: "person.2") }
+                        .badge(model.offersWaiting)
                 }
                 Section {
                     NavigationLink { ProfileView() } label: { Label("Body and daily energy", systemImage: "figure") }

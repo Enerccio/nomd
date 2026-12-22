@@ -434,6 +434,22 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_SKIP_MEAL, "この食事を抜く");
         setValue(NM_L.LABEL_PLAN_TO_SKIP, "この食事を抜く予定にする");
         setValue(NM_L.LABEL_DO_NOT_SKIP, "この食事を抜かない");
+        setValue(NM_L.LABEL_SHARE_WITH_USER, "共有…");
+        setValue(NM_L.LABEL_SHARING, "共有");
+        setValue(NM_L.LABEL_SHARE_WITH, "共有相手");
+        setValue(NM_L.LABEL_SHARE_MESSAGE, "メッセージ");
+        setValue(NM_L.LABEL_OFFER, "提案する");
+        setValue(NM_L.LABEL_SEND_UPDATE, "更新を送る");
+        setValue(NM_L.LABEL_WITHDRAW, "取り下げる");
+        setValue(NM_L.LABEL_LOOK_AT_OFFER, "見る");
+        setValue(NM_L.LABEL_ACCEPT_OFFER, "受け入れる");
+        setValue(NM_L.LABEL_DECLINE, "断る");
+        setValue(NM_L.LABEL_UPDATE_MINE, "自分のものを更新");
+        setValue(NM_L.LABEL_ADD_AS_NEW, "新しく追加");
+        setValue(NM_L.LABEL_OFFERED_TO_YOU, "あなたへの提案");
+        setValue(NM_L.LABEL_SHARED_BY_YOU, "あなたが共有");
+        setValue(NM_L.LABEL_MEAL, "食事");
+        setValue(NM_L.LABEL_SHARE_UPDATE, "更新");
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "アンインストール済み");
         setValue(NM_L.ENUM_BUNDLE_STATE_INSTALLED, "インストール済み");
         setValue(NM_L.ENUM_BUNDLE_STATE_RESOLVED, "解決済み");
@@ -753,6 +769,10 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.ENUM_ASSISTANT_TASK_FOOD_LOG, "写真や言葉からの記録");
         setValue(NM_L.ENUM_ASSISTANT_TASK_FOOD_FINDER, "自分の食品の検索");
         setValue(NM_L.ENUM_ASSISTANT_TASK_STORAGE, "レシピの保存");
+        setValue(NM_L.ENUM_SHARE_KIND_MEAL, "食事");
+        setValue(NM_L.ENUM_SHARE_STATUS_PENDING, "返事待ち");
+        setValue(NM_L.ENUM_SHARE_STATUS_ACCEPTED, "受け入れ済み");
+        setValue(NM_L.ENUM_SHARE_STATUS_DECLINED, "辞退");
 
         // --- ERROR ---
         setValue(NM_L.ERROR_EXTENSION_INSTALL_FAILED, "拡張機能の読み込みに失敗しました：%s");
@@ -810,6 +830,8 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.ERROR_SOURCE_NEEDS_URL, "SearXNG にはアドレスが必要です");
         setValue(NM_L.ERROR_SOURCE_NEEDS_KEY, "このソースには API キーが必要です");
         setValue(NM_L.ERROR_SOURCE_NEEDS_ENGINE, "Google には検索エンジンの ID が必要です");
+        setValue(NM_L.ERROR_NO_SUCH_USER, "このログイン名の他のユーザーはいません");
+        setValue(NM_L.ERROR_OFFER_GONE, "この提案はもう返事を待っていません");
 
         // --- MSG ---
         setValue(NM_L.MSG_EXTENSION_INSTALLED_SUCCESS, "拡張機能を読み込みました。");
@@ -1149,6 +1171,24 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_MASS_CHANGED, "%d 件のレシピを変更しました。");
         setValue(NM_L.MSG_EATEN_UP_TAG, "食べ切った");
         setValue(NM_L.MSG_TASK_MODELS_HINT, "機能ごとに別のモデルを使えます。空欄: 既定のモデル。");
+        setValue(NM_L.MSG_SHARE_HINT, "受け入れると、今の状態のコピー（値、分量、メモ、写真、レシピは材料も）が相手のものになります。相手がすでに持っている食品はそれが使われます。その後の変更は、更新を送るまで相手のコピーに入りません。");
+        setValue(NM_L.MSG_SHARE_MEAL_HINT, "相手が自分の日記の日と食事を選びます。持っていない食品やレシピは相手のものとしてコピーされます。");
+        setValue(NM_L.MSG_SHARE_LOGIN_HINT, "このサーバーでの相手のログイン名");
+        setValue(NM_L.MSG_SHARE_SENT, "%s に提案しました");
+        setValue(NM_L.MSG_SHARING_HINT, "このサーバーのユーザー同士で提案し合う食品・レシピ・食事です。食品やレシピはそのページから、食事は日記のメニューから共有します。");
+        setValue(NM_L.MSG_NOTHING_OFFERED, "返事を待っているものはありません。");
+        setValue(NM_L.MSG_NOTHING_SHARED, "まだ何も共有していません。");
+        setValue(NM_L.MSG_OFFER_FROM, "%s から");
+        setValue(NM_L.MSG_OFFER_TO, "%s へ");
+        setValue(NM_L.MSG_OFFER_MINE, "あなたのもの: %s");
+        setValue(NM_L.MSG_OFFER_COPIED, "あなたの食品に追加されます");
+        setValue(NM_L.MSG_OFFER_UPDATES, "このコピーを持っています: %s。「自分のものを更新」はこの版に置き換えます。自分の変更は失われ、記録した日の値も変わります。「新しく追加」なら今のものはそのままです。");
+        setValue(NM_L.MSG_OFFER_SAME, "同じと思われる食品があります: %s");
+        setValue(NM_L.MSG_OFFER_ADDED, "%s があなたの食品に加わりました");
+        setValue(NM_L.MSG_OFFER_UPDATED, "%s を更新しました");
+        setValue(NM_L.MSG_OFFER_LOGGED, "%s を日記に入れました");
+        setValue(NM_L.MSG_SHARED_BY, "%s が共有");
+        setValue(NM_L.MSG_CHANGED_SINCE_SHARED, "共有後に変更あり");
         setValue(NM_L.DESC_USERNAME, "あなたの名前：アカウントの氏名。ない場合はログイン名。");
         setValue(NM_L.DESC_LANGUAGE, "インターフェースの言語。回答に使う言語です。");
         setValue(NM_L.DESC_TODAY, "今日の日付。");

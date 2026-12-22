@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/ShareLook.schema.json",
+  "title": "ShareLook",
+  "description": "What accepting an offer would do.",
+  "type": "object",
+  "required": [
+    "share",
+    "perUnit",
+    "nutrients",
+    "parts",
+    "copied"
+  ],
+  "properties": {
+    "share": {
+      "$ref": "Share.schema.json"
+    },
+    "perUnit": {
+      "type": "boolean",
+      "description": "The values are per unit (a supplement)."
+    },
+    "brand": {
+      "type": "string"
+    },
+    "unitName": {
+      "type": "string"
+    },
+    "notes": {
+      "type": "string"
+    },
+    "finalWeight": {
+      "type": "number",
+      "description": "What a recipe weighed cooked, grams."
+    },
+    "nutrients": {
+      "type": "array",
+      "items": {
+        "$ref": "NutrientValue.schema.json"
+      },
+      "description": "Per 100 g (per unit); of all of a meal."
+    },
+    "parts": {
+      "type": "array",
+      "items": {
+        "$ref": "SharePart.schema.json"
+      },
+      "description": "A recipe's ingredients or a meal's foods."
+    },
+    "copied": {
+      "type": "integer",
+      "description": "How many foods are copied to the user's besides the one offered."
+    },
+    "mine": {
+      "$ref": "FoodSummary.schema.json",
+      "description": "The user's copy from before, which accepting with update changes."
+    },
+    "same": {
+      "$ref": "FoodSummary.schema.json",
+      "description": "Another food of the user that looks the same as the one offered."
+    }
+  }
+}

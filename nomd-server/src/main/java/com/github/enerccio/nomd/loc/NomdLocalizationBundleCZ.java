@@ -434,6 +434,22 @@ public class NomdLocalizationBundleCZ extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_SKIP_MEAL, "Vynechat jídlo");
         setValue(NM_L.LABEL_PLAN_TO_SKIP, "Naplánovat vynechání jídla");
         setValue(NM_L.LABEL_DO_NOT_SKIP, "Nevynechat jídlo");
+        setValue(NM_L.LABEL_SHARE_WITH_USER, "Sdílet…");
+        setValue(NM_L.LABEL_SHARING, "Sdílení");
+        setValue(NM_L.LABEL_SHARE_WITH, "Sdílet s");
+        setValue(NM_L.LABEL_SHARE_MESSAGE, "Zpráva");
+        setValue(NM_L.LABEL_OFFER, "Nabídnout");
+        setValue(NM_L.LABEL_SEND_UPDATE, "Poslat aktualizaci");
+        setValue(NM_L.LABEL_WITHDRAW, "Stáhnout zpět");
+        setValue(NM_L.LABEL_LOOK_AT_OFFER, "Prohlédnout");
+        setValue(NM_L.LABEL_ACCEPT_OFFER, "Přijmout");
+        setValue(NM_L.LABEL_DECLINE, "Odmítnout");
+        setValue(NM_L.LABEL_UPDATE_MINE, "Aktualizovat moje");
+        setValue(NM_L.LABEL_ADD_AS_NEW, "Přidat jako nové");
+        setValue(NM_L.LABEL_OFFERED_TO_YOU, "Nabídnuto vám");
+        setValue(NM_L.LABEL_SHARED_BY_YOU, "Sdíleno vámi");
+        setValue(NM_L.LABEL_MEAL, "Jídlo");
+        setValue(NM_L.LABEL_SHARE_UPDATE, "Aktualizace");
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Odinstalováno");
         setValue(NM_L.ENUM_BUNDLE_STATE_INSTALLED, "Nainstalováno");
         setValue(NM_L.ENUM_BUNDLE_STATE_RESOLVED, "Vyřešeno");
@@ -753,6 +769,10 @@ public class NomdLocalizationBundleCZ extends TextBundleBase<NM_L> {
         setValue(NM_L.ENUM_ASSISTANT_TASK_FOOD_LOG, "Zápis z fotek a slov");
         setValue(NM_L.ENUM_ASSISTANT_TASK_FOOD_FINDER, "Hledání vašich potravin");
         setValue(NM_L.ENUM_ASSISTANT_TASK_STORAGE, "Uskladnění receptů");
+        setValue(NM_L.ENUM_SHARE_KIND_MEAL, "Jídlo");
+        setValue(NM_L.ENUM_SHARE_STATUS_PENDING, "Čeká na odpověď");
+        setValue(NM_L.ENUM_SHARE_STATUS_ACCEPTED, "Přijato");
+        setValue(NM_L.ENUM_SHARE_STATUS_DECLINED, "Odmítnuto");
 
         // --- ERROR ---
         setValue(NM_L.ERROR_EXTENSION_INSTALL_FAILED, "Rozšíření se nepodařilo načíst: %s");
@@ -810,6 +830,8 @@ public class NomdLocalizationBundleCZ extends TextBundleBase<NM_L> {
         setValue(NM_L.ERROR_SOURCE_NEEDS_URL, "SearXNG potřebuje svou adresu");
         setValue(NM_L.ERROR_SOURCE_NEEDS_KEY, "Tento zdroj potřebuje klíč API");
         setValue(NM_L.ERROR_SOURCE_NEEDS_ENGINE, "Google potřebuje ID vyhledávače");
+        setValue(NM_L.ERROR_NO_SUCH_USER, "S tímto přihlašovacím jménem tu není žádný jiný uživatel");
+        setValue(NM_L.ERROR_OFFER_GONE, "Tato nabídka už na odpověď nečeká");
 
         // --- MSG ---
         setValue(NM_L.MSG_EXTENSION_INSTALLED_SUCCESS, "Rozšíření bylo úspěšně načteno.");
@@ -1149,6 +1171,24 @@ public class NomdLocalizationBundleCZ extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_MASS_CHANGED, "Změněno receptů: %d.");
         setValue(NM_L.MSG_EATEN_UP_TAG, "snědené");
         setValue(NM_L.MSG_TASK_MODELS_HINT, "Každá funkce se může ptát vlastního modelu. Prázdné: výchozí model.");
+        setValue(NM_L.MSG_SHARE_HINT, "Po přijetí dostane kopii v dnešní podobě: hodnoty, porce, poznámky a fotky, recept i s ingrediencemi. Potraviny, které už má, se použijí. Vaše pozdější změny se do kopie dostanou, až když pošlete aktualizaci.");
+        setValue(NM_L.MSG_SHARE_MEAL_HINT, "Vybere si den a jídlo svého deníku. Potraviny a recepty, které nemá, se zkopírují mezi její nebo jeho.");
+        setValue(NM_L.MSG_SHARE_LOGIN_HINT, "Přihlašovací jméno na tomto serveru");
+        setValue(NM_L.MSG_SHARE_SENT, "Nabídnuto: %s");
+        setValue(NM_L.MSG_SHARING_HINT, "Potraviny, recepty a jídla, která si uživatelé tohoto serveru nabízejí. Sdílejte je z jejich stránky, jídlo z nabídky deníku.");
+        setValue(NM_L.MSG_NOTHING_OFFERED, "Nic nečeká na vaši odpověď.");
+        setValue(NM_L.MSG_NOTHING_SHARED, "Zatím jste nic nesdíleli.");
+        setValue(NM_L.MSG_OFFER_FROM, "Od: %s");
+        setValue(NM_L.MSG_OFFER_TO, "Pro: %s");
+        setValue(NM_L.MSG_OFFER_MINE, "Vaše: %s");
+        setValue(NM_L.MSG_OFFER_COPIED, "Přidá se k vašim potravinám");
+        setValue(NM_L.MSG_OFFER_UPDATES, "Máte jeho kopii: %s. „Aktualizovat moje“ ji nahradí touto verzí: vaše vlastní změny se ztratí a dny, kdy jste ji zapsali, se přepočítají. „Přidat jako nové“ nechá vaši, jak je.");
+        setValue(NM_L.MSG_OFFER_SAME, "Máte potravinu, která vypadá stejně: %s");
+        setValue(NM_L.MSG_OFFER_ADDED, "%s je teď mezi vašimi potravinami");
+        setValue(NM_L.MSG_OFFER_UPDATED, "%s je aktualizováno");
+        setValue(NM_L.MSG_OFFER_LOGGED, "%s je ve vašem deníku");
+        setValue(NM_L.MSG_SHARED_BY, "Sdílí %s");
+        setValue(NM_L.MSG_CHANGED_SINCE_SHARED, "Od sdílení změněno");
         setValue(NM_L.DESC_USERNAME, "Vaše jméno: celé jméno účtu, jinak přihlašovací jméno.");
         setValue(NM_L.DESC_LANGUAGE, "Jazyk rozhraní, ve kterém se má odpovídat.");
         setValue(NM_L.DESC_TODAY, "Dnešní datum.");

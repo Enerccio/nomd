@@ -241,6 +241,7 @@ struct FoodDetailView: View {
     @State private var food: Food?
     @State private var editing = false
     @State private var logging = false
+    @State private var sharing = false
     @State private var allNutrients = false
     @State private var confirmRevert = false
     @State private var confirmDelete = false
@@ -255,6 +256,7 @@ struct FoodDetailView: View {
                             Text(food.name).font(.title3.bold())
                             if let brand = food.brand, !brand.isEmpty { Text(brand).foregroundStyle(.secondary) }
                             Text([food.category, food.source].compactMap { $0 }.joined(separator: " · ")).font(.caption).foregroundStyle(.secondary)
+                            if let sharedBy = food.sharedBy { Text("Shared by \(sharedBy)").font(.caption).foregroundStyle(.secondary) }
                         }
                     }
                     // the other photos: its label, the ingredients
@@ -388,6 +390,7 @@ struct FoodDetailView: View {
                         Label(food.own ? "Duplicate" : "Copy as my own", systemImage: "doc.on.doc")
                     }
                     if food.own {
+                        Button { sharing = true } label: { Label("Share…", systemImage: "person.2") }
                         Button { confirmDelete = true } label: {
                             Label("Delete", systemImage: "trash").foregroundStyle(.red)
                         }
@@ -438,6 +441,9 @@ struct FoodDetailView: View {
                     FoodEditorView(food: food, kind: food.kind)
                 }
             }
+        }
+        .sheet(isPresented: $sharing) {
+            if let food { ShareView(name: food.name, food: food.id) }
         }
         .sheet(isPresented: $logging) {
             if let food {

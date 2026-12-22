@@ -47,6 +47,29 @@ public class JpaFoodRepository extends JpaExtendableRepository<Food> implements 
     }
 
     @Override
+    public List<Food> findSame(User user, java.util.Collection<String> uuids) throws Exception {
+        if (uuids.isEmpty()) {
+            return List.of();
+        }
+        return hydrateAll(entityManager.createQuery("SELECT e FROM Food e WHERE e.deleted = false"
+                        + " AND e.owner.id = :owner AND (e.uuid IN :uuids OR e.sharedFrom IN :uuids)"
+                        + " ORDER BY e.id DESC", Food.class)
+                .setParameter("owner", user.getId())
+                .setParameter("uuids", uuids)
+                .getResultList());
+    }
+
+    @Override
+    public Food findDetached(long id) throws Exception {
+        entityManager.flush();
+        Food food = find(id);
+        if (food != null) {
+            entityManager.detach(food);
+        }
+        return food;
+    }
+
+    @Override
     public List<Food> findByBarcode(User user, String barcode) throws Exception {
         String code = Food.normalizeBarcode(barcode);
         if (code == null) {

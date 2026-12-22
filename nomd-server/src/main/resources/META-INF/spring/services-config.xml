@@ -59,6 +59,7 @@
     <bean class="com.github.enerccio.nomd.api.ProfileApi" />
     <bean class="com.github.enerccio.nomd.api.AssistantApi" />
     <bean class="com.github.enerccio.nomd.api.ReviewsApi" />
+    <bean class="com.github.enerccio.nomd.api.SharesApi" />
     <bean class="com.github.enerccio.nomd.api.LabApi" />
     <bean class="com.github.enerccio.nomd.api.HealthApi" />
     <bean class="com.github.enerccio.nomd.api.NomdApi" />
@@ -230,6 +231,10 @@
         <property name="entityManager" ref="em"/>
     </bean>
 
+    <bean id="foodShareRepository" class="com.github.enerccio.nomd.domain.repository.impl.JpaFoodShareRepository">
+        <property name="entityManager" ref="em"/>
+    </bean>
+
     <bean id="supplementStackRepository" class="com.github.enerccio.nomd.domain.repository.impl.JpaSupplementStackRepository">
         <property name="entityManager" ref="em"/>
     </bean>
@@ -304,6 +309,10 @@
 
     <bean class="com.github.enerccio.nomd.domain.service.impl.ReviewServiceImpl">
         <property name="repository" ref="reviewRepository" />
+    </bean>
+
+    <bean class="com.github.enerccio.nomd.domain.service.impl.FoodShareServiceImpl">
+        <property name="repository" ref="foodShareRepository" />
     </bean>
 
     <bean class="com.github.enerccio.nomd.domain.service.impl.SupplementStackServiceImpl">

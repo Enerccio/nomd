@@ -434,6 +434,22 @@ public class NomdLocalizationBundleFR extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_SKIP_MEAL, "Sauter le repas");
         setValue(NM_L.LABEL_PLAN_TO_SKIP, "Prévoir de sauter le repas");
         setValue(NM_L.LABEL_DO_NOT_SKIP, "Ne pas sauter le repas");
+        setValue(NM_L.LABEL_SHARE_WITH_USER, "Partager…");
+        setValue(NM_L.LABEL_SHARING, "Partage");
+        setValue(NM_L.LABEL_SHARE_WITH, "Partager avec");
+        setValue(NM_L.LABEL_SHARE_MESSAGE, "Message");
+        setValue(NM_L.LABEL_OFFER, "Proposer");
+        setValue(NM_L.LABEL_SEND_UPDATE, "Envoyer la mise à jour");
+        setValue(NM_L.LABEL_WITHDRAW, "Retirer");
+        setValue(NM_L.LABEL_LOOK_AT_OFFER, "Voir");
+        setValue(NM_L.LABEL_ACCEPT_OFFER, "Accepter");
+        setValue(NM_L.LABEL_DECLINE, "Refuser");
+        setValue(NM_L.LABEL_UPDATE_MINE, "Mettre à jour le mien");
+        setValue(NM_L.LABEL_ADD_AS_NEW, "Ajouter comme nouveau");
+        setValue(NM_L.LABEL_OFFERED_TO_YOU, "Proposé à vous");
+        setValue(NM_L.LABEL_SHARED_BY_YOU, "Partagé par vous");
+        setValue(NM_L.LABEL_MEAL, "Repas");
+        setValue(NM_L.LABEL_SHARE_UPDATE, "Mise à jour");
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Désinstallé");
         setValue(NM_L.ENUM_BUNDLE_STATE_INSTALLED, "Installé");
         setValue(NM_L.ENUM_BUNDLE_STATE_RESOLVED, "Résolu");
@@ -753,6 +769,10 @@ public class NomdLocalizationBundleFR extends TextBundleBase<NM_L> {
         setValue(NM_L.ENUM_ASSISTANT_TASK_FOOD_LOG, "Saisie à partir de photos et de mots");
         setValue(NM_L.ENUM_ASSISTANT_TASK_FOOD_FINDER, "Recherche de vos aliments");
         setValue(NM_L.ENUM_ASSISTANT_TASK_STORAGE, "Conservation des recettes");
+        setValue(NM_L.ENUM_SHARE_KIND_MEAL, "Repas");
+        setValue(NM_L.ENUM_SHARE_STATUS_PENDING, "En attente de réponse");
+        setValue(NM_L.ENUM_SHARE_STATUS_ACCEPTED, "Accepté");
+        setValue(NM_L.ENUM_SHARE_STATUS_DECLINED, "Refusé");
 
         // --- ERROR ---
         setValue(NM_L.ERROR_EXTENSION_INSTALL_FAILED, "Échec du chargement de l'extension : %s");
@@ -810,6 +830,8 @@ public class NomdLocalizationBundleFR extends TextBundleBase<NM_L> {
         setValue(NM_L.ERROR_SOURCE_NEEDS_URL, "SearXNG a besoin de son adresse");
         setValue(NM_L.ERROR_SOURCE_NEEDS_KEY, "Cette source a besoin d'une clé d'API");
         setValue(NM_L.ERROR_SOURCE_NEEDS_ENGINE, "Google a besoin de l'ID du moteur de recherche");
+        setValue(NM_L.ERROR_NO_SUCH_USER, "Aucun autre utilisateur n’a cet identifiant");
+        setValue(NM_L.ERROR_OFFER_GONE, "Cette proposition n’attend plus de réponse");
 
         // --- MSG ---
         setValue(NM_L.MSG_EXTENSION_INSTALLED_SUCCESS, "Extension chargée.");
@@ -1149,6 +1171,24 @@ public class NomdLocalizationBundleFR extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_MASS_CHANGED, "%d recettes modifiées.");
         setValue(NM_L.MSG_EATEN_UP_TAG, "tout mangé");
         setValue(NM_L.MSG_TASK_MODELS_HINT, "Chaque fonction peut interroger son propre modèle. Vide : le modèle par défaut.");
+        setValue(NM_L.MSG_SHARE_HINT, "Une fois la proposition acceptée, la personne reçoit une copie dans l’état actuel : valeurs, portions, notes et photos, une recette avec ses ingrédients. Les aliments qu’elle a déjà sont utilisés. Vos changements ultérieurs n’y figurent que si vous envoyez une mise à jour.");
+        setValue(NM_L.MSG_SHARE_MEAL_HINT, "La personne choisit le jour et le repas de son journal. Les aliments et recettes qu’elle n’a pas sont copiés chez elle.");
+        setValue(NM_L.MSG_SHARE_LOGIN_HINT, "Son identifiant sur ce serveur");
+        setValue(NM_L.MSG_SHARE_SENT, "Proposé à %s");
+        setValue(NM_L.MSG_SHARING_HINT, "Les aliments, recettes et repas que les utilisateurs de ce serveur se proposent. Partagez-en un depuis sa page, ou un repas depuis le menu du journal.");
+        setValue(NM_L.MSG_NOTHING_OFFERED, "Rien n’attend votre réponse.");
+        setValue(NM_L.MSG_NOTHING_SHARED, "Vous n’avez encore rien partagé.");
+        setValue(NM_L.MSG_OFFER_FROM, "De %s");
+        setValue(NM_L.MSG_OFFER_TO, "À %s");
+        setValue(NM_L.MSG_OFFER_MINE, "Le vôtre : %s");
+        setValue(NM_L.MSG_OFFER_COPIED, "Sera ajouté à vos aliments");
+        setValue(NM_L.MSG_OFFER_UPDATES, "Vous en avez une copie : %s. « Mettre à jour le mien » met cette version à sa place : vos propres changements sont perdus et les jours où vous l’avez notée suivent. « Ajouter comme nouveau » laisse la vôtre telle quelle.");
+        setValue(NM_L.MSG_OFFER_SAME, "Vous avez un aliment qui semble identique : %s");
+        setValue(NM_L.MSG_OFFER_ADDED, "%s est maintenant dans vos aliments");
+        setValue(NM_L.MSG_OFFER_UPDATED, "%s est à jour");
+        setValue(NM_L.MSG_OFFER_LOGGED, "%s est dans votre journal");
+        setValue(NM_L.MSG_SHARED_BY, "Partagé par %s");
+        setValue(NM_L.MSG_CHANGED_SINCE_SHARED, "Modifié depuis le partage");
         setValue(NM_L.DESC_USERNAME, "Votre nom : le nom complet de votre compte, sinon l'identifiant.");
         setValue(NM_L.DESC_LANGUAGE, "La langue de l'interface, celle dans laquelle répondre.");
         setValue(NM_L.DESC_TODAY, "La date d'aujourd'hui.");

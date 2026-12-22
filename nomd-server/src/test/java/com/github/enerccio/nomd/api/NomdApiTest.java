@@ -7,6 +7,7 @@ import com.github.enerccio.llm.commons.api.ApiRequest;
 import com.github.enerccio.llm.commons.api.ApiResponse;
 import com.github.enerccio.llm.commons.domain.model.impl.AI;
 import com.github.enerccio.llm.commons.domain.security.model.ApiScope;
+import com.github.enerccio.llm.commons.domain.security.model.User;
 import com.github.enerccio.llm.commons.domain.security.service.ApiKeyService;
 import com.github.enerccio.llm.commons.domain.service.AIService;
 import com.github.enerccio.llm.commons.test.llm.MockLLMResponse;
@@ -156,6 +157,12 @@ class NomdApiTest extends NomdTestBase {
         }
         if (path.startsWith("/reviews")) {
             return method.equals("DELETE") ? "Done" : "Review";
+        }
+        if (path.equals("/shares")) {
+            return method.equals("GET") ? "Shares" : "Share";
+        }
+        if (path.startsWith("/shares/")) {
+            return path.endsWith("/accept") ? "ShareAccepted" : method.equals("GET") ? "ShareLook" : "Done";
         }
         if ((path.matches("/days/[^/]+/biometrics") || path.matches("/biometrics/[^/]+")) && !method.equals("DELETE")) {
             return "Biometric";
@@ -1096,5 +1103,61 @@ class NomdApiTest extends NomdTestBase {
         recipe = ok("PUT", "/recipes/" + id, "{\"frying\": {}}").object();
         assertThat(recipe.has("frying")).isFalse();
         assertThat(recipe.get("rawWeight").getAsDouble()).isEqualTo(500.0);
+    }
+
+    /** The calls of another user. */
+    private void as(User user) throws Exception {
+        loginAs(user);
+        token = apiKeyService.create(uniqueName("key"), Set.of(ApiScope.WRITE), null).token();
+    }
+
+    @Test
+    void foodsAndMealsAreSharedBetweenUsers() throws Exception {
+        User cook = createUser();
+        User guest = createUser();
+        as(cook);
+        String rice = food("Shared rice", 130, 3);
+        String curry = ok("POST", "/recipes", """
+                {"name": "Shared curry", "ingredients": [{"food": "%s", "amount": 200}]}
+                """.formatted(rice)).object().get("id").getAsString();
+        assertThat(call("POST", "/shares", "{\"food\": \"%s\", \"to\": \"nobody at all\"}".formatted(curry)).status()).isEqualTo(404);
+        assertThat(call("POST", "/shares", "{\"to\": \"%s\"}".formatted(guest.getLogin())).status()).isEqualTo(400);
+        ok("POST", "/shares", "{\"food\": \"%s\", \"to\": \"%s\", \"message\": \"Good one\"}".formatted(curry, guest.getLogin()));
+        String entry = ok("POST", "/days/" + DAY + "/entries", "{\"food\": \"%s\", \"amount\": 100, \"mealGroup\": \"Lunch\"}"
+                .formatted(rice)).object().get("id").getAsString();
+        ok("POST", "/shares", "{\"entries\": [\"%s\"], \"to\": \"%s\"}".formatted(entry, guest.getLogin()));
+
+        as(guest);
+        JsonArray received = ok("GET", "/shares", null).object().getAsJsonArray("received");
+        assertThat(received).hasSize(2);
+        JsonObject meal = received.get(0).getAsJsonObject();
+        JsonObject recipe = received.get(1).getAsJsonObject();
+        assertThat(meal.get("name").getAsString()).isEqualTo("Lunch");
+        assertThat(recipe.get("message").getAsString()).isEqualTo("Good one");
+        String path = "/shares/" + recipe.get("id").getAsString();
+        JsonObject look = ok("GET", path, null).object();
+        assertThat(look.get("copied").getAsInt()).isEqualTo(1);
+        assertThat(look.has("mine")).isFalse();
+        String mine = ok("POST", path + "/accept", "{}").object().get("food").getAsString();
+        assertThat(ok("GET", "/foods/" + mine, null).object().get("sharedBy").getAsString()).isNotBlank();
+        assertThat(call("POST", path + "/accept", "{}").status()).isEqualTo(404);
+
+        path = "/shares/" + meal.get("id").getAsString();
+        // the rice came with the recipe
+        assertThat(ok("GET", path, null).object().get("copied").getAsInt()).isZero();
+        assertThat(call("POST", path + "/accept", "{}").status()).isEqualTo(400);
+        ok("POST", path + "/accept", "{\"day\": \"%s\", \"mealGroup\": \"Dinner\"}".formatted(DAY));
+        assertThat(ok("GET", "/days/" + DAY, null).object().toString()).contains("Shared rice");
+
+        as(cook);
+        assertThat(ok("GET", "/shares", null).object().getAsJsonArray("sent")).hasSize(2)
+                .allMatch(s -> s.getAsJsonObject().get("status").getAsString().equals("accepted"));
+        ok("POST", "/shares", "{\"food\": \"%s\", \"to\": \"%s\"}".formatted(curry, guest.getLogin()));
+        as(guest);
+        JsonObject update = ok("GET", "/shares", null).object().getAsJsonArray("received").get(0).getAsJsonObject();
+        assertThat(update.get("update").getAsBoolean()).isTrue();
+        path = "/shares/" + update.get("id").getAsString();
+        assertThat(ok("GET", path, null).object().getAsJsonObject("mine").get("id").getAsString()).isEqualTo(mine);
+        assertThat(ok("POST", path + "/accept", "{\"update\": true}").object().get("food").getAsString()).isEqualTo(mine);
     }
 }

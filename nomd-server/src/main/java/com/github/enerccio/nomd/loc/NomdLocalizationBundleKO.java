@@ -434,6 +434,22 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_SKIP_MEAL, "식사 거르기");
         setValue(NM_L.LABEL_PLAN_TO_SKIP, "식사 거르기 계획");
         setValue(NM_L.LABEL_DO_NOT_SKIP, "식사 거르지 않기");
+        setValue(NM_L.LABEL_SHARE_WITH_USER, "공유…");
+        setValue(NM_L.LABEL_SHARING, "공유");
+        setValue(NM_L.LABEL_SHARE_WITH, "공유 대상");
+        setValue(NM_L.LABEL_SHARE_MESSAGE, "메시지");
+        setValue(NM_L.LABEL_OFFER, "제안");
+        setValue(NM_L.LABEL_SEND_UPDATE, "업데이트 보내기");
+        setValue(NM_L.LABEL_WITHDRAW, "철회");
+        setValue(NM_L.LABEL_LOOK_AT_OFFER, "보기");
+        setValue(NM_L.LABEL_ACCEPT_OFFER, "수락");
+        setValue(NM_L.LABEL_DECLINE, "거절");
+        setValue(NM_L.LABEL_UPDATE_MINE, "내 것 업데이트");
+        setValue(NM_L.LABEL_ADD_AS_NEW, "새로 추가");
+        setValue(NM_L.LABEL_OFFERED_TO_YOU, "받은 제안");
+        setValue(NM_L.LABEL_SHARED_BY_YOU, "내가 공유함");
+        setValue(NM_L.LABEL_MEAL, "식사");
+        setValue(NM_L.LABEL_SHARE_UPDATE, "업데이트");
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "설치 제거됨");
         setValue(NM_L.ENUM_BUNDLE_STATE_INSTALLED, "설치됨");
         setValue(NM_L.ENUM_BUNDLE_STATE_RESOLVED, "해결됨");
@@ -753,6 +769,10 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.ENUM_ASSISTANT_TASK_FOOD_LOG, "사진과 말로 기록");
         setValue(NM_L.ENUM_ASSISTANT_TASK_FOOD_FINDER, "내 음식 찾기");
         setValue(NM_L.ENUM_ASSISTANT_TASK_STORAGE, "레시피 보관");
+        setValue(NM_L.ENUM_SHARE_KIND_MEAL, "식사");
+        setValue(NM_L.ENUM_SHARE_STATUS_PENDING, "응답 대기 중");
+        setValue(NM_L.ENUM_SHARE_STATUS_ACCEPTED, "수락됨");
+        setValue(NM_L.ENUM_SHARE_STATUS_DECLINED, "거절됨");
 
         // --- ERROR ---
         setValue(NM_L.ERROR_EXTENSION_INSTALL_FAILED, "확장 기능을 불러오지 못했습니다: %s");
@@ -810,6 +830,8 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.ERROR_SOURCE_NEEDS_URL, "SearXNG에는 주소가 필요합니다");
         setValue(NM_L.ERROR_SOURCE_NEEDS_KEY, "이 소스에는 API 키가 필요합니다");
         setValue(NM_L.ERROR_SOURCE_NEEDS_ENGINE, "Google에는 검색 엔진 ID가 필요합니다");
+        setValue(NM_L.ERROR_NO_SUCH_USER, "이 로그인 이름의 다른 사용자가 없습니다");
+        setValue(NM_L.ERROR_OFFER_GONE, "이 제안은 더 이상 응답을 기다리지 않습니다");
 
         // --- MSG ---
         setValue(NM_L.MSG_EXTENSION_INSTALLED_SUCCESS, "확장 기능을 불러왔습니다.");
@@ -1149,6 +1171,24 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_MASS_CHANGED, "레시피 %d개를 변경했습니다.");
         setValue(NM_L.MSG_EATEN_UP_TAG, "다 먹음");
         setValue(NM_L.MSG_TASK_MODELS_HINT, "기능마다 다른 모델을 사용할 수 있습니다. 비워 두면 기본 모델.");
+        setValue(NM_L.MSG_SHARE_HINT, "수락하면 지금 상태의 사본(값, 분량, 메모, 사진, 레시피는 재료 포함)을 받습니다. 상대가 이미 가진 식품은 그대로 사용됩니다. 이후 변경 사항은 업데이트를 보내야 상대의 사본에 들어갑니다.");
+        setValue(NM_L.MSG_SHARE_MEAL_HINT, "상대가 자신의 일지에서 날짜와 식사를 고릅니다. 없는 식품과 레시피는 상대의 것으로 복사됩니다.");
+        setValue(NM_L.MSG_SHARE_LOGIN_HINT, "이 서버에서의 상대 로그인 이름");
+        setValue(NM_L.MSG_SHARE_SENT, "%s 님에게 제안했습니다");
+        setValue(NM_L.MSG_SHARING_HINT, "이 서버의 사용자들이 서로 제안하는 식품, 레시피, 식사입니다. 식품과 레시피는 해당 페이지에서, 식사는 일지 메뉴에서 공유하세요.");
+        setValue(NM_L.MSG_NOTHING_OFFERED, "응답을 기다리는 항목이 없습니다.");
+        setValue(NM_L.MSG_NOTHING_SHARED, "아직 공유한 것이 없습니다.");
+        setValue(NM_L.MSG_OFFER_FROM, "%s 님이 보냄");
+        setValue(NM_L.MSG_OFFER_TO, "%s 님에게");
+        setValue(NM_L.MSG_OFFER_MINE, "내 식품: %s");
+        setValue(NM_L.MSG_OFFER_COPIED, "내 식품에 추가됩니다");
+        setValue(NM_L.MSG_OFFER_UPDATES, "이미 사본이 있습니다: %s. \"내 것 업데이트\"는 이 버전으로 바꿉니다. 직접 변경한 내용은 사라지고 기록한 날의 값도 따라 바뀝니다. \"새로 추가\"는 내 것을 그대로 둡니다.");
+        setValue(NM_L.MSG_OFFER_SAME, "같아 보이는 식품이 있습니다: %s");
+        setValue(NM_L.MSG_OFFER_ADDED, "%s 항목이 내 식품에 추가되었습니다");
+        setValue(NM_L.MSG_OFFER_UPDATED, "%s 항목이 업데이트되었습니다");
+        setValue(NM_L.MSG_OFFER_LOGGED, "%s 항목이 일지에 추가되었습니다");
+        setValue(NM_L.MSG_SHARED_BY, "%s 님이 공유함");
+        setValue(NM_L.MSG_CHANGED_SINCE_SHARED, "공유한 뒤 변경됨");
         setValue(NM_L.DESC_USERNAME, "사용자의 이름: 계정의 전체 이름이며, 없으면 로그인 이름.");
         setValue(NM_L.DESC_LANGUAGE, "인터페이스 언어이자 답변에 사용할 언어.");
         setValue(NM_L.DESC_TODAY, "오늘 날짜.");

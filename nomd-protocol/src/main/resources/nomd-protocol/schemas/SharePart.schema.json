@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/SharePart.schema.json",
+  "title": "SharePart",
+  "description": "A food of a recipe or a meal offered.",
+  "type": "object",
+  "required": [
+    "name",
+    "amount",
+    "perUnit",
+    "copied"
+  ],
+  "properties": {
+    "name": {
+      "type": "string"
+    },
+    "amount": {
+      "type": "number",
+      "description": "Grams, or units of a supplement."
+    },
+    "perUnit": {
+      "type": "boolean",
+      "description": "The amount is in units."
+    },
+    "unitName": {
+      "type": "string"
+    },
+    "copied": {
+      "type": "boolean",
+      "description": "The user does not have the food: it is copied to theirs. Otherwise the user's own (or a database's) is used."
+    }
+  }
+}

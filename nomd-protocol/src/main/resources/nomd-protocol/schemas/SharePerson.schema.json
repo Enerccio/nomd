@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/SharePerson.schema.json",
+  "title": "SharePerson",
+  "description": "Another user of the server, as far as others see them.",
+  "type": "object",
+  "required": [
+    "login",
+    "name"
+  ],
+  "properties": {
+    "login": {
+      "type": "string",
+      "description": "What they log in with; an offer is addressed to it."
+    },
+    "name": {
+      "type": "string",
+      "description": "Their full name, else the login."
+    }
+  }
+}

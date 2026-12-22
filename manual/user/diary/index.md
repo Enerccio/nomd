@@ -246,6 +246,11 @@ yesterday", and **Paste as planned** is how you plan today's dinner from a dinne
 Deleted entries go to the [Trash](../trash.md), from where you can restore them until an administrator cleans it up. Deleting
 the entries of a supplement stack also records that the stack is skipped that day.
 
+## Sharing a meal
+
+**Share…** in the menu of a meal, or of the entries selected, offers them to another user of the server, who logs them in their own
+diary; see [Sharing](../sharing.md).
+
 ## Skipping a meal
 
 A meal you leave out on purpose can be marked, so that it is not taken for one you forgot to log. The button with the crossed circle in

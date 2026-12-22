@@ -46,7 +46,7 @@ Every entity is an `ExtendableEntity`: owner (`userId`), `uuid`, `creation`, `mo
 
 | Entity (table) | Columns | Extended attributes (the main ones) |
 |---|---|---|
-| `Food` (`foods`) | `name`, `kind`, `source`, `sourceId`, `barcodes`, `basedOn` (V5: on a user's own version of a shared food, the original's uuid; `FoodService.versionOf` / `withVersions` put it in the original's place for its user) | brand, category, source URL, photo, more photos (`morePhotos`, uuids; `getPhotos()` the main one first; `FoodService.addPhoto`, `removePhoto`, `photos`), density, aliases, translated names, state, provenance, notes, portions (a JSON list of `Portion`), default portion, last amount, unit name, a supplement's unit weight (`unitGrams`), and a recipe's raw weight, cooked weight, cooked-on day and the recipe it was copied from |
+| `Food` (`foods`) | `name`, `kind`, `source`, `sourceId`, `barcodes`, `basedOn` (V5: on a user's own version of a shared food, the original's uuid; `FoodService.versionOf` / `withVersions` put it in the original's place for its user), `sharedFrom` (V9: on a copy got from another user, the uuid of their food; see [Sharing](#sharing)) | brand, category, source URL, photo, more photos (`morePhotos`, uuids; `getPhotos()` the main one first; `FoodService.addPhoto`, `removePhoto`, `photos`), density, aliases, translated names, state, provenance, notes, portions (a JSON list of `Portion`), default portion, last amount, unit name, a supplement's unit weight (`unitGrams`), and a recipe's raw weight, cooked weight, cooked-on day the recipe it was copied from and who shared it (`sharedBy`) |
 | `FoodNutrient` (`food_nutrients`) | `food_id`, `nutrient` (the code), `amount` | the source of the value |
 | `RecipeIngredient` (`recipe_ingredients`) | `recipe_id`, `food_id` | amount, portion, resolved grams, position |
 | `DiaryEntry` (`diary_entries`) | `day`, `food_id`, `grams`, `factor`, `batch_id`, `keptValues` (V5: a supplement's values when it was logged, JSON by code, own nutrients' codes too; the day sums take them instead of the food's, `FoodService.getEntryNutrients`, `DiaryEntry.getKeptCodes`) | time, meal group, position, `planned` (not eaten yet: logged ahead or ticked; see DESIGN, Planned food), amount and portion as entered, the portion's name then, the phrase, how it was matched (`MatchMethod`), origin name and id, the supplement stack, `bundle` and `bundleName` (the user's group of foods in the meal, eaten as one dish: every entry of a group holds its key and name; see DESIGN, Groups of foods) |
@@ -60,6 +60,7 @@ Every entity is an `ExtendableEntity`: owner (`userId`), `uuid`, `creation`, `mo
 | `RecipeChat` (`recipe_chats`) | `recipeKey` (a recipe's uuid, or `new`) | the messages (`RecipeChat.Message`: role, text, photo count, time, the recipe sent with it); see [language model](language-model.md) |
 | `FoodDescription` (`food_descriptions`) | `foodUuid` (any food the user sees, own or shared) | the text, at most 500 characters; the user's own description of the food for the language model, see [language model](language-model.md) |
 | `Review` (`reviews`) | `fromDay`, `toDay`, `period` (`ReviewPeriod`: WEEK, MONTH, DAYS) | the text (Markdown), the user's question, the model's name; see [language model](language-model.md) |
+| `FoodShare` (`food_shares`, V9) | the recipient, the source food's uuid, the status (`ShareStatus`: pending, accepted, declined) | owned by the sender; kind (`ShareKind`), name, message, times, and while it waits the snapshot of what is offered (`SharedFoods`, JSON); see [Sharing](#sharing) |
 | `LabReport` (`lab_reports`, V8) | `day` (the day the blood was taken) | time, lab, note, `files` (uuids of the resources kept with it, linked to it: the lab's PDF as it is, photos as pictures; `LabReportService.saveReport(report, added)`, `files`, `removeFile`), the results (a JSON list of `LabResult`: marker code, the name the report printed, value or text, unit, low and high of the lab's range; `flag()` says low, normal or high). A marker is one of the catalog `LabMarker` (with its `LabCategory` and usual unit; its codes are stored, never rename one) or of the user's `OwnLabMarker` (`own_` and a random part), kept in `UserSetting.labMarkers`; `LabReportService.saveReport` makes a result naming no marker into one of the user's |
 | `Batch` (`batches`) | recipe, cookware, status (`BatchStatus`: open, finished, discarded) | remaining grams (the net weight at the last weighing), cooked-on day, keep-for days, closed-on day; extended: `weighedAfter` (the highest diary entry id when it was weighed), `place` (`StoragePlace`: fridge, freezer, room), `keepForNote` (the storage assistant's reason). A recipe has at most one open batch, its **storage** (`BatchService.storage`): new entries of the recipe get it (`DiaryEntry.batch`, set by `DiaryEntryServiceImpl.save`), and what is left is `remaining` less the grams of its entries after `weighedAfter` that are not planned (`BatchService.remaining`), so an entry changed or deleted later counts right. The use-by day is the cooked-on day plus the keep-for days; past it the batch is expired, and the diary's search hides the recipe (as one whose last batch was thrown away) |
 | `Webhook` (`webhooks`, the platform's) | name, `enabled`, `secret` (encrypted, `EncryptedStringConverter`) | URL, events (codes of `WebhookEvent`), `hours` (the hour of `targets.short` and `diary.nothing_logged` the user set, by code), the day each scheduled event was last sent for |
@@ -70,6 +71,16 @@ was last translated into) are `Setting` subclasses with extended attributes only
 energy and nutrient warnings (`NutrientWarning`), the body and the daily energy choices, the nutrition label templates and the
 four prompts of the language model are in `UserSetting`. `NomdAppSettings` needs `@DiscriminatorValue("NomdAppSettings")`: the
 discriminator must be the simple class name.
+
+### Sharing
+
+`FoodShareService` offers a food, recipe or diary entries to another user. The offer keeps a snapshot (`SharedFoods`) made when it is
+sent, so the recipient never reads the sender's rows, and an answered offer drops it. `look` plans what accepting does and `accept`
+does the same plan: each food of the snapshot is matched to one the recipient has (`Food.sharedFrom`, a column: the uuid of the food a
+copy was made of; then source and id, barcode, or name, brand and alike macronutrients) or copied. Recipes are matched by the link
+only. `sharedFrom` is a weak link: nothing follows it but the next offer, and the source may be gone. A food offered to the same
+person again uses the same row (`isUpdate`), and `accept(share, true)` puts the snapshot onto the recipient's copy. Own nutrients are
+left out.
 
 ### Food
 

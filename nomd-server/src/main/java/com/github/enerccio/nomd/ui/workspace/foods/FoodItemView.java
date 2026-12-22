@@ -2,6 +2,7 @@ package com.github.enerccio.nomd.ui.workspace.foods;
 
 import com.github.enerccio.llm.commons.ui.navigation.PageHistory;
 import com.github.enerccio.nomd.domain.model.impl.RecipeIngredient;
+import com.github.enerccio.nomd.ui.workspace.sharing.ShareDialog;
 import com.github.enerccio.nomd.ui.workspace.diary.DiaryEntryDialog;
 import com.github.enerccio.nomd.ui.workspace.diary.DiaryDayMemory;
 import java.time.LocalDateTime;
@@ -195,7 +196,8 @@ public class FoodItemView {
     }
 
     @PublicAPI(from = "0.1.0",
-            returns = @APIReturn(type = Component.class))
+            returns = @APIReturn(type = Component.class),
+            locals = {@APILocals(name = "sharedBy", type = Span.class)})
     public Component create() throws Exception {
         setting = settingService.getOrCreate(UserSetting.class);
         // a new food (not saved yet) is the user's
@@ -211,6 +213,11 @@ public class FoodItemView {
             root.add(createNameRow());
         } else {
             root.add(createSubtitle());
+        }
+        if (editable && food.getSharedBy() != null) {
+            Span sharedBy = new Span(String.format(loc.getLocale(), loc.getValue(NM_L.MSG_SHARED_BY), food.getSharedBy()));
+            sharedBy.addClassName(NomdCssStyles.FOOD_ITEM_SUBTITLE);
+            root.add(sharedBy);
         }
         if (food.isRecipe()) {
             ingredients = new RecipeIngredients(editable).create();
@@ -238,6 +245,7 @@ public class FoodItemView {
             locals = {@APILocals(name = "back", type = Button.class),
                     @APILocals(name = "duplicate", type = Button.class),
                     @APILocals(name = "header", type = Div.class),
+                    @APILocals(name = "share", type = Button.class),
                     @APILocals(name = "log", type = Button.class),
                     @APILocals(name = "assistant", type = Button.class),
                     @APILocals(name = "estimate", type = Button.class),
@@ -257,6 +265,11 @@ public class FoodItemView {
         Div header = new Div(back, title, duplicate);
         header.addClassName(NomdCssStyles.FOOD_ITEM_HEADER);
         addVersionButtons(header);
+        if (editable && food.getId() != null) {
+            Button share = new Button(loc.getValue(NM_L.LABEL_SHARE_WITH_USER), VaadinIcon.SHARE.create(),
+                    e -> leave(() -> new ShareDialog(food).open()));
+            header.add(share);
+        }
         if (!food.isDeleted() && (food.getId() != null || food.isTransient())) {
             // to the day the diary is on (today, or the day it was left on)
             Button log = new Button(loc.getValue(NM_L.LABEL_LOG_FOOD), VaadinIcon.PLUS.create(), e -> leave(this::logFood));

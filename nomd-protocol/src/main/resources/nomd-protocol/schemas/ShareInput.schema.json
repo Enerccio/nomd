@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/ShareInput.schema.json",
+  "title": "ShareInput",
+  "description": "Offers a food or recipe of the user, or entries of their diary as a meal, to another user: food or entries.",
+  "type": "object",
+  "required": [
+    "to"
+  ],
+  "properties": {
+    "to": {
+      "type": "string",
+      "description": "The login of the other user."
+    },
+    "food": {
+      "type": "string",
+      "description": "The id of the user's own food or recipe."
+    },
+    "entries": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "The ids of the diary entries of a meal."
+    },
+    "name": {
+      "type": "string",
+      "description": "What the meal is called; without it the name of its group of foods or of its meal."
+    },
+    "message": {
+      "type": "string"
+    }
+  }
+}

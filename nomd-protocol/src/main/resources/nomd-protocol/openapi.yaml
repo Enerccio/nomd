@@ -1691,6 +1691,100 @@ paths:
           content:
             application/json: {schema: {$ref: "#/components/schemas/Done"}}
         default: {$ref: "#/components/responses/Error"}
+  /shares:
+    get:
+      tags: [Sharing]
+      summary: "The offers waiting for the user's answer, what the user offered, and the people they shared with before"
+      security: [{bearer: [read]}]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/Shares"}}
+        default: {$ref: "#/components/responses/Error"}
+    post:
+      tags: [Sharing]
+      summary: "Offers a food or recipe of the user's, or diary entries as a meal, to another user; a food offered to them before is offered again as it is now"
+      security: [{bearer: [write]}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/ShareInput"}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/Share"}}
+        default: {$ref: "#/components/responses/Error"}
+  /shares/{share}:
+    get:
+      tags: [Sharing]
+      summary: "What accepting an offer to the user would do: its foods, which of them the user has"
+      security: [{bearer: [read]}]
+      parameters:
+        - name: share
+          in: path
+          required: true
+          schema: {type: string}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/ShareLook"}}
+        default: {$ref: "#/components/responses/Error"}
+    delete:
+      tags: [Sharing]
+      summary: "Takes back an offer of the user's, or an answered one off the list; copies made of it stay"
+      security: [{bearer: [write]}]
+      parameters:
+        - name: share
+          in: path
+          required: true
+          schema: {type: string}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/Done"}}
+        default: {$ref: "#/components/responses/Error"}
+  /shares/{share}/accept:
+    post:
+      tags: [Sharing]
+      summary: "Accepts an offer: a food or recipe as a new one or onto the user's copy (update), a meal into a day of the diary"
+      security: [{bearer: [write]}]
+      parameters:
+        - name: share
+          in: path
+          required: true
+          schema: {type: string}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/ShareAccept"}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/ShareAccepted"}}
+        default: {$ref: "#/components/responses/Error"}
+  /shares/{share}/decline:
+    post:
+      tags: [Sharing]
+      summary: "Declines an offer"
+      security: [{bearer: [write]}]
+      parameters:
+        - name: share
+          in: path
+          required: true
+          schema: {type: string}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/Done"}}
+        default: {$ref: "#/components/responses/Error"}
   /stacks:
     get:
       tags: [Supplements]
@@ -2267,6 +2361,22 @@ components:
       $ref: "schemas/ReviewRequest.schema.json"
     Series:
       $ref: "schemas/Series.schema.json"
+    Share:
+      $ref: "schemas/Share.schema.json"
+    ShareAccept:
+      $ref: "schemas/ShareAccept.schema.json"
+    ShareAccepted:
+      $ref: "schemas/ShareAccepted.schema.json"
+    ShareInput:
+      $ref: "schemas/ShareInput.schema.json"
+    ShareLook:
+      $ref: "schemas/ShareLook.schema.json"
+    SharePart:
+      $ref: "schemas/SharePart.schema.json"
+    SharePerson:
+      $ref: "schemas/SharePerson.schema.json"
+    Shares:
+      $ref: "schemas/Shares.schema.json"
     Stack:
       $ref: "schemas/Stack.schema.json"
     StackInput:
