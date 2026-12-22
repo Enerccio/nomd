@@ -429,6 +429,11 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_MARK_EATEN_UP, "すべて食べ切ったにする");
         setValue(NM_L.LABEL_MARK_NOT_EATEN_UP, "すべて食べ切っていないにする");
         setValue(NM_L.LABEL_LANGUAGE_MODELS, "言語モデル");
+        setValue(NM_L.LABEL_SKIPPED, "抜いた");
+        setValue(NM_L.LABEL_PLANNED_TO_SKIP, "抜く予定");
+        setValue(NM_L.LABEL_SKIP_MEAL, "この食事を抜く");
+        setValue(NM_L.LABEL_PLAN_TO_SKIP, "この食事を抜く予定にする");
+        setValue(NM_L.LABEL_DO_NOT_SKIP, "この食事を抜かない");
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "アンインストール済み");
         setValue(NM_L.ENUM_BUNDLE_STATE_INSTALLED, "インストール済み");
         setValue(NM_L.ENUM_BUNDLE_STATE_RESOLVED, "解決済み");

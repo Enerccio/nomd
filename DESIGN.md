@@ -878,6 +878,14 @@ Extensions) and nomd's Food databases; **Update** works with the update watcher 
   `POST /entries/copy`, the iPhone's **This day, as planned** and **Planned** of Copy) makes the copies planned on any day. The diary's model sees `[planned]` entries and their
   sum; the default evaluation prompt weighs the plan against what was eaten and the targets and suggests changes or says
   it fits. Webhooks carry `planned` on entries; the data file keeps it.
+- **Skipped meals** (`DiaryDay.skippedMeals`, an extended attribute; `DiaryDayService.skipMeal`, `unskipMeal`,
+  `findSkippedMeals`): an empty meal of the user's groups is marked skipped or planned to be, so it is not taken for one
+  not logged. A later day only plans, an earlier one is only skipped; a plan counts as skipped once its day is over or
+  finished. Food in the meal wins over the mark, which is kept (computed on reading, so no way of logging has to clear
+  it). Web: the button of an empty meal's row; iPhone: the meal's … menu, offline too; API: `skippedMeals` of the day,
+  `skipMeal` (`MealSkip`) of `PUT /days/{day}`. The models see `[skipped]` and `[plan to skip]` in the day, the meals'
+  names in a range's lines and the count in `usual_meals`; the prompts say it is on purpose and not to suggest food for
+  it. No totals or budget change. Not in the data file or the webhooks (as the cheat meal's mark is not in the file).
 - **Groups of foods** (`DiaryEntry.bundle` and `bundleName`, extended attributes; "bundle" in code and the API, so as
   not to be taken for the meal groups): foods of one day and meal the user eats as one dish ("salad"), shown and moved as
   one. Every entry of a group holds its key and name; a group has two entries at least and its entries stand together in
@@ -1352,7 +1360,7 @@ no Xcode window). Internal testers are App Store Connect users; external ones ne
 policy (HealthKit) and a demo server with a login for the reviewers.
 
 - **Offline**: without a connection the diary shows the days as they were last read on the iPhone, and its changes (logging, editing,
-  removing, eating planned food, water, note, finishing, supplements, exercise, measurements) are kept in a queue on the device,
+  removing, eating planned food, water, note, skipped meals, finishing, supplements, exercise, measurements) are kept in a queue on the device,
   shown on the day at once (calories and macronutrients from the foods' values) and sent in order when the server answers; a change
   the server refuses is told and dropped. Only a request that surely never reached the server is queued, so nothing is logged twice.
   Searching the databases needs the server; the foods logged before are found offline.

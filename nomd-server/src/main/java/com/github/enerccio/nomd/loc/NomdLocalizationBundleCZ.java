@@ -429,6 +429,11 @@ public class NomdLocalizationBundleCZ extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_MARK_EATEN_UP, "Označit vše jako snědené");
         setValue(NM_L.LABEL_MARK_NOT_EATEN_UP, "Označit vše jako nesnědené");
         setValue(NM_L.LABEL_LANGUAGE_MODELS, "Jazykové modely");
+        setValue(NM_L.LABEL_SKIPPED, "Vynecháno");
+        setValue(NM_L.LABEL_PLANNED_TO_SKIP, "Plán vynechat");
+        setValue(NM_L.LABEL_SKIP_MEAL, "Vynechat jídlo");
+        setValue(NM_L.LABEL_PLAN_TO_SKIP, "Naplánovat vynechání jídla");
+        setValue(NM_L.LABEL_DO_NOT_SKIP, "Nevynechat jídlo");
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Odinstalováno");
         setValue(NM_L.ENUM_BUNDLE_STATE_INSTALLED, "Nainstalováno");
         setValue(NM_L.ENUM_BUNDLE_STATE_RESOLVED, "Vyřešeno");

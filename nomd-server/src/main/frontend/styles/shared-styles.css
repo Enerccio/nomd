@@ -884,6 +884,29 @@
     border-radius: var(--lumo-border-radius-s);
 }
 
+/* a meal skipped on purpose */
+.diary-skipped-badge {
+    flex: none;
+    font-size: var(--lumo-font-size-xxs);
+    font-weight: normal;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    padding: 0 var(--lumo-space-xs);
+    border: 1px solid var(--lumo-contrast-50pct);
+    border-radius: var(--lumo-border-radius-s);
+    color: var(--lumo-secondary-text-color);
+}
+
+.diary-skipped-badge.diary-planned-badge {
+    border-style: dashed;
+}
+
+/* in a narrow column the mark goes under the meal's name */
+.diary-name-cell:has(.diary-skipped-badge) {
+    flex-wrap: wrap;
+    row-gap: 0;
+}
+
 .diary-dialog-planned {
     margin-top: var(--lumo-space-xs);
 }

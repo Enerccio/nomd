@@ -170,9 +170,11 @@ struct DiaryView: View {
                     }
                 }
             } header: {
-                GroupHeader(name: group.name, entries: entries) {
+                GroupHeader(name: group.name, entries: entries, skipped: skip(diary, group.key)) {
                     if !entries.isEmpty {
                         groupMenu(entries, group: group.key, groups: allGroups)
+                    } else if canSkip(diary, group.key) {
+                        skipMenu(diary, group: group.key)
                     }
                 }
                 .modifier(RowFrame(row: RowKey(group: group.key, row: RowKey.header), frames: rowFrames))
@@ -411,6 +413,51 @@ struct DiaryView: View {
     /// The entries of a meal group (not the supplements' own), in their order.
     private func groupEntries(_ diary: DiaryDay, _ group: String) -> [DiaryEntry] {
         diary.entries.filter { ($0.mealGroup ?? "") == group && $0.fromStack != true }
+    }
+
+    /// Whether an empty meal is skipped ("skipped") or planned to be ("planned"); nil: neither.
+    private func skip(_ diary: DiaryDay, _ group: String) -> String? {
+        guard groupEntries(diary, group).isEmpty else { return nil }
+        return diary.skippedMeals?.first { $0.mealGroup == group }?.state
+    }
+
+    /// The user's own meals can be skipped, not Other (nor on a server that does not know of skipping).
+    private func canSkip(_ diary: DiaryDay, _ group: String) -> Bool {
+        !diary.completed && diary.skippedMeals != nil && diary.mealGroups.contains { $0.key == group }
+    }
+
+    /// An empty meal's menu (beside its name): skip it, plan to, or take that back. A later day only plans, an earlier
+    /// one is only skipped.
+    @ViewBuilder
+    private func skipMenu(_ diary: DiaryDay, group: String) -> some View {
+        let state = skip(diary, group)
+        Menu {
+            if diary.day <= diary.today && state != "skipped" {
+                Button { mark(diary, group, "skipped") } label: { Label("Skip the meal", systemImage: "nosign") }
+            }
+            if diary.day >= diary.today && state != "planned" {
+                Button { mark(diary, group, "planned") } label: {
+                    Label("Plan to skip the meal", systemImage: "calendar.badge.clock")
+                }
+            }
+            if state != nil {
+                Button { mark(diary, group, "none") } label: {
+                    Label("Don't skip the meal", systemImage: "arrow.uturn.backward")
+                }
+            }
+        } label: {
+            Image(systemName: "ellipsis.circle")
+        }
+        .accessibilityLabel("The meal")
+        .textCase(nil)
+    }
+
+    private func mark(_ diary: DiaryDay, _ group: String, _ state: String) {
+        Task {
+            await change {
+                _ = try await model.api.changeDay(diary.day, DayChange(skipMeal: MealSkip(mealGroup: group, state: state)))
+            }
+        }
     }
 
     /// A meal's menu (beside its name): copy all of it.
@@ -728,11 +775,15 @@ struct EntryRow: View {
 private struct GroupHeader<Trailing: View>: View {
     let name: String
     let entries: [DiaryEntry]
+    /// Whether the meal is "skipped" or "planned" to be.
+    let skipped: String?
     @ViewBuilder var trailing: Trailing
 
-    init(name: String, entries: [DiaryEntry], @ViewBuilder trailing: () -> Trailing = { EmptyView() }) {
+    init(name: String, entries: [DiaryEntry], skipped: String? = nil,
+         @ViewBuilder trailing: () -> Trailing = { EmptyView() }) {
         self.name = name
         self.entries = entries
+        self.skipped = skipped
         self.trailing = trailing()
     }
 
@@ -745,6 +796,10 @@ private struct GroupHeader<Trailing: View>: View {
                     Text(Format.number(grams, decimals: 0) + " g").monospacedDigit().foregroundStyle(.secondary)
                 }
                 Text(Format.kcal(entries.compactMap(\.energy).reduce(0, +))).monospacedDigit()
+            }
+            if let skipped {
+                Text(skipped == "planned" ? "Planned to skip" : "Skipped")
+                    .italic(skipped == "planned").foregroundStyle(.secondary).textCase(nil)
             }
             trailing
         }

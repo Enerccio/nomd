@@ -83,6 +83,8 @@ The diary of a day, as a list. The arrows at the top move a day back and forward
   **Copy** and **Disband** and to the left for **Move** (the whole group into another meal), hold it to drag it whole. A food dropped among a group's foods (under its row, or between two of
   them) joins the group there. Swiping a food of a group to the right shows **Remove from group**.
   The **…** button beside a meal's name copies the whole meal into a meal of the same day, into one of its meals as planned (**This day, as planned**, on today and earlier days), into a meal of today at once (**Copy to today**, and **Copy to today, as planned** for food you mean to eat today, on any other day: the day shown stays, so you can copy one meal after another), or to **Another day…** (a day, a meal and **Planned**).
+  On an empty meal the **…** button has **Skip the meal**, **Plan to skip the meal** and **Don't skip the meal**, see
+  [Skipping a meal](../diary/index.md#skipping-a-meal); the meal's name then has *Skipped* or *Planned to skip* beside it.
 - **Supplements** has a switch for each supplement stack planned that day. Turn it on to log the stack, off to take it out. Stacks that log themselves show *logs itself*.
 - **Exercise** and **Measurements** list the day's, each with **Add exercise** and **Add a measurement**. An exercise is an activity you search for (*running, cycling...*), the
   **Minutes**, an optional **Energy** (leave it empty to have it counted from the activity, the minutes and your weight) and the time. A measurement is picked by name, with
@@ -224,6 +226,7 @@ your water goal. These changes are kept on the iPhone and shown on the day at on
 
 - logging a food, changing an entry (amount, portion, meal, time) and removing it;
 - marking planned food as eaten, and planning it;
+- skipping a meal, or planning to;
 - the water, the day's note, finishing the day, and ticking a supplement stack;
 - logging exercise and a measurement.
 

@@ -246,6 +246,22 @@ yesterday", and **Paste as planned** is how you plan today's dinner from a dinne
 Deleted entries go to the [Trash](../trash.md), from where you can restore them until an administrator cleans it up. Deleting
 the entries of a supplement stack also records that the stack is skipped that day.
 
+## Skipping a meal
+
+A meal you leave out on purpose can be marked, so that it is not taken for one you forgot to log. The button with the crossed circle in
+the row of an empty meal has:
+
+- **Skip the meal**: you did not eat it. The meal shows **Skipped** (today and earlier days);
+- **Plan to skip the meal**: you mean not to eat it. The meal shows **Planned to skip** (today and later days);
+- **Don't skip the meal**: takes the mark back.
+
+A plan becomes **Skipped** by itself when its day is over or [finished](#finishing-a-day). A meal with food in it is not skipped: log
+something into a skipped meal and the mark is gone, remove the food and it is back. Your own meals can be skipped, **Other** cannot, and a
+finished day has to be opened again first.
+
+Skipping changes no totals and no budget. The [evaluation](chat.md#the-evaluation), the diary assistant and the
+[reviews](../statistics.md#reviews) are told which meals you skipped or mean to skip.
+
 ## The country of a day
 
 The globe in the header sets the country you spent the day in, when it is not the one you live in (**Country of residence**

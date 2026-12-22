@@ -173,7 +173,7 @@ final class OfflineStore {
 
 /// The changes waiting, put onto a day read before, so the diary shows what the user did offline: entries added, changed,
 /// eaten or removed with their calories and macronutrients (the day's other nutrients follow once the server has them),
-/// the water, the note, finishing the day, the supplements ticked, exercise with its energy.
+/// the water, the note, the meals skipped, finishing the day, the supplements ticked, exercise with its energy.
 public enum OfflineOverlay {
     static let decoder = NomdJSON.makeDecoder()
 
@@ -211,6 +211,11 @@ public enum OfflineOverlay {
                 if let note = edit.note { day.note = note.isEmpty ? nil : note }
                 if let country = edit.country { day.country = country.isEmpty ? nil : country }
                 if let water = edit.water { day.water.amount = max(0, water) }
+                if let skip = edit.skipMeal {
+                    var meals = (day.skippedMeals ?? []).filter { $0.mealGroup != skip.mealGroup }
+                    if skip.state != "none" { meals.append(skip) }
+                    day.skippedMeals = meals
+                }
                 if let add = edit.waterAdd { day.water.amount = max(0, day.water.amount + add) }
             case .takeStack:
                 guard let stack = change.target, let index = day.stacks.firstIndex(where: { $0.stack == stack }),

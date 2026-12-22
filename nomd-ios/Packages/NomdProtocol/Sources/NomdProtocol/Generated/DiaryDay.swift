@@ -27,8 +27,10 @@ public struct DiaryDay: Codable, Hashable, Sendable {
     public var water: DayWater
     public var cheat: DayCheat?
     public var mealGroups: [MealGroup]
+    /// The meals skipped or planned to be, in the order of the groups; a meal with food logged is not skipped.
+    public var skippedMeals: [MealSkip]?
 
-    public init(day: String, today: String, dayStart: String? = nil, completed: Bool, beforeStart: Bool? = nil, note: String? = nil, country: String? = nil, aiNote: String? = nil, entries: [DiaryEntry], exercises: [Exercise], biometrics: [Biometric], stacks: [StackOnDay], totals: [NutrientValue], budget: DayBudget, water: DayWater, cheat: DayCheat? = nil, mealGroups: [MealGroup]) {
+    public init(day: String, today: String, dayStart: String? = nil, completed: Bool, beforeStart: Bool? = nil, note: String? = nil, country: String? = nil, aiNote: String? = nil, entries: [DiaryEntry], exercises: [Exercise], biometrics: [Biometric], stacks: [StackOnDay], totals: [NutrientValue], budget: DayBudget, water: DayWater, cheat: DayCheat? = nil, mealGroups: [MealGroup], skippedMeals: [MealSkip]? = nil) {
         self.day = day
         self.today = today
         self.dayStart = dayStart
@@ -46,5 +48,6 @@ public struct DiaryDay: Codable, Hashable, Sendable {
         self.water = water
         self.cheat = cheat
         self.mealGroups = mealGroups
+        self.skippedMeals = skippedMeals
     }
 }

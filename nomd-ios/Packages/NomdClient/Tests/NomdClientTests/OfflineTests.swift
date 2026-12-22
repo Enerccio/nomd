@@ -106,6 +106,20 @@ import NomdProtocol
         #expect(await client.status.pending.map(\.kind) == [.changeEntry, .removeEntry])
     }
 
+    @Test func aMealSkippedOfflineIsMarkedOnTheDay() async throws {
+        let fake = FakeServer()
+        fake.on("GET", "/api/v1/days/" + day, 200, dayJSON)
+        let client = client(fake, folder: folder())
+        _ = try await client.day(day)
+        fake.down(.notConnectedToInternet)
+        for (group, state) in [("breakfast", "planned"), ("snacks", "planned"), ("breakfast", "skipped"), ("snacks", "none")] {
+            await #expect(throws: OfflineQueued.self) {
+                _ = try await client.changeDay(day, DayChange(skipMeal: MealSkip(mealGroup: group, state: state)))
+            }
+        }
+        #expect(try await client.day(day).skippedMeals == [MealSkip(mealGroup: "breakfast", state: "skipped")])
+    }
+
     @Test func aChangeTheServerRefusesIsDroppedAndTold() async throws {
         let fake = FakeServer()
         fake.on("GET", "/api/v1/days/" + day, 200, dayJSON)

@@ -40,6 +40,33 @@ public interface DiaryDayService extends ExtendableService<DiaryDay, DiaryDayRep
     void setStackSkipped(LocalDate day, long stack, boolean skipped) throws Exception;
 
     /**
+     * The meals skipped on the day or planned to be, in the order of the user's groups. A meal with food logged is not
+     * skipped, whatever was marked; a plan to skip counts as skipped once its day is over or finished.
+     */
+    List<com.github.enerccio.nomd.domain.model.SkippedMeal> findSkippedMeals(LocalDate day) throws Exception;
+
+    /** The skipped meals of the days from and to (both included) that have some, as {@link #findSkippedMeals(LocalDate)}. */
+    Map<LocalDate, List<com.github.enerccio.nomd.domain.model.SkippedMeal>> findSkippedMeals(LocalDate from, LocalDate to)
+            throws Exception;
+
+    /**
+     * Marks a meal skipped on the day, or planned to be: on a day to come it is always planned, on one gone by always
+     * skipped.
+     *
+     * @param group the key (or name) of one of the user's groups
+     * @throws IllegalArgumentException                when there is no such group or the meal has food logged
+     * @throws DiaryEntryService.DayCompletedException when the day is completed
+     */
+    void skipMeal(LocalDate day, String group, boolean planned) throws Exception;
+
+    /**
+     * Takes back that a meal is skipped or planned to be.
+     *
+     * @throws DiaryEntryService.DayCompletedException when the day is completed
+     */
+    void unskipMeal(LocalDate day, String group) throws Exception;
+
+    /**
      * The day's water.
      *
      * @param amount the ml drunk

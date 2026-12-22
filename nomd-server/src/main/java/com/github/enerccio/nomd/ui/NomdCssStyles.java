@@ -148,6 +148,7 @@ public final class NomdCssStyles {
     public static final String DIARY_INGREDIENT_ROW = "diary-ingredient-row";
     public static final String DIARY_PLANNED_ROW = "diary-planned-row";
     public static final String DIARY_PLANNED_BADGE = "diary-planned-badge";
+    public static final String DIARY_SKIPPED_BADGE = "diary-skipped-badge";
     public static final String DIARY_DIALOG_PLANNED = "diary-dialog-planned";
     public static final String DIARY_NAME_CELL = "diary-name-cell";
     public static final String DIARY_ROW_NAME = "diary-row-name";

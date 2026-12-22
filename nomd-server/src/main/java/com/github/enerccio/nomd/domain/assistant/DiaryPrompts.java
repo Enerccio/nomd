@@ -39,6 +39,10 @@ public final class DiaryPrompts {
             - A cheat meal is a day the user chose to eat over the budget: do not treat that as a lapse. What it eats \
             over its budget is taken off the budgets of the 7 days after it in equal parts, and their budgets below \
             already count it: judge those days by the lowered budget. There is at most one cheat meal in 7 days.
+            - A meal marked [skipped] is one the user chose not to eat, and [plan to skip] one they mean not to eat: \
+            neither is a meal they forgot to log. A meal with "nothing logged" and no such mark may be not eaten yet or \
+            not logged. Do not suggest food for a skipped meal, or one planned to be, unless the user asks: put it \
+            into the other meals.
             - The country is where the user lives, or spent the day: think of its foods, products and the way meals \
             go there (a name may mean another food there than elsewhere).
             - You are not a doctor: for anything medical, say to ask one.
@@ -88,6 +92,8 @@ public final class DiaryPrompts {
             Evaluate my day {{day}}. How do the calories and the macronutrients look against my budget and my target \
             weight? If it is my cheat meal, do not scold the calories over the budget: say how much they take off the \
             next days. If a cheat meal before lowered this day's budget, say whether I kept to the lowered budget. \
+            If I skipped a meal ([skipped]) or mean to ([plan to skip]), say what that does to the day: whether the \
+            other meals give enough energy, protein and fiber without it. \
             Did I drink enough water? Which nutrients are low or over their targets, and which foods of the day gave the most of them (look \
             into the recipes when it matters)? If the day is not finished, what would round it off? If food is planned \
             ([planned]), weigh the plan against what I have already eaten, my budget and my targets: say plainly whether \
@@ -118,6 +124,8 @@ public final class DiaryPrompts {
             go there (a name may mean another food there than elsewhere).
             - Days with nothing logged are not days of eating nothing: count only the days logged, and say how many \
             there were.
+            - "skipped" names the meals of a day the user chose not to eat, "plans to skip" those they mean not to eat: \
+            they are not meals the user forgot to log. Say so when skipping is a habit, and what it does to the days.
             - A day marked cheat meal went over its budget on purpose: do not count it as a lapse. What it went over \
             is taken off the budgets of the 7 days after it (marked with their lower budget): judge those days and \
             the period's balance with that, and say whether the cheat meal was made up for.

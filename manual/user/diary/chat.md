@@ -96,7 +96,7 @@ The **AI evaluation** box in the [information panel](index.md#the-information-pa
 macronutrients look against your budget and target weight, which nutrients are low or over their targets and which foods gave the
 most of them, what would round the day off when it is not finished, whether the [planned food](index.md#planned-food) fits
 with what you have eaten (or what to change in it), and for two or three concrete suggestions, in under 250 words. The model
-sees planned entries marked as such in the day.
+sees planned entries marked as such in the day, and the meals you [skipped or mean to skip](index.md#skipping-a-meal).
 
 While it works, the box says `Evaluating the day…` and what the model is looking up. Closing the page cancels it.
 When it is done the comment (Markdown) is shown with `Evaluated <date and time>`.

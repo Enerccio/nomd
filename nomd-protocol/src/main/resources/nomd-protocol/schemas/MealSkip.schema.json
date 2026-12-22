@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/MealSkip.schema.json",
+  "title": "MealSkip",
+  "description": "A meal of a day the user skips on purpose.",
+  "type": "object",
+  "required": [
+    "mealGroup",
+    "state"
+  ],
+  "properties": {
+    "mealGroup": {
+      "type": "string",
+      "description": "The key of the diary group."
+    },
+    "state": {
+      "type": "string",
+      "enum": [
+        "skipped",
+        "planned",
+        "none"
+      ],
+      "description": "skipped; planned: the user means to skip it (on a day to come always, once the day is over or finished it is skipped); none, only in a change: not skipped after all."
+    }
+  }
+}

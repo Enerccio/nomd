@@ -1,5 +1,7 @@
 package com.github.enerccio.nomd.domain.model.impl;
 
+import com.github.enerccio.nomd.domain.model.JsonLists;
+import com.github.enerccio.nomd.domain.model.SkippedMeal;
 import com.github.enerccio.nomd.domain.live.UserDataChanges;
 import com.github.enerccio.llm.commons.domain.model.ExtendableEntity;
 import com.github.enerccio.llm.commons.domain.traits.ExtendedAttribute;
@@ -75,6 +77,20 @@ public class DiaryDay extends ExtendableEntity {
     @ExtendedAttribute
     @Transient
     private String skippedStacks;
+
+    /** JSON array of the meals the user skipped on the day or means to skip ({@link SkippedMeal}), {@code null}: none. */
+    @ExtendedAttribute
+    @Transient
+    private String skippedMeals;
+
+    /** The meals marked skipped, or planned to be, as the user marked them. */
+    public java.util.List<SkippedMeal> getSkippedMeals() {
+        return skippedMeals == null ? java.util.List.of() : JsonLists.read(skippedMeals, SkippedMeal.class);
+    }
+
+    public void setSkippedMeals(java.util.List<SkippedMeal> meals) {
+        this.skippedMeals = meals == null || meals.isEmpty() ? null : JsonLists.write(meals);
+    }
 
     /** The stacks the user unticked on the day. */
     public java.util.Set<Long> getSkippedStacks() {

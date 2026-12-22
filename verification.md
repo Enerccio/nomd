@@ -195,3 +195,4 @@ is unverified, whatever wrote it.
 | `b80c678` |  | `claude-opus-5-6` | yes (auto) |
 | `9c15d10` |  | `claude-opus-5-6` | yes (auto) |
 | `8da6afa` |  | `claude-opus-5-6` | yes (auto) |
+| `209a876` |  | `claude-opus-5-6` | yes (auto) |

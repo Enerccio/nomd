@@ -92,6 +92,8 @@ class ReviewTest extends NomdTestBase {
         weight(MONDAY.plusDays(6), 81.2);
         diaryDayService.setAiNote(MONDAY.plusDays(1), "Low on **fiber**.");
         diaryDayService.setNote(MONDAY.plusDays(2), "Ate out.");
+        diaryDayService.skipMeal(MONDAY, "Dinner", false);
+        diaryDayService.skipMeal(MONDAY.plusDays(1), "Lunch", false);
         Review earlier = reviewService.store(ReviewPeriod.WEEK, before, before.plusDays(6), null,
                 "Goal: more vegetables.", "Test model");
 
@@ -129,7 +131,8 @@ class ReviewTest extends NomdTestBase {
         assertThat(results.get(0)).startsWith("# Usual meals, 2026-07-13 to 2026-07-19 (3 days logged)")
                 .contains("## Breakfast: logged on 3 of 3 days, on average 304 kcal")
                 .contains("- " + oats.getName() + " [food " + oats.getId() + "]: on 3 days, usually 80 g, 304 kcal a time")
-                .contains("## Lunch: logged on 2 of 3 days, on average 270 kcal").contains("## Dinner: never logged");
+                .contains("## Lunch: logged on 2 of 3 days, on average 270 kcal")
+                .contains("; skipped on purpose on 1 day\n").contains("## Dinner: never logged; skipped on purpose on 1 day");
         assertThat(results.get(1)).startsWith("# 2 weeks, 2026-07-06 to 2026-07-19")
                 .contains("- Week 2026-07-06 to 2026-07-12: 5 days logged, 0 finished; 228 kcal")
                 .contains("weight 82 → 82 kg")

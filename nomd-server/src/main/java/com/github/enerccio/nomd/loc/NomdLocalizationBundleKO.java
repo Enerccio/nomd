@@ -429,6 +429,11 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_MARK_EATEN_UP, "모두 다 먹음으로 표시");
         setValue(NM_L.LABEL_MARK_NOT_EATEN_UP, "모두 다 먹지 않음으로 표시");
         setValue(NM_L.LABEL_LANGUAGE_MODELS, "언어 모델");
+        setValue(NM_L.LABEL_SKIPPED, "거름");
+        setValue(NM_L.LABEL_PLANNED_TO_SKIP, "거를 예정");
+        setValue(NM_L.LABEL_SKIP_MEAL, "식사 거르기");
+        setValue(NM_L.LABEL_PLAN_TO_SKIP, "식사 거르기 계획");
+        setValue(NM_L.LABEL_DO_NOT_SKIP, "식사 거르지 않기");
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "설치 제거됨");
         setValue(NM_L.ENUM_BUNDLE_STATE_INSTALLED, "설치됨");
         setValue(NM_L.ENUM_BUNDLE_STATE_RESOLVED, "해결됨");

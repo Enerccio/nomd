@@ -12,6 +12,7 @@ import com.github.enerccio.nomd.domain.collections.NutrientParts;
 import com.github.enerccio.nomd.domain.collections.Nutrient;
 import com.github.enerccio.nomd.domain.model.DiaryOrder;
 import com.github.enerccio.nomd.domain.model.MealGroup;
+import com.github.enerccio.nomd.domain.model.SkippedMeal;
 import com.github.enerccio.nomd.domain.model.Portion;
 import com.github.enerccio.nomd.domain.model.impl.Biometric;
 import com.github.enerccio.nomd.domain.model.impl.DiaryEntry;
@@ -34,6 +35,7 @@ import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.checkbox.Checkbox;
 import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.grid.GridVariant;
+import com.vaadin.flow.component.contextmenu.ContextMenu;
 import com.vaadin.flow.component.grid.contextmenu.GridContextMenu;
 import com.vaadin.flow.component.grid.contextmenu.GridMenuItem;
 import com.vaadin.flow.component.grid.dnd.GridDropLocation;
@@ -122,6 +124,7 @@ public class DiaryTable extends Div {
         private String bundle;
         private final Map<Nutrient, Double> values = new EnumMap<>(Nutrient.class);
         private final List<Row> children = new ArrayList<>();
+        private SkippedMeal skipped;
         private Row parent;
 
         Row(Kind kind, String group, String name, DiaryEntry entry, Food food, Double grams, String amountText,
@@ -194,6 +197,11 @@ public class DiaryTable extends Div {
             return children;
         }
 
+        /** The mark that the meal is skipped or planned to be, {@code null} when it is not. */
+        public SkippedMeal getSkipped() {
+            return skipped;
+        }
+
         public Row getParent() {
             return parent;
         }
@@ -243,6 +251,8 @@ public class DiaryTable extends Div {
     private boolean completed;
     /** The day is after the user's today: its entries are planned and can't be eaten yet. */
     private boolean ahead;
+    /** The day is before the user's today: a meal is skipped on it, no longer planned to be. */
+    private boolean past;
     private boolean portionsFirst;
     private Runnable onChanged = () -> { };
     private Consumer<List<Row>> onSelection = rows -> { };
@@ -260,13 +270,13 @@ public class DiaryTable extends Div {
         grid.setAllRowsVisible(true);
         grid.setSelectionMode(Grid.SelectionMode.MULTI);
         grid.addComponentHierarchyColumn(this::nameCell).setHeader(loc.getValue(L.LABEL_NAME)).setFlexGrow(1)
-                .setWidth("12em");
+                .setWidth("10em");
         grid.addColumn(this::timeText).setHeader(loc.getValue(NM_L.LABEL_TIME)).setFlexGrow(0).setWidth("4.5em");
         grid.addColumn(this::energyText).setHeader(loc.getValue(NM_L.LABEL_CALORIES)).setFlexGrow(0).setWidth("5.5em")
                 .setTextAlign(com.vaadin.flow.component.grid.ColumnTextAlign.END);
         grid.addColumn(this::macrosText).setHeader(loc.getValue(NM_L.LABEL_MAIN_MACROS)).setFlexGrow(0)
                 .setWidth("10.5em");
-        grid.addComponentColumn(this::actions).setFlexGrow(0).setWidth("5.5em");
+        grid.addComponentColumn(this::actions).setFlexGrow(0).setWidth("7.75em");
         grid.setPartNameGenerator(row -> isGroup(row) ? NomdCssStyles.DIARY_GROUP_ROW
                 : row.kind == Kind.BUNDLE ? NomdCssStyles.DIARY_BUNDLE_ROW
                 : planned(row) ? (row.kind == Kind.INGREDIENT ? NomdCssStyles.DIARY_INGREDIENT_ROW + " " : "")
@@ -375,7 +385,9 @@ public class DiaryTable extends Div {
                     @APILocals(name = "ordered", type = List.class),
                     @APILocals(name = "exercise", type = Exercise.class),
                     @APILocals(name = "row", type = DiaryTable.Row.class),
+                    @APILocals(name = "skipped", type = List.class),
                     @APILocals(name = "group", type = MealGroup.class),
+                    @APILocals(name = "meal", type = DiaryTable.Row.class),
                     @APILocals(name = "other", type = DiaryTable.Row.class),
                     @APILocals(name = "data", type = TreeData.class),
                     @APILocals(name = "root", type = DiaryTable.Row.class)})
@@ -385,6 +397,7 @@ public class DiaryTable extends Div {
         this.day = day;
         this.completed = completed;
         this.ahead = diaryService.isAhead(day);
+        this.past = !diaryService.isAhead(day.plusDays(1));
         this.groups = groups;
         this.portionsFirst = portionsFirst;
         foodValues.clear();
@@ -419,8 +432,11 @@ public class DiaryTable extends Div {
             addChild(exercisesRow, row);
         }
         roots.add(exercisesRow);
+        List<SkippedMeal> skipped = diaryDayService.findSkippedMeals(day);
         for (MealGroup group : groups) {
-            roots.add(groupRow(group.key(), group.name(), byGroup.getOrDefault(group.key(), List.of())));
+            Row meal = groupRow(group.key(), group.name(), byGroup.getOrDefault(group.key(), List.of()));
+            meal.skipped = skipped.stream().filter(s -> s.group().equals(group.key())).findFirst().orElse(null);
+            roots.add(meal);
         }
         Row other = groupRow(null, loc.getValue(NM_L.LABEL_OTHER), byGroup.getOrDefault(null, List.of()));
         roots.add(other);
@@ -704,9 +720,10 @@ public class DiaryTable extends Div {
                     @APILocals(name = "hidden", type = Icon.class),
                     @APILocals(name = "thumbnail", type = Image.class),
                     @APILocals(name = "badge", type = Span.class),
+                    @APILocals(name = "skipped", type = Span.class),
                     @APILocals(name = "amount", type = Span.class)})
     private Component nameCell(Row row) {
-        Span name = new Span(isGroup(row) || row.kind == Kind.BUNDLE ? row.name + " (" + row.children.size() + ")"
+        Span name = new Span(row.skipped == null && isGroup(row) || row.kind == Kind.BUNDLE ? row.name + " (" + row.children.size() + ")"
                 : row.name);
         name.addClassName(NomdCssStyles.DIARY_ROW_NAME);
         Div cell = new Div(name);
@@ -730,6 +747,14 @@ public class DiaryTable extends Div {
             Span badge = new Span(loc.getValue(NM_L.LABEL_PLANNED));
             badge.addClassName(NomdCssStyles.DIARY_PLANNED_BADGE);
             cell.add(badge);
+        }
+        if (row.skipped != null) {
+            Span skipped = new Span(loc.getValue(row.skipped.planned() ? NM_L.LABEL_PLANNED_TO_SKIP : NM_L.LABEL_SKIPPED));
+            skipped.addClassName(NomdCssStyles.DIARY_SKIPPED_BADGE);
+            if (row.skipped.planned()) {
+                skipped.addClassName(NomdCssStyles.DIARY_PLANNED_BADGE);
+            }
+            cell.add(skipped);
         }
         if (row.amountText != null && !row.amountText.isEmpty()) {
             Span amount = new Span(row.amountText);
@@ -888,7 +913,10 @@ public class DiaryTable extends Div {
             Button photo = smallButton(VaadinIcon.CAMERA, NM_L.LABEL_ADD_FROM_PHOTO,
                     () -> new PhotoLogDialog(day, row.group, onChanged).open());
             photo.setEnabled(!completed);
-            return new Div(add, photo);
+            if (row.group == null || !row.children.isEmpty() || completed) {
+                return new Div(add, photo);
+            }
+            return new Div(add, photo, skipButton(row));
         }
         if (row.kind != Kind.BUNDLE && (row.kind != Kind.ENTRY || row.entry.getStack() != null)) {
             return new Span();
@@ -906,6 +934,31 @@ public class DiaryTable extends Div {
             return new Div(eaten, up, down);
         }
         return new Div(up, down);
+    }
+
+    /**
+     * The menu of an empty meal: skipped, planned to be skipped (which of them fits the day: a later day only plans, an
+     * earlier one is only skipped), and taking that back.
+     */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = Button.class),
+            parameters = {@APIParameter(name = "row", type = DiaryTable.Row.class)},
+            locals = {@APILocals(name = "button", type = Button.class),
+                    @APILocals(name = "menu", type = ContextMenu.class)})
+    private Button skipButton(Row row) {
+        Button button = smallButton(VaadinIcon.BAN, NM_L.LABEL_SKIP_MEAL, () -> { });
+        ContextMenu menu = new ContextMenu(button);
+        menu.setOpenOnClick(true);
+        if (!ahead && (row.skipped == null || row.skipped.planned())) {
+            menu.addItem(loc.getValue(NM_L.LABEL_SKIP_MEAL), e -> run(() -> diaryDayService.skipMeal(day, row.group, false)));
+        }
+        if (!past && (row.skipped == null || !row.skipped.planned())) {
+            menu.addItem(loc.getValue(NM_L.LABEL_PLAN_TO_SKIP), e -> run(() -> diaryDayService.skipMeal(day, row.group, true)));
+        }
+        if (row.skipped != null) {
+            menu.addItem(loc.getValue(NM_L.LABEL_DO_NOT_SKIP), e -> run(() -> diaryDayService.unskipMeal(day, row.group)));
+        }
+        return button;
     }
 
     /** Whether the stack was taken: ticked logs its items into the day, unticked removes them and keeps them off. */

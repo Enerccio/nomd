@@ -452,7 +452,7 @@ paths:
         default: {$ref: "#/components/responses/Error"}
     put:
       tags: [Diary]
-      summary: "Finishes or reopens a day, sets its note, its water and its cheat meal"
+      summary: "Finishes or reopens a day, sets its note, its water, its cheat meal and the meals skipped"
       security: [{bearer: [write]}]
       parameters:
         - name: day
@@ -2191,6 +2191,8 @@ components:
       $ref: "schemas/MacroTarget.schema.json"
     MealGroup:
       $ref: "schemas/MealGroup.schema.json"
+    MealSkip:
+      $ref: "schemas/MealSkip.schema.json"
     Metric:
       $ref: "schemas/Metric.schema.json"
     NomdFile:

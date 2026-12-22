@@ -11,6 +11,7 @@ import com.github.enerccio.nomd.domain.collections.MatchMethod;
 import com.github.enerccio.nomd.domain.collections.Nutrient;
 import com.github.enerccio.nomd.domain.model.MacroTargets;
 import com.github.enerccio.nomd.domain.model.MealGroup;
+import com.github.enerccio.nomd.domain.model.SkippedMeal;
 import com.github.enerccio.nomd.domain.model.Portion;
 import com.github.enerccio.nomd.domain.model.impl.Biometric;
 import com.github.enerccio.nomd.domain.model.impl.DiaryDay;
@@ -93,7 +94,7 @@ public class DiaryApi implements NomdApi.Area {
         return new Routes("Diary")
                 .get("/days/{day}", "A day of the diary: entries, exercise, measurements, supplements, totals, budget",
                         call -> ApiJson.ok(day(day(call))))
-                .put("/days/{day}", "Finishes or reopens a day, sets its note, its water and its cheat meal", this::changeDay)
+                .put("/days/{day}", "Finishes or reopens a day, sets its note, its water, its cheat meal and the meals skipped", this::changeDay)
                 .get("/calendar", "The days logged and finished between from and to", this::calendar)
                 .get("/diary/search", "Finds entries by words, days, meal and a nutrient's amount", this::search)
                 .post("/days/{day}/entries", "Logs a food on the day", this::addEntry)
@@ -207,6 +208,7 @@ public class DiaryApi implements NomdApi.Area {
         json.add("water", water(dayService.water(day), waterEstimateService.inFood(day)));
         json.add("cheat", cheat(day, row != null && row.isCheat()));
         json.add("mealGroups", mealGroups(setting));
+        json.add("skippedMeals", ApiJson.array(dayService.findSkippedMeals(day), DiaryApi::skippedMeal));
         return json;
     }
 
@@ -242,6 +244,25 @@ public class DiaryApi implements NomdApi.Area {
         json.addProperty("goalSource", water.goal().source().name().toLowerCase(java.util.Locale.ROOT));
         json.addProperty("glass", ApiJson.round(water.glass()));
         return json;
+    }
+
+    private static JsonObject skippedMeal(SkippedMeal meal) {
+        JsonObject json = new JsonObject();
+        json.addProperty("mealGroup", meal.group());
+        json.addProperty("state", meal.planned() ? "planned" : "skipped");
+        return json;
+    }
+
+    /** Marks a meal skipped or planned to be, or takes that back (a {@code MealSkip}). */
+    private void skipMeal(LocalDate day, JsonObject skip) throws Exception {
+        String group = ApiJson.string(skip, "mealGroup");
+        String state = ApiJson.string(skip, "state");
+        switch (state == null ? "" : state) {
+            case "skipped" -> dayService.skipMeal(day, group, false);
+            case "planned" -> dayService.skipMeal(day, group, true);
+            case "none" -> dayService.unskipMeal(day, group);
+            default -> throw new IllegalArgumentException("The state is skipped, planned or none");
+        }
     }
 
     static JsonArray mealGroups(UserSetting setting) {
@@ -281,6 +302,9 @@ public class DiaryApi implements NomdApi.Area {
         if (body.has("cheatRepay")) {
             Double repay = ApiJson.number(body, "cheatRepay");
             dayService.setCheatRepay(day, repay == null ? 0 : repay);
+        }
+        if (ApiJson.has(body, "skipMeal")) {
+            skipMeal(day, body.getAsJsonObject("skipMeal"));
         }
         if (Boolean.TRUE.equals(completed)) {
             // finished last, after the water of the same call

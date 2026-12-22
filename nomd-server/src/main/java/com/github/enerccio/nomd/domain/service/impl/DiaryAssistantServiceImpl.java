@@ -52,6 +52,7 @@ import com.github.enerccio.nomd.domain.collections.NutrientUnit;
 import com.github.enerccio.nomd.domain.label.Carbs;
 import com.github.enerccio.nomd.domain.model.DiaryOrder;
 import com.github.enerccio.nomd.domain.model.MealGroup;
+import com.github.enerccio.nomd.domain.model.SkippedMeal;
 import com.github.enerccio.nomd.domain.model.Portion;
 import com.github.enerccio.nomd.domain.model.impl.Biometric;
 import com.github.enerccio.nomd.domain.model.impl.DiaryEntry;
@@ -2768,6 +2769,8 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
                 cheats.add(row.getDay());
             }
         }
+        Map<LocalDate, List<SkippedMeal>> skipped = diaryDayService.findSkippedMeals(from, to);
+        List<MealGroup> groups = setting().getMealGroups();
         Map<LocalDate, Double> water = diaryDayService.findWater(from, to);
         Map<LocalDate, Double> estimatedWater = waterEstimateService.missingWaterByDay(diaryEntryService.findDays(from, to));
         EnergyProfileService.Profile profile = energyProfileService.profile();
@@ -2786,6 +2789,7 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
                 values.forEach((nutrient, amount) -> sum.merge(nutrient, amount, Double::sum));
                 burnedSum += burned.getOrDefault(day, 0.0);
             }
+            text.append(skippedText(groups, skipped.getOrDefault(day, List.of())));
             if (burned.containsKey(day)) {
                 text.append("; burned ").append(kcal(burned.get(day)));
             }
@@ -2821,6 +2825,19 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
                 .append("; burned ").append(kcal(burnedSum / logged)).append("\n- Energy split: ")
                 .append(split(average)).append("\n\n## Average nutrients per day logged (with the targets)\n")
                 .append(nutrients(average, energyProfileService.profile().limit()));
+        return text.toString();
+    }
+
+    /** The meals skipped and planned to be, for a day's line of a range: "; skipped: Breakfast; plans to skip: Dinner". */
+    private static String skippedText(List<MealGroup> groups, List<SkippedMeal> meals) {
+        StringBuilder text = new StringBuilder();
+        for (boolean planned : new boolean[]{false, true}) {
+            List<String> names = groups.stream()
+                    .filter(group -> meals.contains(new SkippedMeal(group.key(), planned))).map(MealGroup::name).toList();
+            if (!names.isEmpty()) {
+                text.append(planned ? "; plans to skip: " : "; skipped: ").append(String.join(", ", names));
+            }
+        }
         return text.toString();
     }
 
@@ -3020,13 +3037,17 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
         if (logged.isEmpty()) {
             return text.append("Nothing is logged in these days.").toString();
         }
+        Map<String, Integer> skipped = new HashMap<>();
+        diaryDayService.findSkippedMeals(from, to).values().forEach(meals -> meals.stream()
+                .filter(meal -> !meal.planned()).forEach(meal -> skipped.merge(meal.group(), 1, Integer::sum)));
         for (Map.Entry<String, Map<LocalDate, Map<Nutrient, Double>>> group : byDay.entrySet()) {
             Map<LocalDate, Map<Nutrient, Double>> days = group.getValue();
             String name = group.getKey() == null ? "Other" : groups.stream()
                     .filter(g -> g.key().equals(group.getKey())).findFirst().map(MealGroup::name).orElse("Other");
             if (days.isEmpty()) {
                 if (group.getKey() != null) {
-                    text.append("\n## ").append(name).append(": never logged\n");
+                    text.append("\n## ").append(name).append(": never logged").append(skippedDays(skipped.get(group.getKey())))
+                            .append('\n');
                 }
                 continue;
             }
@@ -3034,7 +3055,8 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
             days.values().forEach(values -> values.forEach((nutrient, amount) ->
                     average.merge(nutrient, amount / days.size(), Double::sum)));
             text.append("\n## ").append(name).append(": logged on ").append(days.size()).append(" of ")
-                    .append(logged.size()).append(" days, on average ").append(macros(average)).append('\n');
+                    .append(logged.size()).append(" days, on average ").append(macros(average))
+                    .append(skippedDays(skipped.get(group.getKey()))).append('\n');
             List<Map.Entry<Long, Usual>> ranked = new ArrayList<>(usual.get(group.getKey()).entrySet());
             ranked.sort((a, b) -> a.getValue().days.size() != b.getValue().days.size()
                     ? Integer.compare(b.getValue().days.size(), a.getValue().days.size())
@@ -3050,6 +3072,10 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
             }
         }
         return text.toString().strip();
+    }
+
+    private static String skippedDays(Integer days) {
+        return days == null ? "" : "; skipped on purpose on " + days + (days == 1 ? " day" : " days");
     }
 
     /** The most periods {@code periods} shows. */
@@ -3330,6 +3356,8 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
             byGroup.put(group.key(), new ArrayList<>());
         }
         byGroup.put(null, new ArrayList<>());
+        Map<String, Boolean> skipped = new HashMap<>();
+        diaryDayService.findSkippedMeals(day).forEach(meal -> skipped.put(meal.group(), meal.planned()));
         for (DiaryEntry entry : diaryEntryService.findDay(day)) {
             byGroup.get(MealGroup.resolve(groups, entry.getMealGroup())).add(entry);
         }
@@ -3382,7 +3410,10 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
             sum.forEach((nutrient, amount) -> totals.merge(nutrient, amount, Double::sum));
             if (group.getValue().isEmpty()) {
                 if (group.getKey() != null) {
-                    text.append("**").append(name).append("**: nothing logged\n");
+                    Boolean plan = skipped.get(group.getKey());
+                    text.append("**").append(name).append("**: ").append(plan == null ? "nothing logged"
+                            : plan ? "[plan to skip] the user means to skip this meal"
+                            : "[skipped] the user skipped this meal, nothing was eaten").append('\n');
                 }
             } else {
                 text.append("**").append(name).append("** (").append(macros(sum)).append(")\n").append(lines);

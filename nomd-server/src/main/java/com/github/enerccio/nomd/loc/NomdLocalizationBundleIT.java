@@ -429,6 +429,11 @@ public class NomdLocalizationBundleIT extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_MARK_EATEN_UP, "Segna tutte come finite");
         setValue(NM_L.LABEL_MARK_NOT_EATEN_UP, "Segna tutte come non finite");
         setValue(NM_L.LABEL_LANGUAGE_MODELS, "Modelli linguistici");
+        setValue(NM_L.LABEL_SKIPPED, "Saltato");
+        setValue(NM_L.LABEL_PLANNED_TO_SKIP, "Salto previsto");
+        setValue(NM_L.LABEL_SKIP_MEAL, "Salta il pasto");
+        setValue(NM_L.LABEL_PLAN_TO_SKIP, "Pianifica di saltare il pasto");
+        setValue(NM_L.LABEL_DO_NOT_SKIP, "Non saltare il pasto");
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Disinstallato");
         setValue(NM_L.ENUM_BUNDLE_STATE_INSTALLED, "Installato");
         setValue(NM_L.ENUM_BUNDLE_STATE_RESOLVED, "Risolto");

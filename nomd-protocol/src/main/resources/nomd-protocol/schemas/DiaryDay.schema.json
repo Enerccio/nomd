@@ -93,6 +93,13 @@
       "items": {
         "$ref": "MealGroup.schema.json"
       }
+    },
+    "skippedMeals": {
+      "type": "array",
+      "description": "The meals skipped or planned to be, in the order of the groups; a meal with food logged is not skipped.",
+      "items": {
+        "$ref": "MealSkip.schema.json"
+      }
     }
   }
 }

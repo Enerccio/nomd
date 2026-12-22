@@ -387,6 +387,30 @@ class DiaryAssistantTest extends NomdTestBase {
     }
 
     @Test
+    void theModelSeesTheMealsSkippedAndPlannedToBe() throws Exception {
+        login();
+        AI ai = createAI();
+        Food cheese = food("cheese", 400, 25);
+        LocalDate today = LocalDate.now();
+        LocalDate gone = today.minusDays(3);
+        LocalDate ahead = today.plusDays(3);
+        diaryService.log(gone, cheese, 100, null, "Lunch");
+        diaryDayService.skipMeal(gone, "Breakfast", false);
+        diaryDayService.skipMeal(ahead, "Dinner", true);
+        llm.enqueue(MockLLMResponse.toolCall("day", "{\"date\": \"" + ahead + "\"}")
+                        .andToolCall("days", "{\"from\": \"" + gone + "\", \"to\": \"" + ahead + "\"}"),
+                MockLLMResponse.text("Fine."));
+
+        assertThat(assistantService.evaluate(ai, gone, List.of(), (n, a) -> { }, () -> false)).isEqualTo("Fine.");
+        assertThat(assistantService.data(gone, List.of()).getDayOverview())
+                .contains("**Breakfast**: [skipped] the user skipped this meal").contains("**Dinner**: nothing logged");
+        List<String> results = llm.lastCompletionRequest().getMessages("tool");
+        assertThat(results.get(0)).contains("**Dinner**: [plan to skip]").contains("**Lunch**: nothing logged");
+        assertThat(results.get(1)).containsPattern(gone + ": 400 kcal[^\n]*; skipped: Breakfast")
+                .contains(ahead + ": nothing logged; plans to skip: Dinner");
+    }
+
+    @Test
     void theChatReadsTheEvaluationsOfTheDays() throws Exception {
         login();
         AI ai = createAI();

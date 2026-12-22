@@ -398,6 +398,21 @@ class NomdApiTest extends NomdTestBase {
     }
 
     @Test
+    void aMealIsSkippedPlannedToBeAndTakenBack() {
+        String path = "/days/" + java.time.LocalDate.now().plusDays(3);
+        assertThat(ok("GET", path, null).object().getAsJsonArray("skippedMeals")).isEmpty();
+        // a day to come is always planned
+        JsonObject day = ok("PUT", path, "{\"skipMeal\": {\"mealGroup\": \"Dinner\", \"state\": \"skipped\"}}").object();
+        assertThat(day.getAsJsonArray("skippedMeals")).singleElement()
+                .isEqualTo(JsonParser.parseString("{\"mealGroup\": \"Dinner\", \"state\": \"planned\"}"));
+        assertThat(call("PUT", path, "{\"skipMeal\": {\"mealGroup\": \"Dinner\", \"state\": \"maybe\"}}").status()).isEqualTo(400);
+        assertThat(call("PUT", path, "{\"skipMeal\": {\"mealGroup\": \"Second lunch\", \"state\": \"planned\"}}").status())
+                .isEqualTo(400);
+        day = ok("PUT", path, "{\"skipMeal\": {\"mealGroup\": \"Dinner\", \"state\": \"none\"}}").object();
+        assertThat(day.getAsJsonArray("skippedMeals")).isEmpty();
+    }
+
+    @Test
     void aDayHasACheatMealOnlyWhenNoOtherIsWithinSevenDays() {
         JsonObject cheat = ok("GET", "/days/" + DAY, null).object().getAsJsonObject("cheat");
         assertThat(cheat.get("on").getAsBoolean()).isFalse();

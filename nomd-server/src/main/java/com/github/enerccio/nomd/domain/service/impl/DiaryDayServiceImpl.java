@@ -5,8 +5,11 @@ import com.github.enerccio.llm.commons.domain.traits.CommonTx;
 import com.github.enerccio.llm.commons.domain.traits.CommonTxReadOnly;
 import com.github.enerccio.llm.commons.domain.service.SettingService;
 import com.github.enerccio.nomd.domain.Countries;
+import com.github.enerccio.nomd.domain.model.MealGroup;
+import com.github.enerccio.nomd.domain.model.SkippedMeal;
 import com.github.enerccio.nomd.domain.model.WaterTargets;
 import com.github.enerccio.nomd.domain.model.impl.DiaryDay;
+import com.github.enerccio.nomd.domain.model.impl.DiaryEntry;
 import com.github.enerccio.nomd.domain.model.impl.settings.UserSetting;
 import com.github.enerccio.nomd.domain.service.BiometricService;
 import com.github.enerccio.nomd.domain.collections.Nutrient;
@@ -22,7 +25,14 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Lazy;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
 
 public class DiaryDayServiceImpl extends ExtendableServiceImpl<DiaryDay, DiaryDayRepository> implements DiaryDayService {
 
@@ -260,6 +270,90 @@ public class DiaryDayServiceImpl extends ExtendableServiceImpl<DiaryDay, DiaryDa
             row.setSkippedStacks(ids);
             save(row);
         }
+    }
+
+    @Override
+    @CommonTxReadOnly
+    public List<SkippedMeal> findSkippedMeals(LocalDate day) throws Exception {
+        return skippedMeals(day, day).getOrDefault(day, List.of());
+    }
+
+    @Override
+    @CommonTxReadOnly
+    public Map<LocalDate, List<SkippedMeal>> findSkippedMeals(LocalDate from, LocalDate to) throws Exception {
+        return skippedMeals(from, to);
+    }
+
+    private Map<LocalDate, List<SkippedMeal>> skippedMeals(LocalDate from, LocalDate to) throws Exception {
+        Map<LocalDate, List<SkippedMeal>> skipped = new TreeMap<>();
+        List<DiaryDay> rows = getRepository().findDays(currentUser, trackingStart.clamp(from), to).stream()
+                .filter(row -> !row.getSkippedMeals().isEmpty()).toList();
+        if (rows.isEmpty()) {
+            return skipped;
+        }
+        UserSetting setting = settingService.findOrBlank(UserSetting.class, currentUser);
+        List<MealGroup> groups = setting.getMealGroups();
+        LocalDate today = setting.dayOf(LocalDateTime.now());
+        Map<LocalDate, Set<String>> eaten = new HashMap<>();
+        for (DiaryEntry entry : diaryEntryService.findDays(rows.getFirst().getDay(), rows.getLast().getDay())) {
+            eaten.computeIfAbsent(entry.getDay(), d -> new HashSet<>()).add(MealGroup.resolve(groups, entry.getMealGroup()));
+        }
+        for (DiaryDay row : rows) {
+            Set<String> logged = eaten.getOrDefault(row.getDay(), Set.of());
+            boolean over = row.isCompleted() || row.getDay().isBefore(today);
+            List<SkippedMeal> meals = new ArrayList<>();
+            for (MealGroup group : groups) {
+                row.getSkippedMeals().stream().filter(meal -> group.key().equals(meal.group()) && !logged.contains(group.key()))
+                        .findFirst().ifPresent(meal -> meals.add(new SkippedMeal(group.key(), meal.planned() && !over)));
+            }
+            if (!meals.isEmpty()) {
+                skipped.put(row.getDay(), meals);
+            }
+        }
+        return skipped;
+    }
+
+    @Override
+    @CommonTx
+    public void skipMeal(LocalDate day, String group, boolean planned) throws Exception {
+        UserSetting setting = settingService.findOrBlank(UserSetting.class, currentUser);
+        List<MealGroup> groups = setting.getMealGroups();
+        String key = MealGroup.resolve(groups, group);
+        if (key == null) {
+            throw new IllegalArgumentException("No meal group " + group);
+        }
+        for (DiaryEntry entry : diaryEntryService.findDay(day)) {
+            if (key.equals(MealGroup.resolve(groups, entry.getMealGroup()))) {
+                throw new IllegalArgumentException("The meal has food logged: it is not skipped");
+            }
+        }
+        LocalDate today = setting.dayOf(LocalDateTime.now());
+        markSkipped(day, key, new SkippedMeal(key, day.isAfter(today) || planned && !day.isBefore(today)));
+    }
+
+    @Override
+    @CommonTx
+    public void unskipMeal(LocalDate day, String group) throws Exception {
+        String key = MealGroup.resolve(settingService.findOrBlank(UserSetting.class, currentUser).getMealGroups(), group);
+        markSkipped(day, key == null ? group : key, null);
+    }
+
+    /** Replaces the mark of the group on the day ({@code null}: takes it off). */
+    private void markSkipped(LocalDate day, String key, SkippedMeal mark) throws Exception {
+        DiaryDay row = dayRow(day);
+        List<SkippedMeal> meals = new ArrayList<>(row.getSkippedMeals());
+        meals.removeIf(meal -> meal.group().equals(key));
+        if (mark != null) {
+            meals.add(mark);
+        }
+        if (Set.copyOf(meals).equals(Set.copyOf(row.getSkippedMeals()))) {
+            return;
+        }
+        if (row.isCompleted()) {
+            throw new DiaryEntryService.DayCompletedException(day);
+        }
+        row.setSkippedMeals(meals);
+        save(row);
     }
 
     @Override

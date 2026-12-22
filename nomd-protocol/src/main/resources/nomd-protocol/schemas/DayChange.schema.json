@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://enerccio.github.io/nomd/protocol/DayChange.schema.json",
   "title": "DayChange",
-  "description": "A change of a day: finishing or reopening it, its note, its water, its cheat meal.",
+  "description": "A change of a day: finishing or reopening it, its note, its water, its cheat meal, a meal skipped.",
   "type": "object",
   "properties": {
     "completed": {
@@ -32,6 +32,10 @@
     "waterAdd": {
       "type": "number",
       "description": "Adds millilitres to the day's water (a negative amount takes some off, to 0 at least); applied after water. A finished day refuses it."
+    },
+    "skipMeal": {
+      "$ref": "MealSkip.schema.json",
+      "description": "Marks a meal as skipped or planned to be, or takes that back. Refused (400) when the meal has food logged, and on a finished day (409)."
     }
   }
 }

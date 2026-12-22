@@ -429,6 +429,11 @@ public class NomdLocalizationBundleSK extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_MARK_EATEN_UP, "Označiť všetko ako zjedené");
         setValue(NM_L.LABEL_MARK_NOT_EATEN_UP, "Označiť všetko ako nezjedené");
         setValue(NM_L.LABEL_LANGUAGE_MODELS, "Jazykové modely");
+        setValue(NM_L.LABEL_SKIPPED, "Vynechané");
+        setValue(NM_L.LABEL_PLANNED_TO_SKIP, "Plán vynechať");
+        setValue(NM_L.LABEL_SKIP_MEAL, "Vynechať jedlo");
+        setValue(NM_L.LABEL_PLAN_TO_SKIP, "Naplánovať vynechanie jedla");
+        setValue(NM_L.LABEL_DO_NOT_SKIP, "Nevynechať jedlo");
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Odinštalované");
         setValue(NM_L.ENUM_BUNDLE_STATE_INSTALLED, "Nainštalované");
         setValue(NM_L.ENUM_BUNDLE_STATE_RESOLVED, "Vyriešené");
