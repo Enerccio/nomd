@@ -11,7 +11,8 @@ drawn by, your nutrient targets and the keys for programs and devices. It has th
 
 | Tab | What it holds |
 |---|---|
-| **General Settings** | the default model and unit, [your body and daily energy](#general) |
+| **General Settings** | the default unit, your day, [your body and daily energy](#general) |
+| **Language models** | [which model answers what](#language-models) |
 | **Nutrition labels** | [the labels foods are shown and entered by](#nutrition-labels) |
 | **Diary** | [the diary's groups, its warnings and the prompts of its language model](#diary) |
 | **Nutrient targets** | [the minimum, the maximum and the upper limit of each nutrient](#nutrient-targets) |
@@ -29,8 +30,6 @@ The tab **General Settings** starts with these defaults.
 
 | Field | Meaning |
 |---|---|
-| **Default Model** | the [language model](language-models.md) your requests go to: the evaluation of your day, the diary chat, logging and foods from photos, the recipe assistant, kitchenware from photos, reading blood test reports. Leave it empty to use your only model, when you have just one |
-| **Model for the web** | shown when you may use the [web search](administration/index.md#web-search): the model that searches the web and reads the pages when your model asks it to. Empty: your model does it itself |
 | **Default unit of foods** | what a food without a default portion of its own is offered in first: **Grams**, or **First portion**. It is used by the diary and by recipes |
 | **Day starts at** | when your day turns over, 04:00 unless you change it: what you log before it belongs to the day before. An open diary on today and the dashboard move to the new day at that time, on the web and on the phone. |
 | **Tracking starts on** | a fresh start: statistics, targets, measurements and the assistant begin on this day, and nothing before it can be changed. The diary (on the web and the phone) and its search still show the days before it as they were, closed like a finished day, so you can look up what you ate or cooked then. Clear it to count everything again |
@@ -80,6 +79,36 @@ The numbers are computed while you edit and nothing computed is stored, so an au
 
 An automatic limit needs your age, sex, height and weight, or a BMR of your own, and says so when it does not have them.
 It stays ticked meanwhile, and the **Daily calorie limit** you type in holds until they are there again.
+
+## Language models
+
+The tab **Language models** says which [language model](language-models.md) does what for you, on the web and on the phone.
+
+| Field | Meaning |
+|---|---|
+| **Default Model** | the model your requests go to. Leave it empty to use your only model, when you have just one |
+| **Model for the web** | shown when you may use the [web search](administration/index.md#web-search): the model that searches the web and reads the pages when your model asks it to. Empty: your model does it itself |
+
+Under them each feature can have a model of its own; an empty one shows the default model, which then answers:
+
+| Field | What asks it |
+|---|---|
+| **Diary assistant** | the [chat about your diary](diary/chat.md) |
+| **Evaluation of a day** | **Evaluate** in the diary |
+| **Reviews** | the review of a week, a month or a range of days |
+| **Logging from photos and words** | [Add from photos](diary/photos.md) in the diary |
+| **Foods from photos** | foods made from their labels in the food lists |
+| **Finding your foods** | **Find with AI** in your foods and recipes |
+| **Recipe assistant** | the assistant of a [recipe](foods/recipes.md) |
+| **Frying oil** | the estimate of a deep-fried recipe's crumbs and lost oil |
+| **Storage of recipes** | **Gauge with AI**, how long a stored recipe keeps |
+| **Estimate missing values** | the estimates of water, fiber, sugars, vitamins and minerals |
+| **Kitchenware** | pieces read from photos |
+| **Bloodwork** | blood test reports read from files |
+
+A small or local model can do the simple things and a stronger one the recipes. To give a feature the same model with other
+settings (another reasoning effort, another prompt caching), **clone** the model in **Inference Providers** and change the copy.
+A model that is deleted or no longer shared with you leaves its place to the default one.
 
 ## Nutrition labels
 

@@ -15,8 +15,8 @@ words, and it works with a description alone: it is also how you log from plain 
 
 ## Before you start
 
-- A language model must be set up: see [Language models](../language-models.md). nomd asks your default model (**Settings →
-  General Settings → Default Model**, or your only one).
+- A language model must be set up: see [Language models](../language-models.md). nomd asks the model of
+  **Logging from photos and words** in [Settings → Language models](../settings.md#language-models), else your default one.
 - For **photos** the model must take images: its entry in **Inference Providers** has to be marked **Multimodal**. Otherwise nomd
   says `The model <name> does not take images: mark it Multimodal in Inference Providers.` A description alone works with any model.
 - Photos and descriptions go to that model. If it runs elsewhere, so do your photos.

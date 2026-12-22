@@ -83,6 +83,9 @@ Photo features need a model marked **Multimodal** in Models (`AI.isMultimodal()`
 
 ## The pieces
 
+**The model** of a request is `DiaryAssistantService.model(AssistantTask)`: the user's own for the task (`UserSetting.getTaskModel`, chosen in
+`ModelsSection`), else the default one, else their only one. A new feature that asks a model gets its `AssistantTask`, whose name is stored.
+
 **Prompts** are Handlebars templates rendered by the platform's `TemplateService` with the variables of `DiaryTemplateData`
 (`{{username}}`, `{{weight}}`, `{{dayOverview}}`, `{{selection}}`, ...). Every value is text, "unknown" when it is not known, so a
 prompt can say `Weight: {{weight}}` without conditions. `NomdTemplateDescription` gives each variable its description (an `NM_L` key)

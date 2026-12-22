@@ -428,6 +428,7 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_NOT_STORED, "未保存");
         setValue(NM_L.LABEL_MARK_EATEN_UP, "すべて食べ切ったにする");
         setValue(NM_L.LABEL_MARK_NOT_EATEN_UP, "すべて食べ切っていないにする");
+        setValue(NM_L.LABEL_LANGUAGE_MODELS, "言語モデル");
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "アンインストール済み");
         setValue(NM_L.ENUM_BUNDLE_STATE_INSTALLED, "インストール済み");
         setValue(NM_L.ENUM_BUNDLE_STATE_RESOLVED, "解決済み");
@@ -743,6 +744,10 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.ENUM_PAGE_TYPE_DIRECT, "サーバーが読む");
         setValue(NM_L.ENUM_PAGE_TYPE_CRAWL4AI, "crawl4ai");
         setValue(NM_L.ENUM_PAGE_TYPE_CRAWL4AI_PROXY, "プロキシ経由の crawl4ai");
+        setValue(NM_L.ENUM_ASSISTANT_TASK_EVALUATION, "1日の評価");
+        setValue(NM_L.ENUM_ASSISTANT_TASK_FOOD_LOG, "写真や言葉からの記録");
+        setValue(NM_L.ENUM_ASSISTANT_TASK_FOOD_FINDER, "自分の食品の検索");
+        setValue(NM_L.ENUM_ASSISTANT_TASK_STORAGE, "レシピの保存");
 
         // --- ERROR ---
         setValue(NM_L.ERROR_EXTENSION_INSTALL_FAILED, "拡張機能の読み込みに失敗しました：%s");
@@ -1138,6 +1143,7 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_CONFIRM_MASS_NOT_EATEN, "見つかった %d 件のレシピを食べ切っていないにしますか?");
         setValue(NM_L.MSG_MASS_CHANGED, "%d 件のレシピを変更しました。");
         setValue(NM_L.MSG_EATEN_UP_TAG, "食べ切った");
+        setValue(NM_L.MSG_TASK_MODELS_HINT, "機能ごとに別のモデルを使えます。空欄: 既定のモデル。");
         setValue(NM_L.DESC_USERNAME, "あなたの名前：アカウントの氏名。ない場合はログイン名。");
         setValue(NM_L.DESC_LANGUAGE, "インターフェースの言語。回答に使う言語です。");
         setValue(NM_L.DESC_TODAY, "今日の日付。");

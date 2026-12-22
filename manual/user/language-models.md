@@ -81,8 +81,8 @@ could not type it into a new provider. Change the copy's **Model** and save. The
 
 ## Which model nomd asks
 
-Your requests go to the **Default Model** of [Settings → General Settings](settings.md#general). When you have not chosen one and have only one model, that
-one is used. With several models and no default, the features say *No model to ask: add one in AI providers, or choose your default model in Settings.*
+Each feature asks the model you chose for it in [Settings → Language models](settings.md#language-models), else your **Default Model** there. When you
+have chosen neither and have only one model, that one is used. With several models and no default, the features say *No model to ask: add one in AI providers, or choose your default model in Settings.*
 In the iPhone app the same shows as *No language model is set up*.
 
 When your model needs something from the web and you may use the [web search](administration/index.md#web-search), it asks

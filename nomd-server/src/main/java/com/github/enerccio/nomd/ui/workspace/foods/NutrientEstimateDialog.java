@@ -1,5 +1,6 @@
 package com.github.enerccio.nomd.ui.workspace.foods;
 
+import com.github.enerccio.nomd.domain.collections.AssistantTask;
 import com.github.enerccio.llm.commons.ui.widgets.DialogShortcuts;
 import com.github.enerccio.llm.commons.bound.ThreadCopyRequestAttributes;
 import com.github.enerccio.llm.commons.domain.model.impl.AI;
@@ -240,7 +241,7 @@ public class NutrientEstimateDialog extends Dialog {
     private void askModel() {
         AI ai;
         try {
-            ai = assistantService.model();
+            ai = assistantService.model(AssistantTask.NUTRIENTS);
         } catch (Exception e) {
             UIUtils.internalServerError(loc, e);
             return;

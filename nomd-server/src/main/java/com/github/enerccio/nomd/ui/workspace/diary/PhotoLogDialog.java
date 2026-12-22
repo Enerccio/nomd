@@ -1,5 +1,6 @@
 package com.github.enerccio.nomd.ui.workspace.diary;
 
+import com.github.enerccio.nomd.domain.collections.AssistantTask;
 import com.github.enerccio.llm.commons.ui.widgets.DialogShortcuts;
 import com.github.enerccio.llm.commons.bound.ThreadCopyRequestAttributes;
 import com.github.enerccio.llm.commons.domain.model.impl.AI;
@@ -569,7 +570,7 @@ public class PhotoLogDialog extends Dialog {
                     @APILocals(name = "e", type = Exception.class)})
     private AI usableModel() {
         try {
-            AI ai = assistantService.model();
+            AI ai = assistantService.model(day == null ? AssistantTask.FOOD_LABELS : AssistantTask.FOOD_LOG);
             if (ai == null) {
                 Notification.warning(loc.getValue(NM_L.ERROR_NO_MODEL));
                 return null;

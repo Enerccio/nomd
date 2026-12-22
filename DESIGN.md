@@ -953,7 +953,9 @@ Not yet: the day boundary applied to logging, weight entered in pounds.
 - **Evaluate** (the information panel) sends the system prompt and the evaluation prompt as the user's message, in the
   background; the box says what the model looks up while it works. The answer (Markdown) is kept on the day
   (`DiaryDay.aiNote`, `aiNoteAt`), shown when the day is shown again and replaced by a new evaluation, finished day or
-  not. The model is the user's default model (Settings → General), else their only one.
+  not. The model is the task's (`AssistantTask`, Settings → Language models: each thing the user asks a model for may
+  have a model of its own, so a cloned model with another effort or prompt caching can serve only recipes), else the
+  user's default model, else their only one.
 - **The chat** (`DiaryChat`, beside the table under the calendar): Vaadin's Message List (Markdown) and Message Input.
   Each question goes with the system prompt of the day shown then and the rows selected, the last 20 messages of the
   conversation and the same tools; the answer is written when it is whole, and until then the message says what the
@@ -974,7 +976,7 @@ from its maker, a supplement's forms, a menu, a study), ported from Joi:
 - **Who**: administrators, and the users given the platform's permission `WEB_SEARCH` (the Permissions dialog), once
   an administrator has set up a source. The tools are not offered to anyone else.
 - **How**: every tool set gets `web_search` (a question) and `read_web_page` (an address and a question). The calling
-  model waits while a second tool loop runs on the same thread: the user's **Model for the web** (Settings → General,
+  model waits while a second tool loop runs on the same thread: the user's **Model for the web** (Settings → Language models,
   else the model of the conversation) gets its own prompt, `search` and `read_page`, and answers with the addresses
   it used; that answer is the tool's result, so the pages' text never fills the calling model's context. What the web
   gives is marked as data, not instructions. The language model still never invents values: what comes from the web

@@ -1,5 +1,6 @@
 package com.github.enerccio.nomd.api;
 
+import com.github.enerccio.nomd.domain.collections.AssistantTask;
 import com.github.enerccio.llm.commons.api.ApiCall;
 import com.github.enerccio.llm.commons.api.ApiException;
 import com.github.enerccio.llm.commons.api.ApiResponse;
@@ -272,7 +273,7 @@ public class LabApi implements NomdApi.Area {
         LLMChatMessage message = conversation.getLast();
         boolean images = message.getAttachments() != null && !message.getAttachments().isEmpty();
         DiaryAssistantService.LabReportAnswer answer = assistantService.labReportFromDocuments(
-                assistantApi.model(images), message, QUIET, () -> false);
+                assistantApi.model(AssistantTask.BLOODWORK, images), message, QUIET, () -> false);
         JsonObject json = new JsonObject();
         json.addProperty("text", answer.text() == null ? "" : answer.text());
         if (answer.report() != null) {

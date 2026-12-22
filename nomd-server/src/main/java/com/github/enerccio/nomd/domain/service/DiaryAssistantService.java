@@ -1,5 +1,6 @@
 package com.github.enerccio.nomd.domain.service;
 
+import com.github.enerccio.nomd.domain.collections.AssistantTask;
 import com.github.enerccio.llm.commons.domain.model.impl.AI;
 import com.github.enerccio.llm.commons.domain.service.inference.LLMChatMessage;
 import com.github.enerccio.nomd.domain.assistant.DiaryTemplateData;
@@ -61,8 +62,11 @@ public interface DiaryAssistantService {
      */
     com.github.enerccio.llm.commons.domain.service.function.FunctionSet diaryTools();
 
-    /** The model the diary asks: the user's default model, else their only one; {@code null} when there is none. */
-    AI model() throws Exception;
+    /**
+     * The model that does the task: the one the user chose for it, else their default model, else their only one;
+     * {@code null} when there is none.
+     */
+    AI model(AssistantTask task) throws Exception;
 
     /** The values of the prompts for the day and the rows selected. */
     DiaryTemplateData data(LocalDate day, List<Selected> selection) throws Exception;

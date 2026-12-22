@@ -1,5 +1,6 @@
 package com.github.enerccio.nomd.ui.workspace.diary;
 
+import com.github.enerccio.nomd.domain.collections.AssistantTask;
 import com.github.enerccio.llm.commons.bound.ThreadCopyRequestAttributes;
 import com.github.enerccio.llm.commons.domain.model.impl.AI;
 import com.github.enerccio.llm.commons.domain.service.InferenceErrors;
@@ -132,7 +133,7 @@ public class DiaryChat extends Div {
                     @APILocals(name = "e", type = Exception.class)})
     public void refreshModel() {
         try {
-            AI ai = assistantService.model();
+            AI ai = assistantService.model(AssistantTask.CHAT);
             model.setText(ai == null ? loc.getValue(NM_L.ERROR_NO_MODEL)
                     : loc.getValue(NM_L.MSG_CHAT_ANSWERING_WITH).formatted(ai.getName()));
             input.setEnabled(ai != null && !generating);
@@ -210,7 +211,7 @@ public class DiaryChat extends Div {
             return;
         }
         try {
-            AI ai = assistantService.model();
+            AI ai = assistantService.model(AssistantTask.CHAT);
             if (ai == null) {
                 refreshModel();
                 return;

@@ -1,5 +1,6 @@
 package com.github.enerccio.nomd.ui.workspace.parts;
 
+import com.github.enerccio.nomd.domain.collections.AssistantTask;
 import java.time.format.DateTimeParseException;
 import com.github.enerccio.llm.commons.ui.navigation.PageHistory;
 import com.github.enerccio.llm.commons.domain.security.model.User;
@@ -777,7 +778,7 @@ public class DiaryPart implements WorkspaceComponent {
             return;
         }
         try {
-            AI ai = assistantService.model();
+            AI ai = assistantService.model(AssistantTask.EVALUATION);
             if (ai == null) {
                 Notification.warning(loc.getValue(NM_L.ERROR_NO_MODEL));
                 return;

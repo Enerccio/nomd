@@ -428,6 +428,7 @@ public class NomdLocalizationBundleDE extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_NOT_STORED, "Nicht gelagert");
         setValue(NM_L.LABEL_MARK_EATEN_UP, "Alle als aufgegessen markieren");
         setValue(NM_L.LABEL_MARK_NOT_EATEN_UP, "Alle als nicht aufgegessen markieren");
+        setValue(NM_L.LABEL_LANGUAGE_MODELS, "Sprachmodelle");
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Deinstalliert");
         setValue(NM_L.ENUM_BUNDLE_STATE_INSTALLED, "Installiert");
         setValue(NM_L.ENUM_BUNDLE_STATE_RESOLVED, "Aufgelöst");
@@ -743,6 +744,10 @@ public class NomdLocalizationBundleDE extends TextBundleBase<NM_L> {
         setValue(NM_L.ENUM_PAGE_TYPE_DIRECT, "Der Server liest sie");
         setValue(NM_L.ENUM_PAGE_TYPE_CRAWL4AI, "crawl4ai");
         setValue(NM_L.ENUM_PAGE_TYPE_CRAWL4AI_PROXY, "crawl4ai hinter einem Proxy");
+        setValue(NM_L.ENUM_ASSISTANT_TASK_EVALUATION, "Auswertung eines Tages");
+        setValue(NM_L.ENUM_ASSISTANT_TASK_FOOD_LOG, "Eintragen aus Fotos und Worten");
+        setValue(NM_L.ENUM_ASSISTANT_TASK_FOOD_FINDER, "Suche in deinen Lebensmitteln");
+        setValue(NM_L.ENUM_ASSISTANT_TASK_STORAGE, "Aufbewahrung von Rezepten");
 
         // --- ERROR ---
         setValue(NM_L.ERROR_EXTENSION_INSTALL_FAILED, "Die Erweiterung konnte nicht geladen werden: %s");
@@ -1138,6 +1143,7 @@ public class NomdLocalizationBundleDE extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_CONFIRM_MASS_NOT_EATEN, "Die %d gefundenen Rezepte als nicht aufgegessen markieren?");
         setValue(NM_L.MSG_MASS_CHANGED, "%d Rezepte geändert.");
         setValue(NM_L.MSG_EATEN_UP_TAG, "aufgegessen");
+        setValue(NM_L.MSG_TASK_MODELS_HINT, "Jede Funktion kann ein eigenes Modell fragen. Leer: das Standardmodell.");
         setValue(NM_L.DESC_USERNAME, "Dein Name: der vollständige Name deines Kontos, sonst der Login.");
         setValue(NM_L.DESC_LANGUAGE, "Die Sprache der Oberfläche, in der geantwortet werden soll.");
         setValue(NM_L.DESC_TODAY, "Das heutige Datum.");

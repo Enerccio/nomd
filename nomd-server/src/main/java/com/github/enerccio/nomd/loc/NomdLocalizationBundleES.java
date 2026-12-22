@@ -428,6 +428,7 @@ public class NomdLocalizationBundleES extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_NOT_STORED, "No guardada");
         setValue(NM_L.LABEL_MARK_EATEN_UP, "Marcar todas como terminadas");
         setValue(NM_L.LABEL_MARK_NOT_EATEN_UP, "Marcar todas como no terminadas");
+        setValue(NM_L.LABEL_LANGUAGE_MODELS, "Modelos de lenguaje");
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Desinstalado");
         setValue(NM_L.ENUM_BUNDLE_STATE_INSTALLED, "Instalado");
         setValue(NM_L.ENUM_BUNDLE_STATE_RESOLVED, "Resuelto");
@@ -743,6 +744,10 @@ public class NomdLocalizationBundleES extends TextBundleBase<NM_L> {
         setValue(NM_L.ENUM_PAGE_TYPE_DIRECT, "La lee el servidor");
         setValue(NM_L.ENUM_PAGE_TYPE_CRAWL4AI, "crawl4ai");
         setValue(NM_L.ENUM_PAGE_TYPE_CRAWL4AI_PROXY, "crawl4ai detrás de un proxy");
+        setValue(NM_L.ENUM_ASSISTANT_TASK_EVALUATION, "Evaluación de un día");
+        setValue(NM_L.ENUM_ASSISTANT_TASK_FOOD_LOG, "Registro desde fotos y palabras");
+        setValue(NM_L.ENUM_ASSISTANT_TASK_FOOD_FINDER, "Búsqueda de tus alimentos");
+        setValue(NM_L.ENUM_ASSISTANT_TASK_STORAGE, "Conservación de recetas");
 
         // --- ERROR ---
         setValue(NM_L.ERROR_EXTENSION_INSTALL_FAILED, "No se pudo cargar la extensión: %s");
@@ -1138,6 +1143,7 @@ public class NomdLocalizationBundleES extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_CONFIRM_MASS_NOT_EATEN, "¿Marcar las %d recetas encontradas como no terminadas?");
         setValue(NM_L.MSG_MASS_CHANGED, "%d recetas cambiadas.");
         setValue(NM_L.MSG_EATEN_UP_TAG, "terminado");
+        setValue(NM_L.MSG_TASK_MODELS_HINT, "Cada función puede preguntar a su propio modelo. Vacío: el modelo predeterminado.");
         setValue(NM_L.DESC_USERNAME, "Tu nombre: el nombre completo de tu cuenta o, si no, el nombre de usuario.");
         setValue(NM_L.DESC_LANGUAGE, "El idioma de la interfaz, el que se debe usar para responder.");
         setValue(NM_L.DESC_TODAY, "La fecha de hoy.");

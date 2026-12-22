@@ -1,5 +1,7 @@
 package com.github.enerccio.nomd.domain.service.impl;
 
+import java.util.Arrays;
+import com.github.enerccio.nomd.domain.collections.AssistantTask;
 import com.github.enerccio.nomd.domain.service.BatchService;
 import com.github.enerccio.nomd.domain.model.impl.Batch;
 import com.github.enerccio.nomd.domain.collections.StoragePlace;
@@ -226,15 +228,17 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
     private ReviewService reviewService;
 
     @Override
-    public AI model() throws Exception {
-        Long id = setting().getDefaultModel();
-        if (id != null) {
-            AI ai = aiService.find(id);
-            if (ai != null && !ai.isDeleted()) {
-                return ai;
+    public AI model(AssistantTask task) throws Exception {
+        UserSetting setting = setting();
+        List<AI> all = aiService.findAllForUser().stream().filter(ai -> !ai.isDeleted()).toList();
+        // a chosen model that is gone (deleted, no longer shared) leaves its place to the next
+        for (Long id : Arrays.asList(setting.getTaskModel(task), setting.getDefaultModel())) {
+            for (AI ai : all) {
+                if (ai.getId().equals(id)) {
+                    return ai;
+                }
             }
         }
-        List<AI> all = aiService.findAllForUser().stream().filter(ai -> !ai.isDeleted()).toList();
         return all.size() == 1 ? all.getFirst() : null;
     }
 

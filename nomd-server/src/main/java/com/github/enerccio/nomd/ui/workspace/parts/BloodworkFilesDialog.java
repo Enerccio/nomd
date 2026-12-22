@@ -1,5 +1,6 @@
 package com.github.enerccio.nomd.ui.workspace.parts;
 
+import com.github.enerccio.nomd.domain.collections.AssistantTask;
 import com.github.enerccio.llm.commons.ui.widgets.DialogShortcuts;
 import com.github.enerccio.llm.commons.bound.ThreadCopyRequestAttributes;
 import com.github.enerccio.llm.commons.domain.model.impl.AI;
@@ -161,7 +162,7 @@ public class BloodworkFilesDialog extends Dialog {
                     @APILocals(name = "e", type = Exception.class)})
     private AI usableModel() {
         try {
-            AI ai = assistantService.model();
+            AI ai = assistantService.model(AssistantTask.BLOODWORK);
             if (ai == null) {
                 Notification.show(loc.getValue(NM_L.ERROR_NO_MODEL));
                 return null;

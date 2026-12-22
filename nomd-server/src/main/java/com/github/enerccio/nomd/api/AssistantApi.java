@@ -1,5 +1,6 @@
 package com.github.enerccio.nomd.api;
 
+import com.github.enerccio.nomd.domain.collections.AssistantTask;
 import com.github.enerccio.llm.commons.api.ApiCall;
 import com.github.enerccio.llm.commons.api.ApiException;
 import com.github.enerccio.llm.commons.api.ApiResponse;
@@ -42,7 +43,8 @@ import java.util.Map;
  * photos, the recipe assistant, a piece of kitchenware from a photo, a question about the diary, and the evaluation of a
  * day. A message is {@code {"role": "user"|"assistant", "text": ..., "images": [base64 JPEG...], "documents":
  * [{"name": ..., "data": base64 PDF}...]}}: a PDF goes to the model as its text (a scan as pictures of its pages). The
- * model is the user's default model; 409 when there is none, or when photos go to a model that is not multimodal.
+ * model is the user's for the task (Settings → Language models), else their default; 409 when there is none, or when
+ * photos go to a model that is not multimodal.
  */
 public class AssistantApi implements NomdApi.Area {
 
@@ -98,8 +100,8 @@ public class AssistantApi implements NomdApi.Area {
 
     // --- the model and the conversation ---
 
-    AI model(boolean images) throws Exception {
-        AI ai = assistantService.model();
+    AI model(AssistantTask task, boolean images) throws Exception {
+        AI ai = assistantService.model(task);
         if (ai == null) {
             throw new ApiException(409, "No language model is set up: an administrator adds one in the web");
         }
@@ -218,7 +220,7 @@ public class AssistantApi implements NomdApi.Area {
         JsonObject body = ApiJson.body(call);
         LocalDate day = ApiJson.day(ApiJson.requiredString(body, "day"));
         List<LLMChatMessage> conversation = conversation(body);
-        AI ai = model(hasImages(conversation));
+        AI ai = model(AssistantTask.FOOD_LOG, hasImages(conversation));
         DiaryAssistantService.PhotoAnswer answer = assistantService.logFromPhotos(ai, day, conversation, proposal(body),
                 QUIET, () -> false);
         JsonObject json = new JsonObject();
@@ -241,7 +243,7 @@ public class AssistantApi implements NomdApi.Area {
 
     private ApiResponse foods(ApiCall call) throws Exception {
         List<LLMChatMessage> conversation = conversation(ApiJson.body(call));
-        AI ai = model(hasImages(conversation));
+        AI ai = model(AssistantTask.FOOD_LABELS, hasImages(conversation));
         DiaryAssistantService.PhotoAnswer answer = assistantService.foodsFromPhotos(ai, conversation, QUIET, () -> false);
         JsonObject json = new JsonObject();
         json.addProperty("text", answer.text() == null ? "" : answer.text());
@@ -258,7 +260,8 @@ public class AssistantApi implements NomdApi.Area {
             }
         }
         List<LLMChatMessage> conversation = conversation(body);
-        DiaryAssistantService.FindAnswer answer = assistantService.findFoods(model(hasImages(conversation)), kinds,
+        DiaryAssistantService.FindAnswer answer = assistantService.findFoods(
+                model(AssistantTask.FOOD_FINDER, hasImages(conversation)), kinds,
                 conversation, QUIET, () -> false);
         JsonObject json = new JsonObject();
         json.addProperty("text", answer.text() == null ? "" : answer.text());
@@ -273,7 +276,7 @@ public class AssistantApi implements NomdApi.Area {
         Food recipe = ApiJson.string(body, "recipe") == null ? null : views.ownFood(ApiJson.string(body, "recipe"));
         DiaryAssistantService.RecipeDraft draft = recipeDraft(body);
         List<LLMChatMessage> conversation = conversation(body);
-        AI ai = model(hasImages(conversation));
+        AI ai = model(AssistantTask.RECIPE, hasImages(conversation));
         DiaryAssistantService.RecipeAnswer answer = assistantService.recipeTurn(ai, recipe, draft, conversation, QUIET,
                 () -> false);
         JsonObject json = new JsonObject();
@@ -317,7 +320,7 @@ public class AssistantApi implements NomdApi.Area {
         messages.add(body.getAsJsonObject("message"));
         wrapped.add("messages", messages);
         List<LLMChatMessage> conversation = conversation(wrapped);
-        AI ai = model(hasImages(conversation));
+        AI ai = model(AssistantTask.FRYING, hasImages(conversation));
         DiaryAssistantService.FryingEstimate estimate = assistantService.estimateFrying(ai, draft, frying,
                 conversation.getLast(), QUIET, () -> false);
         JsonObject json = new JsonObject();
@@ -393,7 +396,8 @@ public class AssistantApi implements NomdApi.Area {
             photos.put(name, scaled);
             message.addAttachment(LLMAttachment.of(LLMAttachment.Kind.IMAGE, "image/jpeg", name, scaled));
         }
-        DiaryAssistantService.CookwareAnswer answer = assistantService.cookwareFromPhotos(model(true), message, photos,
+        DiaryAssistantService.CookwareAnswer answer = assistantService.cookwareFromPhotos(
+                model(AssistantTask.COOKWARE, true), message, photos,
                 QUIET, () -> false);
         JsonObject json = new JsonObject();
         json.addProperty("text", answer.text() == null ? "" : answer.text());
@@ -407,7 +411,8 @@ public class AssistantApi implements NomdApi.Area {
         JsonObject body = ApiJson.body(call);
         LocalDate day = ApiJson.day(ApiJson.requiredString(body, "day"));
         List<LLMChatMessage> conversation = conversation(body);
-        String text = assistantService.chat(model(hasImages(conversation)), day, List.of(), conversation, QUIET, () -> false);
+        String text = assistantService.chat(model(AssistantTask.CHAT, hasImages(conversation)), day, List.of(),
+                conversation, QUIET, () -> false);
         JsonObject json = new JsonObject();
         json.addProperty("text", text == null ? "" : text);
         return ApiJson.ok(json);
@@ -415,7 +420,7 @@ public class AssistantApi implements NomdApi.Area {
 
     private ApiResponse evaluate(ApiCall call) throws Exception {
         LocalDate day = ApiJson.day(call.parameter("day"));
-        assistantService.evaluate(model(false), day, List.of(), QUIET, () -> false);
+        assistantService.evaluate(model(AssistantTask.EVALUATION, false), day, List.of(), QUIET, () -> false);
         DiaryDay saved = dayService.findDay(day);
         JsonObject json = new JsonObject();
         json.addProperty("text", saved == null || saved.getAiNote() == null ? "" : saved.getAiNote());

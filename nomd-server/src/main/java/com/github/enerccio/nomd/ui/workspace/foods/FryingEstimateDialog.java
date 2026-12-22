@@ -1,5 +1,6 @@
 package com.github.enerccio.nomd.ui.workspace.foods;
 
+import com.github.enerccio.nomd.domain.collections.AssistantTask;
 import com.github.enerccio.llm.commons.bound.ThreadCopyRequestAttributes;
 import com.github.enerccio.llm.commons.domain.model.impl.AI;
 import com.github.enerccio.llm.commons.domain.service.InferenceErrors;
@@ -117,7 +118,7 @@ public class FryingEstimateDialog extends Dialog {
     /** The model to ask, {@code null} (and the user told why) when there is none or it does not take the photos. */
     private AI usableModel() {
         try {
-            AI ai = assistantService.model();
+            AI ai = assistantService.model(AssistantTask.FRYING);
             if (ai == null) {
                 Notification.show(loc.getValue(NM_L.ERROR_NO_MODEL));
                 return null;

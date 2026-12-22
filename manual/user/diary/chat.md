@@ -18,8 +18,9 @@ adds them only when you say so.
 
 ## Which model answers
 
-nomd asks **your default model**: the one chosen in **Settings → General Settings → Default Model**, or your only model when you
-have just one. Models are added in the **Inference Providers** tab, see [Language models](../language-models.md). Without a model
+The chat asks the model of **Diary assistant** and the evaluation the model of **Evaluation of a day** in
+[Settings → Language models](../settings.md#language-models); without one, your **Default Model** there, or your only model when
+you have just one. Models are added in the **Inference Providers** tab, see [Language models](../language-models.md). Without a model
 the chat's input is off and says `No model to ask: add one in AI providers, or choose your default model in Settings.`; the
 **Evaluate** button gives the same message.
 

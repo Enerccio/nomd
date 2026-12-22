@@ -1,5 +1,6 @@
 package com.github.enerccio.nomd.api;
 
+import com.github.enerccio.nomd.domain.collections.AssistantTask;
 import com.github.enerccio.llm.commons.api.ApiCall;
 import com.github.enerccio.llm.commons.api.ApiException;
 import com.github.enerccio.llm.commons.api.ApiResponse;
@@ -137,7 +138,8 @@ public class StorageApi implements NomdApi.Area {
     private ApiResponse gauge(ApiCall call) throws Exception {
         JsonObject body = ApiJson.body(call);
         Food recipe = views.ownFood(ApiJson.requiredString(body, "food"));
-        DiaryAssistantService.StorageAnswer answer = assistantService.gaugeStorage(assistantApi.model(false), recipe,
+        DiaryAssistantService.StorageAnswer answer = assistantService.gaugeStorage(
+                assistantApi.model(AssistantTask.STORAGE, false), recipe,
                 AssistantApi.conversation(body), (name, arguments) -> { }, () -> false);
         JsonObject json = new JsonObject();
         json.addProperty("text", answer.text());

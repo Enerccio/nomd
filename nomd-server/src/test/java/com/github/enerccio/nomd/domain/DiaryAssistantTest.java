@@ -7,6 +7,7 @@ import com.github.enerccio.llm.commons.domain.service.inference.LLMRole;
 import com.github.enerccio.llm.commons.test.llm.MockLLMRequest;
 import com.github.enerccio.llm.commons.test.llm.MockLLMResponse;
 import com.github.enerccio.nomd.domain.collections.ActivityLevel;
+import com.github.enerccio.nomd.domain.collections.AssistantTask;
 import com.github.enerccio.nomd.domain.collections.FoodKind;
 import com.github.enerccio.nomd.domain.collections.Nutrient;
 import com.github.enerccio.nomd.domain.collections.Sex;
@@ -58,6 +59,9 @@ class DiaryAssistantTest extends NomdTestBase {
 
     @Autowired
     private DiaryDayService diaryDayService;
+
+    @Autowired
+    private com.github.enerccio.llm.commons.domain.service.AIService aiService;
 
     @Autowired
     private SettingService settingService;
@@ -276,9 +280,28 @@ class DiaryAssistantTest extends NomdTestBase {
     @Test
     void theOnlyModelIsUsedWhenNoDefaultIsChosen() throws Exception {
         login();
-        assertThat(assistantService.model()).isNull();
+        assertThat(assistantService.model(AssistantTask.CHAT)).isNull();
         AI ai = createAI();
-        assertThat(assistantService.model().getId()).isEqualTo(ai.getId());
+        assertThat(assistantService.model(AssistantTask.CHAT).getId()).isEqualTo(ai.getId());
+    }
+
+    @Test
+    void aTaskAsksItsOwnModelElseTheDefaultOne() throws Exception {
+        login();
+        AI usual = createAI();
+        AI recipes = createAI();
+        UserSetting setting = settingService.getOrCreate(UserSetting.class);
+        setting.setDefaultModel(usual.getId());
+        setting.setTaskModel(AssistantTask.RECIPE, recipes.getId());
+        setting.setTaskModel(AssistantTask.CHAT, recipes.getId());
+        setting.setTaskModel(AssistantTask.CHAT, null);
+        settingService.save(setting);
+
+        assertThat(assistantService.model(AssistantTask.RECIPE).getId()).isEqualTo(recipes.getId());
+        assertThat(assistantService.model(AssistantTask.CHAT).getId()).isEqualTo(usual.getId());
+
+        aiService.delete(recipes, false);
+        assertThat(assistantService.model(AssistantTask.RECIPE).getId()).as("its model is gone").isEqualTo(usual.getId());
     }
 
     @Test

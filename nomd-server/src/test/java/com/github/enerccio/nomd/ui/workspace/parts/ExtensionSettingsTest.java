@@ -31,8 +31,8 @@ class ExtensionSettingsTest extends PlatformUITestBase {
             UI.getCurrent().add(settings);
             // a TabSheet keeps only the content of the selected tab in the component tree
             TabSheet tabs = _get(TabSheet.class);
-            // General, Nutrition labels, Diary, Nutrient targets, Extension Settings
-            tabs.setSelectedIndex(4);
+            // General, Language models, Nutrition labels, Diary, Nutrient targets, Extension Settings
+            tabs.setSelectedIndex(5);
             assertThat(_find(UserExtensionAccordion.class)).hasSize(1);
             assertThat(_find(UserExtensionAccordion.class).getFirst().getChildren().count()).isEqualTo(1);
         } finally {

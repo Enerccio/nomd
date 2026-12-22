@@ -1,5 +1,6 @@
 package com.github.enerccio.nomd.ui.workspace.parts;
 
+import com.github.enerccio.nomd.ui.workspace.parts.settings.ModelsSection;
 import com.github.enerccio.nomd.ui.workspace.PartTabs;
 import java.util.Map;
 import com.github.enerccio.llm.commons.ui.navigation.PageHistory;
@@ -7,7 +8,6 @@ import com.github.enerccio.nomd.loc.NM_L;
 
 import com.github.enerccio.llm.commons.CssStyles;
 import com.github.enerccio.llm.commons.ui.components.WebhooksView;
-import com.github.enerccio.llm.commons.domain.model.impl.AI;
 import com.github.enerccio.nomd.domain.model.impl.settings.UserSetting;
 import com.github.enerccio.nomd.domain.service.EnergyProfileService;
 import com.github.enerccio.nomd.ui.NomdCssStyles;
@@ -15,7 +15,6 @@ import com.github.enerccio.nomd.ui.workspace.parts.settings.DiarySettingsSection
 import com.github.enerccio.nomd.ui.workspace.parts.settings.LabelTemplatesSection;
 import com.github.enerccio.nomd.ui.workspace.parts.settings.TargetsSection;
 import com.github.enerccio.nomd.ui.workspace.parts.settings.UserProfileSection;
-import com.github.enerccio.llm.commons.domain.service.AIService;
 import com.github.enerccio.llm.commons.domain.service.SettingService;
 import com.github.enerccio.llm.commons.domain.traits.*;
 import com.github.enerccio.llm.commons.loc.L;
@@ -30,7 +29,6 @@ import com.vaadin.flow.component.ComponentUtil;
 import com.vaadin.flow.component.HasValue;
 import com.vaadin.flow.component.accordion.Accordion;
 import com.vaadin.flow.component.button.Button;
-import com.vaadin.flow.component.combobox.ComboBox;
 import com.vaadin.flow.component.formlayout.FormLayout;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Span;
@@ -68,9 +66,6 @@ public class UserPart implements WorkspaceComponent {
     private SettingService settingService;
 
     @Autowired
-    private AIService aiService;
-
-    @Autowired
     private EnergyProfileService energyProfileService;
 
     private final Workspace workspace;
@@ -81,18 +76,15 @@ public class UserPart implements WorkspaceComponent {
     protected Span unsavedChangesSpan;
     protected Button discardButton;
 
-    private ComboBox<AI> defaultModelCombo;
-    /** The model that looks things up on the web; shown only to a user who may use the web. */
-    private ComboBox<AI> webSearchModelCombo;
-
-    @Autowired
-    private com.github.enerccio.nomd.domain.service.WebSearchService webSearchService;
     private Select<Boolean> portionsFirstSelect;
     private TimePicker dayStartPicker;
     private DatePicker trackingStartPicker;
 
     // age, sex, height, weight and the daily energy
     private final UserProfileSection profileSection = new UserProfileSection();
+
+    // the default model, the web's and the models of the single tasks
+    private final ModelsSection modelsSection = new ModelsSection();
 
     // the nutrition labels foods are shown and entered by
     private final LabelTemplatesSection labelsSection = new LabelTemplatesSection();
@@ -127,6 +119,7 @@ public class UserPart implements WorkspaceComponent {
             locals = {@APILocals(name = "headerLayout", type = Component.class),
                     @APILocals(name = "defaultsFormLayout", type = FormLayout.class),
                     @APILocals(name = "generalLayout", type = Div.class),
+                    @APILocals(name = "modelsLayout", type = Component.class),
                     @APILocals(name = "labelsLayout", type = Component.class),
                     @APILocals(name = "diaryLayout", type = Component.class),
                     @APILocals(name = "targetsLayout", type = Component.class)})
@@ -147,11 +140,19 @@ public class UserPart implements WorkspaceComponent {
 
         FormLayout defaultsFormLayout = new FormLayout();
         defaultsFormLayout.setWidthFull();
-        defaultsFormLayout.add(defaultModelCombo, webSearchModelCombo, portionsFirstSelect, dayStartPicker, trackingStartPicker);
+        defaultsFormLayout.add(portionsFirstSelect, dayStartPicker, trackingStartPicker);
 
         Div generalLayout = new Div(defaultsFormLayout, profileSection.create());
         generalLayout.addClassName(NomdCssStyles.SETTINGS_GENERAL);
         tabSheet.add(loc.getValue(L.LABEL_GENERAL_SETTINGS), generalLayout);
+
+        Component modelsLayout = modelsSection.create();
+        modelsSection.setOnChange(() -> {
+            if (!loading) {
+                setChanged(true);
+            }
+        });
+        tabSheet.add(loc.getValue(NM_L.LABEL_LANGUAGE_MODELS), modelsLayout);
 
         Component labelsLayout = labelsSection.create();
         labelsSection.setOnChange(() -> {
@@ -185,7 +186,7 @@ public class UserPart implements WorkspaceComponent {
         tabSheet.add(loc.getValue(L.LABEL_API_KEYS), new ApiKeysView());
         tabSheet.add(loc.getValue(L.LABEL_WEBHOOKS), new WebhooksView());
 
-        partTabs = new PartTabs(List.of("general", "labels", "diary", "targets", "extensions", "api-keys", "webhooks"),
+        partTabs = new PartTabs(List.of("general", "models", "labels", "diary", "targets", "extensions", "api-keys", "webhooks"),
                 tabSheet::getSelectedIndex, tabSheet::setSelectedIndex);
         tabSheet.addSelectedChangeListener(e -> PageHistory.changed(PageHistory.Change.OPEN));
 
@@ -263,15 +264,6 @@ public class UserPart implements WorkspaceComponent {
     @PublicAPI(from = "0.1.0",
             returns = @APIReturn(type = void.class))
     private void createFields() {
-        defaultModelCombo = new ComboBox<>(loc.getValue(NM_L.LABEL_DEFAULT_MODEL));
-        defaultModelCombo.setWidthFull();
-        defaultModelCombo.setItemLabelGenerator(AI::getName);
-        defaultModelCombo.setClearButtonVisible(true);
-        webSearchModelCombo = new ComboBox<>(loc.getValue(NM_L.LABEL_WEB_SEARCH_MODEL));
-        webSearchModelCombo.setWidthFull();
-        webSearchModelCombo.setItemLabelGenerator(AI::getName);
-        webSearchModelCombo.setClearButtonVisible(true);
-        webSearchModelCombo.setHelperText(loc.getValue(NM_L.MSG_WEB_SEARCH_MODEL_HINT));
         portionsFirstSelect = new Select<>();
         portionsFirstSelect.setLabel(loc.getValue(NM_L.LABEL_DEFAULT_UNIT));
         portionsFirstSelect.setItems(false, true);
@@ -289,40 +281,19 @@ public class UserPart implements WorkspaceComponent {
 
     @PublicAPI(from = "0.1.0",
             returns = @APIReturn(type = void.class),
-            locals = {@APILocals(name = "allModels", type = List.class),
-                    @APILocals(name = "defaultModelId", type = Long.class),
-                    @APILocals(name = "selectedModel", type = AI.class),
-                    @APILocals(name = "e", type = Exception.class)})
+            locals = {@APILocals(name = "e", type = Exception.class)})
     @Override
     public void refresh() throws Exception {
         loading = true;
         try {
             userSetting = settingService.getOrCreate(UserSetting.class);
 
-            List<AI> allModels = aiService.findAllForUser();
-            defaultModelCombo.setItems(allModels);
-
-            Long defaultModelId = userSetting.getDefaultModel();
-            if (defaultModelId != null) {
-                AI selectedModel = aiService.find(defaultModelId);
-                if (selectedModel != null && !selectedModel.isDeleted()) {
-                    defaultModelCombo.setValue(selectedModel);
-                } else {
-                    defaultModelCombo.setValue(null);
-                }
-            } else {
-                defaultModelCombo.setValue(null);
-            }
-            webSearchModelCombo.setItems(allModels);
-            webSearchModelCombo.setValue(allModels.stream()
-                    .filter(ai -> !ai.isDeleted() && ai.getId().equals(userSetting.getWebSearchAiId()))
-                    .findFirst().orElse(null));
-            webSearchModelCombo.setVisible(webSearchService.allowed());
             portionsFirstSelect.setValue(userSetting.isPortionsFirst());
             dayStartPicker.setValue(userSetting.getDayStart());
             trackingStartPicker.setMax(userSetting.dayOf(LocalDateTime.now()));
             trackingStartPicker.setValue(userSetting.getTrackingStart());
             profileSection.load(userSetting);
+            modelsSection.load(userSetting);
             labelsSection.load(userSetting);
             diarySection.load(userSetting);
             targetsSection.load();
@@ -398,7 +369,6 @@ public class UserPart implements WorkspaceComponent {
     @PublicAPI(from = "0.1.0",
             returns = @APIReturn(type = void.class),
             locals = {@APILocals(name = "stored", type = UserSetting.class),
-                    @APILocals(name = "selectedModel", type = AI.class),
                     @APILocals(name = "trackingStart", type = LocalDate.class),
                     @APILocals(name = "e", type = Exception.class)})
     private void save() {
@@ -423,11 +393,7 @@ public class UserPart implements WorkspaceComponent {
                 Notification.error(loc.getValue(NM_L.ERROR_SHARES_NOT_100));
                 return;
             }
-            AI selectedModel = defaultModelCombo.getValue();
-            userSetting.setDefaultModel(selectedModel != null ? selectedModel.getId() : null);
-            userSetting.setWebSearchAiId(webSearchModelCombo.getValue() == null ? null
-                    : webSearchModelCombo.getValue().getId());
-
+            modelsSection.apply(userSetting);
             userSetting.setPortionsFirst(Boolean.TRUE.equals(portionsFirstSelect.getValue()));
             userSetting.setDayStart(dayStartPicker.getValue() == null ? UserSetting.DEFAULT_DAY_START
                     : dayStartPicker.getValue().withSecond(0).withNano(0));

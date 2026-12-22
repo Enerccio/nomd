@@ -428,6 +428,7 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_NOT_STORED, "보관 안 함");
         setValue(NM_L.LABEL_MARK_EATEN_UP, "모두 다 먹음으로 표시");
         setValue(NM_L.LABEL_MARK_NOT_EATEN_UP, "모두 다 먹지 않음으로 표시");
+        setValue(NM_L.LABEL_LANGUAGE_MODELS, "언어 모델");
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "설치 제거됨");
         setValue(NM_L.ENUM_BUNDLE_STATE_INSTALLED, "설치됨");
         setValue(NM_L.ENUM_BUNDLE_STATE_RESOLVED, "해결됨");
@@ -743,6 +744,10 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.ENUM_PAGE_TYPE_DIRECT, "서버가 읽음");
         setValue(NM_L.ENUM_PAGE_TYPE_CRAWL4AI, "crawl4ai");
         setValue(NM_L.ENUM_PAGE_TYPE_CRAWL4AI_PROXY, "프록시 뒤의 crawl4ai");
+        setValue(NM_L.ENUM_ASSISTANT_TASK_EVALUATION, "하루 평가");
+        setValue(NM_L.ENUM_ASSISTANT_TASK_FOOD_LOG, "사진과 말로 기록");
+        setValue(NM_L.ENUM_ASSISTANT_TASK_FOOD_FINDER, "내 음식 찾기");
+        setValue(NM_L.ENUM_ASSISTANT_TASK_STORAGE, "레시피 보관");
 
         // --- ERROR ---
         setValue(NM_L.ERROR_EXTENSION_INSTALL_FAILED, "확장 기능을 불러오지 못했습니다: %s");
@@ -1138,6 +1143,7 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_CONFIRM_MASS_NOT_EATEN, "찾은 레시피 %d개를 다 먹지 않음으로 표시할까요?");
         setValue(NM_L.MSG_MASS_CHANGED, "레시피 %d개를 변경했습니다.");
         setValue(NM_L.MSG_EATEN_UP_TAG, "다 먹음");
+        setValue(NM_L.MSG_TASK_MODELS_HINT, "기능마다 다른 모델을 사용할 수 있습니다. 비워 두면 기본 모델.");
         setValue(NM_L.DESC_USERNAME, "사용자의 이름: 계정의 전체 이름이며, 없으면 로그인 이름.");
         setValue(NM_L.DESC_LANGUAGE, "인터페이스 언어이자 답변에 사용할 언어.");
         setValue(NM_L.DESC_TODAY, "오늘 날짜.");

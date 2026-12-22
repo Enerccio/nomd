@@ -1,5 +1,6 @@
 package com.github.enerccio.nomd.ui.components.food;
 
+import com.github.enerccio.nomd.domain.collections.AssistantTask;
 import com.github.enerccio.llm.commons.domain.traits.APIParameter;
 import com.github.enerccio.llm.commons.domain.traits.APILocals;
 import com.github.enerccio.llm.commons.domain.traits.APIReturn;
@@ -100,7 +101,7 @@ public class StorageGaugeDialog extends Dialog {
         getFooter().add(close);
         setWidth("36em");
         try {
-            AI ai = assistantService.model();
+            AI ai = assistantService.model(AssistantTask.STORAGE);
             model.setText(ai == null ? loc.getValue(NM_L.ERROR_NO_MODEL)
                     : loc.getValue(NM_L.MSG_CHAT_ANSWERING_WITH).formatted(ai.getName()));
             input.setEnabled(ai != null);
@@ -155,7 +156,7 @@ public class StorageGaugeDialog extends Dialog {
             return;
         }
         try {
-            AI ai = assistantService.model();
+            AI ai = assistantService.model(AssistantTask.STORAGE);
             if (ai == null) {
                 return;
             }

@@ -115,7 +115,7 @@ A client on the server's own machine always works. **Save** stores the settings.
 With a search source set up here, the language models of administrators and of the users who have the *Web search*
 [permission](#users) can look things up on the web when the diary's foods and their own knowledge do not answer: a product's label
 values from its maker, a supplement's forms, a restaurant's menu, a study. The model asks a question and waits while a model for the
-web (each user chooses it in [Settings → General Settings](../settings.md#general)) searches, reads the pages and PDFs and answers with
+web (each user chooses it in [Settings → Language models](../settings.md#language-models)) searches, reads the pages and PDFs and answers with
 the addresses it used. Users without the permission get no web tools.
 
 **Search sources** are tried in the order of the table (the arrows move one); a source that gives nothing passes the search to the

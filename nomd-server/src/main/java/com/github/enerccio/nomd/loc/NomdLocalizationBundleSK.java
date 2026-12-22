@@ -428,6 +428,7 @@ public class NomdLocalizationBundleSK extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_NOT_STORED, "Neuložené");
         setValue(NM_L.LABEL_MARK_EATEN_UP, "Označiť všetko ako zjedené");
         setValue(NM_L.LABEL_MARK_NOT_EATEN_UP, "Označiť všetko ako nezjedené");
+        setValue(NM_L.LABEL_LANGUAGE_MODELS, "Jazykové modely");
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Odinštalované");
         setValue(NM_L.ENUM_BUNDLE_STATE_INSTALLED, "Nainštalované");
         setValue(NM_L.ENUM_BUNDLE_STATE_RESOLVED, "Vyriešené");
@@ -743,6 +744,10 @@ public class NomdLocalizationBundleSK extends TextBundleBase<NM_L> {
         setValue(NM_L.ENUM_PAGE_TYPE_DIRECT, "Číta ju server");
         setValue(NM_L.ENUM_PAGE_TYPE_CRAWL4AI, "crawl4ai");
         setValue(NM_L.ENUM_PAGE_TYPE_CRAWL4AI_PROXY, "crawl4ai za proxy");
+        setValue(NM_L.ENUM_ASSISTANT_TASK_EVALUATION, "Vyhodnotenie dňa");
+        setValue(NM_L.ENUM_ASSISTANT_TASK_FOOD_LOG, "Zápis z fotiek a slov");
+        setValue(NM_L.ENUM_ASSISTANT_TASK_FOOD_FINDER, "Hľadanie vašich potravín");
+        setValue(NM_L.ENUM_ASSISTANT_TASK_STORAGE, "Uskladnenie receptov");
 
         // --- ERROR ---
         setValue(NM_L.ERROR_EXTENSION_INSTALL_FAILED, "Rozšírenie sa nepodarilo načítať: %s");
@@ -1138,6 +1143,7 @@ public class NomdLocalizationBundleSK extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_CONFIRM_MASS_NOT_EATEN, "Označiť %d nájdených receptov ako nezjedené?");
         setValue(NM_L.MSG_MASS_CHANGED, "Zmenených receptov: %d.");
         setValue(NM_L.MSG_EATEN_UP_TAG, "zjedené");
+        setValue(NM_L.MSG_TASK_MODELS_HINT, "Každá funkcia sa môže pýtať vlastného modelu. Prázdne: predvolený model.");
         setValue(NM_L.DESC_USERNAME, "Vaše meno: celé meno vášho účtu, inak prihlasovacie meno.");
         setValue(NM_L.DESC_LANGUAGE, "Jazyk rozhrania, v ktorom sa má odpovedať.");
         setValue(NM_L.DESC_TODAY, "Dnešný dátum.");

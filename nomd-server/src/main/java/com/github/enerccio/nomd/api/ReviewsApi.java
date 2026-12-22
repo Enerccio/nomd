@@ -1,5 +1,6 @@
 package com.github.enerccio.nomd.api;
 
+import com.github.enerccio.nomd.domain.collections.AssistantTask;
 import com.github.enerccio.llm.commons.api.ApiCall;
 import com.github.enerccio.llm.commons.api.ApiException;
 import com.github.enerccio.llm.commons.api.ApiResponse;
@@ -106,7 +107,7 @@ public class ReviewsApi implements NomdApi.Area {
             throw new IllegalArgumentException("A review covers at most " + DiaryAssistantService.MAX_REVIEW_DAYS
                     + " days");
         }
-        AI ai = assistantService.model();
+        AI ai = assistantService.model(AssistantTask.REVIEW);
         if (ai == null) {
             throw new ApiException(409, "No language model is set up: an administrator adds one in the web");
         }

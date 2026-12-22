@@ -427,6 +427,7 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_NOT_STORED, "Not stored");
         setValue(NM_L.LABEL_MARK_EATEN_UP, "Mark all eaten up");
         setValue(NM_L.LABEL_MARK_NOT_EATEN_UP, "Mark all not eaten up");
+        setValue(NM_L.LABEL_LANGUAGE_MODELS, "Language models");
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Uninstalled");
         setValue(NM_L.ENUM_BUNDLE_STATE_INSTALLED, "Installed");
         setValue(NM_L.ENUM_BUNDLE_STATE_RESOLVED, "Resolved");
@@ -742,6 +743,10 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.ENUM_PAGE_TYPE_DIRECT, "The server reads it");
         setValue(NM_L.ENUM_PAGE_TYPE_CRAWL4AI, "crawl4ai");
         setValue(NM_L.ENUM_PAGE_TYPE_CRAWL4AI_PROXY, "crawl4ai behind a proxy");
+        setValue(NM_L.ENUM_ASSISTANT_TASK_EVALUATION, "Evaluation of a day");
+        setValue(NM_L.ENUM_ASSISTANT_TASK_FOOD_LOG, "Logging from photos and words");
+        setValue(NM_L.ENUM_ASSISTANT_TASK_FOOD_FINDER, "Finding your foods");
+        setValue(NM_L.ENUM_ASSISTANT_TASK_STORAGE, "Storage of recipes");
 
         // --- ERROR ---
         setValue(NM_L.ERROR_EXTENSION_INSTALL_FAILED, "Failed to load extension: %s");
@@ -1137,6 +1142,7 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_CONFIRM_MASS_NOT_EATEN, "Mark the %d recipes found not eaten up?");
         setValue(NM_L.MSG_MASS_CHANGED, "%d recipes changed.");
         setValue(NM_L.MSG_EATEN_UP_TAG, "eaten up");
+        setValue(NM_L.MSG_TASK_MODELS_HINT, "Each feature can ask a model of its own. Empty: the default model.");
         setValue(NM_L.DESC_USERNAME, "Your name: the full name of your account, else the login.");
         setValue(NM_L.DESC_LANGUAGE, "The language of the interface, the one to answer in.");
         setValue(NM_L.DESC_TODAY, "Today's date.");

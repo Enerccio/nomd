@@ -428,6 +428,7 @@ public class NomdLocalizationBundleFR extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_NOT_STORED, "Non conservée");
         setValue(NM_L.LABEL_MARK_EATEN_UP, "Tout marquer comme mangé");
         setValue(NM_L.LABEL_MARK_NOT_EATEN_UP, "Tout marquer comme non mangé");
+        setValue(NM_L.LABEL_LANGUAGE_MODELS, "Modèles de langage");
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Désinstallé");
         setValue(NM_L.ENUM_BUNDLE_STATE_INSTALLED, "Installé");
         setValue(NM_L.ENUM_BUNDLE_STATE_RESOLVED, "Résolu");
@@ -743,6 +744,10 @@ public class NomdLocalizationBundleFR extends TextBundleBase<NM_L> {
         setValue(NM_L.ENUM_PAGE_TYPE_DIRECT, "Le serveur la lit");
         setValue(NM_L.ENUM_PAGE_TYPE_CRAWL4AI, "crawl4ai");
         setValue(NM_L.ENUM_PAGE_TYPE_CRAWL4AI_PROXY, "crawl4ai derrière un proxy");
+        setValue(NM_L.ENUM_ASSISTANT_TASK_EVALUATION, "Évaluation d'une journée");
+        setValue(NM_L.ENUM_ASSISTANT_TASK_FOOD_LOG, "Saisie à partir de photos et de mots");
+        setValue(NM_L.ENUM_ASSISTANT_TASK_FOOD_FINDER, "Recherche de vos aliments");
+        setValue(NM_L.ENUM_ASSISTANT_TASK_STORAGE, "Conservation des recettes");
 
         // --- ERROR ---
         setValue(NM_L.ERROR_EXTENSION_INSTALL_FAILED, "Échec du chargement de l'extension : %s");
@@ -1138,6 +1143,7 @@ public class NomdLocalizationBundleFR extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_CONFIRM_MASS_NOT_EATEN, "Marquer les %d recettes trouvées comme non mangées ?");
         setValue(NM_L.MSG_MASS_CHANGED, "%d recettes modifiées.");
         setValue(NM_L.MSG_EATEN_UP_TAG, "tout mangé");
+        setValue(NM_L.MSG_TASK_MODELS_HINT, "Chaque fonction peut interroger son propre modèle. Vide : le modèle par défaut.");
         setValue(NM_L.DESC_USERNAME, "Votre nom : le nom complet de votre compte, sinon l'identifiant.");
         setValue(NM_L.DESC_LANGUAGE, "La langue de l'interface, celle dans laquelle répondre.");
         setValue(NM_L.DESC_TODAY, "La date d'aujourd'hui.");

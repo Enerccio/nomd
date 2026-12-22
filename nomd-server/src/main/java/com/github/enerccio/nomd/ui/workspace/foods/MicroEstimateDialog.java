@@ -1,5 +1,6 @@
 package com.github.enerccio.nomd.ui.workspace.foods;
 
+import com.github.enerccio.nomd.domain.collections.AssistantTask;
 import com.github.enerccio.llm.commons.bound.ThreadCopyRequestAttributes;
 import com.github.enerccio.llm.commons.domain.model.impl.AI;
 import com.github.enerccio.llm.commons.domain.security.model.User;
@@ -370,7 +371,7 @@ public class MicroEstimateDialog extends Dialog {
     /** The model to ask, {@code null} (and the user told why) when there is none. */
     private AI usableModel() {
         try {
-            AI ai = assistantService.model();
+            AI ai = assistantService.model(AssistantTask.NUTRIENTS);
             if (ai == null) {
                 Notification.warning(loc.getValue(NM_L.ERROR_NO_MODEL));
             }

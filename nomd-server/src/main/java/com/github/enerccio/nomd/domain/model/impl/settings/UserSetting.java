@@ -1,5 +1,6 @@
 package com.github.enerccio.nomd.domain.model.impl.settings;
 
+import com.github.enerccio.nomd.domain.collections.AssistantTask;
 import com.github.enerccio.nomd.domain.live.UserDataChanges;
 import com.github.enerccio.llm.commons.domain.model.impl.settings.BaseUserSetting;
 import com.github.enerccio.llm.commons.domain.traits.ExtendedAttribute;
@@ -277,6 +278,43 @@ public class UserSetting extends BaseUserSetting {
     @ExtendedAttribute
     @Transient
     private Long webSearchAiId;
+
+    /**
+     * The ids of the AIs of the single tasks ({@code <task>=<id>}, separated by commas); a task without one asks the
+     * default model.
+     */
+    @ExtendedAttribute
+    @Transient
+    private String taskModels;
+
+    /** The id of the AI that does the task, {@code null}: the default model. */
+    public Long getTaskModel(AssistantTask task) {
+        return taskModelMap().get(task.name());
+    }
+
+    public void setTaskModel(AssistantTask task, Long aiId) {
+        java.util.Map<String, Long> models = taskModelMap();
+        if (aiId == null) {
+            models.remove(task.name());
+        } else {
+            models.put(task.name(), aiId);
+        }
+        taskModels = models.isEmpty() ? null : models.entrySet().stream().map(e -> e.getKey() + "=" + e.getValue())
+                .collect(java.util.stream.Collectors.joining(","));
+    }
+
+    private java.util.Map<String, Long> taskModelMap() {
+        java.util.Map<String, Long> models = new java.util.TreeMap<>();
+        if (taskModels != null) {
+            for (String pair : taskModels.split(",")) {
+                int eq = pair.indexOf('=');
+                if (eq > 0) {
+                    models.put(pair.substring(0, eq), Long.valueOf(pair.substring(eq + 1)));
+                }
+            }
+        }
+        return models;
+    }
 
     public Long getWebSearchAiId() {
         return webSearchAiId;
