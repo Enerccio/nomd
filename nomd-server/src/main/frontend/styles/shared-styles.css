@@ -1228,6 +1228,25 @@
     border-radius: var(--lumo-border-radius-m);
 }
 
+.diary-note-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--lumo-space-xs);
+}
+
+.diary-note-opinion {
+    display: block;
+    margin: var(--lumo-space-xs) 0;
+    font-style: italic;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.diary-note-opinion:empty {
+    display: none;
+}
+
 .diary-note-header {
     display: flex;
     align-items: center;

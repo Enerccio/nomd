@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://enerccio.github.io/nomd/protocol/DayChange.schema.json",
   "title": "DayChange",
-  "description": "A change of a day: finishing or reopening it, its note, its water, its cheat meal, a meal skipped.",
+  "description": "A change of a day: finishing or reopening it, its note, the message to the evaluator, its water, its cheat meal, a meal skipped.",
   "type": "object",
   "properties": {
     "completed": {
@@ -10,6 +10,11 @@
     },
     "note": {
       "type": "string"
+    },
+    "opinion": {
+      "description": "What the user tells the evaluator about the day (their view of it), read by its next evaluation; empty: nothing. A finished day takes it too.",
+      "type": "string",
+      "maxLength": 4000
     },
     "country": {
       "description": "The country the user spent the day in, ISO 3166-1 alpha-2; empty: where they live.",

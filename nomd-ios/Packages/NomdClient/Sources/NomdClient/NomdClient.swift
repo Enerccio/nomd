@@ -86,6 +86,7 @@ public actor NomdClient {
         empty.note = nil
         empty.country = nil
         empty.aiNote = nil
+        empty.opinion = nil
         empty.entries = []
         // left out by a server that does not know of skipping
         empty.skippedMeals = frame.skippedMeals.map { _ in [] }

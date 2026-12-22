@@ -9,6 +9,10 @@ struct DiaryView: View {
     @State private var diary: DiaryDay?
     @State private var loading = false
     @State private var sheet: Sheet?
+    /// The evaluator is at work.
+    @State private var evaluating = false
+    /// The day to evaluate once the opinion's sheet is gone: an error shown while it closes would be lost.
+    @State private var evaluateNext: String?
     /// Repaying the debt of a cheat meal before the day early: the kcal typed.
     @State private var repaying = false
     @State private var repayText = ""
@@ -31,6 +35,8 @@ struct DiaryView: View {
         case exercise(Exercise?)
         case biometric(Biometric?)
         case note
+        /// What the user tells the evaluator about the day.
+        case opinion
         case chat
         case search
         case copy(entries: [String], group: String)
@@ -46,6 +52,7 @@ struct DiaryView: View {
             case .exercise(let exercise): "exercise-" + (exercise?.id ?? "")
             case .biometric(let biometric): "biometric-" + (biometric?.id ?? "")
             case .note: "note"
+            case .opinion: "opinion"
             case .chat: "chat"
             case .search: "search"
             case .copy(let entries, _): "copy-" + entries.joined(separator: ",")
@@ -85,7 +92,14 @@ struct DiaryView: View {
             .onChange(of: scenePhase) { _, phase in
                 if phase == .active { Task { await followToday() } }
             }
-            .sheet(item: $sheet, onDismiss: { Task { await load() } }) { sheet in
+            .sheet(item: $sheet, onDismiss: {
+                let next = evaluateNext
+                evaluateNext = nil
+                Task {
+                    await load()
+                    if let next { await evaluate(next) }
+                }
+            }) { sheet in
                 sheetView(sheet)
             }
             .confirmationDialog("Move to another meal",
@@ -267,11 +281,21 @@ struct DiaryView: View {
             if let aiNote = diary.aiNote, !aiNote.isEmpty {
                 Text(.init(aiNote)).font(.callout)
             }
-            AsyncButton {
-                await change { _ = try await model.api.evaluate(diary.day) }
-            } label: {
-                Label(diary.aiNote?.isEmpty == false ? "Evaluate again" : "Evaluate the day", systemImage: "sparkles")
+            if let opinion = diary.opinion, !opinion.isEmpty {
+                Text("Your opinion: \(opinion)").font(.callout).italic()
             }
+            Button { sheet = .opinion } label: {
+                Label(diary.opinion?.isEmpty == false ? "Change my opinion" : "My opinion for the evaluator",
+                      systemImage: "text.bubble")
+            }
+            Button { Task { await evaluate(diary.day) } } label: {
+                if evaluating {
+                    ProgressView()
+                } else {
+                    Label(diary.aiNote?.isEmpty == false ? "Evaluate again" : "Evaluate the day", systemImage: "sparkles")
+                }
+            }
+            .disabled(evaluating)
             Button { sheet = .chat } label: { Label("Ask about the diary", systemImage: "bubble.left.and.bubble.right") }
         } header: {
             Text("Notes")
@@ -454,6 +478,14 @@ struct DiaryView: View {
         .textCase(nil)
     }
 
+    /// Asks for the evaluation of the day; its button waits meanwhile, also when the opinion's sheet asked.
+    private func evaluate(_ day: String) async {
+        guard !evaluating else { return }
+        evaluating = true
+        await change { _ = try await model.api.evaluate(day) }
+        evaluating = false
+    }
+
     private func mark(_ diary: DiaryDay, _ group: String, _ state: String) {
         Task {
             await change {
@@ -584,6 +616,11 @@ struct DiaryView: View {
             BiometricEditView(day: day, biometric: biometric)
         case .note:
             NoteEditView(day: day, note: diary?.note ?? "")
+        case .opinion:
+            let shown = diary?.day ?? day
+            OpinionEditView(day: shown, opinion: diary?.opinion ?? "", canEvaluate: !evaluating) {
+                evaluateNext = shown
+            }
         case .chat:
             DayChatView(day: day)
         case .search:
@@ -1616,6 +1653,53 @@ struct NoteEditView: View {
                 }
             }
         }
+    }
+}
+
+/// What the user tells the evaluator about the day: kept on it, and the day evaluated with it at once if they want.
+struct OpinionEditView: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.dismiss) private var dismiss
+    let day: String
+    @State var opinion: String
+    let canEvaluate: Bool
+    /// Asks for the evaluation of the day, before the sheet closes itself.
+    let evaluate: () -> Void
+
+    private var draftKey: String { "opinion." + day }
+
+    var body: some View {
+        NomdNavigation {
+            Form {
+                Section {
+                    TextField("My opinion", text: $opinion, axis: .vertical).lineLimit(4...12)
+                } footer: {
+                    Text("Tell the evaluator how you see the day: why you ate what you did, how you felt, or what you think of the last evaluation. It is kept on the day and read by every evaluation of it.")
+                }
+                Section {
+                    AsyncButton {
+                        await save(then: evaluate)
+                    } label: {
+                        Label("Save and evaluate", systemImage: "sparkles")
+                    }
+                    .disabled(!canEvaluate)
+                }
+            }
+            .navigationTitle("My opinion")
+            .navigationBarTitleDisplayMode(.inline)
+            .keepsDraft(draftKey, title: "", value: opinion) { opinion = $0 }
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { Drafts.remove(draftKey); dismiss() } }
+                ToolbarItem(placement: .confirmationAction) { AsyncButton("Save") { await save() } }
+            }
+        }
+    }
+
+    private func save(then: () -> Void = {}) async {
+        guard await model.attempt({ _ = try await model.api.changeDay(day, DayChange(opinion: opinion)) }) else { return }
+        Drafts.remove(draftKey)
+        then()
+        dismiss()
     }
 }
 

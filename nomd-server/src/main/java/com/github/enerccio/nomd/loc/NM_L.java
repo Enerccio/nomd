@@ -438,6 +438,8 @@ public enum NM_L implements LocalizationKey {
     LABEL_SHARED_BY_YOU,
     LABEL_MEAL,
     LABEL_SHARE_UPDATE,
+    LABEL_MY_OPINION,
+    LABEL_SAVE_AND_EVALUATE,
     // --- ENUM ---
     ENUM_BUNDLE_STATE_UNINSTALLED,
     ENUM_BUNDLE_STATE_INSTALLED,
@@ -1179,6 +1181,8 @@ public enum NM_L implements LocalizationKey {
     MSG_OFFER_LOGGED,
     MSG_SHARED_BY,
     MSG_CHANGED_SINCE_SHARED,
+    MSG_OPINION_HINT,
+    MSG_YOUR_OPINION,
     // --- template variables ---
     DESC_USERNAME,
     DESC_LANGUAGE,

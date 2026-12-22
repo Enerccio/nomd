@@ -205,6 +205,8 @@ public final class NomdCssStyles {
     public static final String DIARY_SUMMARY = "diary-summary";
     public static final String DIARY_NOTE = "diary-note";
     public static final String DIARY_NOTE_HEADER = "diary-note-header";
+    public static final String DIARY_NOTE_BUTTONS = "diary-note-buttons";
+    public static final String DIARY_NOTE_OPINION = "diary-note-opinion";
     public static final String DIARY_NOTE_TEXT = "diary-note-text";
     public static final String DIARY_NOTE_STATUS = "diary-note-status";
     public static final String DIARY_NOTE_EMPTY = "diary-note-empty";

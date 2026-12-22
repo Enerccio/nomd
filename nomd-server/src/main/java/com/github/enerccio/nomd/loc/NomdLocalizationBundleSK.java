@@ -450,6 +450,8 @@ public class NomdLocalizationBundleSK extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_SHARED_BY_YOU, "Zdieľané vami");
         setValue(NM_L.LABEL_MEAL, "Jedlo");
         setValue(NM_L.LABEL_SHARE_UPDATE, "Aktualizácia");
+        setValue(NM_L.LABEL_MY_OPINION, "Môj názor");
+        setValue(NM_L.LABEL_SAVE_AND_EVALUATE, "Uložiť a vyhodnotiť");
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Odinštalované");
         setValue(NM_L.ENUM_BUNDLE_STATE_INSTALLED, "Nainštalované");
         setValue(NM_L.ENUM_BUNDLE_STATE_RESOLVED, "Vyriešené");
@@ -1189,6 +1191,8 @@ public class NomdLocalizationBundleSK extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_OFFER_LOGGED, "%s je vo vašom denníku");
         setValue(NM_L.MSG_SHARED_BY, "Zdieľa %s");
         setValue(NM_L.MSG_CHANGED_SINCE_SHARED, "Od zdieľania zmenené");
+        setValue(NM_L.MSG_OPINION_HINT, "Povedzte hodnotiteľovi, ako deň vidíte vy: prečo ste jedli práve takto, ako ste sa cítili alebo čo si myslíte o poslednom hodnotení. Uloží sa ku dňu a číta ho každé jeho hodnotenie.");
+        setValue(NM_L.MSG_YOUR_OPINION, "Váš názor: %s");
         setValue(NM_L.DESC_USERNAME, "Vaše meno: celé meno vášho účtu, inak prihlasovacie meno.");
         setValue(NM_L.DESC_LANGUAGE, "Jazyk rozhrania, v ktorom sa má odpovedať.");
         setValue(NM_L.DESC_TODAY, "Dnešný dátum.");

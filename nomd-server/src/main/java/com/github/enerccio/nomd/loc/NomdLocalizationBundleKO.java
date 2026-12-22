@@ -450,6 +450,8 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_SHARED_BY_YOU, "내가 공유함");
         setValue(NM_L.LABEL_MEAL, "식사");
         setValue(NM_L.LABEL_SHARE_UPDATE, "업데이트");
+        setValue(NM_L.LABEL_MY_OPINION, "내 의견");
+        setValue(NM_L.LABEL_SAVE_AND_EVALUATE, "저장하고 평가");
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "설치 제거됨");
         setValue(NM_L.ENUM_BUNDLE_STATE_INSTALLED, "설치됨");
         setValue(NM_L.ENUM_BUNDLE_STATE_RESOLVED, "해결됨");
@@ -1189,6 +1191,8 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_OFFER_LOGGED, "%s 항목이 일지에 추가되었습니다");
         setValue(NM_L.MSG_SHARED_BY, "%s 님이 공유함");
         setValue(NM_L.MSG_CHANGED_SINCE_SHARED, "공유한 뒤 변경됨");
+        setValue(NM_L.MSG_OPINION_HINT, "이 날을 어떻게 보는지 평가자에게 알려 주세요. 왜 그렇게 먹었는지, 몸 상태는 어땠는지, 지난 평가를 어떻게 생각하는지 적을 수 있습니다. 날짜에 저장되며 평가할 때마다 읽습니다.");
+        setValue(NM_L.MSG_YOUR_OPINION, "내 의견: %s");
         setValue(NM_L.DESC_USERNAME, "사용자의 이름: 계정의 전체 이름이며, 없으면 로그인 이름.");
         setValue(NM_L.DESC_LANGUAGE, "인터페이스 언어이자 답변에 사용할 언어.");
         setValue(NM_L.DESC_TODAY, "오늘 날짜.");

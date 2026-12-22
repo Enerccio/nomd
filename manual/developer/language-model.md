@@ -136,7 +136,7 @@ background thread and shows what the model looks up (`Progress.toolCalled`).
 **The chat** (`DiaryChat`) sends each question with the system prompt of the day shown then, the rows selected in the table, the last
 20 messages (`MAX_CHAT_HISTORY`) and the same tools. The conversation lasts as long as the page and is not stored.
 
-**The evaluation** sends the system prompt and the evaluation prompt as the user's message; the answer (Markdown) is kept on the day
+**The evaluation** sends the system prompt and the evaluation prompt as the user's message, followed by the day's opinion (`DiaryDay.opinion`, what the user tells the evaluator) with the evaluation before it when there is one, so it works with the user's own prompts too; the answer (Markdown) is kept on the day
 (`DiaryDay.aiNote`, `aiNoteAt`).
 
 **The review** of a period (`ReviewPeriod` WEEK, MONTH or DAYS, at most `MAX_REVIEW_DAYS` = 92 days) sends the review's system

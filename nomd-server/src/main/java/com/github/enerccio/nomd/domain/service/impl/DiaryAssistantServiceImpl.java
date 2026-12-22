@@ -376,10 +376,29 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
         DiaryTemplateData data = data(day, selection);
         List<LLMChatMessage> payload = new ArrayList<>();
         payload.add(LLMChatMessage.of(LLMRole.SYSTEM, render(systemPromptSource(), data)));
-        payload.add(LLMChatMessage.of(LLMRole.USER, render(evaluationPromptSource(), data)));
+        payload.add(LLMChatMessage.of(LLMRole.USER, render(evaluationPromptSource(), data) + opinionText(day)));
         String answer = converse(ai, payload, diaryTools(selection), progress, cancelled);
         diaryDayService.setAiNote(day, answer);
         return answer;
+    }
+
+    /**
+     * What the user told the evaluator about the day, put after the evaluation prompt (the user's own prompt too), with
+     * the evaluation before, which it may answer; empty when they said nothing.
+     */
+    private String opinionText(LocalDate day) throws Exception {
+        DiaryDay row = diaryDayService.findDay(day);
+        if (row == null || row.getOpinion() == null || row.getOpinion().isBlank()) {
+            return "";
+        }
+        StringBuilder text = new StringBuilder("\n\n");
+        if (row.getAiNote() != null && !row.getAiNote().isBlank()) {
+            text.append("Your evaluation of this day before, which my message may be about (the diary may have changed since):\n")
+                    .append("<previous_evaluation>\n").append(row.getAiNote().strip()).append("\n</previous_evaluation>\n\n");
+        }
+        return text.append("My message to you about this day:\n<my_message>\n").append(row.getOpinion().strip())
+                .append("\n</my_message>\nTake it into account and answer it: where I explain something, do not repeat the ")
+                .append("criticism it settles; where the diary's numbers say otherwise, tell me so plainly.").toString();
     }
 
     @Override
@@ -3205,7 +3224,8 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
         for (DiaryDay row : diaryDayService.findRows(from, to)) {
             boolean note = row.getNote() != null && !row.getNote().isBlank();
             boolean evaluation = row.getAiNote() != null && !row.getAiNote().isBlank();
-            if (!note && !evaluation) {
+            boolean opinion = row.getOpinion() != null && !row.getOpinion().isBlank();
+            if (!note && !evaluation && !opinion) {
                 continue;
             }
             LocalDate day = row.getDay();
@@ -3213,6 +3233,9 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
                     .append(day).append('\n');
             if (note) {
                 text.append("The user's note: ").append(row.getNote().strip()).append('\n');
+            }
+            if (opinion) {
+                text.append("The user's message to the evaluator: ").append(row.getOpinion().strip()).append('\n');
             }
             if (evaluation) {
                 text.append("Evaluation").append(row.getAiNoteAt() == null ? "" : " (written " + row.getAiNoteAt() + ")")

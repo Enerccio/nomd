@@ -101,6 +101,12 @@ sees planned entries marked as such in the day, and the meals you [skipped or me
 While it works, the box says `Evaluating the day…` and what the model is looking up. Closing the page cancels it.
 When it is done the comment (Markdown) is shown with `Evaluated <date and time>`.
 
+**My opinion**, beside **Evaluate**, is where you talk back to the evaluator: why you ate what you did, how you felt, or that you
+disagree with the last evaluation. **Save** keeps it on the day, **Save and evaluate** also asks for a new evaluation at once. The
+box shows it above the evaluation (*Your opinion: ...*), and every evaluation of that day reads it, together with the evaluation
+before, until you change it or empty the field. It changes no numbers of the diary: food you only mention there is not logged. The
+chat and the reviews can look it up too.
+
 - The evaluation is **kept on the day**: it is there whenever you show the day again, until you ask for a new one, which replaces
   it. A [finished day](index.md#finishing-a-day) can be evaluated again too.
 - Only one evaluation runs at a time. If it fails, a message says `The evaluation failed: ...` and the old one stays.

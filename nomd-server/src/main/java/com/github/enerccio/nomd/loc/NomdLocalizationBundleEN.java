@@ -449,6 +449,8 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_SHARED_BY_YOU, "Shared by you");
         setValue(NM_L.LABEL_MEAL, "Meal");
         setValue(NM_L.LABEL_SHARE_UPDATE, "Update");
+        setValue(NM_L.LABEL_MY_OPINION, "My opinion");
+        setValue(NM_L.LABEL_SAVE_AND_EVALUATE, "Save and evaluate");
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Uninstalled");
         setValue(NM_L.ENUM_BUNDLE_STATE_INSTALLED, "Installed");
         setValue(NM_L.ENUM_BUNDLE_STATE_RESOLVED, "Resolved");
@@ -1188,6 +1190,8 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_OFFER_LOGGED, "%s is in your diary");
         setValue(NM_L.MSG_SHARED_BY, "Shared by %s");
         setValue(NM_L.MSG_CHANGED_SINCE_SHARED, "Changed since you shared it");
+        setValue(NM_L.MSG_OPINION_HINT, "Tell the evaluator how you see the day: why you ate what you did, how you felt, or what you think of the last evaluation. It is kept on the day and read by every evaluation of it.");
+        setValue(NM_L.MSG_YOUR_OPINION, "Your opinion: %s");
         setValue(NM_L.DESC_USERNAME, "Your name: the full name of your account, else the login.");
         setValue(NM_L.DESC_LANGUAGE, "The language of the interface, the one to answer in.");
         setValue(NM_L.DESC_TODAY, "Today's date.");

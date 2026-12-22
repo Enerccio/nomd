@@ -450,6 +450,8 @@ public class NomdLocalizationBundleFR extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_SHARED_BY_YOU, "Partagé par vous");
         setValue(NM_L.LABEL_MEAL, "Repas");
         setValue(NM_L.LABEL_SHARE_UPDATE, "Mise à jour");
+        setValue(NM_L.LABEL_MY_OPINION, "Mon avis");
+        setValue(NM_L.LABEL_SAVE_AND_EVALUATE, "Enregistrer et évaluer");
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Désinstallé");
         setValue(NM_L.ENUM_BUNDLE_STATE_INSTALLED, "Installé");
         setValue(NM_L.ENUM_BUNDLE_STATE_RESOLVED, "Résolu");
@@ -1189,6 +1191,8 @@ public class NomdLocalizationBundleFR extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_OFFER_LOGGED, "%s est dans votre journal");
         setValue(NM_L.MSG_SHARED_BY, "Partagé par %s");
         setValue(NM_L.MSG_CHANGED_SINCE_SHARED, "Modifié depuis le partage");
+        setValue(NM_L.MSG_OPINION_HINT, "Dites à l’évaluateur comment vous voyez la journée : pourquoi vous avez mangé ainsi, comment vous vous sentiez, ou ce que vous pensez de la dernière évaluation. Votre avis est conservé avec la journée et lu à chaque évaluation.");
+        setValue(NM_L.MSG_YOUR_OPINION, "Votre avis : %s");
         setValue(NM_L.DESC_USERNAME, "Votre nom : le nom complet de votre compte, sinon l'identifiant.");
         setValue(NM_L.DESC_LANGUAGE, "La langue de l'interface, celle dans laquelle répondre.");
         setValue(NM_L.DESC_TODAY, "La date d'aujourd'hui.");

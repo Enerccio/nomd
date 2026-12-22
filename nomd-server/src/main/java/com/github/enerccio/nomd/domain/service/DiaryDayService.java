@@ -21,6 +21,17 @@ public interface DiaryDayService extends ExtendableService<DiaryDay, DiaryDayRep
      */
     DiaryDay setAiNote(LocalDate day, String note) throws Exception;
 
+    /** The longest opinion of a day, characters. */
+    int MAX_OPINION = 4000;
+
+    /**
+     * Sets what the user tells the evaluator about the day (blank: nothing), creating its row when needed. Not a change
+     * of what was eaten: a finished day takes it too.
+     *
+     * @throws IllegalArgumentException when it is longer than {@link #MAX_OPINION}
+     */
+    DiaryDay setOpinion(LocalDate day, String opinion) throws Exception;
+
     /** Sets the note of the day, creating its row when needed. */
     DiaryDay setNote(LocalDate day, String note) throws Exception;
 

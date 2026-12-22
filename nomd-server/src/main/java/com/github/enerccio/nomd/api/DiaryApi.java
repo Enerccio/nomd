@@ -161,6 +161,7 @@ public class DiaryApi implements NomdApi.Area {
         }
         ApiJson.put(json, "note", row == null ? null : row.getNote());
         ApiJson.put(json, "country", row == null ? null : row.getCountry());
+        ApiJson.put(json, "opinion", row == null ? null : row.getOpinion());
         ApiJson.put(json, "aiNote", row == null ? null : row.getAiNote());
         json.add("entries", ApiJson.array(entries, views::entry));
         json.add("exercises", ApiJson.array(exercises, ApiViews::exercise));
@@ -286,6 +287,9 @@ public class DiaryApi implements NomdApi.Area {
         }
         if (ApiJson.has(body, "note")) {
             dayService.setNote(day, ApiJson.string(body, "note"));
+        }
+        if (ApiJson.has(body, "opinion")) {
+            dayService.setOpinion(day, ApiJson.string(body, "opinion"));
         }
         if (body.has("country")) {
             dayService.setCountry(day, ApiJson.string(body, "country"));

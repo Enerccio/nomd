@@ -209,6 +209,7 @@ public enum OfflineOverlay {
                 guard let edit = decode(DayChange.self, change.body) else { continue }
                 if let completed = edit.completed { day.completed = completed }
                 if let note = edit.note { day.note = note.isEmpty ? nil : note }
+                if let opinion = edit.opinion { day.opinion = opinion.isEmpty ? nil : opinion }
                 if let country = edit.country { day.country = country.isEmpty ? nil : country }
                 if let water = edit.water { day.water.amount = max(0, water) }
                 if let skip = edit.skipMeal {

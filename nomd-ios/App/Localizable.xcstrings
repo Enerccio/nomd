@@ -5424,6 +5424,58 @@
         }
       }
     },
+    "Change my opinion" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Změnit můj názor"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meine Meinung ändern"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambiar mi opinión"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modifier mon avis"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modifica la mia opinione"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自分の意見を変更"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내 의견 변경"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zmeniť môj názor"
+          }
+        }
+      }
+    },
     "Change per week" : {
       "localizations" : {
         "cs" : {
@@ -8544,6 +8596,110 @@
         }
       }
     },
+    "My opinion" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Můj názor"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meine Meinung"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mi opinión"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mon avis"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La mia opinione"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自分の意見"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내 의견"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Môj názor"
+          }
+        }
+      }
+    },
+    "My opinion for the evaluator" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Můj názor pro hodnotitele"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meine Meinung für die Bewertung"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mi opinión para el evaluador"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mon avis pour l’évaluateur"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La mia opinione per il valutatore"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "評価者への自分の意見"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "평가자에게 전할 내 의견"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Môj názor pre hodnotiteľa"
+          }
+        }
+      }
+    },
     "Not saved" : {
       "localizations" : {
         "cs" : {
@@ -8904,6 +9060,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Obnovené, kde ste skončili"
+          }
+        }
+      }
+    },
+    "Save and evaluate" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uložit a vyhodnotit"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Speichern und bewerten"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardar y evaluar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistrer et évaluer"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salva e valuta"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保存して評価"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "저장하고 평가"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uložiť a vyhodnotiť"
           }
         }
       }
@@ -9320,6 +9528,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Zdieľanie"
+          }
+        }
+      }
+    },
+    "Tell the evaluator how you see the day: why you ate what you did, how you felt, or what you think of the last evaluation. It is kept on the day and read by every evaluation of it." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Řekněte hodnotiteli, jak den vidíte vy: proč jste jedli právě takto, jak jste se cítili nebo co si myslíte o posledním hodnocení. Uloží se ke dni a čte ho každé jeho hodnocení."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sag der Bewertung, wie du den Tag siehst: warum du so gegessen hast, wie du dich gefühlt hast oder was du von der letzten Bewertung hältst. Es bleibt beim Tag, und jede Bewertung des Tages liest es."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuenta al evaluador cómo ves el día: por qué comiste así, cómo te sentiste o qué opinas de la última evaluación. Se guarda con el día y la lee cada evaluación."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dites à l’évaluateur comment vous voyez la journée : pourquoi vous avez mangé ainsi, comment vous vous sentiez, ou ce que vous pensez de la dernière évaluation. Votre avis est conservé avec la journée et lu à chaque évaluation."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Racconta al valutatore come vedi la giornata: perché hai mangiato così, come ti sentivi o che cosa pensi dell’ultima valutazione. Resta con il giorno e la legge ogni valutazione."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "その日をどう見ているかを評価者に伝えます。なぜそう食べたのか、体調はどうだったか、前回の評価をどう思うかなど。その日に保存され、評価のたびに読まれます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 날을 어떻게 보는지 평가자에게 알려 주세요. 왜 그렇게 먹었는지, 몸 상태는 어땠는지, 지난 평가를 어떻게 생각하는지 적을 수 있습니다. 날짜에 저장되며 평가할 때마다 읽습니다."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Povedzte hodnotiteľovi, ako deň vidíte vy: prečo ste jedli práve takto, ako ste sa cítili alebo čo si myslíte o poslednom hodnotení. Uloží sa ku dňu a číta ho každé jeho hodnotenie."
           }
         }
       }
@@ -28154,6 +28414,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Váš výživový denník na vašom vlastnom serveri."
+          }
+        }
+      }
+    },
+    "Your opinion: %@" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Váš názor: %@"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Meinung: %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu opinión: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre avis : %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tua opinione: %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "あなたの意見：%@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내 의견: %@"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Váš názor: %@"
           }
         }
       }

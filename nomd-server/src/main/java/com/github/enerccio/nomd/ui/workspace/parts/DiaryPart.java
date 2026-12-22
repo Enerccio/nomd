@@ -61,6 +61,7 @@ import com.github.enerccio.nomd.ui.workspace.diary.DiaryInfoPanel;
 import com.github.enerccio.nomd.ui.workspace.diary.DiaryTable;
 import com.github.enerccio.nomd.ui.workspace.diary.LlmExportDialog;
 import com.github.enerccio.nomd.ui.workspace.diary.NutrientSourcesDialog;
+import com.github.enerccio.nomd.ui.workspace.diary.OpinionDialog;
 import com.github.enerccio.nomd.ui.workspace.diary.WaterDialog;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.shared.Registration;
@@ -242,6 +243,7 @@ public class DiaryPart implements WorkspaceComponent {
             table.setOnOpenFood(workspace::openFood);
         }
         info.setOnEvaluate(this::evaluate);
+        info.setOnOpinion(this::writeOpinion);
         info.setOnWater(this::addWater, this::editWater);
         info.setOnWaterEstimate(this::estimateValues);
         info.setOnMicroEstimate(this::estimateMicro);
@@ -548,6 +550,7 @@ public class DiaryPart implements WorkspaceComponent {
         chat.refreshModel();
         DiaryDay row = diaryDayService.findDay(day);
         info.showNote(row == null ? null : row.getAiNote(), row == null ? null : row.getAiNoteAt());
+        info.showOpinion(row == null ? null : row.getOpinion());
         if (day.equals(evaluating)) {
             info.showEvaluating(loc.getValue(NM_L.MSG_EVALUATING));
         }
@@ -761,6 +764,18 @@ public class DiaryPart implements WorkspaceComponent {
         }
         for (DiaryTable.Row child : row.getChildren()) {
             addEstimated(child, share, cache);
+        }
+    }
+
+    /** Asks what the user has to say to the evaluator about the day, and evaluates it if they want. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            locals = {@APILocals(name = "e", type = Exception.class)})
+    private void writeOpinion() {
+        try {
+            new OpinionDialog(day, this::reload, evaluating != null ? null : this::evaluate).open();
+        } catch (Exception e) {
+            UIUtils.internalServerError(loc, e);
         }
     }
 

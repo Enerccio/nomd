@@ -133,6 +133,32 @@ class DiaryAssistantTest extends NomdTestBase {
     }
 
     @Test
+    void theEvaluationAnswersWhatTheUserSaysOfTheDay() throws Exception {
+        login();
+        AI ai = createAI();
+        diaryService.log(DAY, food("rice", 130, 2.7), 100, null, "Lunch");
+        llm.reply("Too little protein.");
+        assistantService.evaluate(ai, DAY, List.of(), (n, a) -> { }, () -> false);
+        assertThat(llm.lastCompletionRequest().getMessages("user").getFirst()).doesNotContain("my_message");
+
+        // a finished day takes it too
+        diaryDayService.setCompleted(DAY, true);
+        diaryDayService.setOpinion(DAY, "  I had a fever and could not eat. ");
+        assertThat(diaryDayService.findDay(DAY).getOpinion()).isEqualTo("I had a fever and could not eat.");
+        llm.reply("Get well.");
+        assistantService.evaluate(ai, DAY, List.of(), (n, a) -> { }, () -> false);
+        assertThat(llm.lastCompletionRequest().getMessages("user").getFirst()).startsWith("Evaluate my day")
+                .contains("<previous_evaluation>\nToo little protein.")
+                .contains("<my_message>\nI had a fever and could not eat.\n</my_message>");
+        assertThat(diaryDayService.findDay(DAY).getOpinion()).isNotNull();
+
+        diaryDayService.setOpinion(DAY, " ");
+        assertThat(diaryDayService.findDay(DAY).getOpinion()).isNull();
+        org.assertj.core.api.Assertions.assertThatIllegalArgumentException().isThrownBy(() -> diaryDayService.setOpinion(DAY,
+                "x".repeat(com.github.enerccio.nomd.domain.service.DiaryDayService.MAX_OPINION + 1)));
+    }
+
+    @Test
     void theModelMayCallToolsMoreThanTheTenRoundsOfThePlatform() throws Exception {
         login();
         AI ai = createAI();

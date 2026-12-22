@@ -197,3 +197,4 @@ is unverified, whatever wrote it.
 | `8da6afa` |  | `claude-opus-5-6` | yes (auto) |
 | `209a876` |  | `claude-opus-5-6` | yes (auto) |
 | `ba7f25f` |  | `claude-opus-5-6` | yes (auto) |
+| `7d97d35` |  | `claude-opus-5-6` | yes (auto) |

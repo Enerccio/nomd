@@ -41,6 +41,11 @@ public class DiaryDay extends ExtendableEntity {
     @Transient
     private String aiNoteAt;
 
+    /** What the user tells the evaluator about the day (their view of it), read by every evaluation of the day. */
+    @ExtendedAttribute
+    @Transient
+    private String opinion;
+
     /**
      * The country the user spent the day in when it is not the one they live in, ISO 3166-1 alpha-2; {@code null}: the
      * one of the settings.
@@ -155,6 +160,14 @@ public class DiaryDay extends ExtendableEntity {
 
     public String getNote() {
         return note;
+    }
+
+    public String getOpinion() {
+        return opinion;
+    }
+
+    public void setOpinion(String opinion) {
+        this.opinion = opinion;
     }
 
     public void setNote(String note) {

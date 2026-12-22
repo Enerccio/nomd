@@ -129,9 +129,12 @@ public class DiaryInfoPanel extends Div {
     private final RingChart groupRing = new RingChart();
     private final RingChart categoryRing = new RingChart();
     private final Button evaluate = new Button();
+    private final Button opinion = new Button();
+    private final Span opinionText = new Span();
     private final Span noteStatus = new Span();
     private final Markdown noteText = new Markdown();
     private Runnable onEvaluate = () -> { };
+    private Runnable onOpinion = () -> { };
     private java.util.function.DoubleConsumer onWaterAdd = ml -> { };
     private Runnable onWaterEdit = () -> { };
     private Runnable onWaterEstimate;
@@ -192,6 +195,7 @@ public class DiaryInfoPanel extends Div {
     @PublicAPI(from = "0.1.0",
             returns = @APIReturn(type = Div.class),
             locals = {@APILocals(name = "heading", type = Span.class),
+                    @APILocals(name = "buttons", type = Div.class),
                     @APILocals(name = "header", type = Div.class),
                     @APILocals(name = "box", type = Div.class)})
     private Div aiNote() {
@@ -202,13 +206,39 @@ public class DiaryInfoPanel extends Div {
         evaluate.addThemeVariants(ButtonVariant.LUMO_SMALL);
         evaluate.addClickListener(e -> onEvaluate.run());
         noteStatus.addClassName(NomdCssStyles.DIARY_NOTE_STATUS);
-        Div header = new Div(heading, evaluate);
+        opinion.setText(loc.getValue(NM_L.LABEL_MY_OPINION));
+        opinion.setIcon(VaadinIcon.COMMENT_O.create());
+        opinion.setTooltipText(loc.getValue(NM_L.MSG_OPINION_HINT));
+        opinion.addThemeVariants(ButtonVariant.LUMO_SMALL, ButtonVariant.LUMO_TERTIARY);
+        opinion.addClickListener(e -> onOpinion.run());
+        opinionText.addClassName(NomdCssStyles.DIARY_NOTE_OPINION);
+        Div buttons = new Div(opinion, evaluate);
+        buttons.addClassName(NomdCssStyles.DIARY_NOTE_BUTTONS);
+        Div header = new Div(heading, buttons);
         header.addClassName(NomdCssStyles.DIARY_NOTE_HEADER);
         noteText.addClassName(NomdCssStyles.DIARY_NOTE_TEXT);
-        Div box = new Div(header, noteStatus, noteText);
+        Div box = new Div(header, opinionText, noteStatus, noteText);
         box.addClassName(NomdCssStyles.DIARY_NOTE);
         showNote(null, null);
+        showOpinion(null);
         return box;
+    }
+
+    /** What the My opinion button does. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "onOpinion", type = Runnable.class)})
+    public void setOnOpinion(Runnable onOpinion) {
+        this.onOpinion = onOpinion;
+    }
+
+    /** Shows what the user told the evaluator about the day, {@code null} for nothing. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "opinion", type = String.class)})
+    public void showOpinion(String opinion) {
+        opinionText.setText(opinion == null || opinion.isBlank() ? ""
+                : loc.getValue(NM_L.MSG_YOUR_OPINION).formatted(opinion));
     }
 
     /** What the Evaluate button does. */

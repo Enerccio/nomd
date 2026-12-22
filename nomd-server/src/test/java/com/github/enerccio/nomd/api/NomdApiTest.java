@@ -408,6 +408,8 @@ class NomdApiTest extends NomdTestBase {
     void aMealIsSkippedPlannedToBeAndTakenBack() {
         String path = "/days/" + java.time.LocalDate.now().plusDays(3);
         assertThat(ok("GET", path, null).object().getAsJsonArray("skippedMeals")).isEmpty();
+        assertThat(ok("PUT", path, "{\"opinion\": \"A rest day\"}").object().get("opinion").getAsString()).isEqualTo("A rest day");
+        assertThat(ok("PUT", path, "{\"opinion\": \"\"}").object().has("opinion")).isFalse();
         // a day to come is always planned
         JsonObject day = ok("PUT", path, "{\"skipMeal\": {\"mealGroup\": \"Dinner\", \"state\": \"skipped\"}}").object();
         assertThat(day.getAsJsonArray("skippedMeals")).singleElement()

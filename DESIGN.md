@@ -962,6 +962,9 @@ Not yet: the day boundary applied to logging, weight entered in pounds.
 - **The tool loop is nomd's own** (the platform's `round`, one request at a time), so that a request may make up to
   40 rounds of calls (the platform's own loop stops at 10); the last round offers no tools and the model has to answer.
   The tools run on the calling thread, in its request scope.
+- **My opinion** (beside Evaluate; on the iPhone in Notes) is the user's message to the evaluator, kept on the day
+  (`DiaryDay.opinion`, `PUT /days/{day}`), a finished day too. Every evaluation of the day gets it after the evaluation
+  prompt, with the evaluation before, and is asked to answer it and to say so where the numbers disagree.
 - **Evaluate** (the information panel) sends the system prompt and the evaluation prompt as the user's message, in the
   background; the box says what the model looks up while it works. The answer (Markdown) is kept on the day
   (`DiaryDay.aiNote`, `aiNoteAt`), shown when the day is shown again and replaced by a new evaluation, finished day or

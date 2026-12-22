@@ -450,6 +450,8 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_SHARED_BY_YOU, "あなたが共有");
         setValue(NM_L.LABEL_MEAL, "食事");
         setValue(NM_L.LABEL_SHARE_UPDATE, "更新");
+        setValue(NM_L.LABEL_MY_OPINION, "自分の意見");
+        setValue(NM_L.LABEL_SAVE_AND_EVALUATE, "保存して評価");
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "アンインストール済み");
         setValue(NM_L.ENUM_BUNDLE_STATE_INSTALLED, "インストール済み");
         setValue(NM_L.ENUM_BUNDLE_STATE_RESOLVED, "解決済み");
@@ -1189,6 +1191,8 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_OFFER_LOGGED, "%s を日記に入れました");
         setValue(NM_L.MSG_SHARED_BY, "%s が共有");
         setValue(NM_L.MSG_CHANGED_SINCE_SHARED, "共有後に変更あり");
+        setValue(NM_L.MSG_OPINION_HINT, "その日をどう見ているかを評価者に伝えます。なぜそう食べたのか、体調はどうだったか、前回の評価をどう思うかなど。その日に保存され、評価のたびに読まれます。");
+        setValue(NM_L.MSG_YOUR_OPINION, "あなたの意見：%s");
         setValue(NM_L.DESC_USERNAME, "あなたの名前：アカウントの氏名。ない場合はログイン名。");
         setValue(NM_L.DESC_LANGUAGE, "インターフェースの言語。回答に使う言語です。");
         setValue(NM_L.DESC_TODAY, "今日の日付。");

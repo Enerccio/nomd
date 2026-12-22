@@ -101,6 +101,17 @@ public class DiaryDayServiceImpl extends ExtendableServiceImpl<DiaryDay, DiaryDa
 
     @Override
     @CommonTx
+    public DiaryDay setOpinion(LocalDate day, String opinion) throws Exception {
+        if (opinion != null && opinion.strip().length() > MAX_OPINION) {
+            throw new IllegalArgumentException("The opinion is longer than " + MAX_OPINION + " characters");
+        }
+        DiaryDay row = dayRow(day);
+        row.setOpinion(opinion == null || opinion.isBlank() ? null : opinion.strip());
+        return save(row);
+    }
+
+    @Override
+    @CommonTx
     public DiaryDay setNote(LocalDate day, String note) throws Exception {
         DiaryDay row = dayRow(day);
         row.setNote(note == null || note.isBlank() ? null : note);

@@ -4,10 +4,12 @@
 
 import Foundation
 
-/// A change of a day: finishing or reopening it, its note, its water, its cheat meal, a meal skipped.
+/// A change of a day: finishing or reopening it, its note, the message to the evaluator, its water, its cheat meal, a meal skipped.
 public struct DayChange: Codable, Hashable, Sendable {
     public var completed: Bool?
     public var note: String?
+    /// What the user tells the evaluator about the day (their view of it), read by its next evaluation; empty: nothing. A finished day takes it too.
+    public var opinion: String?
     /// The country the user spent the day in, ISO 3166-1 alpha-2; empty: where they live.
     public var country: String?
     /// Sets the day's water, millilitres (0 clears it). A finished day refuses it.
@@ -21,9 +23,10 @@ public struct DayChange: Codable, Hashable, Sendable {
     /// Marks a meal as skipped or planned to be, or takes that back. Refused (400) when the meal has food logged, and on a finished day (409).
     public var skipMeal: MealSkip?
 
-    public init(completed: Bool? = nil, note: String? = nil, country: String? = nil, water: Double? = nil, cheat: Bool? = nil, cheatRepay: Double? = nil, waterAdd: Double? = nil, skipMeal: MealSkip? = nil) {
+    public init(completed: Bool? = nil, note: String? = nil, opinion: String? = nil, country: String? = nil, water: Double? = nil, cheat: Bool? = nil, cheatRepay: Double? = nil, waterAdd: Double? = nil, skipMeal: MealSkip? = nil) {
         self.completed = completed
         self.note = note
+        self.opinion = opinion
         self.country = country
         self.water = water
         self.cheat = cheat
