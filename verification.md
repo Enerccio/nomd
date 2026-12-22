@@ -9,7 +9,7 @@ under Written by is unverified too.
 
 Also unverified: child of `d234179` (the manual: its user and developer pages were written by `claude-sonnet-5-5` subagents).
 
-**Verifier (top choice):** `claude-opus-5-5` at `medium` reasoning. Verify with it unless the user picks another. A
+**Verifier (top choice):** `claude-opus-5-5` or its successor `claude-opus-5-6`, at `medium` reasoning. Verify with it unless the user picks another. A
 commit it writes is verified as it is written (auto-verified).
 
 **Latest commit when the log started:** `aba3c71`
@@ -192,3 +192,4 @@ is unverified, whatever wrote it.
 | `b80d849` |  | `claude-opus-5-5` | yes (auto) |
 | `483a192` |  | `claude-opus-5-5` | yes (auto) |
 | `5f9503c` |  | `claude-opus-5-5` | yes (auto) |
+| `b80c678` |  | `claude-opus-5-6` | yes (auto) |

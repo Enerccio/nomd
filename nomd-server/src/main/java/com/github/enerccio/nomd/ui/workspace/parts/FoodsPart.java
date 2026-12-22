@@ -1,5 +1,7 @@
 package com.github.enerccio.nomd.ui.workspace.parts;
 
+import java.util.Arrays;
+import java.util.LinkedHashMap;
 import com.github.enerccio.llm.commons.domain.traits.*;
 import com.github.enerccio.llm.commons.loc.Localization;
 import com.github.enerccio.llm.commons.ui.widgets.TabDock;
@@ -37,6 +39,9 @@ public class FoodsPart implements WorkspaceComponent {
 
     private final Workspace workspace;
     private final Map<FoodSection, FoodListView> views = new EnumMap<>(FoodSection.class);
+    private static final String FOOD = "food";
+    private static final String LIST = "list";
+
     private TabDock dock;
     private Runnable onChange;
     private boolean adjusting;
@@ -265,4 +270,84 @@ public class FoodsPart implements WorkspaceComponent {
     @Override
     public void onTabClosed() throws Exception {
     }
+
+    /** What the section shows ({@code food}), and each section beside it under its id. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = Map.class),
+            parameters = {@APIParameter(name = "section", type = FoodSection.class)},
+            locals = {@APILocals(name = "place", type = Map.class),
+                      @APILocals(name = "shown", type = FoodSection.class),
+                      @APILocals(name = "food", type = String.class)})
+    public Map<String, String> location(FoodSection section) {
+        Map<String, String> place = new LinkedHashMap<>();
+        for (FoodSection shown : getShown()) {
+            String food = views.get(shown).getAddress();
+            if (shown != section) {
+                place.put(shown.getId(), food == null ? LIST : food);
+            } else if (food != null) {
+                place.put(FOOD, food);
+            }
+        }
+        return place;
+    }
+
+    /** Runs {@code then} once no food with unsaved changes stands in the way of the place, see {@link #show}. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "section", type = FoodSection.class),
+                          @APIParameter(name = "location", type = Map.class),
+                          @APIParameter(name = "then", type = Runnable.class)},
+            locals = {@APILocals(name = "next", type = Runnable.class),
+                      @APILocals(name = "other", type = FoodSection.class),
+                      @APILocals(name = "view", type = FoodListView.class),
+                      @APILocals(name = "food", type = String.class),
+                      @APILocals(name = "after", type = Runnable.class)})
+    public void leave(FoodSection section, Map<String, String> location, Runnable then) {
+        Runnable next = then;
+        for (FoodSection other : FoodSection.values()) {
+            if (other == section || location.containsKey(other.getId())) {
+                FoodListView view = views.get(other);
+                String food = foodOf(other, section, location);
+                Runnable after = next;
+                next = () -> view.leaveFor(food, after);
+            }
+        }
+        next.run();
+    }
+
+    /** Shows the section, with the sections beside it, each with its food or its list. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "section", type = FoodSection.class),
+                          @APIParameter(name = "location", type = Map.class)},
+            locals = {@APILocals(name = "wanted", type = List.class),
+                      @APILocals(name = "other", type = FoodSection.class)})
+    public void show(FoodSection section, Map<String, String> location) {
+        List<FoodSection> wanted = Arrays.stream(FoodSection.values())
+                .filter(other -> other == section || location.containsKey(other.getId())).toList();
+        if (!getShown().equals(wanted)) {
+            showOnly(section);
+            for (FoodSection other : wanted) {
+                if (other != section) {
+                    openBeside(other);
+                }
+            }
+        }
+        for (FoodSection other : wanted) {
+            views.get(other).show(foodOf(other, section, location));
+        }
+    }
+
+    /** The food a section shows in the place, {@code null} for its list. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = String.class),
+            parameters = {@APIParameter(name = "of", type = FoodSection.class),
+                          @APIParameter(name = "section", type = FoodSection.class),
+                          @APIParameter(name = "location", type = Map.class)},
+            locals = {@APILocals(name = "food", type = String.class)})
+    private String foodOf(FoodSection of, FoodSection section, Map<String, String> location) {
+        String food = location.get(of == section ? FOOD : of.getId());
+        return LIST.equals(food) ? null : food;
+    }
+
 }

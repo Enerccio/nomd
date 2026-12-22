@@ -1,5 +1,7 @@
 package com.github.enerccio.nomd.ui.workspace.parts;
 
+import java.time.format.DateTimeParseException;
+import com.github.enerccio.llm.commons.ui.navigation.PageHistory;
 import com.github.enerccio.llm.commons.domain.security.model.User;
 import java.util.concurrent.CancellationException;
 import java.util.Locale;
@@ -367,6 +369,36 @@ public class DiaryPart implements WorkspaceComponent {
     private void showDay(LocalDate shown) {
         day = shown;
         reload();
+        PageHistory.changed(PageHistory.Change.OPEN);
+    }
+
+    /** The day, none when it is today: the address of today shows the day that is today then. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = Map.class))
+    @Override
+    public Map<String, String> location() {
+        return day == null || day.equals(today) ? Map.of() : Map.of("day", day.toString());
+    }
+
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "location", type = Map.class)},
+            locals = {@APILocals(name = "text", type = String.class),
+                      @APILocals(name = "shown", type = LocalDate.class)})
+    @Override
+    public void show(Map<String, String> location) {
+        String text = location.getOrDefault("day", "");
+        LocalDate shown = today;
+        try {
+            if (text.matches("\\d{4}-\\d{2}-\\d{2}")) {
+                shown = LocalDate.parse(text);
+            }
+        } catch (DateTimeParseException e) {
+            // no such day: today
+        }
+        if (!shown.equals(day)) {
+            showDay(shown);
+        }
     }
 
     /** The water bar's glass buttons: adds (or takes off) millilitres of the shown day's water. */

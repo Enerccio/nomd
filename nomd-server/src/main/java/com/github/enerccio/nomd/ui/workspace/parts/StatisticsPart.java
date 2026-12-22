@@ -1,5 +1,7 @@
 package com.github.enerccio.nomd.ui.workspace.parts;
 
+import com.github.enerccio.nomd.ui.workspace.PartTabs;
+import com.github.enerccio.llm.commons.ui.navigation.PageHistory;
 import com.github.enerccio.llm.commons.CssStyles;
 import com.github.enerccio.llm.commons.domain.service.SettingService;
 import com.github.enerccio.llm.commons.domain.traits.*;
@@ -103,6 +105,7 @@ public class StatisticsPart implements WorkspaceComponent {
     private Div graphs;
     private ReviewsPanel reviews;
     private Tabs tabs;
+    private PartTabs partTabs;
     private Tab reviewsTab;
     private Tab nutrientsTab;
     private NutrientGapsPanel nutrients;
@@ -130,7 +133,9 @@ public class StatisticsPart implements WorkspaceComponent {
             reviews.setVisible(e.getSelectedTab() == reviewsTab);
             nutrients.setVisible(e.getSelectedTab() == nutrientsTab);
             showSelected();
+            PageHistory.changed(PageHistory.Change.OPEN);
         });
+        partTabs = new PartTabs(List.of("graphs", "nutrients", "reviews"), tabs::getSelectedIndex, tabs::setSelectedIndex);
         // the graphs are drawn when the tab is opened; each panel scrolls by itself under the tabs
         Div layout = new Div(tabs, graphs, nutrients, reviews);
         layout.addClassName(NomdCssStyles.STATISTICS_TABS);
@@ -504,4 +509,21 @@ public class StatisticsPart implements WorkspaceComponent {
     @Override
     public void onTabClosed() throws Exception {
     }
+
+    /** The tab shown. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = Map.class))
+    @Override
+    public Map<String, String> location() {
+        return partTabs.location();
+    }
+
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "location", type = Map.class)})
+    @Override
+    public void show(Map<String, String> location) {
+        partTabs.show(location);
+    }
+
 }

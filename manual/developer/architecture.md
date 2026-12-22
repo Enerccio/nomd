@@ -113,7 +113,8 @@ administrators change them (`FoodService.saveShared`).
 
 After the login, `Main` (route `/`) creates a workspace for the width of the screen: `PhoneWorkspace` under
 `UIUtils.PHONE_MAX_WIDTH_PX`, else `DesktopWorkspace`. Both implement `Workspace` (the platform's `BaseWorkspace`). nomd keeps
-no workspace state between visits, so its autosave does nothing.
+no workspace state between visits, so its autosave does nothing; where the user is stands in the address (see
+[User interface](ui.md#back-and-forward)).
 
 The desktop workspace is a vertical tab sheet. Each tab is a **part**, a class that implements `WorkspaceComponent` (`create`,
 `refresh`, `onTabSwitched`, `onTabClosed`) in `ui.workspace.parts`:

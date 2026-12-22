@@ -1,5 +1,6 @@
 package com.github.enerccio.nomd.ui.workspace.foods;
 
+import com.github.enerccio.llm.commons.ui.navigation.PageHistory;
 import com.github.enerccio.nomd.domain.model.impl.RecipeIngredient;
 import com.github.enerccio.nomd.ui.workspace.diary.DiaryEntryDialog;
 import com.github.enerccio.nomd.ui.workspace.diary.DiaryDayMemory;
@@ -173,6 +174,16 @@ public class FoodItemView {
         this.food = food;
         this.onBack = onBack;
         this.onOpen = onOpen;
+    }
+
+    /** The food in the page's address: its uuid, a reference database's food by its source, {@code new} until saved. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = String.class))
+    public String getAddress() {
+        if (food.isTransient()) {
+            return food.getSource() + ":" + food.getSourceId();
+        }
+        return food.getId() == null ? "new" : food.getUuid();
     }
 
     /** Called with an ingredient's food the user double-clicked in a recipe. */
@@ -976,7 +987,7 @@ public class FoodItemView {
                     @APILocals(name = "discard", type = Button.class),
                     @APILocals(name = "saveAndGo", type = Button.class),
                     @APILocals(name = "stay", type = Button.class)})
-    private void leave(Runnable then) {
+    void leave(Runnable then) {
         if (!isDirty()) {
             then.run();
             return;
@@ -1091,6 +1102,7 @@ public class FoodItemView {
                 ownNutrientService.setValues(food, ownValues);
             }
             if (wasNew) {
+                PageHistory.changed(PageHistory.Change.REPLACE);
                 showSaved();
             }
             String message = loc.getValue(NM_L.MSG_FOOD_SAVED);

@@ -1,5 +1,7 @@
 package com.github.enerccio.nomd.ui.main;
 
+import com.vaadin.flow.component.Component;
+import com.github.enerccio.llm.commons.ui.navigation.PageHistory;
 import com.github.enerccio.nomd.NomdConfiguration;
 import com.github.enerccio.nomd.loc.NM_L;
 import org.apache.commons.lang3.StringUtils;
@@ -29,6 +31,7 @@ import com.vaadin.flow.component.AttachEvent;
 import com.vaadin.flow.component.DetachEvent;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.page.ExtendedClientDetails;
+import com.vaadin.flow.router.Location;
 import com.vaadin.flow.router.Route;
 import com.vaadin.flow.server.VaadinSession;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -142,6 +145,8 @@ public class Main extends LoginCheckRoute {
                     @APILocals(name = "details", type = ExtendedClientDetails.class),
                     @APILocals(name = "workspace", type = Workspace.class),
                     @APILocals(name = "referenceCopy", type = User.class),
+                    @APILocals(name = "page", type = Component.class),
+                    @APILocals(name = "ui", type = UI.class),
                     @APILocals(name = "e", type = Exception.class)})
     @Override
     protected void proceedWithLogin(String username) {
@@ -172,21 +177,30 @@ public class Main extends LoginCheckRoute {
             applicationPoint.register(UI.getCurrent(), workspace, referenceCopy);
             sessionPoint.setWorkspace(workspace);
             workspace.setOnLogout(this::logout);
-            add(workspace.create());
+            Component page = workspace.create();
+            add(page);
             add(new BuildInfoFooter());
             workspace.refresh();
             workspace.restoreAutosaved();
-            // a device of the OAuth device login sent the user here (/?device=<code>): ask to approve it; a reload must not ask again
-            if (DeviceApprovalDialog.openIfAsked(UI.getCurrent().getActiveViewLocation(), null)) {
-                UI.getCurrent().getPage().getHistory().replaceState(null, "");
-            }
-            // an agent's app (an MCP client) sent the browser here (/?authorize=<request>): ask to allow it
-            if (AuthorizationDialog.openIfAsked(UI.getCurrent().getActiveViewLocation())) {
-                UI.getCurrent().getPage().getHistory().replaceState(null, "");
-            }
+            // the browser's Back and Forward; a page opened with the address of a place shows it
+            PageHistory.of(UI.getCurrent()).start(workspace, page);
+            // with a saved login the page is built before the router has told its address
+            UI ui = UI.getCurrent();
+            ui.beforeClientResponse(ui, context -> openAsked(ui.getActiveViewLocation()));
         } catch (Exception e) {
             UIUtils.internalServerError(loc, e);
         }
+    }
+
+    /** Opens what the address asks for; the history takes it out of the address, so a reload does not ask again. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "location", type = Location.class)})
+    private void openAsked(Location location) {
+        // a device of the OAuth device login sent the user here (/?device=<code>): ask to approve it
+        DeviceApprovalDialog.openIfAsked(location, null);
+        // an agent's app (an MCP client) sent the browser here (/?authorize=<request>): ask to allow it
+        AuthorizationDialog.openIfAsked(location);
     }
 
     @PublicAPI(from = "0.1.0",

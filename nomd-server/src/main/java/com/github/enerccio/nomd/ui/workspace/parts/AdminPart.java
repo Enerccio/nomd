@@ -1,5 +1,8 @@
 package com.github.enerccio.nomd.ui.workspace.parts;
 
+import com.github.enerccio.nomd.ui.workspace.PartTabs;
+import java.util.Map;
+import com.github.enerccio.llm.commons.ui.navigation.PageHistory;
 import com.github.enerccio.nomd.loc.NM_L;
 
 import com.flowingcode.vaadin.addons.fontawesome.FontAwesome.Solid;
@@ -91,6 +94,8 @@ public class AdminPart implements WorkspaceComponent {
     private final com.github.enerccio.nomd.ui.workspace.parts.admin.WebSearchPanel webSearchPanel =
             new com.github.enerccio.nomd.ui.workspace.parts.admin.WebSearchPanel();
 
+    private PartTabs partTabs;
+
     public AdminPart(Workspace workspace) {
         this.workspace = workspace;
     }
@@ -153,6 +158,10 @@ public class AdminPart implements WorkspaceComponent {
         Tab extensionsTab = new Tab(loc.getValue(NM_L.LABEL_EXTENSIONS));
         Component extensionsContent = createExtensionsTab();
         tabSheet.add(extensionsTab, extensionsContent);
+
+        partTabs = new PartTabs(List.of("users", "backups", "cleanup", "food-databases", "resource-files", "jobs", "gpus",
+                "update", "api", "web-search", "extensions"), tabSheet::getSelectedIndex, tabSheet::setSelectedIndex);
+        tabSheet.addSelectedChangeListener(e -> PageHistory.changed(PageHistory.Change.OPEN));
 
         Div container = new Div(tabSheet);
         container.setSizeFull();
@@ -554,4 +563,21 @@ public class AdminPart implements WorkspaceComponent {
     public void onTabClosed() throws Exception {
 
     }
+
+    /** The tab shown. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = Map.class))
+    @Override
+    public Map<String, String> location() {
+        return partTabs.location();
+    }
+
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "location", type = Map.class)})
+    @Override
+    public void show(Map<String, String> location) {
+        partTabs.show(location);
+    }
+
 }

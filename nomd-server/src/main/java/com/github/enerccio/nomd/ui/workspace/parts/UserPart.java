@@ -1,5 +1,8 @@
 package com.github.enerccio.nomd.ui.workspace.parts;
 
+import com.github.enerccio.nomd.ui.workspace.PartTabs;
+import java.util.Map;
+import com.github.enerccio.llm.commons.ui.navigation.PageHistory;
 import com.github.enerccio.nomd.loc.NM_L;
 
 import com.github.enerccio.llm.commons.CssStyles;
@@ -74,6 +77,7 @@ public class UserPart implements WorkspaceComponent {
 
     private VerticalLayout mainLayout;
     private TabSheet tabSheet;
+    private PartTabs partTabs;
     protected Span unsavedChangesSpan;
     protected Button discardButton;
 
@@ -180,6 +184,10 @@ public class UserPart implements WorkspaceComponent {
 
         tabSheet.add(loc.getValue(L.LABEL_API_KEYS), new ApiKeysView());
         tabSheet.add(loc.getValue(L.LABEL_WEBHOOKS), new WebhooksView());
+
+        partTabs = new PartTabs(List.of("general", "labels", "diary", "targets", "extensions", "api-keys", "webhooks"),
+                tabSheet::getSelectedIndex, tabSheet::setSelectedIndex);
+        tabSheet.addSelectedChangeListener(e -> PageHistory.changed(PageHistory.Change.OPEN));
 
         mainLayout.add(headerLayout, tabSheet);
         mainLayout.setFlexGrow(1, tabSheet);
@@ -456,4 +464,21 @@ public class UserPart implements WorkspaceComponent {
     public void onTabClosed() throws Exception {
 
     }
+
+    /** The tab shown. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = Map.class))
+    @Override
+    public Map<String, String> location() {
+        return partTabs.location();
+    }
+
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "location", type = Map.class)})
+    @Override
+    public void show(Map<String, String> location) {
+        partTabs.show(location);
+    }
+
 }

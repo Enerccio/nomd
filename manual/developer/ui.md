@@ -37,6 +37,22 @@ Each tab is a part, a `WorkspaceComponent` (`create`, `refresh`, `onTabSwitched`
 [Architecture](architecture.md). A new section is a part class, a tab in `DesktopWorkspace.create`, an `NM_L` label, and a
 `@PublicAPI` annotation for the changed method (run `PublicAPISignatureTest`).
 
+### Back and Forward
+
+`Workspace` is a `PageHistory.View` of the platform (its manual, *User interface → Back and Forward*); `Main` starts the history. An
+address is `view` (the id a tab is registered with in `tabIds`) and the parameters of the part, `WorkspaceComponent.location()`, which
+`show(Map)` reads again:
+
+| Part | Parameters |
+|---|---|
+| `DiaryPart` | `day` (ISO), none for today |
+| `FoodsPart` | `food` (the food's uuid, `source:id` of a database's food that is not stored, `new` for one not saved), and for each section beside it the section's id with its food or `list` |
+| `UserPart`, `StatisticsPart`, `AdminPart` | `tab`, by `PartTabs`: a new tab needs its id in the list, at its place |
+
+The start of the workspace has no parameters. A part that moves inside itself calls `PageHistory.changed(OPEN)`. `leave` keeps the page
+on unsaved settings (the navigation lock) and asks for a changed food (`FoodItemView.leave`). Foods are read with `findVisible`, the
+administration only opens for who has its button. Dialogs are steps by themselves.
+
 ### Foods: three sections in one dock
 
 `FoodsPart` holds Recipes, Custom foods and the Food database as one `TabDock` (the platform's), a `FoodSection` each, each shown by

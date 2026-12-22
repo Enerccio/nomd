@@ -1,5 +1,8 @@
 package com.github.enerccio.nomd.ui.workspace.phone;
 
+import com.github.enerccio.llm.commons.ui.widgets.Notification;
+import java.util.LinkedHashMap;
+import com.github.enerccio.llm.commons.ui.navigation.PageHistory;
 import com.github.enerccio.nomd.loc.NM_L;
 
 import com.flowingcode.vaadin.addons.fontawesome.FontAwesome.Solid;
@@ -58,6 +61,8 @@ public class PhoneWorkspace implements Workspace {
     private final PhoneTrashPart trashPart = new PhoneTrashPart(this);
 
     private final Map<Tab, WorkspaceComponent> tabToComponent = new HashMap<>();
+    /** The tabs by the id of their part in the address. */
+    private final Map<String, Tab> tabIds = new LinkedHashMap<>();
     private final Map<Tab, Component> tabToContent = new HashMap<>();
     private final Map<Tab, String> tabToTitle = new HashMap<>();
 
@@ -90,13 +95,14 @@ public class PhoneWorkspace implements Workspace {
         tabs.setOrientation(Tabs.Orientation.VERTICAL);
         tabs.setWidthFull();
 
-        addTab(NM_L.LABEL_DIARY, diaryPart);
-        addTab(NM_L.LABEL_SETTINGS, settingsPart);
-        addTab(NM_L.LABEL_MODELS, aiPart);
-        addTab(NM_L.LABEL_RESOURCES, resourcesPart);
-        addTab(L.LABEL_TRASH, trashPart);
+        addTab("diary", NM_L.LABEL_DIARY, diaryPart);
+        addTab("settings", NM_L.LABEL_SETTINGS, settingsPart);
+        addTab("models", NM_L.LABEL_MODELS, aiPart);
+        addTab("resources", NM_L.LABEL_RESOURCES, resourcesPart);
+        addTab("trash", L.LABEL_TRASH, trashPart);
 
         tabs.addSelectedChangeListener(e -> {
+            PageHistory.changed(PageHistory.Change.OPEN);
             Tab selected = e.getSelectedTab();
             show(tabToComponent.get(selected), tabToContent.get(selected), tabToTitle.get(selected));
         });
@@ -118,15 +124,17 @@ public class PhoneWorkspace implements Workspace {
 
     @PublicAPI(from = "0.1.0",
             returns = @APIReturn(type = void.class),
-            parameters = {@APIParameter(name = "label", type = LocalizationKey.class),
+            parameters = {@APIParameter(name = "id", type = String.class),
+                    @APIParameter(name = "label", type = LocalizationKey.class),
                     @APIParameter(name = "part", type = WorkspaceComponent.class)},
             locals = {@APILocals(name = "name", type = String.class),
                     @APILocals(name = "tab", type = Tab.class)})
-    private void addTab(LocalizationKey label, WorkspaceComponent part) throws Exception {
+    private void addTab(String id, LocalizationKey label, WorkspaceComponent part) throws Exception {
         String name = loc.getValue(label);
         Tab tab = new Tab(name);
         tabs.add(tab);
         tabToComponent.put(tab, part);
+        tabIds.put(id, tab);
         tabToContent.put(tab, part.create());
         tabToTitle.put(tab, name);
     }
@@ -246,6 +254,47 @@ public class PhoneWorkspace implements Workspace {
     @Override
     public void setOnLogout(Runnable onLogout) {
         this.onLogout = onLogout;
+    }
+
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = Map.class),
+            locals = {@APILocals(name = "id", type = String.class)})
+    @Override
+    public Map<String, String> location() {
+        for (String id : tabIds.keySet()) {
+            if (tabIds.get(id).equals(tabs.getSelectedTab())) {
+                return Workspace.address(id, activeComponent == diaryPart, activeComponent.location());
+            }
+        }
+        return Map.of();
+    }
+
+    /** Unsaved settings keep the page on them. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "target", type = Map.class),
+                          @APIParameter(name = "then", type = Runnable.class)})
+    @Override
+    public void leave(Map<String, String> target, Runnable then) {
+        if (navigationLocked && !location().getOrDefault(VIEW, "").equals(target.get(VIEW))) {
+            Notification.warning(loc.getValue(NM_L.MSG_UNSAVED_SETTINGS));
+            return;
+        }
+        then.run();
+    }
+
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "location", type = Map.class)},
+            locals = {@APILocals(name = "tab", type = Tab.class)})
+    @Override
+    public void show(Map<String, String> location) {
+        Tab tab = tabIds.get(location.get(VIEW));
+        if (tab == null) {
+            tab = tabIds.values().iterator().next();
+        }
+        tabs.setSelectedTab(tab);
+        tabToComponent.get(tab).show(location);
     }
 
 }

@@ -126,7 +126,8 @@ First build is slow (Vaadin downloads Node.js and npm packages).
 
 - When creating new files, add them to git.
 - **Who wrote and who verified:** `verification.md` logs who wrote each commit and who verified it (see `DESIGN.md` →
-  Who wrote and who verified the code; the same scheme as Joi and vtes). The verifier is `claude-opus-5-5` at `medium`
+  Who wrote and who verified the code; the same scheme as Joi and vtes). The verifier is `claude-opus-5-5` or its
+  successor `claude-opus-5-6`, at `medium`
   reasoning (named in `verification.md`): **a commit it writes is verified as it is written** (auto-verified), its
   "Written by" row records that. A commit written by any other model (or by the verifier at a lower reasoning level) is
   unverified until a verification reviews it, and goes on the "Unverified" list in `verification.md` with its row; a

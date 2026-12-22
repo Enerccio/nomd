@@ -1,5 +1,8 @@
 package com.github.enerccio.nomd.ui.workspace;
 
+import com.github.enerccio.llm.commons.ui.widgets.Notification;
+import java.util.LinkedHashMap;
+import com.github.enerccio.llm.commons.ui.navigation.PageHistory;
 import com.github.enerccio.nomd.loc.NM_L;
 
 import com.flowingcode.vaadin.addons.fontawesome.FontAwesome.Solid;
@@ -58,10 +61,14 @@ public class DesktopWorkspace implements Workspace {
     private final DiaryPart diaryPart = new DiaryPart(this);
     private Component diaryPartComponent;
 
+    private static final String ADMIN = "admin";
+
     private final FoodsPart foodsPart = new FoodsPart(this);
     private final Map<FoodSection, Tab> sectionTabs = new EnumMap<>(FoodSection.class);
     private final Map<FoodSection, Div> sectionContents = new EnumMap<>(FoodSection.class);
     private final Map<FoodSection, Button> sectionOpenButtons = new EnumMap<>(FoodSection.class);
+    /** The tabs by the id of their part in the address. */
+    private final Map<String, Tab> tabIds = new LinkedHashMap<>();
     // the workspace selects a section's tab itself (the one the user minimized was selected): not the user picking it
     private boolean followingSections;
 
@@ -103,6 +110,7 @@ public class DesktopWorkspace implements Workspace {
     @PublicAPI(from = "0.1.0",
             returns = @APIReturn(type = Component.class),
             locals = {@APILocals(name = "vl", type = VerticalLayout.class),
+                    @APILocals(name = "user", type = User.class),
                     @APILocals(name = "dashboardTab", type = Tab.class),
                     @APILocals(name = "diaryTabHeader", type = HorizontalLayout.class),
                     @APILocals(name = "diaryNameSpan", type = Span.class),
@@ -120,8 +128,7 @@ public class DesktopWorkspace implements Workspace {
                     @APILocals(name = "resourcesTabHeader", type = HorizontalLayout.class),
                     @APILocals(name = "resourcesTab", type = Tab.class),
                     @APILocals(name = "trashTabHeader", type = HorizontalLayout.class),
-                    @APILocals(name = "trashTab", type = Tab.class),
-                    @APILocals(name = "user", type = User.class)})
+                    @APILocals(name = "trashTab", type = Tab.class)})
     @Override
     public Component create() throws Exception {
         VerticalLayout vl = new VerticalLayout();
@@ -143,10 +150,15 @@ public class DesktopWorkspace implements Workspace {
         aiPartComponent = aiPart.create();
         resourcesPartComponent = resourcesPart.create();
         trashPartComponent = trashPart.create();
-        adminPartComponent = adminPart.create();
+        User user = userService.find(currentUser.getId());
+        if (user != null && user.isAdmin()) {
+            // its panels read what only administrators may
+            adminPartComponent = adminPart.create();
+        }
 
         Tab dashboardTab = tabs.add(tabHeader(NM_L.LABEL_DASHBOARD), dashboardPartComponent);
         tabToComponent.put(dashboardTab, dashboardPart);
+        tabIds.put("dashboard", dashboardTab);
 
         HorizontalLayout diaryTabHeader = new HorizontalLayout();
         diaryTabHeader.setAlignItems(Alignment.CENTER);
@@ -156,20 +168,25 @@ public class DesktopWorkspace implements Workspace {
 
         Tab diaryTab = tabs.add(diaryTabHeader, diaryPartComponent);
         tabToComponent.put(diaryTab, diaryPart);
+        tabIds.put("diary", diaryTab);
 
         addFoodSections();
 
         Tab supplementsTab = tabs.add(tabHeader(NM_L.LABEL_SUPPLEMENTS), supplementsPartComponent);
         tabToComponent.put(supplementsTab, supplementsPart);
+        tabIds.put("supplements", supplementsTab);
 
         Tab kitchenwareTab = tabs.add(tabHeader(NM_L.LABEL_KITCHENWARE), kitchenwarePartComponent);
         tabToComponent.put(kitchenwareTab, kitchenwarePart);
+        tabIds.put("kitchenware", kitchenwareTab);
 
         Tab bloodworkTab = tabs.add(tabHeader(NM_L.LABEL_BLOODWORK), bloodworkPartComponent);
         tabToComponent.put(bloodworkTab, bloodworkPart);
+        tabIds.put("bloodwork", bloodworkTab);
 
         Tab statisticsTab = tabs.add(tabHeader(NM_L.LABEL_STATISTICS), statisticsPartComponent);
         tabToComponent.put(statisticsTab, statisticsPart);
+        tabIds.put("statistics", statisticsTab);
 
         HorizontalLayout userTabHeader = new HorizontalLayout();
         userTabHeader.setAlignItems(Alignment.CENTER);
@@ -179,6 +196,7 @@ public class DesktopWorkspace implements Workspace {
 
         Tab userTab = tabs.add(userTabHeader, userPartComponent);
         tabToComponent.put(userTab, userPart);
+        tabIds.put("settings", userTab);
 
         HorizontalLayout aiTabHeader = new HorizontalLayout();
         aiTabHeader.setAlignItems(Alignment.CENTER);
@@ -188,6 +206,7 @@ public class DesktopWorkspace implements Workspace {
 
         Tab aiTab = tabs.add(aiTabHeader, aiPartComponent);
         tabToComponent.put(aiTab, aiPart);
+        tabIds.put("models", aiTab);
 
         HorizontalLayout resourcesTabHeader = new HorizontalLayout();
         resourcesTabHeader.setAlignItems(Alignment.CENTER);
@@ -196,6 +215,7 @@ public class DesktopWorkspace implements Workspace {
 
         Tab resourcesTab = tabs.add(resourcesTabHeader, resourcesPartComponent);
         tabToComponent.put(resourcesTab, resourcesPart);
+        tabIds.put("resources", resourcesTab);
 
         HorizontalLayout trashTabHeader = new HorizontalLayout();
         trashTabHeader.setAlignItems(Alignment.CENTER);
@@ -204,11 +224,12 @@ public class DesktopWorkspace implements Workspace {
 
         Tab trashTab = tabs.add(trashTabHeader, trashPartComponent);
         tabToComponent.put(trashTab, trashPart);
+        tabIds.put("trash", trashTab);
 
-        User user = userService.find(currentUser.getId());
         tabs.setFooterComponent(createFooter(user));
 
         tabs.addSelectedChangeListener(e -> {
+            PageHistory.changed(PageHistory.Change.OPEN);
             FoodSection section = sectionOf(e.getSelectedTab());
             if (section != null) {
                 sectionContents.get(section).add(foodsPart.getComponent());
@@ -294,6 +315,7 @@ public class DesktopWorkspace implements Workspace {
             content.addClassName(NomdCssStyles.FOOD_SECTION_CONTENT);
             Tab tab = tabs.add(header, content);
             tabToComponent.put(tab, foodsPart);
+            tabIds.put(section.getId(), tab);
             sectionTabs.put(section, tab);
             sectionContents.put(section, content);
             sectionOpenButtons.put(section, open);
@@ -331,6 +353,7 @@ public class DesktopWorkspace implements Workspace {
             locals = {@APILocals(name = "selected", type = FoodSection.class),
                     @APILocals(name = "shown", type = List.class)})
     private void followSections() {
+        PageHistory.changed(PageHistory.Change.OPEN);
         FoodSection selected = sectionOf(tabs.getSelectedTab());
         List<FoodSection> shown = foodsPart.getShown();
         if (selected != null && !shown.contains(selected) && !shown.isEmpty()) {
@@ -424,23 +447,104 @@ public class DesktopWorkspace implements Workspace {
     private Component createAdminFooter() {
         adminButton = new Button(loc.getValue(NM_L.LABEL_ADMIN), Solid.USER_TIE.create());
         adminButton.setWidthFull();
-        adminButton.addClickListener(e -> {
-            if (activeComponent != null) {
-                try {
-                    activeComponent.onTabClosed();
-                } catch (Exception ex) {
-                    UIUtils.internalServerError(loc, ex);
-                }
-            }
-            tabs.setCustomContent(adminPartComponent);
-            activeComponent = adminPart;
+        adminButton.addClickListener(e -> showAdmin());
+        return adminButton;
+    }
+
+    /** The administration, in place of a tab. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            locals = {@APILocals(name = "ex", type = Exception.class)})
+    private void showAdmin() {
+        if (activeComponent == adminPart) {
+            return;
+        }
+        if (activeComponent != null) {
             try {
-                adminPart.onTabSwitched();
+                activeComponent.onTabClosed();
             } catch (Exception ex) {
                 UIUtils.internalServerError(loc, ex);
             }
-        });
-        return adminButton;
+        }
+        tabs.setCustomContent(adminPartComponent);
+        activeComponent = adminPart;
+        try {
+            adminPart.onTabSwitched();
+        } catch (Exception ex) {
+            UIUtils.internalServerError(loc, ex);
+        }
+        PageHistory.changed(PageHistory.Change.OPEN);
+    }
+
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = Map.class),
+            locals = {@APILocals(name = "section", type = FoodSection.class),
+                    @APILocals(name = "id", type = String.class)})
+    @Override
+    public Map<String, String> location() {
+        if (activeComponent == adminPart) {
+            return Workspace.address(ADMIN, false, adminPart.location());
+        }
+        FoodSection section = sectionOf(tabs.getSelectedTab());
+        if (section != null) {
+            return Workspace.address(section.getId(), false, foodsPart.location(section));
+        }
+        for (String id : tabIds.keySet()) {
+            if (tabIds.get(id).equals(tabs.getSelectedTab())) {
+                return Workspace.address(id, activeComponent == dashboardPart, activeComponent.location());
+            }
+        }
+        return Map.of();
+    }
+
+    /** Unsaved settings keep the page on them; an unsaved food that would go is asked about first. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "target", type = Map.class),
+                          @APIParameter(name = "then", type = Runnable.class)},
+            locals = {@APILocals(name = "id", type = String.class),
+                      @APILocals(name = "section", type = FoodSection.class)})
+    @Override
+    public void leave(Map<String, String> target, Runnable then) {
+        String id = target.get(VIEW);
+        if (navigationLocked && !location().getOrDefault(VIEW, "").equals(id)) {
+            Notification.warning(loc.getValue(NM_L.MSG_UNSAVED_SETTINGS));
+            return;
+        }
+        FoodSection section = sectionOf(tabIds.get(id));
+        if (section == null) {
+            then.run();
+        } else {
+            foodsPart.leave(section, target, then);
+        }
+    }
+
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "location", type = Map.class)},
+            locals = {@APILocals(name = "id", type = String.class),
+                      @APILocals(name = "tab", type = Tab.class),
+                      @APILocals(name = "section", type = FoodSection.class)})
+    @Override
+    public void show(Map<String, String> location) {
+        String id = location.get(VIEW);
+        // only who has the button may see the administration
+        if (ADMIN.equals(id) && adminButton != null) {
+            showAdmin();
+            adminPart.show(location);
+            return;
+        }
+        Tab tab = tabIds.get(id);
+        if (tab == null) {
+            tab = tabIds.values().iterator().next();
+        }
+        tabs.setSelectedTab(tab);
+        FoodSection section = sectionOf(tab);
+        if (section != null) {
+            foodsPart.show(section, location);
+        } else {
+            tabToComponent.get(tab).show(location);
+        }
     }
 
     @PublicAPI(from = "0.1.0",
@@ -502,7 +606,9 @@ public class DesktopWorkspace implements Workspace {
         aiPart.refresh();
         resourcesPart.refresh();
         trashPart.refresh();
-        adminPart.refresh();
+        if (adminPartComponent != null) {
+            adminPart.refresh();
+        }
     }
 
 }

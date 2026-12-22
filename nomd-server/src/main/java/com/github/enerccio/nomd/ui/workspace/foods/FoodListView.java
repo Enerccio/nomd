@@ -1,5 +1,7 @@
 package com.github.enerccio.nomd.ui.workspace.foods;
 
+import java.util.Objects;
+import com.github.enerccio.llm.commons.ui.navigation.PageHistory;
 import com.github.enerccio.llm.commons.domain.traits.*;
 import com.github.enerccio.llm.commons.loc.L;
 import com.github.enerccio.llm.commons.loc.Localization;
@@ -261,6 +263,7 @@ public class FoodListView {
             itemView.setOnOpenIngredient(this::openIngredient);
             listLayout.setVisible(false);
             root.add(itemView.create());
+            PageHistory.changed(PageHistory.Change.OPEN);
         } catch (Exception e) {
             UIUtils.internalServerError(loc, e);
         }
@@ -326,6 +329,7 @@ public class FoodListView {
             closeItem();
             listLayout.setVisible(true);
             refresh();
+            PageHistory.changed(PageHistory.Change.BACK);
         } catch (Exception e) {
             UIUtils.internalServerError(loc, e);
         }
@@ -336,6 +340,64 @@ public class FoodListView {
     private void closeItem() {
         itemView = null;
         root.getChildren().filter(child -> child != listLayout).toList().forEach(root::remove);
+    }
+
+    /** The food shown as the address names it, {@code null} for the list. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = String.class))
+    public String getAddress() {
+        return itemView == null ? null : itemView.getAddress();
+    }
+
+    /** Runs {@code then} when the food shown may go for the one of the address; unsaved changes are asked about first. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "address", type = String.class),
+                          @APIParameter(name = "then", type = Runnable.class)})
+    public void leaveFor(String address, Runnable then) {
+        if (hasUnsavedFood() && !itemView.getAddress().equals(address)) {
+            itemView.leave(then);
+        } else {
+            then.run();
+        }
+    }
+
+    /** Shows the food of the address, the list when it names none the user has in this section ({@link #getAddress}). */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "address", type = String.class)},
+            locals = {@APILocals(name = "food", type = Food.class),
+                      @APILocals(name = "e", type = Exception.class)})
+    public void show(String address) {
+        if (Objects.equals(address, getAddress())) {
+            return;
+        }
+        try {
+            Food food = find(address);
+            if (food != null) {
+                open(food);
+            } else if (itemView != null) {
+                back();
+            }
+        } catch (Exception e) {
+            UIUtils.internalServerError(loc, e);
+        }
+    }
+
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = Food.class),
+            parameters = {@APIParameter(name = "address", type = String.class)},
+            locals = {@APILocals(name = "reference", type = String[].class),
+                    @APILocals(name = "food", type = Food.class)})
+    private Food find(String address) throws Exception {
+        if (address == null) {
+            return null;
+        }
+        // a reference database's food that is not stored is named by its source
+        String[] reference = address.split(":", 2);
+        Food food = reference.length == 2 ? foodService.findReference(reference[0], reference[1])
+                : foodService.findVisible(address);
+        return food == null || FoodSection.of(food) != section ? null : food;
     }
 
     /** Whether a food is shown with changes not saved. */

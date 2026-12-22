@@ -72,6 +72,17 @@ and it becomes the result when you leave the field. Something that is neither a 
 Most tabs save what you do as you do it. **Settings** has a **Save** button and a **Discard Changes** button: with changes you
 did not save, nomd tells you to save or discard them before you can leave the tab.
 
+### Back and Forward
+
+The browser's **Back** and **Forward** move between the places you were at: the tabs, the diary's days, the foods and recipes you
+opened, the tabs inside Settings, Statistics and Admin. Each place has its own address, so you can reload the page, bookmark it or
+open it in another browser tab.
+
+- With a window open, **Back** closes it. **Forward** does not open it again. A window that has to be answered (a question, a form
+  that Esc does not close) stays.
+- With a food or recipe you changed and did not save, **Back** asks first, as the arrow back does. Unsaved settings keep you on
+  their page.
+
 ### On a phone or a narrow window
 
 When the browser window is narrower than 768 pixels, nomd shows a phone layout instead: a button in the top bar opens a drawer with

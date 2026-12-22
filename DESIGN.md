@@ -682,6 +682,11 @@ platform's `ThemeSwitch`, kept in the user's settings), Change password, Logout.
 Extensions) and nomd's Food databases; **Update** works with the update watcher of a Docker server
 (`tools/update-watcher`, see README.md). Settings has the user's **API keys** (the platform's `/api/v1`, `ApiServlet`).
 
+- **Back and Forward** (built, the platform's `PageHistory`): every place is a step of the browser with an address of its
+  own (`?view=diary&day=…`, `?view=recipes&food=…`, the sections beside it, the tabs inside Settings, Statistics and
+  Admin), on the desktop and the phone layout. An open modal dialog is a step too: Back closes it as Esc would, Forward
+  does not open it again. An unsaved food asks before Back leaves it, unsaved settings keep the page. An address is
+  input: foods are looked up as the user's, the administration is only built for administrators.
 - **Recipes, custom foods and the food database are one dock** (`FoodsPart`, the platform's `TabDock`), each section a
   tab in a column of its own. Picking a section in the navigation shows it alone; the others are minimized and keep
   what they show (a recipe half edited). While a section is on screen, the other two have a **+** in the navigation
@@ -1665,7 +1670,7 @@ at, the commits it checked, notes on how) and a table of who wrote each commit, 
 author (who alone knows it) and keyed by the commit's parent, since a commit cannot contain its own hash. A commit with
 no row (a person's, a forgotten row) is unverified, so a gap never passes for a verified commit; the commits made before
 the log existed are unverified, and the first verification goes over the whole code. The verifier is
-`claude-opus-5-5` at `medium` reasoning: **a commit it writes is verified as it is written**, its "Written by" row
+`claude-opus-5-5` or its successor `claude-opus-5-6`, at `medium` reasoning: **a commit it writes is verified as it is written**, its "Written by" row
 saying so; only commits by other models wait on the Unverified list. A verification runs only when the user asks; it
 reads the code around each diff, fixes what it finds, and its own fix commits are verified with it. A verification row
 records that a model reviewed the commits, not that they are correct. Verified history is never rebased or squashed.
