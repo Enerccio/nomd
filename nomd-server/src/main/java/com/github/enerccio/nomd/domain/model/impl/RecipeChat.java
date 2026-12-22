@@ -22,8 +22,18 @@ public class RecipeChat extends ExtendableEntity {
     /** The key of the conversation about a recipe that has no uuid yet (one per user). */
     public static final String NEW = "new";
 
-    /** A message of the conversation. */
-    public record Message(String role, String text, int photos, String at) {
+    /**
+     * A message of the conversation.
+     *
+     * @param recipe the recipe as the model was told it with this message of the user, {@code null} when it was not:
+     *               the next turn sends the message with the same text again, so that a model's prompt cache still
+     *               holds the conversation
+     */
+    public record Message(String role, String text, int photos, String at, String recipe) {
+
+        public Message(String role, String text, int photos, String at) {
+            this(role, text, photos, at, null);
+        }
     }
 
     /** The uuid of the recipe, or {@link #NEW}. */

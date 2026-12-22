@@ -67,6 +67,12 @@ entry are the food's own for the amount.
 | **missing vitamins and minerals** | `MicroEstimateDialog` (the water bar's menu, the Foods section, a food's page), a conversation per food | `microTurn` (`MicroTools`: `search_foods`, `food`, `propose_references`; `DiaryPrompts.MICRO`); values by `NutrientEstimateService.referenceValues`, stored by `saveReferenced` |
 | translating names of food databases and activities | Admin → Food databases | `NameTranslationService` (see [Food databases](food-databases.md)) |
 
+The recipe assistant's requests are append-only, for prompt caches (Anthropic's, a local server's): the system prompt holds only
+what stays (the instructions, the containers), the recipe follows the user's words (`withRecipe`), and earlier messages are sent
+with the recipe they had then, which `RecipeChatService.recipes` reads from the kept conversation. A page or an app sends the
+conversation without the recipes. A conversation that is not the one kept goes without the earlier ones. A photo is not kept, so a
+recipe opened again starts a new prefix.
+
 PDFs go with the photos to logging, foods from photos and the recipe assistant (the web's upload takes `.pdf`, the API's
 message has `documents`, the iPhone picks them from Files). `domain.assistant.Documents` reads one with PDFBox: its text
 (sorted by position, so a table's rows stay rows; at most 80,000 characters) is put after the user's words in a

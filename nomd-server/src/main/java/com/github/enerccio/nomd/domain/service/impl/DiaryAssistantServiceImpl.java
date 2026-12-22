@@ -1,6 +1,7 @@
 package com.github.enerccio.nomd.domain.service.impl;
 
 import java.util.Arrays;
+import java.util.Collections;
 import com.github.enerccio.nomd.domain.collections.AssistantTask;
 import com.github.enerccio.nomd.domain.service.BatchService;
 import com.github.enerccio.nomd.domain.model.impl.Batch;
@@ -1148,17 +1149,44 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
         RecipeToolsImpl tools = new RecipeToolsImpl(recipe, draft, images(turns));
         List<LLMChatMessage> payload = new ArrayList<>();
         payload.add(LLMChatMessage.of(LLMRole.SYSTEM, render(DiaryPrompts.RECIPE, data(setting().dayOf(LocalDateTime.now()), List.of()))
-                + "\n\n" + tools.recipeText() + "\n\n" + containersText()));
-        payload.addAll(turns);
+                + "\n\n" + containersText()));
+        // the recipe changes with every turn: it goes with the user's message, and the messages before keep the recipe
+        // they were sent with, so that each request starts with the one before and a prompt cache reads it
+        String key = RecipeChatService.keyOf(recipe);
+        List<String> recipes = recipesBefore(key, turns);
+        recipes.set(turns.size() - 1, tools.recipeText("## The recipe with this message (added by nomd)"));
+        for (int i = 0; i < turns.size(); i++) {
+            payload.add(withRecipe(turns.get(i), recipes.get(i)));
+        }
         String text = converse(ai, payload, inferenceServices.getFunctionRegistry().bind(RecipeTools.class, tools),
                 progress, cancelled);
         try {
             // kept for the next time the assistant is opened (the page or the app may be gone by then)
-            recipeChatService.store(RecipeChatService.keyOf(recipe), conversation, text);
+            recipeChatService.store(key, turns, recipes, text);
         } catch (Exception e) {
             log.warn("The recipe assistant's conversation was not kept", e);
         }
         return new RecipeAnswer(text, tools.draft(), tools.photos.created);
+    }
+
+    /** The recipes the messages were sent with before, to change; none when what is kept can't be read. */
+    private List<String> recipesBefore(String key, List<LLMChatMessage> turns) {
+        try {
+            return new ArrayList<>(recipeChatService.recipes(key, turns));
+        } catch (Exception e) {
+            log.warn("The recipes of the conversation before were not read", e);
+            return new ArrayList<>(Collections.nCopies(turns.size(), null));
+        }
+    }
+
+    /** The message with the recipe after the user's words; the message itself stays as it is. */
+    private static LLMChatMessage withRecipe(LLMChatMessage message, String recipe) {
+        if (recipe == null) {
+            return message;
+        }
+        LLMChatMessage told = message.copy();
+        told.setContent((message.getContent() == null ? "" : message.getContent()) + "\n\n" + recipe);
+        return told;
     }
 
     /** The user's kitchenware as the recipe assistant is told it. */
@@ -1441,7 +1469,11 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
 
         /** The recipe as the model is told it: name, numbered ingredients, weights and portions. */
         String recipeText() throws Exception {
-            StringBuilder text = new StringBuilder("## The recipe now\n");
+            return recipeText("## The recipe now");
+        }
+
+        String recipeText(String title) throws Exception {
+            StringBuilder text = new StringBuilder(title).append('\n');
             text.append("Name: ").append(name == null || name.isBlank() ? "(none yet)" : name).append('\n');
             if (ingredients.isEmpty()) {
                 text.append("No ingredients yet.\n");

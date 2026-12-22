@@ -158,12 +158,54 @@ class FoodPhotoAndRecipeAssistantTest extends PlatformUITestBase {
             assertThat(portion.grams()).isCloseTo(500.0 / 6, within(0.01));
         });
         assertThat(view.isDirty()).isTrue();
-        // the photo went with the message, the recipe and the containers with the system prompt
+        // the photo and the recipe went with the message, the containers with the system prompt
         assertThat(assistant.conversationForTest().getFirst().getAttachments()).hasSize(1);
         String system = llm.getCompletionRequests().getFirst().getMessages("system").getFirst();
-        assertThat(system).contains("No ingredients yet", "Blue pot: empty 900 g, lid 400 g");
+        assertThat(system).contains("Blue pot: empty 900 g, lid 400 g").doesNotContain("No ingredients yet");
+        assertThat(llm.getCompletionRequests().getFirst().getLastMessage().content()).contains("No ingredients yet");
         assertThat(llm.getCompletionRequests().get(1).getLastMessage().content())
                 .contains("600 g").contains("The ingredients weigh 600 g");
+    }
+
+    /** What a model's prompt cache needs: the next turn starts with the request of the turn before, byte for byte. */
+    @Test
+    void aTurnOfTheRecipeAssistantOnlyAddsToTheRequestBefore() throws Exception {
+        login();
+        AI ai = createAI();
+        ai.setMultimodal(true);
+        aiService.save(ai);
+        Food cabbage = food("cabbage", 25);
+        Food recipe = new Food();
+        recipe.setKind(FoodKind.RECIPE);
+        FoodItemView view = new FoodItemView(recipe, () -> { }, f -> { });
+        UI.getCurrent().add(view.create());
+        llm.enqueue(MockLLMResponse.toolCall("add_ingredient", "{\"food\": \"" + cabbage.getId() + "\", \"amount\": 500}"),
+                MockLLMResponse.text("Added the cabbage."),
+                MockLLMResponse.toolCall("change_ingredient", "{\"number\": 1, \"amount\": 700}"),
+                MockLLMResponse.text("It is 700 g now."),
+                MockLLMResponse.text("You are welcome."));
+        RecipeAssistantDialog assistant = view.assistantForTest();
+        assistant.sendForTest(Map.of("scale.png", png()), "Add this cabbage");
+        waitFor(assistant::isWorking);
+        assistant.sendForTest(Map.of(), "Make it 700 g");
+        waitFor(assistant::isWorking);
+        assistant.sendForTest(Map.of(), "Thanks");
+        waitFor(assistant::isWorking);
+
+        // the first request of each turn
+        List<com.google.gson.JsonObject> turns = java.util.stream.IntStream.of(0, 2, 4)
+                .mapToObj(i -> llm.getCompletionRequests().get(i).getBody()).toList();
+        for (int i = 1; i < turns.size(); i++) {
+            List<com.google.gson.JsonElement> before = turns.get(i - 1).getAsJsonArray("messages").asList();
+            List<com.google.gson.JsonElement> now = turns.get(i).getAsJsonArray("messages").asList();
+            assertThat(now).hasSize(before.size() + 2);
+            assertThat(now.subList(0, before.size())).isEqualTo(before);
+            assertThat(turns.get(i).get("tools")).isEqualTo(turns.get(i - 1).get("tools"));
+        }
+        assertThat(llm.getCompletionRequests().get(2).getLastMessage().content())
+                .startsWith("Make it 700 g").contains("The ingredients weigh 500 g");
+        assertThat(llm.getCompletionRequests().get(4).getLastMessage().content())
+                .startsWith("Thanks").contains("The ingredients weigh 700 g");
     }
 
     @Test
@@ -256,7 +298,8 @@ class FoodPhotoAndRecipeAssistantTest extends PlatformUITestBase {
         llm.enqueue(MockLLMResponse.text("Anything else?"));
         reopened.sendForTest(Map.of(), "no");
         waitFor(reopened::isWorking);
-        assertThat(llm.getCompletionRequests().getLast().getLastMessage().content()).isEqualTo("no");
+        assertThat(llm.getCompletionRequests().getLast().getLastMessage().content()).startsWith("no\n\n## The recipe");
+        assertThat(reopened.conversationForTest().get(2).getContent()).isEqualTo("no");
         assertThat(recipeChatService.load(recipe.getUuid())).hasSize(4);
 
         recipeChatService.clear(recipe.getUuid());

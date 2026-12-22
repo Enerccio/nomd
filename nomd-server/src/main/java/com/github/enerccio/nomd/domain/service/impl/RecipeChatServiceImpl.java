@@ -13,6 +13,8 @@ import com.github.enerccio.nomd.domain.service.RecipeChatService;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 
 public class RecipeChatServiceImpl extends ExtendableServiceImpl<RecipeChat, RecipeChatRepository>
@@ -39,20 +41,41 @@ public class RecipeChatServiceImpl extends ExtendableServiceImpl<RecipeChat, Rec
     @Override
     @CommonTx
     public void store(String key, List<LLMChatMessage> conversation, String answer) throws Exception {
+        store(key, conversation, Collections.nCopies(conversation.size(), null), answer);
+    }
+
+    @Override
+    @CommonTxReadOnly
+    public List<String> recipes(String key, List<LLMChatMessage> conversation) throws Exception {
+        String[] recipes = new String[conversation.size()];
+        RecipeChat chat = getRepository().findByKey(currentUser, key);
+        List<RecipeChat.Message> kept = chat == null ? List.of() : chat.getMessages();
+        // what is kept ends with the last answer, the conversation with the question after it
+        for (int i = conversation.size() - 2, k = kept.size() - 1; i >= 0 && k >= 0; i--, k--) {
+            RecipeChat.Message before = kept.get(k);
+            RecipeChat.Message now = of(conversation.get(i), null, null);
+            if (!before.role().equals(now.role()) || !before.text().strip().equals(now.text().strip())) {
+                break;
+            }
+            recipes[i] = before.recipe();
+        }
+        return Arrays.asList(recipes);
+    }
+
+    @Override
+    @CommonTx
+    public void store(String key, List<LLMChatMessage> conversation, List<String> recipes, String answer)
+            throws Exception {
         List<RecipeChat.Message> messages = new ArrayList<>();
         String now = Instant.now().toString();
-        for (LLMChatMessage message : conversation) {
-            if (message.getRole() != LLMRole.USER && message.getRole() != LLMRole.ASSISTANT) {
-                continue;
+        for (int i = 0; i < conversation.size(); i++) {
+            LLMChatMessage message = conversation.get(i);
+            if (message.getRole() == LLMRole.USER || message.getRole() == LLMRole.ASSISTANT) {
+                messages.add(of(message, now, recipes.get(i)));
             }
-            // a document's text is not kept, only its name; the pictures of a scanned one are no photos
-            int photos = message.getAttachments() == null ? 0 : (int) message.getAttachments().stream()
-                    .filter(attachment -> !Documents.isPage(attachment)).count();
-            messages.add(of(message.getRole() == LLMRole.USER ? "user" : "assistant",
-                    Documents.withoutTexts(message.getContent()), photos, now));
         }
         if (answer != null) {
-            messages.add(of("assistant", answer, 0, now));
+            messages.add(of("assistant", answer, 0, now, null));
         }
         if (messages.size() > MAX_MESSAGES) {
             messages = new ArrayList<>(messages.subList(messages.size() - MAX_MESSAGES, messages.size()));
@@ -66,12 +89,21 @@ public class RecipeChatServiceImpl extends ExtendableServiceImpl<RecipeChat, Rec
         save(chat);
     }
 
-    private static RecipeChat.Message of(String role, String text, int photos, String at) {
+    private static RecipeChat.Message of(LLMChatMessage message, String at, String recipe) {
+        // a document's text is not kept, only its name; the pictures of a scanned one are no photos
+        int photos = message.getAttachments() == null ? 0 : (int) message.getAttachments().stream()
+                .filter(attachment -> !Documents.isPage(attachment)).count();
+        return of(message.getRole() == LLMRole.USER ? "user" : "assistant",
+                Documents.withoutTexts(message.getContent()), photos, at, recipe);
+    }
+
+    private static RecipeChat.Message of(String role, String text, int photos, String at, String recipe) {
         String said = text == null ? "" : text;
         if (said.startsWith(Documents.ONLY)) {
             said = said.substring(Documents.ONLY.length()).strip();
         }
-        return new RecipeChat.Message(role, photos > 0 && said.startsWith(PHOTOS_ONLY) ? "" : said, photos, at);
+        return new RecipeChat.Message(role, photos > 0 && said.startsWith(PHOTOS_ONLY) ? "" : said, photos, at,
+                recipe);
     }
 
     @Override

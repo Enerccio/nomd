@@ -1057,8 +1057,10 @@ diary (matched as `LLM`) or discards them. Nothing is logged before that.
   recipe in the editor with `add_ingredient`, `change_ingredient`, `remove_ingredient` (grams or a number of a
   portion; weighed in one of the user's containers, the container's weight, and its lid's, taken off),
   `set_final_weight` (also in a container), `set_portion` (the dish divided into a count of portions, or a fixed
-  weight) and `set_recipe_name`. Each tool answers with the recipe as it is now; the system prompt has the recipe and
-  the user's containers. The weights come from the scale, the user's words or the food's portions, never estimated.
+  weight) and `set_recipe_name`. Each tool answers with the recipe as it is now; the system prompt has the user's
+  containers, and the recipe goes after the user's words. Each message keeps the recipe it was sent with
+  (`RecipeChat.Message.recipe`), so every request of the conversation starts with the one before and a model's prompt
+  cache still holds it, photos included. The weights come from the scale, the user's words or the food's portions, never estimated.
   The user saves the recipe; nothing is saved by the assistant except the foods it creates.
 - **The conversation is kept** (`RecipeChat`, table `recipe_chats` from V2, `RecipeChatService`): `recipeTurn` stores the
   conversation with the answer under the recipe's uuid (`new` for a recipe not saved yet, one per user, forgotten after 24

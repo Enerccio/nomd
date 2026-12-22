@@ -32,6 +32,19 @@ public interface RecipeChatService extends ExtendableService<RecipeChat, RecipeC
     /** Keeps the conversation (and the assistant's last answer) as the conversation about the recipe. */
     void store(String key, List<LLMChatMessage> conversation, String answer) throws Exception;
 
+    /**
+     * Keeps the conversation with the recipe as each message told it.
+     *
+     * @param recipes for each message of the conversation the recipe sent with it, {@code null} for none
+     */
+    void store(String key, List<LLMChatMessage> conversation, List<String> recipes, String answer) throws Exception;
+
+    /**
+     * The recipes sent before with the messages of the conversation, one for each message, {@code null} where none was
+     * (the last message, which is new, or a conversation that is not the one kept).
+     */
+    List<String> recipes(String key, List<LLMChatMessage> conversation) throws Exception;
+
     /** Forgets the conversation about the recipe. */
     void clear(String key) throws Exception;
 
