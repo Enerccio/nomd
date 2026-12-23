@@ -300,7 +300,7 @@ struct DiaryView: View {
                 Label(diary.note?.isEmpty == false ? "Change the note" : "Write a note", systemImage: "note.text")
             }
             if let aiNote = diary.aiNote, !aiNote.isEmpty {
-                Text(.init(aiNote)).font(.callout)
+                MarkdownBlocks(text: aiNote).font(.callout)
             }
             if let opinion = diary.opinion, !opinion.isEmpty {
                 Text("Your opinion: \(opinion)").font(.callout).italic()

@@ -415,7 +415,7 @@ struct CookwareFromPhotoView: View {
                 }
                 if let answer {
                     Section {
-                        Text(.init(answer.text))
+                        MarkdownBlocks(text: answer.text)
                         ForEach(answer.saved) { CookwareRow(piece: $0) }
                     }
                 }

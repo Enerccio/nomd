@@ -140,11 +140,14 @@ private struct Bubble: View {
                         .background(Color.secondary.opacity(0.12), in: Capsule())
                 }
                 if let text = message.text, !text.isEmpty {
-                    Text(.init(text))
-                        .padding(10)
-                        .background(user ? Color.accentColor.opacity(0.18) : Color.secondary.opacity(0.12),
-                                    in: RoundedRectangle(cornerRadius: 12))
-                        .textSelection(.enabled)
+                    // what the user wrote stays as typed
+                    Group {
+                        if user { Text(text) } else { MarkdownBlocks(text: text) }
+                    }
+                    .padding(10)
+                    .background(user ? Color.accentColor.opacity(0.18) : Color.secondary.opacity(0.12),
+                                in: RoundedRectangle(cornerRadius: 12))
+                    .textSelection(.enabled)
                 }
             }
             if !user { Spacer(minLength: 40) }

@@ -602,7 +602,7 @@ struct BloodworkReadView: View {
                 .disabled(working || photos.isEmpty && documents.isEmpty)
             }
             if let answer {
-                Section { Text(answer).foregroundStyle(.secondary) }
+                Section { MarkdownBlocks(text: answer).foregroundStyle(.secondary) }
             }
         }
         .navigationTitle("Read a report")
