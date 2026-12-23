@@ -1175,7 +1175,7 @@ public class NomdLocalizationBundleDE extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_TASK_MODELS_HINT, "Jede Funktion kann ein eigenes Modell fragen. Leer: das Standardmodell.");
         setValue(NM_L.MSG_SHARE_HINT, "Nimmt die Person an, bekommt sie eine Kopie, wie es jetzt ist: Werte, Portionen, Notizen und Fotos, ein Rezept mit seinen Zutaten. Lebensmittel, die sie schon hat, werden verwendet. Spätere Änderungen kommen erst in ihre Kopie, wenn du eine Aktualisierung sendest.");
         setValue(NM_L.MSG_SHARE_MEAL_HINT, "Die Person wählt den Tag und die Mahlzeit ihres Tagebuchs. Lebensmittel und Rezepte, die sie nicht hat, werden zu ihren kopiert.");
-        setValue(NM_L.MSG_SHARE_LOGIN_HINT, "Der Anmeldename auf diesem Server");
+        setValue(NM_L.MSG_SHARE_LOGIN_HINT, "Geben Sie den Anmeldenamen der Person auf diesem Server ein. Wer schon einmal etwas von Ihnen bekommen hat, lässt sich hier auch auswählen.");
         setValue(NM_L.MSG_SHARE_SENT, "%s angeboten");
         setValue(NM_L.MSG_SHARING_HINT, "Lebensmittel, Rezepte und Mahlzeiten, die sich Benutzer dieses Servers anbieten. Teile eines auf seiner Seite, eine Mahlzeit im Menü des Tagebuchs.");
         setValue(NM_L.MSG_NOTHING_OFFERED, "Nichts wartet auf deine Antwort.");

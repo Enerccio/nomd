@@ -544,7 +544,7 @@
     <string name="the_stored_recipe_is_now_in_the_pot_picked">保存中のレシピを選んだ容器(なし: 容器なし)に移し、残りをこの量にします。記録はされません。</string>
     <string name="the_target_cant_be_reached_at_this_pace">このペースでは目標に到達できません。</string>
     <string name="the_trend_smooths_the_daily_weigh_ins_each">傾向は毎日の計測値をならしたものです。毎日、その日の計測値へ10分の1だけ近づきます。傾向からの1日のエネルギーは、過去4週間の完了した日に食べた量から、傾向の変化にあたるエネルギー(1キログラムあたり約7,700 kcal)を引いたものです。</string>
-    <string name="their_login_on_this_server">このサーバーでの相手のログイン名</string>
+    <string name="their_login_on_this_server">このサーバーでの相手のログイン名を入力してください。以前に共有した相手はここで選ぶこともできます。</string>
     <string name="they_choose_the_day_and_the_meal_of_their">相手が自分の日記の日と食事を選びます。持っていない食品やレシピは相手のものとしてコピーされます。</string>
     <string name="thinking">考えています…</string>
     <string name="this_day">この日</string>

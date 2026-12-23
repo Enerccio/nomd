@@ -1175,7 +1175,7 @@ public class NomdLocalizationBundleCZ extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_TASK_MODELS_HINT, "Každá funkce se může ptát vlastního modelu. Prázdné: výchozí model.");
         setValue(NM_L.MSG_SHARE_HINT, "Po přijetí dostane kopii v dnešní podobě: hodnoty, porce, poznámky a fotky, recept i s ingrediencemi. Potraviny, které už má, se použijí. Vaše pozdější změny se do kopie dostanou, až když pošlete aktualizaci.");
         setValue(NM_L.MSG_SHARE_MEAL_HINT, "Vybere si den a jídlo svého deníku. Potraviny a recepty, které nemá, se zkopírují mezi její nebo jeho.");
-        setValue(NM_L.MSG_SHARE_LOGIN_HINT, "Přihlašovací jméno na tomto serveru");
+        setValue(NM_L.MSG_SHARE_LOGIN_HINT, "Napište přihlašovací jméno dané osoby na tomto serveru. Ty, se kterými jste už sdíleli, zde můžete i vybrat.");
         setValue(NM_L.MSG_SHARE_SENT, "Nabídnuto: %s");
         setValue(NM_L.MSG_SHARING_HINT, "Potraviny, recepty a jídla, která si uživatelé tohoto serveru nabízejí. Sdílejte je z jejich stránky, jídlo z nabídky deníku.");
         setValue(NM_L.MSG_NOTHING_OFFERED, "Nic nečeká na vaši odpověď.");

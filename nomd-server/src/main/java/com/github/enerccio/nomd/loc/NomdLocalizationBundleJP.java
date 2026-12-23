@@ -1175,7 +1175,7 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_TASK_MODELS_HINT, "機能ごとに別のモデルを使えます。空欄: 既定のモデル。");
         setValue(NM_L.MSG_SHARE_HINT, "受け入れると、今の状態のコピー（値、分量、メモ、写真、レシピは材料も）が相手のものになります。相手がすでに持っている食品はそれが使われます。その後の変更は、更新を送るまで相手のコピーに入りません。");
         setValue(NM_L.MSG_SHARE_MEAL_HINT, "相手が自分の日記の日と食事を選びます。持っていない食品やレシピは相手のものとしてコピーされます。");
-        setValue(NM_L.MSG_SHARE_LOGIN_HINT, "このサーバーでの相手のログイン名");
+        setValue(NM_L.MSG_SHARE_LOGIN_HINT, "このサーバーでの相手のログイン名を入力してください。以前に共有した相手はここで選ぶこともできます。");
         setValue(NM_L.MSG_SHARE_SENT, "%s に提案しました");
         setValue(NM_L.MSG_SHARING_HINT, "このサーバーのユーザー同士で提案し合う食品・レシピ・食事です。食品やレシピはそのページから、食事は日記のメニューから共有します。");
         setValue(NM_L.MSG_NOTHING_OFFERED, "返事を待っているものはありません。");

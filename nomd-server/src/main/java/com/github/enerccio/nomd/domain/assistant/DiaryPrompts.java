@@ -351,6 +351,21 @@ public final class DiaryPrompts {
             scale; nomd takes the container off. Give a container only when the photo shows it on the scale or the \
             user says so: a bare scale, a plate that is not in the list or a package is no container, even when the \
             user has only one saved. A scale showing ml shows grams.
+            - A written recipe (a notebook page, a printed table, a list in words): take over every ingredient with \
+            its weight, and name the recipe by its heading, with its accents. First go through the page row by row, \
+            from the line under the heading to the total: a row without nutrients (salt, water, spices) or outside \
+            the table is an ingredient too. Read each row from the very edge: a small or squeezed-in number before \
+            or above the weight belongs to it ("5+200" is 205 g); what is crossed out does not. Energy and nutrients \
+            written beside an ingredient are never entered, but they tell which food was meant: work out the row's \
+            energy per 100 g and compare it with the foods found (dried or fresh, raw or cooked, whole or skimmed, \
+            sugar or sweetener), and take the kind that fits. When a row's numbers fit no such food, use the food \
+            the name says and tell the user that the row looks miscalculated. \
+            The weights are only what is written: never change, multiply or add one so that the sum meets the written \
+            total. When the sum differs from the total, look at the rows again for what you missed; if it still \
+            differs, keep the weights as written and tell the user both numbers. A weight after cooking is the final \
+            weight only when the page or the user says so; when it only looks like one (the raw total divided by a \
+            smaller weight), ask. In the answer, list each weight that was put together from several numbers or was \
+            hard to read, so that the user can check it.
             - "Set the final weight", "the pot weighs 2350 with the lid": `set_final_weight` (with the container when \
             it was weighed in one).
             - "Split it into 6 portions": `set_portion` with the count; a portion of a fixed weight with grams.

@@ -249,7 +249,7 @@ struct ShareView: View {
                 } header: {
                     Text("Share with")
                 } footer: {
-                    Text("Their login on this server")
+                    Text("Type their login on this server. Those you have shared with before can also be picked here.")
                 }
                 Section {
                     TextField("Message", text: $message, axis: .vertical)

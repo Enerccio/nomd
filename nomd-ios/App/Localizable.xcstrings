@@ -24670,54 +24670,54 @@
         }
       }
     },
-    "Their login on this server" : {
+    "Type their login on this server. Those you have shared with before can also be picked here." : {
       "localizations" : {
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Přihlašovací jméno na tomto serveru"
+            "value" : "Napište přihlašovací jméno dané osoby na tomto serveru. Ty, se kterými jste už sdíleli, zde můžete i vybrat."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Der Anmeldename auf diesem Server"
+            "value" : "Geben Sie den Anmeldenamen der Person auf diesem Server ein. Wer schon einmal etwas von Ihnen bekommen hat, lässt sich hier auch auswählen."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Su nombre de usuario en este servidor"
+            "value" : "Escribe su nombre de usuario en este servidor. Aquí también puedes elegir a personas con las que ya has compartido algo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Son identifiant sur ce serveur"
+            "value" : "Saisissez son identifiant sur ce serveur. Les personnes avec qui vous avez déjà partagé peuvent aussi être choisies ici."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il suo nome utente su questo server"
+            "value" : "Digita il suo nome utente su questo server. Qui puoi anche scegliere le persone con cui hai già condiviso."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "このサーバーでの相手のログイン名"
+            "value" : "このサーバーでの相手のログイン名を入力してください。以前に共有した相手はここで選ぶこともできます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "이 서버에서의 상대 로그인 이름"
+            "value" : "이 서버에서의 상대 로그인 이름을 입력하세요. 이전에 공유한 사람은 여기에서 선택할 수도 있습니다."
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Prihlasovacie meno na tomto serveri"
+            "value" : "Napíšte prihlasovacie meno danej osoby na tomto serveri. Tých, s ktorými ste už zdieľali, tu môžete aj vybrať."
           }
         }
       }

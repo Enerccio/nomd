@@ -544,7 +544,7 @@
     <string name="the_stored_recipe_is_now_in_the_pot_picked">La receta guardada pasa al recipiente elegido (ninguno: sin recipiente) con esta cantidad restante. No se registra nada.</string>
     <string name="the_target_cant_be_reached_at_this_pace">No se puede alcanzar el objetivo a este ritmo.</string>
     <string name="the_trend_smooths_the_daily_weigh_ins_each">La tendencia suaviza los pesajes diarios: cada día recorre una décima parte del camino hacia el pesaje del día. La energía diaria según la tendencia es lo que comió en los días terminados de las últimas cuatro semanas, menos la energía que representa el cambio de la tendencia (unas 7700 kcal por kilogramo).</string>
-    <string name="their_login_on_this_server">Su nombre de usuario en este servidor</string>
+    <string name="their_login_on_this_server">Escribe su nombre de usuario en este servidor. Aquí también puedes elegir a personas con las que ya has compartido algo.</string>
     <string name="they_choose_the_day_and_the_meal_of_their">Elige el día y la comida de su diario. Los alimentos y recetas que no tiene se copian a los suyos.</string>
     <string name="thinking">Pensando…</string>
     <string name="this_day">Este día</string>

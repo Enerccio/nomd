@@ -1175,7 +1175,7 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_TASK_MODELS_HINT, "기능마다 다른 모델을 사용할 수 있습니다. 비워 두면 기본 모델.");
         setValue(NM_L.MSG_SHARE_HINT, "수락하면 지금 상태의 사본(값, 분량, 메모, 사진, 레시피는 재료 포함)을 받습니다. 상대가 이미 가진 식품은 그대로 사용됩니다. 이후 변경 사항은 업데이트를 보내야 상대의 사본에 들어갑니다.");
         setValue(NM_L.MSG_SHARE_MEAL_HINT, "상대가 자신의 일지에서 날짜와 식사를 고릅니다. 없는 식품과 레시피는 상대의 것으로 복사됩니다.");
-        setValue(NM_L.MSG_SHARE_LOGIN_HINT, "이 서버에서의 상대 로그인 이름");
+        setValue(NM_L.MSG_SHARE_LOGIN_HINT, "이 서버에서의 상대 로그인 이름을 입력하세요. 이전에 공유한 사람은 여기에서 선택할 수도 있습니다.");
         setValue(NM_L.MSG_SHARE_SENT, "%s 님에게 제안했습니다");
         setValue(NM_L.MSG_SHARING_HINT, "이 서버의 사용자들이 서로 제안하는 식품, 레시피, 식사입니다. 식품과 레시피는 해당 페이지에서, 식사는 일지 메뉴에서 공유하세요.");
         setValue(NM_L.MSG_NOTHING_OFFERED, "응답을 기다리는 항목이 없습니다.");

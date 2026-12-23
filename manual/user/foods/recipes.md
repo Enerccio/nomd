@@ -165,6 +165,11 @@ one from a label photo when it is missing), and then puts it all into the editor
 final weight, divides the dish into portions and renames the recipe. For example: *add 500 g of cabbage, set the final weight to 1800 g,
 split it into 6 portions.* **Stop** ends an answer that takes too long.
 
+It also takes over a **written recipe**: send a photo of a notebook page or a printed table, or paste a list of ingredients with their
+weights, and say *import this recipe*. The energy written beside an ingredient helps it pick the right food (dried or fresh yeast, say),
+but the values always come from the foods, not from the page. It tells you when the weights do not add up to the written total or a row
+looks miscalculated. Check the weights against the page before you save, above all handwritten ones.
+
 Weights come from the scale (when you send a photo of it), from your words or from the food's portions, never from a guess. You can
 also say that the weight is in a pot of yours (or show the pot on the scale), and it takes the pot off; it does not assume a pot when
 neither the photo nor you mention one, even if you have only one saved. Every change is only a change in the editor: **you** save the

@@ -545,7 +545,7 @@
     <string name="the_stored_recipe_is_now_in_the_pot_picked">The stored recipe is now in the pot picked (none: no container) with this much left. Nothing is logged.</string>
     <string name="the_target_cant_be_reached_at_this_pace">The target can\'t be reached at this pace.</string>
     <string name="the_trend_smooths_the_daily_weigh_ins_each">The trend smooths the daily weigh-ins: each day it moves a tenth of the way to that day\'s reading. The daily energy from the trend is what you ate on the finished days of the last four weeks, less the energy the trend\'s change stands for (about 7,700 kcal a kilogram).</string>
-    <string name="their_login_on_this_server">Their login on this server</string>
+    <string name="their_login_on_this_server">Type their login on this server. Those you have shared with before can also be picked here.</string>
     <string name="they_choose_the_day_and_the_meal_of_their">They choose the day and the meal of their diary it goes into. Foods and recipes they do not have are copied to theirs.</string>
     <string name="thinking">Thinking…</string>
     <string name="this_day">This day</string>

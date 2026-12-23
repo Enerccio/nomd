@@ -544,7 +544,7 @@
     <string name="the_stored_recipe_is_now_in_the_pot_picked">보관 중인 레시피가 선택한 용기(없음: 용기 없음)로 옮겨지고 남은 양이 이만큼이 됩니다. 기록되는 것은 없습니다.</string>
     <string name="the_target_cant_be_reached_at_this_pace">이 속도로는 목표에 도달할 수 없습니다.</string>
     <string name="the_trend_smooths_the_daily_weigh_ins_each">추세는 매일의 측정값을 고르게 한 것입니다. 매일 그날의 측정값 쪽으로 10분의 1만큼 움직입니다. 추세로 본 하루 에너지는 최근 4주 동안 완료한 날에 먹은 양에서 추세의 변화에 해당하는 에너지(1킬로그램당 약 7,700 kcal)를 뺀 값입니다.</string>
-    <string name="their_login_on_this_server">이 서버에서의 상대 로그인 이름</string>
+    <string name="their_login_on_this_server">이 서버에서의 상대 로그인 이름을 입력하세요. 이전에 공유한 사람은 여기에서 선택할 수도 있습니다.</string>
     <string name="they_choose_the_day_and_the_meal_of_their">상대가 자신의 일지에서 날짜와 식사를 고릅니다. 없는 식품과 레시피는 상대의 것으로 복사됩니다.</string>
     <string name="thinking">생각하는 중…</string>
     <string name="this_day">이 날</string>
