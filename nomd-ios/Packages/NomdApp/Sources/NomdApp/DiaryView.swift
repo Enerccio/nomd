@@ -229,7 +229,7 @@ struct DiaryView: View {
                         }
                 }
             } header: {
-                GroupHeader(name: "Supplements", entries: entries)
+                GroupHeader(name: String(localized: "Supplements"), entries: entries)
             }
         }
         Section {
@@ -575,7 +575,7 @@ struct DiaryView: View {
                 groups.append(MealGroup(key: key, name: key))
             }
         }
-        groups.append(MealGroup(key: "", name: "Other"))
+        groups.append(MealGroup(key: "", name: String(localized: "Other")))
         return groups
     }
 

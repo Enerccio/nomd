@@ -200,3 +200,4 @@ is unverified, whatever wrote it.
 | `7d97d35` |  | `claude-opus-5-6` | yes (auto) |
 | `e29d856` |  | `claude-opus-5-6` | yes (auto) |
 | `1da51d4` |  | `claude-opus-5-6` | yes (auto) |
+| `ca2f69f` |  | `claude-opus-5-6` | yes (auto) |
