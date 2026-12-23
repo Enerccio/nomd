@@ -85,6 +85,7 @@
     <string name="budget">Budget %1$s</string>
     <string name="burned">Dépensé %1$s</string>
     <string name="c">G %1$s</string>
+    <string name="calories_cant_be_saved_two_days_in_a_row">On ne peut pas mettre des calories de côté deux jours de suite.</string>
     <string name="cancel">Annuler</string>
     <string name="carbs">Glucides</string>
     <string name="category">Catégorie</string>
@@ -363,6 +364,7 @@
     <string name="of_g">sur %1$s g</string>
     <string name="of_it_repaid_early_on_this_day">%1$s remboursées en avance ce jour-là.</string>
     <string name="of_ml">%1$s sur %2$s ml</string>
+    <string name="of_the_budget_are_left_what_you_move">Il reste %1$s du budget. Ce que vous reportez s\'ajoute au budget du jour suivant, et ce jour-là ne pourra pas mettre de calories de côté à son tour. 0 annule le report.</string>
     <string name="offer">Proposer</string>
     <string name="offer_again">Proposer à nouveau</string>
     <string name="offered_to_you">Proposé à vous</string>
@@ -445,6 +447,9 @@
     <string name="running">Course à pied</string>
     <string name="save">Enregistrer</string>
     <string name="save_and_evaluate">Enregistrer et évaluer</string>
+    <string name="save_calories">Mettre des calories de côté</string>
+    <string name="saved_for_the_next_day">%1$s mises de côté pour le jour suivant.</string>
+    <string name="saved_on_the_day_before">%1$s mises de côté la veille s\'ajoutent au budget.</string>
     <string name="scan_a_barcode">Scanner un code-barres</string>
     <string name="scan_the_qr_code">Scanner le code QR</string>
     <string name="scan_the_servers_qr_code">Scanner le code QR du serveur</string>

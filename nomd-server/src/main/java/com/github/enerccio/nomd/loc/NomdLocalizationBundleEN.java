@@ -451,6 +451,8 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_SHARE_UPDATE, "Update");
         setValue(NM_L.LABEL_MY_OPINION, "My opinion");
         setValue(NM_L.LABEL_SAVE_AND_EVALUATE, "Save and evaluate");
+        setValue(NM_L.LABEL_SAVE_CALORIES, "Save calories");
+        setValue(NM_L.LABEL_SAVE_CALORIES_AMOUNT, "kcal to move");
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Uninstalled");
         setValue(NM_L.ENUM_BUNDLE_STATE_INSTALLED, "Installed");
         setValue(NM_L.ENUM_BUNDLE_STATE_RESOLVED, "Resolved");
@@ -833,6 +835,8 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.ERROR_SOURCE_NEEDS_ENGINE, "Google needs the ID of the search engine");
         setValue(NM_L.ERROR_NO_SUCH_USER, "There is no other user with this login");
         setValue(NM_L.ERROR_OFFER_GONE, "This offer is not waiting for an answer any more");
+        setValue(NM_L.ERROR_SAVING_BLOCKED, "Calories cannot be saved two days in a row: %s saved some.");
+        setValue(NM_L.ERROR_SAVING_REFUSED, "Only today or yesterday can save calories: once finished, with a part of the budget left, and while the day after is not finished.");
 
         // --- MSG ---
         setValue(NM_L.MSG_EXTENSION_INSTALLED_SUCCESS, "Extension loaded successfully.");
@@ -1192,6 +1196,10 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_CHANGED_SINCE_SHARED, "Changed since you shared it");
         setValue(NM_L.MSG_OPINION_HINT, "Tell the evaluator how you see the day: why you ate what you did, how you felt, or what you think of the last evaluation. It is kept on the day and read by every evaluation of it.");
         setValue(NM_L.MSG_YOUR_OPINION, "Your opinion: %s");
+        setValue(NM_L.MSG_SAVE_CALORIES_HINT, "Move calories left of this day's budget to the next day.");
+        setValue(NM_L.MSG_SAVE_CALORIES_DIALOG, "%s kcal of the budget are left. What you move is added to the budget of %s, and that day cannot save calories itself. 0 takes it back.");
+        setValue(NM_L.MSG_CALORIES_SAVED, "%s kcal saved for %s.");
+        setValue(NM_L.MSG_CALORIES_RECEIVED, "%s kcal saved on %s are added to this day's budget.");
         setValue(NM_L.DESC_USERNAME, "Your name: the full name of your account, else the login.");
         setValue(NM_L.DESC_LANGUAGE, "The language of the interface, the one to answer in.");
         setValue(NM_L.DESC_TODAY, "Today's date.");

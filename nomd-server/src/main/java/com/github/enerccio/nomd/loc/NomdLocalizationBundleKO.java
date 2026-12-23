@@ -452,6 +452,8 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_SHARE_UPDATE, "업데이트");
         setValue(NM_L.LABEL_MY_OPINION, "내 의견");
         setValue(NM_L.LABEL_SAVE_AND_EVALUATE, "저장하고 평가");
+        setValue(NM_L.LABEL_SAVE_CALORIES, "칼로리 아껴 두기");
+        setValue(NM_L.LABEL_SAVE_CALORIES_AMOUNT, "다음 날로 옮길 kcal");
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "설치 제거됨");
         setValue(NM_L.ENUM_BUNDLE_STATE_INSTALLED, "설치됨");
         setValue(NM_L.ENUM_BUNDLE_STATE_RESOLVED, "해결됨");
@@ -834,6 +836,8 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.ERROR_SOURCE_NEEDS_ENGINE, "Google에는 검색 엔진 ID가 필요합니다");
         setValue(NM_L.ERROR_NO_SUCH_USER, "이 로그인 이름의 다른 사용자가 없습니다");
         setValue(NM_L.ERROR_OFFER_GONE, "이 제안은 더 이상 응답을 기다리지 않습니다");
+        setValue(NM_L.ERROR_SAVING_BLOCKED, "이틀 연속으로 칼로리를 아껴 둘 수 없습니다. %s에 이미 아껴 두었습니다.");
+        setValue(NM_L.ERROR_SAVING_REFUSED, "칼로리는 오늘이나 어제만 아껴 둘 수 있습니다. 그날이 완료되었고, 예산이 남아 있으며, 다음 날이 아직 완료되지 않았을 때 가능합니다.");
 
         // --- MSG ---
         setValue(NM_L.MSG_EXTENSION_INSTALLED_SUCCESS, "확장 기능을 불러왔습니다.");
@@ -1193,6 +1197,10 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_CHANGED_SINCE_SHARED, "공유한 뒤 변경됨");
         setValue(NM_L.MSG_OPINION_HINT, "이 날을 어떻게 보는지 평가자에게 알려 주세요. 왜 그렇게 먹었는지, 몸 상태는 어땠는지, 지난 평가를 어떻게 생각하는지 적을 수 있습니다. 날짜에 저장되며 평가할 때마다 읽습니다.");
         setValue(NM_L.MSG_YOUR_OPINION, "내 의견: %s");
+        setValue(NM_L.MSG_SAVE_CALORIES_HINT, "이날 예산에서 남은 칼로리를 다음 날로 옮깁니다.");
+        setValue(NM_L.MSG_SAVE_CALORIES_DIALOG, "예산이 %s kcal 남았습니다. 옮긴 만큼 %s 예산에 더해지고, 그날은 칼로리를 아껴 둘 수 없습니다. 0을 입력하면 취소됩니다.");
+        setValue(NM_L.MSG_CALORIES_SAVED, "%s kcal를 %s 몫으로 아껴 두었습니다.");
+        setValue(NM_L.MSG_CALORIES_RECEIVED, "%s kcal(%s에 아껴 둔 것)가 이날 예산에 더해졌습니다.");
         setValue(NM_L.DESC_USERNAME, "사용자의 이름: 계정의 전체 이름이며, 없으면 로그인 이름.");
         setValue(NM_L.DESC_LANGUAGE, "인터페이스 언어이자 답변에 사용할 언어.");
         setValue(NM_L.DESC_TODAY, "오늘 날짜.");

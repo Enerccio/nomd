@@ -92,6 +92,9 @@
     "cheat": {
       "$ref": "DayCheat.schema.json"
     },
+    "saving": {
+      "$ref": "DaySaving.schema.json"
+    },
     "mealGroups": {
       "type": "array",
       "items": {

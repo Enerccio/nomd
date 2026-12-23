@@ -74,11 +74,17 @@ public class DiaryInfoPanel extends Div {
      *                       ({@code WaterEstimateService.missingWater}), shown as estimated in the water bar
      * @param day          the day shown
      * @param cheat        the cheat meal that concerns the day ({@code DiaryDayService.cheatFor}), {@code null} when none
+     * @param saving       the calories saved around the day ({@code DiaryDayService.savingFor}), {@code null}: none
      */
     public record DayInfo(double burned, Double limit, boolean exerciseAdds, Map<Nutrient, Double> totals,
                           List<Share> byGroup, List<Share> byCategory, int foods, boolean completed,
                           UserSetting setting, DiaryDayService.Water water, double waterEstimated,
-                          Double dailyEnergy, LocalDate day, DiaryDayService.Cheat cheat) {
+                          Double dailyEnergy, LocalDate day, DiaryDayService.Cheat cheat,
+                          DiaryDayService.Saving saving) {
+
+        public DayInfo {
+            saving = saving == null ? DiaryDayService.Saving.NONE : saving;
+        }
 
         public double eaten() {
             return totals.getOrDefault(Nutrient.ENERGY, 0.0);
@@ -97,9 +103,9 @@ public class DiaryInfoPanel extends Div {
             return dailyEnergy + (EnergyProfileService.exerciseInDailyEnergy(setting) ? 0 : burned) - eaten();
         }
 
-        /** The kcal the day may have (less what a cheat meal before takes off), {@code null} without a limit. */
+        /** The kcal the day may have (less what a cheat meal before takes off, plus what the day before saved), {@code null} without a limit. */
         public Double budget() {
-            return limit == null ? null : limit + (exerciseAdds ? burned : 0) - cheatDeficit();
+            return limit == null ? null : limit + (exerciseAdds ? burned : 0) - cheatDeficit() + saving.received();
         }
 
         /** What a cheat meal before the day takes off its budget, kcal (0 on the cheat meal's own day and without one). */
@@ -756,6 +762,9 @@ public class DiaryInfoPanel extends Div {
         if (cheat != null) {
             summary.add(cheat);
         }
+        if (info.limit() != null) {
+            showSaving(info);
+        }
         if (total > 0) {
             summary.add(new Paragraph(String.format(locale, loc.getValue(NM_L.MSG_SUMMARY_SPLIT),
                     Math.round(protein * 100 / total), Math.round(carbs * 100 / total),
@@ -800,6 +809,37 @@ public class DiaryInfoPanel extends Div {
         }
         Paragraph note = new Paragraph(text);
         note.addClassName(NomdCssStyles.DIARY_CHEAT_NOTE);
+        return note;
+    }
+
+    /** The calories the day before saved for this day, and those this day saved for the next. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "info", type = DiaryInfoPanel.DayInfo.class)},
+            locals = {@APILocals(name = "saving", type = DiaryDayService.Saving.class)})
+    private void showSaving(DayInfo info) {
+        DiaryDayService.Saving saving = info.saving();
+        if (saving.received() >= 0.5) {
+            summary.add(savingNote(NM_L.MSG_CALORIES_RECEIVED, saving.received(), info.day().minusDays(1)));
+        }
+        if (saving.moved() >= 0.5) {
+            summary.add(savingNote(NM_L.MSG_CALORIES_SAVED, saving.moved(), info.day().plusDays(1)));
+        }
+    }
+
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = Paragraph.class),
+            parameters = {@APIParameter(name = "text", type = NM_L.class),
+                    @APIParameter(name = "kcal", type = double.class),
+                    @APIParameter(name = "other", type = LocalDate.class)},
+            locals = {@APILocals(name = "locale", type = Locale.class),
+                    @APILocals(name = "note", type = Paragraph.class)})
+    private Paragraph savingNote(NM_L text, double kcal, LocalDate other) {
+        Locale locale = loc.getLocale();
+        Paragraph note = new Paragraph(String.format(locale, loc.getValue(text),
+                NutrientFormat.format((double) Math.round(kcal), locale),
+                DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale).format(other)));
+        note.addClassName(NomdCssStyles.DIARY_SAVING_NOTE);
         return note;
     }
 

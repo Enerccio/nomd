@@ -452,6 +452,8 @@ public class NomdLocalizationBundleCZ extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_SHARE_UPDATE, "Aktualizace");
         setValue(NM_L.LABEL_MY_OPINION, "Můj názor");
         setValue(NM_L.LABEL_SAVE_AND_EVALUATE, "Uložit a vyhodnotit");
+        setValue(NM_L.LABEL_SAVE_CALORIES, "Ušetřit kalorie");
+        setValue(NM_L.LABEL_SAVE_CALORIES_AMOUNT, "kcal k přesunutí");
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Odinstalováno");
         setValue(NM_L.ENUM_BUNDLE_STATE_INSTALLED, "Nainstalováno");
         setValue(NM_L.ENUM_BUNDLE_STATE_RESOLVED, "Vyřešeno");
@@ -834,6 +836,8 @@ public class NomdLocalizationBundleCZ extends TextBundleBase<NM_L> {
         setValue(NM_L.ERROR_SOURCE_NEEDS_ENGINE, "Google potřebuje ID vyhledávače");
         setValue(NM_L.ERROR_NO_SUCH_USER, "S tímto přihlašovacím jménem tu není žádný jiný uživatel");
         setValue(NM_L.ERROR_OFFER_GONE, "Tato nabídka už na odpověď nečeká");
+        setValue(NM_L.ERROR_SAVING_BLOCKED, "Kalorie nelze ušetřit dva dny po sobě: už byly ušetřeny dne %s.");
+        setValue(NM_L.ERROR_SAVING_REFUSED, "Kalorie lze ušetřit jen dnes nebo ze včerejška: když je den dokončený, zbývá část rozpočtu a další den ještě není dokončený.");
 
         // --- MSG ---
         setValue(NM_L.MSG_EXTENSION_INSTALLED_SUCCESS, "Rozšíření bylo úspěšně načteno.");
@@ -1193,6 +1197,10 @@ public class NomdLocalizationBundleCZ extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_CHANGED_SINCE_SHARED, "Od sdílení změněno");
         setValue(NM_L.MSG_OPINION_HINT, "Řekněte hodnotiteli, jak den vidíte vy: proč jste jedli právě takto, jak jste se cítili nebo co si myslíte o posledním hodnocení. Uloží se ke dni a čte ho každé jeho hodnocení.");
         setValue(NM_L.MSG_YOUR_OPINION, "Váš názor: %s");
+        setValue(NM_L.MSG_SAVE_CALORIES_HINT, "Přesune zbylé kalorie z rozpočtu tohoto dne na další den.");
+        setValue(NM_L.MSG_SAVE_CALORIES_DIALOG, "Z rozpočtu zbývá %s kcal. Co přesunete, přičte se k rozpočtu dne %s a ten den pak sám nemůže kalorie ušetřit. 0 přesun zruší.");
+        setValue(NM_L.MSG_CALORIES_SAVED, "%s kcal ušetřeno na den %s.");
+        setValue(NM_L.MSG_CALORIES_RECEIVED, "%s kcal ušetřených dne %s se přičítá k rozpočtu tohoto dne.");
         setValue(NM_L.DESC_USERNAME, "Vaše jméno: celé jméno účtu, jinak přihlašovací jméno.");
         setValue(NM_L.DESC_LANGUAGE, "Jazyk rozhraní, ve kterém se má odpovídat.");
         setValue(NM_L.DESC_TODAY, "Dnešní datum.");

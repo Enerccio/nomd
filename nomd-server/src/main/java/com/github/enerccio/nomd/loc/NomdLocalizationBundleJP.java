@@ -452,6 +452,8 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_SHARE_UPDATE, "更新");
         setValue(NM_L.LABEL_MY_OPINION, "自分の意見");
         setValue(NM_L.LABEL_SAVE_AND_EVALUATE, "保存して評価");
+        setValue(NM_L.LABEL_SAVE_CALORIES, "カロリーを貯める");
+        setValue(NM_L.LABEL_SAVE_CALORIES_AMOUNT, "翌日に回す kcal");
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "アンインストール済み");
         setValue(NM_L.ENUM_BUNDLE_STATE_INSTALLED, "インストール済み");
         setValue(NM_L.ENUM_BUNDLE_STATE_RESOLVED, "解決済み");
@@ -834,6 +836,8 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.ERROR_SOURCE_NEEDS_ENGINE, "Google には検索エンジンの ID が必要です");
         setValue(NM_L.ERROR_NO_SUCH_USER, "このログイン名の他のユーザーはいません");
         setValue(NM_L.ERROR_OFFER_GONE, "この提案はもう返事を待っていません");
+        setValue(NM_L.ERROR_SAVING_BLOCKED, "2 日続けてカロリーを貯めることはできません。%s にすでに貯めています。");
+        setValue(NM_L.ERROR_SAVING_REFUSED, "カロリーを貯められるのは今日か昨日だけです。その日が完了していて、予算が残っていて、翌日がまだ完了していない場合に限ります。");
 
         // --- MSG ---
         setValue(NM_L.MSG_EXTENSION_INSTALLED_SUCCESS, "拡張機能を読み込みました。");
@@ -1193,6 +1197,10 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_CHANGED_SINCE_SHARED, "共有後に変更あり");
         setValue(NM_L.MSG_OPINION_HINT, "その日をどう見ているかを評価者に伝えます。なぜそう食べたのか、体調はどうだったか、前回の評価をどう思うかなど。その日に保存され、評価のたびに読まれます。");
         setValue(NM_L.MSG_YOUR_OPINION, "あなたの意見：%s");
+        setValue(NM_L.MSG_SAVE_CALORIES_HINT, "この日の予算で残ったカロリーを翌日に回します。");
+        setValue(NM_L.MSG_SAVE_CALORIES_DIALOG, "予算は %s kcal 残っています。回した分は %s の予算に加わり、その日はカロリーを貯められなくなります。0 で取り消します。");
+        setValue(NM_L.MSG_CALORIES_SAVED, "%s kcal を %s のために貯めました。");
+        setValue(NM_L.MSG_CALORIES_RECEIVED, "%s kcal（%s に貯めた分）がこの日の予算に加わっています。");
         setValue(NM_L.DESC_USERNAME, "あなたの名前：アカウントの氏名。ない場合はログイン名。");
         setValue(NM_L.DESC_LANGUAGE, "インターフェースの言語。回答に使う言語です。");
         setValue(NM_L.DESC_TODAY, "今日の日付。");

@@ -12,6 +12,7 @@ import org.springframework.web.context.request.RequestAttributes;
 import com.vaadin.flow.component.UIDetachedException;
 import com.vaadin.flow.component.UI;
 import com.github.enerccio.nomd.ui.workspace.diary.CheatRepayDialog;
+import com.github.enerccio.nomd.ui.workspace.diary.SaveCaloriesDialog;
 import com.github.enerccio.nomd.ui.workspace.diary.DiarySearchDialog;
 import com.github.enerccio.nomd.ui.workspace.diary.DayCountryDialog;
 import com.github.enerccio.nomd.domain.Countries;
@@ -179,6 +180,10 @@ public class DiaryPart implements WorkspaceComponent {
     private LocalDate cheatBlockedBy;
     /** The cheat meal that concerns the day, {@code null} when none. */
     private DiaryDayService.Cheat dayCheat;
+    /** Moves what the finished day left of its budget to the next day. */
+    private Button savingButton;
+    /** The calories saved around the day. */
+    private DiaryDayService.Saving saving = DiaryDayService.Saving.NONE;
     /** Repays the debt of a cheat meal before the day early. */
     private Button repayButton;
 
@@ -316,6 +321,9 @@ public class DiaryPart implements WorkspaceComponent {
         repayButton = new Button(loc.getValue(NM_L.LABEL_CHEAT_REPAY), VaadinIcon.COIN_PILES.create(),
                 e -> new CheatRepayDialog(day, dayCheat, this::reload).open());
         repayButton.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
+        savingButton = new Button(loc.getValue(NM_L.LABEL_SAVE_CALORIES), VaadinIcon.PIGGY_BANK_COIN.create(),
+                e -> new SaveCaloriesDialog(day, saving, this::reload).open());
+        savingButton.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
         Span spacer = new Span();
         spacer.addClassName(NomdCssStyles.DIARY_HEADER_SPACER);
         Button search = new Button(VaadinIcon.SEARCH.create(), e -> new DiarySearchDialog(today,
@@ -323,7 +331,8 @@ public class DiaryPart implements WorkspaceComponent {
         search.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
         search.setTooltipText(loc.getValue(NM_L.LABEL_SEARCH_DIARY));
         search.setAriaLabel(loc.getValue(NM_L.LABEL_SEARCH_DIARY));
-        Div header = new Div(previous, dayTitle, next, todayButton, spacer, search, cheatButton, repayButton, countryButton, finishedBadge,
+        Div header = new Div(previous, dayTitle, next, todayButton, spacer, search, cheatButton, repayButton, savingButton, countryButton,
+                finishedBadge,
                 finishButton);
         header.addClassName(NomdCssStyles.DIARY_HEADER);
         return header;
@@ -512,6 +521,7 @@ public class DiaryPart implements WorkspaceComponent {
         cheatOn = dayRow != null && dayRow.isCheat();
         cheatBlockedBy = diaryDayService.cheatNear(day);
         dayCheat = diaryDayService.cheatFor(day);
+        saving = diaryDayService.savingFor(day);
         // the stacks that log themselves are logged when their day is opened (not before it comes)
         if (!beforeStart) {
             stackService.logAutomatic(day, today);
@@ -542,7 +552,7 @@ public class DiaryPart implements WorkspaceComponent {
                 .map(c -> new DiaryInfoPanel.Share(c.getKey(), c.getValue())).toList();
         info.show(new DiaryInfoPanel.DayInfo(burned, profile.limit(), profile.exerciseAddsToBudget(), dayTotals,
                 byGroup, byCategory, entries.size(), completed, setting, diaryDayService.water(day),
-                waterEstimateService.missingWater(entries), profile.dailyEnergy(), day, dayCheat));
+                waterEstimateService.missingWater(entries), profile.dailyEnergy(), day, dayCheat, saving));
         info.showPlanned(entries);
         info.showOwn(day);
         showHeader();
@@ -602,6 +612,13 @@ public class DiaryPart implements WorkspaceComponent {
         repayButton.setVisible(dayCheat != null && !dayCheat.day().equals(day)
                 && (dayCheat.remaining(day.minusDays(1)) > 0 || dayCheat.repaid(day) > 0));
         repayButton.setEnabled(!completed);
+        // a finished today or yesterday with a part of its budget left; off when a day beside it saved calories
+        savingButton.setVisible(!beforeStart && (saving.available() != null || saving.blockedBy() != null));
+        savingButton.setEnabled(saving.available() != null);
+        savingButton.setClassName(NomdCssStyles.DIARY_SAVING_ON, saving.moved() > 0);
+        savingButton.setTooltipText(saving.blockedBy() == null ? loc.getValue(NM_L.MSG_SAVE_CALORIES_HINT)
+                : loc.getValue(NM_L.ERROR_SAVING_BLOCKED).formatted(saving.blockedBy().format(
+                        DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(loc.getLocale()))));
         cheatButton.setTooltipText(cheatOn ? loc.getValue(NM_L.MSG_CHEAT_ON_HINT)
                 : cheatBlockedBy != null ? loc.getValue(NM_L.ERROR_CHEAT_BLOCKED).formatted(
                         cheatBlockedBy.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)

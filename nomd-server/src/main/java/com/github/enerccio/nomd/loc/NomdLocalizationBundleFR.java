@@ -452,6 +452,8 @@ public class NomdLocalizationBundleFR extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_SHARE_UPDATE, "Mise à jour");
         setValue(NM_L.LABEL_MY_OPINION, "Mon avis");
         setValue(NM_L.LABEL_SAVE_AND_EVALUATE, "Enregistrer et évaluer");
+        setValue(NM_L.LABEL_SAVE_CALORIES, "Mettre des calories de côté");
+        setValue(NM_L.LABEL_SAVE_CALORIES_AMOUNT, "kcal à reporter");
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Désinstallé");
         setValue(NM_L.ENUM_BUNDLE_STATE_INSTALLED, "Installé");
         setValue(NM_L.ENUM_BUNDLE_STATE_RESOLVED, "Résolu");
@@ -834,6 +836,8 @@ public class NomdLocalizationBundleFR extends TextBundleBase<NM_L> {
         setValue(NM_L.ERROR_SOURCE_NEEDS_ENGINE, "Google a besoin de l'ID du moteur de recherche");
         setValue(NM_L.ERROR_NO_SUCH_USER, "Aucun autre utilisateur n’a cet identifiant");
         setValue(NM_L.ERROR_OFFER_GONE, "Cette proposition n’attend plus de réponse");
+        setValue(NM_L.ERROR_SAVING_BLOCKED, "On ne peut pas mettre des calories de côté deux jours de suite : c'est déjà fait le %s.");
+        setValue(NM_L.ERROR_SAVING_REFUSED, "Seuls aujourd'hui et hier peuvent mettre des calories de côté : une fois le jour terminé, s'il reste une partie du budget et tant que le jour suivant n'est pas terminé.");
 
         // --- MSG ---
         setValue(NM_L.MSG_EXTENSION_INSTALLED_SUCCESS, "Extension chargée.");
@@ -1193,6 +1197,10 @@ public class NomdLocalizationBundleFR extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_CHANGED_SINCE_SHARED, "Modifié depuis le partage");
         setValue(NM_L.MSG_OPINION_HINT, "Dites à l’évaluateur comment vous voyez la journée : pourquoi vous avez mangé ainsi, comment vous vous sentiez, ou ce que vous pensez de la dernière évaluation. Votre avis est conservé avec la journée et lu à chaque évaluation.");
         setValue(NM_L.MSG_YOUR_OPINION, "Votre avis : %s");
+        setValue(NM_L.MSG_SAVE_CALORIES_HINT, "Reporter au jour suivant les calories restantes du budget de ce jour.");
+        setValue(NM_L.MSG_SAVE_CALORIES_DIALOG, "Il reste %s kcal du budget. Ce que vous reportez s'ajoute au budget du %s, et ce jour-là ne pourra pas mettre de calories de côté à son tour. 0 annule le report.");
+        setValue(NM_L.MSG_CALORIES_SAVED, "%s kcal mises de côté pour le %s.");
+        setValue(NM_L.MSG_CALORIES_RECEIVED, "%s kcal mises de côté le %s s'ajoutent au budget de ce jour.");
         setValue(NM_L.DESC_USERNAME, "Votre nom : le nom complet de votre compte, sinon l'identifiant.");
         setValue(NM_L.DESC_LANGUAGE, "La langue de l'interface, celle dans laquelle répondre.");
         setValue(NM_L.DESC_TODAY, "La date d'aujourd'hui.");

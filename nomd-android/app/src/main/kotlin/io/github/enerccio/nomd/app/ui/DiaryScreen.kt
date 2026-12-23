@@ -774,15 +774,18 @@ private fun LazyListScope.rest(diary: Diary, day: DiaryDay) {
     item("day") { DayActions(diary, day) }
 }
 
-/** The cheat meal, and finishing the day. */
+/** The cheat meal, the calories saved for the next day, and finishing the day. */
 @Composable
 private fun DayActions(diary: Diary, day: DiaryDay) {
     val api = diary.model.api
     val cheat = day.cheat
     var repaying by remember { mutableStateOf(false) }
+    val saving = day.saving
+    var savingOpen by remember { mutableStateOf(false) }
     val blockedBy = cheat?.blockedBy
     val footer = when {
         day.beforeStart == true -> stringResource(R.string.before_the_start_of_the_tracking_settings)
+        day.completed && saving?.blockedBy != null -> stringResource(R.string.calories_cant_be_saved_two_days_in_a_row)
         day.completed -> stringResource(R.string.a_finished_day_cant_be_changed_until_it_is)
         cheat != null && !cheat.on && blockedBy != null -> stringResource(R.string.the_cheat_meal_of_is_within_7_days_of_this, dayTitle(blockedBy, day.today))
         cheat?.on == false -> stringResource(R.string.a_cheat_meal_what_the_day_eats_over_its)
@@ -795,6 +798,9 @@ private fun DayActions(diary: Diary, day: DiaryDay) {
         }
         if (!day.completed && cheat?.day != null && cheat.day != day.day && ((cheat.remaining ?: 0.0) > 0 || (cheat.repay ?: 0.0) > 0)) {
             ActionRow(stringResource(R.string.repay_early), Icons.Outlined.Savings) { repaying = true }
+        }
+        if (day.completed && day.beforeStart != true && saving != null && (saving.available != null || saving.blockedBy != null)) {
+            ActionRow(stringResource(R.string.save_calories), Icons.Outlined.Savings, enabled = saving.available != null) { savingOpen = true }
         }
         if (day.beforeStart != true) AsyncRow(if (day.completed) stringResource(R.string.reopen_the_day) else stringResource(R.string.finish_the_day), if (day.completed) Icons.Outlined.LockOpen else Icons.Outlined.Verified) {
             diary.changed { api.changeDay(day.day, DayChange(completed = !day.completed)) }
@@ -810,5 +816,13 @@ private fun DayActions(diary: Diary, day: DiaryDay) {
             // what was repaid so far, else all of the debt left after the day's share
             "kcal", (if (repay > 0) repay else remaining + repay).roundToInt().toDouble(), stringResource(R.string.save), { repaying = false },
         ) { kcal -> diary.change { api.changeDay(day.day, DayChange(cheatRepay = kcal)) } }
+    }
+    val available = saving?.available
+    if (savingOpen && saving != null && available != null) {
+        NumberDialog(
+            stringResource(R.string.save_calories),
+            stringResource(R.string.of_the_budget_are_left_what_you_move, Format.kcal(available)),
+            "kcal", (if (saving.moved > 0) saving.moved else available).roundToInt().toDouble(), stringResource(R.string.save), { savingOpen = false },
+        ) { kcal -> diary.change { api.changeDay(day.day, DayChange(saveEnergy = kcal)) } }
     }
 }

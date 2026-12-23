@@ -41,7 +41,7 @@ For each question the model is given:
   So the model does not tell you to eat back exercise your limit already counts;
 - **when it is**: today (your [diary's day](index.md#the-day), which starts at your hour) and the time now, so it can tell
   what is still ahead of the day;
-- **the day shown**: what you ate and its budget, whether it has a [cheat meal](index.md#a-cheat-meal) or a cheat meal before lowers its budget (and by how much), the foods of each group with their time, amount, calories and macronutrients
+- **the day shown**: what you ate and its budget, whether it has a [cheat meal](index.md#a-cheat-meal) or a cheat meal before lowers its budget (and by how much), whether you [saved calories](index.md#saving-calories-for-the-next-day) that raise its budget or moved some of its own to the next day, the foods of each group with their time, amount, calories and macronutrients
   (and your [description](../foods/custom-foods.md#description-for-the-ai) of a food when you wrote one, which the model
   goes by rather than the name),
   your measurements and exercise, and the day's nutrients against your minimum and maximum targets;

@@ -250,8 +250,55 @@ public interface DiaryDayService extends ExtendableService<DiaryDay, DiaryDayRep
     LocalDate cheatNear(LocalDate day) throws Exception;
 
     /**
+     * The calories saved around a day: a finished day may move what it did not use of its budget to the day after it,
+     * but not two days in a row.
+     *
+     * @param moved     what the day moved to the budget of the day after it, kcal (0: nothing)
+     * @param received  what the day before moved to this day's budget, kcal (0: nothing)
+     * @param available what the day may move, kcal: all it left of its budget (what it moved already included);
+     *                  {@code null} when it cannot move any (now)
+     * @param blockedBy the day before or after that saved calories, when only that keeps this day from it, else
+     *                  {@code null}
+     */
+    record Saving(double moved, double received, Double available, LocalDate blockedBy) {
+
+        /** Nothing saved, and nothing to save. */
+        public static final Saving NONE = new Saving(0, 0, null, null);
+    }
+
+    /** Refused: the day cannot move calories to the day after it. */
+    class SavingRefusedException extends IllegalStateException {
+
+        private final LocalDate blockedBy;
+
+        public SavingRefusedException(LocalDate day, LocalDate blockedBy) {
+            super(blockedBy != null ? "Calories are not saved two days in a row: " + blockedBy + " saved some"
+                    : "No calories to save on " + day + ": only today or yesterday, finished, with a part of the budget "
+                    + "left, and while the day after it is not finished");
+            this.blockedBy = blockedBy;
+        }
+
+        /** The day before or after that saved calories, {@code null} for another reason. */
+        public LocalDate getBlockedBy() {
+            return blockedBy;
+        }
+    }
+
+    /** The calories saved around the day. */
+    Saving savingFor(LocalDate day) throws Exception;
+
+    /**
+     * Moves a part of what the finished day left of its budget to the budget of the day after it, kcal (at most all of
+     * it; 0 takes it back). Only today and yesterday, and while the day after is not finished. A day reopened moves
+     * nothing until it is finished again, then at most what it leaves then.
+     *
+     * @throws SavingRefusedException when the day cannot
+     */
+    DiaryDay setSavedEnergy(LocalDate day, double kcal) throws Exception;
+
+    /**
      * The day's calorie budget: the daily limit, plus the exercise burned when it adds, less what a cheat meal before
-     * takes off; {@code null} without a limit.
+     * takes off, plus what the day before saved; {@code null} without a limit.
      */
     Double budget(LocalDate day, double burned, EnergyProfileService.Profile profile) throws Exception;
 

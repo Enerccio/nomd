@@ -212,6 +212,7 @@ public enum OfflineOverlay {
                 if let opinion = edit.opinion { day.opinion = opinion.isEmpty ? nil : opinion }
                 if let country = edit.country { day.country = country.isEmpty ? nil : country }
                 if let water = edit.water { day.water.amount = max(0, water) }
+                if let kcal = edit.saveEnergy, let available = day.saving?.available { day.saving?.moved = min(max(0, kcal), available) }
                 if let skip = edit.skipMeal {
                     var meals = (day.skippedMeals ?? []).filter { $0.mealGroup != skip.mealGroup }
                     if skip.state != "none" { meals.append(skip) }

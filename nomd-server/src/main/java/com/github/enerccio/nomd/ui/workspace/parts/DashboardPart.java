@@ -268,7 +268,7 @@ public class DashboardPart implements WorkspaceComponent {
         info.show(new DiaryInfoPanel.DayInfo(burned, profile.limit(), profile.exerciseAddsToBudget(), totals, List.of(),
                 List.of(), entries.size(), completed, setting, diaryDayService.water(today),
                 waterEstimateService.missingWater(entries), profile.dailyEnergy(), today,
-                diaryDayService.cheatFor(today)));
+                diaryDayService.cheatFor(today), diaryDayService.savingFor(today)));
         info.showPlanned(entries);
         info.showOwn(today);
     }

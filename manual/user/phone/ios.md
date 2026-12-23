@@ -59,7 +59,8 @@ The diary of a day, as a list. The arrows at the top move a day back and forward
 
 - The first block is the **budget**: **Eaten**, **Burned** and **Budget**, with bars, as in the web's [diary](../diary/index.md), and *Finished* when the day is finished.
   A line under it tells what a [cheat meal](../diary/index.md#a-cheat-meal) does: on its day what it is over the budget and what
-  that takes off each of the next 7 days, on those days what it takes off this one.
+  that takes off each of the next 7 days, on those days what it takes off this one. Another tells the calories
+  [saved](../diary/index.md#saving-calories-for-the-next-day) for the day or for the next.
   Each macronutrient shows its grams, and with a target (from the budget, see [Settings](../settings.md)) `of 100 g` and a bar toward it; orange outside its limits.
 - Under it the **water**: the millilitres against the day's goal with a bar, as in the web's
   [diary](../diary/index.md): the water drunk in full color, the water in your food and drinks lighter (lightest where it is
@@ -98,6 +99,8 @@ also when you come back to the app after the night.
   what it eats over its budget comes off the next 7 days. It is off while another cheat meal is in the way; the line under it
   names that one. On a day that pays for a cheat meal, **Repay early** takes more kcal off the day, as on the
   [web](../diary/index.md#repaying-early).
+- **Save calories**, on a finished today or yesterday with calories left in its budget, moves them to the next day, as on the
+  [web](../diary/index.md#saving-calories-for-the-next-day). It is off when the day before or after saved some.
 - **Finish the day** (and **Reopen the day**) at the end. A finished day cannot be changed until it is reopened, and the **+** menu is off.
 
 ### Adding food

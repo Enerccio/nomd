@@ -1587,6 +1587,19 @@ are long (years), so the trend view needs ranges from a month to all of it.
   the webhooks. The diary's language model gets `{{cheat}}` (the day's cheat meal or the cheat meal that lowers it) and
   the reviews mark the cheat days and the lowered days, so neither judges a planned cheat meal as a lapse.
 
+### Saved calories (decided, built)
+
+- The reverse of a cheat meal: a **finished** day with calories left in its budget may move them, or a part of them, to the
+  budget of the day after it (`DiaryDay.savedEnergy`, an extended attribute of the day that saves; `DiaryDayService.savingFor`,
+  `setSavedEnergy`; `DaySaving` in the API's day, `saveEnergy` of `PUT /days/{day}`; **Save calories** on the web and in both apps).
+- **Not two days in a row:** refused when the day before or after saved some. Only **today and yesterday** can save (or take
+  it back), and only while the day after is not finished (`SavingRefusedException`, 409 in the API).
+- What a reopened day saved does not count until it is finished again, then at most what it leaves then.
+- `DiaryDayService.budget` adds what the day before saved, so everything that uses the budget uses the raised one. A cheat
+  meal's debt is what its day eats over the raised budget. The day that saved keeps its own budget.
+- The language model is told in `{{budget}}` that the budget was raised (and by how much), and on the day that saved what was
+  moved on; the lines of the days in a review say the same.
+
 ### Start of the tracking (decided, built)
 
 - One date in Settings → General, **Tracking starts on** (`UserSetting.trackingStart`), for starting over: nothing dated

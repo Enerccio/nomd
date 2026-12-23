@@ -28,11 +28,12 @@ public struct DiaryDay: Codable, Hashable, Sendable {
     public var budget: DayBudget
     public var water: DayWater
     public var cheat: DayCheat?
+    public var saving: DaySaving?
     public var mealGroups: [MealGroup]
     /// The meals skipped or planned to be, in the order of the groups; a meal with food logged is not skipped.
     public var skippedMeals: [MealSkip]?
 
-    public init(day: String, today: String, dayStart: String? = nil, completed: Bool, beforeStart: Bool? = nil, note: String? = nil, country: String? = nil, opinion: String? = nil, aiNote: String? = nil, entries: [DiaryEntry], exercises: [Exercise], biometrics: [Biometric], stacks: [StackOnDay], totals: [NutrientValue], budget: DayBudget, water: DayWater, cheat: DayCheat? = nil, mealGroups: [MealGroup], skippedMeals: [MealSkip]? = nil) {
+    public init(day: String, today: String, dayStart: String? = nil, completed: Bool, beforeStart: Bool? = nil, note: String? = nil, country: String? = nil, opinion: String? = nil, aiNote: String? = nil, entries: [DiaryEntry], exercises: [Exercise], biometrics: [Biometric], stacks: [StackOnDay], totals: [NutrientValue], budget: DayBudget, water: DayWater, cheat: DayCheat? = nil, saving: DaySaving? = nil, mealGroups: [MealGroup], skippedMeals: [MealSkip]? = nil) {
         self.day = day
         self.today = today
         self.dayStart = dayStart
@@ -50,6 +51,7 @@ public struct DiaryDay: Codable, Hashable, Sendable {
         self.budget = budget
         self.water = water
         self.cheat = cheat
+        self.saving = saving
         self.mealGroups = mealGroups
         self.skippedMeals = skippedMeals
     }

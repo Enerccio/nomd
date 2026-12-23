@@ -85,6 +85,7 @@
     <string name="budget">목표 열량 %1$s</string>
     <string name="burned">소모 %1$s</string>
     <string name="c">탄 %1$s</string>
+    <string name="calories_cant_be_saved_two_days_in_a_row">이틀 연속으로 칼로리를 아껴 둘 수 없습니다.</string>
     <string name="cancel">취소</string>
     <string name="carbs">탄수화물</string>
     <string name="category">카테고리</string>
@@ -363,6 +364,7 @@
     <string name="of_g">%1$s g 중</string>
     <string name="of_it_repaid_early_on_this_day">그중 %1$s를 이 날 미리 갚았습니다.</string>
     <string name="of_ml">%1$s / %2$s ml</string>
+    <string name="of_the_budget_are_left_what_you_move">예산이 %1$s 남았습니다. 옮긴 만큼 다음 날 예산에 더해지고, 다음 날은 칼로리를 아껴 둘 수 없습니다. 0을 입력하면 취소됩니다.</string>
     <string name="offer">제안</string>
     <string name="offer_again">다시 제안</string>
     <string name="offered_to_you">받은 제안</string>
@@ -445,6 +447,9 @@
     <string name="running">달리기</string>
     <string name="save">저장</string>
     <string name="save_and_evaluate">저장하고 평가</string>
+    <string name="save_calories">칼로리 아껴 두기</string>
+    <string name="saved_for_the_next_day">%1$s를 다음 날 몫으로 아껴 두었습니다.</string>
+    <string name="saved_on_the_day_before">전날 아껴 둔 %1$s가 예산에 더해졌습니다.</string>
     <string name="scan_a_barcode">바코드 스캔</string>
     <string name="scan_the_qr_code">QR 코드 스캔</string>
     <string name="scan_the_servers_qr_code">서버의 QR 코드 스캔</string>

@@ -86,6 +86,7 @@
     <string name="budget">Budget %1$s</string>
     <string name="burned">Burned %1$s</string>
     <string name="c">C %1$s</string>
+    <string name="calories_cant_be_saved_two_days_in_a_row">Calories can\'t be saved two days in a row.</string>
     <string name="cancel">Cancel</string>
     <string name="carbs">Carbs</string>
     <string name="category">Category</string>
@@ -364,6 +365,7 @@
     <string name="of_g">of %1$s g</string>
     <string name="of_it_repaid_early_on_this_day">%1$s of it repaid early on this day.</string>
     <string name="of_ml">%1$s of %2$s ml</string>
+    <string name="of_the_budget_are_left_what_you_move">%1$s of the budget are left. What you move is added to the next day\'s budget, and that day can\'t save calories itself. 0 takes it back.</string>
     <string name="offer">Offer</string>
     <string name="offer_again">Offer again</string>
     <string name="offered_to_you">Offered to you</string>
@@ -446,6 +448,9 @@
     <string name="running">Running</string>
     <string name="save">Save</string>
     <string name="save_and_evaluate">Save and evaluate</string>
+    <string name="save_calories">Save calories</string>
+    <string name="saved_for_the_next_day">%1$s saved for the next day.</string>
+    <string name="saved_on_the_day_before">%1$s saved on the day before are added to the budget.</string>
     <string name="scan_a_barcode">Scan a barcode</string>
     <string name="scan_the_qr_code">Scan the QR code</string>
     <string name="scan_the_servers_qr_code">Scan the server\'s QR code</string>

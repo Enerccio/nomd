@@ -20,6 +20,7 @@ import androidx.compose.material.icons.filled.WaterDrop
 import androidx.compose.material.icons.outlined.CardGiftcard
 import androidx.compose.material.icons.outlined.CloudOff
 import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.Savings
 import androidx.compose.material.icons.outlined.Sync
 import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material.icons.outlined.WaterDrop
@@ -132,6 +133,11 @@ fun BudgetView(day: DiaryDay) {
                 }
             }
         }
+        val saving = day.saving
+        if (budget.limit != null && saving != null) {
+            if (saving.received >= 0.5) SavingNote(stringResource(R.string.saved_on_the_day_before, Format.kcal(saving.received)))
+            if (day.completed && saving.moved >= 0.5) SavingNote(stringResource(R.string.saved_for_the_next_day, Format.kcal(saving.moved)))
+        }
         if (day.completed) Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             val color = LocalMeaning.current.good
             Icon(Icons.Filled.Verified, null, Modifier.size(18.dp), tint = color)
@@ -146,6 +152,14 @@ fun Bar(part: Double, color: Color, height: Dp = 5.dp) {
         { part.coerceIn(0.0, 1.0).toFloat() }, Modifier.fillMaxWidth().height(height), color, MaterialTheme.colorScheme.surfaceVariant,
         StrokeCap.Round, 0.dp, {},
     )
+}
+
+/** Calories saved: those the day before moved here, or those this day moved on. */
+@Composable
+private fun SavingNote(text: String) = Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    val color = LocalMeaning.current.good
+    Icon(Icons.Outlined.Savings, null, Modifier.size(18.dp), tint = color)
+    Text(text, style = MaterialTheme.typography.bodySmall, color = color)
 }
 
 /** A macronutrient's grams, with its target and a bar toward it when it has one; orange outside its limits. */

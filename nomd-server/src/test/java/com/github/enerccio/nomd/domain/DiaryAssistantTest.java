@@ -216,6 +216,29 @@ class DiaryAssistantTest extends NomdTestBase {
     }
 
     @Test
+    void theModelIsToldOfCaloriesSavedForTheNextDay() throws Exception {
+        login();
+        AI ai = createAI();
+        UserSetting setting = settingService.getOrCreate(UserSetting.class);
+        energyProfileService.save(setting, 2000.0);
+        LocalDate yesterday = setting.dayOf(java.time.LocalDateTime.now()).minusDays(1);
+        LocalDate today = yesterday.plusDays(1);
+        diaryService.log(yesterday, food("rice", 1600, 2.7), 100, null, "Lunch");
+        diaryDayService.setCompleted(yesterday, true);
+        diaryDayService.setSavedEnergy(yesterday, 400);
+        llm.reply("Fine.");
+        llm.reply("Fine.");
+
+        assistantService.evaluate(ai, today, List.of(), (n, a) -> { }, () -> false);
+        assertThat(llm.lastCompletionRequest().getMessages("system").getFirst())
+                .contains("of a budget of 2400 kcal (raised: 400 kcal of it were saved by the user on " + yesterday);
+        assistantService.evaluate(ai, yesterday, List.of(), (n, a) -> { }, () -> false);
+        assertThat(llm.lastCompletionRequest().getMessages("system").getFirst())
+                .contains("of a budget of 2000 kcal (the user saved 400 kcal of what this day left and moved them to "
+                        + "the budget of " + today);
+    }
+
+    @Test
     void theModelIsToldHowTheDailyEnergyAndExerciseAreSetUp() throws Exception {
         login();
         UserSetting setting = settingService.getOrCreate(UserSetting.class);

@@ -14,7 +14,7 @@ the day's totals against your budget.
 
 The page has two columns. On the left, from the top:
 
-1. the **header**: the day, the arrows to the days around it, **Today**, **Cheat meal**, the globe of the day's country and **Finish the day**;
+1. the **header**: the day, the arrows to the days around it, **Today**, **Cheat meal**, **Save calories** (on a finished day that may), the globe of the day's country and **Finish the day**;
 2. the **table** of the day: measurements, exercise and your meal groups with what you ate;
 3. the **information panel**: energy eaten, burned, the budget and what is left, bars of the energy, the macronutrients and the water, a
    summary, the language model's evaluation, and rings of where the energy came from;
@@ -303,6 +303,23 @@ phone app, the HTTP API and the webhooks. The [diary assistant](chat.md) and the
 which day is a cheat meal and which budgets it lowers, so they do not count the cheat meal as a lapse and judge the days after
 it by their lower budget.
 
+## Saving calories for the next day
+
+The reverse of a cheat meal: when you [finish](#finishing-a-day) a day with calories left in its budget, **Save calories** in the
+header moves them to the next day. The dialog offers all that is left; type less to move a part of it. With 1,600 kcal eaten of
+a budget of 2,000 kcal, the next day has a budget of up to 2,400 kcal. The day that saved keeps its own budget.
+
+- Only **today and yesterday** can save, not earlier days, and only until the next day is finished.
+- **Not two days in a row**: a day that got calories from the day before cannot save any itself. The button is then off, and its
+  hint names the other day.
+- The button is highlighted while the day has calories saved. Click it again to change the amount, or type 0 to take it back.
+- When you open the day again, its saved calories do not count until you finish it, and then at most what it leaves.
+
+The summary of the [information panel](#the-information-panel) says it on both days: `400 kcal saved for 11 Sept 2026.` and
+`400 kcal saved on 10 Sept 2026 are added to this day's budget.` Everything that uses the day's budget uses the raised one, and the
+[diary assistant](chat.md) and the [reviews](../statistics.md#reviews) are told that you raised it, so they judge the day by it.
+A [cheat meal](#a-cheat-meal) on the raised day takes off the next days only what it eats over the raised budget.
+
 ## Finishing a day
 
 **Finish the day** marks the day as complete: you are saying that everything you ate is in. The header shows a **Finished**
@@ -337,7 +354,7 @@ which are not all of them.
 |---|---|
 | **Eaten** | the energy of all the entries of the day |
 | **Burned** | the energy of the day's exercise |
-| **Budget** | the day's allowance: your daily calorie limit, plus the exercise when your profile says exercise is eaten back, less what a [cheat meal](#a-cheat-meal) of the 7 days before takes off. `–` (hover: **no daily limit**) when you have set no limit |
+| **Budget** | the day's allowance: your daily calorie limit, plus the exercise when your profile says exercise is eaten back, less what a [cheat meal](#a-cheat-meal) of the 7 days before takes off, plus the calories the day before [saved](#saving-calories-for-the-next-day). `–` (hover: **no daily limit**) when you have set no limit |
 | **Left** | the budget minus what you ate; negative and in a warning colour when you are over |
 | **Deficit** or **Surplus** | only when exercise does not add to your budget: about how much less (or more) you ate than you spent, marked `≈`. What you spent is your daily energy (BMR, or TDEE when it is computed) plus the logged exercise, unless the TDEE's activity level (above *Sedentary*) already counts it. About 7,700 kcal is a kilogram of body fat. Until the day is over it counts the whole day's energy |
 

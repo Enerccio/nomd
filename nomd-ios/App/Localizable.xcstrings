@@ -212,6 +212,162 @@
         }
       }
     },
+    "%@ of the budget are left. What you move is added to the next day's budget, and that day can't save calories itself. 0 takes it back." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Z rozpočtu zbývá %@. Co přesunete, přičte se k rozpočtu dalšího dne a ten den pak sám nemůže kalorie ušetřit. 0 přesun zruší."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ des Budgets sind übrig. Was Sie verschieben, kommt zum Budget des nächsten Tages hinzu, und dieser Tag kann dann selbst keine Kalorien aufsparen. 0 macht es rückgängig."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quedan %@ del presupuesto. Lo que pases se suma al presupuesto del día siguiente, y ese día no podrá guardar calorías. 0 lo deshace."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il reste %@ du budget. Ce que vous reportez s'ajoute au budget du jour suivant, et ce jour-là ne pourra pas mettre de calories de côté à son tour. 0 annule le report."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restano %@ del budget. Quello che sposti si aggiunge al budget del giorno dopo, e quel giorno non potrà mettere da parte calorie. 0 annulla lo spostamento."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "予算は%@残っています。回した分は翌日の予算に加わり、翌日はカロリーを貯められなくなります。0で取り消します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "예산이 %@ 남았습니다. 옮긴 만큼 다음 날 예산에 더해지고, 다음 날은 칼로리를 아껴 둘 수 없습니다. 0을 입력하면 취소됩니다."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Z rozpočtu zostáva %@. Čo presuniete, pripočíta sa k rozpočtu ďalšieho dňa a ten deň potom sám nemôže kalórie ušetriť. 0 presun zruší."
+          }
+        }
+      }
+    },
+    "%@ saved for the next day." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ušetřeno na další den."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ für den nächsten Tag aufgespart."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ guardadas para el día siguiente."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ mises de côté pour le jour suivant."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ messe da parte per il giorno dopo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@を翌日のために貯めました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@를 다음 날 몫으로 아껴 두었습니다."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ušetrených na ďalší deň."
+          }
+        }
+      }
+    },
+    "%@ saved on the day before are added to the budget." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ušetřených předchozí den se přičítá k rozpočtu."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, am Tag davor aufgespart, kommen zum Budget hinzu."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ guardadas el día anterior se suman al presupuesto."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ mises de côté la veille s'ajoutent au budget."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ messe da parte il giorno prima si aggiungono al budget."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "前日に貯めた%@が予算に加わっています。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "전날 아껴 둔 %@가 예산에 더해졌습니다."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ušetrených predchádzajúci deň sa pripočítava k rozpočtu."
+          }
+        }
+      }
+    },
     "%lld days" : {
       "localizations" : {
         "cs" : {
@@ -5112,6 +5268,58 @@
         }
       }
     },
+    "Calories can't be saved two days in a row." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kalorie nelze ušetřit dva dny po sobě."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kalorien lassen sich nicht an zwei Tagen hintereinander aufsparen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pueden guardar calorías dos días seguidos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On ne peut pas mettre des calories de côté deux jours de suite."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non si possono mettere da parte calorie per due giorni di fila."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2日続けてカロリーを貯めることはできません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이틀 연속으로 칼로리를 아껴 둘 수 없습니다."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kalórie nemožno ušetriť dva dni po sebe."
+          }
+        }
+      }
+    },
     "Cancel" : {
       "localizations" : {
         "cs" : {
@@ -9112,6 +9320,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Uložiť a vyhodnotiť"
+          }
+        }
+      }
+    },
+    "Save calories" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ušetřit kalorie"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kalorien aufsparen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardar calorías"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mettre des calories de côté"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Metti da parte calorie"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "カロリーを貯める"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "칼로리 아껴 두기"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ušetriť kalórie"
           }
         }
       }

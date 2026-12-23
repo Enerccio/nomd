@@ -203,3 +203,4 @@ is unverified, whatever wrote it.
 | `ca2f69f` |  | `claude-opus-5-6` | yes (auto) |
 | `7d9e7b0` |  | `claude-opus-5-6` | yes (auto) |
 | `8745f2e` |  | `claude-opus-5-6` | yes (auto) |
+| `520eb09` |  | `claude-opus-5-6` | yes (auto) |

@@ -452,6 +452,31 @@ class NomdApiTest extends NomdTestBase {
     }
 
     @Test
+    void aFinishedTodaySavesCaloriesForTomorrow() {
+        String today = ok("GET", "/days/" + DAY, null).object().get("today").getAsString();
+        String tomorrow = java.time.LocalDate.parse(today).plusDays(1).toString();
+        ok("PUT", "/profile", "{\"manualLimit\": 2000}");
+        // an open day has nothing to save yet
+        JsonObject saving = ok("GET", "/days/" + today, null).object().getAsJsonObject("saving");
+        assertThat(saving.get("moved").getAsDouble()).isZero();
+        assertThat(saving.has("available")).isFalse();
+        assertThat(call("PUT", "/days/" + today, "{\"saveEnergy\": 100}").status()).isEqualTo(409);
+
+        saving = ok("PUT", "/days/" + today, "{\"completed\": true, \"saveEnergy\": 300}").object()
+                .getAsJsonObject("saving");
+        assertThat(saving.get("available").getAsDouble()).isEqualTo(2000);
+        assertThat(saving.get("moved").getAsDouble()).isEqualTo(300);
+        JsonObject next = ok("GET", "/days/" + tomorrow, null).object();
+        assertThat(next.getAsJsonObject("saving").get("received").getAsDouble()).isEqualTo(300);
+        assertThat(next.getAsJsonObject("budget").get("budget").getAsDouble()).isEqualTo(2300);
+        assertThat(call("PUT", "/days/" + today, "{\"saveEnergy\": -5}").status()).isEqualTo(400);
+        assertThat(call("PUT", "/days/" + DAY, "{\"completed\": true, \"saveEnergy\": 100}").status()).isEqualTo(409);
+        ok("PUT", "/days/" + today, "{\"saveEnergy\": 0}");
+        assertThat(ok("GET", "/days/" + tomorrow, null).object().getAsJsonObject("budget").get("budget").getAsDouble())
+                .isEqualTo(2000);
+    }
+
+    @Test
     void waterIsLoggedOnTheDayAndTheGoalComesFromTheBody() {
         JsonObject water = ok("GET", "/days/" + DAY, null).object().getAsJsonObject("water");
         assertThat(water.get("amount").getAsDouble()).isZero();

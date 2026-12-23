@@ -7,12 +7,13 @@ package io.github.enerccio.nomd.protocol
 import kotlinx.serialization.Serializable
 
 /**
- * A change of a day: finishing or reopening it, its note, the message to the evaluator, its water, its cheat meal, a meal skipped.
+ * A change of a day: finishing or reopening it, its note, the message to the evaluator, its water, its cheat meal, the calories saved for the next day, a meal skipped.
  * @property opinion What the user tells the evaluator about the day (their view of it), read by its next evaluation; empty: nothing. A finished day takes it too.
  * @property country The country the user spent the day in, ISO 3166-1 alpha-2; empty: where they live.
  * @property water Sets the day's water, millilitres (0 clears it). A finished day refuses it.
  * @property cheat Marks the day as having a cheat meal, or not. Refused (409) while another cheat meal is in the way (one of the 7 days before not paid off, or one of the 7 days after), and on a finished day.
  * @property cheatRepay Repays the debt of the cheat meal before the day early: kcal taken off this day's budget on top of its share (0: nothing more). Refused (409) when no cheat meal before the day lowers its budget, and on a finished day.
+ * @property saveEnergy Moves kcal the finished day left of its budget to the budget of the day after it (at most all of them; 0 takes it back); applied after completed. Refused (409) unless DiaryDay.saving.available is given: only today and yesterday, finished, with a part of the budget left, while the day after is not finished, and not two days in a row.
  * @property waterAdd Adds millilitres to the day's water (a negative amount takes some off, to 0 at least); applied after water. A finished day refuses it.
  * @property skipMeal Marks a meal as skipped or planned to be, or takes that back. Refused (400) when the meal has food logged, and on a finished day (409).
  */
@@ -25,6 +26,7 @@ public data class DayChange(
     val water: Double? = null,
     val cheat: Boolean? = null,
     val cheatRepay: Double? = null,
+    val saveEnergy: Double? = null,
     val waterAdd: Double? = null,
     val skipMeal: MealSkip? = null,
 )

@@ -9,7 +9,7 @@ import kotlinx.serialization.Serializable
 /**
  * The energy of a day: eaten, burned, the daily limit and what is left.
  * @property exerciseAdds Whether exercise adds to the budget.
- * @property budget The limit, plus the exercise when it adds, less what a cheat meal of the 7 days before takes off (DiaryDay.cheat.deficit).
+ * @property budget The limit, plus the exercise when it adds, less what a cheat meal of the 7 days before takes off (DiaryDay.cheat.deficit), plus what the day before saved (DiaryDay.saving.received).
  * @property macros The targets of protein, carbohydrates, fat and fiber, in this order.
  */
 @Serializable

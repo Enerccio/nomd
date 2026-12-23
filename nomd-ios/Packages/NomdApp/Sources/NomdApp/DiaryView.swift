@@ -16,6 +16,9 @@ struct DiaryView: View {
     /// Repaying the debt of a cheat meal before the day early: the kcal typed.
     @State private var repaying = false
     @State private var repayText = ""
+    /// Moving what the finished day left of its budget to the next day: the kcal typed.
+    @State private var saving = false
+    @State private var saveText = ""
     @State private var picking = false
     @State private var width: CGFloat = 0
     @State private var pickedDate = Date()
@@ -351,6 +354,28 @@ struct DiaryView: View {
                     Text("Extra kcal off this day on top of its share of \(Format.kcal(share)); \(Format.kcal((cheat.remaining ?? 0) + (cheat.deficit ?? 0))) of the debt are left before it. The days after it pay the rest.")
                 }
             }
+            if diary.completed, diary.beforeStart != true, let saved = diary.saving,
+               saved.available != nil || saved.blockedBy != nil {
+                Button {
+                    let kcal = saved.moved > 0 ? saved.moved : saved.available ?? 0
+                    saveText = String(Int(kcal.rounded()))
+                    saving = true
+                } label: {
+                    Label("Save calories", systemImage: "arrow.right.circle")
+                }
+                .disabled(saved.available == nil)
+                .alert("Save calories", isPresented: $saving) {
+                    TextField("kcal", text: $saveText).keyboardType(.numberPad)
+                    Button("Save") {
+                        if let kcal = Format.parse(saveText), kcal >= 0 {
+                            Task { await change { _ = try await model.api.changeDay(diary.day, DayChange(saveEnergy: kcal)) } }
+                        }
+                    }
+                    Button("Cancel", role: .cancel) { }
+                } message: {
+                    Text("\(Format.kcal(saved.available)) of the budget are left. What you move is added to the next day's budget, and that day can't save calories itself. 0 takes it back.")
+                }
+            }
             if diary.beforeStart != true {
                 AsyncButton {
                     await change { _ = try await model.api.changeDay(diary.day, DayChange(completed: !diary.completed)) }
@@ -361,6 +386,8 @@ struct DiaryView: View {
         } footer: {
             if diary.beforeStart == true {
                 Text("Before the start of the tracking (Settings): shown as it was, it can't be changed.")
+            } else if diary.completed, diary.saving?.blockedBy != nil {
+                Text("Calories can't be saved two days in a row.")
             } else if diary.completed {
                 Text("A finished day can't be changed until it is reopened.")
             } else if let cheat = diary.cheat, !cheat.on, let other = cheat.blockedBy {
@@ -1281,12 +1308,26 @@ struct BudgetView: View {
                 .font(.caption).foregroundStyle(.orange)
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
+            if budget.limit != nil, let saved = diary.saving {
+                if saved.received >= 0.5 {
+                    savingNote("\(Format.kcal(saved.received)) saved on the day before are added to the budget.")
+                }
+                if diary.completed, saved.moved >= 0.5 {
+                    savingNote("\(Format.kcal(saved.moved)) saved for the next day.")
+                }
+            }
             if diary.completed {
                 Label("Finished", systemImage: "checkmark.seal.fill").font(.caption).foregroundStyle(.green)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
         .padding(.vertical, 4)
+    }
+
+    /// Calories saved: those the day before moved here, or those this day moved on.
+    private func savingNote(_ text: LocalizedStringKey) -> some View {
+        Label(text, systemImage: "arrow.right.circle").font(.caption).foregroundStyle(.green)
+            .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     /// A macronutrient's grams, with its target and a bar toward it when it has one; orange outside its limits.

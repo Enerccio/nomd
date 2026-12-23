@@ -185,6 +185,8 @@ public final class NomdCssStyles {
     public static final String DIARY_TILE_NET = "diary-tile-net";
     public static final String DIARY_CHEAT_NOTE = "diary-cheat-note";
     public static final String DIARY_CHEAT_ON = "diary-cheat-on";
+    public static final String DIARY_SAVING_NOTE = "diary-saving-note";
+    public static final String DIARY_SAVING_ON = "diary-saving-on";
     public static final String DIARY_BARS = "diary-bars";
     public static final String DIARY_BAR = "diary-bar";
     public static final String DIARY_BAR_HEAD = "diary-bar-head";

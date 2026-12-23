@@ -70,6 +70,14 @@ public class DiaryDay extends ExtendableEntity {
     @Transient
     private Double cheatRepay;
 
+    /**
+     * What the user moved of the finished day's unused budget to the day after it, kcal ({@code null}: nothing). It
+     * counts only while the day is finished.
+     */
+    @ExtendedAttribute
+    @Transient
+    private Double savedEnergy;
+
     /** The water the user drank on the day, ml; {@code null}: none logged. */
     @ExtendedAttribute
     @Transient
@@ -140,6 +148,15 @@ public class DiaryDay extends ExtendableEntity {
 
     public void setCheatRepay(double cheatRepay) {
         this.cheatRepay = cheatRepay <= 0 ? null : cheatRepay;
+    }
+
+    /** What the user moved of the day's unused budget to the day after it, kcal (0: nothing). */
+    public double getSavedEnergy() {
+        return savedEnergy == null ? 0 : savedEnergy;
+    }
+
+    public void setSavedEnergy(double savedEnergy) {
+        this.savedEnergy = savedEnergy <= 0 ? null : savedEnergy;
     }
 
     public LocalDate getDay() {

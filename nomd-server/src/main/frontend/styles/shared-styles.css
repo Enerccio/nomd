@@ -1099,6 +1099,16 @@
     background-color: var(--lumo-warning-color-10pct);
 }
 
+.diary-saving-note {
+    color: var(--lumo-success-text-color);
+    font-weight: 500;
+}
+
+.diary-saving-on {
+    color: var(--lumo-success-text-color);
+    background-color: var(--lumo-success-color-10pct);
+}
+
 .diary-bars {
     display: flex;
     flex-direction: column;

@@ -200,10 +200,10 @@ class SupplementsUITest extends PlatformUITestBase {
         DiaryInfoPanel panel = new DiaryInfoPanel().create();
         UI.getCurrent().add(panel);
         panel.show(new DiaryInfoPanel.DayInfo(0, null, false, Map.of(Nutrient.ZINC, 30.0), List.of(), List.of(), 1,
-                false, setting, null, 0, null, null, null));
+                false, setting, null, 0, null, null, null, null));
         assertThat(walk(panel).filter(c -> c instanceof HasStyle styled && styled.hasClassName(NomdCssStyles.DIARY_UPPER_WARNING))).isEmpty();
         panel.show(new DiaryInfoPanel.DayInfo(0, null, false, Map.of(Nutrient.ZINC, 50.0), List.of(), List.of(), 1,
-                false, setting, null, 0, null, null, null));
+                false, setting, null, 0, null, null, null, null));
         assertThat(walk(panel).filter(c -> c instanceof HasStyle styled && styled.hasClassName(NomdCssStyles.DIARY_UPPER_WARNING))).hasSize(1);
 
         // cleared targets are removed
@@ -223,13 +223,13 @@ class SupplementsUITest extends PlatformUITestBase {
         UI.getCurrent().add(panel);
 
         // nothing but logged water: one plain fill
-        panel.show(new DiaryInfoPanel.DayInfo(0, null, false, Map.of(), List.of(), List.of(), 0, false, setting, water, 0, null, null, null));
+        panel.show(new DiaryInfoPanel.DayInfo(0, null, false, Map.of(), List.of(), List.of(), 0, false, setting, water, 0, null, null, null, null));
         assertThat(walk(panel).filter(c -> c instanceof HasStyle styled
                 && styled.hasClassName(NomdCssStyles.DIARY_BAR_FILL_LOGGED))).isEmpty();
 
         // 1800 g of water in a drink: the bar holds 2300 ml, the logged 500 ml of it in front, said in words
         panel.show(new DiaryInfoPanel.DayInfo(0, null, false, Map.of(Nutrient.WATER, 1800.0), List.of(), List.of(), 1,
-                false, setting, water, 0, null, null, null));
+                false, setting, water, 0, null, null, null, null));
         assertThat(walk(panel).filter(c -> c instanceof HasStyle styled
                 && styled.hasClassName(NomdCssStyles.DIARY_BAR_FILL_FOOD))).hasSize(1);
         assertThat(walk(panel).filter(c -> c instanceof HasStyle styled
@@ -242,7 +242,7 @@ class SupplementsUITest extends PlatformUITestBase {
 
         // 200 ml more by difference from foods without a water value: hatched behind the known water, said in words
         panel.show(new DiaryInfoPanel.DayInfo(0, null, false, Map.of(Nutrient.WATER, 1300.0), List.of(), List.of(), 1,
-                false, setting, water, 200, null, null, null));
+                false, setting, water, 200, null, null, null, null));
         assertThat(walk(panel).filter(c -> c instanceof HasStyle styled
                 && styled.hasClassName(NomdCssStyles.DIARY_BAR_FILL_ESTIMATED))).hasSize(1);
         assertThat(walk(panel).filter(c -> c instanceof HasStyle styled
@@ -261,14 +261,14 @@ class SupplementsUITest extends PlatformUITestBase {
 
         // BMR 2000 and 300 kcal of exercise as extra burn, 1500 eaten: about 800 kcal less than spent
         panel.show(new DiaryInfoPanel.DayInfo(300, 1500.0, false, Map.of(Nutrient.ENERGY, 1500.0), List.of(), List.of(),
-                1, false, setting, null, 0, 2000.0, null, null));
+                1, false, setting, null, 0, 2000.0, null, null, null));
         assertThat(walk(panel).filter(c -> c instanceof HasStyle styled && styled.hasClassName(NomdCssStyles.DIARY_TILE_NET)))
                 .singleElement().satisfies(tile -> assertThat(tile.getElement().getText() + text(tile))
                         .contains("800").contains("Deficit"));
 
         // eaten more than spent: a surplus
         panel.show(new DiaryInfoPanel.DayInfo(0, 1500.0, false, Map.of(Nutrient.ENERGY, 2600.0), List.of(), List.of(),
-                1, false, setting, null, 0, 2000.0, null, null));
+                1, false, setting, null, 0, 2000.0, null, null, null));
         assertThat(walk(panel).filter(c -> c instanceof HasStyle styled && styled.hasClassName(NomdCssStyles.DIARY_TILE_NET)))
                 .singleElement().satisfies(tile -> assertThat(text(tile)).contains("600").contains("Surplus"));
 
@@ -276,22 +276,37 @@ class SupplementsUITest extends PlatformUITestBase {
         setting.setComputeTdee(true);
         setting.setActivityLevel(ActivityLevel.SEDENTARY);
         panel.show(new DiaryInfoPanel.DayInfo(300, 1500.0, false, Map.of(Nutrient.ENERGY, 1500.0), List.of(), List.of(),
-                1, false, setting, null, 0, 2000.0, null, null));
+                1, false, setting, null, 0, 2000.0, null, null, null));
         assertThat(walk(panel).filter(c -> c instanceof HasStyle styled && styled.hasClassName(NomdCssStyles.DIARY_TILE_NET)))
                 .singleElement().satisfies(tile -> assertThat(text(tile)).contains("800"));
 
         // a moderately active TDEE counts the exercise already: about 500 kcal
         setting.setActivityLevel(ActivityLevel.MODERATELY_ACTIVE);
         panel.show(new DiaryInfoPanel.DayInfo(300, 1500.0, false, Map.of(Nutrient.ENERGY, 1500.0), List.of(), List.of(),
-                1, false, setting, null, 0, 2000.0, null, null));
+                1, false, setting, null, 0, 2000.0, null, null, null));
         assertThat(walk(panel).filter(c -> c instanceof HasStyle styled && styled.hasClassName(NomdCssStyles.DIARY_TILE_NET)))
                 .singleElement().satisfies(tile -> assertThat(text(tile)).contains("500").doesNotContain("800"));
 
         // the exercise adds to the budget: Left says it, no deficit
         panel.show(new DiaryInfoPanel.DayInfo(300, 1500.0, true, Map.of(Nutrient.ENERGY, 1500.0), List.of(), List.of(),
-                1, false, setting, null, 0, 2000.0, null, null));
+                1, false, setting, null, 0, 2000.0, null, null, null));
         assertThat(walk(panel).filter(c -> c instanceof HasStyle styled && styled.hasClassName(NomdCssStyles.DIARY_TILE_NET)))
                 .isEmpty();
+    }
+
+    @Test
+    void caloriesSavedOnTheDayBeforeRaiseTheBudgetAndAreNamedInTheSummary() throws Exception {
+        login();
+        UserSetting setting = settingService.getOrCreate(UserSetting.class);
+        LocalDate day = LocalDate.of(2026, 9, 10);
+        DiaryInfoPanel.DayInfo info = new DiaryInfoPanel.DayInfo(0, 2000.0, false, Map.of(Nutrient.ENERGY, 1000.0),
+                List.of(), List.of(), 1, false, setting, null, 0, null, day, null,
+                new DiaryDayService.Saving(0, 300, null, null));
+        assertThat(info.budget()).isEqualTo(2300);
+        DiaryInfoPanel panel = new DiaryInfoPanel().create();
+        panel.show(info);
+        assertThat(walk(panel).filter(c -> c instanceof HasStyle styled && styled.hasClassName(NomdCssStyles.DIARY_SAVING_NOTE)))
+                .singleElement().satisfies(note -> assertThat(note.getElement().getText()).contains("300 kcal saved on"));
     }
 
     @Test
@@ -305,14 +320,14 @@ class SupplementsUITest extends PlatformUITestBase {
 
         // a day after the cheat meal: 100 kcal off its budget of 2000
         panel.show(new DiaryInfoPanel.DayInfo(0, 2000.0, false, Map.of(Nutrient.ENERGY, 1000.0), List.of(), List.of(),
-                1, false, setting, null, 0, null, day.plusDays(2), cheat));
+                1, false, setting, null, 0, null, day.plusDays(2), cheat, null));
         assertThat(walk(panel).filter(c -> c instanceof HasStyle styled && styled.hasClassName(NomdCssStyles.DIARY_CHEAT_NOTE)))
                 .singleElement().satisfies(note -> assertThat(note.getElement().getText()).contains("100"));
         assertThat(text(panel)).contains("1,900").doesNotContain("2,000");
 
         // the cheat meal's own day keeps its budget and says what it takes off
         panel.show(new DiaryInfoPanel.DayInfo(0, 2000.0, false, Map.of(Nutrient.ENERGY, 2700.0), List.of(), List.of(),
-                1, false, setting, null, 0, null, day, cheat));
+                1, false, setting, null, 0, null, day, cheat, null));
         assertThat(walk(panel).filter(c -> c instanceof HasStyle styled && styled.hasClassName(NomdCssStyles.DIARY_CHEAT_NOTE)))
                 .singleElement().satisfies(note -> assertThat(note.getElement().getText()).contains("700").contains("100"));
         assertThat(text(panel)).contains("2,000");

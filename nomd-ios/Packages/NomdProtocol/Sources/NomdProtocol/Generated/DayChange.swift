@@ -4,7 +4,7 @@
 
 import Foundation
 
-/// A change of a day: finishing or reopening it, its note, the message to the evaluator, its water, its cheat meal, a meal skipped.
+/// A change of a day: finishing or reopening it, its note, the message to the evaluator, its water, its cheat meal, the calories saved for the next day, a meal skipped.
 public struct DayChange: Codable, Hashable, Sendable {
     public var completed: Bool?
     public var note: String?
@@ -18,12 +18,14 @@ public struct DayChange: Codable, Hashable, Sendable {
     public var cheat: Bool?
     /// Repays the debt of the cheat meal before the day early: kcal taken off this day's budget on top of its share (0: nothing more). Refused (409) when no cheat meal before the day lowers its budget, and on a finished day.
     public var cheatRepay: Double?
+    /// Moves kcal the finished day left of its budget to the budget of the day after it (at most all of them; 0 takes it back); applied after completed. Refused (409) unless DiaryDay.saving.available is given: only today and yesterday, finished, with a part of the budget left, while the day after is not finished, and not two days in a row.
+    public var saveEnergy: Double?
     /// Adds millilitres to the day's water (a negative amount takes some off, to 0 at least); applied after water. A finished day refuses it.
     public var waterAdd: Double?
     /// Marks a meal as skipped or planned to be, or takes that back. Refused (400) when the meal has food logged, and on a finished day (409).
     public var skipMeal: MealSkip?
 
-    public init(completed: Bool? = nil, note: String? = nil, opinion: String? = nil, country: String? = nil, water: Double? = nil, cheat: Bool? = nil, cheatRepay: Double? = nil, waterAdd: Double? = nil, skipMeal: MealSkip? = nil) {
+    public init(completed: Bool? = nil, note: String? = nil, opinion: String? = nil, country: String? = nil, water: Double? = nil, cheat: Bool? = nil, cheatRepay: Double? = nil, saveEnergy: Double? = nil, waterAdd: Double? = nil, skipMeal: MealSkip? = nil) {
         self.completed = completed
         self.note = note
         self.opinion = opinion
@@ -31,6 +33,7 @@ public struct DayChange: Codable, Hashable, Sendable {
         self.water = water
         self.cheat = cheat
         self.cheatRepay = cheatRepay
+        self.saveEnergy = saveEnergy
         self.waterAdd = waterAdd
         self.skipMeal = skipMeal
     }

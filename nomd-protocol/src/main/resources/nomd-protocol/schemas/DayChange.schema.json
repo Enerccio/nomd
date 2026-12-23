@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://enerccio.github.io/nomd/protocol/DayChange.schema.json",
   "title": "DayChange",
-  "description": "A change of a day: finishing or reopening it, its note, the message to the evaluator, its water, its cheat meal, a meal skipped.",
+  "description": "A change of a day: finishing or reopening it, its note, the message to the evaluator, its water, its cheat meal, the calories saved for the next day, a meal skipped.",
   "type": "object",
   "properties": {
     "completed": {
@@ -33,6 +33,11 @@
       "type": "number",
       "minimum": 0,
       "description": "Repays the debt of the cheat meal before the day early: kcal taken off this day's budget on top of its share (0: nothing more). Refused (409) when no cheat meal before the day lowers its budget, and on a finished day."
+    },
+    "saveEnergy": {
+      "type": "number",
+      "minimum": 0,
+      "description": "Moves kcal the finished day left of its budget to the budget of the day after it (at most all of them; 0 takes it back); applied after completed. Refused (409) unless DiaryDay.saving.available is given: only today and yesterday, finished, with a part of the budget left, while the day after is not finished, and not two days in a row."
     },
     "waterAdd": {
       "type": "number",

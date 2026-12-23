@@ -213,6 +213,9 @@ object OfflineOverlay {
         val skip = edit.skipMeal
         return day.copy(
             completed = edit.completed ?: day.completed,
+            saving = day.saving?.let { saving ->
+                edit.saveEnergy?.let { saving.copy(moved = it.coerceIn(0.0, saving.available ?: 0.0)) } ?: saving
+            },
             note = edit.note.orKeep(day.note),
             opinion = edit.opinion.orKeep(day.opinion),
             country = edit.country.orKeep(day.country),

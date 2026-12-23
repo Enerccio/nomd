@@ -39,6 +39,9 @@ public final class DiaryPrompts {
             - A cheat meal is a day the user chose to eat over the budget: do not treat that as a lapse. What it eats \
             over its budget is taken off the budgets of the 7 days after it in equal parts, and their budgets below \
             already count it: judge those days by the lowered budget. There is at most one cheat meal in 7 days.
+            - Saved calories: the user may move what a finished day left of its budget to the day after it (not two \
+            days in a row). The budget below says when it was raised that way, and counts it already: judge the day by \
+            the raised budget, eating up to it is meant and no lapse. A day that saved some ate less on purpose.
             - A meal marked [skipped] is one the user chose not to eat, and [plan to skip] one they mean not to eat: \
             neither is a meal they forgot to log. A meal with "nothing logged" and no such mark may be not eaten yet or \
             not logged. Do not suggest food for a skipped meal, or one planned to be, unless the user asks: put it \
@@ -92,6 +95,8 @@ public final class DiaryPrompts {
             Evaluate my day {{day}}. How do the calories and the macronutrients look against my budget and my target \
             weight? If it is my cheat meal, do not scold the calories over the budget: say how much they take off the \
             next days. If a cheat meal before lowered this day's budget, say whether I kept to the lowered budget. \
+            If my budget was raised by calories I saved the day before, say so and judge the day by the raised budget; \
+            if I saved some of this day's for the next, take that into account. \
             If I skipped a meal ([skipped]) or mean to ([plan to skip]), say what that does to the day: whether the \
             other meals give enough energy, protein and fiber without it. \
             Did I drink enough water? Which nutrients are low or over their targets, and which foods of the day gave the most of them (look \
@@ -129,6 +134,8 @@ public final class DiaryPrompts {
             - A day marked cheat meal went over its budget on purpose: do not count it as a lapse. What it went over \
             is taken off the budgets of the 7 days after it (marked with their lower budget): judge those days and \
             the period's balance with that, and say whether the cheat meal was made up for.
+            - "saved ... for the next day" is a day that ate under its budget and moved what was left to the day after \
+            it, whose budget is that much higher: judge that day by the higher budget, and the two together.
             - You are not a doctor: for anything medical, say to ask one.
             - Recommendations per kilogram of body weight (protein, for example 0.8 g or 1.6 g per kg) apply to the \
             weight for per-kilogram recommendations below, not to the weight itself: with obesity it is the weight the \

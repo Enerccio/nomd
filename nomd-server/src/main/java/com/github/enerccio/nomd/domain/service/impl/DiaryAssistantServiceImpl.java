@@ -343,7 +343,7 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
         data.setEaten(!anyPlanned ? kcal(withPlan) : kcal(withPlan - plannedEnergy) + "; planned on top of it, not eaten yet: "
                 + kcal(plannedEnergy) + " (" + kcal(withPlan) + " with the plan)");
         data.setBurned(kcal(burned));
-        data.setBudget(budget == null ? "no limit set" : kcal(budget));
+        data.setBudget(budget == null ? "no limit set" : kcal(budget) + savingText(day));
         data.setLeft(budget == null ? UNKNOWN : !anyPlanned ? kcal(budget - withPlan)
                 : kcal(budget - withPlan) + " after the plan (" + kcal(budget - withPlan + plannedEnergy)
                 + " before it)");
@@ -2694,6 +2694,24 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
                 + "until " + cheat.until()) + ")";
     }
 
+    /**
+     * The calories saved around the day, after its budget in the prompts: that the budget is raised by what the day
+     * before saved, and what the day itself moved on; empty when neither.
+     */
+    private String savingText(LocalDate day) throws Exception {
+        DiaryDayService.Saving saving = diaryDayService.savingFor(day);
+        String text = "";
+        if (saving.received() >= 0.5) {
+            text += " (raised: " + kcal(saving.received()) + " of it were saved by the user on " + day.minusDays(1)
+                    + " and moved to this day)";
+        }
+        if (saving.moved() >= 0.5) {
+            text += " (the user saved " + kcal(saving.moved()) + " of what this day left and moved them to the budget of "
+                    + day.plusDays(1) + ")";
+        }
+        return text;
+    }
+
     /** A day as the system prompt shows the current one. */
     private String dayText(LocalDate day) throws Exception {
         DiaryTemplateData data = data(day, List.of());
@@ -2827,6 +2845,13 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
                 if (deficit > 0) {
                     text.append("; budget ").append(kcal(deficit)).append(" lower for the cheat meal before");
                 }
+            }
+            DiaryDayService.Saving saving = diaryDayService.savingFor(day);
+            if (saving.received() >= 0.5) {
+                text.append("; budget ").append(kcal(saving.received())).append(" higher, saved on the day before");
+            }
+            if (saving.moved() >= 0.5) {
+                text.append("; saved ").append(kcal(saving.moved())).append(" for the next day");
             }
             if (finished.contains(day)) {
                 text.append("; finished");

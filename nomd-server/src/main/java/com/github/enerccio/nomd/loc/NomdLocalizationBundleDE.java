@@ -452,6 +452,8 @@ public class NomdLocalizationBundleDE extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_SHARE_UPDATE, "Aktualisierung");
         setValue(NM_L.LABEL_MY_OPINION, "Meine Meinung");
         setValue(NM_L.LABEL_SAVE_AND_EVALUATE, "Speichern und bewerten");
+        setValue(NM_L.LABEL_SAVE_CALORIES, "Kalorien aufsparen");
+        setValue(NM_L.LABEL_SAVE_CALORIES_AMOUNT, "kcal verschieben");
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Deinstalliert");
         setValue(NM_L.ENUM_BUNDLE_STATE_INSTALLED, "Installiert");
         setValue(NM_L.ENUM_BUNDLE_STATE_RESOLVED, "Aufgelöst");
@@ -834,6 +836,8 @@ public class NomdLocalizationBundleDE extends TextBundleBase<NM_L> {
         setValue(NM_L.ERROR_SOURCE_NEEDS_ENGINE, "Google braucht die ID der Suchmaschine");
         setValue(NM_L.ERROR_NO_SUCH_USER, "Es gibt keinen anderen Benutzer mit diesem Anmeldenamen");
         setValue(NM_L.ERROR_OFFER_GONE, "Dieses Angebot wartet nicht mehr auf eine Antwort");
+        setValue(NM_L.ERROR_SAVING_BLOCKED, "Kalorien lassen sich nicht an zwei Tagen hintereinander aufsparen: Am %s wurden schon welche aufgespart.");
+        setValue(NM_L.ERROR_SAVING_REFUSED, "Nur heute oder gestern lassen sich Kalorien aufsparen: wenn der Tag abgeschlossen ist, vom Budget etwas übrig ist und der Tag danach noch nicht abgeschlossen ist.");
 
         // --- MSG ---
         setValue(NM_L.MSG_EXTENSION_INSTALLED_SUCCESS, "Erweiterung erfolgreich geladen.");
@@ -1193,6 +1197,10 @@ public class NomdLocalizationBundleDE extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_CHANGED_SINCE_SHARED, "Seit dem Teilen geändert");
         setValue(NM_L.MSG_OPINION_HINT, "Sag der Bewertung, wie du den Tag siehst: warum du so gegessen hast, wie du dich gefühlt hast oder was du von der letzten Bewertung hältst. Es bleibt beim Tag, und jede Bewertung des Tages liest es.");
         setValue(NM_L.MSG_YOUR_OPINION, "Deine Meinung: %s");
+        setValue(NM_L.MSG_SAVE_CALORIES_HINT, "Verschiebt übrige Kalorien vom Budget dieses Tages auf den nächsten Tag.");
+        setValue(NM_L.MSG_SAVE_CALORIES_DIALOG, "%s kcal des Budgets sind übrig. Was Sie verschieben, kommt zum Budget vom %s hinzu, und dieser Tag kann dann selbst keine Kalorien aufsparen. 0 macht es rückgängig.");
+        setValue(NM_L.MSG_CALORIES_SAVED, "%s kcal für den %s aufgespart.");
+        setValue(NM_L.MSG_CALORIES_RECEIVED, "%s kcal, am %s aufgespart, kommen zum Budget dieses Tages hinzu.");
         setValue(NM_L.DESC_USERNAME, "Dein Name: der vollständige Name deines Kontos, sonst der Login.");
         setValue(NM_L.DESC_LANGUAGE, "Die Sprache der Oberfläche, in der geantwortet werden soll.");
         setValue(NM_L.DESC_TODAY, "Das heutige Datum.");

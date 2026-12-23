@@ -452,6 +452,8 @@ public class NomdLocalizationBundleES extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_SHARE_UPDATE, "Actualización");
         setValue(NM_L.LABEL_MY_OPINION, "Mi opinión");
         setValue(NM_L.LABEL_SAVE_AND_EVALUATE, "Guardar y evaluar");
+        setValue(NM_L.LABEL_SAVE_CALORIES, "Guardar calorías");
+        setValue(NM_L.LABEL_SAVE_CALORIES_AMOUNT, "kcal para pasar");
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Desinstalado");
         setValue(NM_L.ENUM_BUNDLE_STATE_INSTALLED, "Instalado");
         setValue(NM_L.ENUM_BUNDLE_STATE_RESOLVED, "Resuelto");
@@ -834,6 +836,8 @@ public class NomdLocalizationBundleES extends TextBundleBase<NM_L> {
         setValue(NM_L.ERROR_SOURCE_NEEDS_ENGINE, "Google necesita el ID del motor de búsqueda");
         setValue(NM_L.ERROR_NO_SUCH_USER, "No hay otro usuario con este nombre de usuario");
         setValue(NM_L.ERROR_OFFER_GONE, "Esta oferta ya no espera respuesta");
+        setValue(NM_L.ERROR_SAVING_BLOCKED, "No se pueden guardar calorías dos días seguidos: ya se guardaron el %s.");
+        setValue(NM_L.ERROR_SAVING_REFUSED, "Solo hoy o ayer pueden guardar calorías: con el día terminado, si sobra parte del presupuesto y mientras el día siguiente no esté terminado.");
 
         // --- MSG ---
         setValue(NM_L.MSG_EXTENSION_INSTALLED_SUCCESS, "Extensión cargada correctamente.");
@@ -1193,6 +1197,10 @@ public class NomdLocalizationBundleES extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_CHANGED_SINCE_SHARED, "Cambiado desde que lo compartiste");
         setValue(NM_L.MSG_OPINION_HINT, "Cuenta al evaluador cómo ves el día: por qué comiste así, cómo te sentiste o qué opinas de la última evaluación. Se guarda con el día y la lee cada evaluación.");
         setValue(NM_L.MSG_YOUR_OPINION, "Tu opinión: %s");
+        setValue(NM_L.MSG_SAVE_CALORIES_HINT, "Pasa al día siguiente las calorías que sobran del presupuesto de este día.");
+        setValue(NM_L.MSG_SAVE_CALORIES_DIALOG, "Quedan %s kcal del presupuesto. Lo que pases se suma al presupuesto del %s, y ese día no podrá guardar calorías. 0 lo deshace.");
+        setValue(NM_L.MSG_CALORIES_SAVED, "%s kcal guardadas para el %s.");
+        setValue(NM_L.MSG_CALORIES_RECEIVED, "%s kcal guardadas el %s se suman al presupuesto de este día.");
         setValue(NM_L.DESC_USERNAME, "Tu nombre: el nombre completo de tu cuenta o, si no, el nombre de usuario.");
         setValue(NM_L.DESC_LANGUAGE, "El idioma de la interfaz, el que se debe usar para responder.");
         setValue(NM_L.DESC_TODAY, "La fecha de hoy.");

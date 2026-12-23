@@ -80,6 +80,11 @@ public class DiaryDayServiceImpl extends ExtendableServiceImpl<DiaryDay, DiaryDa
             diaryEntryService.convertPlanned(day);
         }
         row.setCompleted(completed);
+        if (finishing && row.getSavedEnergy() > 0) {
+            // reopened after it saved calories: it moves at most what it leaves now
+            Double left = left(day);
+            row.setSavedEnergy(left == null || left < 1 ? 0 : Math.min(row.getSavedEnergy(), left));
+        }
         DiaryDay saved = save(row);
         if (finishing) {
             webhookEvents.dayFinished(day);
@@ -241,7 +246,87 @@ public class DiaryDayServiceImpl extends ExtendableServiceImpl<DiaryDay, DiaryDa
     @CommonTxReadOnly
     public Double budget(LocalDate day, double burned, EnergyProfileService.Profile profile) throws Exception {
         Double limit = baseBudget(burned, profile);
-        return limit == null ? null : limit - cheatDeficit(day);
+        return limit == null ? null : limit - cheatDeficit(day) + received(day);
+    }
+
+    @Override
+    @CommonTxReadOnly
+    public Saving savingFor(LocalDate day) throws Exception {
+        double received = received(day);
+        DiaryDay row = findDay(day);
+        if (row == null || !row.isCompleted()) {
+            return new Saving(0, received, null, null);
+        }
+        Double available = null;
+        LocalDate blockedBy = null;
+        if (savingOpen(day)) {
+            Double left = left(day);
+            if (left != null && left >= 1) {
+                blockedBy = savedNextTo(day);
+                available = blockedBy == null ? left : null;
+            }
+        }
+        return new Saving(row.getSavedEnergy(), received, available, blockedBy);
+    }
+
+    @Override
+    @CommonTx
+    public DiaryDay setSavedEnergy(LocalDate day, double kcal) throws Exception {
+        if (!(kcal >= 0)) {
+            throw new IllegalArgumentException("The calories saved are 0 or more: " + kcal);
+        }
+        DiaryDay row = dayRow(day);
+        if (row.getSavedEnergy() == kcal) {
+            return row;
+        }
+        if (kcal == 0) {
+            if (!savingOpen(day)) {
+                throw new SavingRefusedException(day, null);
+            }
+        } else {
+            Saving saving = savingFor(day);
+            if (saving.available() == null) {
+                throw new SavingRefusedException(day, saving.blockedBy());
+            }
+            kcal = Math.min(kcal, saving.available());
+        }
+        row.setSavedEnergy(kcal);
+        return save(row);
+    }
+
+    /** Whether what the day saves may change: it is today or yesterday, and the day after it is not finished. */
+    private boolean savingOpen(LocalDate day) throws Exception {
+        LocalDate today = settingService.findOrBlank(UserSetting.class, currentUser).dayOf(LocalDateTime.now());
+        if (!day.equals(today) && !day.equals(today.minusDays(1))) {
+            return false;
+        }
+        DiaryDay next = findDay(day.plusDays(1));
+        return next == null || !next.isCompleted();
+    }
+
+    /** The day before or after that saved calories (reopened since or not), {@code null} when neither did. */
+    private LocalDate savedNextTo(LocalDate day) throws Exception {
+        for (LocalDate other : List.of(day.minusDays(1), day.plusDays(1))) {
+            DiaryDay row = findDay(other);
+            if (row != null && row.getSavedEnergy() > 0) {
+                return other;
+            }
+        }
+        return null;
+    }
+
+    /** What the day before moved to the day's budget, kcal: nothing while that day is open. */
+    private double received(LocalDate day) throws Exception {
+        DiaryDay before = findDay(day.minusDays(1));
+        return before == null || !before.isCompleted() ? 0 : before.getSavedEnergy();
+    }
+
+    /** What the day left of its budget, kcal (negative: over it); {@code null} without a limit. */
+    private Double left(LocalDate day) throws Exception {
+        double burned = exerciseService.findDays(day, day).stream().mapToDouble(Exercise::getEnergy).sum();
+        Double budget = budget(day, burned, energyProfileService.profile());
+        return budget == null ? null
+                : budget - diaryEntryService.totals(day, day).getOrDefault(Nutrient.ENERGY, 0.0);
     }
 
     /** The days with a cheat meal from and to (both included), oldest first. */
@@ -251,13 +336,13 @@ public class DiaryDayServiceImpl extends ExtendableServiceImpl<DiaryDay, DiaryDa
 
     /**
      * What the cheat meal's day ate over its own budget, kcal (0 when not over). Its budget is not lowered by another
-     * cheat meal: none is within {@link Cheat#DAYS} days of it.
+     * cheat meal (none is within {@link Cheat#DAYS} days of it), and counts what the day before saved for it.
      */
     private double over(LocalDate day) throws Exception {
         double eaten = diaryEntryService.totals(day, day).getOrDefault(Nutrient.ENERGY, 0.0);
         double burned = exerciseService.findDays(day, day).stream().mapToDouble(Exercise::getEnergy).sum();
         Double budget = baseBudget(burned, energyProfileService.profile());
-        return budget == null ? 0 : Math.max(0, eaten - budget);
+        return budget == null ? 0 : Math.max(0, eaten - budget - received(day));
     }
 
     /** The daily limit, plus the exercise when it adds; {@code null} without a limit. */

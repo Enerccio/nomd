@@ -94,7 +94,7 @@ public class DiaryApi implements NomdApi.Area {
         return new Routes("Diary")
                 .get("/days/{day}", "A day of the diary: entries, exercise, measurements, supplements, totals, budget",
                         call -> ApiJson.ok(day(day(call))))
-                .put("/days/{day}", "Finishes or reopens a day, sets its note, its water, its cheat meal and the meals skipped", this::changeDay)
+                .put("/days/{day}", "Finishes or reopens a day, sets its note, its water, its cheat meal, the calories saved for the next day and the meals skipped", this::changeDay)
                 .get("/calendar", "The days logged and finished between from and to", this::calendar)
                 .get("/diary/search", "Finds entries by words, days, meal and a nutrient's amount", this::search)
                 .post("/days/{day}/entries", "Logs a food on the day", this::addEntry)
@@ -208,6 +208,7 @@ public class DiaryApi implements NomdApi.Area {
         json.add("budget", budget);
         json.add("water", water(dayService.water(day), waterEstimateService.inFood(day)));
         json.add("cheat", cheat(day, row != null && row.isCheat()));
+        json.add("saving", saving(dayService.savingFor(day)));
         json.add("mealGroups", mealGroups(setting));
         json.add("skippedMeals", ApiJson.array(dayService.findSkippedMeals(day), DiaryApi::skippedMeal));
         return json;
@@ -229,6 +230,16 @@ public class DiaryApi implements NomdApi.Area {
             json.addProperty("repay", ApiJson.round(cheat.repaid(day)));
             json.addProperty("remaining", ApiJson.round(cheat.remaining(day)));
         }
+        return json;
+    }
+
+    /** The calories saved around the day (a {@code DaySaving}). */
+    private static JsonObject saving(DiaryDayService.Saving saving) {
+        JsonObject json = new JsonObject();
+        json.addProperty("moved", ApiJson.round(saving.moved()));
+        json.addProperty("received", ApiJson.round(saving.received()));
+        ApiJson.put(json, "available", saving.available());
+        ApiJson.put(json, "blockedBy", saving.blockedBy() == null ? null : saving.blockedBy().toString());
         return json;
     }
 
@@ -313,6 +324,11 @@ public class DiaryApi implements NomdApi.Area {
         if (Boolean.TRUE.equals(completed)) {
             // finished last, after the water of the same call
             dayService.setCompleted(day, true);
+        }
+        if (body.has("saveEnergy")) {
+            // only a finished day saves calories: after finishing it in the same call
+            Double kcal = ApiJson.number(body, "saveEnergy");
+            dayService.setSavedEnergy(day, kcal == null ? 0 : kcal);
         }
         return ApiJson.ok(day(day));
     }

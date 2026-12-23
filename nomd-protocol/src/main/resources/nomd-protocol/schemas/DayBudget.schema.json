@@ -25,7 +25,7 @@
     },
     "budget": {
       "type": "number",
-      "description": "The limit, plus the exercise when it adds, less what a cheat meal of the 7 days before takes off (DiaryDay.cheat.deficit)."
+      "description": "The limit, plus the exercise when it adds, less what a cheat meal of the 7 days before takes off (DiaryDay.cheat.deficit), plus what the day before saved (DiaryDay.saving.received)."
     },
     "left": {
       "type": "number"
