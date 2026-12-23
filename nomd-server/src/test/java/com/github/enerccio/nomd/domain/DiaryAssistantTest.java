@@ -216,6 +216,24 @@ class DiaryAssistantTest extends NomdTestBase {
     }
 
     @Test
+    void theModelIsToldTheMacronutrientsTargetsTheDiaryShows() throws Exception {
+        login();
+        UserSetting setting = settingService.getOrCreate(UserSetting.class);
+        energyProfileService.save(setting, 2000.0);
+        diaryService.log(DAY, food("rice", 130, 2.7), 100, null, "Lunch");
+        // from the budget: 20 % protein, 50 % carbohydrates and 30 % fat, 5 points either way
+        assertThat(assistantService.data(DAY, List.of()).getNutrients())
+                .contains("(target: 100 g for the day's budget, low below 75 g, high above 125 g)")
+                .contains("(target: 250 g for the day's budget, low below 225 g, high above 275 g)")
+                .contains("(target: 28 g for the day's budget, low below 28 g)");
+        // set by hand: no target from the budget
+        setting = settingService.getOrCreate(UserSetting.class);
+        setting.setMacrosAutomatic(false);
+        settingService.save(setting);
+        assertThat(assistantService.data(DAY, List.of()).getNutrients()).doesNotContain("for the day's budget");
+    }
+
+    @Test
     void theModelIsToldOfCaloriesSavedForTheNextDay() throws Exception {
         login();
         AI ai = createAI();

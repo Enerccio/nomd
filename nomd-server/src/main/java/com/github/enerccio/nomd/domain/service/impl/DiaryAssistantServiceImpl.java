@@ -4,6 +4,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import com.github.enerccio.nomd.domain.collections.AssistantTask;
 import com.github.enerccio.nomd.domain.service.BatchService;
+import com.github.enerccio.nomd.domain.model.MacroTargets;
 import com.github.enerccio.nomd.domain.model.impl.Batch;
 import com.github.enerccio.nomd.domain.collections.StoragePlace;
 import com.github.enerccio.nomd.domain.assistant.StorageTools;
@@ -3527,11 +3528,14 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
                 targets.put(target.getNutrient(), target);
             }
         }
+        // protein, carbohydrates, fat and fiber have the targets of the diary's bars beside those the user entered
+        Map<Nutrient, MacroTargets.Target> macros = MacroTargets.of(setting(), energyBudget);
         StringBuilder text = new StringBuilder();
         for (Nutrient nutrient : Nutrient.values()) {
             Double amount = totals.get(nutrient);
             NutrientTarget target = targets.get(nutrient);
-            if (amount == null && target == null) {
+            List<String> limits = macroLimits(macros.get(nutrient));
+            if (amount == null && target == null && limits.isEmpty()) {
                 continue;
             }
             if (nutrient == Nutrient.ENERGY) {
@@ -3541,7 +3545,6 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
             text.append("- ").append(name(nutrient)).append(": ")
                     .append(amount == null ? "unknown" : num(amount) + " " + symbol);
             if (target != null) {
-                List<String> limits = new ArrayList<>();
                 if (target.getMinimum() != null) {
                     limits.add("min " + num(target.getMinimum()) + " " + symbol);
                 }
@@ -3551,13 +3554,35 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
                 if (target.getUpperLimit() != null) {
                     limits.add("upper limit " + num(target.getUpperLimit()) + " " + symbol);
                 }
-                if (!limits.isEmpty()) {
-                    text.append(" (target: ").append(String.join(", ", limits)).append(')');
-                }
+            }
+            if (!limits.isEmpty()) {
+                text.append(" (target: ").append(String.join(", ", limits)).append(')');
             }
             text.append('\n');
         }
         return text.isEmpty() ? "Nothing is known yet." : text.toString().strip();
+    }
+
+    /**
+     * A macronutrient's target as the diary's bar shows it: the grams from the budget with the range that is fine, or the
+     * limits the user set by hand; empty for another nutrient and when there is none.
+     */
+    private static List<String> macroLimits(MacroTargets.Target macro) {
+        List<String> limits = new ArrayList<>();
+        if (macro == null) {
+            return limits;
+        }
+        String symbol = " " + macro.nutrient().getUnit().getSymbol();
+        if (macro.target() != null) {
+            limits.add(num((double) Math.round(macro.target())) + symbol + " for the day's budget");
+        }
+        if (macro.below() != null) {
+            limits.add("low below " + num((double) Math.round(macro.below())) + symbol);
+        }
+        if (macro.above() != null) {
+            limits.add("high above " + num((double) Math.round(macro.above())) + symbol);
+        }
+        return limits;
     }
 
     /** The user's own nutrients (they track them for themselves) of the day, with their targets; empty without any. */

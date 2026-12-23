@@ -205,3 +205,4 @@ is unverified, whatever wrote it.
 | `8745f2e` |  | `claude-opus-5-6` | yes (auto) |
 | `520eb09` |  | `claude-opus-5-6` | yes (auto) |
 | `84a319d` |  | `claude-opus-5-6` | yes (auto) |
+| `b926a5a` |  | `claude-opus-5-6` | yes (auto) |
