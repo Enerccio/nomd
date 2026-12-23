@@ -17,6 +17,9 @@ public interface HealthSyncService {
     /** The origin of what comes from Apple Health. */
     String APPLE_HEALTH = "apple_health";
 
+    /** The origin of what comes from Android's Health Connect. */
+    String HEALTH_CONNECT = "health_connect";
+
     /** A value of a metric at a time (a daily aggregate: the day's start), in the metric's unit. */
     record Sample(String metric, double value, String unit, Date at) {
     }

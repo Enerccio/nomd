@@ -33,7 +33,7 @@
     <module>llm-vaadin-commons-extensions</module>
   </modules>
 
-  <!-- the phone apps join the reactor in profiles of their own, as in Joi (nomd-android when it exists) -->
+  <!-- the phone apps join the reactor in profiles of their own, as in Joi -->
   <profiles>
     <!-- The iOS app (nomd-ios): Xcode and XcodeGen, macOS only. Build: mvn -Pswift,ios verify -pl nomd-ios -am
          (swift: the protocol's Swift package, written by nomd-protocol), see nomd-ios/pom.xml. -->
@@ -41,6 +41,16 @@
       <id>ios</id>
       <modules>
         <module>nomd-ios</module>
+      </modules>
+    </profile>
+
+    <!-- The Android app (nomd-android): the Android SDK (ANDROID_HOME) and Gradle's wrapper. Build:
+         mvn -Pkotlin,android verify -pl nomd-android -am (kotlin: the protocol's Kotlin module, written by nomd-protocol),
+         see nomd-android/pom.xml. -->
+    <profile>
+      <id>android</id>
+      <modules>
+        <module>nomd-android</module>
       </modules>
     </profile>
   </profiles>

@@ -6,6 +6,7 @@ llm-vaadin-commons/target/
 llm-vaadin-commons-extensions/**/target/
 /private/
 nomd-protocol/target/
+/nomd-android/
 /build/
 llm-vaadin-commons/protocol/target/
 # what Vaadin's development mode leaves in the sources: the production build makes its own

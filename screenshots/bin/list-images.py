@@ -22,7 +22,8 @@ for flow in sorted(glob.glob(os.path.join(root, 'flows', '*.mjs'))):
     for n in re.findall(r"\['[^']+',\s*'([a-z]+-[a-z-]+)'", src):
         if not os.path.exists(os.path.join(root, 'assets', n + '.png')): rows.setdefault(n, base)
 # the iPhone app's pictures are taken by hand in the iOS Simulator (SCREENSHOTS.md, The iPhone app)
-for n in ('ios-login', 'ios-diary', 'ios-foods', 'ios-more', 'ios-apple-health'):
+for n in ('ios-login', 'ios-diary', 'ios-foods', 'ios-more', 'ios-apple-health',
+          'android-diary', 'android-tablet-diary', 'android-tablet-recipe'):
     rows[n] = 'by hand'
 state['by hand'] = 'the iOS Simulator on step 06-users'
 def used(name):

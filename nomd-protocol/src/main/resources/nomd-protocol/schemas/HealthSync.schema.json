@@ -12,7 +12,7 @@
     "source": {
       "type": "string",
       "pattern": "^[a-z0-9_]{1,32}$",
-      "description": "The store; none: apple_health."
+      "description": "The store: apple_health, health_connect; none: apple_health."
     },
     "from": {
       "type": "string",

@@ -7,16 +7,15 @@ expanded: true
 
 # The phone app
 
-Logging happens where you eat, so nomd has two ways to be used from a phone.
+Logging happens where you eat, so nomd has these ways to be used from a phone.
 
 | | What it is | Good for |
 |---|---|---|
 | **[The iPhone app](ios.md)** | a native app, iOS 17 or newer | everything you do day to day: the diary, the barcode scanner, photos of meals and labels, foods and recipes, the weighing calculator, statistics. It also keeps your measurements, sleep and workouts in step with [Apple Health](apple-health.md) |
+| **[The Android app](android.md)** | a native app, Android 11 or newer, for phones and tablets | the same as the iPhone app, with [Health Connect](android.md#health-connect) in place of Apple Health and two panes on a tablet held sideways |
 | **The web workspace on a phone** | the same web page, with a layout for a narrow screen | the diary and the settings, from any phone or tablet with a browser, with nothing installed |
 
-There is no Android app yet. On Android use the web workspace.
-
-Both talk to **your server** and nothing else, so the phone has to be able to reach it: on the same network (the address of the computer, like
+All of them talk to **your server** and nothing else, so the phone has to be able to reach it: on the same network (the address of the computer, like
 `http://192.168.1.5:8080`), through a VPN, or at a public address (best with `https`). What an app on the phone cannot do is set up and run the server: that stays in the web, see
 [Administration](../administration/index.md).
 
@@ -38,7 +37,7 @@ Under the parts are the language, **Change password** and **Logout**.
 
 ![The web workspace on a phone with the drawer open](../../images/phone-web-drawer.png)
 
-The foods, recipes, supplements, kitchenware, dashboard, statistics and administration are not in this layout. Use the iPhone app for them, or log in with a window at least as wide as
+The foods, recipes, supplements, kitchenware, dashboard, statistics and administration are not in this layout. Use the iPhone or Android app for them, or log in with a window at least as wide as
 a tablet held upright.
 
 ![The diary in the web workspace on a phone](../../images/phone-web-diary.png)

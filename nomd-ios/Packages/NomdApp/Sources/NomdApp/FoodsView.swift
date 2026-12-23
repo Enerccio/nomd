@@ -452,7 +452,7 @@ struct FoodDetailView: View {
         }
     }
 
-    static let main: Set<String> = ["energy", "protein", "carbs", "fat", "fiber", "sugars", "fat_saturated", "sodium", "salt"]
+    static let main: Set<String> = ["energy", "protein", "carbs", "fat", "fiber", "sugars", "saturated", "sodium"]
 
     private func load() async {
         do {

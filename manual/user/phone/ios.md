@@ -272,4 +272,4 @@ Logging out removes the drafts.
 
 ## Not in the app yet
 
-Voice logging and an Android app.
+Voice logging.

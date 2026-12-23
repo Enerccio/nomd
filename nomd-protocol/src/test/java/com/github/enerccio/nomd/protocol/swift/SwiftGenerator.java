@@ -303,6 +303,11 @@ public final class SwiftGenerator {
 
     /** The name of the schema a {@code $ref} of the schemas folder (or an absolute one of the platform's) names. */
     private String schemaName(String where, String ref) {
+        return schemaName(schemas, where, ref);
+    }
+
+    /** The name of the schema of these that a {@code $ref} names (the Kotlin generator reads them the same way). */
+    public static String schemaName(Map<String, JsonObject> schemas, String where, String ref) {
         if (ref.startsWith(PLATFORM_BASE)) {
             ref = ref.substring(PLATFORM_BASE.length());
         }
@@ -320,7 +325,7 @@ public final class SwiftGenerator {
     // ---------------------------------------------------------------- samples
 
     /** A sample of each object schema of nomd's: every property filled (the platform's are tested by the platform). */
-    static Map<String, String> samples() {
+    public static Map<String, String> samples() {
         try {
             SwiftGenerator generator = new SwiftGenerator(readSchemas());
             Map<String, String> samples = new TreeMap<>();
@@ -476,7 +481,7 @@ public final class SwiftGenerator {
     }
 
     /** {@code device_code}, {@code audio-out}, {@code DEVICE_CODE} to {@code deviceCode}, {@code audioOut}. */
-    static String camel(String value) {
+    public static String camel(String value) {
         String[] words = value.split("[^A-Za-z0-9]+");
         StringBuilder out = new StringBuilder();
         for (String word : words) {
@@ -503,7 +508,7 @@ public final class SwiftGenerator {
     }
 
     /** The schemas of the API by name: nomd's (without its data files) and the platform's login of clients. */
-    static Map<String, JsonObject> readSchemas() throws IOException {
+    public static Map<String, JsonObject> readSchemas() throws IOException {
         Map<String, JsonObject> schemas = new TreeMap<>();
         readSchemas(BASE + "schemas", schemas);
         NOT_API.forEach(schemas::remove);

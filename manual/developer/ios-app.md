@@ -187,4 +187,4 @@ external testers need Apple's beta review, a privacy policy (HealthKit) and a de
 `FakeServer`), `RedirectTests`, `HealthSyncLogicTests`. `NomdProtocol`'s tests are the generated fixtures plus `HandWrittenTests` and
 `RoundTrip`. `NomdApp` has no tests: it is built by the Simulator build. See [Testing](testing.md).
 
-Not built yet: voice logging, the Android app.
+Not built yet: voice logging.

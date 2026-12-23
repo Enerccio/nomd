@@ -22,14 +22,13 @@ only designed, the page says "not built yet".
 
 | Module | What it is |
 |---|---|
-| `nomd-protocol` | the public API: JSON Schemas and `openapi.yaml` in `src/main/resources/nomd-protocol` (the source of truth), the constants of `NomdProtocol`, and the `SwiftGenerator` of the iOS client. Plain Java and Gson |
+| `nomd-protocol` | the public API: JSON Schemas and `openapi.yaml` in `src/main/resources/nomd-protocol` (the source of truth), the constants of `NomdProtocol`, and the `SwiftGenerator` and `KotlinGenerator` of the apps' clients. Plain Java and Gson |
 | `nomd-server` | the application, a WAR: the Vaadin Flow web UI, Spring XML wiring, Hibernate on SQLite with Flyway, the food databases, the diary, the language-model features and the HTTP API. Also the desktop distribution (`src/desktop`, behind the profile `desktop`) |
 | `nomd-ios` | the iOS app (SwiftUI, iOS 17+): XcodeGen project and three Swift packages. In the reactor only with the profile `ios` |
+| `nomd-android` | the Android app (Compose, Android 11+, phones and tablets): three Gradle modules. In the reactor only with the profile `android` |
 | `llm-vaadin-commons/` | a git submodule: the platform (users, permissions, settings, models and inference, prompt templates, resources, backups, OSGi extensions, localization, the HTTP API, the generic UI), plus its `protocol/` module |
 | `llm-vaadin-commons-extensions/` | a git submodule: the platform's extensions (model providers, the prompt history, ...), OSGi bundles |
 | `manual/`, `screenshots/` | this manual and the scripted environment that takes the pictures of the user guide |
-
-`nomd-android` does not exist yet.
 
 ## Where to start
 

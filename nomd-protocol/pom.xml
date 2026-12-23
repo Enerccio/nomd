@@ -36,7 +36,7 @@
       <version>2.10.1</version>
     </dependency>
 
-    <!-- the platform's login of clients (its schemas and AuthProtocol): only the Swift generator uses it -->
+    <!-- the platform's login of clients (its schemas and AuthProtocol): only the Swift and Kotlin generators use it -->
     <dependency>
       <groupId>io.github.enerccio</groupId>
       <artifactId>llm-vaadin-commons-protocol</artifactId>
@@ -122,6 +122,41 @@
                 <configuration>
                   <executable>swift</executable>
                   <commandlineArgs>test --package-path ${swift.package}</commandlineArgs>
+                </configuration>
+              </execution>
+            </executions>
+          </plugin>
+        </plugins>
+      </build>
+    </profile>
+
+    <!-- The Kotlin protocol module of the Android app (nomd-android/protocol), written from the schemas by KotlinGenerator:
+         mvn -Pkotlin process-test-classes -pl nomd-protocol
+         KotlinGeneratorTest fails when the files in Git are stale; Gradle runs the module's own tests (nomd-android). -->
+    <profile>
+      <id>kotlin</id>
+      <properties>
+        <kotlin.module>${project.basedir}/../nomd-android/protocol</kotlin.module>
+      </properties>
+      <build>
+        <plugins>
+          <plugin>
+            <groupId>org.codehaus.mojo</groupId>
+            <artifactId>exec-maven-plugin</artifactId>
+            <version>3.5.0</version>
+            <executions>
+              <execution>
+                <id>kotlin-generate</id>
+                <phase>process-test-classes</phase>
+                <goals>
+                  <goal>java</goal>
+                </goals>
+                <configuration>
+                  <mainClass>com.github.enerccio.nomd.protocol.kotlin.KotlinGenerator</mainClass>
+                  <classpathScope>test</classpathScope>
+                  <arguments>
+                    <argument>${kotlin.module}</argument>
+                  </arguments>
                 </configuration>
               </execution>
             </executions>

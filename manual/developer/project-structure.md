@@ -25,9 +25,10 @@ nomd/
 ├── install-extensions.sh         builds extensions into ~/.nomd/extensions
 ├── llm-vaadin-commons/           submodule: the platform (and its protocol/ module)
 ├── llm-vaadin-commons-extensions/  submodule: the platform's extensions
-├── nomd-protocol/                JSON Schemas, openapi.yaml, SwiftGenerator
+├── nomd-protocol/                JSON Schemas, openapi.yaml, SwiftGenerator, KotlinGenerator
 ├── nomd-server/                  the application (WAR)
 ├── nomd-ios/                     the iOS app
+├── nomd-android/                 the Android app
 ├── manual/                       this manual (Retype)
 ├── screenshots/                  the scripted environment of the user guide's pictures
 ├── tools/                        check_dev_docs.py, retype_build.sh, update-watcher/
@@ -46,6 +47,7 @@ nomd-protocol/src/main/resources/nomd-protocol/
 nomd-protocol/src/main/java/.../protocol/NomdProtocol.java      the constants (VERSION, API, PAIR_SCHEME, RESOURCE_ROOT)
 nomd-protocol/src/test/java/.../protocol/SchemaFilesTest.java   every schema is valid and named after its file
 nomd-protocol/src/test/java/.../protocol/swift/                 SwiftGenerator and SwiftGeneratorTest
+nomd-protocol/src/test/java/.../protocol/kotlin/                KotlinGenerator and KotlinGeneratorTest
 ```
 
 See [HTTP API](api.md).
@@ -117,3 +119,16 @@ nomd-ios/
 ```
 
 See [iOS app](ios-app.md).
+
+## nomd-android
+
+```
+nomd-android/
+    settings.gradle.kts, gradle/libs.versions.toml, gradlew
+    protocol/                     generated from the schemas: never edited
+    client/                       the HTTP client, offline work, the health sync's logic (plain JVM), with tests
+    app/                          the Compose app: core (session, drafts), ui (screens), android (Keystore, Health Connect)
+    pom.xml                       the Maven module that calls Gradle
+```
+
+See [Android app](android-app.md).

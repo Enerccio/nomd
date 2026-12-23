@@ -28,8 +28,8 @@ without the web. An agent uses a part of it through the MCP endpoint (see the en
 - `openapi.yaml`: the routes (OpenAPI 3.1), one entry per route of the `api` package;
 - `schemas/*.schema.json`: one JSON Schema (2020-12) per message, with `$id` `https://enerccio.github.io/nomd/protocol/<Name>.schema.json`.
 
-The schemas are the source of truth. The Swift client is **generated** from them (`SwiftGenerator`, see [iOS app](ios-app.md)); the
-Kotlin client of the Android app will be. `NomdProtocol` (Java) carries the constants: `VERSION` (`0.1`, the same as
+The schemas are the source of truth. The clients' records are **generated** from them: Swift (`SwiftGenerator`, see [iOS app](ios-app.md)) and
+Kotlin (`KotlinGenerator`, see [Android app](android-app.md)). `NomdProtocol` (Java) carries the constants: `VERSION` (`0.1`, the same as
 `info.version` of `openapi.yaml`), `API` (`/api/v1`), `PAIR_SCHEME` (`nomd`) and `RESOURCE_ROOT`. The Java records that follow the
 schemas are not written yet.
 
@@ -37,9 +37,9 @@ Versioning is `major.minor`: a minor version only adds fields and calls, and cli
 version gets a new path.
 
 **Changing the API** means, in this order: the schema (new or changed), `openapi.yaml`, the route in the `api` package, then
-`mvn -Pswift process-test-classes -pl nomd-protocol` to regenerate the Swift package, and a test in `NomdApiTest`.
-`SchemaFilesTest` fails on an invalid schema or one whose `$id` does not match its file; `SwiftGeneratorTest` fails when the
-generated Swift is stale.
+`mvn -Pswift,kotlin process-test-classes -pl nomd-protocol` to regenerate the apps' records, and a test in `NomdApiTest`.
+`SchemaFilesTest` fails on an invalid schema or one whose `$id` does not match its file; `SwiftGeneratorTest` and
+`KotlinGeneratorTest` fail when the generated code is stale.
 
 ## Routes
 

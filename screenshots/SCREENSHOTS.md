@@ -124,6 +124,19 @@ built for the Simulator (CLAUDE.md), against the screenshot server on step `06-u
 Save each with `xcrun simctl io <udid> screenshot out/<name>.png`. The Simulator sometimes drops typed text when a tap and
 typing come together: type a field, look at a screenshot, then go on.
 
+## The Android app
+
+The `android-*` pictures are taken by hand in the Android Emulator (a phone and a 10 to 11-inch tablet held sideways, light theme, English),
+from the debug APK (CLAUDE.md), against the same server on step `06-users`; the emulator reaches it at `10.0.2.2:8189`:
+
+1. The status bar: `adb shell settings put global sysui_demo_allowed 1`, then the broadcasts of `com.android.systemui.demo`
+   (`clock -e hhmm 1700`, `notifications -e visible false`, `battery -e level 100 -e plugged false`).
+2. Log in as `alex`. On the phone `android-diary` (today); on the tablet `android-tablet-diary` (today) and
+   `android-tablet-recipe` (Foods → Recipes → *Vegetable chili* → **Change the ingredients**).
+3. `adb exec-out screencap -p`, scaled to 900 px wide (phone) or 1600 px (tablet).
+
+The app's today is the server's: before **Day starts at** (at night) it is the day before, so take them in the daytime.
+
 ## Rules
 
 * One state per picture: a flow says which step it needs; after a flow fails, restore the step before running it again.

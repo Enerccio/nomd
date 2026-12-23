@@ -7,6 +7,7 @@ covers:
   - nomd-server/pom.xml
   - nomd-protocol/pom.xml
   - nomd-ios/pom.xml
+  - nomd-android/pom.xml
   - CLAUDE.md
   - Dockerfile
   - docker-compose.yml
@@ -50,7 +51,7 @@ Rules for changing a submodule (they are in `CLAUDE.md` too, because other appli
 
 The root POM is `nomd-parent`, the one place with the version (`0.1.0`). Its modules, in order: `llm-vaadin-commons/protocol`
 (the platform's wire format of the login of clients), `llm-vaadin-commons` (the platform), `nomd-protocol`, `nomd-server`,
-`llm-vaadin-commons-extensions`. The profile `ios` adds `nomd-ios`.
+`llm-vaadin-commons-extensions`. The profile `ios` adds `nomd-ios`, `android` adds `nomd-android`.
 
 ```bash
 # the platform (its protocol and its test-jar) and nomd's protocol into ~/.m2, after each submodule bump
@@ -139,6 +140,14 @@ mvn -Pswift,ios verify -pl nomd-ios -am      # the Swift protocol, its tests, `s
 ```
 
 Needs Xcode and `brew install xcodegen`, macOS only. See [iOS app](ios-app.md).
+
+## The Android app
+
+```bash
+mvn -Pkotlin,android verify -pl nomd-android -am      # the Kotlin protocol, the tests on the JVM, the APK
+```
+
+Needs the Android SDK and a JDK 21 for Gradle. See [Android app](android-app.md).
 
 ## The manual
 

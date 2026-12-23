@@ -8,6 +8,8 @@ covers:
   - nomd-protocol/src/test
   - nomd-ios/Packages/NomdClient/Tests
   - nomd-ios/Packages/NomdProtocol/Tests
+  - nomd-android/client/src/test
+  - nomd-android/app/src/test
 verified: d234179
 ---
 
@@ -18,9 +20,10 @@ cd nomd-server
 mvn test -Dvaadin.skip=true                                   # every Java test of the server, without preparing the frontend
 mvn clean test -Dvaadin.skip=true -Dtest=PublicAPISignatureTest
 mvn test -Dtest=LocalizationTest                              # one class
-mvn test -pl nomd-protocol                                    # from the root: SchemaFilesTest, SwiftGeneratorTest
+mvn test -pl nomd-protocol                                    # from the root: SchemaFilesTest, SwiftGeneratorTest, KotlinGeneratorTest
 swift test --package-path nomd-ios/Packages/NomdClient        # the iOS client's tests, on the Mac
 mvn -Pswift test -pl nomd-protocol                            # generate the Swift package, run Java tests, then `swift test` of NomdProtocol
+(cd nomd-android && ./gradlew test)                           # the Android app's protocol, client and logic, on the JVM
 ```
 
 Use `clean` after anything that touches weaving (a new `@Configurable` or `@Extendable` class): see [Architecture](architecture.md).
@@ -73,12 +76,12 @@ silence it. `minimumExtendableClasses()` guards against finding no classes at al
 Every key of `NM_L` has an English text, and every other language has every key with the same placeholders as the English text. See
 [User interface](ui.md).
 
-### SchemaFilesTest and SwiftGeneratorTest (nomd-protocol)
+### SchemaFilesTest, SwiftGeneratorTest and KotlinGeneratorTest (nomd-protocol)
 
 `SchemaFilesTest`: every schema is valid JSON Schema 2020-12 with an `$id` named after its file, and `openapi.yaml` has the version of
 `NomdProtocol.VERSION`. `SwiftGeneratorTest`: the generated Swift package is current (and the generator's samples validate against the
 schemas); when it fails it says to run `mvn -Pswift process-test-classes -pl nomd-protocol`. It is skipped when there is no `nomd-ios`
-folder.
+folder. `KotlinGeneratorTest` does the same for `nomd-android/protocol` (`-Pkotlin`).
 
 ### Opt-in tests with real downloads
 
@@ -94,6 +97,11 @@ Not part of the normal run and never part of the repository's data:
 `swift test` on `NomdClient` (Swift Testing): `NomdClientTests` on `FakeServer` (no network), `RedirectTests`, `HealthSyncLogicTests`.
 `NomdProtocol`'s tests: generated fixtures (`Generated/FixtureTests.swift`) and the hand-written `HandWrittenTests` and `RoundTrip`.
 `NomdApp` is iOS only and has no tests; `mvn -Pswift,ios verify -pl nomd-ios -am` builds it for the Simulator. See [iOS app](ios-app.md).
+
+## Android
+
+`./gradlew test` in `nomd-android`: the generated fixtures, the client on a `FakeServer`, the app's own logic and its texts. See
+[Android app](android-app.md#tests).
 
 ## Rules
 

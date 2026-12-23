@@ -6,7 +6,7 @@ import Foundation
 
 /// Everything the phone's health store has for a window: nomd makes what it has of the source in the window the same (adds, changes, removes; rows of other origins stay).
 public struct HealthSync: Codable, Hashable, Sendable {
-    /// The store; none: apple_health.
+    /// The store: apple_health, health_connect; none: apple_health.
     public var source: String?
     /// The window's start (included), with the phone's offset.
     public var from: String

@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <!--
+    The Android app of nomd, for phones and tablets. The app is Gradle's (Kotlin, the Android Gradle plugin), so this module only
+    calls it. Part of the build only with the root POM's profile `android`, and with `kotlin` for the protocol's Kotlin module
+    (written by nomd-protocol from the schemas):
+
+      mvn -Pkotlin,android verify -pl nomd-android -am
+
+    needs the Android SDK (ANDROID_HOME, or sdk.dir in local.properties) and a JDK 21 that Gradle finds (its toolchain). What it does:
+      nomd-protocol (-Pkotlin)  the Kotlin protocol module from the schemas
+      test                      ./gradlew test: the protocol, the client and the app's own logic, on the JVM
+      package                   ./gradlew assembleDebug: app/build/outputs/apk/debug/nomd-<version>-debug.apk
+    The version is android.versionName and android.versionCode, not the POM's.
+  -->
+  <parent>
+    <groupId>io.github.enerccio</groupId>
+    <artifactId>nomd-parent</artifactId>
+    <version>0.1.0</version>
+  </parent>
+
+  <artifactId>nomd-android</artifactId>
+  <packaging>pom</packaging>
+  <name>nomd-android</name>
+
+  <properties>
+    <android.versionName>0.1.0</android.versionName>
+    <android.versionCode>1</android.versionCode>
+    <gradle.executable>./gradlew</gradle.executable>
+    <skipTests>false</skipTests>
+  </properties>
+
+  <!-- not used by the Kotlin code; it puts this module after nomd-protocol in the reactor, which writes the Kotlin protocol module -->
+  <dependencies>
+    <dependency>
+      <groupId>io.github.enerccio</groupId>
+      <artifactId>nomd-protocol</artifactId>
+      <version>${project.version}</version>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>org.codehaus.mojo</groupId>
+        <artifactId>exec-maven-plugin</artifactId>
+        <version>3.5.0</version>
+        <configuration>
+          <executable>${gradle.executable}</executable>
+          <workingDirectory>${project.basedir}</workingDirectory>
+        </configuration>
+        <executions>
+          <execution>
+            <id>gradle-test</id>
+            <phase>test</phase>
+            <goals>
+              <goal>exec</goal>
+            </goals>
+            <configuration>
+              <skip>${skipTests}</skip>
+              <arguments>
+                <argument>--no-daemon</argument>
+                <argument>test</argument>
+              </arguments>
+            </configuration>
+          </execution>
+          <execution>
+            <id>gradle-assemble</id>
+            <phase>package</phase>
+            <goals>
+              <goal>exec</goal>
+            </goals>
+            <configuration>
+              <arguments>
+                <argument>--no-daemon</argument>
+                <argument>-Pnomd.versionName=${android.versionName}</argument>
+                <argument>-Pnomd.versionCode=${android.versionCode}</argument>
+                <argument>assembleDebug</argument>
+              </arguments>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+    </plugins>
+  </build>
+</project>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- the iOS icon: a leaf on a plate -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="1240" android:viewportHeight="1240">
+    <group android:translateX="108" android:translateY="108">
+        <path android:fillColor="#FFFFFF" android:pathData="M182,512a330,330 0 1,0 660,0a330,330 0 1,0 -660,0z" />
+        <path android:fillColor="#E7F4EB" android:pathData="M262,512a250,250 0 1,0 500,0a250,250 0 1,0 -500,0z" />
+        <path android:fillColor="#2E9E61" android:pathData="M400,634C385,460 470,360 650,374C660,550 570,645 400,634z" />
+        <path android:strokeColor="#E7F4EB" android:strokeWidth="14" android:pathData="M410,624L630,394" />
+    </group>
+</vector>

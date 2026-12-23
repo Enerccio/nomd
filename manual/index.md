@@ -11,7 +11,7 @@ scale, an HTTP API, and logging in plain language with a language model of your 
 with butter"). The name is *nom* + *daemon*.
 
 You run the server yourself, on your own machine or network, in Docker or as a desktop app, and use it in a browser or
-in the iPhone app. Your diary stays on your server; a language model is used only if you set one up, and it can be a
+in the iPhone or Android app. Your diary stays on your server; a language model is used only if you set one up, and it can be a
 local one.
 
 ## Which guide do you need?

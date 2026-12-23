@@ -20,7 +20,8 @@ nomd has four parts.
   computer you sit at.
 - **The phone app** is the second way in. It does everything the web does except administration and a few advanced settings, and
   it is where logging is quick: the barcode scanner, the camera, the weighing calculator. There is an
-  [iPhone app](phone/ios.md) that also reads your measurements, sleep and workouts from [Apple Health](phone/apple-health.md).
+  [iPhone app](phone/ios.md) that also reads your measurements, sleep and workouts from [Apple Health](phone/apple-health.md),
+  and an [Android app](phone/android.md) for phones and tablets that reads them from Health Connect.
 - **Language models** are optional. You give nomd access to one (a local server such as llama.cpp, Ollama or LM Studio, or a
   hosted service), and it can then evaluate your day, answer questions about your diary, and log food from words and photos. nomd
   never takes a nutrient value from a model: the model finds foods in the databases and estimates an amount, and every number
@@ -80,7 +81,7 @@ food database.
 | [Language models](language-models.md) | Connecting and choosing models |
 | [Trash](trash.md) | Restoring what you deleted |
 | [Administration](administration/index.md) | Users, backups, updates and more, for administrators |
-| [The phone app](phone/index.md) | The iPhone app and Apple Health |
+| [The phone app](phone/index.md) | The iPhone and Android apps, Apple Health and Health Connect |
 
 !!!info The diary stays yours
 Nothing leaves your server unless you set up a language model that runs elsewhere, and then only what you ask it about: the day
