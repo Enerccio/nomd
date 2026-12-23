@@ -771,33 +771,31 @@ struct PortionsSection: View {
             ForEach($portions, id: \.key) { $portion in
                 VStack(alignment: .leading) {
                     TextField("Name (1 slice, 1 cup…)", text: $portion.name)
-                    HStack {
-                        if byCount {
-                            Picker("", selection: Binding(get: { portion.servings != nil }, set: { count in
-                                if count {
-                                    portion.servings = portion.servings ?? 4
-                                    portion.grams = nil
-                                } else {
-                                    portion.servings = nil
-                                }
-                            })) {
-                                Text("Grams").tag(false)
-                                Text("Count").tag(true)
-                            }
-                            .pickerStyle(.segmented)
-                            .frame(maxWidth: 160)
-                        }
-                        if perUnit {
-                            // a supplement's portion is so many units, weighing what they do
-                            NumberField(title: "Units", value: Binding(get: { portion.units }, set: {
-                                portion.units = $0
+                    // one below the other: an iPhone SE has no room for both in a row
+                    if byCount {
+                        Picker("", selection: Binding(get: { portion.servings != nil }, set: { count in
+                            if count {
+                                portion.servings = portion.servings ?? 4
                                 portion.grams = nil
-                            }), unit: unit)
-                        } else if portion.servings != nil {
-                            NumberField(title: "Portions in all", value: $portion.servings)
-                        } else {
-                            NumberField(title: "Grams", value: $portion.grams, unit: "g")
+                            } else {
+                                portion.servings = nil
+                            }
+                        })) {
+                            Text("Grams").tag(false)
+                            Text("Count").tag(true)
                         }
+                        .pickerStyle(.segmented)
+                    }
+                    if perUnit {
+                        // a supplement's portion is so many units, weighing what they do
+                        NumberField(title: "Units", value: Binding(get: { portion.units }, set: {
+                            portion.units = $0
+                            portion.grams = nil
+                        }), unit: unit)
+                    } else if portion.servings != nil {
+                        NumberField(title: "Portions in all", value: $portion.servings)
+                    } else {
+                        NumberField(title: "Grams", value: $portion.grams, unit: "g")
                     }
                 }
             }

@@ -199,3 +199,4 @@ is unverified, whatever wrote it.
 | `ba7f25f` |  | `claude-opus-5-6` | yes (auto) |
 | `7d97d35` |  | `claude-opus-5-6` | yes (auto) |
 | `e29d856` |  | `claude-opus-5-6` | yes (auto) |
+| `1da51d4` |  | `claude-opus-5-6` | yes (auto) |

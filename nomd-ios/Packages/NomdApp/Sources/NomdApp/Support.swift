@@ -99,6 +99,17 @@ enum Days {
         return date.formatted(style)
     }
 
+    /// The title for a navigation bar, which is narrow: the year only when it is not this one.
+    static func barTitle(_ day: String, today: String?) -> String {
+        guard let today, day.prefix(4) == today.prefix(4), ![adding(-1, to: today), today, adding(1, to: today)].contains(day),
+              let date = date(day) else {
+            return title(day, today: today)
+        }
+        var style = Date.FormatStyle.dateTime.weekday(.abbreviated).day().month(.abbreviated)
+        style.timeZone = calendar.timeZone
+        return date.formatted(style)
+    }
+
     /// The time now, `08:15`.
     /// Whether the day is after today on this phone: what is logged on it is planned.
     static func isAhead(_ day: String) -> Bool {

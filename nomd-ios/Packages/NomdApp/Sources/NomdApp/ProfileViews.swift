@@ -250,7 +250,7 @@ struct StatisticsView: View {
                 }
                 if let streaks {
                     Section {
-                        HStack {
+                        HStack(alignment: .top) {
                             stat("\(streaks.current)", "days in a row")
                             stat("\(streaks.longest)", "longest run")
                             stat("\(streaks.finished)", "days finished")
@@ -307,7 +307,7 @@ struct StatisticsView: View {
     private func stat(_ value: String, _ label: LocalizedStringKey) -> some View {
         VStack {
             Text(value).font(.title2.bold()).monospacedDigit()
-            Text(label).font(.caption2).foregroundStyle(.secondary)
+            Text(label).font(.caption2).foregroundStyle(.secondary).multilineTextAlignment(.center)
         }
         .frame(maxWidth: .infinity)
     }

@@ -113,20 +113,31 @@ struct DiaryView: View {
             }
             .sheet(isPresented: $picking) {
                 NomdNavigation {
-                    DatePicker("Day", selection: $pickedDate, displayedComponents: .date)
-                        .datePickerStyle(.graphical)
-                        .padding()
-                        .toolbar {
-                            ToolbarItem(placement: .confirmationAction) {
-                                Button("Open") {
-                                    day = Days.local(pickedDate)
-                                    picking = false
-                                }
+                    VStack {
+                        DatePicker("Day", selection: $pickedDate, displayedComponents: .date)
+                            .datePickerStyle(.graphical)
+                        if let diary, diary.day != diary.today {
+                            Button("Today") {
+                                day = diary.today
+                                picking = false
                             }
-                            ToolbarItem(placement: .cancellationAction) { Button("Cancel") { picking = false } }
+                            .buttonStyle(.bordered)
                         }
+                    }
+                    .padding(.horizontal)
+                    .frame(maxHeight: .infinity, alignment: .top)
+                    .toolbar {
+                        ToolbarItem(placement: .confirmationAction) {
+                            Button("Open") {
+                                day = Days.local(pickedDate)
+                                picking = false
+                            }
+                        }
+                        ToolbarItem(placement: .cancellationAction) { Button("Cancel") { picking = false } }
+                    }
                 }
-                .presentationDetents([.medium, .large])
+                // half of a small screen is too low for a month
+                .presentationDetents([.height(520), .large])
             }
             .gesture(DragGesture(minimumDistance: 40).onEnded { drag in
                 guard abs(drag.translation.width) > abs(drag.translation.height) * 2 else { return }
@@ -573,20 +584,30 @@ struct DiaryView: View {
         ToolbarItemGroup(placement: .topBarLeading) {
             Button { move(-1) } label: { Image(systemName: "chevron.left") }
                 .accessibilityLabel("The day before")
+            Button { move(1) } label: { Image(systemName: "chevron.right") }
+                .accessibilityLabel("The day after")
+        }
+        // the day is what the bar must always show, also on the narrowest iPhone (375 points): two buttons on each side
+        // leave it the room, and it opens the calendar itself
+        ToolbarItem(placement: .principal) {
             Button {
                 pickedDate = Days.picker(diary?.day ?? Days.local(Date()))
                 picking = true
-            } label: { Image(systemName: "calendar") }
-                .accessibilityLabel("Another day")
-            Button { sheet = .search } label: { Image(systemName: "magnifyingglass") }
-                .accessibilityLabel("Search the diary")
+            } label: {
+                HStack(spacing: 4) {
+                    Text(diary.map { Days.barTitle($0.day, today: $0.today) } ?? String(localized: "Diary"))
+                        .font(.headline).lineLimit(1).minimumScaleFactor(0.7)
+                    Image(systemName: "chevron.down").font(.caption2.weight(.semibold)).foregroundStyle(.secondary)
+                }
+                .foregroundStyle(Color.primary)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint("Another day")
         }
         ToolbarItemGroup(placement: .topBarTrailing) {
-            if let diary, diary.day != diary.today {
-                Button("Today") { day = diary.today }
-            }
-            Button { move(1) } label: { Image(systemName: "chevron.right") }
-                .accessibilityLabel("The day after")
+            Button { sheet = .search } label: { Image(systemName: "magnifyingglass") }
+                .accessibilityLabel("Search the diary")
             Menu {
                 Button { sheet = .add(group: nil) } label: { Label("Add food", systemImage: "magnifyingglass") }
                 Button { sheet = .assistant(group: nil) } label: { Label("Log by words or photos", systemImage: "sparkles") }
@@ -1213,7 +1234,7 @@ struct BudgetView: View {
                 ProgressView(value: min(budget.eaten, limit), total: limit)
                     .tint(budget.eaten > limit ? .red : .accentColor)
             }
-            HStack {
+            HStack(alignment: .top) {
                 macro("Protein", "protein")
                 macro("Carbs", "carbs")
                 macro("Fat", "fat")
@@ -1259,7 +1280,7 @@ struct BudgetView: View {
                 ProgressView(value: min(amount, goal), total: goal)
                     .tint(high || low ? .orange : .accentColor)
             }
-            Text(name).font(.caption2).foregroundStyle(.secondary)
+            Text(name).font(.caption2).lineLimit(1).minimumScaleFactor(0.6).foregroundStyle(.secondary)
         }
         .frame(maxWidth: .infinity)
     }
@@ -1338,7 +1359,7 @@ struct WaterView: View {
                 Button {
                     add(-water.glass)
                 } label: {
-                    Image(systemName: "minus")
+                    Image(systemName: "minus").waterButton()
                 }
                 .accessibilityLabel(Text("Take off a glass"))
                 .disabled(diary.completed || water.amount <= 0)
@@ -1346,7 +1367,12 @@ struct WaterView: View {
                 Button {
                     add(water.glass)
                 } label: {
-                    Label("+\(Format.number(water.glass, decimals: 0)) ml", systemImage: "drop")
+                    // no Label: a list gives its icon the width of the rows' icon column
+                    HStack(spacing: 6) {
+                        Image(systemName: "drop")
+                        Text("+\(Format.number(water.glass, decimals: 0)) ml").lineLimit(1).minimumScaleFactor(0.7)
+                    }
+                    .waterButton()
                 }
                 .accessibilityLabel(Text("Add a glass"))
                 .disabled(diary.completed)
@@ -1365,7 +1391,7 @@ struct WaterView: View {
                     }
                     .disabled(water.amount <= 0)
                 } label: {
-                    Image(systemName: "chevron.down")
+                    Image(systemName: "chevron.down").waterButton()
                 }
                 .accessibilityLabel(Text("Other amounts"))
                 .disabled(diary.completed)
@@ -1374,7 +1400,7 @@ struct WaterView: View {
                     text = water.amount > 0 ? Format.number(water.amount, decimals: 0) : ""
                     entering = true
                 } label: {
-                    Image(systemName: "pencil")
+                    Image(systemName: "pencil").waterButton()
                 }
                 .accessibilityLabel(Text("Set the amount drunk"))
                 .disabled(diary.completed)
@@ -1406,6 +1432,17 @@ struct WaterView: View {
             Text(changing == false ? LocalizedStringKey("Millilitres to take off this day.") : LocalizedStringKey("Millilitres to add to this day."))
         }
     }
+}
+
+/// The symbols are of different heights, and so would be the buttons around them.
+private struct WaterButtonSize: ViewModifier {
+    @ScaledMetric private var height = 24.0
+
+    func body(content: Content) -> some View { content.frame(minWidth: 20).frame(height: height) }
+}
+
+private extension View {
+    func waterButton() -> some View { modifier(WaterButtonSize()) }
 }
 
 // MARK: editing an entry
