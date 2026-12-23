@@ -17,6 +17,7 @@ struct DiaryView: View {
     @State private var repaying = false
     @State private var repayText = ""
     @State private var picking = false
+    @State private var width: CGFloat = 0
     @State private var pickedDate = Date()
     /// Entries being moved to another meal (an entry, or a group of foods whole) and the meal they are in.
     @State private var moving: (ids: [String], from: String)?
@@ -86,6 +87,12 @@ struct DiaryView: View {
             .navigationTitle(diary.map { Days.title($0.day, today: $0.today) } ?? String(localized: "Diary"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { toolbar }
+            .background {
+                GeometryReader { geometry in
+                    Color.clear.onAppear { width = geometry.size.width }
+                        .onChange(of: geometry.size.width) { _, new in width = new }
+                }
+            }
             .task(id: "\(day ?? "")-\(model.diaryVersion)") { await load() }
             // at the day start of the user's settings a diary on today moves on to the new day
             .task(id: "\(diary?.today ?? "")-\(diary?.dayStart ?? "")") { await waitForDayTurn() }
@@ -579,6 +586,10 @@ struct DiaryView: View {
         return groups
     }
 
+    /// A small iPhone with a zoomed display (320 points): the bar drops the day when its buttons leave too little room, so
+    /// the search moves into the menu there.
+    private var narrow: Bool { width > 0 && width < 360 }
+
     @ToolbarContentBuilder
     private var toolbar: some ToolbarContent {
         ToolbarItemGroup(placement: .topBarLeading) {
@@ -587,8 +598,8 @@ struct DiaryView: View {
             Button { move(1) } label: { Image(systemName: "chevron.right") }
                 .accessibilityLabel("The day after")
         }
-        // the day is what the bar must always show, also on the narrowest iPhone (375 points): two buttons on each side
-        // leave it the room, and it opens the calendar itself
+        // the day is what the bar must always show, also on a small iPhone (375 points): two buttons on each side
+        // leave it the room (one on the right when `narrow`), and it opens the calendar itself
         ToolbarItem(placement: .principal) {
             Button {
                 pickedDate = Days.picker(diary?.day ?? Days.local(Date()))
@@ -597,7 +608,9 @@ struct DiaryView: View {
                 HStack(spacing: 4) {
                     Text(diary.map { Days.barTitle($0.day, today: $0.today) } ?? String(localized: "Diary"))
                         .font(.headline).lineLimit(1).minimumScaleFactor(0.7)
-                    Image(systemName: "chevron.down").font(.caption2.weight(.semibold)).foregroundStyle(.secondary)
+                    if !narrow {
+                        Image(systemName: "chevron.down").font(.caption2.weight(.semibold)).foregroundStyle(.secondary)
+                    }
                 }
                 .foregroundStyle(Color.primary)
                 .contentShape(Rectangle())
@@ -606,17 +619,27 @@ struct DiaryView: View {
             .accessibilityHint("Another day")
         }
         ToolbarItemGroup(placement: .topBarTrailing) {
-            Button { sheet = .search } label: { Image(systemName: "magnifyingglass") }
-                .accessibilityLabel("Search the diary")
-            Menu {
-                Button { sheet = .add(group: nil) } label: { Label("Add food", systemImage: "magnifyingglass") }
-                Button { sheet = .assistant(group: nil) } label: { Label("Log by words or photos", systemImage: "sparkles") }
-                Button { sheet = .exercise(nil) } label: { Label("Add exercise", systemImage: "figure.run") }
-                Button { sheet = .biometric(nil) } label: { Label("Add a measurement", systemImage: "heart.text.square") }
-            } label: {
-                Image(systemName: "plus.circle.fill")
+            if !narrow {
+                Button { sheet = .search } label: { Image(systemName: "magnifyingglass") }
+                    .accessibilityLabel("Search the diary")
             }
-            .disabled(diary?.completed ?? true)
+            let closed = diary?.completed ?? true
+            Menu {
+                Group {
+                    Button { sheet = .add(group: nil) } label: { Label("Add food", systemImage: "fork.knife") }
+                    Button { sheet = .assistant(group: nil) } label: { Label("Log by words or photos", systemImage: "sparkles") }
+                    Button { sheet = .exercise(nil) } label: { Label("Add exercise", systemImage: "figure.run") }
+                    Button { sheet = .biometric(nil) } label: { Label("Add a measurement", systemImage: "heart.text.square") }
+                }
+                .disabled(closed)
+                if narrow {
+                    Divider()
+                    Button { sheet = .search } label: { Label("Search the diary", systemImage: "magnifyingglass") }
+                }
+            } label: {
+                Image(systemName: narrow ? "ellipsis.circle" : "plus.circle.fill")
+            }
+            .disabled(closed && !narrow)
         }
     }
 
@@ -1274,9 +1297,11 @@ struct BudgetView: View {
         let low = target.map { $0.belowNow && ($0.below.map { amount < $0 } ?? false) } ?? false
         return VStack(spacing: 3) {
             Text(Format.number(diary.totals.value(code), decimals: 0) + " g").font(.headline).monospacedDigit()
+                .lineLimit(1).minimumScaleFactor(0.6)
                 .foregroundStyle(high || low ? .orange : .primary)
             if let goal = target?.target, goal > 0 {
-                Text("of \(Format.number(goal, decimals: 0)) g").font(.caption2).monospacedDigit().foregroundStyle(.secondary)
+                Text("of \(Format.number(goal, decimals: 0)) g").font(.caption2).monospacedDigit().lineLimit(1).minimumScaleFactor(0.6)
+                    .foregroundStyle(.secondary)
                 ProgressView(value: min(amount, goal), total: goal)
                     .tint(high || low ? .orange : .accentColor)
             }
