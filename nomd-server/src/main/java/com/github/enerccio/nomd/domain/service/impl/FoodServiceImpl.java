@@ -763,11 +763,12 @@ public class FoodServiceImpl extends ExtendableServiceImpl<Food, FoodRepository>
             }
             return values;
         }
-        for (FoodNutrient row : nutrientRepository.findByFood(food)) {
-            if (row.getNutrient() != null) {
-                values.put(row.getNutrient(), row.getAmount());
+        nutrientRepository.findAmounts(food).forEach((code, amount) -> {
+            Nutrient nutrient = Nutrient.ofCode(code);
+            if (nutrient != null) {
+                values.put(nutrient, amount);
             }
-        }
+        });
         return values;
     }
 
@@ -778,11 +779,11 @@ public class FoodServiceImpl extends ExtendableServiceImpl<Food, FoodRepository>
         if (food == null || food.getId() == null) {
             return values;
         }
-        for (FoodNutrient row : nutrientRepository.findByFood(food)) {
-            if (OwnNutrient.isOwnCode(row.getNutrientCode())) {
-                values.put(row.getNutrientCode(), row.getAmount());
+        nutrientRepository.findAmounts(food).forEach((code, amount) -> {
+            if (OwnNutrient.isOwnCode(code)) {
+                values.put(code, amount);
             }
-        }
+        });
         return values;
     }
 
@@ -1056,6 +1057,7 @@ public class FoodServiceImpl extends ExtendableServiceImpl<Food, FoodRepository>
                 existing.put(row.getNutrient(), row);
             }
         }
+        List<FoodNutrient> changed = new ArrayList<>();
         for (Map.Entry<Nutrient, Double> value : values.entrySet()) {
             if (value.getKey() == null || value.getValue() == null) {
                 continue;
@@ -1066,13 +1068,20 @@ public class FoodServiceImpl extends ExtendableServiceImpl<Food, FoodRepository>
                 row.setFood(food);
                 row.setOwner(food.getOwner());
                 row.setNutrient(value.getKey());
-            } else if (valueSource == null && row.getAmount() == value.getValue()) {
+            } else if (row.getAmount() == value.getValue()
+                    && (valueSource == null || valueSource.equals(row.getValueSource()))) {
                 // the user's edit: a value that did not change keeps where it came from (an estimate stays one)
                 continue;
             }
             row.setAmount(value.getValue());
             row.setValueSource(valueSource);
-            nutrientRepository.save(row);
+            existing.remove(value.getKey());
+            changed.add(row);
+        }
+        nutrientRepository.saveAll(changed);
+        // the rows are not needed any more: a change that computes hundreds of recipes would get slower with each
+        for (FoodNutrient row : existing.values()) {
+            nutrientRepository.evict(row);
         }
     }
 
@@ -1284,7 +1293,8 @@ public class FoodServiceImpl extends ExtendableServiceImpl<Food, FoodRepository>
         }
         checkSharedWrite(current);
         checkOwner(current);
-        RecipeValues computed = computeValues(ingredientRepository.findByRecipe(current), current.getCookedWeight());
+        List<RecipeIngredient> ingredients = ingredientRepository.findByRecipe(current);
+        RecipeValues computed = computeValues(ingredients, current.getCookedWeight());
         current.setRawWeight(computed.rawWeight());
         // the portions by count follow the final weight
         List<Portion> portions = new ArrayList<>();
@@ -1300,10 +1310,14 @@ public class FoodServiceImpl extends ExtendableServiceImpl<Food, FoodRepository>
             for (String code : getOwnValues(saved).keySet()) {
                 own.put(code, null);
             }
-            own.putAll(ownPer100(ingredientRepository.findByRecipe(saved), computed.finalWeight()));
+            own.putAll(ownPer100(ingredients, computed.finalWeight()));
             if (!own.isEmpty()) {
                 writeOwnValues(saved, own);
             }
+        }
+        // written and no longer needed, as the values above
+        for (RecipeIngredient ingredient : ingredients) {
+            ingredientRepository.evict(ingredient);
         }
         return saved;
     }

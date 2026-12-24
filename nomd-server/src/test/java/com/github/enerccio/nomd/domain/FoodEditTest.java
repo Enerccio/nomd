@@ -110,6 +110,41 @@ class FoodEditTest extends NomdTestBase {
         assertThat(foodService.getNutrients(foodService.find(recipe.getId())).get(Nutrient.ENERGY)).isCloseTo(230, within(1e-9));
     }
 
+    /** A recipe that has the food and another recipe with it is computed once, after that recipe. */
+    @Test
+    void aRecipeIsComputedAfterTheRecipesItUses() throws Exception {
+        login();
+        Food bread = bread();
+        Food crumbs = recipeOf("crumbs", bread);
+        Food coating = recipeOf("coating", crumbs);
+        Food dish = recipeOf("dish", bread, crumbs, coating);
+
+        Food edited = foodService.find(bread.getId());
+        Map<Nutrient, Double> values = new EnumMap<>(Nutrient.class);
+        values.put(Nutrient.ENERGY, 310.0);
+        FoodEditService.Saved saved = foodEditService.save(edited, values);
+
+        assertThat(saved.recipesUpdated()).isEqualTo(3);
+        for (Food recipe : List.of(crumbs, coating, dish)) {
+            assertThat(foodService.getNutrients(foodService.find(recipe.getId())).get(Nutrient.ENERGY))
+                    .isCloseTo(310, within(1e-9));
+        }
+    }
+
+    private Food recipeOf(String name, Food... foods) throws Exception {
+        Food recipe = new Food();
+        recipe.setName(uniqueName(name));
+        recipe.setKind(FoodKind.RECIPE);
+        List<RecipeIngredient> ingredients = new java.util.ArrayList<>();
+        for (Food food : foods) {
+            RecipeIngredient ingredient = new RecipeIngredient();
+            ingredient.setFood(food);
+            ingredient.setAmount(100.0);
+            ingredients.add(ingredient);
+        }
+        return foodService.setIngredients(foodService.save(recipe), ingredients);
+    }
+
     @Test
     void aDatabaseFoodIsCopiedIntoTheUsersFoods() throws Exception {
         loginAdmin();

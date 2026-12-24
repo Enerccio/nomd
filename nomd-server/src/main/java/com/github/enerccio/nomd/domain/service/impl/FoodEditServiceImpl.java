@@ -27,6 +27,7 @@ import java.util.EnumMap;
 import java.util.HashSet;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
+import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -114,7 +115,7 @@ public class FoodEditServiceImpl implements FoodEditService {
         int entries = followEntries(saved, changed, false);
         int[] recipes = {0, 0};
         if (valuesChanged || !changed.isEmpty()) {
-            recomputeUsing(saved, changed, false, new HashSet<>(), recipes);
+            recomputeUsing(saved, changed, false, recipes);
         }
         return new Saved(foodService.find(saved.getId()), entries + recipes[1], recipes[0]);
     }
@@ -135,7 +136,7 @@ public class FoodEditServiceImpl implements FoodEditService {
         Set<String> changed = changedPortions(before, saved);
         int entries = followEntries(saved, changed, false);
         int[] recipes = {0, 0};
-        recomputeUsing(saved, changed, false, new HashSet<>(), recipes);
+        recomputeUsing(saved, changed, false, recipes);
         return new Saved(foodService.find(saved.getId()), entries + recipes[1], recipes[0]);
     }
 
@@ -176,7 +177,7 @@ public class FoodEditServiceImpl implements FoodEditService {
         }
         completeCarbs(stored);
         int[] counts = {0, 0};
-        recomputeUsing(stored, Set.of(), stored.isShared(), new HashSet<>(), counts);
+        recomputeUsing(stored, Set.of(), stored.isShared(), counts);
         return counts[0];
     }
 
@@ -194,7 +195,7 @@ public class FoodEditServiceImpl implements FoodEditService {
         foodService.setNutrient(stored, nutrient, amount, valueSource);
         completeCarbs(stored);
         int[] counts = {0, 0};
-        recomputeUsing(stored, Set.of(), stored.isShared(), new HashSet<>(), counts);
+        recomputeUsing(stored, Set.of(), stored.isShared(), counts);
         return counts[0];
     }
 
@@ -222,26 +223,51 @@ public class FoodEditServiceImpl implements FoodEditService {
     }
 
     /**
-     * Computes again the recipes (the user's, or everyone's) using the food that changed, then those using them: a
-     * recipe's portions by count follow its new weight, and so do the diary entries logged in them.
+     * Computes again the recipes (the user's, or everyone's) using the food that changed, and those using them: each once,
+     * after the recipes it uses. A recipe's portions by count follow its new weight, and so do the diary entries logged in
+     * them.
      *
      * @param counts recipes computed, diary entries updated (added to)
      */
-    private void recomputeUsing(Food food, Set<String> changed, boolean everyone, Set<Long> done, int[] counts)
-            throws Exception {
-        for (Long id : foodService.findRecipeIdsUsing(food)) {
+    private void recomputeUsing(Food food, Set<String> changed, boolean everyone, int[] counts) throws Exception {
+        LinkedList<Long> recipes = new LinkedList<>();
+        collectUsing(food, food.getId(), everyone, new HashSet<>(), recipes);
+        // the changed portions of the food and of the recipes computed so far
+        Map<Long, Set<String>> portions = new HashMap<>();
+        portions.put(food.getId(), changed);
+        for (Long id : recipes) {
             Food recipe = foodService.find(id);
-            if (recipe == null || recipe.isDeleted() || recipe.getId().equals(food.getId()) || !done.add(id)
-                    || (!everyone && !ownedByUser(recipe))) {
-                continue;
-            }
             List<Portion> before = recipe.getPortions();
-            Food computed = changed.isEmpty() ? foodService.computeRecipe(recipe)
-                    : foodService.setIngredients(recipe, followIngredients(foodService.getIngredients(recipe), food, changed));
+            List<RecipeIngredient> ingredients = foodService.getIngredients(recipe);
+            boolean follows = false;
+            for (RecipeIngredient ingredient : ingredients) {
+                Set<String> gone = portions.getOrDefault(ingredient.getFood().getId(), Set.of());
+                if (!gone.isEmpty()) {
+                    follows = true;
+                    followIngredient(ingredient, foodService.find(ingredient.getFood().getId()), gone);
+                }
+            }
+            Food computed = follows ? foodService.setIngredients(recipe, ingredients) : foodService.computeRecipe(recipe);
             counts[0]++;
             Set<String> recipeChanged = changedPortions(before, computed);
+            portions.put(id, recipeChanged);
             counts[1] += followEntries(computed, recipeChanged, everyone);
-            recomputeUsing(computed, recipeChanged, everyone, done, counts);
+        }
+    }
+
+    /** Puts the recipes using the food, and those using them, before the ones already in the list: users come after the used. */
+    private void collectUsing(Food food, Long changed, boolean everyone, Set<Long> seen, LinkedList<Long> recipes)
+            throws Exception {
+        for (Long id : foodService.findRecipeIdsUsing(food)) {
+            if (id.equals(changed) || !seen.add(id)) {
+                continue;
+            }
+            Food recipe = foodService.find(id);
+            if (recipe == null || recipe.isDeleted() || (!everyone && !ownedByUser(recipe))) {
+                continue;
+            }
+            collectUsing(recipe, changed, everyone, seen, recipes);
+            recipes.addFirst(id);
         }
     }
 
@@ -262,19 +288,15 @@ public class FoodEditServiceImpl implements FoodEditService {
         entry.setFactor(resolved.factor());
     }
 
-    private static List<RecipeIngredient> followIngredients(List<RecipeIngredient> ingredients, Food food, Set<String> changed) {
-        for (RecipeIngredient ingredient : ingredients) {
-            if (Objects.equals(ingredient.getFood().getId(), food.getId()) && ingredient.getPortion() != null
-                    && changed.contains(ingredient.getPortion())) {
-                Portion portion = food.getPortion(ingredient.getPortion());
-                if (portion == null || portion.grams() == null) {
-                    // the portion is gone: the ingredient stays in grams
-                    ingredient.setPortion(null);
-                    ingredient.setAmount(ingredient.getGrams());
-                }
+    /** An ingredient logged in a portion that is gone stays in grams; in one that changed it follows when it is saved. */
+    private static void followIngredient(RecipeIngredient ingredient, Food food, Set<String> changed) {
+        if (ingredient.getPortion() != null && changed.contains(ingredient.getPortion())) {
+            Portion portion = food.getPortion(ingredient.getPortion());
+            if (portion == null || portion.grams() == null) {
+                ingredient.setPortion(null);
+                ingredient.setAmount(ingredient.getGrams());
             }
         }
-        return ingredients;
     }
 
     @Override
@@ -385,7 +407,7 @@ public class FoodEditServiceImpl implements FoodEditService {
         foodService.moveIngredients(stored, original);
         foodService.delete(stored, false);
         int[] counts = {0, 0};
-        recomputeUsing(original, Set.of(), false, new HashSet<>(), counts);
+        recomputeUsing(original, Set.of(), false, counts);
         return original;
     }
 
@@ -418,7 +440,7 @@ public class FoodEditServiceImpl implements FoodEditService {
         }
         foodService.delete(from, false);
         int[] counts = {0, 0};
-        recomputeUsing(target, Set.of(), false, new HashSet<>(), counts);
+        recomputeUsing(target, Set.of(), false, counts);
         return foodService.find(target.getId());
     }
 
@@ -480,7 +502,7 @@ public class FoodEditServiceImpl implements FoodEditService {
             entries += followEntries(saved, changed, true);
             if (valuesChanged || !changed.isEmpty()) {
                 int[] counts = {0, 0};
-                recomputeUsing(saved, changed, true, new HashSet<>(), counts);
+                recomputeUsing(saved, changed, true, counts);
                 recipes += counts[0];
                 entries += counts[1];
             }
