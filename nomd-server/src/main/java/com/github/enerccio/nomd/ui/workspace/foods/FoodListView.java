@@ -1,5 +1,7 @@
 package com.github.enerccio.nomd.ui.workspace.foods;
 
+import com.github.enerccio.nomd.ui.components.food.OffPhotos;
+import com.github.enerccio.nomd.domain.service.OffPhotoService;
 import java.util.Objects;
 import com.github.enerccio.llm.commons.ui.navigation.PageHistory;
 import com.github.enerccio.llm.commons.domain.traits.*;
@@ -76,6 +78,9 @@ public class FoodListView {
     private FoodService foodService;
 
     @Autowired
+    private OffPhotoService offPhotos;
+
+    @Autowired
     private NutrientEstimateService estimateService;
 
     @Autowired
@@ -136,6 +141,12 @@ public class FoodListView {
         grid = new Grid<>();
         grid.setSizeFull();
         boolean custom = section != FoodSection.FOOD_DATABASE;
+        if (!custom) {
+            grid.addComponentColumn(food -> {
+                Component thumbnail = OffPhotos.thumbnail(offPhotos, food);
+                return thumbnail == null ? new Span() : thumbnail;
+            }).setFlexGrow(0).setWidth("4em");
+        }
         // every column sorts; the database's results are in the order of the best match until one does
         grid.addColumn(food -> food.displayName(loc.getCurrentLanguage().code())).setHeader(loc.getValue(L.LABEL_NAME)).setFlexGrow(4).setResizable(true)
                 .setKey(SORT_NAME).setComparator(byName());

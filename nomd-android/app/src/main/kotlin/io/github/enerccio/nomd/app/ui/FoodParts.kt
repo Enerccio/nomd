@@ -35,10 +35,11 @@ import io.github.enerccio.nomd.protocol.FoodKind
 import io.github.enerccio.nomd.protocol.FoodSummary
 import io.github.enerccio.nomd.protocol.MealGroup
 
-/** A food in a list: its photo, name and what it is. */
+/** A food in a list: its photo, name and what it is; [picked]: the one chosen, its photo larger (a tap shows it whole). */
 @Composable
-fun RowScope.FoodParts(food: FoodSummary, note: String? = null) {
-    if (food.hasPhoto) ServerPhoto(PhotoSource.Food(food.id), 44.dp)
+fun RowScope.FoodParts(food: FoodSummary, note: String? = null, picked: Boolean = false) {
+    if (food.hasPhoto && picked) ZoomablePhoto(PhotoSource.Food(food.id), 72.dp)
+    else if (food.hasPhoto) ServerPhoto(PhotoSource.FoodSmall(food.id), 44.dp)
     Column(Modifier.weight(1f), Arrangement.spacedBy(2.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(food.name, Modifier.weight(1f, false), maxLines = 2, overflow = TextOverflow.Ellipsis)
@@ -49,7 +50,14 @@ fun RowScope.FoodParts(food: FoodSummary, note: String? = null) {
         }
         if (food.subtitle.isNotEmpty()) Text(food.subtitle, style = MaterialTheme.typography.bodySmall, color = secondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
         if (!note.isNullOrEmpty()) Text(note, style = MaterialTheme.typography.bodySmall, color = secondary, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        if (picked && food.photoSource != null) PhotoCredit()
     }
+}
+
+/** Whose a product's photo is, where it is shown large. */
+@Composable
+fun PhotoCredit(modifier: Modifier = Modifier) {
+    Text(stringResource(R.string.photo_credit_off), modifier, style = MaterialTheme.typography.labelSmall, color = secondary)
 }
 
 @Composable

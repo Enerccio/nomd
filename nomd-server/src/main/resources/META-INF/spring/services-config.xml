@@ -278,6 +278,8 @@
     <bean class="com.github.enerccio.nomd.domain.service.impl.TrackingStartServiceImpl" />
     <bean class="com.github.enerccio.nomd.domain.service.impl.StatisticsServiceImpl" />
     <bean id="referenceStore" class="com.github.enerccio.nomd.domain.reference.ReferenceStore" />
+    <bean id="offPhotoCache" class="com.github.enerccio.nomd.domain.reference.OffPhotoCache" />
+    <bean class="com.github.enerccio.nomd.domain.service.impl.OffPhotoServiceImpl" />
     <bean id="activityCatalog" class="com.github.enerccio.nomd.domain.exercise.ActivityCatalog" />
     <bean class="com.github.enerccio.nomd.loc.UserLanguage" />
 

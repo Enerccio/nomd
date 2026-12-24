@@ -305,6 +305,7 @@ public class NomdLocalizationBundleES extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_ESTIMATE_WATER_FIBER_SUGARS, "Agua, fibra y azúcares…");
         setValue(NM_L.LABEL_ESTIMATE_MICRO, "Vitaminas y minerales…");
         setValue(NM_L.LABEL_OFF_SYNC_ENABLED, "Actualizar automáticamente");
+        setValue(NM_L.LABEL_OFF_PHOTOS, "Fotos de los productos");
         setValue(NM_L.LABEL_UPDATE_NOW, "Actualizar ahora");
         setValue(NM_L.LABEL_CUSTOM_INSTRUCTIONS, "Tus instrucciones al asistente");
         setValue(NM_L.LABEL_BLOODWORK, "Análisis de sangre");
@@ -1074,6 +1075,9 @@ public class NomdLocalizationBundleES extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_OFF_SYNC_SAVED, "Calendario de actualización guardado.");
         setValue(NM_L.MSG_OFF_SYNC_STARTED, "Comprobando la exportación…");
         setValue(NM_L.MSG_OFF_SYNC_DOWNLOADING, "Descargando la exportación: %d de %d MB");
+        setValue(NM_L.MSG_OFF_PHOTOS_HINT, "El servidor obtiene las fotos de un producto de Open Food Facts la primera vez que se muestran y guarda una copia: hasta 500 MB de miniaturas y 2 GB de fotos; las que llevan más tiempo sin usarse se eliminan primero. Open Food Facts ve qué productos pide el servidor. La ubicación de las fotos viene con la importación. Al desactivarlo se eliminan las copias.");
+        setValue(NM_L.MSG_OFF_PHOTOS_KEPT, "Guardadas: %d miniaturas (%d MB) y %d fotos (%d MB).");
+        setValue(NM_L.MSG_OFF_PHOTO_CREDIT, "Fotos: Open Food Facts, CC BY-SA");
         setValue(NM_L.MSG_CUSTOM_INSTRUCTIONS_HINT, "Lo que el asistente debe saber o hacer siempre, con tus palabras (por ejemplo: soy vegetariano; entreno para un maratón; responde brevemente). Entran en los prompts de sistema del diario y de los resúmenes como {{customInstructions}}, aparte de los prompts, así que se mantienen cuando se actualizan los prompts de nomd.");
         setValue(NM_L.MSG_BLOODWORK_HINT, "Tus análisis de sangre: un informe por cada extracción, con sus resultados y los rangos de referencia del laboratorio. Escríbelo o deja que el modelo de lenguaje lea el PDF o las fotos del laboratorio.");
         setValue(NM_L.MSG_NO_LAB_REPORTS, "Aún no hay análisis de sangre.");

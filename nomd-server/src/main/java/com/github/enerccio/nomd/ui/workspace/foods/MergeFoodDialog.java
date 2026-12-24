@@ -1,5 +1,7 @@
 package com.github.enerccio.nomd.ui.workspace.foods;
 
+import com.github.enerccio.nomd.ui.components.food.OffPhotos;
+import com.github.enerccio.nomd.domain.service.OffPhotoService;
 import com.github.enerccio.llm.commons.ui.widgets.DialogShortcuts;
 import com.github.enerccio.llm.commons.loc.L;
 import com.github.enerccio.llm.commons.loc.Localization;
@@ -35,6 +37,9 @@ public class MergeFoodDialog extends Dialog {
     private FoodService foodService;
 
     @Autowired
+    private OffPhotoService offPhotos;
+
+    @Autowired
     private FoodEditService foodEditService;
 
     private final Food food;
@@ -53,6 +58,7 @@ public class MergeFoodDialog extends Dialog {
         target.setLabel(loc.getValue(NM_L.LABEL_MERGE_INTO));
         target.setItems(query -> find(query.getFilter().orElse(""), query.getOffset(), query.getLimit()));
         target.setItemLabelGenerator(this::label);
+        target.setRenderer(OffPhotos.renderer(offPhotos, this::label));
         target.setWidthFull();
         target.addValueChangeListener(e -> merge.setEnabled(e.getValue() != null));
         add(target);

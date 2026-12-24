@@ -1,5 +1,7 @@
 package com.github.enerccio.nomd.ui.workspace.parts;
 
+import com.github.enerccio.nomd.ui.components.food.OffPhotos;
+import com.github.enerccio.nomd.domain.service.OffPhotoService;
 import com.github.enerccio.llm.commons.domain.traits.*;
 import com.github.enerccio.llm.commons.loc.L;
 import com.github.enerccio.llm.commons.loc.Localization;
@@ -87,6 +89,9 @@ public class SupplementsPart implements WorkspaceComponent {
 
     @Autowired
     private FoodService foodService;
+
+    @Autowired
+    private OffPhotoService offPhotos;
 
     private final Workspace workspace;
     private final Grid<SupplementStack> stacks = new Grid<>();
@@ -178,6 +183,7 @@ public class SupplementsPart implements WorkspaceComponent {
         add.setPlaceholder(loc.getValue(NM_L.LABEL_ADD_ITEM));
         add.setPrefixComponent(VaadinIcon.PLUS.create());
         add.setItemLabelGenerator(this::searchLabel);
+        add.setRenderer(OffPhotos.renderer(offPhotos, this::searchLabel));
         add.setItems(query -> find(query.getFilter().orElse(""), query.getOffset(), query.getLimit()));
         add.addValueChangeListener(e -> {
             if (e.isFromClient() && e.getValue() != null) {

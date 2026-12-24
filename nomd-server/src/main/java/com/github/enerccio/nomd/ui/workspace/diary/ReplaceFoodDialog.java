@@ -1,5 +1,7 @@
 package com.github.enerccio.nomd.ui.workspace.diary;
 
+import com.github.enerccio.nomd.ui.components.food.OffPhotos;
+import com.github.enerccio.nomd.domain.service.OffPhotoService;
 import com.github.enerccio.llm.commons.loc.L;
 import com.github.enerccio.llm.commons.loc.Localization;
 import com.github.enerccio.llm.commons.ui.widgets.DialogShortcuts;
@@ -31,6 +33,9 @@ public class ReplaceFoodDialog extends Dialog {
     @Autowired
     private FoodService foodService;
 
+    @Autowired
+    private OffPhotoService offPhotos;
+
     private final ComboBox<Food> search = new ComboBox<>();
     private final Consumer<Food> onPicked;
 
@@ -46,6 +51,7 @@ public class ReplaceFoodDialog extends Dialog {
         search.setLabel(loc.getValue(NM_L.LABEL_FOOD));
         search.setWidthFull();
         search.setItemLabelGenerator(this::label);
+        search.setRenderer(OffPhotos.renderer(offPhotos, this::label));
         search.setItems(query -> find(query.getFilter().orElse(""), query.getOffset(), query.getLimit()));
         add(new Paragraph(count == 1 ? loc.getValue(NM_L.MSG_REPLACE_FOOD_HINT_ONE)
                 : String.format(loc.getLocale(), loc.getValue(NM_L.MSG_REPLACE_FOOD_HINT), count)), search);

@@ -637,4 +637,6 @@
     <string name="your_pots_pans_bowls_and_boxes_with_their">Vos casseroles, poêles, bols et boîtes avec leur poids à vide : une recette peut ensuite être pesée dans l\'un d\'eux.</string>
     <string name="your_usual_adds_eaten_on_days">Votre quantité habituelle %1$s apporte %2$s %3$s (mangé %4$d jours)</string>
     <string name="z_to_a">De Z à A</string>
+    <string name="nutrition_label">Étiquette nutritionnelle</string>
+    <string name="photo_credit_off">Photos : Open Food Facts, CC BY-SA</string>
 </resources>

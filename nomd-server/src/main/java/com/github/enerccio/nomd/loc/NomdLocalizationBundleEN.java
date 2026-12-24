@@ -304,6 +304,7 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_ESTIMATE_WATER_FIBER_SUGARS, "Water, fiber and sugars…");
         setValue(NM_L.LABEL_ESTIMATE_MICRO, "Vitamins and minerals…");
         setValue(NM_L.LABEL_OFF_SYNC_ENABLED, "Update automatically");
+        setValue(NM_L.LABEL_OFF_PHOTOS, "Photos of products");
         setValue(NM_L.LABEL_UPDATE_NOW, "Update now");
         setValue(NM_L.LABEL_CUSTOM_INSTRUCTIONS, "Your instructions to the assistant");
         setValue(NM_L.LABEL_BLOODWORK, "Bloodwork");
@@ -1073,6 +1074,9 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_OFF_SYNC_SAVED, "Update schedule saved.");
         setValue(NM_L.MSG_OFF_SYNC_STARTED, "Checking the export…");
         setValue(NM_L.MSG_OFF_SYNC_DOWNLOADING, "Downloading the export: %d of %d MB");
+        setValue(NM_L.MSG_OFF_PHOTOS_HINT, "The server fetches a product's photos from Open Food Facts the first time they are shown and keeps a copy: up to 500 MB of thumbnails and 2 GB of photos, those used the longest ago go first. Open Food Facts sees which products the server asks for. Where the photos are comes with the import. Off removes the copies.");
+        setValue(NM_L.MSG_OFF_PHOTOS_KEPT, "Kept: %d thumbnails (%d MB) and %d photos (%d MB).");
+        setValue(NM_L.MSG_OFF_PHOTO_CREDIT, "Photos: Open Food Facts, CC BY-SA");
         setValue(NM_L.MSG_CUSTOM_INSTRUCTIONS_HINT, "What the assistant should always know or do, in your words (for example: I am vegetarian; I train for a marathon; answer briefly). They go into the system prompts of the diary and the reviews as {{customInstructions}}, apart from the prompts, so they stay when nomd's prompts are updated.");
         setValue(NM_L.MSG_BLOODWORK_HINT, "Your blood tests: a report for each blood draw, with its results and the lab's reference ranges. Type one in, or let the language model read the lab's PDF or photos.");
         setValue(NM_L.MSG_NO_LAB_REPORTS, "No blood tests yet.");

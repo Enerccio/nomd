@@ -637,4 +637,6 @@
     <string name="your_pots_pans_bowls_and_boxes_with_their">냄비, 팬, 그릇, 용기와 각각의 빈 무게입니다. 이렇게 등록하면 레시피를 그 안에서 바로 측정할 수 있습니다.</string>
     <string name="your_usual_adds_eaten_on_days">평소 양 %1$s로 %2$s %3$s 추가 (%4$d일 먹음)</string>
     <string name="z_to_a">역순</string>
+    <string name="nutrition_label">영양 성분표</string>
+    <string name="photo_credit_off">사진: Open Food Facts, CC BY-SA</string>
 </resources>

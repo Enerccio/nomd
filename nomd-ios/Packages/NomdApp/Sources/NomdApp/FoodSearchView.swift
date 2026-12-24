@@ -235,7 +235,7 @@ struct FoodRow: View {
     var body: some View {
         HStack {
             if food.hasPhoto {
-                ServerPhoto(source: .food(food.id), size: 40)
+                ServerPhoto(source: .foodSmall(food.id), size: 40)
             }
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 4) {
@@ -286,10 +286,11 @@ struct AddEntryView: View {
             Form {
                 Section {
                     HStack {
-                        if food.hasPhoto { ServerPhoto(source: .food(food.id), size: 56) }
+                        if food.hasPhoto { ZoomablePhoto(source: .food(food.id), size: 72) }
                         VStack(alignment: .leading) {
                             Text(food.name).font(.headline)
                             Text(food.subtitle).font(.caption).foregroundStyle(.secondary)
+                            if food.photoSource != nil { PhotoCredit() }
                         }
                     }
                     NavigationLink("Values and details") { FoodDetailView(id: food.id) }

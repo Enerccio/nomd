@@ -637,4 +637,6 @@
     <string name="your_pots_pans_bowls_and_boxes_with_their">Le tue pentole, padelle, ciotole e contenitori con i loro pesi a vuoto: così una ricetta può essere pesata in uno di essi.</string>
     <string name="your_usual_adds_eaten_on_days">La tua quantità abituale %1$s aggiunge %2$s %3$s (mangiato in %4$d giorni)</string>
     <string name="z_to_a">Dalla Z alla A</string>
+    <string name="nutrition_label">Etichetta nutrizionale</string>
+    <string name="photo_credit_off">Foto: Open Food Facts, CC BY-SA</string>
 </resources>

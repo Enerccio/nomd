@@ -22,6 +22,7 @@ the best matches of all the databases at once, at most 200.
 
 | Column | What it shows |
 |---|---|
+| (the first one) | a small photo of the product, when Open Food Facts has one |
 | **Name** | the food's name. In the language of your interface when the administrator translated the names (see below), else as the database has it |
 | **Source** | which database the food is from, by its short name (`usda-sr-legacy`, `bls`, `off` for Open Food Facts...) |
 | **Brand** | the brand, for packaged products |
@@ -47,6 +48,16 @@ the product's name does not have ("emma high protein pancake" for a mix named on
 leave the list empty. When not even that finds anything, it shows the foods with any of the words, the best first.
 
 Type a barcode (the 8 to 14 digits under the stripes) to find the product with it.
+
+### Photos of products
+
+A product of Open Food Facts shows the photo of its package: small in this list and in every search for a food, larger when you pick it
+to log it, and on its own page. There a click shows it large, with the photo of the **nutrition table** beside it when there is one, so you can
+compare the values with the package. They are the volunteers' photos (*Photos: Open Food Facts, CC BY-SA*), so some are blurred or
+of an older package.
+
+Your own version of a product and a duplicate of it show them too, until you add a photo of your own. The administrator can turn the
+photos off.
 
 ### Translated names
 

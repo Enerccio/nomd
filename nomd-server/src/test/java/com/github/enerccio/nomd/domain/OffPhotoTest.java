@@ -1,6 +1,14 @@
 package com.github.enerccio.nomd.domain;
 
-import com.github.enerccio.nomd.NomdTestBase;
+import com.github.enerccio.llm.commons.domain.security.service.ApiKeyService;
+import com.github.enerccio.llm.commons.domain.security.model.ApiScope;
+import com.github.enerccio.llm.commons.api.ApiResponse;
+import com.github.enerccio.llm.commons.api.ApiRequest;
+import com.github.enerccio.llm.commons.api.ApiDispatcher;
+import java.util.Set;
+import java.util.Map;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import com.github.enerccio.nomd.domain.collections.FoodDatabase;
 import com.github.enerccio.nomd.domain.collections.FoodSources;
 import com.github.enerccio.nomd.domain.model.impl.Food;
@@ -12,6 +20,7 @@ import com.github.enerccio.nomd.domain.service.FoodEditService;
 import com.github.enerccio.nomd.domain.service.FoodService;
 import com.github.enerccio.nomd.domain.service.OffPhotoService;
 import com.github.enerccio.nomd.domain.service.impl.OffPhotoServiceImpl;
+import com.github.enerccio.nomd.test.NomdTestBase;
 import com.sun.net.httpserver.HttpServer;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -47,8 +56,15 @@ class OffPhotoTest extends NomdTestBase {
     @Autowired
     private FoodEditService foodEditService;
 
+    @Autowired
+    private ApiDispatcher dispatcher;
+    @Autowired
+    private ApiKeyService apiKeyService;
+
     @TempDir
     Path dir;
+
+    private String token;
 
     private HttpServer server;
     private final List<String> asked = new CopyOnWriteArrayList<>();
@@ -120,6 +136,41 @@ class OffPhotoTest extends NomdTestBase {
             photos.setEnabled(true);
         }
         assertThat(photos.find(muesli)).isNotNull();
+    }
+
+    @Test
+    void theApiGivesThePhotosAndSaysWhoseTheyAre() throws Exception {
+        loginAdmin();
+        Path file = Files.writeString(dir.resolve("export.csv"), String.join("\n",
+                "code\tproduct_name\tenergy-kcal_100g\timage_url\timage_nutrition_url",
+                "0099000000055\tTest crackers\t400\t" + URL + "front_en.21.400.jpg\t" + URL + "nutrition_en.22.400.jpg",
+                "0099000000062\tTest rusks\t390\t\t") + "\n");
+        importService.importFile(FoodDatabase.OPEN_FOOD_FACTS, file, null);
+
+        JsonObject crackers = JsonParser.parseString(get("/foods/off:0099000000055", Map.of()).bodyText()).getAsJsonObject();
+        assertThat(crackers.get("hasPhoto").getAsBoolean()).isTrue();
+        assertThat(crackers.get("photoSource").getAsString()).isEqualTo("off");
+        assertThat(crackers.get("hasLabelPhoto").getAsBoolean()).isTrue();
+        ApiResponse small = get("/foods/off:0099000000055/photo", Map.of("size", "small"));
+        assertThat(small.status()).isEqualTo(200);
+        assertThat(small.contentType()).isEqualTo("image/jpeg");
+        assertThat(get("/foods/off:0099000000055/photo", Map.of()).body()).isEqualTo(photo(100));
+        assertThat(get("/foods/off:0099000000055/label-photo", Map.of()).body()).isEqualTo(photo(100));
+        assertThat(asked).containsExactly(FOLDER + "front_en.21.200.jpg", FOLDER + "front_en.21.400.jpg",
+                FOLDER + "nutrition_en.22.400.jpg");
+
+        JsonObject rusks = JsonParser.parseString(get("/foods/off:0099000000062", Map.of()).bodyText()).getAsJsonObject();
+        assertThat(rusks.get("hasPhoto").getAsBoolean()).isFalse();
+        assertThat(rusks.has("photoSource")).isFalse();
+        assertThat(get("/foods/off:0099000000062/photo", Map.of()).status()).isEqualTo(404);
+        assertThat(get("/foods/off:0099000000062/label-photo", Map.of()).status()).isEqualTo(404);
+    }
+
+    private ApiResponse get(String path, Map<String, String> query) throws Exception {
+        if (token == null) {
+            token = apiKeyService.create(uniqueName("key"), Set.of(ApiScope.WRITE), null).token();
+        }
+        return dispatcher.handle(new ApiRequest("GET", ApiDispatcher.PREFIX + path, query, "Bearer " + token, null));
     }
 
     @Test

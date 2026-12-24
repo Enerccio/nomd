@@ -38,6 +38,8 @@ public struct FoodSummary: Codable, Hashable, Sendable {
     public var lastPortion: String?
     /// Whether GET /foods/{food}/photo has one.
     public var hasPhoto: Bool
+    /// Whose photo it is when it is not the user's own: off is Open Food Facts (CC BY-SA: name Open Food Facts where it is shown). The user's own photo comes first.
+    public var photoSource: String?
     public var category: String?
     /// The user's notes of their own food.
     public var notes: String?
@@ -48,7 +50,7 @@ public struct FoodSummary: Codable, Hashable, Sendable {
     /// The user's recipe in storage, when it is stored.
     public var storage: Storage?
 
-    public init(id: String, name: String, brand: String? = nil, kind: FoodKind, own: Bool, perUnit: Bool, unitName: String? = nil, unitGrams: Double? = nil, source: String? = nil, energy: Double? = nil, protein: Double? = nil, carbs: Double? = nil, fat: Double? = nil, portions: [Portion], defaultPortion: String? = nil, lastAmount: Double? = nil, lastPortion: String? = nil, hasPhoto: Bool, category: String? = nil, notes: String? = nil, created: String? = nil, modified: String? = nil, storage: Storage? = nil) {
+    public init(id: String, name: String, brand: String? = nil, kind: FoodKind, own: Bool, perUnit: Bool, unitName: String? = nil, unitGrams: Double? = nil, source: String? = nil, energy: Double? = nil, protein: Double? = nil, carbs: Double? = nil, fat: Double? = nil, portions: [Portion], defaultPortion: String? = nil, lastAmount: Double? = nil, lastPortion: String? = nil, hasPhoto: Bool, photoSource: String? = nil, category: String? = nil, notes: String? = nil, created: String? = nil, modified: String? = nil, storage: Storage? = nil) {
         self.id = id
         self.name = name
         self.brand = brand
@@ -67,6 +69,7 @@ public struct FoodSummary: Codable, Hashable, Sendable {
         self.lastAmount = lastAmount
         self.lastPortion = lastPortion
         self.hasPhoto = hasPhoto
+        self.photoSource = photoSource
         self.category = category
         self.notes = notes
         self.created = created

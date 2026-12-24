@@ -53,7 +53,7 @@ val Food.summary: FoodSummary
     get() = FoodSummary(
         id = id, name = name, brand = brand, kind = kind, own = own, perUnit = perUnit, unitName = unitName, unitGrams = unitGrams, source = source,
         energy = energy, protein = protein, carbs = carbs, fat = fat, portions = portions, defaultPortion = defaultPortion,
-        lastAmount = lastAmount, lastPortion = lastPortion, hasPhoto = hasPhoto, storage = storage,
+        lastAmount = lastAmount, lastPortion = lastPortion, hasPhoto = hasPhoto, photoSource = photoSource, storage = storage,
     )
 
 /** "2 × 1 piece (100 g)", "150 g", "1 tablet". */

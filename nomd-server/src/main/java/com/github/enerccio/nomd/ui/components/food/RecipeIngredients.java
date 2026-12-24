@@ -1,5 +1,6 @@
 package com.github.enerccio.nomd.ui.components.food;
 
+import com.github.enerccio.nomd.domain.service.OffPhotoService;
 import com.vaadin.flow.data.renderer.ComponentRenderer;
 import com.github.enerccio.nomd.ui.components.CookwarePhotos;
 import com.github.enerccio.llm.commons.domain.traits.*;
@@ -64,6 +65,9 @@ public class RecipeIngredients extends Div {
 
     @Autowired
     private FoodService foodService;
+
+    @Autowired
+    private OffPhotoService offPhotos;
 
     @Autowired
     private CookwareService cookwareService;
@@ -609,6 +613,7 @@ public class RecipeIngredients extends Div {
         box.setPrefixComponent(VaadinIcon.PLUS.create());
         box.addClassName(NomdCssStyles.RECIPE_INGREDIENT_SEARCH);
         box.setItemLabelGenerator(this::searchLabel);
+        box.setRenderer(OffPhotos.renderer(offPhotos, this::searchLabel));
         box.setItems(query -> find(query.getFilter().orElse(""), query.getOffset(), query.getLimit()));
         box.addValueChangeListener(e -> {
             if (e.isFromClient() && e.getValue() != null) {

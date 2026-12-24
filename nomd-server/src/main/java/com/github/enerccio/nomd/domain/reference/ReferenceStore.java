@@ -70,6 +70,13 @@ public class ReferenceStore implements DisposableBean {
     /** Whether a source's file has the translation tables (files built before them do not). */
     private final Map<String, Boolean> translated = new HashMap<>();
 
+    /** Whether a source's file has the columns of the photos (files built before them do not). */
+    private final Map<String, Boolean> pictured = new HashMap<>();
+
+    /** Where a product's photos are: its own and its nutrition table's (each {@code null} when there is none). */
+    public record Photos(String photo, String labelPhoto) {
+    }
+
     /** A food's name to translate: its row in the file, its id in the source and its name. */
     public record Name(long id, String sourceId, String name) {
     }
@@ -218,6 +225,42 @@ public class ReferenceStore implements DisposableBean {
         }
     }
 
+    /** The photos of the source's food, {@code null} when it has none (or the file was built before they were read). */
+    public synchronized Photos photos(String source, String sourceId) throws Exception {
+        if (source == null || sourceId == null || !hasFile(source) || !hasPhotos(source)) {
+            return null;
+        }
+        try (PreparedStatement ps = reader(source).prepareStatement("SELECT photo, label_photo FROM food WHERE source_id = ?")) {
+            ps.setString(1, sourceId);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (!rs.next() || rs.getString(1) == null) {
+                    return null;
+                }
+                String photo = rs.getString(1);
+                String label = rs.getString(2);
+                return new Photos(photo, label == null ? null : photo.substring(0, photo.lastIndexOf('/') + 1) + label);
+            }
+        }
+    }
+
+    /** Whether the source's file has where the photos are: one written before they were read has not. */
+    public synchronized boolean knowsPhotos(String source) throws Exception {
+        return hasFile(source) && hasPhotos(source);
+    }
+
+    private boolean hasPhotos(String source) throws Exception {
+        Boolean has = pictured.get(source);
+        if (has == null) {
+            try (PreparedStatement ps = reader(source).prepareStatement(
+                    "SELECT 1 FROM pragma_table_info('food') WHERE name = 'label_photo'");
+                 ResultSet rs = ps.executeQuery()) {
+                has = rs.next();
+            }
+            pictured.put(source, has);
+        }
+        return has;
+    }
+
     /** How many foods each source's file has. */
     public synchronized Map<String, Long> counts() throws Exception {
         Map<String, Long> counts = new TreeMap<>();
@@ -233,6 +276,7 @@ public class ReferenceStore implements DisposableBean {
     public synchronized void delete(String source) throws IOException {
         closeReader(source);
         translated.remove(source);
+        pictured.remove(source);
         Files.deleteIfExists(file(source));
     }
 
@@ -466,7 +510,8 @@ public class ReferenceStore implements DisposableBean {
                     columns.append(", \"").append(nutrient.getCode()).append("\" REAL");
                 }
                 st.execute("CREATE TABLE food (id INTEGER PRIMARY KEY, source_id TEXT NOT NULL UNIQUE, name TEXT NOT NULL,"
-                        + " brand TEXT, aliases TEXT, category TEXT, url TEXT, portions TEXT, barcodes TEXT" + columns + ")");
+                        + " brand TEXT, aliases TEXT, category TEXT, url TEXT, portions TEXT, barcodes TEXT, photo TEXT,"
+                        + " label_photo TEXT" + columns + ")");
                 st.execute("CREATE TABLE barcode (code TEXT NOT NULL, food_id INTEGER NOT NULL)");
                 st.execute("CREATE VIRTUAL TABLE food_fts USING fts5 (name, rest, content = '',"
                         + " tokenize = 'unicode61 remove_diacritics 2')");
@@ -476,8 +521,9 @@ public class ReferenceStore implements DisposableBean {
                 }
             }
             connection.setAutoCommit(false);
-            StringBuilder names = new StringBuilder("source_id, name, brand, aliases, category, url, portions, barcodes");
-            StringBuilder marks = new StringBuilder("?, ?, ?, ?, ?, ?, ?, ?");
+            StringBuilder names = new StringBuilder("source_id, name, brand, aliases, category, url, portions, barcodes, photo,"
+                    + " label_photo");
+            StringBuilder marks = new StringBuilder("?, ?, ?, ?, ?, ?, ?, ?, ?, ?");
             for (Nutrient nutrient : Nutrient.values()) {
                 names.append(", \"").append(nutrient.getCode()).append('"');
                 marks.append(", ?");
@@ -501,7 +547,9 @@ public class ReferenceStore implements DisposableBean {
             insertFood.setString(6, food.sourceUrl());
             insertFood.setString(7, JsonLists.write(food.portions()));
             insertFood.setString(8, food.barcodes().isEmpty() ? null : String.join(" ", food.barcodes()));
-            int i = 9;
+            insertFood.setString(9, food.photo());
+            insertFood.setString(10, food.labelPhoto());
+            int i = 11;
             for (Nutrient nutrient : Nutrient.values()) {
                 Double value = food.values().get(nutrient);
                 if (value == null) {
@@ -600,6 +648,7 @@ public class ReferenceStore implements DisposableBean {
             synchronized (ReferenceStore.this) {
                 closeReader(source);
                 translated.remove(source);
+                pictured.remove(source);
                 Files.move(building, file(source), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
             }
             done = true;

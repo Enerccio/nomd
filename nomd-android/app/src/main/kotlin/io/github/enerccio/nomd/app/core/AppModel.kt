@@ -388,6 +388,16 @@ sealed interface PhotoSource {
         override suspend fun load(client: NomdClient) = client.foodPhoto(id)
     }
 
+    /** A food's photo for a list: the thumbnail of a product's. */
+    data class FoodSmall(val id: String) : PhotoSource {
+        override suspend fun load(client: NomdClient) = client.foodPhoto(id, small = true)
+    }
+
+    /** The photo of a product's nutrition table. */
+    data class FoodLabel(val id: String) : PhotoSource {
+        override suspend fun load(client: NomdClient) = client.foodLabelPhoto(id)
+    }
+
     /** One of a food's photos. */
     data class FoodPhoto(val id: String, val photo: String) : PhotoSource {
         override suspend fun load(client: NomdClient) = client.foodPhoto(id, photo)

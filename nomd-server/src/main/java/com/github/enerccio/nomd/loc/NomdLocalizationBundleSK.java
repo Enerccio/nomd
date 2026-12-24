@@ -305,6 +305,7 @@ public class NomdLocalizationBundleSK extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_ESTIMATE_WATER_FIBER_SUGARS, "Voda, vláknina a cukry…");
         setValue(NM_L.LABEL_ESTIMATE_MICRO, "Vitamíny a minerály…");
         setValue(NM_L.LABEL_OFF_SYNC_ENABLED, "Aktualizovať automaticky");
+        setValue(NM_L.LABEL_OFF_PHOTOS, "Fotky výrobkov");
         setValue(NM_L.LABEL_UPDATE_NOW, "Aktualizovať teraz");
         setValue(NM_L.LABEL_CUSTOM_INSTRUCTIONS, "Vaše pokyny pre asistenta");
         setValue(NM_L.LABEL_BLOODWORK, "Krvné testy");
@@ -1074,6 +1075,9 @@ public class NomdLocalizationBundleSK extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_OFF_SYNC_SAVED, "Plán aktualizácií uložený.");
         setValue(NM_L.MSG_OFF_SYNC_STARTED, "Kontroluje sa export…");
         setValue(NM_L.MSG_OFF_SYNC_DOWNLOADING, "Sťahuje sa export: %d z %d MB");
+        setValue(NM_L.MSG_OFF_PHOTOS_HINT, "Server stiahne fotky výrobku z Open Food Facts, keď sa prvýkrát zobrazia, a nechá si kópiu: najviac 500 MB náhľadov a 2 GB fotiek, najdlhšie nepoužité sa odstránia prvé. Open Food Facts vidí, na ktoré výrobky sa server pýta. Kde fotky sú, príde s importom. Vypnutie kópie odstráni.");
+        setValue(NM_L.MSG_OFF_PHOTOS_KEPT, "Uložené: náhľady: %d (%d MB), fotky: %d (%d MB).");
+        setValue(NM_L.MSG_OFF_PHOTO_CREDIT, "Fotky: Open Food Facts, CC BY-SA");
         setValue(NM_L.MSG_CUSTOM_INSTRUCTIONS_HINT, "Čo má asistent vždy vedieť alebo robiť, vašimi slovami (napríklad: som vegetarián; trénujem na maratón; odpovedaj stručne). Vkladajú sa do systémových promptov denníka a prehľadov ako {{customInstructions}}, oddelene od promptov, takže zostanú aj po aktualizácii promptov nomd.");
         setValue(NM_L.MSG_BLOODWORK_HINT, "Vaše krvné testy: správa ku každému odberu s výsledkami a referenčnými rozsahmi laboratória. Zadajte ju ručne alebo nechajte jazykový model prečítať PDF či fotky z laboratória.");
         setValue(NM_L.MSG_NO_LAB_REPORTS, "Zatiaľ žiadne krvné testy.");

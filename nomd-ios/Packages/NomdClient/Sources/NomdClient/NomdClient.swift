@@ -350,9 +350,14 @@ public actor NomdClient {
         try await call("DELETE", "/foods/" + escaped(id) + "/version", body: EmptyBody?.none)
     }
 
-    /// The food's photo (an image file), nil when it has none.
-    public func foodPhoto(_ id: String) async throws -> Data? {
-        try await image("/foods/" + escaped(id) + "/photo")
+    /// The food's photo (an image file), nil when it has none; `small` for a list (a thumbnail of a product's).
+    public func foodPhoto(_ id: String, small: Bool = false) async throws -> Data? {
+        try await image("/foods/" + escaped(id) + "/photo" + (small ? "?size=small" : ""))
+    }
+
+    /// Open Food Facts' photo of the product's nutrition table, nil when there is none.
+    public func foodLabelPhoto(_ id: String) async throws -> Data? {
+        try await image("/foods/" + escaped(id) + "/label-photo")
     }
 
     /// One of the food's photos (an id of `Food.photos`).

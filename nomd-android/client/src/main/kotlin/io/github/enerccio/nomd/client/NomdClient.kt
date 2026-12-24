@@ -286,8 +286,11 @@ class NomdClient(
     /** Back from the user's version to the original (returned): entries and recipes move back, the version goes to the trash. */
     suspend fun revertFoodVersion(id: String): Food = call("DELETE", "/foods/" + escaped(id) + "/version", NONE)
 
-    /** The food's photo (an image file), null when it has none. */
-    suspend fun foodPhoto(id: String): ByteArray? = image("/foods/" + escaped(id) + "/photo")
+    /** The food's photo (an image file), null when it has none; [small] for a list (a thumbnail of a product's). */
+    suspend fun foodPhoto(id: String, small: Boolean = false): ByteArray? = image("/foods/" + escaped(id) + "/photo" + if (small) "?size=small" else "")
+
+    /** Open Food Facts' photo of the product's nutrition table, null when there is none. */
+    suspend fun foodLabelPhoto(id: String): ByteArray? = image("/foods/" + escaped(id) + "/label-photo")
 
     /** One of the food's photos (an id of `Food.photos`). */
     suspend fun foodPhoto(id: String, photo: String): ByteArray? = image("/foods/" + escaped(id) + "/photos/" + escaped(photo))

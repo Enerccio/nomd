@@ -315,6 +315,13 @@ fun FoodDetailScreen(id: String) {
                         MacroLine(shown.energy, shown.protein, shown.carbs, shown.fat, Modifier.padding(top = 4.dp))
                     }
                 }
+                if (shown.photoSource != null) Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), Arrangement.spacedBy(10.dp), Alignment.CenterVertically) {
+                    if (shown.hasLabelPhoto == true) ZoomablePhoto(PhotoSource.FoodLabel(shown.id), 56.dp)
+                    Column(Modifier.weight(1f)) {
+                        if (shown.hasLabelPhoto == true) Text(stringResource(R.string.nutrition_label), style = MaterialTheme.typography.bodySmall)
+                        PhotoCredit()
+                    }
+                }
                 // the other photos: its label, the ingredients
                 val photos = shown.photos.orEmpty().drop(1)
                 if (photos.isNotEmpty()) PhotoStrip(emptyList(), photos.map { PhotoSource.FoodPhoto(shown.id, it) }) {}

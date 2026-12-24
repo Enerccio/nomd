@@ -85,6 +85,19 @@ it was). A time missed while the server was not running is made up about five mi
 **Update now** runs an update at once and shows its progress on the card (*Downloading the export: 512 of 1,489 MB*, then the foods read).
 Only one update or import runs at a time. The server needs to reach `static.openfoodfacts.org` (and the storage it redirects to) for this.
 
+## Photos of products
+
+Open Food Facts has photos of most products. The import brings only where they are; the server fetches a photo the first time somebody
+sees the product, and keeps a copy in its data folder (`cache/off-photos.sqlite`, not in the backups):
+
+- up to 500 MB of **thumbnails** for the lists, and up to 2 GB of **photos** for the opened foods;
+- when a limit is reached, those used the longest ago are removed. One that is needed again is fetched again.
+
+The line under **Photos of products** says how much is kept. Open Food Facts sees which products your server asks for, not which user asked.
+Untick **Photos of products** to show none: the kept copies are removed and nothing is fetched. The server needs to reach
+`images.openfoodfacts.org`. If no product shows a photo, press **Update now**: the
+import brings where they are.
+
 ## Translated names
 
 The databases are in their own languages, mostly English. nomd's interface speaks English, German, French, Spanish, Italian, Czech, Slovak, Japanese and

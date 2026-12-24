@@ -9,6 +9,9 @@ import kotlinx.serialization.Serializable
 /**
  * A food whole: as the summary, with its details, every nutrient value per 100 g and, for a recipe, its ingredients and weights.
  * @property unitGrams A supplement: what one unit weighs, grams.
+ * @property hasPhoto Whether GET /foods/{food}/photo has one.
+ * @property photoSource Whose photo it is when it is not the user's own: off is Open Food Facts (CC BY-SA: name Open Food Facts where it is shown). The user's own photo comes first.
+ * @property hasLabelPhoto Whether GET /foods/{food}/label-photo has the product's nutrition table.
  * @property photos The ids of its photos, the main one first, then its label, the ingredients...; each is GET /foods/{food}/photos/{photo}.
  * @property basedOn On the user's own version of a database's food: the id of the original it takes the place of (DELETE /foods/{food}/version goes back to it).
  * @property version On a database's food the user has their own version of: the id of that version, which search, barcodes and logging give instead.
@@ -42,6 +45,8 @@ public data class Food(
     val lastAmount: Double? = null,
     val lastPortion: String? = null,
     val hasPhoto: Boolean,
+    val photoSource: String? = null,
+    val hasLabelPhoto: Boolean? = null,
     val photos: List<String>? = null,
     val category: String? = null,
     val created: String? = null,

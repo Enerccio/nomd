@@ -1,5 +1,8 @@
 package com.github.enerccio.nomd.api;
 
+import com.github.enerccio.nomd.domain.reference.ReferenceStore;
+import com.github.enerccio.nomd.domain.reference.OffPhotoCache;
+import com.github.enerccio.nomd.domain.service.OffPhotoService;
 import com.github.enerccio.llm.commons.api.ApiCall;
 import com.github.enerccio.llm.commons.api.ApiException;
 import com.github.enerccio.llm.commons.api.ApiResponse;
@@ -56,6 +59,9 @@ public class FoodsApi implements NomdApi.Area {
     private ResourceService resourceService;
 
     @Autowired
+    private OffPhotoService offPhotos;
+
+    @Autowired
     private com.github.enerccio.nomd.domain.service.BatchService batchService;
 
     @Override
@@ -75,7 +81,10 @@ public class FoodsApi implements NomdApi.Area {
                 .put("/foods/{food}", "Changes a food of the user's", this::change)
                 .delete("/foods/{food}", "Removes a food of the user's (to the trash)", this::remove)
                 .post("/foods/{food}/duplicate", "A copy of a food as the user's own", this::duplicate)
-                .get("/foods/{food}/photo", "The food's photo (the image)", this::photo)
+                .get("/foods/{food}/photo", "The food's photo (the image): the user's, else Open Food Facts' of the product "
+                        + "(size=small: its thumbnail)", this::photo)
+                .get("/foods/{food}/label-photo", "Open Food Facts' photo of the product's nutrition table (the image)",
+                        this::labelPhoto)
                 .put("/foods/{food}/photo", "Sets the food's photo (base64 in photo; none removes it)", this::setPhoto)
                 .get("/foods/{food}/photos/{photo}", "One of the food's photos (the image)", this::photoOf)
                 .post("/foods/{food}/photos", "Adds a photo to the food's photos (its label, the ingredients; base64 "
@@ -307,9 +316,25 @@ public class FoodsApi implements NomdApi.Area {
         Food food = views.food(call.parameter("food"));
         Resource resource = food.getId() == null ? null : foodService.photo(food);
         if (resource == null) {
-            throw new ApiException(404, food.getName() + " has no photo");
+            ReferenceStore.Photos off = offPhotos.find(food);
+            return offPhoto(food, off == null ? null : off.photo(), "small".equalsIgnoreCase(call.request().query("size"))
+                    ? OffPhotoCache.Size.THUMBNAIL : OffPhotoCache.Size.FULL);
         }
         return image(resource, resourceService.getResourceData(resource));
+    }
+
+    private ApiResponse labelPhoto(ApiCall call) throws Exception {
+        Food food = views.food(call.parameter("food"));
+        ReferenceStore.Photos off = offPhotos.find(food);
+        return offPhoto(food, off == null ? null : off.labelPhoto(), OffPhotoCache.Size.FULL);
+    }
+
+    private ApiResponse offPhoto(Food food, String path, OffPhotoCache.Size size) {
+        byte[] data = path == null ? null : offPhotos.load(path, size);
+        if (data == null) {
+            throw new ApiException(404, food.getName() + " has no photo");
+        }
+        return new ApiResponse(200, "image/jpeg", data, Map.of("Cache-Control", "private, max-age=300"));
     }
 
     static ApiResponse image(Resource resource, byte[] data) {

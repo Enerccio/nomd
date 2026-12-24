@@ -289,7 +289,7 @@ fun AddEntryScreen(food: FoodSummary, day: String, startGroup: String, groups: L
 @Composable
 private fun LinkRowOfFood(food: FoodSummary, onClick: () -> Unit) {
     TileRow(onClick) {
-        FoodParts(food)
+        FoodParts(food, picked = true)
         Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, stringResource(R.string.values_and_details), tint = secondary)
     }
 }

@@ -270,7 +270,8 @@ public class FoodDatabaseSyncServiceImpl implements FoodDatabaseSyncService, App
                 .build();
         HttpRequest.Builder request = HttpRequest.newBuilder(URI.create(exportUrl)).header("User-Agent", USER_AGENT).GET();
         String last = settings().getOffSyncExportModified();
-        if (StringUtils.isNotBlank(last) && referenceStore.sources().contains(DATABASE.getSource())) {
+        // a file without the photos' addresses gets them, also from an export that has not changed
+        if (StringUtils.isNotBlank(last) && referenceStore.knowsPhotos(DATABASE.getSource())) {
             request.header("If-Modified-Since", last);
         }
         HttpResponse<InputStream> response = client.send(request.build(), HttpResponse.BodyHandlers.ofInputStream());

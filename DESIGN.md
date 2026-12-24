@@ -1175,6 +1175,13 @@ the reference file `off.sqlite`.
   216 MB file. The ranks of different files are not quite comparable (each file's bm25 has its own statistics), so a
   search mixes the sources by rank only roughly.
 
+**Photos** (built: `OffPhotoService`, `OffPhotoCache`; web, iPhone, Android). The whole set of front photos would be about
+28 GB of 200 px thumbnails and 85 GB at 400 px, so the import keeps only their paths and the server fetches a photo when it is first
+shown: the thumbnail in searches and lists, the 400 px one when a food is opened or picked, the nutrition table's on the food's
+page. The copies are in their own SQLite file (`cache/off-photos.sqlite`, not in backups), least recently used first out: 500 MB of
+thumbnails, 2 GB of photos. The user's own photo comes first; a duplicate or own version of a product keeps its photos through its
+link. Credited (CC BY-SA). An administrator can turn them off: Open Food Facts sees the products the server asks for.
+
 **Scheduled update** (`FoodDatabaseSyncService`, the Open Food Facts card): Open Food Facts changes daily, so an
 administrator may let the server update it: a checkbox (off at first) and a cron expression (the platform's
 `CronSchedule`, as the backups; Mondays at 2:00 at first), kept in `NomdAppSettings`. At each time the server asks for

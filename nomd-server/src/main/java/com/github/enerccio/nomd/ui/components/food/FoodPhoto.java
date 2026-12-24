@@ -1,5 +1,9 @@
 package com.github.enerccio.nomd.ui.components.food;
 
+import com.vaadin.flow.component.html.Span;
+import com.github.enerccio.nomd.domain.reference.ReferenceStore;
+import com.github.enerccio.nomd.domain.reference.OffPhotoCache;
+import com.github.enerccio.nomd.domain.service.OffPhotoService;
 import com.github.enerccio.llm.commons.domain.model.impl.Resource;
 import com.github.enerccio.llm.commons.domain.service.ResourceService;
 import com.github.enerccio.llm.commons.loc.L;
@@ -47,6 +51,9 @@ public class FoodPhoto extends Div {
     @Autowired
     private ResourceService resourceService;
 
+    @Autowired
+    private OffPhotoService offPhotos;
+
     /** A photo shown: a saved one (its resource) or one added and not saved (its bytes). */
     private record Shown(Resource resource, String name, byte[] data) {
     }
@@ -57,6 +64,9 @@ public class FoodPhoto extends Div {
     private final Upload upload = new Upload();
     private final List<Shown> photos = new ArrayList<>();
     private final List<String> removed = new ArrayList<>();
+    /** Open Food Facts' photos of the product, shown while the food has none of its own; {@code null} without any. */
+    private ReferenceStore.Photos off;
+    private final Span credit = new Span();
     private Runnable onChange = () -> { };
     private String foodName = "";
 
@@ -65,7 +75,9 @@ public class FoodPhoto extends Div {
         addClassName(NomdCssStyles.FOOD_PHOTO);
         picture.addClassName(NomdCssStyles.FOOD_PHOTO_PICTURE);
         strip.addClassName(NomdCssStyles.FOOD_PHOTO_STRIP);
-        add(picture, strip);
+        credit.addClassName(NomdCssStyles.OFF_PHOTO_CREDIT);
+        credit.setText(loc.getValue(NM_L.MSG_OFF_PHOTO_CREDIT));
+        add(picture, strip, credit);
         if (editable) {
             upload.setUploadHandler(new InMemoryUploadHandler((metadata, data) -> pick(metadata.fileName(), data)));
             upload.setMaxFiles(10);
@@ -108,6 +120,7 @@ public class FoodPhoto extends Div {
         } catch (Exception e) {
             photos.clear();
         }
+        off = offPhotos.find(food);
         refresh();
     }
 
@@ -196,9 +209,23 @@ public class FoodPhoto extends Div {
                 strip.add(item);
             }
         }
-        picture.setVisible(!photos.isEmpty());
-        strip.setVisible(photos.size() > 1 || editable && !photos.isEmpty());
-        setVisible(editable || !photos.isEmpty());
+        boolean theirs = photos.isEmpty() && off != null;
+        if (theirs) {
+            Image main = OffPhotos.image(offPhotos, off.photo(), OffPhotoCache.Size.FULL, foodName);
+            main.getElement().addEventListener("click", e -> showLarge());
+            picture.add(main);
+            if (off.labelPhoto() != null) {
+                Image label = OffPhotos.image(offPhotos, off.labelPhoto(), OffPhotoCache.Size.THUMBNAIL,
+                        loc.getValue(NM_L.LABEL_NUTRITION_LABEL));
+                label.addClassName(NomdCssStyles.FOOD_PHOTO_THUMBNAIL);
+                label.getElement().addEventListener("click", e -> showLarge());
+                strip.add(label);
+            }
+        }
+        picture.setVisible(!photos.isEmpty() || theirs);
+        strip.setVisible(photos.size() > 1 || editable && !photos.isEmpty() || theirs && off.labelPhoto() != null);
+        credit.setVisible(theirs);
+        setVisible(editable || !photos.isEmpty() || theirs);
     }
 
     /** All the photos large, in a dialog, the main one first. */
@@ -209,6 +236,15 @@ public class FoodPhoto extends Div {
             Image image = image(photo);
             image.addClassName(NomdCssStyles.KITCHENWARE_PHOTO_LARGE);
             all.add(image);
+        }
+        if (photos.isEmpty() && off != null) {
+            for (String path : new String[]{off.photo(), off.labelPhoto()}) {
+                if (path != null) {
+                    Image image = OffPhotos.image(offPhotos, path, OffPhotoCache.Size.FULL, foodName);
+                    image.addClassName(NomdCssStyles.KITCHENWARE_PHOTO_LARGE);
+                    all.add(image);
+                }
+            }
         }
         Dialog dialog = new Dialog(all);
         dialog.setHeaderTitle(foodName);

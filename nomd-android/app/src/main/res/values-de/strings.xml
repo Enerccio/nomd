@@ -637,4 +637,6 @@
     <string name="your_pots_pans_bowls_and_boxes_with_their">Deine Töpfe, Pfannen, Schüsseln und Dosen mit ihren Leergewichten: So kann ein Rezept in einem davon gewogen werden.</string>
     <string name="your_usual_adds_eaten_on_days">Ihre übliche Menge %1$s bringt %2$s %3$s (an %4$d Tagen gegessen)</string>
     <string name="z_to_a">Z bis A</string>
+    <string name="nutrition_label">Nährwertkennzeichnung</string>
+    <string name="photo_credit_off">Fotos: Open Food Facts, CC BY-SA</string>
 </resources>

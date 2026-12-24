@@ -334,6 +334,11 @@ public final class NomdCssStyles {
     public static final String FOOD_PHOTO_ITEM = "food-photo-item";
     public static final String FOOD_PHOTO_THUMBNAIL = "food-photo-thumbnail";
     public static final String FOOD_PHOTO_REMOVE = "food-photo-remove";
+    /** Open Food Facts' photos: the one of a picked food, a list's small one and its row, and whose they are. */
+    public static final String OFF_PHOTO = "off-photo";
+    public static final String OFF_PHOTO_THUMBNAIL = "off-photo-thumbnail";
+    public static final String OFF_PHOTO_OPTION = "off-photo-option";
+    public static final String OFF_PHOTO_CREDIT = "off-photo-credit";
     public static final String KITCHENWARE_THUMBNAIL = "kitchenware-thumbnail";
     public static final String KITCHENWARE_THUMBNAIL_ZOOM = "kitchenware-thumbnail-zoom";
     public static final String KITCHENWARE_PHOTO_LARGE = "kitchenware-photo-large";

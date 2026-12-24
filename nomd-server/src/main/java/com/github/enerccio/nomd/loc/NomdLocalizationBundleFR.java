@@ -305,6 +305,7 @@ public class NomdLocalizationBundleFR extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_ESTIMATE_WATER_FIBER_SUGARS, "Eau, fibres et sucres…");
         setValue(NM_L.LABEL_ESTIMATE_MICRO, "Vitamines et minéraux…");
         setValue(NM_L.LABEL_OFF_SYNC_ENABLED, "Mettre à jour automatiquement");
+        setValue(NM_L.LABEL_OFF_PHOTOS, "Photos des produits");
         setValue(NM_L.LABEL_UPDATE_NOW, "Mettre à jour maintenant");
         setValue(NM_L.LABEL_CUSTOM_INSTRUCTIONS, "Vos instructions à l'assistant");
         setValue(NM_L.LABEL_BLOODWORK, "Analyses de sang");
@@ -1074,6 +1075,9 @@ public class NomdLocalizationBundleFR extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_OFF_SYNC_SAVED, "Calendrier de mise à jour enregistré.");
         setValue(NM_L.MSG_OFF_SYNC_STARTED, "Vérification de l'export…");
         setValue(NM_L.MSG_OFF_SYNC_DOWNLOADING, "Téléchargement de l'export : %d sur %d Mo");
+        setValue(NM_L.MSG_OFF_PHOTOS_HINT, "Le serveur récupère les photos d'un produit sur Open Food Facts la première fois qu'elles sont affichées et en garde une copie : jusqu'à 500 Mo de vignettes et 2 Go de photos, les moins récemment utilisées sont supprimées en premier. Open Food Facts voit quels produits le serveur demande. L'emplacement des photos vient avec l'importation. Désactiver supprime les copies.");
+        setValue(NM_L.MSG_OFF_PHOTOS_KEPT, "Conservées : %d vignettes (%d Mo) et %d photos (%d Mo).");
+        setValue(NM_L.MSG_OFF_PHOTO_CREDIT, "Photos : Open Food Facts, CC BY-SA");
         setValue(NM_L.MSG_CUSTOM_INSTRUCTIONS_HINT, "Ce que l'assistant doit toujours savoir ou faire, avec vos mots (par exemple : je suis végétarien ; je m'entraîne pour un marathon ; réponds brièvement). Elles entrent dans les prompts système du journal et des bilans comme {{customInstructions}}, à part des prompts, et restent donc quand les prompts de nomd sont mis à jour.");
         setValue(NM_L.MSG_BLOODWORK_HINT, "Vos analyses de sang : un bilan par prélèvement, avec ses résultats et les normes du laboratoire. Saisissez-le, ou laissez le modèle de langage lire le PDF ou les photos du laboratoire.");
         setValue(NM_L.MSG_NO_LAB_REPORTS, "Aucune analyse de sang pour l'instant.");

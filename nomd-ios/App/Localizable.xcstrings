@@ -9012,6 +9012,58 @@
         }
       }
     },
+    "Nutrition label" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nutriční štítek"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nährwertkennzeichnung"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Etiqueta nutricional"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Étiquette nutritionnelle"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Etichetta nutrizionale"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "栄養成分表示"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "영양 성분표"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Výživová etiketa"
+          }
+        }
+      }
+    },
     "Offer" : {
       "localizations" : {
         "cs" : {
@@ -9216,6 +9268,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Po prijatí dostane kópiu v dnešnej podobe: hodnoty, porcie, poznámky a fotky, recept aj s ingredienciami. Potraviny, ktoré už má, sa použijú. Vaše neskoršie zmeny sa do kópie dostanú, až keď pošlete aktualizáciu."
+          }
+        }
+      }
+    },
+    "Photos: Open Food Facts, CC BY-SA" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotky: Open Food Facts, CC BY-SA"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotos: Open Food Facts, CC BY-SA"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotos: Open Food Facts, CC BY-SA"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Photos : Open Food Facts, CC BY-SA"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Foto: Open Food Facts, CC BY-SA"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "写真：Open Food Facts、CC BY-SA"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "사진: Open Food Facts, CC BY-SA"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotky: Open Food Facts, CC BY-SA"
           }
         }
       }

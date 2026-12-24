@@ -188,12 +188,19 @@ extension FoodSummary {
     }
 }
 
+/// Whose a product's photo is, where it is shown large.
+struct PhotoCredit: View {
+    var body: some View {
+        Text("Photos: Open Food Facts, CC BY-SA").font(.caption2).foregroundStyle(.secondary)
+    }
+}
+
 extension Food {
     /// The summary of the whole food (for the screens that take one).
     var summary: FoodSummary {
         FoodSummary(id: id, name: name, brand: brand, kind: kind, own: own, perUnit: perUnit, unitName: unitName, unitGrams: unitGrams, source: source,
                     energy: energy, protein: protein, carbs: carbs, fat: fat, portions: portions, defaultPortion: defaultPortion,
-                    lastAmount: lastAmount, lastPortion: lastPortion, hasPhoto: hasPhoto, storage: storage)
+                    lastAmount: lastAmount, lastPortion: lastPortion, hasPhoto: hasPhoto, photoSource: photoSource, storage: storage)
     }
 }
 
@@ -241,6 +248,10 @@ struct ServerPhoto: View {
     @Environment(AppModel.self) private var model
     enum Source: Equatable {
         case food(String)
+        /// A food's photo for a list: the thumbnail of a product's.
+        case foodSmall(String)
+        /// The photo of a product's nutrition table.
+        case foodLabel(String)
         /// One of a food's photos: the food's id and the photo's.
         case foodPhoto(String, String)
         case cookware(String)
@@ -276,6 +287,8 @@ struct ServerPhoto: View {
         .task(id: source) {
             switch source {
             case .food(let id): data = await model.photo(food: id)
+            case .foodSmall(let id): data = await model.smallPhoto(food: id)
+            case .foodLabel(let id): data = await model.labelPhoto(food: id)
             case .foodPhoto(let id, let photo): data = await model.photo(food: id, photo: photo)
             case .cookware(let id): data = await model.photo(cookware: id)
             case .cookwarePhoto(let id, let photo): data = await model.photo(cookware: id, photo: photo)

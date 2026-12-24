@@ -22,6 +22,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.zip.GZIPInputStream;
 
 /**
@@ -36,6 +38,9 @@ public class OpenFoodFactsReader implements FoodDatabaseReader {
     public static final String FIRST_COLUMN = "code\t";
 
     private static final String PRODUCT_URL = "https://world.openfoodfacts.org/product/%s";
+    /** A photo's address: the folder made of the barcode, the photo with its language and revision, the size. */
+    private static final Pattern PHOTO_URL = Pattern.compile(
+            "https?://(?:images|static)\\.openfoodfacts\\.org/images/products/([0-9/]+/[a-z0-9_-]+\\.\\d+)\\.\\w+\\.jpg");
     /** Grams of ethanol in 1 ml. */
     private static final double ETHANOL_DENSITY = 0.789;
     /** A food has at most this much energy per 100 g (fat: about 900 kcal). */
@@ -220,13 +225,29 @@ public class OpenFoodFactsReader implements FoodDatabaseReader {
         if (alcohol != null && alcohol >= 0 && alcohol <= 100) {
             values.put(Nutrient.ALCOHOL, alcohol * ETHANOL_DENSITY);
         }
+        String photo = photo(columns, row, "image_url");
         List<String> aliases = new ArrayList<>();
         String generic = columns.text(row, "generic_name");
         if (generic != null && !generic.equalsIgnoreCase(name)) {
             aliases.add(generic);
         }
         return new ImportedFood(FoodSources.OPEN_FOOD_FACTS, barcode, name, aliases, category(columns, row),
-                PRODUCT_URL.formatted(barcode), portions(columns, row), values, brand(columns, row), List.of(barcode));
+                PRODUCT_URL.formatted(barcode), portions(columns, row), values, brand(columns, row), List.of(barcode),
+                Map.of(), photo, photo == null ? null : labelPhoto(columns, row, photo));
+    }
+
+    /** The path of a photo's address without its size, {@code null} when the column has none (or no address of theirs). */
+    private static String photo(Columns columns, String[] row, String column) {
+        String url = columns.text(row, column);
+        Matcher matcher = url == null ? null : PHOTO_URL.matcher(url);
+        return matcher != null && matcher.matches() ? matcher.group(1) : null;
+    }
+
+    /** The name of the nutrition table's photo, which lies in the folder of the product's photo. */
+    private static String labelPhoto(Columns columns, String[] row, String photo) {
+        String label = photo(columns, row, "image_nutrition_url");
+        String folder = photo.substring(0, photo.lastIndexOf('/') + 1);
+        return label != null && label.startsWith(folder) ? label.substring(folder.length()) : null;
     }
 
     private static String brand(Columns columns, String[] row) {

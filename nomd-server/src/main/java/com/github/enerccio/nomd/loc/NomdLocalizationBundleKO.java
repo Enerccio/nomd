@@ -305,6 +305,7 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_ESTIMATE_WATER_FIBER_SUGARS, "수분, 식이섬유, 당류…");
         setValue(NM_L.LABEL_ESTIMATE_MICRO, "비타민과 미네랄…");
         setValue(NM_L.LABEL_OFF_SYNC_ENABLED, "자동으로 업데이트");
+        setValue(NM_L.LABEL_OFF_PHOTOS, "제품 사진");
         setValue(NM_L.LABEL_UPDATE_NOW, "지금 업데이트");
         setValue(NM_L.LABEL_CUSTOM_INSTRUCTIONS, "어시스턴트에 대한 내 지시");
         setValue(NM_L.LABEL_BLOODWORK, "혈액 검사");
@@ -1074,6 +1075,9 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_OFF_SYNC_SAVED, "업데이트 일정이 저장되었습니다.");
         setValue(NM_L.MSG_OFF_SYNC_STARTED, "내보내기를 확인하는 중…");
         setValue(NM_L.MSG_OFF_SYNC_DOWNLOADING, "내보내기 다운로드 중: %d / %d MB");
+        setValue(NM_L.MSG_OFF_PHOTOS_HINT, "서버는 제품 사진을 처음 표시할 때 Open Food Facts에서 가져와 사본을 보관합니다. 썸네일은 최대 500 MB, 사진은 최대 2 GB이며 가장 오래 사용하지 않은 것부터 삭제됩니다. Open Food Facts는 서버가 어떤 제품을 요청하는지 알 수 있습니다. 사진 위치는 가져오기와 함께 들어옵니다. 끄면 사본이 삭제됩니다.");
+        setValue(NM_L.MSG_OFF_PHOTOS_KEPT, "보관 중: 썸네일 %d개(%d MB), 사진 %d개(%d MB).");
+        setValue(NM_L.MSG_OFF_PHOTO_CREDIT, "사진: Open Food Facts, CC BY-SA");
         setValue(NM_L.MSG_CUSTOM_INSTRUCTIONS_HINT, "어시스턴트가 항상 알고 있거나 해야 할 것을 내 말로 적습니다(예: 채식주의자입니다, 마라톤을 준비 중입니다, 짧게 답해 주세요). 일기와 리뷰의 시스템 프롬프트에 {{customInstructions}}로 들어가며, 프롬프트와 별도라서 nomd의 프롬프트가 업데이트되어도 유지됩니다.");
         setValue(NM_L.MSG_BLOODWORK_HINT, "혈액 검사 기록: 채혈마다 결과와 검사 기관의 참고치를 기록합니다. 직접 입력하거나 검사 기관의 PDF나 사진을 언어 모델이 읽게 하세요.");
         setValue(NM_L.MSG_NO_LAB_REPORTS, "아직 혈액 검사가 없습니다.");

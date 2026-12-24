@@ -22,6 +22,7 @@ import kotlinx.serialization.Serializable
  * @property lastAmount What the user logged last time.
  * @property lastPortion The portion of the last time.
  * @property hasPhoto Whether GET /foods/{food}/photo has one.
+ * @property photoSource Whose photo it is when it is not the user's own: off is Open Food Facts (CC BY-SA: name Open Food Facts where it is shown). The user's own photo comes first.
  * @property notes The user's notes of their own food.
  * @property created When it was made (UTC).
  * @property modified When it was last changed (UTC).
@@ -47,6 +48,7 @@ public data class FoodSummary(
     val lastAmount: Double? = null,
     val lastPortion: String? = null,
     val hasPhoto: Boolean,
+    val photoSource: String? = null,
     val category: String? = null,
     val notes: String? = null,
     val created: String? = null,

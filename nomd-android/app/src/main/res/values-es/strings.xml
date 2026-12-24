@@ -637,4 +637,6 @@
     <string name="your_pots_pans_bowls_and_boxes_with_their">Tus ollas, sartenes, cuencos y recipientes con sus pesos en vacío: así se puede pesar una receta en uno de ellos.</string>
     <string name="your_usual_adds_eaten_on_days">Su cantidad habitual %1$s aporta %2$s %3$s (comido %4$d días)</string>
     <string name="z_to_a">De la Z a la A</string>
+    <string name="nutrition_label">Etiqueta nutricional</string>
+    <string name="photo_credit_off">Fotos: Open Food Facts, CC BY-SA</string>
 </resources>

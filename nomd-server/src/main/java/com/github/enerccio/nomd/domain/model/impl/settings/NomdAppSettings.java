@@ -60,6 +60,11 @@ public class NomdAppSettings extends Setting {
     @ExtendedAttribute
     private String offSyncExportModified;
 
+    /** Whether Open Food Facts' photos of products are not fetched and shown; {@code null}: they are. */
+    @Transient
+    @ExtendedAttribute
+    private Boolean offPhotosOff;
+
     /**
      * The web search of the language models ({@code WebSearchService}): the sources and limits, the JSON of a
      * {@code WebSearchConfig}; {@code null}: none set up.
@@ -80,6 +85,14 @@ public class NomdAppSettings extends Setting {
     @Transient
     @ExtendedAttribute
     private String webSecrets;
+
+    public Boolean getOffPhotosOff() {
+        return offPhotosOff;
+    }
+
+    public void setOffPhotosOff(Boolean offPhotosOff) {
+        this.offPhotosOff = offPhotosOff;
+    }
 
     public String getWebSearch() {
         return webSearch;

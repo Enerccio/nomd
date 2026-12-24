@@ -638,4 +638,6 @@
     <string name="your_pots_pans_bowls_and_boxes_with_their">Your pots, pans, bowls and boxes with their empty weights: a recipe can then be weighed in one.</string>
     <string name="your_usual_adds_eaten_on_days">Your usual %1$s adds %2$s %3$s (eaten on %4$d days)</string>
     <string name="z_to_a">Z to A</string>
+    <string name="nutrition_label">Nutrition label</string>
+    <string name="photo_credit_off">Photos: Open Food Facts, CC BY-SA</string>
 </resources>

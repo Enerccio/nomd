@@ -12,6 +12,9 @@ covers:
   - nomd-server/src/main/java/com/github/enerccio/nomd/domain/service/impl/FoodDatabaseImportServiceImpl.java
   - nomd-server/src/main/java/com/github/enerccio/nomd/domain/service/FoodDatabaseSyncService.java
   - nomd-server/src/main/java/com/github/enerccio/nomd/domain/service/impl/FoodDatabaseSyncServiceImpl.java
+  - nomd-server/src/main/java/com/github/enerccio/nomd/domain/service/OffPhotoService.java
+  - nomd-server/src/main/java/com/github/enerccio/nomd/domain/service/impl/OffPhotoServiceImpl.java
+  - nomd-server/src/main/java/com/github/enerccio/nomd/ui/components/food/OffPhotos.java
   - nomd-server/src/main/java/com/github/enerccio/nomd/domain/service/NameTranslationService.java
   - nomd-server/src/main/java/com/github/enerccio/nomd/domain/service/impl/NameTranslationServiceImpl.java
   - nomd-server/src/main/java/com/github/enerccio/nomd/domain/service/FoodService.java
@@ -34,6 +37,7 @@ names the file: `[a-z0-9][a-z0-9_-]{0,63}`). A file has:
   catalog**, per 100 g;
 - an FTS5 index (`food_fts`) of the name and the rest, where diacritics do not matter and the name weighs more (`bm25(food_fts, 10.0, 1.0)`);
 - an index of the barcodes;
+- `photo` and `label_photo`: where the product's photos are (Open Food Facts only, see [below](#the-photos-of-open-food-facts));
 - optionally a `translation` table (food, language, name) with its own FTS5 index.
 
 A `Writer` (`ReferenceStore.create(source)`) builds a new file next to the old one (`.building`) and swaps it in on `commit()`, so
@@ -107,11 +111,33 @@ expression read by the platform's `CronSchedule`, `0 2 * * 1` when unset; the la
 `ThreadPoolTaskScheduler` started on `ContextRefreshedEvent` and restarted when the schedule is saved, and a time missed while
 the server was down runs five minutes after the start.
 
-An update asks for `FoodDatabaseSyncService.EXPORT_URL` with `If-Modified-Since` (only when the `off` reference file exists),
+An update asks for `FoodDatabaseSyncService.EXPORT_URL` with `If-Modified-Since` (only when the `off` reference file exists and has the photos' columns),
 so a 304 ends it as `UNCHANGED`. Otherwise the export goes into a temporary file of the reference folder and is imported with
 `FoodDatabaseImportService.importScheduled`: `importFile` without the administrator's check, for the scheduler's thread, which
 has no user, and refused within a user's session. `startNow(progress)` runs one on the same thread for **Update now** and
 reports the bytes downloaded and the foods read. `FoodDatabaseSyncTest` runs it against a local HTTP server.
+
+### The photos of Open Food Facts
+
+The import keeps only where a product's photos are: `OpenFoodFactsReader` takes the folder, name and revision out of the export's
+`image_url` and `image_nutrition_url` (`301/762/042/2003/front_en.879`), and `ReferenceStore.photos` gives them. A path names its
+revision, so its content never changes. A file written without the columns has no photos until the next import.
+
+- `OffPhotoService.find(food)`: the photos of a food of the source `off`, or of a food whose link (`sourceUrl`) is a product's page:
+  a duplicate and a user's own version have them too. `null` when an administrator turned the photos off
+  (`NomdAppSettings.offPhotosOff`).
+- `OffPhotoService.load(path, size)`: the picture, from the cache or fetched from `images.openfoodfacts.org` (six at once at most, one
+  request for a photo several ask for at the same time, only a JPEG is kept). One that is not there is asked for again after a day, one
+  that failed after a minute.
+- `OffPhotoCache`: the SQLite file `<data folder>/cache/off-photos.sqlite`, apart from the main database and its backups; it can be
+  deleted at any time. Two sizes, each with its limit: `THUMBNAIL` (200 px, 500 MB) for lists, `FULL` (400 px, 2 GB) for an opened or
+  picked food. Reading a photo refreshes its last use; one over the limit drops those used the longest ago.
+- The pages show them with `OffPhotos` (a `DownloadHandler`: the browser asks for each picture on its own, so a fetch does not hold the
+  session). The API gives them where a food has no photo of the user's: `hasPhoto` with `photoSource: "off"`, `GET /foods/{food}/photo`
+  (`?size=small`: the thumbnail) and `GET /foods/{food}/label-photo` (`hasLabelPhoto`).
+- They are CC BY-SA: whatever shows one large names Open Food Facts beside it.
+
+`OffPhotoTest` runs it against a local HTTP server.
 
 ### Adding a database
 

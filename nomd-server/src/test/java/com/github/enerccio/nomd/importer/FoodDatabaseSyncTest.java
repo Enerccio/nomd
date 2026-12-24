@@ -1,5 +1,10 @@
 package com.github.enerccio.nomd.importer;
 
+import java.sql.Statement;
+import java.sql.DriverManager;
+import java.sql.Connection;
+import java.nio.file.Files;
+import com.github.enerccio.nomd.domain.reference.ReferenceStore;
 import com.github.enerccio.nomd.domain.collections.FoodDatabase;
 import com.github.enerccio.nomd.domain.service.FoodDatabaseImportService;
 import com.github.enerccio.nomd.domain.service.FoodDatabaseSyncService;
@@ -52,6 +57,9 @@ class FoodDatabaseSyncTest extends NomdTestBase {
 
     @Autowired
     private FoodService foodService;
+
+    @Autowired
+    private ReferenceStore referenceStore;
 
     @TempDir
     Path dir;
@@ -115,6 +123,29 @@ class FoodDatabaseSyncTest extends NomdTestBase {
         Status second = updateNow();
         assertThat(second.lastOutcome()).isEqualTo(Outcome.UNCHANGED);
         assertThat(asked.getLast()).isEqualTo(lastModified);
+    }
+
+    /** Such a file is imported again although the export has not changed (the sync asks {@code knowsPhotos}). */
+    @Test
+    void aFileFromBeforeThePhotosIsToldFromOneWithTheirColumns() throws Exception {
+        loginAdmin();
+        updateNow();
+        assertThat(referenceStore.knowsPhotos("off")).isTrue();
+        Files.copy(referenceStore.folder().resolve("off.sqlite"), dir.resolve("off.sqlite"));
+        try (Connection db = DriverManager.getConnection("jdbc:sqlite:" + dir.resolve("off.sqlite"));
+             Statement st = db.createStatement()) {
+            st.execute("ALTER TABLE food DROP COLUMN label_photo");
+            st.execute("ALTER TABLE food DROP COLUMN photo");
+        }
+        ReferenceStore old = new ReferenceStore();
+        old.setFolder(dir);
+        try {
+            assertThat(old.knowsPhotos("off")).isFalse();
+            assertThat(old.photos("off", "0099000000116")).isNull();
+            assertThat(old.knowsPhotos("bls")).isFalse();
+        } finally {
+            old.delete("off");
+        }
     }
 
     @Test

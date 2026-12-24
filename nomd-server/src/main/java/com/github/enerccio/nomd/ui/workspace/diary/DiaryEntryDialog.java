@@ -1,5 +1,9 @@
 package com.github.enerccio.nomd.ui.workspace.diary;
 
+import com.github.enerccio.nomd.domain.reference.ReferenceStore;
+import com.github.enerccio.nomd.domain.reference.OffPhotoCache;
+import com.github.enerccio.nomd.ui.components.food.OffPhotos;
+import com.github.enerccio.nomd.domain.service.OffPhotoService;
 import com.github.enerccio.llm.commons.ui.widgets.DialogShortcuts;
 import com.github.enerccio.llm.commons.domain.service.SettingService;
 import com.github.enerccio.llm.commons.domain.traits.*;
@@ -68,6 +72,9 @@ public class DiaryEntryDialog extends Dialog {
     private FoodService foodService;
 
     @Autowired
+    private OffPhotoService offPhotos;
+
+    @Autowired
     private DiaryEntryService diaryService;
 
     @Autowired
@@ -90,6 +97,8 @@ public class DiaryEntryDialog extends Dialog {
     private final TimePicker time = new TimePicker();
     private final Checkbox planned = new Checkbox();
     private final Span weight = new Span();
+    /** The product's photo, when Open Food Facts has one. */
+    private final Div photo = new Div();
     private final MacroRings rings = new MacroRings();
     private final Map<Nutrient, Double> values = new EnumMap<>(Nutrient.class);
     private final Checkbox showExpired = new Checkbox();
@@ -138,6 +147,7 @@ public class DiaryEntryDialog extends Dialog {
             search.setLabel(loc.getValue(NM_L.LABEL_FOOD));
             search.setWidthFull();
             search.setItemLabelGenerator(this::searchLabel);
+            search.setRenderer(OffPhotos.renderer(offPhotos, this::searchLabel));
             search.setItems(query -> find(query.getFilter().orElse(""), query.getOffset(), query.getLimit()));
             search.addValueChangeListener(e -> {
                 if (e.getValue() != null) {
@@ -190,10 +200,13 @@ public class DiaryEntryDialog extends Dialog {
         withLid.addValueChangeListener(e -> showWeight());
         Div storageRow = new Div(remaining, withLid);
         storageRow.addClassName(NomdCssStyles.DIARY_DIALOG_ROW);
-        fields.add(storageLine, storageRow, amountRow, planned, weight, rings);
+        photo.addClassName(NomdCssStyles.OFF_PHOTO);
+        photo.setVisible(false);
+        fields.add(photo, storageLine, storageRow, amountRow, planned, weight, rings);
         add(fields);
         if (entry != null) {
             readValues();
+            showPhoto();
             units();
             unit.setValue(entry.getPortion() == null || food.getPortion(entry.getPortion()) == null ? Food.GRAMS
                     : entry.getPortion());
@@ -310,6 +323,20 @@ public class DiaryEntryDialog extends Dialog {
         search.setValue(picked);
     }
 
+    /** The photo of the food's package, so that a product is told from another of a like name. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            locals = {@APILocals(name = "found", type = ReferenceStore.Photos.class)})
+    private void showPhoto() {
+        photo.removeAll();
+        ReferenceStore.Photos found = offPhotos.find(food);
+        if (found != null) {
+            photo.add(OffPhotos.image(offPhotos, found.photo(), OffPhotoCache.Size.FULL,
+                    food.displayName(loc.getCurrentLanguage().code())), new Span(loc.getValue(NM_L.MSG_OFF_PHOTO_CREDIT)));
+        }
+        photo.setVisible(found != null);
+    }
+
     /** A food picked: offered in its last amount, else one of the portion it is offered in, else 100 g. */
     @PublicAPI(from = "0.1.0",
             returns = @APIReturn(type = void.class),
@@ -318,6 +345,7 @@ public class DiaryEntryDialog extends Dialog {
     private void pick(Food picked) {
         food = picked;
         readValues();
+        showPhoto();
         units();
         readStorage();
         if (presetGrams != null && !food.isPerUnit()) {

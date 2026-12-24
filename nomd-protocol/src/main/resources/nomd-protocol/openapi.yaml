@@ -1108,10 +1108,10 @@ paths:
           content:
             application/json: {schema: {$ref: "#/components/schemas/Food"}}
         default: {$ref: "#/components/responses/Error"}
-  /foods/{food}/photo:
+  /foods/{food}/label-photo:
     get:
       tags: [Foods]
-      summary: "The food's photo (the image)"
+      summary: "Open Food Facts' photo of the product's nutrition table (the image)"
       security: [{bearer: [read]}]
       parameters:
         - name: food
@@ -1119,6 +1119,27 @@ paths:
           required: true
           schema: {type: string}
           description: "A food: its id (uuid), or source:id of a food database"
+      responses:
+        "200":
+          description: OK
+          content:
+            image/*: {schema: {type: string, format: binary}}
+        default: {$ref: "#/components/responses/Error"}
+  /foods/{food}/photo:
+    get:
+      tags: [Foods]
+      summary: "The food's photo (the image): the user's, else Open Food Facts' of the product (size=small: its thumbnail)"
+      security: [{bearer: [read]}]
+      parameters:
+        - name: food
+          in: path
+          required: true
+          schema: {type: string}
+          description: "A food: its id (uuid), or source:id of a food database"
+        - name: size
+          in: query
+          schema: {type: string, enum: [small]}
+          description: "small: the thumbnail, for lists (Open Food Facts' photos; the user's own come as they are)"
       responses:
         "200":
           description: OK

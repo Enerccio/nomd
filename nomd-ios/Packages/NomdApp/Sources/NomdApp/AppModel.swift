@@ -233,6 +233,16 @@ public final class AppModel {
         await cachedPhoto("food/" + id) { try await $0.foodPhoto(id) }
     }
 
+    /// The food's photo as lists show it.
+    public func smallPhoto(food id: String) async -> Data? {
+        await cachedPhoto("food-small/" + id) { try await $0.foodPhoto(id, small: true) }
+    }
+
+    /// Open Food Facts' photo of the product's nutrition table.
+    public func labelPhoto(food id: String) async -> Data? {
+        await cachedPhoto("food-label/" + id) { try await $0.foodLabelPhoto(id) }
+    }
+
     public func photo(food id: String, photo: String) async -> Data? {
         await cachedPhoto("food/" + id + "/" + photo) { try await $0.foodPhoto(id, photo: photo) }
     }
@@ -252,6 +262,7 @@ public final class AppModel {
     /// Forgets a photo that changed.
     public func forgetPhoto(food id: String) {
         photos["food/" + id] = nil
+        photos["food-small/" + id] = nil
     }
 
     public func forgetPhoto(cookware id: String) {

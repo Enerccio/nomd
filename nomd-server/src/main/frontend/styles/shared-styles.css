@@ -2115,6 +2115,42 @@
     background: var(--lumo-base-color);
 }
 
+.off-photo {
+    display: flex;
+    align-items: flex-end;
+    gap: var(--lumo-space-s);
+    color: var(--lumo-secondary-text-color);
+    font-size: var(--lumo-font-size-xs);
+}
+
+.off-photo img {
+    display: block;
+    max-width: 12em;
+    max-height: 10em;
+    border-radius: var(--lumo-border-radius-m);
+    object-fit: contain;
+}
+
+.off-photo-credit {
+    color: var(--lumo-secondary-text-color);
+    font-size: var(--lumo-font-size-xs);
+}
+
+.off-photo-thumbnail {
+    display: block;
+    flex: 0 0 auto;
+    width: 2.5em;
+    height: 2.5em;
+    object-fit: contain;
+    border-radius: var(--lumo-border-radius-s);
+}
+
+.off-photo-option {
+    display: flex;
+    align-items: center;
+    gap: var(--lumo-space-s);
+}
+
 .kitchenware-thumbnail {
     width: 3.5em;
     height: 3.5em;

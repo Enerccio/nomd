@@ -105,7 +105,7 @@ fun FoodEditorScreen(food: Food?, kind: FoodKind, name: String = "", barcode: St
             val removed = food?.photos.orEmpty().filter { it !in draft.kept }
             for (photo in removed) now = model.api.removeFoodPhoto(now.id, photo)
             for (photo in photos) now = model.api.addFoodPhoto(now.id, photo)
-            if (removed.isNotEmpty() || photos.isNotEmpty()) model.forgetPhoto(PhotoSource.Food(now.id))
+            if (removed.isNotEmpty() || photos.isNotEmpty()) listOf(PhotoSource.Food(now.id), PhotoSource.FoodSmall(now.id)).forEach(model::forgetPhoto)
             result = now
         }
         if (!done) return

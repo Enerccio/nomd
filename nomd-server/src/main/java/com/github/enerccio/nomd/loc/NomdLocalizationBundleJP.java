@@ -305,6 +305,7 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_ESTIMATE_WATER_FIBER_SUGARS, "水分、食物繊維、糖類…");
         setValue(NM_L.LABEL_ESTIMATE_MICRO, "ビタミンとミネラル…");
         setValue(NM_L.LABEL_OFF_SYNC_ENABLED, "自動的に更新");
+        setValue(NM_L.LABEL_OFF_PHOTOS, "製品の写真");
         setValue(NM_L.LABEL_UPDATE_NOW, "今すぐ更新");
         setValue(NM_L.LABEL_CUSTOM_INSTRUCTIONS, "アシスタントへのあなたの指示");
         setValue(NM_L.LABEL_BLOODWORK, "血液検査");
@@ -1074,6 +1075,9 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_OFF_SYNC_SAVED, "更新スケジュールを保存しました。");
         setValue(NM_L.MSG_OFF_SYNC_STARTED, "エクスポートを確認しています…");
         setValue(NM_L.MSG_OFF_SYNC_DOWNLOADING, "エクスポートをダウンロード中：%d / %d MB");
+        setValue(NM_L.MSG_OFF_PHOTOS_HINT, "サーバーは製品の写真を初めて表示するときに Open Food Facts から取得し、コピーを保存します。サムネイルは最大500 MB、写真は最大2 GBで、最も長く使われていないものから削除されます。Open Food Facts には、サーバーがどの製品を要求したかがわかります。写真の場所はインポートで取り込まれます。オフにするとコピーは削除されます。");
+        setValue(NM_L.MSG_OFF_PHOTOS_KEPT, "保存済み：サムネイル %d 枚（%d MB）、写真 %d 枚（%d MB）。");
+        setValue(NM_L.MSG_OFF_PHOTO_CREDIT, "写真：Open Food Facts、CC BY-SA");
         setValue(NM_L.MSG_CUSTOM_INSTRUCTIONS_HINT, "アシスタントに常に知っておいてほしいこと、してほしいことをあなたの言葉で（例：ベジタリアンです、マラソンに向けてトレーニング中、短く答えて）。日記と振り返りのシステムプロンプトに {{customInstructions}} として入り、プロンプトとは別なので、nomd のプロンプトが更新されても残ります。");
         setValue(NM_L.MSG_BLOODWORK_HINT, "血液検査の記録：採血ごとに結果と検査機関の基準値を記録します。手で入力するか、検査機関のPDFや写真を言語モデルに読み取らせます。");
         setValue(NM_L.MSG_NO_LAB_REPORTS, "血液検査はまだありません。");

@@ -259,6 +259,17 @@ struct FoodDetailView: View {
                             if let sharedBy = food.sharedBy { Text("Shared by \(sharedBy)").font(.caption).foregroundStyle(.secondary) }
                         }
                     }
+                    if food.photoSource != nil {
+                        HStack {
+                            if food.hasLabelPhoto == true {
+                                ZoomablePhoto(source: .foodLabel(food.id), size: 56)
+                            }
+                            VStack(alignment: .leading, spacing: 2) {
+                                if food.hasLabelPhoto == true { Text("Nutrition label").font(.caption) }
+                                PhotoCredit()
+                            }
+                        }
+                    }
                     // the other photos: its label, the ingredients
                     if let photos = food.photos, photos.count > 1 {
                         ScrollView(.horizontal, showsIndicators: false) {

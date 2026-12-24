@@ -637,4 +637,6 @@
     <string name="your_pots_pans_bowls_and_boxes_with_their">鍋、フライパン、ボウル、容器とその空の重量を登録しておくと、レシピをその中で計量できます。</string>
     <string name="your_usual_adds_eaten_on_days">いつもの%1$sで%2$s %3$s（%4$d日食べた）</string>
     <string name="z_to_a">降順（Z→A）</string>
+    <string name="nutrition_label">栄養成分表示</string>
+    <string name="photo_credit_off">写真：Open Food Facts、CC BY-SA</string>
 </resources>

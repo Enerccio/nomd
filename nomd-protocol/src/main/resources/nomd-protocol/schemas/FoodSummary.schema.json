@@ -86,6 +86,10 @@
       "type": "boolean",
       "description": "Whether GET /foods/{food}/photo has one."
     },
+    "photoSource": {
+      "type": "string",
+      "description": "Whose photo it is when it is not the user's own: off is Open Food Facts (CC BY-SA: name Open Food Facts where it is shown). The user's own photo comes first."
+    },
     "category": {
       "type": "string"
     },

@@ -1,5 +1,7 @@
 package com.github.enerccio.nomd.ui.workspace.parts.admin;
 
+import com.github.enerccio.nomd.domain.reference.OffPhotoCache;
+import com.github.enerccio.nomd.domain.service.OffPhotoService;
 import com.flowingcode.vaadin.addons.fontawesome.FontAwesome.Solid;
 import com.github.enerccio.llm.commons.CssStyles;
 import com.github.enerccio.llm.commons.bound.ThreadCopyRequestAttributes;
@@ -110,6 +112,9 @@ public class FoodDatabasePanel {
     @Autowired
     private FoodDatabaseSyncService syncService;
 
+    @Autowired
+    private OffPhotoService offPhotos;
+
     /** The scheduled update of Open Food Facts, on its card. */
     private final Checkbox syncEnabled = new Checkbox();
     private final TextField syncSchedule = new TextField();
@@ -212,6 +217,7 @@ public class FoodDatabasePanel {
         }
         if (database == FoodDatabase.OPEN_FOOD_FACTS) {
             card.add(syncSettings());
+            card.add(photoSettings());
         }
         cards.put(database, new Card(count, status, warnings, translation, translate));
         return card;
@@ -566,6 +572,53 @@ public class FoodDatabasePanel {
             UIUtils.internalServerError(loc, e);
         }
         return box;
+    }
+
+    /** Whether Open Food Facts' photos of products are fetched and shown, and what is kept of them. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = Component.class),
+            locals = {@APILocals(name = "box", type = Div.class),
+                    @APILocals(name = "hint", type = Paragraph.class),
+                    @APILocals(name = "kept", type = Div.class),
+                    @APILocals(name = "photos", type = Checkbox.class)})
+    protected Component photoSettings() {
+        Div box = new Div();
+        box.addClassName(NomdCssStyles.FOOD_DATABASE_SYNC);
+        Paragraph hint = new Paragraph(loc.getValue(NM_L.MSG_OFF_PHOTOS_HINT));
+        hint.addClassName(CssStyles.TEXT_SECONDARY);
+        Div kept = new Div();
+        Checkbox photos = new Checkbox(loc.getValue(NM_L.LABEL_OFF_PHOTOS), offPhotos.isEnabled());
+        photos.addValueChangeListener(e -> {
+            if (!e.isFromClient()) {
+                return;
+            }
+            try {
+                offPhotos.setEnabled(e.getValue());
+            } catch (Exception ex) {
+                UIUtils.internalServerError(loc, ex);
+            }
+            showKept(kept);
+        });
+        showKept(kept);
+        box.add(photos, hint, kept);
+        return box;
+    }
+
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "kept", type = Div.class)},
+            locals = {@APILocals(name = "small", type = OffPhotoCache.Usage.class),
+                    @APILocals(name = "full", type = OffPhotoCache.Usage.class),
+                    @APILocals(name = "e", type = Exception.class)})
+    private void showKept(Div kept) {
+        try {
+            OffPhotoCache.Usage small = offPhotos.usage(OffPhotoCache.Size.THUMBNAIL);
+            OffPhotoCache.Usage full = offPhotos.usage(OffPhotoCache.Size.FULL);
+            kept.setText(String.format(loc.getLocale(), loc.getValue(NM_L.MSG_OFF_PHOTOS_KEPT), small.photos(),
+                    small.bytes() >> 20, full.photos(), full.bytes() >> 20));
+        } catch (Exception e) {
+            UIUtils.internalServerError(loc, e);
+        }
     }
 
     /** Checks the typed schedule and shows its next times; {@code false} when it is not valid. */

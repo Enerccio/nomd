@@ -1,5 +1,8 @@
 package com.github.enerccio.nomd.api;
 
+import com.github.enerccio.nomd.domain.reference.ReferenceStore;
+import com.github.enerccio.nomd.domain.collections.FoodSources;
+import com.github.enerccio.nomd.domain.service.OffPhotoService;
 import com.github.enerccio.nomd.domain.collections.BatchStatus;
 import com.github.enerccio.nomd.domain.collections.StoragePlace;
 import com.github.enerccio.nomd.domain.service.BatchService;
@@ -45,6 +48,9 @@ public class ApiViews {
 
     @Autowired
     private BatchService batchService;
+
+    @Autowired
+    private OffPhotoService offPhotos;
 
     /** The code of the user's language: names translated into it are the names the API gives. */
     public String language() {
@@ -116,7 +122,12 @@ public class ApiViews {
         ApiJson.put(json, "defaultPortion", food.getDefaultPortion());
         ApiJson.put(json, "lastAmount", food.getLastAmount());
         ApiJson.put(json, "lastPortion", food.getLastPortion());
-        json.addProperty("hasPhoto", food.getPhoto() != null);
+        // a product's photo of Open Food Facts stands in for one of the user's
+        boolean theirs = food.getPhoto() == null && offPhotos.find(food) != null;
+        json.addProperty("hasPhoto", food.getPhoto() != null || theirs);
+        if (theirs) {
+            json.addProperty("photoSource", FoodSources.OPEN_FOOD_FACTS);
+        }
         ApiJson.put(json, "category", food.getCategory());
         if (!food.isShared() && food.getNotes() != null && !food.getNotes().isBlank()) {
             json.addProperty("notes", food.getNotes().strip());
@@ -155,6 +166,10 @@ public class ApiViews {
         JsonArray photos = new JsonArray();
         food.getPhotos().forEach(photos::add);
         json.add("photos", photos);
+        ReferenceStore.Photos off = food.getPhoto() == null ? offPhotos.find(food) : null;
+        if (off != null && off.labelPhoto() != null) {
+            json.addProperty("hasLabelPhoto", true);
+        }
         json.addProperty("provenance", ApiJson.enumName(food.getProvenance()));
         if (food.isCarbsWithoutFiber()) {
             json.addProperty("carbsWithoutFiber", true);

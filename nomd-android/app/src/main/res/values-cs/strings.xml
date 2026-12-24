@@ -637,4 +637,6 @@
     <string name="your_pots_pans_bowls_and_boxes_with_their">Vaše hrnce, pánve, misky a krabičky s jejich prázdnou hmotností: recept pak můžete vážit přímo v nich.</string>
     <string name="your_usual_adds_eaten_on_days">Vaše obvyklé množství %1$s přidá %2$s %3$s (snědeno ve %4$d dnech)</string>
     <string name="z_to_a">Z až A</string>
+    <string name="nutrition_label">Nutriční štítek</string>
+    <string name="photo_credit_off">Fotky: Open Food Facts, CC BY-SA</string>
 </resources>
