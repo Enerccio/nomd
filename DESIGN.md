@@ -1626,10 +1626,8 @@ are long (years), so the trend view needs ranges from a month to all of it.
 
 ### Buying: receipts in, foods out
 
-Czech shops have digital receipts (Lidl Plus, Albert, Billa, Kaufland). A receipt (photo, PDF or the app's export)
-becomes a list of products, matched through the food providers (Open Food Facts, kaloricketabulky) and the user's
-foods; new ones are prepared as foods to confirm. Logging can then start from "bought this week". Receipt names are
-abbreviated ("RAJČ.CHERRY 250G"), which is a job for the language model with the shop's product list as context.
+Part of the inventory now: see [Inventory, shopping and planned cooking](#inventory-shopping-and-planned-cooking).
+Czech shops have digital receipts (Lidl Plus, Albert, Billa, Kaufland).
 
 ### Czech kitchen units
 
@@ -1674,6 +1672,127 @@ user's own (the platform's ownership).
 Since 1.1.0 llm-vaadin-commons has Czech and Slovak texts (ten languages), registered in nomd. nomd's own texts
 (`NM_L`) are English only for now: a Czech interface still needs `NomdLocalizationBundleCZ`. The language model
 handles Czech input either way.
+
+## Inventory, shopping and planned cooking
+
+**Planned, nothing built.** What is at home, in packages and with dates; what to eat or cook from it; what to buy for the rest.
+Its rule: **it must cost less than it gives.** An inventory dies when every pinch of salt has to be counted, so packages are counted,
+not grams, staples need no amount, a correction is one tap, and the diary never depends on the stock being right.
+
+### What the user sees
+
+- **Inventory** (a section of the web, a tab of the phones' More): the items by place or by date, *Udon, 2 packets + ½ open · Pantry ·
+  best before 3 March*. Filters: expiring, opened, a place; a search. The stored recipes (batches) are listed among them, since
+  leftovers are food at home too.
+- **To put away**: a place every user has, where bought food waits. A receipt, scanned barcodes, photos and the ticked shopping list all
+  land there, without dates, and further shopping trips add to it. It is in the stock at once: it can be eaten and the language model sees it.
+- **Shopping mode** (phones), like the scan-as-you-go apps of shops: the camera stays open and each barcode adds a package to the trip with
+  a buzz and its name; the same code again asks nothing and counts one more (**+/−** and undo on the row). Nothing else is asked in the shop.
+  A code that neither the user's foods nor the databases have (asked of Open Food Facts online too, for products newer than the import) says so at
+  once, with another buzz, and the same camera view offers its photos: **front**, **nutrition table**, **date**, a tap each, any of them
+  skipped, and scanning goes on. The camera is never left for the system's one. The trip and its photos are
+  **on the server** as they are made (resources linked to the item, sent in the background while scanning goes on), so they show on the web and
+  on the user's other devices, and a lost or closed phone loses nothing; the phone keeps only what could not be sent yet. The server reads
+  the photos by itself as they come, as [foods from label photos](#logging-from-photos), so that the drafts are ready to confirm at home
+  (a setting; off: **Analyse** reads all the waiting ones in one go). Until then the item is in the stock by its code and photo, without nutrients, and cannot be logged. Loose goods are added from a list of the usual ones, their
+  weight at home. The shop's own codes with a weight inside (EAN starting with 2) are read for the weight where the shop's format is known.
+  Where the shop has no signal the codes are kept on the phone and looked up later (the outbox of [Phone apps](#phone-apps)). **Done** puts the trip into **To put
+  away**; the trip stays open when the app is closed. With a shopping list the scan ticks its row, and what is not on the list is just added.
+- **A receipt of a scanned trip** completes it instead of adding it again: it is matched to the trip (shop, day, items), fills in the prices
+  and the loose goods' weights, and shows only the differences.
+- **Putting away**, at home, one item after another: photograph the package (the model finds which waiting item it is and reads its
+  date), scan its barcode, or type the date; then tap the shelf, the one that food was put on last being proposed. Food with no
+  printed date (vegetables, meat from the counter) gets an estimate. Packets of one product with different dates split into lots. An
+  item can be put away without a date, and one photo may show several packages. What needs the fridge or the freezer comes first, and is
+  reminded of when it still waits after two hours.
+- **Adding** straight to a shelf works too: scan, pick a food, or a photo, for a single thing.
+- **Eating**: the diary's Add food offers portions of the package (**½ packet**, **1 packet**) and shows what is left. A food in stock is
+  taken off it when it is logged, with a switch to not do so (eaten out).
+- **Cooking**: a recipe has **Cooked**, which shows what it takes from the stock, changeable, before it does.
+- **Expiring**: a card on the dashboard and a notification on the phone (local, set by the app from the list it last read).
+- **Thrown away** closes an item and asks for nothing else. Statistics show what was thrown away, and its price when receipts gave one.
+
+### Decisions
+
+- **Packages first.** An amount is a number of packages of a size (`200 g`), else grams or pieces. Fractions are of a package. A
+  multipack is its pieces (6 × 125 g). The size is the food's package portion (Open Food Facts gives it when the product has a weight),
+  else typed once and kept on the food.
+- **Lots.** Each purchase with its own date is a lot; the list adds them up per food. An opened package becomes its own lot, because its
+  date changes: *use within 3 days of opening*. Taking goes to the opened lot first, then to the one whose date ends soonest.
+- **Dates.** `USE_BY` (safety) and `BEST_BEFORE` (quality) are different things: only the first is ever called spoiled and is left out of
+  suggestions; the second is said, never refused. A food without a date gets an estimate of the language model, as the recipes'
+  **Gauge with AI**, marked as an estimate, remembered per food and place.
+- **Staples** (salt, oil, spices, flour): *have it / running low / out*, no amount, no taking off.
+- **A ledger, not a counter.** Every change is a move (bought, eaten, cooked, thrown away, moved, corrected) and what is left is their sum,
+  so changing or deleting a diary entry puts the food back, and "where did it go" has an answer. **Planned** entries and recipes
+  reserve and take nothing.
+- **Never below zero, never in the way.** Logging more than there is empties the item and logs all of it. No stock, no question.
+- **Raw is not cooked.** Cooked rice logged from the food database does not take dry rice off; the recipe that cooked it does.
+- **The food in stock against the food in a recipe.** A recipe says *chicken breast, raw*, the fridge has a shop's brand. A
+  **stands for** link says so (the user, or the language model with the user's yes) and is remembered. No link, no taking off.
+- **The language model proposes, the user confirms**, as everywhere in nomd: items, dates, links, recipes and lists are drafts first.
+
+### Whose it is (decided 2026-12-25)
+
+**One user's**, like the foods and the diary: every entity is an `OwnedEntity` read with `findAllForUser`, and nobody else sees it. People
+who share a fridge either keep it in one account or each keep their own; what one eats does not come off the other's. A household's
+common inventory is not planned.
+
+### Data
+
+New tables (one migration per phase). Columns only for what is searched or summed, the rest `@ExtendedAttribute`.
+
+| Entity | What it holds |
+|---|---|
+| `StoragePlace` → `Place` | the user's place: name, order, kind (fridge, freezer, room: how long food keeps depends on it). The enum stays as the kind |
+| `StockItem` (a lot) | food, place, package size and kind of amount, date and its kind (use by, best before, estimated), opened on, bought on, price, status (open, used up, thrown away) |
+| `StockMove` | item, kind, amount, when, the diary entry or the recipe it comes from (weak) |
+| `StockLink` | the food in stock that stands for another food; the shop's receipt text that means a food |
+| `ShoppingList`, `ShoppingItem` | text, food if known, amount, for which planned recipe, ticked |
+
+Batches stay as they are and are shown beside the items. The data file (export and import), the trash, cleanup and account deletion cover the new entities in the phase that adds them.
+
+### Tools of the language model
+
+- `inventory` (all, expiring, a place, words), `inventory_add`, `inventory_take`, `inventory_move`, `shopping_list`, `shopping_add`: for the
+  diary's chat, the recipe assistant and MCP (reading with the read scope, changes with write).
+- **"What should I eat?"** joins what is at home with what the model can read already: what is left of today's budget and targets, the
+  nutrient gaps, the recipes and how often they are eaten. What ends soonest and the leftovers come first. A suggestion can be put into the diary
+  as planned.
+- What is past its use by is given to the model as spoiled, so that it does not suggest it.
+
+### Phases
+
+Each is useful alone and ends with web, API, iPhone, Android, every language, manual and tests.
+
+1. **Inventory.** Places, items in packages, staples, dates and their estimate, **To put away** and the putting away, the phones' shopping mode, adding by barcode, search and photo, taking
+   off by logging, throwing away, the expiring card. *Done when* a week of shopping and eating needs no correction but the forgotten ones.
+2. **Receipts.** A receipt (photo, PDF) becomes a list to confirm, which goes to **To put away**. The shop's short names ("RAJČ.CHERRY
+   250G") are read by the model and remembered, so the same product is known the next time. What is not food is left out. The same receipt
+   twice is noticed (shop, time, total), and a receipt of a scanned trip only completes it.
+3. **The model knows what is at home.** The tools above, "what should I eat", "what can I cook" from the user's own recipes, MCP.
+4. **Cooking takes from the stock.** **Cooked** on a recipe with its preview, stands-for links, what a recipe lacks.
+5. **Shopping list and planned recipes.** The list (by hand, from what a recipe lacks, from staples running low), ticked in the shop, also
+   offline; ticked items go to **To put away**. A recipe planned for a day reserves its ingredients.
+6. **The cooking planner.** A chat: "I want to make Salisbury steaks". It asks what it needs to know (which meat, for how many), finds a real
+   recipe with the web search and names its page, compares it with the stock, and proposes replacements that shops of the user's country have (the
+   country is in Settings). The result is a recipe draft with its source and a shopping list. It does not invent a recipe; a replacement
+   is marked as one. Nutrients come from the foods, never from the page or the model.
+
+### Risks
+
+- **Upkeep**: the first phase is used for some weeks before the next ones are built on it.
+- **Dates**: an estimate must not read as safety. It says it is one, and a printed use by is never lengthened, except by freezing, which the user
+  says.
+- **Two devices at once**, one of them offline: moves add up in any order, so nothing is overwritten; an item can end below zero then,
+  and shows as empty.
+- **Matching** foods wrongly takes the wrong item: the entry shows what it took, and one tap undoes it.
+
+### Decided with the plan
+
+- Logging takes from the stock by itself, shown on the entry, with undo.
+- Prices are kept when a receipt gives them, never asked for.
+- Any shop's receipt is read by the model; there is no list of supported shops.
 
 ## Lab results
 
@@ -1758,12 +1877,14 @@ The rules are in `CLAUDE.md`. The model id is not written into commit messages, 
 9. **AI evaluation of the day** (done): the diary's Evaluate sends the day to the language model with the user's
    prompt templates and tools to look into foods and recipes, and keeps its comment on the day; the diary's chat
    (done) asks the same model anything about the diary.
-10. **Sharing** (done): foods, recipes and meals offered to other users of the server, see [Sharing between users](#sharing-between-users). **Later**: receipts, shared batches and cookware, export to Cronometer CSV, the manual in the interface's other languages (English done). (The interface in the platform's nine languages,
+10. **Sharing** (done): foods, recipes and meals offered to other users of the server, see [Sharing between users](#sharing-between-users). **Later**: shared batches and cookware, export to Cronometer CSV, the manual in the interface's other languages (English done). (The interface in the platform's nine languages,
     web and iOS, is done: see [Translated names](#translated-names).)
 11. **Translated names** (done): food and exercise names come in the databases' language (mostly English). An
     administrator translates a whole database into a language (Admin → Food databases, see
     [Translated names](#translated-names)) with a model chosen for it, so its foods are shown and found in that
     language; the original names stay stored and searchable.
+12. **Inventory** (planned): what is at home and until when, what to cook from it, what to buy, see
+    [Inventory, shopping and planned cooking](#inventory-shopping-and-planned-cooking).
 
 ## Open decisions
 
