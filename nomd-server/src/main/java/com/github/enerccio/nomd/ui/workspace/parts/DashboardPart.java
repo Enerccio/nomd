@@ -21,6 +21,8 @@ import com.github.enerccio.nomd.domain.service.DiaryEntryService;
 import com.github.enerccio.nomd.domain.service.EnergyProfileService;
 import com.github.enerccio.nomd.domain.service.ExerciseService;
 import com.github.enerccio.nomd.domain.service.StatisticsService;
+import com.github.enerccio.nomd.domain.service.StockService;
+import com.github.enerccio.nomd.ui.workspace.inventory.StockTexts;
 import com.github.enerccio.nomd.domain.service.SupplementStackService;
 import com.github.enerccio.nomd.domain.service.WaterEstimateService;
 import com.github.enerccio.nomd.loc.NM_L;
@@ -64,6 +66,9 @@ import java.util.Map;
 @Extendable
 public class DashboardPart implements WorkspaceComponent {
 
+    /** The most foods the card Eat soon lists. */
+    private static final int EAT_SOON = 8;
+
     @Autowired
     private Localization loc;
 
@@ -94,12 +99,17 @@ public class DashboardPart implements WorkspaceComponent {
     @Autowired
     private SupplementStackService stackService;
 
+    @Autowired
+    private StockService stockService;
+
     private final Workspace workspace;
     private final Span title = new Span();
     private final DiaryInfoPanel info = new DiaryInfoPanel();
     private final ChartJs weightChart = new ChartJs();
     private final Span weightEmpty = new Span();
     private final Div streaks = new Div();
+    private final Div eatSoon = new Div();
+    private Div eatSoonCard;
     private final Div actions = new Div();
     private RangeSelector weightRange;
     private LocalDate today;
@@ -132,7 +142,7 @@ public class DashboardPart implements WorkspaceComponent {
         hint.addClassName(NomdCssStyles.DASHBOARD_HINT);
         info.createCompact();
         info.setOnWater(this::addWater, this::editWater);
-        Div grid = new Div(card(null, actions, hint, info), weightCard(), streaksCard());
+        Div grid = new Div(card(null, actions, hint, info), eatSoonCard(), weightCard(), streaksCard());
         grid.addClassName(NomdCssStyles.DASHBOARD_GRID);
         layout.add(header, grid);
         layout.addAttachListener(e -> {
@@ -222,6 +232,7 @@ public class DashboardPart implements WorkspaceComponent {
         showToday(completed);
         showWeight();
         showStreaks();
+        showEatSoon();
     }
 
     /** Adding food, a measurement and exercise to today; not on a finished day. */
@@ -290,6 +301,47 @@ public class DashboardPart implements WorkspaceComponent {
             }
         } catch (Exception e) {
             UIUtils.internalServerError(loc, e);
+        }
+    }
+
+    /** The food at home that ends soon or is past its date; hidden when there is none. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = Component.class),
+            locals = {@APILocals(name = "heading", type = Span.class),
+                    @APILocals(name = "all", type = Button.class),
+                    @APILocals(name = "header", type = Div.class)})
+    protected Component eatSoonCard() {
+        Span heading = new Span(loc.getValue(NM_L.LABEL_EAT_SOON));
+        heading.addClassName(NomdCssStyles.DIARY_SECTION_TITLE);
+        Button all = new Button(loc.getValue(NM_L.LABEL_INVENTORY),
+                e -> workspace.show(Map.of(Workspace.VIEW, "inventory")));
+        all.addThemeVariants(ButtonVariant.LUMO_TERTIARY, ButtonVariant.LUMO_SMALL);
+        Div header = new Div(heading, all);
+        header.addClassName(NomdCssStyles.STAT_CARD_HEADER);
+        eatSoon.addClassName(NomdCssStyles.STOCK_ROWS);
+        eatSoonCard = card(header, eatSoon);
+        return eatSoonCard;
+    }
+
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            locals = {@APILocals(name = "lots", type = List.class),
+                    @APILocals(name = "lot", type = StockService.Lot.class),
+                    @APILocals(name = "name", type = Span.class),
+                    @APILocals(name = "until", type = Span.class),
+                    @APILocals(name = "row", type = Div.class)})
+    private void showEatSoon() throws Exception {
+        eatSoon.removeAll();
+        List<StockService.Lot> lots = stockService.expiring();
+        eatSoonCard.setVisible(!lots.isEmpty());
+        for (StockService.Lot lot : lots.subList(0, Math.min(EAT_SOON, lots.size()))) {
+            Span name = new Span(StockTexts.name(loc, lot.item()) + " · " + StockTexts.amount(loc, lot));
+            Span until = new Span(StockTexts.until(loc, lot.item()));
+            until.addClassNames(NomdCssStyles.STOCK_TAG, lot.item().isSpoiled(today) ? NomdCssStyles.STOCK_TAG_SPOILED
+                    : NomdCssStyles.STOCK_TAG_SOON);
+            Div row = new Div(name, until);
+            row.addClassName(NomdCssStyles.STOCK_ROW);
+            eatSoon.add(row);
         }
     }
 

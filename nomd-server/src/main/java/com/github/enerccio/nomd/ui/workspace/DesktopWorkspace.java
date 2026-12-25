@@ -76,6 +76,8 @@ public class DesktopWorkspace implements Workspace {
     private final StatisticsPart statisticsPart = new StatisticsPart(this);
     private final SupplementsPart supplementsPart = new SupplementsPart(this);
     private Component supplementsPartComponent;
+    private final InventoryPart inventoryPart = new InventoryPart(this);
+    private Component inventoryPartComponent;
     private final KitchenwarePart kitchenwarePart = new KitchenwarePart(this);
     private Component kitchenwarePartComponent;
     private final BloodworkPart bloodworkPart = new BloodworkPart(this);
@@ -119,6 +121,7 @@ public class DesktopWorkspace implements Workspace {
                     @APILocals(name = "diaryNameSpan", type = Span.class),
                     @APILocals(name = "diaryTab", type = Tab.class),
                     @APILocals(name = "supplementsTab", type = Tab.class),
+                    @APILocals(name = "inventoryTab", type = Tab.class),
                     @APILocals(name = "kitchenwareTab", type = Tab.class),
                     @APILocals(name = "bloodworkTab", type = Tab.class),
                     @APILocals(name = "statisticsTab", type = Tab.class),
@@ -149,6 +152,7 @@ public class DesktopWorkspace implements Workspace {
         diaryPartComponent = diaryPart.create();
         statisticsPartComponent = statisticsPart.create();
         supplementsPartComponent = supplementsPart.create();
+        inventoryPartComponent = inventoryPart.create();
         kitchenwarePartComponent = kitchenwarePart.create();
         bloodworkPartComponent = bloodworkPart.create();
         sharingPartComponent = sharingPart.create();
@@ -181,6 +185,10 @@ public class DesktopWorkspace implements Workspace {
         Tab supplementsTab = tabs.add(tabHeader(NM_L.LABEL_SUPPLEMENTS), supplementsPartComponent);
         tabToComponent.put(supplementsTab, supplementsPart);
         tabIds.put("supplements", supplementsTab);
+
+        Tab inventoryTab = tabs.add(tabHeader(NM_L.LABEL_INVENTORY), inventoryPartComponent);
+        tabToComponent.put(inventoryTab, inventoryPart);
+        tabIds.put("inventory", inventoryTab);
 
         Tab kitchenwareTab = tabs.add(tabHeader(NM_L.LABEL_KITCHENWARE), kitchenwarePartComponent);
         tabToComponent.put(kitchenwareTab, kitchenwarePart);
@@ -613,6 +621,7 @@ public class DesktopWorkspace implements Workspace {
         diaryPart.refresh();
         statisticsPart.refresh();
         supplementsPart.refresh();
+        inventoryPart.refresh();
         kitchenwarePart.refresh();
         bloodworkPart.refresh();
         sharingPart.refresh();

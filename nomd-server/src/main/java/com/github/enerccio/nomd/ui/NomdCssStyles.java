@@ -400,4 +400,25 @@ public final class NomdCssStyles {
     public static final String SHARE_NOTE = "share-note";
     public static final String SHARE_MESSAGE = "share-message";
     public static final String SHARE_MEAL = "share-meal";
+
+    // the inventory
+    public static final String STOCK_PART = "stock-part";
+    public static final String STOCK_TOOLS = "stock-tools";
+    public static final String STOCK_LIST = "stock-list";
+    public static final String STOCK_GROUP = "stock-group";
+    public static final String STOCK_WAITING = "stock-waiting";
+    public static final String STOCK_HEADER = "stock-header";
+    public static final String STOCK_ROWS = "stock-rows";
+    public static final String STOCK_ROW = "stock-row";
+    public static final String STOCK_ABOUT = "stock-about";
+    public static final String STOCK_PUT = "stock-put";
+    public static final String STOCK_AMOUNT = "stock-amount";
+    public static final String STOCK_LEFT = "stock-left";
+    public static final String STOCK_TAG = "stock-tag";
+    public static final String STOCK_TAG_SOON = "stock-tag-soon";
+    public static final String STOCK_TAG_SPOILED = "stock-tag-spoiled";
+    public static final String STOCK_TAG_COLD = "stock-tag-cold";
+    public static final String STOCK_VALUES = "stock-values";
+    public static final String DIARY_STOCK_BADGE = "diary-stock-badge";
+    public static final String DIARY_DIALOG_PORTIONS = "diary-dialog-portions";
 }

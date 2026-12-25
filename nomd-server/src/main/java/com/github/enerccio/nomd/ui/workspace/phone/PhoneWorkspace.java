@@ -15,6 +15,7 @@ import com.github.enerccio.llm.commons.loc.LocalizationKey;
 import com.github.enerccio.llm.commons.loc.Localization;
 import com.github.enerccio.llm.commons.ui.dialogs.UserDialog;
 import com.github.enerccio.llm.commons.ui.widgets.LanguageSelector;
+import com.github.enerccio.nomd.ui.workspace.parts.InventoryPart;
 import com.github.enerccio.nomd.ui.workspace.DesktopWorkspace;
 import com.github.enerccio.nomd.ui.workspace.Workspace;
 import com.github.enerccio.nomd.ui.workspace.WorkspaceComponent;
@@ -56,6 +57,7 @@ public class PhoneWorkspace implements Workspace {
     private User currentUser;
 
     private final DiaryPart diaryPart = new DiaryPart(this);
+    private final InventoryPart inventoryPart = new InventoryPart(this);
     private final SharingPart sharingPart = new SharingPart();
     private final PhoneSettingsPart settingsPart = new PhoneSettingsPart(this);
     private final PhoneAIPart aiPart = new PhoneAIPart(this);
@@ -98,6 +100,7 @@ public class PhoneWorkspace implements Workspace {
         tabs.setWidthFull();
 
         addTab("diary", NM_L.LABEL_DIARY, diaryPart);
+        addTab("inventory", NM_L.LABEL_INVENTORY, inventoryPart);
         addTab("sharing", NM_L.LABEL_SHARING, sharingPart);
         tabIds.get("sharing").add(sharingPart.getBadge());
         addTab("settings", NM_L.LABEL_SETTINGS, settingsPart);
@@ -210,6 +213,7 @@ public class PhoneWorkspace implements Workspace {
     @Override
     public void refresh() throws Exception {
         diaryPart.refresh();
+        inventoryPart.refresh();
         sharingPart.refresh();
         settingsPart.refresh();
         aiPart.refresh();

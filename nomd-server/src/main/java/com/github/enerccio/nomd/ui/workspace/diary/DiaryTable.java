@@ -26,6 +26,8 @@ import com.github.enerccio.nomd.domain.service.DiaryEntryService;
 import com.github.enerccio.nomd.domain.service.ExerciseService;
 import com.github.enerccio.nomd.domain.service.FoodService;
 import com.github.enerccio.nomd.domain.service.SupplementStackService;
+import com.github.enerccio.nomd.domain.service.StockService;
+import com.github.enerccio.nomd.ui.workspace.inventory.StockTexts;
 import com.github.enerccio.nomd.loc.NM_L;
 import com.github.enerccio.nomd.ui.workspace.sharing.ShareDialog;
 import com.github.enerccio.nomd.ui.NomdCssStyles;
@@ -239,6 +241,12 @@ public class DiaryTable extends Div {
     @Autowired
     private com.github.enerccio.llm.commons.domain.service.SettingService settingService;
 
+    @Autowired
+    private StockService stockService;
+
+    /** What the entries shown took from the inventory, by their ids. */
+    private Map<Long, List<StockService.Taken>> fromStock = Map.of();
+
     private final TreeGrid<Row> grid = new TreeGrid<>();
     private final List<Row> roots = new ArrayList<>();
     private final Map<Long, Map<Nutrient, Double>> foodValues = new HashMap<>();
@@ -404,6 +412,7 @@ public class DiaryTable extends Div {
         foodValues.clear();
         ingredients.clear();
         roots.clear();
+        fromStock = stockService.takenBy(entries);
         Map<String, List<DiaryEntry>> byGroup = new HashMap<>();
         List<DiaryEntry> taken = new ArrayList<>();
         for (DiaryEntry entry : entries) {
@@ -749,6 +758,9 @@ public class DiaryTable extends Div {
             badge.addClassName(NomdCssStyles.DIARY_PLANNED_BADGE);
             cell.add(badge);
         }
+        if (row.kind == Kind.ENTRY && fromStock.containsKey(row.entry.getId())) {
+            cell.add(stockBadge(row));
+        }
         if (row.skipped != null) {
             Span skipped = new Span(loc.getValue(row.skipped.planned() ? NM_L.LABEL_PLANNED_TO_SKIP : NM_L.LABEL_SKIPPED));
             skipped.addClassName(NomdCssStyles.DIARY_SKIPPED_BADGE);
@@ -764,6 +776,26 @@ public class DiaryTable extends Div {
         }
         cell.getElement().setAttribute("title", row.amountText == null ? row.name : row.name + ", " + row.amountText);
         return cell;
+    }
+
+    /** The mark of an entry taken off the inventory: what it took, and a click offers to undo it. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = Component.class),
+            parameters = {@APIParameter(name = "row", type = Row.class)},
+            locals = {@APILocals(name = "text", type = String.class),
+                    @APILocals(name = "badge", type = Icon.class),
+                    @APILocals(name = "menu", type = ContextMenu.class)})
+    private Component stockBadge(Row row) {
+        String text = loc.getValue(NM_L.MSG_TAKEN_FROM_STOCK).formatted(StockTexts.taken(loc, fromStock.get(row.entry.getId())));
+        Icon badge = VaadinIcon.STORAGE.create();
+        badge.addClassName(NomdCssStyles.DIARY_STOCK_BADGE);
+        badge.setTooltipText(text);
+        badge.getElement().setAttribute("aria-label", text);
+        ContextMenu menu = new ContextMenu(badge);
+        menu.setOpenOnClick(true);
+        menu.addItem(text).setEnabled(false);
+        menu.addItem(loc.getValue(NM_L.LABEL_UNDO), e -> run(() -> stockService.setFromStock(row.entry, false)));
+        return badge;
     }
 
     @PublicAPI(from = "0.1.0",

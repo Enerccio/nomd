@@ -2565,3 +2565,157 @@
     align-items: baseline;
     gap: var(--lumo-space-s) var(--lumo-space-m);
 }
+
+/* the inventory: what waits to be put away, then the food at home in groups by place or by date */
+.stock-part {
+    display: flex;
+    flex-direction: column;
+    gap: var(--lumo-space-m);
+    height: 100%;
+    box-sizing: border-box;
+    padding: var(--lumo-space-m);
+    scrollbar-width: thin;
+}
+
+.stock-tools,
+.stock-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--lumo-space-s);
+}
+
+.stock-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 30em), 1fr));
+    align-items: start;
+    gap: var(--lumo-space-m);
+}
+
+.stock-group {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: var(--lumo-space-m);
+    border: 1px solid var(--lumo-contrast-10pct);
+    border-radius: var(--lumo-border-radius-l);
+    background: var(--lumo-base-color);
+}
+
+.stock-waiting {
+    border-color: var(--lumo-primary-color-50pct);
+}
+
+.stock-rows {
+    display: flex;
+    flex-direction: column;
+}
+
+.stock-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--lumo-space-xs) var(--lumo-space-m);
+    padding: var(--lumo-space-xs) 0;
+}
+
+.stock-group > .stock-row:not(:last-child) {
+    border-bottom: 1px solid var(--lumo-contrast-10pct);
+}
+
+.stock-about {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--lumo-space-xs) var(--lumo-space-s);
+    min-width: 0;
+}
+
+.stock-about vaadin-button[theme~="tertiary-inline"] {
+    white-space: normal;
+    text-align: start;
+}
+
+.stock-left {
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.stock-tag {
+    font-size: var(--lumo-font-size-xs);
+    padding: 0 var(--lumo-space-xs);
+    border-radius: var(--lumo-border-radius-s);
+    background: var(--lumo-contrast-10pct);
+    color: var(--lumo-secondary-text-color);
+}
+
+.stock-tag-soon {
+    background: var(--lumo-warning-color-10pct, var(--lumo-contrast-10pct));
+    color: var(--lumo-warning-text-color, var(--lumo-body-text-color));
+    font-weight: 600;
+}
+
+.stock-tag-spoiled {
+    background: var(--lumo-error-color-10pct);
+    color: var(--lumo-error-text-color);
+    font-weight: 600;
+}
+
+.stock-tag-cold {
+    background: var(--lumo-primary-color-10pct);
+    color: var(--lumo-primary-text-color);
+}
+
+.stock-put {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--lumo-space-xs);
+}
+
+.stock-put vaadin-select,
+.stock-put vaadin-date-picker {
+    flex: 1 1 8.5em;
+    width: 8.5em;
+}
+
+.stock-tools vaadin-select,
+.stock-tools vaadin-text-field {
+    flex: 1 1 9em;
+    max-width: 14em;
+}
+
+/* the places: a name, a kind and the buttons on one line */
+.stock-rows > .stock-row > vaadin-text-field,
+.stock-rows > .stock-row > vaadin-select {
+    flex: 1 1 8em;
+    width: 8em;
+}
+
+.stock-amount {
+    flex: none;
+    width: 5.5em;
+}
+
+/* two columns: a name and its value */
+.stock-values {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0 var(--lumo-space-m);
+    font-size: var(--lumo-font-size-s);
+}
+
+/* an entry taken from the inventory */
+.diary-stock-badge {
+    flex: none;
+    color: var(--lumo-secondary-text-color);
+    width: 1em;
+    height: 1em;
+}
+
+.diary-dialog-portions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--lumo-space-xs);
+}

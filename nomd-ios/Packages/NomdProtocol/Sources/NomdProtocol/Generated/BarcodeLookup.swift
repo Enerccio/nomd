@@ -4,18 +4,18 @@
 
 import Foundation
 
-/// How a barcode was looked up: a food has it (known), nobody knows it, or Open Food Facts could not be asked now.
+/// How a barcode was looked up: a food has it (found), nobody knows it (not_found), or Open Food Facts could not be asked now.
 public enum BarcodeLookup: Hashable, Sendable, RawRepresentable, Codable {
-    case known
-    case unknownValue
+    case found
+    case notFound
     case unreachable
     /// A value this version does not know: a newer server may send one (minor versions only add things).
     case unknown(String)
 
     public init(rawValue: String) {
         switch rawValue {
-        case "known": self = .known
-        case "unknown": self = .unknownValue
+        case "found": self = .found
+        case "not_found": self = .notFound
         case "unreachable": self = .unreachable
         default: self = .unknown(rawValue)
         }
@@ -23,15 +23,15 @@ public enum BarcodeLookup: Hashable, Sendable, RawRepresentable, Codable {
 
     public var rawValue: String {
         switch self {
-        case .known: return "known"
-        case .unknownValue: return "unknown"
+        case .found: return "found"
+        case .notFound: return "not_found"
         case .unreachable: return "unreachable"
         case .unknown(let value): return value
         }
     }
 
     /// The values of this version.
-    public static let known: [BarcodeLookup] = [.known, .unknownValue, .unreachable]
+    public static let known: [BarcodeLookup] = [.found, .notFound, .unreachable]
 
     public init(from decoder: Decoder) throws {
         self.init(rawValue: try decoder.singleValueContainer().decode(String.self))

@@ -29,6 +29,10 @@ import com.github.enerccio.nomd.ui.NomdCssStyles;
 import com.github.enerccio.nomd.ui.components.food.MacroRings;
 import com.github.enerccio.nomd.ui.components.food.NutrientFormat;
 import com.vaadin.flow.component.button.Button;
+import com.vaadin.flow.component.button.ButtonVariant;
+import com.github.enerccio.nomd.domain.collections.StockUnit;
+import com.github.enerccio.nomd.domain.service.StockService;
+import com.github.enerccio.nomd.ui.workspace.inventory.StockTexts;
 import com.vaadin.flow.component.combobox.ComboBox;
 import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.html.Div;
@@ -83,6 +87,9 @@ public class DiaryEntryDialog extends Dialog {
     @Autowired
     private BatchService batchService;
 
+    @Autowired
+    private StockService stockService;
+
     private final LocalDate day;
     private final String group;
     private final DiaryEntry entry;
@@ -105,6 +112,11 @@ public class DiaryEntryDialog extends Dialog {
     private final Span storageLine = new Span();
     private final Checkbox remaining = new Checkbox();
     private final Checkbox withLid = new Checkbox();
+    /** What is at home of the food picked, or what the entry took. */
+    private final Span stockLine = new Span();
+    /** Half a package, one, the rest of the opened one: a click enters it. */
+    private final Div stockPortions = new Div();
+    private final Checkbox fromStock = new Checkbox();
     private Set<Long> hidden = Set.of();
     /** Of the hidden recipes, those eaten up (the others are past their use-by day or thrown away). */
     private Set<Long> eatenUp = Set.of();
@@ -202,7 +214,14 @@ public class DiaryEntryDialog extends Dialog {
         storageRow.addClassName(NomdCssStyles.DIARY_DIALOG_ROW);
         photo.addClassName(NomdCssStyles.OFF_PHOTO);
         photo.setVisible(false);
-        fields.add(photo, storageLine, storageRow, amountRow, planned, weight, rings);
+        stockLine.addClassName(NomdCssStyles.DIARY_DIALOG_STORAGE);
+        stockLine.setVisible(false);
+        stockPortions.addClassName(NomdCssStyles.DIARY_DIALOG_PORTIONS);
+        fromStock.setLabel(loc.getValue(NM_L.LABEL_FROM_STOCK));
+        fromStock.setTooltipText(loc.getValue(NM_L.MSG_FROM_STOCK_HINT));
+        fromStock.addClassName(NomdCssStyles.DIARY_DIALOG_PLANNED);
+        fromStock.setVisible(false);
+        fields.add(photo, storageLine, storageRow, stockLine, stockPortions, amountRow, fromStock, planned, weight, rings);
         add(fields);
         if (entry != null) {
             readValues();
@@ -214,6 +233,7 @@ public class DiaryEntryDialog extends Dialog {
                     : entry.getGrams() != null ? entry.getGrams() : entry.getFactor());
             time.setValue(entry.getTime() == null ? null : LocalTime.parse(entry.getTime()));
             planned.setValue(entry.isPlanned());
+            readStock();
         } else {
             try {
                 UserSetting setting = settingService.getOrCreate(UserSetting.class);
@@ -348,6 +368,7 @@ public class DiaryEntryDialog extends Dialog {
         showPhoto();
         units();
         readStorage();
+        readStock();
         if (presetGrams != null && !food.isPerUnit()) {
             unit.setValue(Food.GRAMS);
             amount.setValue(presetGrams);
@@ -405,6 +426,70 @@ public class DiaryEntryDialog extends Dialog {
         if (expired) {
             storageLine.addClassName(NomdCssStyles.RECIPE_STORAGE_EXPIRED);
         }
+    }
+
+    /**
+     * What is at home of the food, with its packages to pick the amount by, and whether the entry is taken off it; of an
+     * entry, what it took.
+     */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            locals = {@APILocals(name = "lots", type = List.class),
+                    @APILocals(name = "taken", type = List.class),
+                    @APILocals(name = "lot", type = StockService.Lot.class),
+                    @APILocals(name = "e", type = Exception.class)})
+    private void readStock() {
+        stockLine.setVisible(false);
+        stockPortions.removeAll();
+        fromStock.setVisible(false);
+        fromStock.setValue(entry == null || !entry.isNotFromStock());
+        if (food.isRecipe() || food.getId() == null) {
+            return;
+        }
+        try {
+            List<StockService.Lot> lots = stockService.ofFood(food);
+            List<StockService.Taken> taken = entry == null ? List.of()
+                    : stockService.takenBy(List.of(entry)).getOrDefault(entry.getId(), List.of());
+            if (!taken.isEmpty()) {
+                stockLine.setText(loc.getValue(NM_L.MSG_TAKEN_FROM_STOCK).formatted(StockTexts.taken(loc, taken)));
+            } else if (!lots.isEmpty()) {
+                stockLine.setText(loc.getValue(NM_L.MSG_AT_HOME).formatted(lots.stream()
+                        .map(lot -> StockTexts.amount(loc, lot)).collect(java.util.stream.Collectors.joining(", "))));
+            } else {
+                // nothing to take from; an entry the user kept off the inventory can still be told so
+                fromStock.setValue(entry == null || !entry.isNotFromStock());
+                return;
+            }
+            stockLine.setVisible(true);
+            fromStock.setVisible(true);
+            for (StockService.Lot lot : lots) {
+                if (lot.item().getUnit() == StockUnit.PACKAGE && lot.item().getSize() != null) {
+                    double size = lot.item().getSize();
+                    if (lot.item().getOpenedOn() != null && lot.left() < 1) {
+                        portion(NM_L.MSG_THE_REST, lot.left() * size);
+                    }
+                    portion(NM_L.MSG_HALF_PACKAGE, size / 2);
+                    portion(NM_L.MSG_ONE_PACKAGE, size);
+                    break;
+                }
+            }
+        } catch (Exception e) {
+            UIUtils.internalServerError(loc, e);
+        }
+    }
+
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "label", type = NM_L.class),
+                    @APIParameter(name = "value", type = double.class)},
+            locals = {@APILocals(name = "button", type = Button.class)})
+    private void portion(NM_L label, double value) {
+        Button button = new Button(loc.getValue(label).formatted(StockTexts.measure(loc, food, value)), e -> {
+            unit.setValue(Food.GRAMS);
+            amount.setValue(NutrientFormat.round(value));
+        });
+        button.addThemeVariants(ButtonVariant.LUMO_SMALL);
+        stockPortions.add(button);
     }
 
     @PublicAPI(from = "0.1.0",
@@ -665,6 +750,28 @@ public class DiaryEntryDialog extends Dialog {
         return find(text, 0, 50).toList();
     }
 
+    /** For tests: the line of the inventory, {@code null} when it is hidden. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = String.class))
+    public String stockLineForTest() {
+        return stockLine.isVisible() ? stockLine.getText() : null;
+    }
+
+    /** For tests: ticks or unticks Take from the inventory. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "value", type = boolean.class)})
+    public void fromStockForTest(boolean value) {
+        fromStock.setValue(value);
+    }
+
+    /** For tests: the package portions offered. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = List.class))
+    public List<Button> portionsForTest() {
+        return stockPortions.getChildren().map(Button.class::cast).toList();
+    }
+
     /** For tests: the rings under the fields. */
     @PublicAPI(from = "0.1.0",
             returns = @APIReturn(type = MacroRings.class))
@@ -702,9 +809,12 @@ public class DiaryEntryDialog extends Dialog {
                 }
             } else if (entry == null) {
                 diaryService.add(day, food, amount.getValue(), portion, pickedGroup(), timeText, MatchMethod.MANUAL,
-                        planned.getValue());
+                        planned.getValue(), fromStock.getValue());
             } else {
                 diaryService.change(entry, amount.getValue(), portion, timeText, planned.getValue());
+                if (fromStock.isVisible() && fromStock.getValue() == entry.isNotFromStock()) {
+                    stockService.setFromStock(entry, fromStock.getValue());
+                }
             }
             close();
             onSaved.run();

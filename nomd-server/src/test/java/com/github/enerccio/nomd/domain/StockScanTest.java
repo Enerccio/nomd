@@ -125,7 +125,7 @@ class StockScanTest extends NomdTestBase {
         String code = ean();
         Food beans = food(code);
         Scanned first = scanService.scan(null, code, "s1");
-        assertThat(first.lookup()).isEqualTo(Lookup.KNOWN);
+        assertThat(first.lookup()).isEqualTo(Lookup.FOUND);
         assertThat(first.more()).isFalse();
         // sent again by the phone's outbox
         assertThat(scanService.scan(null, code, "s1").lot().left()).isEqualTo(1);
@@ -167,7 +167,7 @@ class StockScanTest extends NomdTestBase {
                 + "\"https://images.openfoodfacts.org/images/products/990/000/000/0001/front_en.3.400.jpg\", "
                 + "\"nutriments\": {\"energy-kcal_100g\": 600, \"fat_100g\": 50.5, \"proteins_100g\": 9, \"salt_100g\": 0.5}}}";
         Scanned scanned = scanService.scan(null, code, null);
-        assertThat(scanned.lookup()).isEqualTo(Lookup.KNOWN);
+        assertThat(scanned.lookup()).isEqualTo(Lookup.FOUND);
         Food food = scanned.lot().item().getFood();
         assertThat(food.isShared()).isTrue();
         assertThat(food.getSource()).isEqualTo(FoodSources.OPEN_FOOD_FACTS);
@@ -186,8 +186,8 @@ class StockScanTest extends NomdTestBase {
     void aCodeNobodyKnowsIsAskedOnceAndAnUnreachableServerAgain() throws Exception {
         login();
         String code = ean();
-        assertThat(scanService.identify(code).lookup()).isEqualTo(Lookup.UNKNOWN);
-        assertThat(scanService.identify(code).lookup()).isEqualTo(Lookup.UNKNOWN);
+        assertThat(scanService.identify(code).lookup()).isEqualTo(Lookup.NOT_FOUND);
+        assertThat(scanService.identify(code).lookup()).isEqualTo(Lookup.NOT_FOUND);
         assertThat(asked).hasSize(1);
         status = 503;
         String other = ean();
@@ -198,7 +198,7 @@ class StockScanTest extends NomdTestBase {
         loginAdmin();
         offProductService.setEnabled(false);
         try {
-            assertThat(scanService.identify(other).lookup()).isEqualTo(Lookup.UNKNOWN);
+            assertThat(scanService.identify(other).lookup()).isEqualTo(Lookup.NOT_FOUND);
             assertThat(asked).hasSize(3);
         } finally {
             offProductService.setEnabled(true);
@@ -210,7 +210,7 @@ class StockScanTest extends NomdTestBase {
         login();
         // 28 12345 00750 C: 750 g
         Scanned first = scanService.scan(null, "2812345007501", "w1");
-        assertThat(first.lookup()).isEqualTo(Lookup.UNKNOWN);
+        assertThat(first.lookup()).isEqualTo(Lookup.NOT_FOUND);
         assertThat(first.lot().item().getUnit()).isEqualTo(StockUnit.GRAMS);
         assertThat(first.lot().left()).isEqualTo(750);
         assertThat(scanService.scan(null, "2812345002505", "w2").lot().left()).isEqualTo(1000);

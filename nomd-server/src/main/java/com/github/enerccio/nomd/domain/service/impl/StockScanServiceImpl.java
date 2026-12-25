@@ -116,20 +116,20 @@ public class StockScanServiceImpl implements StockScanService {
                 List<Food> foods = foodService.findByBarcode(same);
                 if (!foods.isEmpty()) {
                     // stored, as anything the user has at home
-                    return new Found(Lookup.KNOWN, foodService.cache(foods.getFirst()));
+                    return new Found(Lookup.FOUND, foodService.cache(foods.getFirst()));
                 }
             }
         }
         Food remembered = stockService.rememberedFood(code.code());
         if (remembered != null) {
-            return new Found(Lookup.KNOWN, remembered);
+            return new Found(Lookup.FOUND, remembered);
         }
         if (code.own()) {
-            return new Found(Lookup.UNKNOWN, null);
+            return new Found(Lookup.NOT_FOUND, null);
         }
         try {
             Food online = offProductService.find(code.code());
-            return new Found(online == null ? Lookup.UNKNOWN : Lookup.KNOWN, online);
+            return new Found(online == null ? Lookup.NOT_FOUND : Lookup.FOUND, online);
         } catch (IOException e) {
             log.debug("Open Food Facts could not be asked: {}", e.toString());
             return new Found(Lookup.UNREACHABLE, null);
@@ -171,7 +171,7 @@ public class StockScanServiceImpl implements StockScanService {
     }
 
     private static Lookup lookupOf(StockService.Lot lot) {
-        return lot.item().getFood() == null ? Lookup.UNKNOWN : Lookup.KNOWN;
+        return lot.item().getFood() == null ? Lookup.NOT_FOUND : Lookup.FOUND;
     }
 
     /** One more of what is in the basket already, {@code null} when the code is new there. */
@@ -195,11 +195,11 @@ public class StockScanServiceImpl implements StockScanService {
         synchronized (lock()) {
             StockService.Lot before = stockService.byKey(key);
             if (before != null) {
-                return new Scanned(before, Lookup.KNOWN, false);
+                return new Scanned(before, Lookup.FOUND, false);
             }
             ShoppingTrip basket = trip == null ? tripService.begin() : tripService.trip(trip.getUuid());
             return new Scanned(stockService.add(new StockService.NewLot(food, name, null, StockUnit.PACKAGE, 1.0, null, null,
-                    null, null, null, null, null, null, null, null, null, basket, key)), Lookup.KNOWN, false);
+                    null, null, null, null, null, null, null, null, null, basket, key)), Lookup.FOUND, false);
         }
     }
 

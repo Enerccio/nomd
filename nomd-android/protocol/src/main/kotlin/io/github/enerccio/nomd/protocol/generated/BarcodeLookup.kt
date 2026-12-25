@@ -7,7 +7,7 @@ package io.github.enerccio.nomd.protocol
 import kotlinx.serialization.Serializable
 
 /**
- * How a barcode was looked up: a food has it (known), nobody knows it, or Open Food Facts could not be asked now.
+ * How a barcode was looked up: a food has it (found), nobody knows it (not_found), or Open Food Facts could not be asked now.
  *
  * A value of a newer server that this version does not know is kept as it is (minor versions only add things): see `isKnown`.
  */
@@ -19,11 +19,11 @@ public value class BarcodeLookup(public val value: String) {
     override fun toString(): String = value
 
     public companion object {
-        public val KNOWN: BarcodeLookup = BarcodeLookup("known")
-        public val UNKNOWN: BarcodeLookup = BarcodeLookup("unknown")
+        public val FOUND: BarcodeLookup = BarcodeLookup("found")
+        public val NOT_FOUND: BarcodeLookup = BarcodeLookup("not_found")
         public val UNREACHABLE: BarcodeLookup = BarcodeLookup("unreachable")
 
         /** The values of this version. */
-        public val known: List<BarcodeLookup> = listOf(KNOWN, UNKNOWN, UNREACHABLE)
+        public val known: List<BarcodeLookup> = listOf(FOUND, NOT_FOUND, UNREACHABLE)
     }
 }

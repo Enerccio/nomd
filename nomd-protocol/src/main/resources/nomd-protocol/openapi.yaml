@@ -1026,7 +1026,7 @@ paths:
   /shopping/scans/{scan}/count:
     post:
       tags: [Inventory]
-      summary: "One more or fewer of what a scan (its key) put into the basket"
+      summary: "One more or fewer of what a scan (its key, or the lot's id) put into the basket"
       security: [{bearer: [write]}]
       parameters:
         - name: scan
@@ -1048,7 +1048,7 @@ paths:
   /shopping/scans/{scan}/photos/{photo}:
     put:
       tags: [Inventory]
-      summary: "Keeps a photo of the product a scan (its key) found nobody knows: front, label or date"
+      summary: "Keeps a photo of the product a scan (its key, or the lot's id) found nobody knows: front, label or date"
       security: [{bearer: [write]}]
       parameters:
         - name: scan

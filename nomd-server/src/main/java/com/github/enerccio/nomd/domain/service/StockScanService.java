@@ -16,9 +16,9 @@ public interface StockScanService {
     /** How a barcode was looked up. */
     enum Lookup {
         /** A food has it. */
-        KNOWN,
+        FOUND,
         /** Nobody knows it. */
-        UNKNOWN,
+        NOT_FOUND,
         /** No food here has it, and Open Food Facts could not be asked now. */
         UNREACHABLE,
     }

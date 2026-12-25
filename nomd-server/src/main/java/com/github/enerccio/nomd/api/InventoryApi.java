@@ -160,9 +160,9 @@ public class InventoryApi implements NomdApi.Area {
                         this::scan)
                 .post("/shopping/trips/{trip}/done", "The shopping is done: its food is in the stock and waits to be put away",
                         this::finishTrip)
-                .post("/shopping/scans/{scan}/count", "One more or fewer of what a scan (its key) put into the basket",
+                .post("/shopping/scans/{scan}/count", "One more or fewer of what a scan (its key, or the lot's id) put into the basket",
                         this::count)
-                .put("/shopping/scans/{scan}/photos/{photo}", "Keeps a photo of the product a scan (its key) found nobody knows: front, label "
+                .put("/shopping/scans/{scan}/photos/{photo}", "Keeps a photo of the product a scan (its key, or the lot's id) found nobody knows: front, label "
                         + "or date",
                         this::scanPhoto)
                 .list());
@@ -590,12 +590,11 @@ public class InventoryApi implements NomdApi.Area {
         return ApiJson.ok(json);
     }
 
+    /** The lot of a scan's key; a lot that came from elsewhere is named by its id. */
     private Lot ofScan(ApiCall call) throws Exception {
-        Lot lot = stockService.byKey(call.parameter("scan"));
-        if (lot == null) {
-            throw new ApiException(404, "No such scan");
-        }
-        return lot;
+        String scan = call.parameter("scan");
+        Lot lot = stockService.byKey(scan);
+        return lot != null ? lot : found(() -> stockService.lot(scan));
     }
 
     private ApiResponse count(ApiCall call) throws Exception {

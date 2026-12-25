@@ -12,6 +12,9 @@ import com.github.enerccio.nomd.domain.collections.Nutrient;
 import com.github.enerccio.nomd.domain.model.impl.Biometric;
 import com.github.enerccio.nomd.domain.model.impl.settings.UserSetting;
 import com.github.enerccio.nomd.domain.service.StatisticsService;
+import com.github.enerccio.nomd.domain.service.StockService;
+import com.github.enerccio.nomd.ui.components.food.NutrientFormat;
+import com.github.enerccio.nomd.ui.workspace.inventory.StockTexts;
 import com.github.enerccio.nomd.loc.NM_L;
 import com.github.enerccio.nomd.ui.NomdCssStyles;
 import com.github.enerccio.nomd.ui.components.food.RingChart;
@@ -85,6 +88,9 @@ public class StatisticsPart implements WorkspaceComponent {
     @Autowired
     private StatisticsService statisticsService;
 
+    @Autowired
+    private StockService stockService;
+
     private final Workspace workspace;
     private final ChartJs energyChart = new ChartJs();
     private final Span energyEmpty = new Span();
@@ -98,6 +104,9 @@ public class StatisticsPart implements WorkspaceComponent {
     private RangeSelector energyRange;
     private RangeSelector metricRange;
     private RangeSelector generalRange;
+    private RangeSelector thrownRange;
+    private final Div thrown = new Div();
+    private final Span thrownSum = new Span();
     private LocalDate today;
     private LocalDate firstDay;
     private boolean loading;
@@ -202,7 +211,7 @@ public class StatisticsPart implements WorkspaceComponent {
         });
         layout.add(trendCard, card(NM_L.LABEL_ENERGY_CONSUMED, energyRange, null, energyChart, energyEmpty),
                 card(NM_L.LABEL_BIOMETRICS, metricRange, metric, metricChart, metricEmpty),
-                card(NM_L.LABEL_GENERAL_GRAPH, generalRange, plotted, generalChart, generalEmpty));
+                card(NM_L.LABEL_GENERAL_GRAPH, generalRange, plotted, generalChart, generalEmpty), thrownCard());
         return layout;
     }
 
@@ -210,6 +219,58 @@ public class StatisticsPart implements WorkspaceComponent {
             returns = @APIReturn(type = RangeSelector.class))
     protected RangeSelector range() {
         return new RangeSelector(loc, List.of(StatRange.values()), StatRange.ALL, () -> today, () -> firstDay);
+    }
+
+    /** The food thrown away on the days picked: what, how much, and together. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = Div.class),
+            locals = {@APILocals(name = "heading", type = Span.class),
+                    @APILocals(name = "header", type = Div.class),
+                    @APILocals(name = "card", type = Div.class)})
+    protected Div thrownCard() {
+        thrownRange = range();
+        thrownRange.setOnChange(this::showThrown);
+        Span heading = new Span(loc.getValue(NM_L.ENUM_STOCK_MOVE_THROWN_AWAY));
+        heading.addClassName(NomdCssStyles.DIARY_SECTION_TITLE);
+        Div header = new Div(heading, thrownRange);
+        header.addClassName(NomdCssStyles.STAT_CARD_HEADER);
+        thrown.addClassName(NomdCssStyles.STOCK_VALUES);
+        Div card = new Div(header, thrownSum, thrown);
+        card.addClassName(NomdCssStyles.STAT_CARD);
+        return card;
+    }
+
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            locals = {@APILocals(name = "items", type = List.class),
+                    @APILocals(name = "prices", type = Map.class),
+                    @APILocals(name = "one", type = StockService.Thrown.class),
+                    @APILocals(name = "sums", type = List.class),
+                    @APILocals(name = "e", type = Exception.class)})
+    private void showThrown() {
+        thrown.removeAll();
+        try {
+            List<StockService.Thrown> items = stockService.thrownAway(thrownRange.getFrom(), thrownRange.getTo()).reversed();
+            double grams = 0;
+            Map<String, Double> prices = new java.util.TreeMap<>();
+            for (StockService.Thrown one : items) {
+                thrown.add(new Span(StockTexts.day(loc, one.day()) + " · " + StockTexts.name(loc, one.item())),
+                        new Span(StockTexts.amount(loc, one.item(), one.amount())));
+                grams += one.grams() == null ? 0 : one.grams();
+                if (one.price() != null && one.currency() != null) {
+                    prices.merge(one.currency(), one.price(), Double::sum);
+                }
+            }
+            List<String> sums = new ArrayList<>();
+            if (grams > 0) {
+                sums.add(NutrientFormat.format(grams, "g", loc.getLocale()));
+            }
+            prices.forEach((currency, sum) -> sums.add(NutrientFormat.format(sum, currency, loc.getLocale())));
+            thrownSum.setText(items.isEmpty() ? loc.getValue(NM_L.MSG_NOTHING_THROWN_AWAY)
+                    : sums.isEmpty() ? "" : loc.getValue(NM_L.MSG_THROWN_AWAY_SUM).formatted(String.join(", ", sums)));
+        } catch (Exception e) {
+            UIUtils.internalServerError(loc, e);
+        }
     }
 
     /** A graph's box: the heading, what to plot and the range above the graph, a line when there is nothing. */
@@ -290,6 +351,7 @@ public class StatisticsPart implements WorkspaceComponent {
         showEnergy();
         showMetric();
         showGeneral();
+        showThrown();
     }
 
     /** Energy eaten, net and burned, the measurements, then the nutrients in the catalog's order. */

@@ -13,13 +13,13 @@ import java.util.List;
  * A food as a search of foods lists it: its name, its brand, its energy (kcal per 100 g, or per unit of a supplement),
  * then its database, or Recipe for the user's recipe. The energy tells apart foods of one name without a brand.
  */
-final class FoodSearchLabel {
+public final class FoodSearchLabel {
 
     private FoodSearchLabel() {
     }
 
     /** The parts of the label before the database or Recipe (name, brand, energy). */
-    static List<String> parts(Food food, Localization loc, FoodService foodService) {
+    public static List<String> parts(Food food, Localization loc, FoodService foodService) {
         List<String> parts = new ArrayList<>();
         parts.add(food.displayName(loc.getCurrentLanguage().code()));
         if (food.getBrand() != null && !food.getBrand().isBlank()) {
@@ -33,7 +33,7 @@ final class FoodSearchLabel {
     }
 
     /** The whole label: the parts, then the database or Recipe. */
-    static String label(Food food, Localization loc, FoodService foodService) {
+    public static String label(Food food, Localization loc, FoodService foodService) {
         List<String> parts = parts(food, loc, foodService);
         if (food.isShared()) {
             parts.add(food.getSource());

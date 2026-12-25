@@ -2,6 +2,7 @@ package com.github.enerccio.nomd.ui.workspace.parts.admin;
 
 import com.github.enerccio.nomd.domain.reference.OffPhotoCache;
 import com.github.enerccio.nomd.domain.service.OffPhotoService;
+import com.github.enerccio.nomd.domain.service.OffProductService;
 import com.flowingcode.vaadin.addons.fontawesome.FontAwesome.Solid;
 import com.github.enerccio.llm.commons.CssStyles;
 import com.github.enerccio.llm.commons.bound.ThreadCopyRequestAttributes;
@@ -114,6 +115,9 @@ public class FoodDatabasePanel {
 
     @Autowired
     private OffPhotoService offPhotos;
+
+    @Autowired
+    private OffProductService offProducts;
 
     /** The scheduled update of Open Food Facts, on its card. */
     private final Checkbox syncEnabled = new Checkbox();
@@ -580,7 +584,9 @@ public class FoodDatabasePanel {
             locals = {@APILocals(name = "box", type = Div.class),
                     @APILocals(name = "hint", type = Paragraph.class),
                     @APILocals(name = "kept", type = Div.class),
-                    @APILocals(name = "photos", type = Checkbox.class)})
+                    @APILocals(name = "photos", type = Checkbox.class),
+                    @APILocals(name = "lookup", type = Checkbox.class),
+                    @APILocals(name = "lookupHint", type = Paragraph.class)})
     protected Component photoSettings() {
         Div box = new Div();
         box.addClassName(NomdCssStyles.FOOD_DATABASE_SYNC);
@@ -600,7 +606,20 @@ public class FoodDatabasePanel {
             showKept(kept);
         });
         showKept(kept);
-        box.add(photos, hint, kept);
+        Checkbox lookup = new Checkbox(loc.getValue(NM_L.LABEL_OFF_LOOKUP), offProducts.isEnabled());
+        lookup.addValueChangeListener(e -> {
+            if (!e.isFromClient()) {
+                return;
+            }
+            try {
+                offProducts.setEnabled(e.getValue());
+            } catch (Exception ex) {
+                UIUtils.internalServerError(loc, ex);
+            }
+        });
+        Paragraph lookupHint = new Paragraph(loc.getValue(NM_L.MSG_OFF_LOOKUP_HINT));
+        lookupHint.addClassName(CssStyles.TEXT_SECONDARY);
+        box.add(photos, hint, kept, lookup, lookupHint);
         return box;
     }
 

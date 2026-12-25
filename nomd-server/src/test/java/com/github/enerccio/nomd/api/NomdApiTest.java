@@ -1345,7 +1345,7 @@ class NomdApiTest extends NomdTestBase {
         String scan = "{\"key\": \"%s\", \"barcode\": \"2912345000000\"}";
         String key = java.util.UUID.randomUUID().toString();
         JsonObject first = ok("POST", "/shopping/trips/open/scan", scan.formatted(key)).object();
-        assertThat(first.get("lookup").getAsString()).isEqualTo("unknown");
+        assertThat(first.get("lookup").getAsString()).isEqualTo("not_found");
         ok("PUT", "/shopping/scans/" + key + "/photos/front", "{\"photo\": \"%s\"}".formatted(png()));
         JsonObject counted = ok("POST", "/shopping/scans/" + key + "/count", "{\"key\": \"%s\", \"amount\": 1}"
                 .formatted(java.util.UUID.randomUUID())).object();
@@ -1369,7 +1369,7 @@ class NomdApiTest extends NomdTestBase {
                 .formatted(place, LocalDate.now().plusDays(9)) + "\"dateKind\": \"best_before\"}").object();
         assertThat(put.get("waiting").getAsBoolean()).isFalse();
         assertThat(ok("GET", "/inventory/items/" + id, null).object().get("proposedPlace").getAsString()).isEqualTo(place);
-        assertThat(ok("GET", "/inventory/barcode/2912345000000", null).object().get("lookup").getAsString()).isEqualTo("known");
+        assertThat(ok("GET", "/inventory/barcode/2912345000000", null).object().get("lookup").getAsString()).isEqualTo("found");
         assertThat(ok("GET", "/inventory/loose", null).array()).hasSizeGreaterThanOrEqualTo(1);
         // another user sees none of it
         String mine = token;
