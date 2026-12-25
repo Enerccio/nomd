@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/ScanAnswer.schema.json",
+  "title": "ScanAnswer",
+  "description": "What a scan put into the basket.",
+  "type": "object",
+  "required": [
+    "lookup",
+    "more",
+    "item"
+  ],
+  "properties": {
+    "lookup": {
+      "$ref": "BarcodeLookup.schema.json"
+    },
+    "more": {
+      "type": "boolean",
+      "description": "Whether it counted one more of what was there."
+    },
+    "item": {
+      "$ref": "StockItem.schema.json"
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/KeepingRequest.schema.json",
+  "title": "KeepingRequest",
+  "description": "A turn of estimating how long a lot keeps where it is.",
+  "type": "object",
+  "required": [
+    "messages"
+  ],
+  "properties": {
+    "messages": {
+      "type": "array",
+      "items": {
+        "$ref": "ChatMessage.schema.json"
+      }
+    }
+  }
+}

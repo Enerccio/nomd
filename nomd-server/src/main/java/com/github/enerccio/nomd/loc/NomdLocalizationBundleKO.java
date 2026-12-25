@@ -455,6 +455,7 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_SAVE_AND_EVALUATE, "저장하고 평가");
         setValue(NM_L.LABEL_SAVE_CALORIES, "칼로리 아껴 두기");
         setValue(NM_L.LABEL_SAVE_CALORIES_AMOUNT, "다음 날로 옮길 kcal");
+        setValue(NM_L.LABEL_PANTRY, "식료품 보관장");
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "설치 제거됨");
         setValue(NM_L.ENUM_BUNDLE_STATE_INSTALLED, "설치됨");
         setValue(NM_L.ENUM_BUNDLE_STATE_RESOLVED, "해결됨");
@@ -778,6 +779,28 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.ENUM_SHARE_STATUS_PENDING, "응답 대기 중");
         setValue(NM_L.ENUM_SHARE_STATUS_ACCEPTED, "수락됨");
         setValue(NM_L.ENUM_SHARE_STATUS_DECLINED, "거절됨");
+        setValue(NM_L.ENUM_STOCK_UNIT_PACKAGE, "팩");
+        setValue(NM_L.ENUM_STOCK_UNIT_GRAMS, "무게로");
+        setValue(NM_L.ENUM_STOCK_UNIT_PIECE, "개수로");
+        setValue(NM_L.ENUM_STOCK_UNIT_STAPLE, "상비 식품 (양 없음)");
+        setValue(NM_L.ENUM_STAPLE_LEVEL_HAVE, "있음");
+        setValue(NM_L.ENUM_STAPLE_LEVEL_LOW, "거의 다 씀");
+        setValue(NM_L.ENUM_STAPLE_LEVEL_OUT, "없음");
+        setValue(NM_L.ENUM_STOCK_DATE_BEST_BEFORE, "품질유지기한");
+        setValue(NM_L.ENUM_STOCK_DATE_ESTIMATED, "예상 기한");
+        setValue(NM_L.ENUM_STOCK_MOVE_BOUGHT, "추가");
+        setValue(NM_L.ENUM_STOCK_MOVE_EATEN, "먹음");
+        setValue(NM_L.ENUM_STOCK_MOVE_THROWN_AWAY, "버림");
+        setValue(NM_L.ENUM_STOCK_MOVE_OPENED, "개봉");
+        setValue(NM_L.ENUM_STOCK_MOVE_MOVED, "옮김");
+        setValue(NM_L.ENUM_STOCK_MOVE_CORRECTED, "수정");
+        setValue(NM_L.ENUM_PRODUCT_PHOTO_FRONT, "앞면");
+        setValue(NM_L.ENUM_PRODUCT_PHOTO_LABEL, "영양 성분표");
+        setValue(NM_L.ENUM_PRODUCT_PHOTO_DATE, "날짜");
+        setValue(NM_L.ENUM_DOMAIN_STOCK_PLACE, "보관 장소");
+        setValue(NM_L.ENUM_DOMAIN_STOCK_ITEM, "재고 식품");
+        setValue(NM_L.ENUM_DOMAIN_STOCK_MOVE, "재고 변경");
+        setValue(NM_L.ENUM_DOMAIN_SHOPPING_TRIP, "장보기");
 
         // --- ERROR ---
         setValue(NM_L.ERROR_EXTENSION_INSTALL_FAILED, "확장 기능을 불러오지 못했습니다: %s");

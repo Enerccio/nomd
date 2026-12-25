@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/ThrownFood.schema.json",
+  "title": "ThrownFood",
+  "description": "Food thrown away.",
+  "type": "object",
+  "required": [
+    "name",
+    "day",
+    "amount",
+    "unit"
+  ],
+  "properties": {
+    "name": {
+      "type": "string"
+    },
+    "day": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "amount": {
+      "type": "number",
+      "description": "In the unit."
+    },
+    "unit": {
+      "$ref": "StockUnit.schema.json"
+    },
+    "grams": {
+      "type": "number"
+    },
+    "price": {
+      "type": "number"
+    },
+    "currency": {
+      "type": "string"
+    }
+  }
+}

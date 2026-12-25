@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/StockSettings.schema.json",
+  "title": "StockSettings",
+  "description": "The user's settings of the inventory.",
+  "type": "object",
+  "properties": {
+    "warnDays": {
+      "type": "integer",
+      "description": "How many days before its day food counts as expiring."
+    },
+    "readPhotos": {
+      "type": "boolean",
+      "description": "Whether the photos of unknown products are read by the language model as they arrive."
+    }
+  }
+}

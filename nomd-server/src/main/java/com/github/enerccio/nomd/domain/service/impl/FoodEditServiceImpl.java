@@ -15,6 +15,7 @@ import com.github.enerccio.nomd.domain.model.impl.DiaryEntry;
 import com.github.enerccio.nomd.domain.model.impl.Food;
 import com.github.enerccio.nomd.domain.model.impl.RecipeIngredient;
 import com.github.enerccio.nomd.domain.repository.DiaryEntryRepository;
+import com.github.enerccio.nomd.domain.service.StockService;
 import com.github.enerccio.nomd.domain.service.DiaryEntryService;
 import com.github.enerccio.nomd.domain.service.FoodEditService;
 import com.github.enerccio.nomd.domain.service.FoodDescriptionService;
@@ -44,6 +45,9 @@ public class FoodEditServiceImpl implements FoodEditService {
 
     @Autowired
     private DiaryEntryService diaryEntryService;
+
+    @Autowired
+    private StockService stockService;
 
     @Autowired
     private DiaryEntryRepository diaryEntryRepository;
@@ -428,6 +432,7 @@ public class FoodEditServiceImpl implements FoodEditService {
                 || target.isPerUnit() != from.isPerUnit()) {
             throw new IllegalArgumentException("Not a food to merge into");
         }
+        stockService.replaceFood(from, target);
         moveEntries(from, target);
         foodService.moveIngredients(from, target);
         supplementStackService.replaceFood(from, target);

@@ -38,6 +38,10 @@
     "withLid": {
       "type": "boolean",
       "description": "With remaining: the container's lid is on the scale."
+    },
+    "fromStock": {
+      "type": "boolean",
+      "description": "False: it is not taken off the inventory (eaten out). Missing: it is, when the food is in stock."
     }
   }
 }

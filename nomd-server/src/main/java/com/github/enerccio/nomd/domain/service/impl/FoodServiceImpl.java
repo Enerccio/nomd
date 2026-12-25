@@ -438,6 +438,16 @@ public class FoodServiceImpl extends ExtendableServiceImpl<Food, FoodRepository>
         return storeCached(current, item);
     }
 
+    @Override
+    @CommonTx
+    public Food storeFound(ImportedFood item) throws Exception {
+        Food stored = getRepository().findShared(item.source(), item.sourceId());
+        if (stored != null && !stored.isDeleted()) {
+            return stored;
+        }
+        return storeCached(stored == null ? new Food() : stored, item);
+    }
+
     private Food storeCached(Food food, ImportedFood item) throws Exception {
         apply(food, item);
         food.setOwner(null);
@@ -514,6 +524,7 @@ public class FoodServiceImpl extends ExtendableServiceImpl<Food, FoodRepository>
         food.setProvenance(Provenance.DATABASE);
         food.setPortions(item.portions());
         food.setTranslatedNames(item.names());
+        food.setSourcePhotos(item.photo(), item.labelPhoto());
     }
 
     @Override

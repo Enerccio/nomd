@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/DatesAnswer.schema.json",
+  "title": "DatesAnswer",
+  "description": "The dates read; nothing is set yet.",
+  "type": "object",
+  "required": [
+    "text",
+    "dates"
+  ],
+  "properties": {
+    "text": {
+      "type": "string"
+    },
+    "dates": {
+      "type": "array",
+      "items": {
+        "$ref": "DateRead.schema.json"
+      }
+    }
+  }
+}

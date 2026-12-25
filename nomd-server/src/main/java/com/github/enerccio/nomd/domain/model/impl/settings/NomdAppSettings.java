@@ -65,6 +65,11 @@ public class NomdAppSettings extends Setting {
     @ExtendedAttribute
     private Boolean offPhotosOff;
 
+    /** Whether Open Food Facts is not asked for barcodes no food has; {@code null}: it is. */
+    @Transient
+    @ExtendedAttribute
+    private Boolean offLookupOff;
+
     /**
      * The web search of the language models ({@code WebSearchService}): the sources and limits, the JSON of a
      * {@code WebSearchConfig}; {@code null}: none set up.
@@ -85,6 +90,14 @@ public class NomdAppSettings extends Setting {
     @Transient
     @ExtendedAttribute
     private String webSecrets;
+
+    public Boolean getOffLookupOff() {
+        return offLookupOff;
+    }
+
+    public void setOffLookupOff(Boolean offLookupOff) {
+        this.offLookupOff = offLookupOff;
+    }
 
     public Boolean getOffPhotosOff() {
         return offPhotosOff;

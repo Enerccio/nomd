@@ -117,7 +117,10 @@ public class OffPhotoServiceImpl implements OffPhotoService {
             return null;
         }
         try {
-            return referenceStore.photos(FoodSources.OPEN_FOOD_FACTS, code);
+            ReferenceStore.Photos photos = referenceStore.photos(FoodSources.OPEN_FOOD_FACTS, code);
+            // a product asked for online is in no import: its food knows its photos
+            return photos == null && food.getSourcePhoto() != null
+                    ? new ReferenceStore.Photos(food.getSourcePhoto(), food.getSourceLabelPhoto()) : photos;
         } catch (Exception e) {
             log.warn("The photos of a product could not be looked up: {}", e.getMessage());
             return null;

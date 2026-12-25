@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/ProductReading.schema.json",
+  "title": "ProductReading",
+  "description": "How far the reading of an unknown product's photos is: waiting for the language model, being read, a draft to confirm, failed.",
+  "type": "string",
+  "enum": [
+    "waiting",
+    "running",
+    "draft",
+    "failed"
+  ]
+}

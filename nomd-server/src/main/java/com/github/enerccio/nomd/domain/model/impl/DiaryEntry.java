@@ -129,6 +129,14 @@ public class DiaryEntry extends ExtendableEntity {
     @Transient
     private String bundleName;
 
+    /**
+     * The user said the food did not come from the inventory (eaten out): nothing is taken off it. {@code null}: a new
+     * entry of a food in stock takes it off.
+     */
+    @ExtendedAttribute
+    @Transient
+    private Boolean notFromStock;
+
     private static final class Kept {
         Long food;
         Map<String, Double> values;
@@ -343,5 +351,13 @@ public class DiaryEntry extends ExtendableEntity {
 
     public void setOriginId(String originId) {
         this.originId = originId;
+    }
+
+    public boolean isNotFromStock() {
+        return Boolean.TRUE.equals(notFromStock);
+    }
+
+    public void setNotFromStock(boolean notFromStock) {
+        this.notFromStock = notFromStock ? Boolean.TRUE : null;
     }
 }

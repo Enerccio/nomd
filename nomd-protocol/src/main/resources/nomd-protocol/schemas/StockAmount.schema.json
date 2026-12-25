@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/StockAmount.schema.json",
+  "title": "StockAmount",
+  "description": "So much of a lot, in its unit.",
+  "type": "object",
+  "properties": {
+    "amount": {
+      "type": "number",
+      "description": "None: all of it."
+    }
+  }
+}

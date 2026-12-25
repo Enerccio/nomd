@@ -127,6 +127,10 @@ class NomdApiTest extends NomdTestBase {
         if (path.equals("/storage") || path.matches("/foods/[^/]+/storage(/.+)?")) {
             return "Storage";
         }
+        if (path.startsWith("/inventory") || path.startsWith("/shopping") || path.matches("/foods/[^/]+/stock")
+                || path.startsWith("/statistics/wasted")) {
+            return inventorySchema(method, path);
+        }
         if (path.equals("/assistant/find")) {
             return "FindAnswer";
         }
@@ -186,6 +190,44 @@ class NomdApiTest extends NomdTestBase {
             return "HealthSyncResult";
         }
         return null;
+    }
+
+    private static String inventorySchema(String method, String path) {
+        if (path.equals("/inventory")) {
+            return "Inventory";
+        }
+        if (path.equals("/inventory/settings")) {
+            return "StockSettings";
+        }
+        if (path.equals("/inventory/loose")) {
+            return "FoodSummary";
+        }
+        if (path.startsWith("/inventory/barcode")) {
+            return "FoundBarcode";
+        }
+        if (path.startsWith("/foods/")) {
+            return "FoodStock";
+        }
+        if (path.startsWith("/statistics")) {
+            return "Wasted";
+        }
+        if (path.endsWith("/dates")) {
+            return "DatesAnswer";
+        }
+        if (path.endsWith("/estimate")) {
+            return "KeepingAnswer";
+        }
+        if (path.endsWith("/moves")) {
+            return "StockMove";
+        }
+        if (path.endsWith("/scan")) {
+            return "ScanAnswer";
+        }
+        if (method.equals("DELETE") || path.equals("/inventory/read")) {
+            return "Done";
+        }
+        return path.startsWith("/inventory/places") ? "StockPlace" : path.startsWith("/shopping/trips") ? "ShoppingTrip"
+                : "StockItem";
     }
 
     private String food(String name, double kcal, double protein) {
@@ -1186,5 +1228,156 @@ class NomdApiTest extends NomdTestBase {
         path = "/shares/" + update.get("id").getAsString();
         assertThat(ok("GET", path, null).object().getAsJsonObject("mine").get("id").getAsString()).isEqualTo(mine);
         assertThat(ok("POST", path + "/accept", "{\"update\": true}").object().get("food").getAsString()).isEqualTo(mine);
+    }
+
+    // --- the inventory ---
+
+    @Autowired
+    private InventoryApi inventoryApi;
+
+    /** A user with nothing at home. */
+    private void loginAnother() throws Exception {
+        login();
+        token = apiKeyService.create(uniqueName("key"), Set.of(ApiScope.WRITE), null).token();
+    }
+
+    /** Every call of the inventory is in openapi.yaml, and every one there is a route. */
+    @Test
+    void theInventorysCallsAreTheDocumentedOnes() throws Exception {
+        String text = new String(getClass().getResourceAsStream("/nomd-protocol/openapi.yaml").readAllBytes(),
+                StandardCharsets.UTF_8);
+        java.util.Set<String> documented = new java.util.TreeSet<>();
+        String path = null;
+        for (String line : text.lines().toList()) {
+            if (line.matches("  /\\S+:")) {
+                path = line.strip().replaceAll(":$", "");
+            } else if (path != null && line.matches("    (get|post|put|delete):") && (path.startsWith("/inventory")
+                    || path.startsWith("/shopping") || path.equals("/foods/{food}/stock")
+                    || path.equals("/entries/{entry}/stock") || path.equals("/statistics/wasted"))) {
+                documented.add(line.strip().replace(":", "").toUpperCase(java.util.Locale.ROOT) + " " + path);
+            }
+        }
+        java.util.Set<String> routes = new java.util.TreeSet<>();
+        inventoryApi.routes().forEach(route -> routes.add(route.route().method() + " " + route.route().path()));
+        assertThat(routes).isEqualTo(documented);
+    }
+
+    @Test
+    void foodIsAddedTakenByEntriesAndThrownAway() throws Exception {
+        loginAnother();
+        String yogurt = food(uniqueName("yogurt"), 60, 10);
+        JsonObject inventory = ok("GET", "/inventory", null).object();
+        assertThat(inventory.getAsJsonArray("places")).hasSize(4);
+        String fridge = null;
+        for (var place : inventory.getAsJsonArray("places")) {
+            if (place.getAsJsonObject().has("kind") && place.getAsJsonObject().get("kind").getAsString().equals("fridge")) {
+                fridge = place.getAsJsonObject().get("id").getAsString();
+            }
+        }
+        String shelf = ok("POST", "/inventory/places", "{\"name\": \"Top shelf\", \"kind\": \"fridge\"}").object()
+                .get("id").getAsString();
+        ok("PUT", "/inventory/places/" + shelf, "{\"name\": \"Upper shelf\"}");
+        ok("POST", "/inventory/places/arrange", "{\"places\": [\"" + shelf + "\"]}");
+
+        String until = LocalDate.now().plusDays(2).toString();
+        String added = "{\"food\": \"%s\", \"amount\": 3, \"size\": 150, \"place\": \"%s\", \"until\": \"%s\", "
+                + "\"dateKind\": \"use_by\", \"key\": \"%s\"}";
+        String key = java.util.UUID.randomUUID().toString();
+        JsonObject lot = ok("POST", "/inventory/items", added.formatted(yogurt, shelf, until, key)).object();
+        String id = lot.get("id").getAsString();
+        assertThat(ok("POST", "/inventory/items", added.formatted(yogurt, shelf, until, key)).object().get("id")
+                .getAsString()).isEqualTo(id);
+        assertThat(lot.get("measure").getAsDouble()).isEqualTo(450);
+        assertThat(lot.get("expiring").getAsBoolean()).isTrue();
+
+        String today = LocalDate.now().toString();
+        JsonObject entry = ok("POST", "/days/" + today + "/entries", "{\"food\": \"%s\", \"amount\": 75}"
+                .formatted(yogurt)).object();
+        String entryId = entry.get("id").getAsString();
+        JsonObject taken = entry.getAsJsonArray("stock").get(0).getAsJsonObject();
+        assertThat(taken.get("amount").getAsDouble()).isEqualTo(0.5);
+        JsonObject inStock = ok("GET", "/foods/" + yogurt + "/stock", null).object();
+        assertThat(inStock.getAsJsonArray("items")).hasSize(2);
+        assertThat(inStock.getAsJsonArray("items").get(0).getAsJsonObject().has("openedOn")).isTrue();
+        assertThat(inStock.getAsJsonObject("remembered").get("size").getAsDouble()).isEqualTo(150);
+        // the switch, before and after
+        entry = ok("PUT", "/entries/" + entryId + "/stock", "{\"fromStock\": false}").object();
+        assertThat(entry.has("stock")).isFalse();
+        assertThat(entry.get("notFromStock").getAsBoolean()).isTrue();
+        assertThat(ok("GET", "/inventory/items/" + id, null).object().get("left").getAsDouble()).isEqualTo(3);
+        entry = ok("POST", "/days/" + today + "/entries", "{\"food\": \"%s\", \"amount\": 75, \"fromStock\": false}"
+                .formatted(yogurt)).object();
+        assertThat(entry.has("stock")).isFalse();
+
+        JsonObject opened = ok("POST", "/inventory/items/" + id + "/open", "{}").object();
+        assertThat(opened.get("left").getAsDouble()).isEqualTo(1);
+        String openedId = opened.get("id").getAsString();
+        ok("POST", "/inventory/items/" + openedId + "/take", "{\"amount\": 0.25}");
+        ok("POST", "/inventory/items/" + openedId + "/discard", "{}");
+        assertThat(ok("GET", "/statistics/wasted", null).object().get("grams").getAsDouble()).isEqualTo(112.5);
+        assertThat(ok("POST", "/inventory/items/" + openedId + "/restore", "{}").object().get("left").getAsDouble())
+                .isEqualTo(0.75);
+        assertThat(ok("GET", "/inventory/items/" + openedId + "/moves", null).array().size()).isGreaterThan(1);
+        ok("POST", "/inventory/items/" + id + "/move", "{\"place\": \"%s\", \"amount\": 1}".formatted(fridge));
+        JsonObject changed = ok("PUT", "/inventory/items/" + id, "{\"left\": 2, \"note\": \"for lunch\", \"openDays\": 4}")
+                .object();
+        assertThat(changed.get("left").getAsDouble()).isEqualTo(2);
+        assertThat(changed.get("until").getAsString()).isEqualTo(until);
+        assertThat(changed.get("openDays").getAsInt()).isEqualTo(4);
+        changed = ok("PUT", "/inventory/items/" + id, "{\"noDate\": true}").object();
+        assertThat(changed.has("until")).isFalse();
+        assertThat(changed.get("openDays").getAsInt()).isEqualTo(4);
+        assertThat(ok("PUT", "/inventory/items/" + id, "{\"level\": \"low\"}").object().get("unit").getAsString())
+                .isEqualTo("staple");
+        ok("DELETE", "/inventory/items/" + id, null);
+        assertThat(call("GET", "/inventory/items/" + id, null).status()).isEqualTo(404);
+        ok("DELETE", "/inventory/places/" + shelf, null);
+        ok("PUT", "/inventory/settings", "{\"warnDays\": 5, \"readPhotos\": false}");
+        assertThat(ok("GET", "/inventory", null).object().getAsJsonObject("settings").get("warnDays").getAsInt()).isEqualTo(5);
+    }
+
+    @Test
+    void theBasketOfATripIsPutAwayAtHome() throws Exception {
+        loginAnother();
+        ok("PUT", "/inventory/settings", "{\"readPhotos\": false}");
+        String bananas = food(uniqueName("bananas"), 89, 1);
+        // 29...: a shop's own code, asked of nobody
+        String scan = "{\"key\": \"%s\", \"barcode\": \"2912345000000\"}";
+        String key = java.util.UUID.randomUUID().toString();
+        JsonObject first = ok("POST", "/shopping/trips/open/scan", scan.formatted(key)).object();
+        assertThat(first.get("lookup").getAsString()).isEqualTo("unknown");
+        ok("PUT", "/shopping/scans/" + key + "/photos/front", "{\"photo\": \"%s\"}".formatted(png()));
+        JsonObject counted = ok("POST", "/shopping/scans/" + key + "/count", "{\"key\": \"%s\", \"amount\": 1}"
+                .formatted(java.util.UUID.randomUUID())).object();
+        assertThat(counted.get("left").getAsDouble()).isEqualTo(2);
+        ok("POST", "/shopping/trips/open/scan", "{\"key\": \"%s\", \"food\": \"%s\"}"
+                .formatted(java.util.UUID.randomUUID(), bananas));
+        JsonObject trip = ok("POST", "/shopping/trips", "{\"shop\": \"Corner shop\"}").object();
+        assertThat(trip.getAsJsonArray("items")).hasSize(2);
+        assertThat(ok("GET", "/inventory", null).object().getAsJsonArray("items")).isEmpty();
+        String id = first.getAsJsonObject("item").get("id").getAsString();
+        assertThat(call("GET", "/inventory/items/" + id + "/photos/front", null).status()).isEqualTo(200);
+        assertThat(call("GET", "/inventory/items/" + id + "/photos/date", null).status()).isEqualTo(404);
+        assertThat(ok("POST", "/shopping/trips/open/done", "{}").object().get("open").getAsBoolean()).isFalse();
+        assertThat(call("GET", "/shopping/trips/open", null).status()).isEqualTo(404);
+        JsonObject inventory = ok("GET", "/inventory", null).object();
+        assertThat(inventory.getAsJsonArray("items")).hasSize(2);
+        assertThat(inventory.has("trip")).isFalse();
+        String place = inventory.getAsJsonArray("places").get(1).getAsJsonObject().get("id").getAsString();
+        ok("PUT", "/inventory/items/" + id, "{\"food\": \"%s\"}".formatted(food(uniqueName("cheese"), 350, 25)));
+        JsonObject put = ok("POST", "/inventory/items/" + id + "/put", "{\"place\": \"%s\", \"amount\": 1, \"until\": \"%s\", "
+                .formatted(place, LocalDate.now().plusDays(9)) + "\"dateKind\": \"best_before\"}").object();
+        assertThat(put.get("waiting").getAsBoolean()).isFalse();
+        assertThat(ok("GET", "/inventory/items/" + id, null).object().get("proposedPlace").getAsString()).isEqualTo(place);
+        assertThat(ok("GET", "/inventory/barcode/2912345000000", null).object().get("lookup").getAsString()).isEqualTo("known");
+        assertThat(ok("GET", "/inventory/loose", null).array()).hasSizeGreaterThanOrEqualTo(1);
+        // another user sees none of it
+        String mine = token;
+        loginAnother();
+        assertThat(call("GET", "/inventory/items/" + id, null).status()).isEqualTo(404);
+        assertThat(call("POST", "/inventory/items/" + id + "/discard", "{}").status()).isEqualTo(404);
+        assertThat(call("PUT", "/shopping/scans/" + key + "/photos/front", "{\"photo\": \"%s\"}".formatted(png())).status())
+                .isEqualTo(404);
+        assertThat(token).isNotEqualTo(mine);
     }
 }

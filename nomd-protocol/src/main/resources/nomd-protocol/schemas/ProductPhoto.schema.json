@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/ProductPhoto.schema.json",
+  "title": "ProductPhoto",
+  "description": "What a photo of a product shows: its front, its nutrition table, its date.",
+  "type": "string",
+  "enum": [
+    "front",
+    "label",
+    "date"
+  ]
+}

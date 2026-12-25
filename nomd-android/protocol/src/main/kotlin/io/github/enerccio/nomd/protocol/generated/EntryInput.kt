@@ -13,6 +13,7 @@ import kotlinx.serialization.Serializable
  * @property planned Logs it as planned, not eaten yet. On a day after the user's today it is planned anyway.
  * @property remaining amount is what the scale shows of what is left of the stored recipe, in its container: the difference from what was left is logged (in grams), and the storage weighed with it.
  * @property withLid With remaining: the container's lid is on the scale.
+ * @property fromStock False: it is not taken off the inventory (eaten out). Missing: it is, when the food is in stock.
  */
 @Serializable
 public data class EntryInput(
@@ -24,4 +25,5 @@ public data class EntryInput(
     val planned: Boolean? = null,
     val remaining: Boolean? = null,
     val withLid: Boolean? = null,
+    val fromStock: Boolean? = null,
 )

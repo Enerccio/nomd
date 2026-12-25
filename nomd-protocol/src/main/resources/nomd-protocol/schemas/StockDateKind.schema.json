@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/StockDateKind.schema.json",
+  "title": "StockDateKind",
+  "description": "A safety date (use_by), a quality date (best_before), or an estimate.",
+  "type": "string",
+  "enum": [
+    "use_by",
+    "best_before",
+    "estimated"
+  ]
+}

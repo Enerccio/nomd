@@ -271,6 +271,16 @@ public class UserSetting extends BaseUserSetting {
     @Transient
     private Boolean labelEntryPerPortion;
 
+    /** How many days before its day food at home counts as expiring; {@code null}: {@code StockService.WARN_DAYS}. */
+    @ExtendedAttribute
+    @Transient
+    private Integer stockWarnDays;
+
+    /** Whether the photos of unknown products wait for the user to have them read; {@code null}: read as they arrive. */
+    @ExtendedAttribute
+    @Transient
+    private Boolean stockPhotosByHand;
+
     /**
      * The id of the AI that looks things up on the web for the user's models (searches, reads the pages and answers);
      * {@code null}: the model of the conversation does it.
@@ -735,5 +745,22 @@ public class UserSetting extends BaseUserSetting {
 
     public void setPortionsFirst(boolean portionsFirst) {
         this.portionsFirst = portionsFirst;
+    }
+
+    public Integer getStockWarnDays() {
+        return stockWarnDays;
+    }
+
+    public void setStockWarnDays(Integer stockWarnDays) {
+        this.stockWarnDays = stockWarnDays;
+    }
+
+    /** Whether the photos of unknown products are read by the language model as they arrive. */
+    public boolean isStockPhotosRead() {
+        return !Boolean.TRUE.equals(stockPhotosByHand);
+    }
+
+    public void setStockPhotosRead(boolean read) {
+        this.stockPhotosByHand = read ? null : true;
     }
 }

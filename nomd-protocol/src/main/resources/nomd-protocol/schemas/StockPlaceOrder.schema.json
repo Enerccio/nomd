@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/StockPlaceOrder.schema.json",
+  "title": "StockPlaceOrder",
+  "description": "The order of the user's places.",
+  "type": "object",
+  "required": [
+    "places"
+  ],
+  "properties": {
+    "places": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Their ids; those left out follow."
+    }
+  }
+}

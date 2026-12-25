@@ -18,6 +18,8 @@ import kotlinx.serialization.Serializable
  * @property protein g
  * @property carbs g
  * @property fat g
+ * @property stock What it took from the inventory; missing: nothing.
+ * @property notFromStock The user said that it was not from the inventory. Missing: it is taken off when the food is in stock.
  */
 @Serializable
 public data class DiaryEntry(
@@ -38,4 +40,6 @@ public data class DiaryEntry(
     val protein: Double? = null,
     val carbs: Double? = null,
     val fat: Double? = null,
+    val stock: List<EntryStock>? = null,
+    val notFromStock: Boolean? = null,
 )

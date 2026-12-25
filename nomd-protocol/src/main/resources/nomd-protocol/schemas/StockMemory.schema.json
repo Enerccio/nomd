@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/StockMemory.schema.json",
+  "title": "StockMemory",
+  "description": "How a food was kept the last time: what adding it again starts with.",
+  "type": "object",
+  "properties": {
+    "place": {
+      "type": "string",
+      "description": "The id of the place."
+    },
+    "unit": {
+      "$ref": "StockUnit.schema.json"
+    },
+    "size": {
+      "type": "number",
+      "description": "Grams (units) of a package, the last one's, else the food's package portion."
+    },
+    "openDays": {
+      "type": "integer"
+    }
+  }
+}

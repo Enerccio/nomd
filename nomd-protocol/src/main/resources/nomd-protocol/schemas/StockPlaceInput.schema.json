@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/StockPlaceInput.schema.json",
+  "title": "StockPlaceInput",
+  "description": "A place to add or change.",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string"
+    },
+    "kind": {
+      "$ref": "StoragePlace.schema.json"
+    }
+  }
+}

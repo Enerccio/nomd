@@ -19,8 +19,10 @@ public struct EntryInput: Codable, Hashable, Sendable {
     public var remaining: Bool?
     /// With remaining: the container's lid is on the scale.
     public var withLid: Bool?
+    /// False: it is not taken off the inventory (eaten out). Missing: it is, when the food is in stock.
+    public var fromStock: Bool?
 
-    public init(food: String, amount: Double, portion: String? = nil, mealGroup: String? = nil, time: String? = nil, planned: Bool? = nil, remaining: Bool? = nil, withLid: Bool? = nil) {
+    public init(food: String, amount: Double, portion: String? = nil, mealGroup: String? = nil, time: String? = nil, planned: Bool? = nil, remaining: Bool? = nil, withLid: Bool? = nil, fromStock: Bool? = nil) {
         self.food = food
         self.amount = amount
         self.portion = portion
@@ -29,5 +31,6 @@ public struct EntryInput: Codable, Hashable, Sendable {
         self.planned = planned
         self.remaining = remaining
         self.withLid = withLid
+        self.fromStock = fromStock
     }
 }

@@ -10,7 +10,11 @@ import com.github.enerccio.nomd.domain.model.impl.DiaryEntry;
 import com.github.enerccio.nomd.domain.model.impl.Batch;
 import com.github.enerccio.nomd.domain.model.impl.Cookware;
 import com.github.enerccio.nomd.domain.model.impl.LabReport;
+import com.github.enerccio.nomd.domain.collections.ProductPhoto;
+import com.github.enerccio.nomd.domain.collections.StockDateKind;
+import com.github.enerccio.nomd.domain.model.ProductDraft;
 import com.github.enerccio.nomd.domain.model.impl.Food;
+import com.github.enerccio.nomd.domain.model.impl.StockItem;
 import com.github.enerccio.nomd.domain.model.impl.RecipeIngredient;
 import com.github.enerccio.nomd.domain.model.impl.Review;
 import com.github.enerccio.nomd.domain.model.Portion;
@@ -190,6 +194,55 @@ public interface DiaryAssistantService {
      */
     StorageAnswer gaugeStorage(AI ai, Food recipe, List<LLMChatMessage> conversation, Progress progress,
                                BooleanSupplier cancelled) throws Exception;
+
+    /**
+     * Reads the photos of a bought product nobody knows ({@link ProductDraft}): finds the food it is or transcribes its
+     * label, and reads its date. Nothing is created: the user confirms the draft ({@link #createProduct}). Waits for the
+     * answer.
+     *
+     * @param barcode its code, {@code null} for none
+     * @param photos  the photos by what they show, in the order of the numbers the model gives them
+     */
+    ProductDraft readProduct(AI ai, String barcode, java.util.LinkedHashMap<ProductPhoto, byte[]> photos, Progress progress,
+                             BooleanSupplier cancelled) throws Exception;
+
+    /**
+     * The food of a draft the user confirmed: the known one, else the new one with the values of its label and the
+     * photos, created now.
+     *
+     * @param name  the name the user gave it, {@code null}: as read
+     * @param brand the brand, {@code null}: as read
+     * @param size  grams (units) of the package, {@code null}: as read
+     * @throws IllegalArgumentException when the draft has no food, or the food exists by now (its message says so)
+     */
+    Food createProduct(ProductDraft draft, String barcode, String name, String brand, Double size,
+                       java.util.LinkedHashMap<ProductPhoto, byte[]> photos) throws Exception;
+
+    /** A date read from a photo: for so many packages of the lot ({@code null}: all). */
+    record DateRead(StockItem item, Integer packages, LocalDate until, StockDateKind kind, Integer openDays) {
+    }
+
+    /** What reading the dates gave: the model's answer and the dates, which are not set yet. */
+    record DatesAnswer(String text, List<DateRead> dates) {
+    }
+
+    /**
+     * Reads the dates of packages from photos and says which of the lots they are. Nothing is changed. Waits for the
+     * answer.
+     */
+    DatesAnswer readDates(AI ai, List<StockService.Lot> lots, List<byte[]> photos, Progress progress,
+                          BooleanSupplier cancelled) throws Exception;
+
+    /** The estimate of how long food at home keeps: the model's answer and the lot as it left it. */
+    record KeepingAnswer(String text, StockService.Lot lot) {
+    }
+
+    /**
+     * Estimates how long a lot of the inventory keeps where it is: a conversation as {@link #gaugeStorage}; the model
+     * sets the days with {@code set_good_for}, marked as an estimate. Waits for the answer.
+     */
+    KeepingAnswer estimateKeeping(AI ai, StockItem item, List<LLMChatMessage> conversation, Progress progress,
+                                  BooleanSupplier cancelled) throws Exception;
 
     /** What reading cookware from photos gave: the model's answer and the pieces it saved. */
     /** A recipe's deep frying as it is edited: the oil and its weights before and after, the crumbs and the loss. */

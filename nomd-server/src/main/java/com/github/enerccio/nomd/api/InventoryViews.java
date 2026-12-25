@@ -1,0 +1,201 @@
+package com.github.enerccio.nomd.api;
+
+import com.github.enerccio.nomd.domain.collections.Nutrient;
+import com.github.enerccio.nomd.domain.collections.ProductPhoto;
+import com.github.enerccio.nomd.domain.model.ProductDraft;
+import com.github.enerccio.nomd.domain.model.impl.Food;
+import com.github.enerccio.nomd.domain.model.impl.ShoppingTrip;
+import com.github.enerccio.nomd.domain.model.impl.StockItem;
+import com.github.enerccio.nomd.domain.model.impl.StockPlace;
+import com.github.enerccio.nomd.domain.service.StockService;
+import com.github.enerccio.nomd.domain.service.StockService.Lot;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
+import org.springframework.beans.factory.annotation.Autowired;
+
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
+import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
+import java.util.List;
+
+/** How the API writes the inventory: places, lots, trips, drafts. */
+public class InventoryViews {
+
+    @Autowired
+    private ApiViews views;
+
+    @Autowired
+    private StockService stockService;
+
+    public static JsonObject place(StockPlace place) {
+        JsonObject json = new JsonObject();
+        json.addProperty("id", place.getUuid());
+        if (!place.isWaiting()) {
+            ApiJson.put(json, "name", place.getName());
+        }
+        if (place.getKind() != null) {
+            json.addProperty("kind", ApiJson.enumName(place.getKind()));
+        }
+        json.addProperty("waiting", place.isWaiting());
+        return json;
+    }
+
+    public JsonArray items(List<Lot> lots) throws Exception {
+        LocalDate today = stockService.today();
+        int warn = stockService.warnDays();
+        return ApiJson.array(lots, lot -> item(lot, today, warn));
+    }
+
+    public JsonObject item(Lot lot) throws Exception {
+        return item(lot, stockService.today(), stockService.warnDays());
+    }
+
+    private JsonObject item(Lot lot, LocalDate today, int warn) throws Exception {
+        StockItem item = lot.item();
+        JsonObject json = new JsonObject();
+        json.addProperty("id", item.getUuid());
+        Food food = item.getFood();
+        if (food != null) {
+            json.add("food", views.foodSummary(food));
+            json.addProperty("name", food.displayName(views.language()));
+        } else {
+            ApiJson.put(json, "name", item.getName());
+        }
+        ApiJson.put(json, "barcode", item.getBarcode());
+        ApiJson.put(json, "place", item.getPlace() == null ? null : item.getPlace().getUuid());
+        json.addProperty("waiting", item.isWaiting());
+        json.addProperty("unit", ApiJson.enumName(item.getUnit()));
+        json.addProperty("left", ApiJson.round(lot.left()));
+        ApiJson.put(json, "size", item.getSize());
+        ApiJson.put(json, "measure", lot.measure());
+        if (item.isStaple()) {
+            json.addProperty("level", ApiJson.enumName(item.getLevel()));
+        }
+        LocalDate until = item.getUntil();
+        day(json, "until", until);
+        if (until != null) {
+            json.addProperty("dateKind", ApiJson.enumName(item.getUntilKind()));
+        }
+        day(json, "printed", item.getUntilDay());
+        if (item.getUntilDay() != null) {
+            json.addProperty("printedKind", ApiJson.enumName(item.getDateKind()));
+        }
+        json.addProperty("past", item.isPast(today));
+        json.addProperty("spoiled", item.isSpoiled(today));
+        json.addProperty("expiring", until != null && !until.isAfter(today.plusDays(warn)));
+        day(json, "openedOn", item.getOpenedOn());
+        if (item.getOpenDays() != null) {
+            json.addProperty("openDays", item.getOpenDays());
+        }
+        day(json, "boughtOn", item.getBoughtOn());
+        day(json, "frozenOn", item.getFrozenOn());
+        ApiJson.put(json, "estimateNote", item.getEstimateNote());
+        ApiJson.put(json, "note", item.getNote());
+        ApiJson.put(json, "price", item.getPrice());
+        ApiJson.put(json, "currency", item.getCurrency());
+        ShoppingTrip trip = item.getTrip();
+        ApiJson.put(json, "trip", trip == null ? null : trip.getUuid());
+        Instant added = trip != null && trip.getDoneAt() != null ? Instant.ofEpochMilli(trip.getDoneAt())
+                : item.getCreation() == null ? null : item.getCreation().toInstant();
+        if (added != null) {
+            ApiJson.put(json, "addedAt", DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(
+                    added.truncatedTo(ChronoUnit.SECONDS).atZone(ZoneId.systemDefault())));
+        }
+        if (item.isWaiting()) {
+            json.addProperty("coldPlace", ApiJson.enumName(stockService.coldPlace(item)));
+            StockPlace before = food == null ? null : stockService.remembered(food).place();
+            ApiJson.put(json, "proposedPlace", before == null || before.isWaiting() ? null : before.getUuid());
+        }
+        if (item.hasPhotos()) {
+            JsonArray photos = new JsonArray();
+            for (ProductPhoto kind : ProductPhoto.values()) {
+                if (item.getPhoto(kind) != null) {
+                    photos.add(ApiJson.enumName(kind));
+                }
+            }
+            json.add("photos", photos);
+        }
+        if (item.getReading() != null) {
+            json.addProperty("reading", ApiJson.enumName(item.getReading()));
+        }
+        ApiJson.put(json, "readingError", item.getReadingError());
+        ProductDraft draft = ProductDraft.of(item.getDraft());
+        if (draft != null) {
+            json.add("draft", draft(draft));
+        }
+        if (item.getStatus() == com.github.enerccio.nomd.domain.collections.StockStatus.THROWN_AWAY) {
+            json.addProperty("thrownAway", true);
+        }
+        return json;
+    }
+
+    private JsonObject draft(ProductDraft draft) throws Exception {
+        JsonObject json = new JsonObject();
+        json.addProperty("hasFood", draft.hasFood());
+        if (draft.food() != null) {
+            json.add("food", views.foodSummary(views.food(draft.food())));
+        }
+        ApiJson.put(json, "name", draft.name());
+        ApiJson.put(json, "brand", draft.brand());
+        ApiJson.put(json, "size", draft.size());
+        ApiJson.put(json, "until", draft.until());
+        if (draft.until() != null && draft.dateKind() != null) {
+            json.addProperty("dateKind", draft.dateKind().toLowerCase(java.util.Locale.ROOT));
+        }
+        if (draft.openDays() != null) {
+            json.addProperty("openDays", draft.openDays());
+        }
+        JsonArray values = new JsonArray();
+        for (Nutrient nutrient : Nutrient.values()) {
+            Double value = draft.values().get(nutrient.getCode());
+            if (value != null) {
+                JsonObject one = new JsonObject();
+                one.addProperty("code", nutrient.getCode());
+                one.addProperty("value", ApiJson.round(value));
+                values.add(one);
+            }
+        }
+        json.add("values", values);
+        ApiJson.put(json, "text", draft.text());
+        return json;
+    }
+
+    public JsonObject trip(ShoppingTrip trip) throws Exception {
+        JsonObject json = new JsonObject();
+        json.addProperty("id", trip.getUuid());
+        json.addProperty("open", trip.isOpen() && !trip.isDeleted());
+        ApiJson.put(json, "shop", trip.getShop());
+        day(json, "day", trip.getDay());
+        json.add("items", trip.isDeleted() ? new JsonArray() : items(stockService.ofTrip(trip)));
+        return json;
+    }
+
+    public JsonObject remembered(StockService.Remembered remembered) {
+        JsonObject json = new JsonObject();
+        ApiJson.put(json, "place", remembered.place() == null ? null : remembered.place().getUuid());
+        if (remembered.unit() != null) {
+            json.addProperty("unit", ApiJson.enumName(remembered.unit()));
+        }
+        ApiJson.put(json, "size", remembered.size());
+        if (remembered.openDays() != null) {
+            json.addProperty("openDays", remembered.openDays());
+        }
+        return json;
+    }
+
+    /** The foods as lists show them. */
+    public JsonArray foods(List<Food> foods) throws Exception {
+        List<JsonObject> list = new ArrayList<>();
+        for (Food food : foods) {
+            list.add(views.foodSummary(food));
+        }
+        return ApiJson.array(list, json -> json);
+    }
+
+    static void day(JsonObject json, String name, LocalDate day) {
+        ApiJson.put(json, name, day == null ? null : day.toString());
+    }
+}

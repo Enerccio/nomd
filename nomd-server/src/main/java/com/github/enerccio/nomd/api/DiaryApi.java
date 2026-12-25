@@ -420,7 +420,8 @@ public class DiaryApi implements NomdApi.Area {
         }
         DiaryEntry entry = diaryService.add(day(call), food, ApiJson.requiredNumber(body, "amount"),
                 portionKey(food, ApiJson.string(body, "portion")), group(body), time(ApiJson.string(body, "time")),
-                MatchMethod.MANUAL, Boolean.TRUE.equals(ApiJson.bool(body, "planned")));
+                MatchMethod.MANUAL, Boolean.TRUE.equals(ApiJson.bool(body, "planned")),
+                !Boolean.FALSE.equals(ApiJson.bool(body, "fromStock")));
         return ApiJson.ok(views.entry(entry));
     }
 
@@ -444,7 +445,7 @@ public class DiaryApi implements NomdApi.Area {
     }
 
     /** The user's entry, loaded as the day loads it (with its food), as the diary's services take it. */
-    private DiaryEntry entry(String id) throws Exception {
+    DiaryEntry entry(String id) throws Exception {
         DiaryEntry found = diaryService.findForUser(id);
         if (found != null && !found.isDeleted()) {
             for (DiaryEntry entry : diaryService.findDay(found.getDay())) {
@@ -467,9 +468,16 @@ public class DiaryApi implements NomdApi.Area {
         if (body.has("mealGroup")) {
             String group = group(body);
             if (!java.util.Objects.equals(group, MealGroup.resolve(setting().getMealGroups(), entry.getMealGroup()))) {
-                List<DiaryEntry> moved = diaryService.copy(List.of(entry), entry.getDay(), group);
-                diaryService.remove(List.of(entry));
-                entry = reload(moved).getFirst();
+                // to the end of the other meal
+                List<DiaryEntry> ordered = new ArrayList<>();
+                for (DiaryEntry other : diaryService.findDay(entry.getDay())) {
+                    if (java.util.Objects.equals(group, MealGroup.resolve(setting().getMealGroups(), other.getMealGroup()))) {
+                        ordered.add(other);
+                    }
+                }
+                ordered.add(entry);
+                diaryService.arrange(entry.getDay(), group, ordered);
+                entry = reload(List.of(entry)).getFirst();
             }
         }
         return ApiJson.ok(views.entry(entry));

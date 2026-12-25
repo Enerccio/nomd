@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/BarcodeLookup.schema.json",
+  "title": "BarcodeLookup",
+  "description": "How a barcode was looked up: a food has it (known), nobody knows it, or Open Food Facts could not be asked now.",
+  "type": "string",
+  "enum": [
+    "known",
+    "unknown",
+    "unreachable"
+  ]
+}

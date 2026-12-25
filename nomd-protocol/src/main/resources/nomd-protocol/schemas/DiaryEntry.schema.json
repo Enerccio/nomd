@@ -72,6 +72,17 @@
     "fat": {
       "type": "number",
       "description": "g"
+    },
+    "stock": {
+      "type": "array",
+      "items": {
+        "$ref": "EntryStock.schema.json"
+      },
+      "description": "What it took from the inventory; missing: nothing."
+    },
+    "notFromStock": {
+      "type": "boolean",
+      "description": "The user said that it was not from the inventory. Missing: it is taken off when the food is in stock."
     }
   }
 }

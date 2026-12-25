@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/Wasted.schema.json",
+  "title": "Wasted",
+  "description": "What was thrown away on the days.",
+  "type": "object",
+  "required": [
+    "items",
+    "grams"
+  ],
+  "properties": {
+    "items": {
+      "type": "array",
+      "items": {
+        "$ref": "ThrownFood.schema.json"
+      },
+      "description": "The latest first."
+    },
+    "grams": {
+      "type": "number",
+      "description": "Of those whose weight is known."
+    },
+    "prices": {
+      "type": "array",
+      "items": {
+        "$ref": "WastedPrice.schema.json"
+      },
+      "description": "What it cost, by currency, where a price is known."
+    }
+  }
+}

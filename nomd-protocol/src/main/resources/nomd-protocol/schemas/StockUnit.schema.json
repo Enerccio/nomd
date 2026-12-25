@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/StockUnit.schema.json",
+  "title": "StockUnit",
+  "description": "What the amount of a lot of food counts: packages, grams, pieces, or nothing for a staple (it has a level).",
+  "type": "string",
+  "enum": [
+    "package",
+    "grams",
+    "piece",
+    "staple"
+  ]
+}

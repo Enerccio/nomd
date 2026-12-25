@@ -18,6 +18,7 @@ import com.github.enerccio.nomd.domain.model.impl.Food;
 import com.github.enerccio.nomd.domain.model.impl.RecipeIngredient;
 import com.github.enerccio.nomd.domain.service.FoodDescriptionService;
 import com.github.enerccio.nomd.domain.service.FoodService;
+import com.github.enerccio.nomd.domain.service.StockService;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.github.enerccio.nomd.loc.UserLanguage;
@@ -25,6 +26,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -33,6 +35,9 @@ import java.util.Map;
  * the food a call names: its id (uuid) or {@code source:id} of a food database.
  */
 public class ApiViews {
+
+    @Autowired
+    private StockService stockService;
 
     @Autowired
     private FoodService foodService;
@@ -246,6 +251,22 @@ public class ApiViews {
         }
         ApiJson.put(json, "bundle", entry.getBundle());
         ApiJson.put(json, "bundleName", entry.getBundleName());
+        if (entry.isNotFromStock()) {
+            json.addProperty("notFromStock", true);
+        }
+        List<StockService.Taken> taken = entry.getId() == null ? List.of()
+                : stockService.takenBy(List.of(entry)).getOrDefault(entry.getId(), List.of());
+        if (!taken.isEmpty()) {
+            json.add("stock", ApiJson.array(taken, one -> {
+                JsonObject from = new JsonObject();
+                from.addProperty("item", one.item().getUuid());
+                from.addProperty("amount", ApiJson.round(one.amount()));
+                from.addProperty("unit", ApiJson.enumName(one.item().getUnit()));
+                ApiJson.put(from, "grams", one.grams());
+                ApiJson.put(from, "place", one.item().getPlace() == null ? null : one.item().getPlace().getUuid());
+                return from;
+            }));
+        }
         ApiJson.put(json, "energy", times(values.get(Nutrient.ENERGY), factor));
         ApiJson.put(json, "protein", times(values.get(Nutrient.PROTEIN), factor));
         ApiJson.put(json, "carbs", times(values.get(Nutrient.CARBS), factor));

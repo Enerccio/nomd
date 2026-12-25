@@ -89,6 +89,12 @@ public interface FoodService extends ExtendableService<Food, FoodRepository> {
      */
     Food updateCached(Food cached, ImportedFood item) throws Exception;
 
+    /**
+     * Stores a product a database was asked for online as a shared food, as {@link #cache} does with one of its file;
+     * the stored one when there is one. For the service that asked, never with what a user typed.
+     */
+    Food storeFound(ImportedFood item) throws Exception;
+
     /** The stored shared foods (the cached copies) of a reference database. */
     List<Food> findCached(String source) throws Exception;
 

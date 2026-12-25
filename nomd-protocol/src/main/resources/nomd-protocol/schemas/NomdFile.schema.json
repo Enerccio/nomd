@@ -55,6 +55,9 @@
       "items": {
         "$ref": "#/$defs/target"
       }
+    },
+    "inventory": {
+      "$ref": "#/$defs/inventory"
     }
   },
   "additionalProperties": false,
@@ -438,6 +441,17 @@
             }
           },
           "additionalProperties": false
+        },
+        "stock": {
+          "type": "array",
+          "description": "What the entry took from the lots of the inventory.",
+          "items": {
+            "$ref": "#/$defs/stockTaken"
+          }
+        },
+        "notFromStock": {
+          "type": "boolean",
+          "description": "True: the user said that it was not from the inventory."
         }
       },
       "additionalProperties": false
@@ -524,6 +538,226 @@
           "type": "number",
           "minimum": 0,
           "description": "The tolerable upper intake level."
+        }
+      },
+      "additionalProperties": false
+    },
+    "inventory": {
+      "type": "object",
+      "properties": {
+        "places": {
+          "type": "array",
+          "description": "The places the user keeps food at.",
+          "items": {
+            "$ref": "#/$defs/place"
+          }
+        },
+        "items": {
+          "type": "array",
+          "description": "The lots of food; one with the id of a lot of the user replaces it on import.",
+          "items": {
+            "$ref": "#/$defs/stockItem"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "place": {
+      "type": "object",
+      "required": [
+        "id"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Its id in the file."
+        },
+        "name": {
+          "type": "string",
+          "description": "Left out for the waiting place."
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "fridge",
+            "freezer",
+            "room"
+          ]
+        },
+        "waiting": {
+          "type": "boolean",
+          "description": "True for the place where bought food waits to be put away."
+        }
+      },
+      "additionalProperties": false
+    },
+    "stockItem": {
+      "type": "object",
+      "required": [
+        "id"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Its id in the file."
+        },
+        "food": {
+          "$ref": "#/$defs/foodRef"
+        },
+        "name": {
+          "type": "string",
+          "description": "What it is called without a food."
+        },
+        "barcode": {
+          "type": "string",
+          "description": "The code it was scanned by."
+        },
+        "place": {
+          "type": "string",
+          "description": "The id of its place; left out: it waits to be put away."
+        },
+        "unit": {
+          "type": "string",
+          "enum": [
+            "package",
+            "grams",
+            "piece",
+            "staple"
+          ],
+          "description": "What its amount counts (package when left out); a staple has none."
+        },
+        "size": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Grams (units of a supplement) of one package or piece."
+        },
+        "level": {
+          "type": "string",
+          "enum": [
+            "have",
+            "low",
+            "out"
+          ],
+          "description": "A staple's level."
+        },
+        "until": {
+          "type": "string",
+          "format": "date",
+          "description": "Its date as printed or estimated."
+        },
+        "dateKind": {
+          "type": "string",
+          "enum": [
+            "use_by",
+            "best_before",
+            "estimated"
+          ]
+        },
+        "openedOn": {
+          "type": "string",
+          "format": "date"
+        },
+        "openDays": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Days it keeps once opened."
+        },
+        "boughtOn": {
+          "type": "string",
+          "format": "date"
+        },
+        "frozenOn": {
+          "type": "string",
+          "format": "date"
+        },
+        "estimatedDays": {
+          "type": "number",
+          "minimum": 0,
+          "description": "The days of the estimate, from estimatedFrom."
+        },
+        "estimatedFrom": {
+          "type": "string",
+          "format": "date"
+        },
+        "estimateNote": {
+          "type": "string"
+        },
+        "price": {
+          "type": "number",
+          "minimum": 0,
+          "description": "What one unit of the amount cost."
+        },
+        "currency": {
+          "type": "string"
+        },
+        "note": {
+          "type": "string"
+        },
+        "thrownAway": {
+          "type": "boolean",
+          "description": "True: it was thrown away."
+        },
+        "moves": {
+          "type": "array",
+          "description": "What happened to it apart from the diary; with what the diary's entries took (their stock), their sum is what is left.",
+          "items": {
+            "$ref": "#/$defs/stockMove"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "stockMove": {
+      "type": "object",
+      "required": [
+        "kind",
+        "amount"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "bought",
+            "eaten",
+            "thrown_away",
+            "opened",
+            "moved",
+            "corrected"
+          ]
+        },
+        "amount": {
+          "type": "number",
+          "description": "In the lot's unit, below zero for what left it."
+        },
+        "day": {
+          "type": "string",
+          "format": "date"
+        },
+        "grams": {
+          "type": "number",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "stockTaken": {
+      "type": "object",
+      "required": [
+        "item",
+        "amount"
+      ],
+      "properties": {
+        "item": {
+          "type": "string",
+          "description": "The id of the lot in the file."
+        },
+        "amount": {
+          "type": "number",
+          "description": "In the lot's unit."
+        },
+        "grams": {
+          "type": "number",
+          "minimum": 0
         }
       },
       "additionalProperties": false

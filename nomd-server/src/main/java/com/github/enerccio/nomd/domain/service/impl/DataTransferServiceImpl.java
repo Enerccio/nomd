@@ -16,6 +16,7 @@ import com.github.enerccio.nomd.domain.model.impl.Exercise;
 import com.github.enerccio.nomd.domain.model.impl.Food;
 import com.github.enerccio.nomd.domain.model.impl.NutrientTarget;
 import com.github.enerccio.nomd.domain.model.impl.RecipeIngredient;
+import com.github.enerccio.nomd.domain.model.impl.StockItem;
 import com.github.enerccio.nomd.domain.service.TrackingStartService;
 import com.github.enerccio.nomd.domain.service.BiometricService;
 import com.github.enerccio.nomd.domain.service.DiaryDayService;
@@ -25,6 +26,7 @@ import com.github.enerccio.nomd.domain.service.FoodDescriptionService;
 import com.github.enerccio.nomd.domain.service.FoodService;
 import com.github.enerccio.nomd.domain.service.NutrientTargetService;
 import com.github.enerccio.nomd.domain.service.DataTransferService;
+import com.github.enerccio.nomd.domain.service.StockTransferService;
 import com.github.enerccio.nomd.domain.transfer.NomdFile;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
@@ -94,6 +96,9 @@ public class DataTransferServiceImpl implements DataTransferService {
     @Autowired
     private NutrientTargetService targetService;
 
+    @Autowired
+    private StockTransferService stockTransferService;
+
     // --- export ---
 
     /** One read-only transaction: the ingredients' and entries' foods are loaded lazily. */
@@ -114,6 +119,12 @@ public class DataTransferServiceImpl implements DataTransferService {
         Set<Long> included = new HashSet<>();
         foods.forEach(f -> included.add(f.getId()));
         List<NomdFile.DayEntry> diary = exportDiary(foods, included);
+        NomdFile.Inventory inventory = stockTransferService.export(food -> {
+            if (!food.isShared() && included.add(food.getId())) {
+                foods.add(food);
+            }
+            return ref(food);
+        });
         List<NomdFile.FoodEntry> entries = new ArrayList<>();
         for (int i = 0; i < foods.size(); i++) {
             Food food = foods.get(i);
@@ -155,7 +166,7 @@ public class DataTransferServiceImpl implements DataTransferService {
                     foodDescriptionService.describe(food), food.isPerUnit() ? food.getUnitGrams() : null));
         }
         return GSON.toJson(new NomdFile.File(NomdFile.FORMAT, NomdFile.VERSION, Instant.now().toString(), "nomd", entries,
-                diary, exportBiometrics(), exportExercise(), exportTargets()));
+                diary, exportBiometrics(), exportExercise(), exportTargets(), inventory));
     }
 
     /** The diary by day; an own food an entry uses that is deleted since is added to the foods, so the entry stays whole. */
@@ -184,7 +195,8 @@ public class DataTransferServiceImpl implements DataTransferService {
             byDay.computeIfAbsent(entry.getDay(), d -> new ArrayList<>()).add(new NomdFile.DiaryItem(ref(food),
                     entry.getAmount(), entry.getPortion(), entry.getGrams(), portion ? null : entry.getUnitLabel(),
                     entry.getTime(), entry.getMealGroup(), entry.getPhrase(), origin, entry.isPlanned() ? true : null,
-                    entry.getBundle(), entry.getBundleName()));
+                    entry.getBundle(), entry.getBundleName(), stockTransferService.taken(entry),
+                    entry.isNotFromStock() ? true : null));
         }
         List<NomdFile.DayEntry> days = new ArrayList<>();
         for (Map.Entry<LocalDate, List<NomdFile.DiaryItem>> day : byDay.entrySet()) {
@@ -245,6 +257,7 @@ public class DataTransferServiceImpl implements DataTransferService {
         int biometrics;
         int exercises;
         int targets;
+        final Map<String, StockItem> stock = new HashMap<>();
         final Set<String> warnings = new LinkedHashSet<>();
         final Map<String, NomdFile.FoodEntry> entries = new LinkedHashMap<>();
         final Map<String, Food> foods = new HashMap<>();
@@ -284,6 +297,11 @@ public class DataTransferServiceImpl implements DataTransferService {
         }
         Run run = new Run();
         importFoods(run, file.foods() == null ? List.of() : file.foods());
+        if (file.inventory() != null) {
+            Map<String, Food> resolved = new HashMap<>();
+            run.stock.putAll(stockTransferService.load(file.inventory(),
+                    (what, ref) -> entryFood(run, what, ref, resolved), run::warn));
+        }
         if (file.diary() != null) {
             importDiary(run, file.diary());
         }
@@ -428,7 +446,11 @@ public class DataTransferServiceImpl implements DataTransferService {
             entry.setOriginName(trim(item.origin().name()));
             entry.setOriginId(trim(item.origin().id()));
         }
-        diaryEntryService.save(entry);
+        entry.setNotFromStock(Boolean.TRUE.equals(item.notFromStock()));
+        entry = diaryEntryService.save(entry);
+        if (item.stock() != null && !run.stock.isEmpty()) {
+            stockTransferService.loadTaken(entry, item.stock(), run.stock);
+        }
         return true;
     }
 

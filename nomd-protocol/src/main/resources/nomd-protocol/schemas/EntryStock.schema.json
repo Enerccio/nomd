@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/EntryStock.schema.json",
+  "title": "EntryStock",
+  "description": "What a diary entry took from a lot of the inventory.",
+  "type": "object",
+  "required": [
+    "item",
+    "amount",
+    "unit"
+  ],
+  "properties": {
+    "item": {
+      "type": "string"
+    },
+    "amount": {
+      "type": "number",
+      "description": "In the unit."
+    },
+    "unit": {
+      "$ref": "StockUnit.schema.json"
+    },
+    "grams": {
+      "type": "number"
+    },
+    "place": {
+      "type": "string",
+      "description": "The id of its place."
+    }
+  }
+}

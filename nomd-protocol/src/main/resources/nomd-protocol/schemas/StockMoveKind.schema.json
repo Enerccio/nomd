@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/StockMoveKind.schema.json",
+  "title": "StockMoveKind",
+  "description": "What happened to a lot.",
+  "type": "string",
+  "enum": [
+    "bought",
+    "eaten",
+    "thrown_away",
+    "opened",
+    "moved",
+    "corrected"
+  ]
+}

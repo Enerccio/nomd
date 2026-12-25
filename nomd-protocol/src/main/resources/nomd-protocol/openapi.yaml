@@ -335,6 +335,786 @@ paths:
           content:
             application/json: {schema: {type: array, items: {$ref: "#/components/schemas/Storage"}}}
         default: {$ref: "#/components/responses/Error"}
+  # >>> inventory
+  /inventory:
+    get:
+      tags: [Inventory]
+      summary: "What the user has at home: the places, the food with what is left and its dates, the stored recipes, the trip that goes on"
+      security: [{bearer: [read]}]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/Inventory"}}
+        default: {$ref: "#/components/responses/Error"}
+  /inventory/settings:
+    put:
+      tags: [Inventory]
+      summary: "The settings of the inventory (a field left out keeps its value)"
+      security: [{bearer: [write]}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/StockSettings"}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/StockSettings"}}
+        default: {$ref: "#/components/responses/Error"}
+  /inventory/places:
+    post:
+      tags: [Inventory]
+      summary: "Adds a place"
+      security: [{bearer: [write]}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/StockPlaceInput"}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/StockPlace"}}
+        default: {$ref: "#/components/responses/Error"}
+  /inventory/places/{place}:
+    put:
+      tags: [Inventory]
+      summary: "Renames a place or changes its kind"
+      security: [{bearer: [write]}]
+      parameters:
+        - name: place
+          in: path
+          required: true
+          schema: {type: string}
+          description: "The place (its id)"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/StockPlaceInput"}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/StockPlace"}}
+        default: {$ref: "#/components/responses/Error"}
+    delete:
+      tags: [Inventory]
+      summary: "Removes a place; what is there waits to be put away"
+      security: [{bearer: [write]}]
+      parameters:
+        - name: place
+          in: path
+          required: true
+          schema: {type: string}
+          description: "The place (its id)"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/Done"}}
+        default: {$ref: "#/components/responses/Error"}
+  /inventory/places/arrange:
+    post:
+      tags: [Inventory]
+      summary: "Puts the places into an order"
+      security: [{bearer: [write]}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/StockPlaceOrder"}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {type: array, items: {$ref: "#/components/schemas/StockPlace"}}}
+        default: {$ref: "#/components/responses/Error"}
+  /inventory/loose:
+    get:
+      tags: [Inventory]
+      summary: "The foods without a barcode the user has had, the most often bought first"
+      security: [{bearer: [read]}]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {type: array, items: {$ref: "#/components/schemas/FoodSummary"}}}
+        default: {$ref: "#/components/responses/Error"}
+  /inventory/barcode/{barcode}:
+    get:
+      tags: [Inventory]
+      summary: "The food of a barcode: the user's, the databases', or Open Food Facts' asked online"
+      security: [{bearer: [read]}]
+      parameters:
+        - name: barcode
+          in: path
+          required: true
+          schema: {type: string}
+          description: "The barcode's digits"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/FoundBarcode"}}
+        default: {$ref: "#/components/responses/Error"}
+  /foods/{food}/stock:
+    get:
+      tags: [Inventory]
+      summary: "The food in the inventory: its lots, and how it was kept the last time"
+      security: [{bearer: [read]}]
+      parameters:
+        - name: food
+          in: path
+          required: true
+          schema: {type: string}
+          description: "The food: its id, or source:id"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/FoodStock"}}
+        default: {$ref: "#/components/responses/Error"}
+  /inventory/items:
+    post:
+      tags: [Inventory]
+      summary: "Adds food to the inventory"
+      security: [{bearer: [write]}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/StockInput"}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/StockItem"}}
+        default: {$ref: "#/components/responses/Error"}
+  /inventory/items/{item}:
+    get:
+      tags: [Inventory]
+      summary: "A lot of food"
+      security: [{bearer: [read]}]
+      parameters:
+        - name: item
+          in: path
+          required: true
+          schema: {type: string}
+          description: "The lot (its id)"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/StockItem"}}
+        default: {$ref: "#/components/responses/Error"}
+    put:
+      tags: [Inventory]
+      summary: "Changes a lot (a field left out keeps its value)"
+      security: [{bearer: [write]}]
+      parameters:
+        - name: item
+          in: path
+          required: true
+          schema: {type: string}
+          description: "The lot (its id)"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/StockChange"}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/StockItem"}}
+        default: {$ref: "#/components/responses/Error"}
+    delete:
+      tags: [Inventory]
+      summary: "Removes a lot added by mistake (thrown away: discard)"
+      security: [{bearer: [write]}]
+      parameters:
+        - name: item
+          in: path
+          required: true
+          schema: {type: string}
+          description: "The lot (its id)"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/Done"}}
+        default: {$ref: "#/components/responses/Error"}
+  /inventory/items/{item}/moves:
+    get:
+      tags: [Inventory]
+      summary: "What happened to a lot, the latest first"
+      security: [{bearer: [read]}]
+      parameters:
+        - name: item
+          in: path
+          required: true
+          schema: {type: string}
+          description: "The lot (its id)"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {type: array, items: {$ref: "#/components/schemas/StockMove"}}}
+        default: {$ref: "#/components/responses/Error"}
+  /inventory/items/{item}/open:
+    post:
+      tags: [Inventory]
+      summary: "Opens a package: one of several becomes a lot of its own, the answer"
+      security: [{bearer: [write]}]
+      parameters:
+        - name: item
+          in: path
+          required: true
+          schema: {type: string}
+          description: "The lot (its id)"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/StockOpen"}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/StockItem"}}
+        default: {$ref: "#/components/responses/Error"}
+  /inventory/items/{item}/close:
+    post:
+      tags: [Inventory]
+      summary: "The package was not opened after all"
+      security: [{bearer: [write]}]
+      parameters:
+        - name: item
+          in: path
+          required: true
+          schema: {type: string}
+          description: "The lot (its id)"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/StockAmount"}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/StockItem"}}
+        default: {$ref: "#/components/responses/Error"}
+  /inventory/items/{item}/take:
+    post:
+      tags: [Inventory]
+      summary: "Takes some without logging it"
+      security: [{bearer: [write]}]
+      parameters:
+        - name: item
+          in: path
+          required: true
+          schema: {type: string}
+          description: "The lot (its id)"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/StockAmount"}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/StockItem"}}
+        default: {$ref: "#/components/responses/Error"}
+  /inventory/items/{item}/discard:
+    post:
+      tags: [Inventory]
+      summary: "Throws some of a lot away, or all of it, which closes it"
+      security: [{bearer: [write]}]
+      parameters:
+        - name: item
+          in: path
+          required: true
+          schema: {type: string}
+          description: "The lot (its id)"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/StockAmount"}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/StockItem"}}
+        default: {$ref: "#/components/responses/Error"}
+  /inventory/items/{item}/restore:
+    post:
+      tags: [Inventory]
+      summary: "Takes back the last throwing away"
+      security: [{bearer: [write]}]
+      parameters:
+        - name: item
+          in: path
+          required: true
+          schema: {type: string}
+          description: "The lot (its id)"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/StockAmount"}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/StockItem"}}
+        default: {$ref: "#/components/responses/Error"}
+  /inventory/items/{item}/move:
+    post:
+      tags: [Inventory]
+      summary: "Moves a lot, or a part of it, to another place"
+      security: [{bearer: [write]}]
+      parameters:
+        - name: item
+          in: path
+          required: true
+          schema: {type: string}
+          description: "The lot (its id)"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/StockPut"}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/StockItem"}}
+        default: {$ref: "#/components/responses/Error"}
+  /inventory/items/{item}/put:
+    post:
+      tags: [Inventory]
+      summary: "Puts a waiting lot, or a part of it, away, with its date; food kept as a staple refills the staple, the answer then"
+      security: [{bearer: [write]}]
+      parameters:
+        - name: item
+          in: path
+          required: true
+          schema: {type: string}
+          description: "The lot (its id)"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/StockPut"}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/StockItem"}}
+        default: {$ref: "#/components/responses/Error"}
+  /inventory/items/{item}/estimate:
+    post:
+      tags: [Inventory]
+      summary: "A turn of estimating how long the food keeps where it is: the model's answer and the lot with the estimate"
+      security: [{bearer: [write]}]
+      parameters:
+        - name: item
+          in: path
+          required: true
+          schema: {type: string}
+          description: "The lot (its id)"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/KeepingRequest"}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/KeepingAnswer"}}
+        default: {$ref: "#/components/responses/Error"}
+  /inventory/items/{item}/lookup:
+    post:
+      tags: [Inventory]
+      summary: "Looks the barcode of an unknown product up again"
+      security: [{bearer: [write]}]
+      parameters:
+        - name: item
+          in: path
+          required: true
+          schema: {type: string}
+          description: "The lot (its id)"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/StockAmount"}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/StockItem"}}
+        default: {$ref: "#/components/responses/Error"}
+  /inventory/items/{item}/photos/{photo}:
+    get:
+      tags: [Inventory]
+      summary: "A photo of an unknown product: front, label or date (the image)"
+      security: [{bearer: [read]}]
+      parameters:
+        - name: item
+          in: path
+          required: true
+          schema: {type: string}
+          description: "The lot (its id)"
+        - name: photo
+          in: path
+          required: true
+          schema: {type: string}
+          description: "front, label or date"
+      responses:
+        "200":
+          description: OK
+          content:
+            image/jpeg: {schema: {type: string, contentEncoding: binary}}
+        default: {$ref: "#/components/responses/Error"}
+    put:
+      tags: [Inventory]
+      summary: "Keeps a photo of an unknown product: front, label or date (base64 in photo)"
+      security: [{bearer: [write]}]
+      parameters:
+        - name: item
+          in: path
+          required: true
+          schema: {type: string}
+          description: "The lot (its id)"
+        - name: photo
+          in: path
+          required: true
+          schema: {type: string}
+          description: "front, label or date"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/PhotoInput"}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/StockItem"}}
+        default: {$ref: "#/components/responses/Error"}
+  /inventory/items/{item}/read:
+    post:
+      tags: [Inventory]
+      summary: "Has the photos of an unknown product read now, in the background"
+      security: [{bearer: [write]}]
+      parameters:
+        - name: item
+          in: path
+          required: true
+          schema: {type: string}
+          description: "The lot (its id)"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/StockAmount"}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/StockItem"}}
+        default: {$ref: "#/components/responses/Error"}
+  /inventory/items/{item}/confirm:
+    post:
+      tags: [Inventory]
+      summary: "Confirms what was read from the photos: the lot gets its food (created now when it is new) and its date"
+      security: [{bearer: [write]}]
+      parameters:
+        - name: item
+          in: path
+          required: true
+          schema: {type: string}
+          description: "The lot (its id)"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/ProductConfirm"}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/StockItem"}}
+        default: {$ref: "#/components/responses/Error"}
+  /inventory/items/{item}/drop:
+    post:
+      tags: [Inventory]
+      summary: "Drops what was read from the photos"
+      security: [{bearer: [write]}]
+      parameters:
+        - name: item
+          in: path
+          required: true
+          schema: {type: string}
+          description: "The lot (its id)"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/StockAmount"}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/StockItem"}}
+        default: {$ref: "#/components/responses/Error"}
+  /inventory/read:
+    post:
+      tags: [Inventory]
+      summary: "Has the photos of every unknown product read now, in the background"
+      security: [{bearer: [write]}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/StockAmount"}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/Done"}}
+        default: {$ref: "#/components/responses/Error"}
+  /inventory/dates:
+    post:
+      tags: [Inventory]
+      summary: "Reads the dates of packages from photos and says which lots they are; nothing is set"
+      security: [{bearer: [write]}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/DatesRequest"}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/DatesAnswer"}}
+        default: {$ref: "#/components/responses/Error"}
+  /shopping/trips:
+    post:
+      tags: [Inventory]
+      summary: "The trip that goes on, begun now when there is none"
+      security: [{bearer: [write]}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/ShoppingTripInput"}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/ShoppingTrip"}}
+        default: {$ref: "#/components/responses/Error"}
+  /shopping/trips/{trip}:
+    get:
+      tags: [Inventory]
+      summary: "A shopping trip with what is in it (trip: its id, or open)"
+      security: [{bearer: [read]}]
+      parameters:
+        - name: trip
+          in: path
+          required: true
+          schema: {type: string}
+          description: "The trip (its id, or open)"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/ShoppingTrip"}}
+        default: {$ref: "#/components/responses/Error"}
+    put:
+      tags: [Inventory]
+      summary: "Says which shop it is"
+      security: [{bearer: [write]}]
+      parameters:
+        - name: trip
+          in: path
+          required: true
+          schema: {type: string}
+          description: "The trip (its id, or open)"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/ShoppingTripInput"}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/ShoppingTrip"}}
+        default: {$ref: "#/components/responses/Error"}
+    delete:
+      tags: [Inventory]
+      summary: "Drops the open trip with its basket"
+      security: [{bearer: [write]}]
+      parameters:
+        - name: trip
+          in: path
+          required: true
+          schema: {type: string}
+          description: "The trip (its id, or open)"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/Done"}}
+        default: {$ref: "#/components/responses/Error"}
+  /shopping/trips/{trip}/scan:
+    post:
+      tags: [Inventory]
+      summary: "Puts something into the basket: a scanned code (again: one more), or loose goods (trip: its id, or open: the one that goes on, begun when there is none)"
+      security: [{bearer: [write]}]
+      parameters:
+        - name: trip
+          in: path
+          required: true
+          schema: {type: string}
+          description: "The trip (its id, or open)"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/ScanInput"}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/ScanAnswer"}}
+        default: {$ref: "#/components/responses/Error"}
+  /shopping/trips/{trip}/done:
+    post:
+      tags: [Inventory]
+      summary: "The shopping is done: its food is in the stock and waits to be put away"
+      security: [{bearer: [write]}]
+      parameters:
+        - name: trip
+          in: path
+          required: true
+          schema: {type: string}
+          description: "The trip (its id, or open)"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/ShoppingTripInput"}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/ShoppingTrip"}}
+        default: {$ref: "#/components/responses/Error"}
+  /shopping/scans/{scan}/count:
+    post:
+      tags: [Inventory]
+      summary: "One more or fewer of what a scan (its key) put into the basket"
+      security: [{bearer: [write]}]
+      parameters:
+        - name: scan
+          in: path
+          required: true
+          schema: {type: string}
+          description: "The scan's key"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/ScanCount"}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/StockItem"}}
+        default: {$ref: "#/components/responses/Error"}
+  /shopping/scans/{scan}/photos/{photo}:
+    put:
+      tags: [Inventory]
+      summary: "Keeps a photo of the product a scan (its key) found nobody knows: front, label or date"
+      security: [{bearer: [write]}]
+      parameters:
+        - name: scan
+          in: path
+          required: true
+          schema: {type: string}
+          description: "The scan's key"
+        - name: photo
+          in: path
+          required: true
+          schema: {type: string}
+          description: "front, label or date"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/PhotoInput"}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/StockItem"}}
+        default: {$ref: "#/components/responses/Error"}
+  /entries/{entry}/stock:
+    put:
+      tags: [Diary]
+      summary: "Whether the entry is taken off the inventory; off puts back what it took"
+      security: [{bearer: [write]}]
+      parameters:
+        - name: entry
+          in: path
+          required: true
+          schema: {type: string}
+          description: "The entry (its id)"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/EntryStockInput"}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/DiaryEntry"}}
+        default: {$ref: "#/components/responses/Error"}
+  /statistics/wasted:
+    get:
+      tags: [Profile]
+      summary: "The food thrown away from from to to (default the last 30 days)"
+      security: [{bearer: [read]}]
+      parameters:
+        - name: from
+          in: query
+          required: false
+          schema: {type: string}
+        - name: to
+          in: query
+          required: false
+          schema: {type: string}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/Wasted"}}
+        default: {$ref: "#/components/responses/Error"}
+  # <<< inventory
   /cookware:
     get:
       tags: [Supplements]
@@ -2192,6 +2972,8 @@ components:
       $ref: "schemas/Activity.schema.json"
     ApiError:
       $ref: "schemas/ApiError.schema.json"
+    BarcodeLookup:
+      $ref: "schemas/BarcodeLookup.schema.json"
     Biometric:
       $ref: "schemas/Biometric.schema.json"
     BiometricInput:
@@ -2200,6 +2982,8 @@ components:
       $ref: "schemas/BloodworkAnswer.schema.json"
     BloodworkRequest:
       $ref: "schemas/BloodworkRequest.schema.json"
+    BundleChange:
+      $ref: "schemas/BundleChange.schema.json"
     Catalog:
       $ref: "schemas/Catalog.schema.json"
     ChatMessage:
@@ -2216,16 +3000,24 @@ components:
       $ref: "schemas/CookwareInput.schema.json"
     CookwareRequest:
       $ref: "schemas/CookwareRequest.schema.json"
+    DateRead:
+      $ref: "schemas/DateRead.schema.json"
+    DatesAnswer:
+      $ref: "schemas/DatesAnswer.schema.json"
+    DatesRequest:
+      $ref: "schemas/DatesRequest.schema.json"
     DayBudget:
       $ref: "schemas/DayBudget.schema.json"
-    DayWater:
-      $ref: "schemas/DayWater.schema.json"
     DayChange:
       $ref: "schemas/DayChange.schema.json"
     DayCheat:
       $ref: "schemas/DayCheat.schema.json"
     DaySaving:
       $ref: "schemas/DaySaving.schema.json"
+    DayWater:
+      $ref: "schemas/DayWater.schema.json"
+    DescriptionInput:
+      $ref: "schemas/DescriptionInput.schema.json"
     DiaryCalendar:
       $ref: "schemas/DiaryCalendar.schema.json"
     DiaryDay:
@@ -2238,22 +3030,24 @@ components:
       $ref: "schemas/DuplicateInput.schema.json"
     EnergyEstimate:
       $ref: "schemas/EnergyEstimate.schema.json"
-    EntryChange:
-      $ref: "schemas/EntryChange.schema.json"
     EntryArrange:
       $ref: "schemas/EntryArrange.schema.json"
     EntryBundle:
       $ref: "schemas/EntryBundle.schema.json"
-    BundleChange:
-      $ref: "schemas/BundleChange.schema.json"
-    EntryUnbundle:
-      $ref: "schemas/EntryUnbundle.schema.json"
+    EntryChange:
+      $ref: "schemas/EntryChange.schema.json"
     EntryCopy:
       $ref: "schemas/EntryCopy.schema.json"
-    EntryReplace:
-      $ref: "schemas/EntryReplace.schema.json"
     EntryInput:
       $ref: "schemas/EntryInput.schema.json"
+    EntryReplace:
+      $ref: "schemas/EntryReplace.schema.json"
+    EntryStock:
+      $ref: "schemas/EntryStock.schema.json"
+    EntryStockInput:
+      $ref: "schemas/EntryStockInput.schema.json"
+    EntryUnbundle:
+      $ref: "schemas/EntryUnbundle.schema.json"
     Equation:
       $ref: "schemas/Equation.schema.json"
     Exercise:
@@ -2272,12 +3066,16 @@ components:
       $ref: "schemas/FoodKind.schema.json"
     FoodNames:
       $ref: "schemas/FoodNames.schema.json"
+    FoodStock:
+      $ref: "schemas/FoodStock.schema.json"
     FoodSummary:
       $ref: "schemas/FoodSummary.schema.json"
     FoodsAnswer:
       $ref: "schemas/FoodsAnswer.schema.json"
     FoodsRequest:
       $ref: "schemas/FoodsRequest.schema.json"
+    FoundBarcode:
+      $ref: "schemas/FoundBarcode.schema.json"
     Frying:
       $ref: "schemas/Frying.schema.json"
     FryingEstimate:
@@ -2300,6 +3098,30 @@ components:
       $ref: "schemas/Ingredient.schema.json"
     IngredientInput:
       $ref: "schemas/IngredientInput.schema.json"
+    InputUnit:
+      $ref: "schemas/InputUnit.schema.json"
+    Inventory:
+      $ref: "schemas/Inventory.schema.json"
+    KeepingAnswer:
+      $ref: "schemas/KeepingAnswer.schema.json"
+    KeepingRequest:
+      $ref: "schemas/KeepingRequest.schema.json"
+    LabFile:
+      $ref: "schemas/LabFile.schema.json"
+    LabFileInput:
+      $ref: "schemas/LabFileInput.schema.json"
+    LabHistoryPoint:
+      $ref: "schemas/LabHistoryPoint.schema.json"
+    LabMarker:
+      $ref: "schemas/LabMarker.schema.json"
+    LabReport:
+      $ref: "schemas/LabReport.schema.json"
+    LabReportInput:
+      $ref: "schemas/LabReportInput.schema.json"
+    LabResult:
+      $ref: "schemas/LabResult.schema.json"
+    LabResultInput:
+      $ref: "schemas/LabResultInput.schema.json"
     LogAnswer:
       $ref: "schemas/LogAnswer.schema.json"
     LogRequest:
@@ -2320,24 +3142,6 @@ components:
       $ref: "schemas/NutrientGap.schema.json"
     NutrientGaps:
       $ref: "schemas/NutrientGaps.schema.json"
-    InputUnit:
-      $ref: "schemas/InputUnit.schema.json"
-    LabFile:
-      $ref: "schemas/LabFile.schema.json"
-    LabFileInput:
-      $ref: "schemas/LabFileInput.schema.json"
-    LabHistoryPoint:
-      $ref: "schemas/LabHistoryPoint.schema.json"
-    LabMarker:
-      $ref: "schemas/LabMarker.schema.json"
-    LabReport:
-      $ref: "schemas/LabReport.schema.json"
-    LabReportInput:
-      $ref: "schemas/LabReportInput.schema.json"
-    LabResult:
-      $ref: "schemas/LabResult.schema.json"
-    LabResultInput:
-      $ref: "schemas/LabResultInput.schema.json"
     NutrientInfo:
       $ref: "schemas/NutrientInfo.schema.json"
     NutrientSeries:
@@ -2348,12 +3152,18 @@ components:
       $ref: "schemas/NutrientValue.schema.json"
     PhotoInput:
       $ref: "schemas/PhotoInput.schema.json"
-    DescriptionInput:
-      $ref: "schemas/DescriptionInput.schema.json"
     Point:
       $ref: "schemas/Point.schema.json"
     Portion:
       $ref: "schemas/Portion.schema.json"
+    ProductConfirm:
+      $ref: "schemas/ProductConfirm.schema.json"
+    ProductDraft:
+      $ref: "schemas/ProductDraft.schema.json"
+    ProductPhoto:
+      $ref: "schemas/ProductPhoto.schema.json"
+    ProductReading:
+      $ref: "schemas/ProductReading.schema.json"
     Profile:
       $ref: "schemas/Profile.schema.json"
     ProfileInput:
@@ -2382,6 +3192,12 @@ components:
       $ref: "schemas/Review.schema.json"
     ReviewRequest:
       $ref: "schemas/ReviewRequest.schema.json"
+    ScanAnswer:
+      $ref: "schemas/ScanAnswer.schema.json"
+    ScanCount:
+      $ref: "schemas/ScanCount.schema.json"
+    ScanInput:
+      $ref: "schemas/ScanInput.schema.json"
     Series:
       $ref: "schemas/Series.schema.json"
     Share:
@@ -2400,6 +3216,10 @@ components:
       $ref: "schemas/SharePerson.schema.json"
     Shares:
       $ref: "schemas/Shares.schema.json"
+    ShoppingTrip:
+      $ref: "schemas/ShoppingTrip.schema.json"
+    ShoppingTripInput:
+      $ref: "schemas/ShoppingTripInput.schema.json"
     Stack:
       $ref: "schemas/Stack.schema.json"
     StackInput:
@@ -2412,6 +3232,38 @@ components:
       $ref: "schemas/StackOnDay.schema.json"
     StackTake:
       $ref: "schemas/StackTake.schema.json"
+    StapleLevel:
+      $ref: "schemas/StapleLevel.schema.json"
+    StockAmount:
+      $ref: "schemas/StockAmount.schema.json"
+    StockChange:
+      $ref: "schemas/StockChange.schema.json"
+    StockDateKind:
+      $ref: "schemas/StockDateKind.schema.json"
+    StockInput:
+      $ref: "schemas/StockInput.schema.json"
+    StockItem:
+      $ref: "schemas/StockItem.schema.json"
+    StockMemory:
+      $ref: "schemas/StockMemory.schema.json"
+    StockMove:
+      $ref: "schemas/StockMove.schema.json"
+    StockMoveKind:
+      $ref: "schemas/StockMoveKind.schema.json"
+    StockOpen:
+      $ref: "schemas/StockOpen.schema.json"
+    StockPlace:
+      $ref: "schemas/StockPlace.schema.json"
+    StockPlaceInput:
+      $ref: "schemas/StockPlaceInput.schema.json"
+    StockPlaceOrder:
+      $ref: "schemas/StockPlaceOrder.schema.json"
+    StockPut:
+      $ref: "schemas/StockPut.schema.json"
+    StockSettings:
+      $ref: "schemas/StockSettings.schema.json"
+    StockUnit:
+      $ref: "schemas/StockUnit.schema.json"
     Storage:
       $ref: "schemas/Storage.schema.json"
     StorageAnswer:
@@ -2438,14 +3290,20 @@ components:
       $ref: "schemas/Target.schema.json"
     TextAnswer:
       $ref: "schemas/TextAnswer.schema.json"
+    ThrownFood:
+      $ref: "schemas/ThrownFood.schema.json"
     TrendPoint:
       $ref: "schemas/TrendPoint.schema.json"
     TrendWeek:
       $ref: "schemas/TrendWeek.schema.json"
-    WebhookAverages:
-      $ref: "schemas/WebhookAverages.schema.json"
+    Wasted:
+      $ref: "schemas/Wasted.schema.json"
+    WastedPrice:
+      $ref: "schemas/WastedPrice.schema.json"
     WebhookActor:
       $ref: "schemas/WebhookActor.schema.json"
+    WebhookAverages:
+      $ref: "schemas/WebhookAverages.schema.json"
     WebhookData:
       $ref: "schemas/WebhookData.schema.json"
     WebhookEvent:

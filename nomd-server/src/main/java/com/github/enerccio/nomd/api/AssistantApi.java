@@ -167,7 +167,7 @@ public class AssistantApi implements NomdApi.Area {
         return conversation;
     }
 
-    private static boolean hasImages(List<LLMChatMessage> conversation) {
+    static boolean hasImages(List<LLMChatMessage> conversation) {
         return conversation.stream().anyMatch(m -> m.getAttachments() != null && !m.getAttachments().isEmpty());
     }
 

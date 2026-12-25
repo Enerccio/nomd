@@ -455,6 +455,7 @@ public class NomdLocalizationBundleCZ extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_SAVE_AND_EVALUATE, "Uložit a vyhodnotit");
         setValue(NM_L.LABEL_SAVE_CALORIES, "Ušetřit kalorie");
         setValue(NM_L.LABEL_SAVE_CALORIES_AMOUNT, "kcal k přesunutí");
+        setValue(NM_L.LABEL_PANTRY, "Spíž");
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Odinstalováno");
         setValue(NM_L.ENUM_BUNDLE_STATE_INSTALLED, "Nainstalováno");
         setValue(NM_L.ENUM_BUNDLE_STATE_RESOLVED, "Vyřešeno");
@@ -778,6 +779,28 @@ public class NomdLocalizationBundleCZ extends TextBundleBase<NM_L> {
         setValue(NM_L.ENUM_SHARE_STATUS_PENDING, "Čeká na odpověď");
         setValue(NM_L.ENUM_SHARE_STATUS_ACCEPTED, "Přijato");
         setValue(NM_L.ENUM_SHARE_STATUS_DECLINED, "Odmítnuto");
+        setValue(NM_L.ENUM_STOCK_UNIT_PACKAGE, "Balení");
+        setValue(NM_L.ENUM_STOCK_UNIT_GRAMS, "Na váhu");
+        setValue(NM_L.ENUM_STOCK_UNIT_PIECE, "Kusy");
+        setValue(NM_L.ENUM_STOCK_UNIT_STAPLE, "Stálá zásoba, bez množství");
+        setValue(NM_L.ENUM_STAPLE_LEVEL_HAVE, "Mám");
+        setValue(NM_L.ENUM_STAPLE_LEVEL_LOW, "Dochází");
+        setValue(NM_L.ENUM_STAPLE_LEVEL_OUT, "Došlo");
+        setValue(NM_L.ENUM_STOCK_DATE_BEST_BEFORE, "Minimální trvanlivost do");
+        setValue(NM_L.ENUM_STOCK_DATE_ESTIMATED, "Odhadem do");
+        setValue(NM_L.ENUM_STOCK_MOVE_BOUGHT, "Přidáno");
+        setValue(NM_L.ENUM_STOCK_MOVE_EATEN, "Snědeno");
+        setValue(NM_L.ENUM_STOCK_MOVE_THROWN_AWAY, "Vyhozeno");
+        setValue(NM_L.ENUM_STOCK_MOVE_OPENED, "Otevřeno");
+        setValue(NM_L.ENUM_STOCK_MOVE_MOVED, "Přesunuto");
+        setValue(NM_L.ENUM_STOCK_MOVE_CORRECTED, "Opraveno");
+        setValue(NM_L.ENUM_PRODUCT_PHOTO_FRONT, "Přední strana");
+        setValue(NM_L.ENUM_PRODUCT_PHOTO_LABEL, "Nutriční tabulka");
+        setValue(NM_L.ENUM_PRODUCT_PHOTO_DATE, "Datum");
+        setValue(NM_L.ENUM_DOMAIN_STOCK_PLACE, "Místo uložení");
+        setValue(NM_L.ENUM_DOMAIN_STOCK_ITEM, "Potravina v zásobách");
+        setValue(NM_L.ENUM_DOMAIN_STOCK_MOVE, "Změna zásob");
+        setValue(NM_L.ENUM_DOMAIN_SHOPPING_TRIP, "Nákup");
 
         // --- ERROR ---
         setValue(NM_L.ERROR_EXTENSION_INSTALL_FAILED, "Rozšíření se nepodařilo načíst: %s");

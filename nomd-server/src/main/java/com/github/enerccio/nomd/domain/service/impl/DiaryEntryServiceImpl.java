@@ -16,6 +16,7 @@ import com.github.enerccio.nomd.domain.model.impl.Food;
 import com.github.enerccio.nomd.domain.model.impl.RecipeIngredient;
 import com.github.enerccio.nomd.domain.model.impl.settings.UserSetting;
 import com.github.enerccio.nomd.domain.repository.DiaryEntryRepository;
+import com.github.enerccio.nomd.domain.service.StockService;
 import com.github.enerccio.nomd.domain.service.TrackingStartService;
 import com.github.enerccio.nomd.domain.service.DiaryDayService;
 import com.github.enerccio.nomd.domain.service.BatchService;
@@ -64,6 +65,11 @@ public class DiaryEntryServiceImpl extends ExtendableServiceImpl<DiaryEntry, Dia
     @Lazy
     private BatchService batchService;
 
+    /** Food in stock is taken off it as it is logged. */
+    @Autowired
+    @Lazy
+    private StockService stockService;
+
     @Override
     @CommonTx
     public DiaryEntry log(LocalDate day, Food food, double amount, String portionKey, String mealGroup) throws Exception {
@@ -88,6 +94,13 @@ public class DiaryEntryServiceImpl extends ExtendableServiceImpl<DiaryEntry, Dia
     @CommonTx
     public DiaryEntry add(LocalDate day, Food food, double amount, String portionKey, String mealGroup, String time,
                           MatchMethod method, boolean planned) throws Exception {
+        return add(day, food, amount, portionKey, mealGroup, time, method, planned, true);
+    }
+
+    @Override
+    @CommonTx
+    public DiaryEntry add(LocalDate day, Food food, double amount, String portionKey, String mealGroup, String time,
+                          MatchMethod method, boolean planned, boolean fromStock) throws Exception {
         checkOpen(day);
         Food current = food == null ? null : foodService.find(foodService.cache(food));
         if (current == null || !(current.isShared() || current.getOwner().getId().equals(currentUser.getId()))) {
@@ -112,6 +125,7 @@ public class DiaryEntryServiceImpl extends ExtendableServiceImpl<DiaryEntry, Dia
         entry.setPosition(nextPosition(day, mealGroup));
         entry.setMatchMethod(method);
         entry.setPlanned(planned || isAhead(day));
+        entry.setNotFromStock(!fromStock);
         DiaryEntry saved = save(entry);
         if (!current.isShared()) {
             // the suggestion for next time; a shared food has no per-user place for it yet
@@ -127,7 +141,8 @@ public class DiaryEntryServiceImpl extends ExtendableServiceImpl<DiaryEntry, Dia
      * Saves the entry. A new entry of a stored recipe is taken from its storage ({@link BatchService#storage}). A
      * database's food the user has their own version of becomes that version; a supplement's entry
      * keeps the supplement's values as they are when it is first saved with it, so a later change of the supplement
-     * leaves the day alone; any other food's entry keeps none (the food's values count).
+     * leaves the day alone; any other food's entry keeps none (the food's values count). The stock follows the entry
+     * ({@link StockService#follow}): a new one takes from it.
      */
     @Override
     @CommonTx
@@ -147,7 +162,10 @@ public class DiaryEntryServiceImpl extends ExtendableServiceImpl<DiaryEntry, Dia
             // a new entry of a stored recipe is taken from its storage
             entry.setBatch(batchService.storage(food));
         }
-        return super.save(entry);
+        boolean added = entry.getId() == null;
+        DiaryEntry saved = super.save(entry);
+        stockService.follow(saved, added);
+        return saved;
     }
 
     /** Keeps a supplement's values in its entry when it has none of this food yet; drops them for any other food. */
@@ -182,10 +200,14 @@ public class DiaryEntryServiceImpl extends ExtendableServiceImpl<DiaryEntry, Dia
         current.setGrams(resolved.grams());
         current.setFactor(resolved.factor());
         current.setTime(time == null || time.isBlank() ? null : time);
+        boolean before = current.isPlanned();
         if (planned != null) {
             current.setPlanned(planned || isAhead(current.getDay()));
         }
         DiaryEntry saved = save(current);
+        if (before && !saved.isPlanned()) {
+            stockService.follow(saved, true);
+        }
         webhookEvents.entryChanged(saved);
         return saved;
     }
@@ -335,6 +357,7 @@ public class DiaryEntryServiceImpl extends ExtendableServiceImpl<DiaryEntry, Dia
             // a stored recipe's entry is taken from its storage; another food's from none
             entry.setBatch(current.isRecipe() && !current.isShared() ? batchService.storage(current) : null);
             DiaryEntry done = save(entry);
+            stockService.follow(done, true);
             webhookEvents.entryChanged(done);
             saved.add(done);
         }
@@ -391,6 +414,7 @@ public class DiaryEntryServiceImpl extends ExtendableServiceImpl<DiaryEntry, Dia
             current.setTime(now.toLocalTime().withSecond(0).withNano(0).toString());
         }
         DiaryEntry saved = save(current);
+        stockService.follow(saved, true);
         webhookEvents.entryChanged(saved);
         return saved;
     }
@@ -401,7 +425,9 @@ public class DiaryEntryServiceImpl extends ExtendableServiceImpl<DiaryEntry, Dia
         for (DiaryEntry entry : findDay(day)) {
             if (entry.isPlanned()) {
                 entry.setPlanned(false);
-                webhookEvents.entryChanged(save(entry));
+                DiaryEntry saved = save(entry);
+                stockService.follow(saved, true);
+                webhookEvents.entryChanged(saved);
             }
         }
     }
@@ -737,6 +763,7 @@ public class DiaryEntryServiceImpl extends ExtendableServiceImpl<DiaryEntry, Dia
             copy.setMealGroup(mealGroup);
             copy.setPosition(position++);
             copy.setMatchMethod(MatchMethod.MANUAL);
+            copy.setNotFromStock(source.isNotFromStock());
             if (source.getBundle() != null && copiedOf.get(source.getBundle()) >= 2) {
                 copy.setBundle(newKeys.computeIfAbsent(source.getBundle(), key -> UUID.randomUUID().toString()));
                 copy.setBundleName(source.getBundleName());
@@ -791,6 +818,8 @@ public class DiaryEntryServiceImpl extends ExtendableServiceImpl<DiaryEntry, Dia
             part.setPlanned(entry.isPlanned());
             part.setBundle(entry.getBundle());
             part.setBundleName(entry.getBundleName());
+            // the recipe was cooked before: its ingredients left the shelf then
+            part.setNotFromStock(true);
             parts.add(save(part));
         }
         // the ingredients take the recipe's place in its group

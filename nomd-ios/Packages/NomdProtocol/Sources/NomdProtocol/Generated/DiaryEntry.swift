@@ -33,8 +33,12 @@ public struct DiaryEntry: Codable, Hashable, Sendable {
     public var carbs: Double?
     /// g
     public var fat: Double?
+    /// What it took from the inventory; missing: nothing.
+    public var stock: [EntryStock]?
+    /// The user said that it was not from the inventory. Missing: it is taken off when the food is in stock.
+    public var notFromStock: Bool?
 
-    public init(id: String, day: String, food: FoodSummary, amount: Double? = nil, portion: String? = nil, unitLabel: String? = nil, grams: Double? = nil, mealGroup: String? = nil, time: String? = nil, planned: Bool? = nil, fromStack: Bool? = nil, bundle: String? = nil, bundleName: String? = nil, energy: Double? = nil, protein: Double? = nil, carbs: Double? = nil, fat: Double? = nil) {
+    public init(id: String, day: String, food: FoodSummary, amount: Double? = nil, portion: String? = nil, unitLabel: String? = nil, grams: Double? = nil, mealGroup: String? = nil, time: String? = nil, planned: Bool? = nil, fromStack: Bool? = nil, bundle: String? = nil, bundleName: String? = nil, energy: Double? = nil, protein: Double? = nil, carbs: Double? = nil, fat: Double? = nil, stock: [EntryStock]? = nil, notFromStock: Bool? = nil) {
         self.id = id
         self.day = day
         self.food = food
@@ -52,5 +56,7 @@ public struct DiaryEntry: Codable, Hashable, Sendable {
         self.protein = protein
         self.carbs = carbs
         self.fat = fat
+        self.stock = stock
+        self.notFromStock = notFromStock
     }
 }

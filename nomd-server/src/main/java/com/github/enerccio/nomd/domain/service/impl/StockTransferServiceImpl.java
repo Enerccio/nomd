@@ -1,0 +1,276 @@
+package com.github.enerccio.nomd.domain.service.impl;
+
+import com.github.enerccio.llm.commons.domain.security.model.User;
+import com.github.enerccio.llm.commons.domain.traits.CommonTx;
+import com.github.enerccio.llm.commons.domain.traits.CommonTxReadOnly;
+import com.github.enerccio.nomd.domain.collections.StapleLevel;
+import com.github.enerccio.nomd.domain.collections.StockDateKind;
+import com.github.enerccio.nomd.domain.collections.StockMoveKind;
+import com.github.enerccio.nomd.domain.collections.StockStatus;
+import com.github.enerccio.nomd.domain.collections.StockUnit;
+import com.github.enerccio.nomd.domain.collections.StoragePlace;
+import com.github.enerccio.nomd.domain.model.impl.DiaryEntry;
+import com.github.enerccio.nomd.domain.model.impl.Food;
+import com.github.enerccio.nomd.domain.model.impl.StockItem;
+import com.github.enerccio.nomd.domain.model.impl.StockMove;
+import com.github.enerccio.nomd.domain.model.impl.StockPlace;
+import com.github.enerccio.nomd.domain.repository.DiaryEntryRepository;
+import com.github.enerccio.nomd.domain.repository.StockItemRepository;
+import com.github.enerccio.nomd.domain.repository.StockMoveRepository;
+import com.github.enerccio.nomd.domain.service.StockPlaceService;
+import com.github.enerccio.nomd.domain.service.StockService;
+import com.github.enerccio.nomd.domain.service.StockTransferService;
+import com.github.enerccio.nomd.domain.transfer.NomdFile;
+import org.springframework.beans.factory.annotation.Autowired;
+
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.function.Consumer;
+import java.util.function.Function;
+
+public class StockTransferServiceImpl implements StockTransferService {
+
+    @Autowired
+    private User currentUser;
+
+    @Autowired
+    private StockPlaceService placeService;
+
+    @Autowired
+    private StockService stockService;
+
+    @Autowired
+    private StockItemRepository itemRepository;
+
+    @Autowired
+    private StockMoveRepository moveRepository;
+
+    @Autowired
+    private DiaryEntryRepository entryRepository;
+
+    @Override
+    @CommonTxReadOnly
+    public NomdFile.Inventory export(Function<Food, NomdFile.FoodRef> ref) throws Exception {
+        List<StockItem> items = itemRepository.findAll(currentUser);
+        if (items.isEmpty()) {
+            return null;
+        }
+        List<NomdFile.PlaceEntry> places = new ArrayList<>();
+        for (StockPlace place : placeService.findAllForUser()) {
+            if (!place.isDeleted()) {
+                places.add(new NomdFile.PlaceEntry(place.getUuid(), place.getName(), lower(place.getKind()),
+                        place.isWaiting() ? true : null));
+            }
+        }
+        List<NomdFile.StockEntry> entries = new ArrayList<>();
+        for (StockItem item : items) {
+            List<NomdFile.StockMoveEntry> moves = new ArrayList<>();
+            for (StockMove move : moveRepository.findByItem(item)) {
+                // what an entry ate is written with it
+                if (move.getEntry() == null || move.getKind() != StockMoveKind.EATEN) {
+                    moves.add(new NomdFile.StockMoveEntry(lower(move.getKind()), move.getAmount(), text(move.getDay()),
+                            move.getGrams()));
+                }
+            }
+            StockPlace place = item.isInBasket() || item.getPlace() == null || item.getPlace().isDeleted() ? null
+                    : item.getPlace();
+            entries.add(new NomdFile.StockEntry(item.getUuid(), item.getFood() == null ? null : ref.apply(item.getFood()),
+                    item.getName(), item.getBarcode(), place == null ? null : place.getUuid(), lower(item.getUnit()),
+                    item.getSize(), lower(item.getLevel()), text(item.getUntilDay()), lower(item.getDateKind()),
+                    text(item.getOpenedOn()), item.getOpenDays(), text(item.getBoughtOn()), text(item.getFrozenOn()),
+                    item.getEstimatedDays(), text(item.getEstimatedFrom()), item.getEstimateNote(), item.getPrice(),
+                    item.getCurrency(), item.getNote(), item.getStatus() == StockStatus.THROWN_AWAY ? true : null, moves));
+        }
+        return new NomdFile.Inventory(places, entries);
+    }
+
+    @Override
+    @CommonTxReadOnly
+    public List<NomdFile.StockTaken> taken(DiaryEntry entry) throws Exception {
+        List<NomdFile.StockTaken> taken = new ArrayList<>();
+        for (StockMove move : moveRepository.findByEntry(entry)) {
+            if (move.getKind() == StockMoveKind.EATEN && !move.getItem().isDeleted()) {
+                taken.add(new NomdFile.StockTaken(move.getItem().getUuid(), -move.getAmount(), move.getGrams()));
+            }
+        }
+        return taken.isEmpty() ? null : taken;
+    }
+
+    @Override
+    @CommonTx
+    public Map<String, StockItem> load(NomdFile.Inventory inventory, FoodOf foods, Consumer<String> warn) throws Exception {
+        Map<String, StockPlace> places = loadPlaces(inventory.places(), warn);
+        StockPlace waiting = placeService.waiting();
+        Map<String, StockItem> loaded = new LinkedHashMap<>();
+        for (NomdFile.StockEntry entry : inventory.items() == null ? List.<NomdFile.StockEntry>of() : inventory.items()) {
+            if (entry == null || blank(entry.id())) {
+                warn.accept("A food of the inventory without an id was left out");
+                continue;
+            }
+            String what = "Inventory, " + (blank(entry.name()) ? entry.id() : "\"" + entry.name() + "\"");
+            Food food = entry.food() == null ? null : foods.find(what, entry.food());
+            if (entry.food() != null && food == null || food == null && blank(entry.name()) && blank(entry.barcode())) {
+                if (entry.food() == null) {
+                    warn.accept(what + ": neither a food nor a name; left out");
+                }
+                continue;
+            }
+            StockItem item = itemRepository.findByUuid(entry.id(), currentUser);
+            if (item == null) {
+                item = new StockItem();
+                // its id stays its id where it can, so that the file is recognised again
+                if (!itemRepository.isTaken(entry.id())) {
+                    item.setUuid(entry.id());
+                }
+            }
+            item.setFood(food);
+            item.setName(food == null ? trim(entry.name()) : food.getName());
+            item.setBarcode(Food.normalizeBarcode(entry.barcode()));
+            item.setPlace(places.getOrDefault(entry.place() == null ? "" : entry.place(), waiting));
+            StockUnit unit = parse(warn, what, entry.unit(), StockUnit.class);
+            item.setUnit(unit == null ? StockUnit.PACKAGE : unit);
+            item.setSize(entry.size() != null && entry.size() > 0 ? entry.size() : null);
+            StapleLevel level = parse(warn, what, entry.level(), StapleLevel.class);
+            item.setLevel(item.isStaple() ? level == null ? StapleLevel.HAVE : level : null);
+            item.setUntilDay(date(warn, what, entry.until()));
+            StockDateKind kind = parse(warn, what, entry.dateKind(), StockDateKind.class);
+            item.setDateKind(item.getUntilDay() == null ? null : kind == null ? StockDateKind.BEST_BEFORE : kind);
+            item.setOpenedOn(date(warn, what, entry.openedOn()));
+            item.setOpenDays(entry.openDays());
+            item.setBoughtOn(date(warn, what, entry.boughtOn()));
+            item.setFrozenOn(date(warn, what, entry.frozenOn()));
+            item.setEstimatedDays(entry.estimatedDays());
+            item.setEstimatedFrom(date(warn, what, entry.estimatedFrom()));
+            item.setEstimateNote(trim(entry.estimateNote()));
+            if (entry.estimatedDays() != null && item.getOpenedOn() == null && item.getPlace().getKind() != null) {
+                item.rememberEstimate(item.getPlace().getKind(), entry.estimatedDays(), entry.estimateNote());
+            }
+            item.setPrice(entry.price());
+            item.setCurrency(trim(entry.currency()));
+            item.setNote(trim(entry.note()));
+            item.setStatus(Boolean.TRUE.equals(entry.thrownAway()) ? StockStatus.THROWN_AWAY : StockStatus.OPEN);
+            item = stockService.save(item);
+            for (StockMove old : moveRepository.findByItem(item)) {
+                if (old.getEntry() == null || old.getKind() != StockMoveKind.EATEN) {
+                    moveRepository.delete(old, true);
+                }
+            }
+            for (NomdFile.StockMoveEntry move : entry.moves() == null ? List.<NomdFile.StockMoveEntry>of() : entry.moves()) {
+                StockMoveKind done = move == null ? null : parse(warn, what, move.kind(), StockMoveKind.class);
+                if (done == null || !finite(move.amount())) {
+                    warn.accept(what + ": a move without a kind or an amount was left out");
+                    continue;
+                }
+                save(item, done, move.amount(), date(warn, what, move.day()), null, move.grams(), null);
+            }
+            loaded.put(entry.id(), item);
+        }
+        return loaded;
+    }
+
+    /** The places of the file: by their id, else those of the same name and kind, else new ones. */
+    private Map<String, StockPlace> loadPlaces(List<NomdFile.PlaceEntry> entries, Consumer<String> warn) throws Exception {
+        Map<String, StockPlace> places = new HashMap<>();
+        for (NomdFile.PlaceEntry entry : entries == null ? List.<NomdFile.PlaceEntry>of() : entries) {
+            if (entry == null || blank(entry.id())) {
+                continue;
+            }
+            if (Boolean.TRUE.equals(entry.waiting())) {
+                places.put(entry.id(), placeService.waiting());
+                continue;
+            }
+            if (blank(entry.name())) {
+                warn.accept("A place of the inventory without a name was left out");
+                continue;
+            }
+            StoragePlace kind = parse(warn, "\"" + entry.name() + "\"", entry.kind(), StoragePlace.class);
+            StockPlace found = null;
+            for (StockPlace place : placeService.places()) {
+                if (place.getUuid().equals(entry.id()) || found == null && !place.isWaiting()
+                        && place.getName().equalsIgnoreCase(entry.name().strip()) && (kind == null || kind == place.getKind())) {
+                    found = place;
+                }
+            }
+            places.put(entry.id(), found != null ? found : placeService.add(entry.name(), kind));
+        }
+        return places;
+    }
+
+    @Override
+    @CommonTx
+    public void loadTaken(DiaryEntry entry, List<NomdFile.StockTaken> taken, Map<String, StockItem> items) throws Exception {
+        DiaryEntry current = entryRepository.find(entry.getId());
+        Double wanted = current.getFood().isPerUnit() ? Double.valueOf(current.getFactor()) : current.getGrams();
+        for (NomdFile.StockTaken part : taken) {
+            StockItem item = part == null || part.item() == null ? null : items.get(part.item());
+            if (item != null && finite(part.amount())) {
+                save(itemRepository.find(item.getId()), StockMoveKind.EATEN, -part.amount(), current.getDay(), current,
+                        part.grams(), wanted);
+            }
+        }
+    }
+
+    private void save(StockItem item, StockMoveKind kind, double amount, LocalDate day, DiaryEntry entry, Double grams,
+                      Double wanted) throws Exception {
+        StockMove move = new StockMove();
+        move.setOwner(item.getOwner());
+        move.setItem(item);
+        move.setKind(kind);
+        move.setAmount(amount);
+        move.setDay(day == null ? stockService.today() : day);
+        move.setEntry(entry);
+        move.setGrams(grams);
+        move.setWanted(wanted);
+        moveRepository.save(move);
+    }
+
+    private static boolean finite(Double value) {
+        return value != null && !value.isNaN() && !value.isInfinite();
+    }
+
+    private static <E extends Enum<E>> E parse(Consumer<String> warn, String what, String value, Class<E> type) {
+        if (blank(value)) {
+            return null;
+        }
+        try {
+            return Enum.valueOf(type, value.strip().toUpperCase(Locale.ROOT));
+        } catch (IllegalArgumentException e) {
+            warn.accept(what + ": unknown \"" + value + "\"; left out");
+            return null;
+        }
+    }
+
+    private static LocalDate date(Consumer<String> warn, String what, String text) {
+        if (blank(text)) {
+            return null;
+        }
+        try {
+            return LocalDate.parse(text.strip());
+        } catch (DateTimeParseException e) {
+            warn.accept(what + ": the date \"" + text + "\" is not YYYY-MM-DD; left out");
+            return null;
+        }
+    }
+
+    private static String lower(Enum<?> value) {
+        return value == null ? null : value.name().toLowerCase(Locale.ROOT);
+    }
+
+    private static String text(LocalDate day) {
+        return day == null ? null : day.toString();
+    }
+
+    private static boolean blank(String text) {
+        return text == null || text.isBlank();
+    }
+
+    private static String trim(String text) {
+        return blank(text) ? null : text.strip();
+    }
+}

@@ -2,6 +2,15 @@ package com.github.enerccio.nomd.domain.service.impl;
 
 import java.util.Arrays;
 import java.util.Collections;
+import com.github.enerccio.nomd.domain.assistant.KeepTools;
+import com.github.enerccio.nomd.domain.assistant.DateTools;
+import com.github.enerccio.nomd.domain.assistant.ProductTools;
+import com.github.enerccio.nomd.domain.service.StockService;
+import com.github.enerccio.nomd.domain.model.impl.StockItem;
+import com.github.enerccio.nomd.domain.model.PackageSizes;
+import com.github.enerccio.nomd.domain.model.ProductDraft;
+import com.github.enerccio.nomd.domain.collections.StockDateKind;
+import com.github.enerccio.nomd.domain.collections.ProductPhoto;
 import com.github.enerccio.nomd.domain.collections.AssistantTask;
 import com.github.enerccio.nomd.domain.service.BatchService;
 import com.github.enerccio.nomd.domain.model.MacroTargets;
@@ -211,6 +220,9 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
 
     @Autowired
     private CookwareService cookwareService;
+
+    @Autowired
+    private StockService stockService;
 
     @Autowired
     private BatchService batchService;
@@ -785,6 +797,377 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
                 progress, cancelled);
         Batch now = batchService.storage(current);
         return new StorageAnswer(text, now == null ? storage[0] : now);
+    }
+
+    // --- the inventory ---
+
+    /** The days a date of food may lie from today: read wrong otherwise. */
+    private static final int DATE_PAST = 400;
+    private static final int DATE_AHEAD = 365 * 12;
+
+    /** A date the model read, checked. */
+    private static LocalDate readDate(String date, LocalDate today) {
+        LocalDate day;
+        try {
+            day = LocalDate.parse(date == null ? "" : date.strip());
+        } catch (java.time.format.DateTimeParseException e) {
+            throw new IllegalArgumentException("the date is yyyy-MM-dd, not " + date);
+        }
+        if (day.isBefore(today.minusDays(DATE_PAST)) || day.isAfter(today.plusDays(DATE_AHEAD))) {
+            throw new IllegalArgumentException(day + " is no date of food bought now: read it again, or leave it out");
+        }
+        return day;
+    }
+
+    private static StockDateKind readKind(String kind) {
+        return kind != null && kind.strip().toLowerCase(Locale.ROOT).startsWith("use") ? StockDateKind.USE_BY
+                : StockDateKind.BEST_BEFORE;
+    }
+
+    private static Integer readDays(Integer days) {
+        if (days != null && (days < 0 || days > 3650)) {
+            throw new IllegalArgumentException("the days are a whole number, 0 or more");
+        }
+        return days;
+    }
+
+    @Override
+    @NoTx
+    public ProductDraft readProduct(AI ai, String barcode, java.util.LinkedHashMap<ProductPhoto, byte[]> photos,
+                                    Progress progress, BooleanSupplier cancelled) throws Exception {
+        if (ai == null) {
+            throw new IllegalArgumentException("Reading the photos needs a model");
+        }
+        if (photos.isEmpty()) {
+            throw new IllegalArgumentException("There is no photo to read");
+        }
+        LocalDate today = setting().dayOf(LocalDateTime.now());
+        StringBuilder words = new StringBuilder(barcode == null ? "The product has no barcode." : "The barcode: " + barcode + ".");
+        LLMChatMessage message = LLMChatMessage.of(LLMRole.USER, "");
+        int number = 0;
+        for (Map.Entry<ProductPhoto, byte[]> photo : photos.entrySet()) {
+            words.append(" Photo ").append(++number).append(": ").append(switch (photo.getKey()) {
+                case FRONT -> "the front of the package.";
+                case LABEL -> "the nutrition label.";
+                case DATE -> "the date.";
+            });
+            message.addAttachment(LLMAttachment.of(LLMAttachment.Kind.IMAGE, "image/jpeg", photoName(photo.getKey()),
+                    photo.getValue()));
+        }
+        message.setContent(words.toString());
+        List<LLMChatMessage> payload = new ArrayList<>();
+        payload.add(LLMChatMessage.of(LLMRole.SYSTEM, render(DiaryPrompts.PRODUCT, data(today, List.of()))));
+        payload.add(message);
+        ProductToolsImpl tools = new ProductToolsImpl(barcode, today);
+        String text = converse(ai, payload, inferenceServices.getFunctionRegistry().bind(ProductTools.class, tools),
+                progress, cancelled);
+        return tools.draft(text);
+    }
+
+    private static String photoName(ProductPhoto photo) {
+        return photo.name().toLowerCase(Locale.ROOT) + ".jpg";
+    }
+
+    /** The tools of reading a product: what it finds is kept here until the turn ends. */
+    private final class ProductToolsImpl implements ProductTools {
+
+        private final PhotoToolsImpl lookups = new PhotoToolsImpl(List.of(), List.of());
+        private final String barcode;
+        private final LocalDate today;
+        private Food known;
+        private LabelTools.NewFood label;
+        private Map<String, Double> values = Map.of();
+        private String name;
+        private Double size;
+        private LocalDate until;
+        private StockDateKind kind;
+        private Integer openDays;
+        private StoragePlace place;
+
+        ProductToolsImpl(String barcode, LocalDate today) {
+            this.barcode = barcode;
+            this.today = today;
+        }
+
+        private ProductDraft draft(String text) {
+            return new ProductDraft(known == null ? null : known.getUuid(),
+                    known != null ? known.getName() : label != null ? label.name().strip() : name,
+                    known != null ? known.getBrand() : label != null ? blankToNull(label.brand()) : null, label, values,
+                    size, until == null ? null : until.toString(), kind == null ? null : kind.name(), openDays,
+                    place == null ? null : place.name(), text);
+        }
+
+        @Override
+        public void searchFoods(FunctionContinuation continuation, String query, Integer limit) {
+            lookups.searchFoods(continuation, query, limit);
+        }
+
+        @Override
+        public void food(FunctionContinuation continuation, String id) {
+            lookups.food(continuation, id);
+        }
+
+        @Override
+        public void getPhoto(FunctionContinuation continuation, String food, Integer number) {
+            lookups.getPhoto(continuation, food, number);
+        }
+
+        @Override
+        public void findBarcode(FunctionContinuation continuation, String barcode) {
+            lookups.findBarcode(continuation, barcode);
+        }
+
+        @Override
+        public void nutrientCodes(FunctionContinuation continuation) {
+            lookups.nutrientCodes(continuation);
+        }
+
+        /** Does it, or answers what was wrong. */
+        private void tell(FunctionContinuation continuation, java.util.concurrent.Callable<String> work) {
+            try {
+                continuation.complete(work.call());
+            } catch (IllegalArgumentException e) {
+                continuation.complete("Not taken: " + e.getMessage());
+            } catch (Exception e) {
+                log.warn("Reading a product failed", e);
+                continuation.fail(e);
+            }
+        }
+
+        @Override
+        public void proposeKnown(FunctionContinuation continuation, String id) {
+            tell(continuation, () -> {
+                Food food = lookUp(id);
+                if (food == null || food.isRecipe()) {
+                    throw new IllegalArgumentException("no food " + id + ": give the id search_foods or find_barcode "
+                            + "answered with");
+                }
+                known = food.getId() == null ? foodService.cache(food) : food;
+                label = null;
+                values = Map.of();
+                size = PackageSizes.of(known);
+                return "Proposed: " + describe(known) + ".";
+            });
+        }
+
+        @Override
+        public void proposeFood(FunctionContinuation continuation, LabelTools.NewFood food) {
+            tell(continuation, () -> {
+                LabelTools.NewFood request = withBarcode(food, barcode, null, null, null);
+                LabelFood read = fromLabel(request);
+                known = null;
+                label = request;
+                values = new java.util.LinkedHashMap<>();
+                read.values().forEach((nutrient, value) -> values.put(nutrient.getCode(), value));
+                values.putAll(read.ownValues());
+                size = PackageSizes.of(read.food());
+                StringBuilder text = new StringBuilder("Proposed: ").append(read.food().getName()).append(", ")
+                        .append(read.food().isPerUnit() ? "per unit" : "per 100 g").append(":");
+                values.forEach((code, value) -> text.append(' ').append(code).append(' ').append(number(value)).append(';'));
+                return text.append(" the user confirms it.").toString();
+            });
+        }
+
+        @Override
+        public void proposeName(FunctionContinuation continuation, String name, Double grams) {
+            tell(continuation, () -> {
+                if (name == null || name.isBlank()) {
+                    throw new IllegalArgumentException("the name is missing");
+                }
+                known = null;
+                label = null;
+                values = Map.of();
+                this.name = StringUtils.abbreviate(name.strip(), 200);
+                size = grams != null && grams > 0 ? grams : null;
+                return "Named.";
+            });
+        }
+
+        @Override
+        public void setDate(FunctionContinuation continuation, String date, String dateKind) {
+            tell(continuation, () -> {
+                until = readDate(date, today);
+                kind = readKind(dateKind);
+                return "Date: " + until + ".";
+            });
+        }
+
+        @Override
+        public void setKeeping(FunctionContinuation continuation, String where, Integer daysOpened) {
+            tell(continuation, () -> {
+                openDays = readDays(daysOpened);
+                if (where != null && !where.isBlank()) {
+                    place = StoragePlace.valueOf(where.strip().toUpperCase(Locale.ROOT));
+                }
+                return "Noted.";
+            });
+        }
+    }
+
+    /** The label's food with the product's barcode, and the user's words where they gave some. */
+    private static LabelTools.NewFood withBarcode(LabelTools.NewFood food, String barcode, String name, String brand,
+                                                  Double size) {
+        if (food == null) {
+            throw new IllegalArgumentException("the food is missing");
+        }
+        List<LabelTools.PortionRequest> portions = new ArrayList<>(food.portions() == null ? List.of() : food.portions());
+        if (size != null) {
+            boolean supplement = Boolean.TRUE.equals(food.supplement());
+            portions.removeIf(portion -> portion != null && portion.name() != null
+                    && PackageSizes.isPackage(portion.name()));
+            portions.add(new LabelTools.PortionRequest("1 package", supplement ? null : size, supplement ? size : null));
+        }
+        // a shop's own code (part of one, without the weight) is no barcode of a food
+        String code = barcode != null && validGtin(barcode) ? barcode : null;
+        return new LabelTools.NewFood(name == null || name.isBlank() ? food.name() : name,
+                brand == null ? food.brand() : brand, food.category(), code, food.perGrams(), food.supplement(),
+                food.unitName(), food.unitGrams(), food.perUnits(), food.values(), food.carbsIncludeFiber(), portions,
+                food.photo(), food.morePhotos(), food.override());
+    }
+
+    @Override
+    @NoTx
+    public Food createProduct(ProductDraft draft, String barcode, String name, String brand, Double size,
+                              java.util.LinkedHashMap<ProductPhoto, byte[]> photos) throws Exception {
+        if (draft == null || !draft.hasFood()) {
+            throw new IllegalArgumentException("No food was read from the photos");
+        }
+        if (draft.food() != null) {
+            Food known = foodService.findVisible(draft.food());
+            if (known == null || known.isDeleted()) {
+                throw new IllegalArgumentException("The food " + draft.name() + " is gone");
+            }
+            return known;
+        }
+        Food food = createFromLabel(withBarcode(draft.label(), barcode, name, brand, size));
+        for (Map.Entry<ProductPhoto, byte[]> photo : photos.entrySet()) {
+            // the date's photo says nothing about the next package
+            if (photo.getKey() != ProductPhoto.DATE) {
+                food = foodService.addPhoto(food, photoName(photo.getKey()), photo.getValue());
+            }
+        }
+        return food;
+    }
+
+    @Override
+    @NoTx
+    public DatesAnswer readDates(AI ai, List<StockService.Lot> lots, List<byte[]> photos, Progress progress,
+                                 BooleanSupplier cancelled) throws Exception {
+        if (ai == null) {
+            throw new IllegalArgumentException("Reading the dates needs a model");
+        }
+        if (lots.isEmpty() || photos.isEmpty()) {
+            throw new IllegalArgumentException(lots.isEmpty() ? "Nothing waits to be put away" : "There is no photo to read");
+        }
+        LocalDate today = setting().dayOf(LocalDateTime.now());
+        StringBuilder system = new StringBuilder(render(DiaryPrompts.PACKAGE_DATES, data(today, List.of())).strip())
+                .append("\n\n## The items\n");
+        for (int i = 0; i < lots.size(); i++) {
+            system.append(i + 1).append(". ").append(lotText(lots.get(i))).append('\n');
+        }
+        LLMChatMessage message = LLMChatMessage.of(LLMRole.USER, "The packages.");
+        for (int i = 0; i < photos.size(); i++) {
+            message.addAttachment(LLMAttachment.of(LLMAttachment.Kind.IMAGE, "image/jpeg", "photo-" + (i + 1) + ".jpg",
+                    photos.get(i)));
+        }
+        List<LLMChatMessage> payload = new ArrayList<>();
+        payload.add(LLMChatMessage.of(LLMRole.SYSTEM, system.toString()));
+        payload.add(message);
+        List<DateRead> dates = new ArrayList<>();
+        DateTools tools = (continuation, item, date, kind, packages, daysOpened) -> {
+            try {
+                if (item == null || item < 1 || item > lots.size()) {
+                    throw new IllegalArgumentException("the items are numbered 1 to " + lots.size());
+                }
+                StockItem read = lots.get(item - 1).item();
+                LocalDate until = readDate(date, today);
+                Integer count = packages == null || packages < 1 ? null : packages;
+                Integer days = readDays(daysOpened);
+                // said again for the whole item: it was corrected
+                dates.removeIf(d -> d.item() == read && (count == null || d.packages() == null || d.until().equals(until)));
+                dates.add(new DateRead(read, count, until, readKind(kind), days));
+                continuation.complete("Read: item " + item + ", " + until + ".");
+            } catch (IllegalArgumentException e) {
+                continuation.complete("Not taken: " + e.getMessage());
+            }
+        };
+        String text = converse(ai, payload, inferenceServices.getFunctionRegistry().bind(DateTools.class, tools), progress,
+                cancelled);
+        return new DatesAnswer(text, List.copyOf(dates));
+    }
+
+    /** A lot in a line for the model: what it is, how much, where, since when and its date. */
+    private String lotText(StockService.Lot lot) throws Exception {
+        StockItem item = lot.item();
+        StringBuilder text = new StringBuilder(item.getFood() == null
+                ? Objects.toString(item.getLabel(), "an unknown product") : item.getFood().getName());
+        if (item.getFood() != null && item.getFood().getBrand() != null) {
+            text.append(" (").append(item.getFood().getBrand()).append(')');
+        }
+        if (item.getBarcode() != null) {
+            text.append(", barcode ").append(item.getBarcode());
+        }
+        switch (item.getUnit()) {
+            case STAPLE -> text.append(", a staple");
+            case GRAMS -> text.append(", ").append(num(lot.left())).append(" g");
+            case PIECE -> text.append(", ").append(num(lot.left())).append(" pieces");
+            case PACKAGE -> text.append(", ").append(num(lot.left())).append(" packages");
+        }
+        if (item.getSize() != null) {
+            text.append(" of ").append(num(item.getSize()))
+                    .append(item.getFood() != null && item.getFood().isPerUnit() ? " units" : " g");
+        }
+        if (item.getPlace() != null && item.getPlace().getKind() != null) {
+            text.append(", kept in the ").append(item.getPlace().getKind().name().toLowerCase(Locale.ROOT));
+        }
+        if (item.getBoughtOn() != null) {
+            text.append(", bought ").append(item.getBoughtOn());
+        }
+        if (item.getFrozenOn() != null) {
+            text.append(", frozen ").append(item.getFrozenOn());
+        }
+        if (item.getOpenedOn() != null) {
+            text.append(", opened ").append(item.getOpenedOn());
+        }
+        if (item.getUntilDay() != null) {
+            text.append(", ").append(item.getDateKind() == StockDateKind.USE_BY ? "use by "
+                    : item.getDateKind() == StockDateKind.ESTIMATED ? "estimated until " : "best before ")
+                    .append(item.getUntilDay());
+        }
+        return text.toString();
+    }
+
+    @Override
+    @NoTx
+    public KeepingAnswer estimateKeeping(AI ai, StockItem item, List<LLMChatMessage> conversation, Progress progress,
+                                         BooleanSupplier cancelled) throws Exception {
+        if (ai == null) {
+            throw new IllegalArgumentException("The estimate needs a model");
+        }
+        StockService.Lot[] lot = {stockService.lot(item.getUuid())};
+        LocalDate today = setting().dayOf(LocalDateTime.now());
+        List<LLMChatMessage> payload = new ArrayList<>();
+        payload.add(LLMChatMessage.of(LLMRole.SYSTEM, render(DiaryPrompts.KEEPING, data(today, List.of())).strip()
+                + "\n\nThe food: " + lotText(lot[0]) + "."));
+        payload.addAll(turns(conversation));
+        KeepTools tools = (continuation, days, reason) -> {
+            try {
+                if (days == null || days < 0) {
+                    continuation.complete("Nothing was set: give the days as a whole number, 0 or more.");
+                    return;
+                }
+                lot[0] = stockService.estimate(lot[0].item(), days, reason);
+                continuation.complete("Set: until " + lot[0].item().getUntilDay() + ".");
+            } catch (IllegalArgumentException e) {
+                continuation.complete("Nothing was set: " + e.getMessage());
+            } catch (Exception e) {
+                log.warn("set_good_for failed", e);
+                continuation.fail(e);
+            }
+        };
+        String text = converse(ai, payload, inferenceServices.getFunctionRegistry().bind(KeepTools.class, tools), progress,
+                cancelled);
+        return new KeepingAnswer(text, lot[0]);
     }
 
     @Override
@@ -1714,7 +2097,21 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
         return text.toString().strip();
     }
 
+    /** A food as a label gives it, checked but not saved. */
+    private record LabelFood(Food food, Map<Nutrient, Double> values, Map<String, Double> ownValues) {
+    }
+
     private Food createFromLabel(LabelTools.NewFood request) throws Exception {
+        LabelFood read = fromLabel(request);
+        Food saved = foodEditService.save(read.food(), read.values()).food();
+        if (!read.ownValues().isEmpty()) {
+            ownNutrientService.setValues(saved, read.ownValues());
+        }
+        return saved;
+    }
+
+    /** @throws IllegalArgumentException when the label's food is not complete, or a food like it exists */
+    private LabelFood fromLabel(LabelTools.NewFood request) throws Exception {
         if (request == null || request.name() == null || request.name().isBlank()) {
             throw new IllegalArgumentException("the food's name is missing");
         }
@@ -1816,11 +2213,7 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
         food.setCarbsWithoutFiber(carbsWithoutFiber);
         food.setNotes("Read from a label photo by the language model on " + LocalDate.now() + "; check it against "
                 + "the package.");
-        Food saved = foodEditService.save(food, values).food();
-        if (!ownValues.isEmpty()) {
-            ownNutrientService.setValues(saved, ownValues);
-        }
-        return saved;
+        return new LabelFood(food, values, ownValues);
     }
 
     /** A value as the model reads it: at most 3 decimals, no trailing zeros. */

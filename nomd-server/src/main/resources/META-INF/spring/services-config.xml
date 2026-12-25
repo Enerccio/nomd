@@ -56,6 +56,8 @@
     <bean class="com.github.enerccio.nomd.api.FoodsApi" />
     <bean class="com.github.enerccio.nomd.api.SupplementsApi" />
     <bean class="com.github.enerccio.nomd.api.StorageApi" />
+    <bean class="com.github.enerccio.nomd.api.InventoryViews" />
+    <bean class="com.github.enerccio.nomd.api.InventoryApi" />
     <bean class="com.github.enerccio.nomd.api.ProfileApi" />
     <bean class="com.github.enerccio.nomd.api.AssistantApi" />
     <bean class="com.github.enerccio.nomd.api.ReviewsApi" />
@@ -243,6 +245,22 @@
         <property name="entityManager" ref="em"/>
     </bean>
 
+    <bean id="stockPlaceRepository" class="com.github.enerccio.nomd.domain.repository.impl.JpaStockPlaceRepository">
+        <property name="entityManager" ref="em"/>
+    </bean>
+
+    <bean id="shoppingTripRepository" class="com.github.enerccio.nomd.domain.repository.impl.JpaShoppingTripRepository">
+        <property name="entityManager" ref="em"/>
+    </bean>
+
+    <bean id="stockItemRepository" class="com.github.enerccio.nomd.domain.repository.impl.JpaStockItemRepository">
+        <property name="entityManager" ref="em"/>
+    </bean>
+
+    <bean id="stockMoveRepository" class="com.github.enerccio.nomd.domain.repository.impl.JpaStockMoveRepository">
+        <property name="entityManager" ref="em"/>
+    </bean>
+
     <bean id="diaryEntryRepository" class="com.github.enerccio.nomd.domain.repository.impl.JpaDiaryEntryRepository">
         <property name="entityManager" ref="em"/>
     </bean>
@@ -280,6 +298,7 @@
     <bean id="referenceStore" class="com.github.enerccio.nomd.domain.reference.ReferenceStore" />
     <bean id="offPhotoCache" class="com.github.enerccio.nomd.domain.reference.OffPhotoCache" />
     <bean class="com.github.enerccio.nomd.domain.service.impl.OffPhotoServiceImpl" />
+    <bean class="com.github.enerccio.nomd.domain.service.impl.OffProductServiceImpl" />
     <bean id="activityCatalog" class="com.github.enerccio.nomd.domain.exercise.ActivityCatalog" />
     <bean class="com.github.enerccio.nomd.loc.UserLanguage" />
 
@@ -324,6 +343,22 @@
     <bean class="com.github.enerccio.nomd.domain.service.impl.BatchServiceImpl">
         <property name="repository" ref="batchRepository" />
     </bean>
+
+    <bean class="com.github.enerccio.nomd.domain.service.impl.StockPlaceServiceImpl">
+        <property name="repository" ref="stockPlaceRepository" />
+    </bean>
+
+    <bean class="com.github.enerccio.nomd.domain.service.impl.StockServiceImpl">
+        <property name="repository" ref="stockItemRepository" />
+    </bean>
+
+    <bean class="com.github.enerccio.nomd.domain.service.impl.ShoppingTripServiceImpl">
+        <property name="repository" ref="shoppingTripRepository" />
+    </bean>
+
+    <bean class="com.github.enerccio.nomd.domain.service.impl.StockScanServiceImpl" />
+
+    <bean class="com.github.enerccio.nomd.domain.service.impl.StockTransferServiceImpl" />
 
     <bean class="com.github.enerccio.nomd.domain.service.impl.DiaryEntryServiceImpl">
         <property name="repository" ref="diaryEntryRepository" />

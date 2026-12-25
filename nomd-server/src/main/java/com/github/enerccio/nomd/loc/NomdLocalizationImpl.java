@@ -12,6 +12,10 @@ import com.github.enerccio.nomd.domain.model.impl.Batch;
 import com.github.enerccio.nomd.domain.model.impl.DiaryEntry;
 import com.github.enerccio.nomd.domain.model.impl.DiaryDay;
 import com.github.enerccio.nomd.domain.model.impl.NutrientTarget;
+import com.github.enerccio.nomd.domain.model.impl.StockPlace;
+import com.github.enerccio.nomd.domain.model.impl.StockItem;
+import com.github.enerccio.nomd.domain.model.impl.StockMove;
+import com.github.enerccio.nomd.domain.model.impl.ShoppingTrip;
 import com.github.enerccio.nomd.domain.model.impl.Biometric;
 import com.github.enerccio.nomd.domain.model.impl.Exercise;
 
@@ -35,5 +39,9 @@ public class NomdLocalizationImpl extends LocalizationImpl {
         putDomainObject(Exercise.class, NM_L.ENUM_DOMAIN_EXERCISE);
         putDomainObject(Review.class, NM_L.ENUM_DOMAIN_REVIEW);
         putDomainObject(LabReport.class, NM_L.ENUM_DOMAIN_LAB_REPORT);
+        putDomainObject(StockPlace.class, NM_L.ENUM_DOMAIN_STOCK_PLACE);
+        putDomainObject(StockItem.class, NM_L.ENUM_DOMAIN_STOCK_ITEM);
+        putDomainObject(StockMove.class, NM_L.ENUM_DOMAIN_STOCK_MOVE);
+        putDomainObject(ShoppingTrip.class, NM_L.ENUM_DOMAIN_SHOPPING_TRIP);
     }
 }

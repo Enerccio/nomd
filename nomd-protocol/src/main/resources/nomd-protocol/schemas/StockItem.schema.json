@@ -1,0 +1,148 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/StockItem.schema.json",
+  "title": "StockItem",
+  "description": "A lot of food at home: one purchase with its own date, or a staple. Without a food it is loose goods with a name, or a product nobody knows, by its barcode.",
+  "type": "object",
+  "required": [
+    "id",
+    "unit",
+    "left",
+    "waiting"
+  ],
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "food": {
+      "$ref": "FoodSummary.schema.json"
+    },
+    "name": {
+      "type": "string",
+      "description": "The food's name, else what it is called; none for an unknown product."
+    },
+    "barcode": {
+      "type": "string"
+    },
+    "place": {
+      "type": "string",
+      "description": "The id of its place."
+    },
+    "waiting": {
+      "type": "boolean",
+      "description": "Whether it waits to be put away."
+    },
+    "unit": {
+      "$ref": "StockUnit.schema.json"
+    },
+    "left": {
+      "type": "number",
+      "description": "What is left, in its unit; never below 0, 0 for a staple."
+    },
+    "size": {
+      "type": "number",
+      "description": "Grams (units of a supplement) of one package or piece; none: not known, then the diary takes nothing from it."
+    },
+    "measure": {
+      "type": "number",
+      "description": "What is left in grams (units of a supplement); none: not known."
+    },
+    "level": {
+      "$ref": "StapleLevel.schema.json"
+    },
+    "until": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+      "description": "The day it is to be eaten by: its date, or how long it keeps opened when that is sooner."
+    },
+    "dateKind": {
+      "$ref": "StockDateKind.schema.json",
+      "description": "Of until."
+    },
+    "printed": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+      "description": "Its own date, without the opening."
+    },
+    "printedKind": {
+      "$ref": "StockDateKind.schema.json"
+    },
+    "past": {
+      "type": "boolean",
+      "description": "Whether until is over."
+    },
+    "spoiled": {
+      "type": "boolean",
+      "description": "Whether a use-by day is over: not to be eaten."
+    },
+    "expiring": {
+      "type": "boolean",
+      "description": "Whether until is over or within the days the user is warned ahead."
+    },
+    "openedOn": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "openDays": {
+      "type": "integer",
+      "description": "Days it keeps once opened."
+    },
+    "boughtOn": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "frozenOn": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "estimateNote": {
+      "type": "string",
+      "description": "Why it was estimated to keep so long."
+    },
+    "note": {
+      "type": "string"
+    },
+    "price": {
+      "type": "number",
+      "description": "Of one unit."
+    },
+    "currency": {
+      "type": "string"
+    },
+    "trip": {
+      "type": "string",
+      "description": "The id of the shopping trip it was bought on."
+    },
+    "addedAt": {
+      "type": "string",
+      "description": "When it began to wait: when the shopping was done, else when it was added (ISO date and time)."
+    },
+    "coldPlace": {
+      "$ref": "StoragePlace.schema.json",
+      "description": "Of a waiting lot: it belongs into the fridge or the freezer soon; none: not known to."
+    },
+    "proposedPlace": {
+      "type": "string",
+      "description": "Of a waiting lot: the id of the place the food was put on the last time."
+    },
+    "photos": {
+      "type": "array",
+      "items": {
+        "$ref": "ProductPhoto.schema.json"
+      },
+      "description": "The photos it has."
+    },
+    "reading": {
+      "$ref": "ProductReading.schema.json"
+    },
+    "readingError": {
+      "type": "string"
+    },
+    "draft": {
+      "$ref": "ProductDraft.schema.json"
+    },
+    "thrownAway": {
+      "type": "boolean"
+    }
+  }
+}

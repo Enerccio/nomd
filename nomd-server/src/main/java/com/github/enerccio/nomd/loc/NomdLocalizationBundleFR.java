@@ -455,6 +455,7 @@ public class NomdLocalizationBundleFR extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_SAVE_AND_EVALUATE, "Enregistrer et évaluer");
         setValue(NM_L.LABEL_SAVE_CALORIES, "Mettre des calories de côté");
         setValue(NM_L.LABEL_SAVE_CALORIES_AMOUNT, "kcal à reporter");
+        setValue(NM_L.LABEL_PANTRY, "Garde-manger");
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Désinstallé");
         setValue(NM_L.ENUM_BUNDLE_STATE_INSTALLED, "Installé");
         setValue(NM_L.ENUM_BUNDLE_STATE_RESOLVED, "Résolu");
@@ -778,6 +779,28 @@ public class NomdLocalizationBundleFR extends TextBundleBase<NM_L> {
         setValue(NM_L.ENUM_SHARE_STATUS_PENDING, "En attente de réponse");
         setValue(NM_L.ENUM_SHARE_STATUS_ACCEPTED, "Accepté");
         setValue(NM_L.ENUM_SHARE_STATUS_DECLINED, "Refusé");
+        setValue(NM_L.ENUM_STOCK_UNIT_PACKAGE, "Paquets");
+        setValue(NM_L.ENUM_STOCK_UNIT_GRAMS, "Au poids");
+        setValue(NM_L.ENUM_STOCK_UNIT_PIECE, "Pièces");
+        setValue(NM_L.ENUM_STOCK_UNIT_STAPLE, "Produit de base, sans quantité");
+        setValue(NM_L.ENUM_STAPLE_LEVEL_HAVE, "En stock");
+        setValue(NM_L.ENUM_STAPLE_LEVEL_LOW, "Bientôt fini");
+        setValue(NM_L.ENUM_STAPLE_LEVEL_OUT, "Épuisé");
+        setValue(NM_L.ENUM_STOCK_DATE_BEST_BEFORE, "À consommer de préférence avant");
+        setValue(NM_L.ENUM_STOCK_DATE_ESTIMATED, "Estimé jusqu’au");
+        setValue(NM_L.ENUM_STOCK_MOVE_BOUGHT, "Ajouté");
+        setValue(NM_L.ENUM_STOCK_MOVE_EATEN, "Mangé");
+        setValue(NM_L.ENUM_STOCK_MOVE_THROWN_AWAY, "Jeté");
+        setValue(NM_L.ENUM_STOCK_MOVE_OPENED, "Ouvert");
+        setValue(NM_L.ENUM_STOCK_MOVE_MOVED, "Déplacé");
+        setValue(NM_L.ENUM_STOCK_MOVE_CORRECTED, "Corrigé");
+        setValue(NM_L.ENUM_PRODUCT_PHOTO_FRONT, "Face avant");
+        setValue(NM_L.ENUM_PRODUCT_PHOTO_LABEL, "Tableau nutritionnel");
+        setValue(NM_L.ENUM_PRODUCT_PHOTO_DATE, "Date");
+        setValue(NM_L.ENUM_DOMAIN_STOCK_PLACE, "Lieu de stockage");
+        setValue(NM_L.ENUM_DOMAIN_STOCK_ITEM, "Aliment de l’inventaire");
+        setValue(NM_L.ENUM_DOMAIN_STOCK_MOVE, "Mouvement de l’inventaire");
+        setValue(NM_L.ENUM_DOMAIN_SHOPPING_TRIP, "Courses");
 
         // --- ERROR ---
         setValue(NM_L.ERROR_EXTENSION_INSTALL_FAILED, "Échec du chargement de l'extension : %s");

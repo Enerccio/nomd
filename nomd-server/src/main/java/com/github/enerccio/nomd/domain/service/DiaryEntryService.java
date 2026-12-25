@@ -55,6 +55,13 @@ public interface DiaryEntryService extends ExtendableService<DiaryEntry, DiaryEn
     DiaryEntry add(LocalDate day, Food food, double amount, String portionKey, String mealGroup, String time,
                    MatchMethod method, boolean planned) throws Exception;
 
+    /**
+     * As {@link #add}, with the user's switch whether food in stock is taken off it ({@code StockService}); it is unless
+     * they say so.
+     */
+    DiaryEntry add(LocalDate day, Food food, double amount, String portionKey, String mealGroup, String time,
+                   MatchMethod method, boolean planned, boolean fromStock) throws Exception;
+
     /** Changes an entry's amount, unit and time. */
     DiaryEntry change(DiaryEntry entry, double amount, String portionKey, String time) throws Exception;
 

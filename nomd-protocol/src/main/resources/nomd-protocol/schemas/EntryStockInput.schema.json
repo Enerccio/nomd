@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/EntryStockInput.schema.json",
+  "title": "EntryStockInput",
+  "description": "Whether a diary entry is taken off the inventory.",
+  "type": "object",
+  "required": [
+    "fromStock"
+  ],
+  "properties": {
+    "fromStock": {
+      "type": "boolean"
+    }
+  }
+}

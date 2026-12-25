@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/StapleLevel.schema.json",
+  "title": "StapleLevel",
+  "description": "How much of a staple there is.",
+  "type": "string",
+  "enum": [
+    "have",
+    "low",
+    "out"
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/FoodStock.schema.json",
+  "title": "FoodStock",
+  "description": "A food in the inventory: its lots in the order the diary takes from them, and how it was kept the last time.",
+  "type": "object",
+  "required": [
+    "items",
+    "remembered"
+  ],
+  "properties": {
+    "items": {
+      "type": "array",
+      "items": {
+        "$ref": "StockItem.schema.json"
+      }
+    },
+    "remembered": {
+      "$ref": "StockMemory.schema.json"
+    }
+  }
+}

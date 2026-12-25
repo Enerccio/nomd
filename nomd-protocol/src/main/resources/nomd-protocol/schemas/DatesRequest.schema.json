@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/DatesRequest.schema.json",
+  "title": "DatesRequest",
+  "description": "Photos of packages whose dates are to be read.",
+  "type": "object",
+  "required": [
+    "photos"
+  ],
+  "properties": {
+    "photos": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "contentEncoding": "base64"
+      }
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "The ids of the lots they may be; none: all that wait to be put away."
+    }
+  }
+}

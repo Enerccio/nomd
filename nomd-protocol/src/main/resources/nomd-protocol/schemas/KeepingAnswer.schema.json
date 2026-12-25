@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/KeepingAnswer.schema.json",
+  "title": "KeepingAnswer",
+  "description": "The model's answer and the lot with the estimate it set.",
+  "type": "object",
+  "required": [
+    "text",
+    "item"
+  ],
+  "properties": {
+    "text": {
+      "type": "string"
+    },
+    "item": {
+      "$ref": "StockItem.schema.json"
+    }
+  }
+}

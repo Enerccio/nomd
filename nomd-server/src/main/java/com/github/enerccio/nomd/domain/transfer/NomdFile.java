@@ -18,7 +18,34 @@ public final class NomdFile {
 
     public record File(String format, Integer version, String exportedAt, String generator, List<FoodEntry> foods,
                        List<DayEntry> diary, List<BiometricEntry> biometrics, List<ExerciseEntry> exercise,
-                       List<TargetEntry> targets) {
+                       List<TargetEntry> targets, Inventory inventory) {
+    }
+
+    /** What is at home: the places and the lots of food. */
+    public record Inventory(List<PlaceEntry> places, List<StockEntry> items) {
+    }
+
+    /** {@code waiting}: the place where bought food waits to be put away (every user has one, without a name). */
+    public record PlaceEntry(String id, String name, String kind, Boolean waiting) {
+    }
+
+    /**
+     * A lot; what is left is the sum of the amounts of its moves and of what diary entries took ({@link StockTaken}).
+     * Without a food it is a product nobody knew: a name or a barcode.
+     */
+    public record StockEntry(String id, FoodRef food, String name, String barcode, String place, String unit, Double size,
+                             String level, String until, String dateKind, String openedOn, Integer openDays,
+                             String boughtOn, String frozenOn, Integer estimatedDays, String estimatedFrom,
+                             String estimateNote, Double price, String currency, String note, Boolean thrownAway,
+                             List<StockMoveEntry> moves) {
+    }
+
+    /** A move that is no diary entry's, below zero what left. */
+    public record StockMoveEntry(String kind, Double amount, String day, Double grams) {
+    }
+
+    /** What a diary entry took from a lot (its id in the file), in the lot's unit, and in grams. */
+    public record StockTaken(String item, Double amount, Double grams) {
     }
 
     public record FoodEntry(String id, String name, String kind, String brand, String category, String notes,
@@ -55,11 +82,12 @@ public final class NomdFile {
 
     /**
      * {@code planned}: logged ahead, not eaten yet ({@code null}: eaten); {@code bundle}: the key of the user's group of
-     * foods in the meal (the items of a day with the same key are one group), {@code bundleName} its name.
+     * foods in the meal (the items of a day with the same key are one group), {@code bundleName} its name; {@code
+     * stock}: what it took from the inventory; {@code notFromStock}: the user said that it is not from there.
      */
     public record DiaryItem(FoodRef food, Double amount, String portion, Double grams, String unitLabel, String time,
                             String meal, String phrase, Origin origin, Boolean planned, String bundle,
-                            String bundleName) {
+                            String bundleName, List<StockTaken> stock, Boolean notFromStock) {
     }
 
     /** What an entry was in the program it came from. */

@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/ScanCount.schema.json",
+  "title": "ScanCount",
+  "description": "More or less of what a scan put into the basket.",
+  "type": "object",
+  "required": [
+    "key",
+    "amount"
+  ],
+  "properties": {
+    "key": {
+      "type": "string",
+      "description": "A key of this change, made by the app."
+    },
+    "amount": {
+      "type": "number",
+      "description": "How many more; below 0: fewer."
+    }
+  }
+}

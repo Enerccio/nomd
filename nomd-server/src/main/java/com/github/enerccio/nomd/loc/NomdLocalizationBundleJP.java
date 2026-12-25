@@ -455,6 +455,7 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_SAVE_AND_EVALUATE, "保存して評価");
         setValue(NM_L.LABEL_SAVE_CALORIES, "カロリーを貯める");
         setValue(NM_L.LABEL_SAVE_CALORIES_AMOUNT, "翌日に回す kcal");
+        setValue(NM_L.LABEL_PANTRY, "食品庫");
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "アンインストール済み");
         setValue(NM_L.ENUM_BUNDLE_STATE_INSTALLED, "インストール済み");
         setValue(NM_L.ENUM_BUNDLE_STATE_RESOLVED, "解決済み");
@@ -778,6 +779,28 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.ENUM_SHARE_STATUS_PENDING, "返事待ち");
         setValue(NM_L.ENUM_SHARE_STATUS_ACCEPTED, "受け入れ済み");
         setValue(NM_L.ENUM_SHARE_STATUS_DECLINED, "辞退");
+        setValue(NM_L.ENUM_STOCK_UNIT_PACKAGE, "パック");
+        setValue(NM_L.ENUM_STOCK_UNIT_GRAMS, "重さで");
+        setValue(NM_L.ENUM_STOCK_UNIT_PIECE, "個数で");
+        setValue(NM_L.ENUM_STOCK_UNIT_STAPLE, "常備品（量なし）");
+        setValue(NM_L.ENUM_STAPLE_LEVEL_HAVE, "ある");
+        setValue(NM_L.ENUM_STAPLE_LEVEL_LOW, "残りわずか");
+        setValue(NM_L.ENUM_STAPLE_LEVEL_OUT, "なくなった");
+        setValue(NM_L.ENUM_STOCK_DATE_BEST_BEFORE, "賞味期限");
+        setValue(NM_L.ENUM_STOCK_DATE_ESTIMATED, "目安の期限");
+        setValue(NM_L.ENUM_STOCK_MOVE_BOUGHT, "追加");
+        setValue(NM_L.ENUM_STOCK_MOVE_EATEN, "食べた");
+        setValue(NM_L.ENUM_STOCK_MOVE_THROWN_AWAY, "廃棄");
+        setValue(NM_L.ENUM_STOCK_MOVE_OPENED, "開封");
+        setValue(NM_L.ENUM_STOCK_MOVE_MOVED, "移動");
+        setValue(NM_L.ENUM_STOCK_MOVE_CORRECTED, "修正");
+        setValue(NM_L.ENUM_PRODUCT_PHOTO_FRONT, "表面");
+        setValue(NM_L.ENUM_PRODUCT_PHOTO_LABEL, "栄養成分表示");
+        setValue(NM_L.ENUM_PRODUCT_PHOTO_DATE, "期限の日付");
+        setValue(NM_L.ENUM_DOMAIN_STOCK_PLACE, "保管場所");
+        setValue(NM_L.ENUM_DOMAIN_STOCK_ITEM, "在庫の食品");
+        setValue(NM_L.ENUM_DOMAIN_STOCK_MOVE, "在庫の変更");
+        setValue(NM_L.ENUM_DOMAIN_SHOPPING_TRIP, "買い物");
 
         // --- ERROR ---
         setValue(NM_L.ERROR_EXTENSION_INSTALL_FAILED, "拡張機能の読み込みに失敗しました：%s");

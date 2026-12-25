@@ -13,7 +13,8 @@ import java.util.List;
  * whose name is too short or poor. The Foods section
  * uses these alone; logging to the diary adds {@link PhotoTools}.
  */
-public interface LabelTools extends FoodPhotoTools {
+public interface LabelTools extends FoodLookupTools {
+
     /** A value read from a nutrition label. */
     record LabelValue(
             @JsonPropertyDescription("The nutrient's code: energy (kcal), energy_kj, fat, saturated, monounsaturated, "
@@ -91,30 +92,6 @@ public interface LabelTools extends FoodPhotoTools {
                     + "with the corrected food: 1 for the first photo, 2 for the second; leave it out when none shows "
                     + "it") List<Integer> photos) {
     }
-
-    @LLMFunction(name = "search_foods", description = "Finds foods by name in the user's own foods, recipes and the food "
-            + "databases. Returns each food's id, name, brand, category and energy per 100 g; the other tools take "
-            + "the id.")
-    void searchFoods(FunctionContinuation continuation,
-                     @LLMParam(description = "Words of the food's name, e.g. 'rye bread'") String query,
-                     @LLMParam(description = "How many foods at most (default 10, at most 30)", required = false)
-                     Integer limit);
-
-    @LLMFunction(name = "food", description = "Shows a food or recipe by its id: name, kind, brand, category, portions, "
-            + "every known nutrient per 100 g and, for a recipe, its final weight and its ingredients with their ids.")
-    void food(FunctionContinuation continuation,
-              @LLMParam(description = "The food's id: a number like 260411, or source:id for a database food") String id);
-
-    @LLMFunction(name = "find_barcode", description = "Finds the foods with a barcode (EAN) in the user's own foods and "
-            + "the food databases.")
-    void findBarcode(FunctionContinuation continuation,
-                     @LLMParam(description = "The barcode's digits") String barcode);
-
-    @LLMFunction(name = "nutrient_codes", description = "Every nutrient nomd keeps, with its code: vitamins, "
-            + "minerals and the rest beyond a label's usual lines, then the user's own nutrients (codes own_...). Call it "
-            + "when a label (or a supplement's) prints such values, so that each goes into create_food with its code "
-            + "and the unit the label prints.")
-    void nutrientCodes(FunctionContinuation continuation);
 
     @LLMFunction(name = "correct_food", description = "Corrects a food that search_foods or find_barcode found "
             + "when a nutrition label in a photo or a document shows the same product (its barcode, or its brand and "

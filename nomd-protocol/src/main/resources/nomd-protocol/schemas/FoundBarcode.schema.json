@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/FoundBarcode.schema.json",
+  "title": "FoundBarcode",
+  "description": "The food of a barcode.",
+  "type": "object",
+  "required": [
+    "lookup"
+  ],
+  "properties": {
+    "lookup": {
+      "$ref": "BarcodeLookup.schema.json"
+    },
+    "food": {
+      "$ref": "FoodSummary.schema.json"
+    },
+    "remembered": {
+      "$ref": "StockMemory.schema.json"
+    }
+  }
+}

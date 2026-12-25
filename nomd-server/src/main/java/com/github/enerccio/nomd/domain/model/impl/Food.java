@@ -230,6 +230,28 @@ public class Food extends ExtendableEntity {
     @Transient
     private String fryingNote;
 
+    /** Where its database has its photo and, in the same folder, its nutrition table's ({@code ImportedFood}). */
+    @ExtendedAttribute
+    @Transient
+    private String sourcePhoto;
+
+    @ExtendedAttribute
+    @Transient
+    private String sourceLabelPhoto;
+
+    public String getSourcePhoto() {
+        return sourcePhoto;
+    }
+
+    public String getSourceLabelPhoto() {
+        return sourceLabelPhoto;
+    }
+
+    public void setSourcePhotos(String photo, String labelPhoto) {
+        this.sourcePhoto = photo;
+        this.sourceLabelPhoto = photo == null ? null : labelPhoto;
+    }
+
     public String getName() {
         return name;
     }

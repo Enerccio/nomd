@@ -209,3 +209,4 @@ is unverified, whatever wrote it.
 | `937e00e` |  | `claude-opus-5-6` | yes (auto) |
 | `e41b740` |  | `claude-opus-5-6` | yes (auto) |
 | `d340b07` |  | `claude-opus-5-6` | yes (auto) |
+| `26e1691` |  | `claude-opus-5-6` | yes (auto) |
