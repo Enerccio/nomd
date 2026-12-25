@@ -876,6 +876,9 @@ struct EntryRow: View {
                         Label("Planned", systemImage: "calendar.badge.clock").labelStyle(.titleAndIcon)
                     }
                     Text([entry.amountText, entry.time].compactMap { $0 }.joined(separator: " · "))
+                    if entry.stock?.isEmpty == false {
+                        Image(systemName: "refrigerator").accessibilityLabel("From the inventory")
+                    }
                 }
                 .font(.caption).foregroundStyle(.secondary)
             }
@@ -1527,6 +1530,9 @@ struct EntryEditView: View {
     @State private var planned: Bool
     @State private var copying = false
     @State private var replacing = false
+    @State private var fromStock: Bool
+    /// The food is at home, so the entry can take from it.
+    @State private var atHome = false
 
     init(entry: DiaryEntry, groups: [MealGroup], today: String? = nil) {
         self.entry = entry
@@ -1537,6 +1543,7 @@ struct EntryEditView: View {
         _group = State(initialValue: entry.mealGroup ?? "")
         _time = State(initialValue: entry.time ?? "")
         _planned = State(initialValue: entry.planned == true)
+        _fromStock = State(initialValue: entry.notFromStock != true)
     }
 
     var body: some View {
@@ -1549,6 +1556,14 @@ struct EntryEditView: View {
                     }
                 }
                 AmountSection(food: entry.food, amount: $amount, portion: $portion)
+                if atHome || entry.stock?.isEmpty == false {
+                    Section {
+                        if let stock = entry.stock, !stock.isEmpty {
+                            Text("From the inventory: \(StockText.taken(stock, food: entry.food))").foregroundStyle(.secondary)
+                        }
+                        Toggle("Take from the inventory", isOn: $fromStock)
+                    }
+                }
                 Section {
                     GroupPicker(groups: groups, group: $group)
                     TimeField(time: $time)
@@ -1586,6 +1601,10 @@ struct EntryEditView: View {
             }
             .navigationTitle("Entry")
             .navigationBarTitleDisplayMode(.inline)
+            .task {
+                guard entry.food.kind != .recipe, !model.waiting(entry) else { return }
+                atHome = (try? await model.api.stock(food: entry.food.id))?.items.isEmpty == false
+            }
             .keepsDraft(draftKey, title: entry.food.name, value: Draft(amount: amount, portion: portion, group: group, time: time, planned: planned)) { draft in
                 amount = draft.amount
                 portion = draft.portion
@@ -1638,7 +1657,10 @@ struct EntryEditView: View {
         guard let amount else { return }
         let change = EntryChange(amount: amount, portion: portion ?? "", time: time.isEmpty ? "" : time, mealGroup: group,
                                  planned: planned)
+        let switched = fromStock == (entry.notFromStock == true)
         if await model.attempt({ _ = try await model.api.changeEntry(entry.id, change) }) {
+            if switched { await model.attempt { _ = try await model.api.setFromStock(entry.id, fromStock) } }
+            model.inventoryChanged()
             Drafts.remove(draftKey)
             dismiss()
         }

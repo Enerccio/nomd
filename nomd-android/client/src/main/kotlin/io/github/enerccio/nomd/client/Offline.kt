@@ -6,6 +6,7 @@ import io.github.enerccio.nomd.protocol.DiaryDay
 import io.github.enerccio.nomd.protocol.DiaryEntry
 import io.github.enerccio.nomd.protocol.EntryChange
 import io.github.enerccio.nomd.protocol.EntryInput
+import io.github.enerccio.nomd.protocol.EntryStockInput
 import io.github.enerccio.nomd.protocol.Exercise
 import io.github.enerccio.nomd.protocol.ExerciseInput
 import io.github.enerccio.nomd.protocol.FoodSummary
@@ -47,7 +48,7 @@ data class PendingChange(
     val target: String? = null,
 ) {
     @Serializable
-    enum class Kind { ADD_ENTRY, CHANGE_ENTRY, EAT_ENTRY, REMOVE_ENTRY, CHANGE_DAY, TAKE_STACK, ADD_EXERCISE, ADD_BIOMETRIC }
+    enum class Kind { ADD_ENTRY, CHANGE_ENTRY, EAT_ENTRY, REMOVE_ENTRY, CHANGE_DAY, TAKE_STACK, ADD_EXERCISE, ADD_BIOMETRIC, FROM_STOCK }
 
     companion object {
         /** Whether an id is one of an entry the server does not know yet. */
@@ -158,7 +159,8 @@ internal class OfflineStore(private val folder: File) {
  * skipped, finishing the day, the supplements ticked, exercise with its energy.
  */
 object OfflineOverlay {
-    private val OF_ENTRIES = setOf(PendingChange.Kind.CHANGE_ENTRY, PendingChange.Kind.EAT_ENTRY, PendingChange.Kind.REMOVE_ENTRY)
+    private val OF_ENTRIES = setOf(PendingChange.Kind.CHANGE_ENTRY, PendingChange.Kind.EAT_ENTRY, PendingChange.Kind.REMOVE_ENTRY,
+        PendingChange.Kind.FROM_STOCK)
     private val CLOCK = DateTimeFormatter.ofPattern("HH:mm", Locale.ROOT)
 
     // a change of an entry finds it by its id, on whichever day it is
@@ -201,6 +203,11 @@ object OfflineOverlay {
                     exercises = day.exercises + Exercise(change.id, day.day, input.activity, input.activity, input.minutes, energy, input.time),
                     budget = if (!budget.exerciseAdds) budget else budget.copy(budget = budget.budget?.plus(energy), left = budget.left?.plus(energy)),
                 )
+            }
+            PendingChange.Kind.FROM_STOCK -> {
+                val old = target ?: return day
+                val input = decode(EntryStockInput.serializer(), change.body) ?: return day
+                return day.with(old.copy(notFromStock = true.takeIf { !input.fromStock }, stock = old.stock.takeIf { input.fromStock }))
             }
             PendingChange.Kind.ADD_BIOMETRIC -> return day
         }

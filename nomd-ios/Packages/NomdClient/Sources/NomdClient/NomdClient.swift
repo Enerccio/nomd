@@ -437,6 +437,143 @@ public actor NomdClient {
         try await image("/cookware/" + escaped(id) + "/photos/" + escaped(photo))
     }
 
+    // MARK: the inventory
+
+    /// What is at home: the places, the food with what is left and its dates, the stored recipes, the trip that goes on.
+    public func inventory() async throws -> Inventory {
+        try await get("/inventory")
+    }
+
+    /// Changes the settings of the inventory (a field left out keeps its value).
+    public func saveStockSettings(_ settings: StockSettings) async throws -> StockSettings {
+        try await call("PUT", "/inventory/settings", body: settings)
+    }
+
+    /// Adds a place, or renames one.
+    public func savePlace(_ id: String?, _ place: StockPlaceInput) async throws -> StockPlace {
+        if let id { return try await call("PUT", "/inventory/places/" + escaped(id), body: place) }
+        return try await call("POST", "/inventory/places", body: place)
+    }
+
+    /// Removes a place; what is there waits to be put away.
+    public func removePlace(_ id: String) async throws {
+        let _: Done = try await call("DELETE", "/inventory/places/" + escaped(id), body: EmptyBody?.none)
+    }
+
+    public func arrangePlaces(_ ids: [String]) async throws -> [StockPlace] {
+        try await call("POST", "/inventory/places/arrange", body: StockPlaceOrder(places: ids))
+    }
+
+    /// Foods without a barcode the user has had, the most often bought first.
+    public func looseFoods() async throws -> [FoodSummary] {
+        try await get("/inventory/loose")
+    }
+
+    /// The food of a barcode: the user's, the databases', or one Open Food Facts has (asked online by the server).
+    public func findBarcode(_ code: String) async throws -> FoundBarcode {
+        try await get("/inventory/barcode/" + escaped(code))
+    }
+
+    /// A food in the inventory: its lots, the one taken first in front, and how it was kept the last time.
+    public func stock(food: String) async throws -> FoodStock {
+        try await get("/foods/" + escaped(food) + "/stock")
+    }
+
+    public func addStock(_ input: StockInput) async throws -> StockItem {
+        try await call("POST", "/inventory/items", body: input)
+    }
+
+    public func stockItem(_ id: String) async throws -> StockItem {
+        try await get("/inventory/items/" + escaped(id))
+    }
+
+    /// Changes a lot (a field left out keeps its value).
+    public func changeStock(_ id: String, _ change: StockChange) async throws -> StockItem {
+        try await call("PUT", "/inventory/items/" + escaped(id), body: change)
+    }
+
+    /// Removes a lot added by mistake.
+    public func removeStock(_ id: String) async throws {
+        let _: Done = try await call("DELETE", "/inventory/items/" + escaped(id), body: EmptyBody?.none)
+    }
+
+    public func stockMoves(_ id: String) async throws -> [StockMove] {
+        try await get("/inventory/items/" + escaped(id) + "/moves")
+    }
+
+    /// What can be done to a lot with an amount (none: all of it, or no amount is needed).
+    public enum StockAction: String, Sendable {
+        case close, take, discard, restore, lookup, read, drop
+    }
+
+    public func stock(_ id: String, _ action: StockAction, amount: Double? = nil) async throws -> StockItem {
+        try await call("POST", "/inventory/items/" + escaped(id) + "/" + action.rawValue, body: StockAmount(amount: amount))
+    }
+
+    /// Opens a package: one of several becomes a lot of its own, the answer.
+    public func openStock(_ id: String) async throws -> StockItem {
+        try await call("POST", "/inventory/items/" + escaped(id) + "/open", body: StockOpen())
+    }
+
+    /// Moves a lot, or a part of it, to another place.
+    public func moveStock(_ id: String, _ put: StockPut) async throws -> StockItem {
+        try await call("POST", "/inventory/items/" + escaped(id) + "/move", body: put)
+    }
+
+    /// Puts a waiting lot, or a part of it, away with its date.
+    public func putAway(_ id: String, _ put: StockPut) async throws -> StockItem {
+        try await call("POST", "/inventory/items/" + escaped(id) + "/put", body: put)
+    }
+
+    /// A turn of estimating how long the food keeps where it is.
+    public func estimateStock(_ id: String, _ messages: [ChatMessage]) async throws -> KeepingAnswer {
+        try await turn("/inventory/items/" + escaped(id) + "/estimate", body: KeepingRequest(messages: messages))
+    }
+
+    public func stockPhoto(_ id: String, _ photo: ProductPhoto) async throws -> Data? {
+        try await image("/inventory/items/" + escaped(id) + "/photos/" + photo.rawValue)
+    }
+
+    public func setStockPhoto(_ id: String, _ kind: ProductPhoto, photo: Data) async throws -> StockItem {
+        try await call("PUT", "/inventory/items/" + escaped(id) + "/photos/" + kind.rawValue, body: PhotoInput(photo: photo), timeout: 120)
+    }
+
+    /// Confirms what was read from the photos of an unknown product, as the user corrected it.
+    public func confirmStock(_ id: String, _ confirm: ProductConfirm) async throws -> StockItem {
+        try await call("POST", "/inventory/items/" + escaped(id) + "/confirm", body: confirm)
+    }
+
+    /// Reads the dates of packages from photos and says which lots they are; nothing is set.
+    public func readDates(_ request: DatesRequest) async throws -> DatesAnswer {
+        try await turn("/inventory/dates", body: request)
+    }
+
+    /// Whether an entry is taken off the inventory; off puts back what it took. Without a connection kept to be sent later.
+    public func setFromStock(_ entry: String, _ fromStock: Bool) async throws -> DiaryEntry {
+        if PendingChange.isPending(entry) {
+            try changePending(entry) { $0.fromStock = fromStock ? nil : false }
+        }
+        return try await mutate(.fromStock, "PUT", "/entries/" + escaped(entry) + "/stock", body: EntryStockInput(fromStock: fromStock),
+                                target: entry)
+    }
+
+    /// The food thrown away between two days.
+    public func wasted(from: String, to: String) async throws -> Wasted {
+        try await get("/statistics/wasted" + query(["from": from, "to": to]))
+    }
+
+    /// A call of the basket's queue: its body as it was kept, the answer as it came.
+    func deliver(_ method: String, _ path: String, body: Data?, timeout: TimeInterval) async throws -> Data {
+        let used = try await authorization()
+        var (data, response) = try await exchange(method, NomdProtocolInfo.api + path, data: body, authorization: used, timeout: timeout)
+        if response.statusCode == 401, try await refreshAfter(used) {
+            (data, response) = try await exchange(method, NomdProtocolInfo.api + path, data: body,
+                                                  authorization: store.load().authorization, timeout: timeout)
+        }
+        guard (200..<300).contains(response.statusCode) else { throw apiError(data, response) }
+        return data
+    }
+
     // MARK: storage
 
     /// The stored recipes: what is in the fridge and the freezer.

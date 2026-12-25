@@ -258,6 +258,8 @@ struct ServerPhoto: View {
         /// One of a piece's photos: the piece's id and the photo's.
         case cookwarePhoto(String, String)
         case biometric(String)
+        /// A photo of an unknown product in the inventory.
+        case stock(String, ProductPhoto)
     }
 
     let source: Source
@@ -292,6 +294,7 @@ struct ServerPhoto: View {
             case .foodPhoto(let id, let photo): data = await model.photo(food: id, photo: photo)
             case .cookware(let id): data = await model.photo(cookware: id)
             case .cookwarePhoto(let id, let photo): data = await model.photo(cookware: id, photo: photo)
+            case .stock(let id, let photo): data = await model.photo(stock: id, photo)
             case .biometric(let id): data = await model.photo(biometric: id)
             }
         }

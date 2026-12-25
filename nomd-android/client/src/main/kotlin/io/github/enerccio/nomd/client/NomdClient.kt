@@ -332,6 +332,86 @@ class NomdClient(
     /** One of the piece's photos (an id of `Cookware.photos`). */
     suspend fun cookwarePhoto(id: String, photo: String): ByteArray? = image("/cookware/" + escaped(id) + "/photos/" + escaped(photo))
 
+    // ---------------------------------------------------------------- the inventory
+
+    /** What is at home: the places, the food with what is left and its dates, the stored recipes, the trip that goes on. */
+    suspend fun inventory(): Inventory = get("/inventory")
+
+    /** Changes the settings of the inventory (a field left out keeps its value). */
+    suspend fun saveStockSettings(settings: StockSettings): StockSettings = call("PUT", "/inventory/settings", settings)
+
+    /** Adds a place, or renames one. */
+    suspend fun savePlace(id: String?, place: StockPlaceInput): StockPlace =
+        if (id != null) call("PUT", "/inventory/places/" + escaped(id), place) else call("POST", "/inventory/places", place)
+
+    /** Removes a place; what is there waits to be put away. */
+    suspend fun removePlace(id: String) = done("DELETE", "/inventory/places/" + escaped(id))
+
+    suspend fun arrangePlaces(ids: List<String>): List<StockPlace> = call("POST", "/inventory/places/arrange", StockPlaceOrder(ids))
+
+    /** Foods without a barcode the user has had, the most often bought first. */
+    suspend fun looseFoods(): List<FoodSummary> = get("/inventory/loose")
+
+    /** The food of a barcode: the user's, the databases', or one Open Food Facts has (asked online by the server). */
+    suspend fun findBarcode(code: String): FoundBarcode = get("/inventory/barcode/" + escaped(code))
+
+    /** A food in the inventory: its lots, the one taken first in front, and how it was kept the last time. */
+    suspend fun foodStock(food: String): FoodStock = get("/foods/" + escaped(food) + "/stock")
+
+    suspend fun addStock(input: StockInput): StockItem = call("POST", "/inventory/items", input)
+
+    suspend fun stockItem(id: String): StockItem = get("/inventory/items/" + escaped(id))
+
+    /** Changes a lot (a field left out keeps its value). */
+    suspend fun changeStock(id: String, change: StockChange): StockItem = call("PUT", "/inventory/items/" + escaped(id), change)
+
+    /** Removes a lot added by mistake. */
+    suspend fun removeStock(id: String) = done("DELETE", "/inventory/items/" + escaped(id))
+
+    suspend fun stockMoves(id: String): List<StockMove> = get("/inventory/items/" + escaped(id) + "/moves")
+
+    /** What can be done to a lot with an amount (none: all of it, or no amount is needed). */
+    enum class StockAction { CLOSE, TAKE, DISCARD, RESTORE, LOOKUP, READ, DROP }
+
+    suspend fun stock(id: String, action: StockAction, amount: Double? = null): StockItem =
+        call("POST", "/inventory/items/" + escaped(id) + "/" + action.name.lowercase(), StockAmount(amount))
+
+    /** Opens a package: one of several becomes a lot of its own, the answer. */
+    suspend fun openStock(id: String): StockItem = call("POST", "/inventory/items/" + escaped(id) + "/open", StockOpen())
+
+    /** Moves a lot, or a part of it, to another place. */
+    suspend fun moveStock(id: String, put: StockPut): StockItem = call("POST", "/inventory/items/" + escaped(id) + "/move", put)
+
+    /** Puts a waiting lot, or a part of it, away with its date. */
+    suspend fun putAway(id: String, put: StockPut): StockItem = call("POST", "/inventory/items/" + escaped(id) + "/put", put)
+
+    /** A turn of estimating how long the food keeps where it is. */
+    suspend fun estimateStock(id: String, messages: List<ChatMessage>): KeepingAnswer = turn("/inventory/items/" + escaped(id) + "/estimate", KeepingRequest(messages))
+
+    suspend fun stockPhoto(id: String, photo: ProductPhoto): ByteArray? = image("/inventory/items/" + escaped(id) + "/photos/" + photo.value)
+
+    suspend fun setStockPhoto(id: String, kind: ProductPhoto, photo: Bytes): StockItem =
+        call("PUT", "/inventory/items/" + escaped(id) + "/photos/" + kind.value, PhotoInput(photo), UPLOAD_TIMEOUT)
+
+    /** Confirms what was read from the photos of an unknown product, as the user corrected it. */
+    suspend fun confirmStock(id: String, confirm: ProductConfirm): StockItem = call("POST", "/inventory/items/" + escaped(id) + "/confirm", confirm)
+
+    /** Reads the dates of packages from photos and says which lots they are; nothing is set. */
+    suspend fun readDates(request: DatesRequest): DatesAnswer = turn("/inventory/dates", request)
+
+    /** Whether an entry is taken off the inventory; off puts back what it took. Without a connection kept to be sent later. */
+    suspend fun setFromStock(entry: String, fromStock: Boolean): DiaryEntry {
+        if (PendingChange.isPending(entry)) changePending(entry) { input, _ -> input.copy(fromStock = if (fromStock) null else false) }
+        return mutate(PendingChange.Kind.FROM_STOCK, "PUT", "/entries/" + escaped(entry) + "/stock", EntryStockInput(fromStock), target = entry)
+    }
+
+    /** The food thrown away between two days. */
+    suspend fun wasted(from: String, to: String): Wasted = get("/statistics/wasted" + query("from" to from, "to" to to))
+
+    /** A call of the basket's queue: its body as it was kept, the answer as it came. */
+    internal suspend fun deliver(method: String, path: String, body: ByteArray?, timeout: Long): ByteArray =
+        withContext(confined) { authorized(method, path, body, timeout) }
+
     // ---------------------------------------------------------------- storage
 
     /** The stored recipes: what is in the fridge and the freezer. */

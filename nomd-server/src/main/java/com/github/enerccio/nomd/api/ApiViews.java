@@ -264,6 +264,9 @@ public class ApiViews {
                 from.addProperty("unit", ApiJson.enumName(one.item().getUnit()));
                 ApiJson.put(from, "grams", one.grams());
                 ApiJson.put(from, "place", one.item().getPlace() == null ? null : one.item().getPlace().getUuid());
+                if (one.item().getPlace() != null && !one.item().getPlace().isWaiting()) {
+                    ApiJson.put(from, "placeName", one.item().getPlace().getName());
+                }
                 return from;
             }));
         }

@@ -2680,6 +2680,10 @@
     width: 8.5em;
 }
 
+.stock-put vaadin-date-picker {
+    flex-basis: 10em;
+}
+
 .stock-tools vaadin-select,
 .stock-tools vaadin-text-field {
     flex: 1 1 9em;
@@ -2691,6 +2695,10 @@
 .stock-rows > .stock-row > vaadin-select {
     flex: 1 1 8em;
     width: 8em;
+}
+
+.stock-rows > .stock-row > vaadin-select {
+    flex-basis: 11em;
 }
 
 .stock-amount {

@@ -1296,6 +1296,7 @@ class NomdApiTest extends NomdTestBase {
         String entryId = entry.get("id").getAsString();
         JsonObject taken = entry.getAsJsonArray("stock").get(0).getAsJsonObject();
         assertThat(taken.get("amount").getAsDouble()).isEqualTo(0.5);
+        assertThat(taken.get("placeName").getAsString()).isEqualTo("Upper shelf");
         JsonObject inStock = ok("GET", "/foods/" + yogurt + "/stock", null).object();
         assertThat(inStock.getAsJsonArray("items")).hasSize(2);
         assertThat(inStock.getAsJsonArray("items").get(0).getAsJsonObject().has("openedOn")).isTrue();

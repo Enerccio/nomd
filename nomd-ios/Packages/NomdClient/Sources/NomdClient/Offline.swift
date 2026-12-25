@@ -6,7 +6,7 @@ import NomdProtocol
 /// it can be. An entry it adds has the change's id (`pending-…`) until the server gives it its own.
 public struct PendingChange: Codable, Sendable, Identifiable, Equatable {
     public enum Kind: String, Codable, Sendable {
-        case addEntry, changeEntry, eatEntry, removeEntry, changeDay, takeStack, addExercise, addBiometric
+        case addEntry, changeEntry, eatEntry, removeEntry, changeDay, takeStack, addExercise, addBiometric, fromStock
     }
 
     public let id: String
@@ -180,7 +180,7 @@ public enum OfflineOverlay {
     public static func apply(_ day: DiaryDay, _ changes: [PendingChange], now: Date = Date()) -> DiaryDay {
         var day = day
         // a change of an entry finds it by its id, on whichever day it is
-        let ofEntries: Set<PendingChange.Kind> = [.changeEntry, .eatEntry, .removeEntry]
+        let ofEntries: Set<PendingChange.Kind> = [.changeEntry, .eatEntry, .removeEntry, .fromStock]
         for change in changes where change.day == day.day || ofEntries.contains(change.kind) {
             switch change.kind {
             case .addEntry:
@@ -232,6 +232,11 @@ public enum OfflineOverlay {
                     day.budget.budget = day.budget.budget.map { $0 + energy }
                     day.budget.left = day.budget.left.map { $0 + energy }
                 }
+            case .fromStock:
+                guard let id = change.target, let index = day.entries.firstIndex(where: { $0.id == id }),
+                      let input = decode(EntryStockInput.self, change.body) else { continue }
+                day.entries[index].notFromStock = input.fromStock ? nil : true
+                if !input.fromStock { day.entries[index].stock = nil }
             case .addBiometric:
                 continue
             }

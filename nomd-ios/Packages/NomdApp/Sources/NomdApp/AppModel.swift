@@ -34,6 +34,15 @@ public final class AppModel {
     public private(set) var offline = false
     /// Changes of the diary made without a connection, sent in their order when the server can be reached.
     public private(set) var pending: [PendingChange] = []
+    /// The basket of the shopping trip on this phone (see `ShoppingBasket`), and what it holds.
+    public private(set) var basket: ShoppingBasket?
+    public private(set) var basketStatus = BasketStatus()
+    /// Bumped when the inventory should load again (an entry took from it, a trip ended).
+    public private(set) var inventoryVersion = 0
+    /// How many foods wait to be put away (the badge of Inventory).
+    public private(set) var waitingFoods = 0
+    /// The reminders of the inventory.
+    let reminders: StockNotifications
     private let network = NWPathMonitor()
 
     private let store: CredentialStore
@@ -47,6 +56,7 @@ public final class AppModel {
         self.defaults = defaults
         self.transport = transport
         health = AppleHealth(defaults: defaults)
+        reminders = StockNotifications(defaults: defaults)
         if let text = defaults.string(forKey: "server"), let url = URL(string: text) {
             server = url
             let client = makeClient(url)
@@ -57,7 +67,10 @@ public final class AppModel {
         // the network is back: the changes waiting go
         network.pathUpdateHandler = { [weak self] path in
             guard path.status == .satisfied else { return }
-            Task { @MainActor in await self?.sendWaiting() }
+            Task { @MainActor in
+                await self?.sendWaiting()
+                self?.sendBasket()
+            }
         }
         network.start(queue: DispatchQueue(label: "nomd.network"))
     }
@@ -71,26 +84,73 @@ public final class AppModel {
     private func makeClient(_ url: URL) -> NomdClient {
         Drafts.folder = Drafts.folder(for: url)
         let client = NomdClient(server: url, store: store, transport: transport, clientID: "nomd-ios", clientName: Self.deviceName,
-                                offlineFolder: Self.offlineFolder(url))
+                                offlineFolder: Self.folder("offline", url))
         Task { [weak self] in
             await client.onStatus { status in
                 Task { @MainActor in self?.show(status, of: client) }
             }
         }
+        basketStatus = BasketStatus()
+        basket = Self.folder("basket", url).map { ShoppingBasket(client: client, folder: $0) }
+        if let basket {
+            Task { [weak self] in
+                await basket.onStatus { status in
+                    Task { @MainActor in self?.show(status, of: basket) }
+                }
+            }
+        }
         return client
     }
 
-    /// The folder of a server's copy for working offline (the days and foods read, the changes waiting).
-    private static func offlineFolder(_ url: URL) -> URL? {
+    /// A folder of the app's for a server: `offline` for its copy for working offline (the days and foods read, the changes
+    /// waiting), `basket` for the shopping.
+    private static func folder(_ what: String, _ url: URL) -> URL? {
         guard let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first else { return nil }
         let name = (url.host() ?? "server") + "-" + String(url.port ?? 0) + url.path().replacingOccurrences(of: "/", with: "_")
-        return support.appendingPathComponent("offline", isDirectory: true).appendingPathComponent(name, isDirectory: true)
+        return support.appendingPathComponent(what, isDirectory: true).appendingPathComponent(name, isDirectory: true)
     }
 
     private func show(_ status: OfflineStatus, of client: NomdClient) {
         guard client === self.client else { return }
         offline = status.offline
         pending = status.pending
+    }
+
+    private func show(_ status: BasketStatus, of basket: ShoppingBasket) {
+        guard basket === self.basket else { return }
+        basketStatus = status
+    }
+
+    /// Sends the scans, counts and photos of the shopping that wait on this phone, also for a while after the app is left.
+    public func sendBasket() {
+        guard let basket, signedIn else { return }
+        Task {
+            let before = await basket.status.waiting
+            guard before > 0 else { return }
+            let work = BackgroundWork("basket")
+            await basket.send()
+            work.end()
+            if await basket.status.waiting == 0 { inventoryChanged() }
+        }
+    }
+
+    /// The inventory should load again.
+    public func inventoryChanged() {
+        inventoryVersion += 1
+    }
+
+    /// The inventory was read: its badge and its reminders follow it.
+    func inventoryRead(_ inventory: Inventory) {
+        waitingFoods = inventory.items.filter(\.waiting).count
+        reminders.plan(inventory)
+        // a trip that goes on, begun on another phone or before the login
+        if inventory.trip != nil, !basketStatus.open, let basket { Task { await basket.refresh() } }
+    }
+
+    /// Reads the inventory for its badge and its reminders.
+    public func lookAtInventory() async {
+        guard let client, signedIn, let inventory = try? await client.inventory() else { return }
+        inventoryRead(inventory)
     }
 
     /// Sends the changes made without a connection; the diary loads again once they are on the server, and the ones the
@@ -192,6 +252,9 @@ public final class AppModel {
         if let client {
             Task { await client.signOut() }
         }
+        if let basket { Task { await basket.clear() } }
+        reminders.clear()
+        waitingFoods = 0
         signedIn = false
         Drafts.clear()
         catalog = nil
@@ -253,6 +316,15 @@ public final class AppModel {
 
     public func photo(cookware id: String, photo: String) async -> Data? {
         await cachedPhoto("cookware/" + id + "/" + photo) { try await $0.cookwarePhoto(id, photo: photo) }
+    }
+
+    /// A photo of an unknown product in the inventory.
+    public func photo(stock id: String, _ photo: ProductPhoto) async -> Data? {
+        await cachedPhoto("stock/" + id + "/" + photo.rawValue) { try await $0.stockPhoto(id, photo) }
+    }
+
+    public func forgetPhoto(stock id: String, _ photo: ProductPhoto) {
+        photos["stock/" + id + "/" + photo.rawValue] = nil
     }
 
     public func photo(biometric id: String) async -> Data? {
@@ -393,3 +465,24 @@ enum DeviceName {
     @MainActor static var current: String { UIDevice.current.name }
 }
 #endif
+
+/// Work the system lets finish for a while after the app is left.
+@MainActor final class BackgroundWork {
+    #if canImport(UIKit)
+    private var task = UIBackgroundTaskIdentifier.invalid
+    #endif
+
+    init(_ name: String) {
+        #if canImport(UIKit)
+        task = UIApplication.shared.beginBackgroundTask(withName: name) { [weak self] in self?.end() }
+        #endif
+    }
+
+    func end() {
+        #if canImport(UIKit)
+        guard task != .invalid else { return }
+        UIApplication.shared.endBackgroundTask(task)
+        task = .invalid
+        #endif
+    }
+}

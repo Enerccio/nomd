@@ -222,6 +222,7 @@ struct FoodSearchView: View {
         defer { searching = false }
         do {
             results = try await model.api.barcode(code)
+            if results.isEmpty, let found = try await model.api.findBarcode(code).food { results = [found] }
             if results.count == 1 { choose(results[0]) }
         } catch {
             model.report(error)
@@ -269,6 +270,9 @@ struct AddEntryView: View {
     @State private var byRemaining = false
     @State private var scale: Double?
     @State private var withLid = false
+    /// What is at home of the food.
+    @State private var stock: [StockItem] = []
+    @State private var fromStock = true
 
     init(food: FoodSummary, day: String, group: String, groups: [MealGroup], done: @escaping () -> Void) {
         self.food = food
@@ -320,6 +324,9 @@ struct AddEntryView: View {
                         }
                     }
                 } else {
+                    if !stock.isEmpty {
+                        StockPortions(food: food, stock: stock, amount: $amount, portion: $portion, fromStock: $fromStock)
+                    }
                     AmountSection(food: food, amount: $amount, portion: $portion)
                 }
                 Section {
@@ -334,6 +341,10 @@ struct AddEntryView: View {
             }
             .navigationTitle("Log")
             .navigationBarTitleDisplayMode(.inline)
+            .task {
+                guard food.kind != .recipe else { return }
+                stock = ((try? await model.api.stock(food: food.id))?.items ?? []).filter { !$0.waiting || $0.left > 0 }
+            }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Back") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
@@ -350,9 +361,11 @@ struct AddEntryView: View {
                         }
                         guard let amount else { return }
                         let input = EntryInput(food: food.id, amount: amount, portion: portion, mealGroup: group.isEmpty ? nil : group,
-                                               time: time.isEmpty ? nil : time, planned: planned || Days.isAhead(day) ? true : nil)
+                                               time: time.isEmpty ? nil : time, planned: planned || Days.isAhead(day) ? true : nil,
+                                               fromStock: fromStock ? nil : false)
                         if await model.attempt({ _ = try await model.api.addEntry(day, input, food: food) }) {
                             model.diaryChanged()
+                            model.inventoryChanged()
                             done()
                         }
                     }

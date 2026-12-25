@@ -26,6 +26,10 @@
     "place": {
       "type": "string",
       "description": "The id of its place."
+    },
+    "placeName": {
+      "type": "string",
+      "description": "The name of its place; none for food that waits to be put away."
     }
   }
 }

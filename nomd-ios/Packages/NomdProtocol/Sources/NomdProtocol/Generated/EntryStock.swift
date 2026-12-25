@@ -13,12 +13,15 @@ public struct EntryStock: Codable, Hashable, Sendable {
     public var grams: Double?
     /// The id of its place.
     public var place: String?
+    /// The name of its place; none for food that waits to be put away.
+    public var placeName: String?
 
-    public init(item: String, amount: Double, unit: StockUnit, grams: Double? = nil, place: String? = nil) {
+    public init(item: String, amount: Double, unit: StockUnit, grams: Double? = nil, place: String? = nil, placeName: String? = nil) {
         self.item = item
         self.amount = amount
         self.unit = unit
         self.grams = grams
         self.place = place
+        self.placeName = placeName
     }
 }

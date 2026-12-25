@@ -28,12 +28,21 @@ public struct RootView: View {
                 await model.sendWaiting()
             }
         }
+        .task(id: model.basketStatus.waiting == 0) {
+            // scans and photos waiting: tried again every half a minute while the app is open
+            while model.basketStatus.waiting > 0 && !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(30))
+                model.sendBasket()
+            }
+        }
         .task(id: model.signedIn) {
             if model.signedIn && model.catalog == nil {
                 await model.loadCatalog()
             }
             if model.signedIn {
                 await model.countOffers()
+                model.sendBasket()
+                await model.lookAtInventory()
                 model.health.startObserving()
                 await model.health.syncIfDue()
             }
@@ -42,6 +51,8 @@ public struct RootView: View {
             if phase == .active && model.signedIn {
                 Task {
                     await model.sendWaiting()
+                    model.sendBasket()
+                    await model.lookAtInventory()
                     await model.countOffers()
                     await model.health.syncIfDue()
                 }
@@ -59,6 +70,9 @@ struct MainView: View {
                 .tabItem { Label("Diary", systemImage: "book.closed") }
             FoodsView()
                 .tabItem { Label("Foods", systemImage: "carrot") }
+            InventoryView()
+                .tabItem { Label("Inventory", systemImage: "refrigerator") }
+                .badge(model.waitingFoods)
             StatisticsView()
                 .tabItem { Label("Statistics", systemImage: "chart.xyaxis.line") }
             MoreView()

@@ -1,0 +1,134 @@
+package io.github.enerccio.nomd.app.core
+
+import io.github.enerccio.nomd.app.R
+import io.github.enerccio.nomd.client.BasketLine
+import io.github.enerccio.nomd.protocol.EntryStock
+import io.github.enerccio.nomd.protocol.FoodSummary
+import io.github.enerccio.nomd.protocol.Inventory
+import io.github.enerccio.nomd.protocol.ProductPhoto
+import io.github.enerccio.nomd.protocol.StapleLevel
+import io.github.enerccio.nomd.protocol.StockDateKind
+import io.github.enerccio.nomd.protocol.StockItem
+import io.github.enerccio.nomd.protocol.StockMoveKind
+import io.github.enerccio.nomd.protocol.StockPlace
+import io.github.enerccio.nomd.protocol.StockUnit
+import io.github.enerccio.nomd.protocol.StoragePlace
+
+/** The words of the inventory. */
+object StockText {
+    /** What it is: the food, the name typed, or its barcode. */
+    fun name(item: StockItem): String = item.food?.name ?: item.name ?: listOfNotNull(Texts.get(R.string.unknown_product), item.barcode).joinToString(" ")
+
+    fun name(line: BasketLine): String = line.name
+        ?: listOfNotNull(Texts.get(R.string.unknown_product).takeIf { line.state != BasketLine.State.SENDING }, line.barcode).joinToString(" ")
+
+    /** A measure of the food: grams, or the units of a supplement. */
+    fun measure(value: Double, food: FoodSummary?): String = Format.number(value) + " " + (food?.baseUnit ?: "g")
+
+    fun count(amount: Double, unit: StockUnit): String = when (unit) {
+        StockUnit.GRAMS -> Format.grams(amount)
+        StockUnit.PIECE -> Texts.get(R.string.pcs, Format.number(amount))
+        else -> Texts.get(R.string.pkg, Format.number(amount))
+    }
+
+    /** What is left: "3 × 150 g", "75 / 150 g" of an opened package, "250 g", "5 pcs", "Running low". */
+    fun amount(item: StockItem): String {
+        val size = item.size
+        return when {
+            item.unit == StockUnit.STAPLE -> level(item.level ?: StapleLevel.HAVE)
+            item.unit != StockUnit.PACKAGE || size == null -> count(item.left, item.unit)
+            item.left < 1 -> Format.number(item.left * size) + " / " + measure(size, item.food)
+            else -> Format.number(item.left) + " × " + measure(size, item.food)
+        }
+    }
+
+    fun level(level: StapleLevel): String = Texts.get(when (level) {
+        StapleLevel.LOW -> R.string.running_low
+        StapleLevel.OUT -> R.string.out
+        else -> R.string.have_it
+    })
+
+    fun kind(kind: StockDateKind?): String = Texts.get(when (kind) {
+        StockDateKind.USE_BY -> R.string.use_by_2
+        StockDateKind.ESTIMATED -> R.string.estimated_until
+        else -> R.string.best_before
+    })
+
+    /** "Best before 14 Mar 2027", null without a date. */
+    fun until(item: StockItem): String? = item.until?.let { kind(item.dateKind) + " " + Days.medium(it) }
+
+    /** What an entry took: "75 g (Fridge)". */
+    fun taken(stock: List<EntryStock>, food: FoodSummary): String = stock.joinToString(", ") { one ->
+        (one.grams?.let { measure(it, food) } ?: count(one.amount, one.unit)) + one.place?.let { " ($it)" }.orEmpty()
+    }
+
+    /** A place's name; the one of new food has none of its own. */
+    fun place(place: StockPlace?): String = if (place == null || place.waiting) Texts.get(R.string.to_put_away) else place.name ?: kind(place.kind)
+
+    fun kind(kind: StoragePlace?): String = Texts.get(when (kind) {
+        StoragePlace.FREEZER -> R.string.freezer
+        StoragePlace.FRIDGE -> R.string.fridge
+        else -> R.string.room_temperature
+    })
+
+    fun photo(photo: ProductPhoto): String = Texts.get(when (photo) {
+        ProductPhoto.LABEL -> R.string.nutrition_table
+        ProductPhoto.DATE -> R.string.date
+        else -> R.string.front
+    })
+
+    fun move(kind: StockMoveKind): String = Texts.get(when (kind) {
+        StockMoveKind.BOUGHT -> R.string.added
+        StockMoveKind.EATEN -> R.string.eaten_2
+        StockMoveKind.THROWN_AWAY -> R.string.thrown_away
+        StockMoveKind.OPENED -> R.string.opened
+        StockMoveKind.MOVED -> R.string.moved
+        else -> R.string.corrected
+    })
+
+    fun amount(line: BasketLine): String = if (line.byWeight) Format.grams(line.amount) else Format.number(line.amount)
+
+    /** What is known of a line of the basket: the brand and the size, or that nobody knows it. */
+    fun state(line: BasketLine): String = when (line.state) {
+        BasketLine.State.SENDING -> Texts.get(R.string.not_looked_up_yet)
+        BasketLine.State.UNKNOWN -> Texts.get(if (line.photos.isEmpty()) R.string.nobody_knows_this_barcode else R.string.photos_kept)
+        BasketLine.State.UNREACHABLE -> Texts.get(R.string.open_food_facts_cannot_be_asked_now)
+        BasketLine.State.KNOWN -> listOfNotNull(line.food?.brand, line.size?.let { measure(it, line.food) }).joinToString(" · ")
+    }
+}
+
+/** What waits to be put away. */
+val Inventory.waiting: List<StockItem> get() = items.filter { it.waiting }
+
+/** How many days ahead a date is warned of. */
+val Inventory.warnDays: Int get() = settings.warnDays ?: 3
+
+/** A part of a lot to move or throw away, null when it is all of it. */
+fun StockItem.partOf(amount: Double?): Double? = amount?.takeIf { it > 0 && it < left - 0.004 }
+
+/**
+ * The codes the live camera sees, frame after frame: a code counts when it was read twice shortly after each other (a single reading may be
+ * wrong), and again only after it was out of sight for a while.
+ */
+class SeenCodes(private val quiet: Long = 2000) {
+    private val seen = mutableMapOf<String, Long>()
+    private var candidate: String? = null
+    private var candidateAt = 0L
+
+    /** Whether the code read at a time (milliseconds) is a new package. */
+    fun isNew(code: String, at: Long): Boolean {
+        val before = seen[code]
+        if (before != null && at - before < quiet) {
+            seen[code] = at
+            return false
+        }
+        if (candidate != code || at - candidateAt > quiet) {
+            candidate = code
+            candidateAt = at
+            return false
+        }
+        candidate = null
+        seen[code] = at
+        return true
+    }
+}

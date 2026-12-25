@@ -223,6 +223,7 @@ struct StatisticsView: View {
     @State private var burned: Series?
     @State private var streaks: Streaks?
     @State private var limit: Double?
+    @State private var wasted: Wasted?
 
     var body: some View {
         NomdNavigation {
@@ -297,6 +298,25 @@ struct StatisticsView: View {
                         .frame(height: 160)
                     }
                 }
+                if let wasted {
+                    Section("Thrown away") {
+                        if wasted.items.isEmpty {
+                            Text("Nothing was thrown away.").foregroundStyle(.secondary)
+                        } else {
+                            let sums = (wasted.grams > 0 ? [Format.grams(wasted.grams)] : [])
+                                + (wasted.prices ?? []).map { Format.number($0.amount) + " " + $0.currency }
+                            if !sums.isEmpty { Text("Together: \(sums.joined(separator: ", "))") }
+                            ForEach(Array(wasted.items.prefix(20).enumerated()), id: \.offset) { _, item in
+                                LabeledContent {
+                                    Text(item.grams.map { Format.grams($0) } ?? StockText.count(item.amount, item.unit)).monospacedDigit()
+                                } label: {
+                                    Text(item.name)
+                                    Text(Days.title(item.day, today: nil))
+                                }
+                            }
+                        }
+                    }
+                }
             }
             .navigationTitle("Statistics")
             .refreshable { await load() }
@@ -320,6 +340,8 @@ struct StatisticsView: View {
             trend = try await model.api.weightTrend(from: from, to: to)
             burned = try await model.api.burnedStatistics(from: from, to: to)
             streaks = try await model.api.streaks()
+            // an older server has no inventory
+            wasted = try? await model.api.wasted(from: from, to: to)
             if limit == nil { limit = try? await model.api.profile().limit }
         } catch {
             model.report(error)
