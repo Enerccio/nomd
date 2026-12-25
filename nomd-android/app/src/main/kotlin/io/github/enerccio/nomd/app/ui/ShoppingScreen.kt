@@ -44,12 +44,12 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalConfiguration
@@ -83,6 +83,9 @@ fun ShoppingScreen(close: () -> Unit) {
     val haptics = LocalHapticFeedback.current
     val status = model.basketStatus
     val shutter = remember { Shutter() }
+    // the camera's picture turns white for a moment when a photo is taken
+    val flash = remember { Animatable(0f) }
+    val animations = rememberCoroutineScope()
     val seen = remember { SeenCodes() }
     val tone = remember { runCatching { ToneGenerator(AudioManager.STREAM_NOTIFICATION, 60) }.getOrNull() }
     DisposableEffect(Unit) { onDispose { tone?.release() } }
@@ -106,9 +109,9 @@ fun ShoppingScreen(close: () -> Unit) {
     }
 
     fun scanned(code: String) {
-        if (code.isEmpty()) return
+        if (code.isEmpty() || finishing || dropping) return
         // the package turned around for its photos shows its code again
-        if (photographing != null && status.lines.firstOrNull { it.id == photographing }?.barcode == code) return
+        if (photographing != null && status.lines.firstOrNull { it.id == photographing }?.isOf(code) == true) return
         photographing = null
         haptics.performHapticFeedback(HapticFeedbackType.Confirm)
         tone?.startTone(ToneGenerator.TONE_PROP_BEEP, 90)
@@ -126,9 +129,14 @@ fun ShoppingScreen(close: () -> Unit) {
             haptics.performHapticFeedback(HapticFeedbackType.Reject)
         }
     }
-    val camera = @Composable { modifier: Modifier -> ScanArea(modifier, shutter, photographing != null, { if (seen.isNew(it, SystemClock.elapsedRealtime())) scanned(it) }, ::scanned) }
+    val camera = @Composable { modifier: Modifier -> ScanArea(modifier, shutter, flash.value, photographing != null, { if (seen.isNew(it, SystemClock.elapsedRealtime()) && it != null) scanned(it) }, ::scanned) }
     val panel = @Composable {
-        LastScan(status.lines.firstOrNull { it.id == (photographing ?: last) }, photographing != null, shutter, { line ->
+        LastScan(status.lines.firstOrNull { it.id == (photographing ?: last) }, photographing != null, shutter, {
+            animations.launch {
+                flash.snapTo(0.8f)
+                flash.animateTo(0f, tween(300))
+            }
+        }, { line ->
             run { it.count(line.id, -1.0) }
             photographing = null
         }, { line ->
@@ -176,7 +184,7 @@ fun ShoppingScreen(close: () -> Unit) {
 
 /** The camera that scans on and on; without one (or its permission) the code is typed. */
 @Composable
-private fun ScanArea(modifier: Modifier, shutter: Shutter, photographs: Boolean, seen: (String) -> Unit, typedCode: (String) -> Unit) {
+private fun ScanArea(modifier: Modifier, shutter: Shutter, flash: Float, photographs: Boolean, seen: (String?) -> Unit, typedCode: (String) -> Unit) {
     val context = LocalContext.current
     val hasCamera = remember { context.packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA_ANY) }
     var allowed by remember { mutableStateOf(mayUseCamera(context)) }
@@ -191,6 +199,7 @@ private fun ScanArea(modifier: Modifier, shutter: Shutter, photographs: Boolean,
         Box(modifier.fillMaxWidth().padding(horizontal = 16.dp), contentAlignment = Alignment.TopCenter) {
             // not behind another screen of the dialog: what is searched for there is not scanned
             if (LocalShown.current) CameraPreview(remember { CodeReader(qr = false, productsOnly = true) }, Modifier.fillMaxSize().clip(RoundedCornerShape(16.dp)), shutter, seen)
+            if (flash > 0) Box(Modifier.fillMaxSize().clip(RoundedCornerShape(16.dp)).background(Color.White.copy(alpha = flash)))
             if (photographs) Text(
                 stringResource(R.string.photograph_the_package), Modifier.padding(8.dp).background(MaterialTheme.colorScheme.surface.copy(alpha = 0.9f), CircleShape).padding(horizontal = 14.dp, vertical = 6.dp),
                 fontWeight = FontWeight.SemiBold,
@@ -205,7 +214,7 @@ private fun ScanArea(modifier: Modifier, shutter: Shutter, photographs: Boolean,
         typed = ""
     }
     Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), Arrangement.spacedBy(8.dp)) {
-        Text(stringResource(if (refused) R.string.nomd_may_not_use_the_camera_allow_it_in_the else R.string.no_camera_scanner), color = secondary)
+        if (refused || !hasCamera) Text(stringResource(if (refused) R.string.nomd_may_not_use_the_camera_allow_it_in_the else R.string.no_camera_scanner), color = secondary)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             OutlinedTextField(
                 typed, { typed = it }, Modifier.weight(1f), singleLine = true, shape = RoundedCornerShape(12.dp), label = { Text(stringResource(R.string.barcode)) },
@@ -218,19 +227,16 @@ private fun ScanArea(modifier: Modifier, shutter: Shutter, photographs: Boolean,
 
 /** What was scanned last with its count and Undo; an unknown product with a button for each photo of its package. */
 @Composable
-private fun LastScan(line: BasketLine?, photographs: Boolean, shutter: Shutter, undo: (BasketLine) -> Unit, skip: (BasketLine) -> Unit, run: (suspend (ShoppingBasket) -> Unit) -> Unit) {
+private fun LastScan(
+    line: BasketLine?, photographs: Boolean, shutter: Shutter, taken: () -> Unit, undo: (BasketLine) -> Unit, skip: (BasketLine) -> Unit, run: (suspend (ShoppingBasket) -> Unit) -> Unit,
+) {
     if (line == null) return Text(
         stringResource(R.string.scan_one_product_after_another_a_code_scanned), Modifier.padding(horizontal = 16.dp, vertical = 10.dp), style = MaterialTheme.typography.bodySmall, color = secondary,
     )
     val context = LocalContext.current
-    val flash = remember { Animatable(0f) }
     val tint = if (line.wantsPhotos) LocalMeaning.current.warning else LocalMeaning.current.good
     Column(
-        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp).clip(RoundedCornerShape(16.dp)).background(tint.copy(alpha = 0.14f))
-            .drawWithContent {
-                drawContent()
-                drawRect(Color.White, alpha = flash.value)
-            }.padding(12.dp),
+        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp).clip(RoundedCornerShape(16.dp)).background(tint.copy(alpha = 0.14f)).padding(12.dp),
         Arrangement.spacedBy(8.dp),
     ) {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -248,9 +254,8 @@ private fun LastScan(line: BasketLine?, photographs: Boolean, shutter: Shutter, 
                 Button({
                     take {
                         val photo = shutter.photo(context) ?: return@take
+                        taken()
                         run { it.photo(line.id, kind, photo) }
-                        flash.snapTo(0.8f)
-                        flash.animateTo(0f, tween(300))
                     }
                 }, Modifier.weight(1f), enabled = !busy, contentPadding = PaddingValues(8.dp)) { PhotoLabel(kind, kind in line.photos) }
             }

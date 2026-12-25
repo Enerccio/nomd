@@ -5,6 +5,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import io.github.enerccio.nomd.app.R
+import io.github.enerccio.nomd.client.BasketStatus
 import io.github.enerccio.nomd.client.ConnectionError
 import io.github.enerccio.nomd.client.CredentialStore
 import io.github.enerccio.nomd.client.HttpTransport
@@ -14,13 +15,16 @@ import io.github.enerccio.nomd.client.OkHttpTransport
 import io.github.enerccio.nomd.client.PairingLink
 import io.github.enerccio.nomd.client.PendingChange
 import io.github.enerccio.nomd.client.ServerError
+import io.github.enerccio.nomd.client.ShoppingBasket
 import io.github.enerccio.nomd.protocol.Biometric
 import io.github.enerccio.nomd.protocol.Catalog
 import io.github.enerccio.nomd.protocol.Cookware
 import io.github.enerccio.nomd.protocol.DiaryEntry
 import io.github.enerccio.nomd.protocol.Food
 import io.github.enerccio.nomd.protocol.InputUnit
+import io.github.enerccio.nomd.protocol.Inventory
 import io.github.enerccio.nomd.protocol.Metric
+import io.github.enerccio.nomd.protocol.ProductPhoto
 import java.io.File
 import java.net.URI
 import java.net.URISyntaxException
@@ -82,13 +86,34 @@ class AppModel(
     var pending by mutableStateOf<List<PendingChange>>(emptyList())
         private set
 
+    /** The basket of the shopping trip on this device ([ShoppingBasket]), and what it holds. */
+    var basket by mutableStateOf<ShoppingBasket?>(null)
+        private set
+    var basketStatus by mutableStateOf(BasketStatus())
+        private set
+
+    /** Bumped when the inventory should load again. */
+    var inventoryVersion by mutableIntStateOf(0)
+        private set
+
+    /** How many foods wait to be put away (the badge of Inventory). */
+    var waitingFoods by mutableIntStateOf(0)
+        private set
+
     private var diaryShown: String? = null
     private var diaryShownToday: String? = null
     private val photos = PhotoCache()
     private var watching: Job? = null
+    private var watchingBasket: Job? = null
 
     /** Called when the user logs out (the health sync starts again). */
     var onSignOut: () -> Unit = {}
+
+    /** Called when the inventory was read (its reminders follow it). */
+    var onInventory: (Inventory) -> Unit = {}
+
+    /** Called when scans or photos wait here: they are to be sent also after the app was closed. */
+    var onBasketWaits: () -> Unit = {}
 
     init {
         server?.let {
@@ -113,7 +138,48 @@ class AppModel(
                 pending = it.pending
             }
         }
+        val shopping = ShoppingBasket(made, File(File(files, "basket"), name))
+        basket = shopping
+        watchingBasket?.cancel()
+        watchingBasket = scope.launch { shopping.status.collect { basketStatus = it } }
         return made
+    }
+
+    /** Sends the scans, counts and photos of the shopping that wait on this device. */
+    fun sendBasket() {
+        val basket = basket ?: return
+        if (!signedIn || basket.status.value.waiting == 0) return
+        onBasketWaits()
+        scope.launch { sendBasketNow() }
+    }
+
+    /** Sends what waits; returns whether nothing waits any more. */
+    suspend fun sendBasketNow(): Boolean {
+        val basket = basket ?: return true
+        if (!signedIn || basket.status.value.waiting == 0) return true
+        basket.send()
+        val done = basket.status.value.waiting == 0
+        if (done) inventoryChanged()
+        return done
+    }
+
+    /** The inventory should load again. */
+    fun inventoryChanged() {
+        inventoryVersion++
+    }
+
+    /** The inventory was read: its badge and its reminders follow it. */
+    fun inventoryRead(inventory: Inventory) {
+        waitingFoods = inventory.waiting.size
+        onInventory(inventory)
+        // a trip that goes on, begun on another device or before the login
+        if (inventory.trip != null && !basketStatus.open) basket?.let { scope.launch { it.refresh() } }
+    }
+
+    /** Reads the inventory for its badge and its reminders. */
+    suspend fun lookAtInventory() {
+        val client = client ?: return
+        if (signedIn) quiet { client.inventory() }?.let(::inventoryRead)
     }
 
     /** Sends the changes made without a connection; the diary loads again once they are on the server, and those it refused are told. */
@@ -183,6 +249,8 @@ class AppModel(
 
     fun signOut() {
         client?.let { scope.launch { it.signOut() } }
+        basket?.let { scope.launch { it.clear() } }
+        waitingFoods = 0
         signedIn = false
         Drafts.clear()
         catalog = null
@@ -410,6 +478,11 @@ sealed interface PhotoSource {
     /** One of a piece's photos. */
     data class CookwarePhoto(val id: String, val photo: String) : PhotoSource {
         override suspend fun load(client: NomdClient) = client.cookwarePhoto(id, photo)
+    }
+
+    /** A photo of an unknown product in the inventory. */
+    data class Stock(val id: String, val photo: ProductPhoto) : PhotoSource {
+        override suspend fun load(client: NomdClient) = client.stockPhoto(id, photo)
     }
 
     data class Biometric(val id: String) : PhotoSource {

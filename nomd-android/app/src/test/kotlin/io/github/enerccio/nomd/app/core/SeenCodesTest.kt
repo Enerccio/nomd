@@ -18,8 +18,15 @@ class SeenCodesTest {
     fun theSameCodeCountsAgainAfterItWasOutOfSight() {
         assertFalse(seen.isNew("5901234123457", 0))
         assertTrue(seen.isNew("5901234123457", 100))
+        (200L..2900L step 100).forEach { assertFalse(seen.isNew(null, it)) }
         assertFalse(seen.isNew("5901234123457", 3000))
         assertTrue(seen.isNew("5901234123457", 3100))
+    }
+
+    @Test
+    fun aDeviceThatLooksSeldomDoesNotCountItAgain() {
+        val new = (0L..60_000L step 1900).count { seen.isNew("5901234123457", it) } + (70_000L..200_000L step 5000).count { seen.isNew("5901234123457", it) }
+        assertEquals(1, new)
     }
 
     @Test

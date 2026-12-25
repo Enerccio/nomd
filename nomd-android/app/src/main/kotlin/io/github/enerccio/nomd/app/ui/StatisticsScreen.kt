@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.dp
 import io.github.enerccio.nomd.app.R
 import io.github.enerccio.nomd.app.core.Days
 import io.github.enerccio.nomd.app.core.Format
+import io.github.enerccio.nomd.app.core.StockText
 import io.github.enerccio.nomd.app.core.grams
 import io.github.enerccio.nomd.app.core.portion
 import io.github.enerccio.nomd.protocol.GapFood
@@ -48,6 +49,7 @@ import io.github.enerccio.nomd.protocol.ReviewRequest
 import io.github.enerccio.nomd.protocol.Series
 import io.github.enerccio.nomd.protocol.Streaks
 import io.github.enerccio.nomd.protocol.TrendWeek
+import io.github.enerccio.nomd.protocol.Wasted
 import io.github.enerccio.nomd.protocol.WeightTrend
 import java.time.OffsetDateTime
 import java.time.temporal.ChronoUnit
@@ -74,6 +76,7 @@ private fun Statistics(wide: Boolean) {
     var burned by remember { mutableStateOf<Series?>(null) }
     var streaks by remember { mutableStateOf<Streaks?>(null) }
     var limit by remember { mutableStateOf<Double?>(null) }
+    var wasted by remember { mutableStateOf<Wasted?>(null) }
 
     suspend fun load() {
         val to = Days.today()
@@ -83,6 +86,8 @@ private fun Statistics(wide: Boolean) {
             streaks = model.api.streaks()
             trend = model.api.weightTrend(from, to)
             burned = model.api.burnedStatistics(from, to)
+            // an older server has no inventory
+            wasted = model.quiet { model.api.wasted(from, to) }
             if (limit == null) limit = model.quiet { model.api.profile().limit }
         }
     }
@@ -111,6 +116,7 @@ private fun Statistics(wide: Boolean) {
         }
     }
     val weight = @Composable { trend?.takeIf { it.trend != null }?.let { WeightTrendSection(it) } }
+    val thrownAway = @Composable { wasted?.let { WastedSection(it) } }
     Screen(stringResource(R.string.statistics)) {
         Page(::load, if (wide) 1200.dp else 720.dp) {
             item {
@@ -125,6 +131,7 @@ private fun Statistics(wide: Boolean) {
                         Column(Modifier.weight(1f), Arrangement.spacedBy(16.dp)) {
                             links()
                             weight()
+                            thrownAway()
                         }
                     } else {
                         links()
@@ -132,9 +139,24 @@ private fun Statistics(wide: Boolean) {
                         eaten()
                         weight()
                         exercise()
+                        thrownAway()
                     }
                 }
             }
+        }
+    }
+}
+
+/** The food of the inventory thrown away in the time shown. */
+@Composable
+private fun WastedSection(wasted: Wasted) = Section(stringResource(R.string.thrown_away)) {
+    if (wasted.items.isEmpty()) return@Section TextLine(stringResource(R.string.nothing_was_thrown_away), secondary)
+    val sums = listOfNotNull(Format.grams(wasted.grams).takeIf { wasted.grams > 0 }) + wasted.prices.orEmpty().map { Format.number(it.amount) + " " + it.currency }
+    if (sums.isNotEmpty()) TextLine(stringResource(R.string.together, sums.joinToString(", ")))
+    wasted.items.take(20).forEach { item ->
+        TileRow {
+            TitleAndNote(item.name, Days.medium(item.day))
+            Text(item.grams?.let { Format.grams(it) } ?: StockText.count(item.amount, item.unit), style = LocalTextStyle.current.digits, color = secondary)
         }
     }
 }

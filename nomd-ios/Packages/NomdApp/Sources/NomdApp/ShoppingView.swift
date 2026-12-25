@@ -107,9 +107,9 @@ struct ShoppingView: View {
     }
 
     private func scanned(_ code: String) {
-        guard !code.isEmpty else { return }
+        guard !code.isEmpty, !finishing, !dropping, !loose else { return }
         // the package turned around for its photos shows its code again
-        if let photographing, lines.first(where: { $0.id == photographing })?.barcode == code { return }
+        if let photographing, lines.first(where: { $0.id == photographing })?.isOf(code) == true { return }
         photographing = nil
         UIImpactFeedbackGenerator(style: .medium).impactOccurred()
         AudioServicesPlaySystemSound(1057)

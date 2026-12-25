@@ -56,6 +56,11 @@ data class BasketLine(
 
     /** Whether photos of the package are wanted: nobody knows what it is. */
     val wantsPhotos: Boolean get() = state == State.UNKNOWN || state == State.UNREACHABLE
+
+    /** Whether a code scanned is of these goods: a shop's own code says so with its first seven digits, all that the server keeps of it. */
+    fun isOf(code: String): Boolean = barcode != null && goods(barcode) == goods(code)
+
+    private fun goods(code: String) = if (code.length == 13 && code.startsWith("2")) code.take(7) else code
 }
 
 /**
@@ -118,7 +123,6 @@ class ShoppingBasket(
     val status: StateFlow<BasketStatus>
 
     init {
-        folder.mkdirs()
         kept = try {
             if (file.isFile) NomdJson.decodeFromString(Kept.serializer(), file.readText()) else Kept()
         } catch (_: IOException) {
@@ -187,7 +191,6 @@ class ShoppingBasket(
     /** Forgets everything (the user logged out). */
     suspend fun clear() = withContext(confined) {
         folder.deleteRecursively()
-        folder.mkdirs()
         kept = Kept()
         statusFlow.value = now()
     }
@@ -329,6 +332,7 @@ class ShoppingBasket(
 
     /** Whole or not at all: a file being written when the app dies must not lose what it had. */
     private fun write(to: File, data: ByteArray): Boolean = try {
+        folder.mkdirs()
         val temp = File(folder, to.name + ".tmp")
         temp.writeBytes(data)
         temp.renameTo(to)

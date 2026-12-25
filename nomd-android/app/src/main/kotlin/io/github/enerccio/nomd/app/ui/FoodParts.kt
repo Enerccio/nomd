@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.EventNote
 import androidx.compose.material.icons.outlined.CloudOff
+import androidx.compose.material.icons.outlined.Kitchen
 import androidx.compose.material.icons.outlined.Medication
 import androidx.compose.material.icons.outlined.SoupKitchen
 import androidx.compose.material3.Icon
@@ -79,6 +80,7 @@ fun RowScope.EntryParts(entry: DiaryEntry, waiting: Boolean = false) {
                 Icon(Icons.AutoMirrored.Outlined.EventNote, null, Modifier.size(15.dp), tint = secondary)
                 Text(stringResource(R.string.planned), style = small, color = secondary)
             }
+            if (!entry.stock.isNullOrEmpty()) Icon(Icons.Outlined.Kitchen, stringResource(R.string.from_the_inventory_2), Modifier.size(15.dp), tint = secondary)
             Text(listOfNotNull(entry.amountText, entry.time).joinToString(" · "), style = small, color = secondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }

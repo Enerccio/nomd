@@ -42,6 +42,13 @@ public struct BasketLine: Codable, Sendable, Identifiable, Equatable {
 
     /// Whether photos of the package are wanted: nobody knows what it is.
     public var wantsPhotos: Bool { state == .unknown || state == .unreachable }
+
+    /// Whether a code scanned is of these goods: a shop's own code says so with its first seven digits, all that the
+    /// server keeps of it.
+    public func isOf(_ code: String) -> Bool {
+        func goods(_ code: String) -> Substring { code.count == 13 && code.hasPrefix("2") ? code.prefix(7) : code[...] }
+        return barcode.map { goods($0) == goods(code) } ?? false
+    }
 }
 
 /// What the app shows of the basket.

@@ -1,11 +1,14 @@
 package io.github.enerccio.nomd.app.ui
 
 import android.Manifest
+import android.content.Context
 import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.ImageAnalysis
+import androidx.camera.core.ImageCapture
+import androidx.camera.core.ImageCaptureException
 import androidx.camera.core.ImageProxy
 import androidx.camera.core.Preview
 import androidx.camera.lifecycle.ProcessCameraProvider
@@ -53,9 +56,14 @@ import com.google.zxing.MultiFormatReader
 import com.google.zxing.PlanarYUVLuminanceSource
 import com.google.zxing.common.HybridBinarizer
 import io.github.enerccio.nomd.app.R
+import io.github.enerccio.nomd.protocol.Bytes
+import java.io.ByteArrayOutputStream
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
-import kotlinx.coroutines.launch
+import kotlin.coroutines.resume
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.withContext
 
 /** Scans a barcode of a product or the QR code of the server with the camera; the code can be typed too (no camera, a worn label). */
 @Composable
@@ -80,7 +88,8 @@ fun CodeScanner(qr: Boolean, onClose: () -> Unit, onFound: (String) -> Unit) {
             Column(Modifier.fillMaxSize().padding(16.dp), Arrangement.spacedBy(12.dp), Alignment.CenterHorizontally) {
                 Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                     if (hasCamera && allowed) {
-                        CameraPreview(qr, Modifier.fillMaxSize().clip(RoundedCornerShape(16.dp))) { found(it) }
+                        val done = remember { AtomicBoolean(false) }
+                        CameraPreview(CodeReader(qr), Modifier.fillMaxSize().clip(RoundedCornerShape(16.dp))) { code -> if (code != null && done.compareAndSet(false, true)) found(code) }
                     } else {
                         Text(
                             if (refused) stringResource(R.string.nomd_may_not_use_the_camera_allow_it_in_the)
@@ -110,8 +119,30 @@ fun CodeScanner(qr: Boolean, onClose: () -> Unit, onFound: (String) -> Unit) {
     }
 }
 
+/** Takes photos with the camera that scans, without leaving its view. */
+class Shutter {
+    internal val capture = ImageCapture.Builder().setCaptureMode(ImageCapture.CAPTURE_MODE_MINIMIZE_LATENCY).build()
+
+    /** Whether the camera can take photos while it scans (some old ones cannot). */
+    var ready by mutableStateOf(false)
+        internal set
+
+    /** A photo, ready to send; null when it failed. */
+    suspend fun photo(context: Context): Bytes? {
+        val data = ByteArrayOutputStream()
+        val taken = suspendCancellableCoroutine { waiting ->
+            capture.takePicture(ImageCapture.OutputFileOptions.Builder(data).build(), ContextCompat.getMainExecutor(context), object : ImageCapture.OnImageSavedCallback {
+                override fun onImageSaved(results: ImageCapture.OutputFileResults) = waiting.resume(true)
+                override fun onError(error: ImageCaptureException) = waiting.resume(false)
+            })
+        }
+        return if (taken) withContext(Dispatchers.Default) { Photos.prepared(data.toByteArray()) } else null
+    }
+}
+
+/** The camera's picture; for every picture looked at [onCode] is given the code in it, or null. */
 @Composable
-private fun CameraPreview(qr: Boolean, modifier: Modifier, onCode: (String) -> Unit) {
+internal fun CameraPreview(reader: CodeReader, modifier: Modifier, shutter: Shutter? = null, onCode: (String?) -> Unit) {
     val context = LocalContext.current
     val owner = LocalLifecycleOwner.current
     val give by rememberUpdatedState(onCode)
@@ -122,7 +153,7 @@ private fun CameraPreview(qr: Boolean, modifier: Modifier, onCode: (String) -> U
             implementationMode = PreviewView.ImplementationMode.COMPATIBLE
         }
     }
-    val done = remember { AtomicBoolean(false) }
+    val codes = remember { reader }
     DisposableEffect(owner) {
         val worker = Executors.newSingleThreadExecutor()
         val future = ProcessCameraProvider.getInstance(context)
@@ -134,19 +165,22 @@ private fun CameraPreview(qr: Boolean, modifier: Modifier, onCode: (String) -> U
             provider = cameras
             val preview = Preview.Builder().build().also { it.surfaceProvider = view.surfaceProvider }
             val analysis = ImageAnalysis.Builder().setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST).build()
-            val reader = CodeReader(qr)
             analysis.setAnalyzer(worker) { image ->
-                val text = image.use { reader.read(it) }
-                if (!text.isNullOrEmpty() && done.compareAndSet(false, true)) view.post { give(text) }
+                val text = image.use { codes.read(it) }
+                view.post { if (!gone) give(text?.ifEmpty { null }) }
             }
             runCatching {
                 cameras.unbindAll()
                 val camera = if (cameras.hasCamera(CameraSelector.DEFAULT_BACK_CAMERA)) CameraSelector.DEFAULT_BACK_CAMERA else CameraSelector.DEFAULT_FRONT_CAMERA
-                cameras.bindToLifecycle(owner, camera, preview, analysis)
+                if (shutter == null) cameras.bindToLifecycle(owner, camera, preview, analysis)
+                else shutter.ready = runCatching { cameras.bindToLifecycle(owner, camera, preview, analysis, shutter.capture) }.isSuccess
+                // a camera that cannot do all three at once only scans
+                if (shutter?.ready == false) cameras.bindToLifecycle(owner, camera, preview, analysis)
             }
         }, ContextCompat.getMainExecutor(context))
         onDispose {
             gone = true
+            shutter?.ready = false
             provider?.unbindAll()
             worker.shutdown()
         }
@@ -155,11 +189,11 @@ private fun CameraPreview(qr: Boolean, modifier: Modifier, onCode: (String) -> U
 }
 
 /** zxing on the camera's luminance plane (Y of YUV_420_888): no colour conversion, no bitmap. A barcode is looked for in both directions. */
-internal class CodeReader(private val qr: Boolean) {
+internal class CodeReader(private val qr: Boolean, productsOnly: Boolean = false) {
     private val reader = MultiFormatReader().apply {
         setHints(
             mapOf(
-                DecodeHintType.POSSIBLE_FORMATS to if (qr) listOf(BarcodeFormat.QR_CODE) else listOf(
+                DecodeHintType.POSSIBLE_FORMATS to if (qr) listOf(BarcodeFormat.QR_CODE) else if (productsOnly) PRODUCTS else listOf(
                     BarcodeFormat.EAN_13, BarcodeFormat.EAN_8, BarcodeFormat.UPC_A, BarcodeFormat.UPC_E, BarcodeFormat.CODE_128, BarcodeFormat.CODE_39, BarcodeFormat.ITF,
                 ),
                 DecodeHintType.TRY_HARDER to true,
@@ -192,5 +226,10 @@ internal class CodeReader(private val qr: Boolean) {
         val turned = ByteArray(data.size)
         for (y in 0 until height) for (x in 0 until width) turned[x * height + height - 1 - y] = data[y * width + x]
         return turned
+    }
+
+    private companion object {
+        /** The codes of goods, each with a check digit: what the shopping scans one after another. */
+        val PRODUCTS = listOf(BarcodeFormat.EAN_13, BarcodeFormat.EAN_8, BarcodeFormat.UPC_A, BarcodeFormat.UPC_E)
     }
 }

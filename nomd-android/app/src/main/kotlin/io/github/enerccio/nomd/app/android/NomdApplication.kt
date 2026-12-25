@@ -20,6 +20,8 @@ class NomdApplication : Application() {
         private set
     lateinit var health: HealthConnect
         private set
+    lateinit var reminders: StockNotifications
+        private set
 
     override fun onCreate() {
         super.onCreate()
@@ -30,10 +32,21 @@ class NomdApplication : Application() {
             .joinToString(" ") { part -> part.replaceFirstChar { it.uppercase() } }
         model = AppModel(KeystoreCredentialStore(this), PreferenceSettings(this), filesDir, scope, deviceName = device.ifEmpty { "Android" })
         health = HealthConnect(this, model)
+        reminders = StockNotifications(this, model.settings)
+        model.onInventory = reminders::plan
+        model.onBasketWaits = { BasketJob.schedule(this) }
+        val signedOut = model.onSignOut
+        model.onSignOut = {
+            signedOut()
+            reminders.forget()
+        }
         // the network is back: the changes waiting go
         getSystemService(ConnectivityManager::class.java).registerDefaultNetworkCallback(object : ConnectivityManager.NetworkCallback() {
             override fun onAvailable(network: Network) {
-                scope.launch { model.sendWaiting() }
+                scope.launch {
+                    model.sendWaiting()
+                    model.sendBasket()
+                }
             }
         })
     }

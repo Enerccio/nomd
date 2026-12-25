@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.automirrored.outlined.ShowChart
+import androidx.compose.material.icons.outlined.Kitchen
 import androidx.compose.material.icons.outlined.MoreHoriz
 import androidx.compose.material.icons.outlined.Restaurant
 import androidx.compose.material3.AlertDialog
@@ -50,15 +51,16 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import io.github.enerccio.nomd.app.R
 import io.github.enerccio.nomd.app.android.HealthConnect
+import io.github.enerccio.nomd.app.android.StockNotifications
 import io.github.enerccio.nomd.app.core.AppModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /** The app: the login, then the diary, the foods and the rest. */
 @Composable
-fun Root(model: AppModel, health: HealthConnect) {
+fun Root(model: AppModel, health: HealthConnect, reminders: StockNotifications) {
     NomdTheme {
-        CompositionLocalProvider(LocalModel provides model, LocalHealth provides health) {
+        CompositionLocalProvider(LocalModel provides model, LocalHealth provides health, LocalReminders provides reminders) {
             Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
                 if (model.signedIn) Tabs() else LoginScreen()
                 model.error?.let { text ->
@@ -73,6 +75,14 @@ fun Root(model: AppModel, health: HealthConnect) {
                     model.sendWaiting()
                 }
             }
+            // scans and photos waiting: tried again every half a minute while the app is open
+            val basketWaits = model.basketStatus.waiting > 0
+            LaunchedEffect(basketWaits, model.signedIn) {
+                while (basketWaits) {
+                    delay(30_000)
+                    model.sendBasket()
+                }
+            }
             LaunchedEffect(model.signedIn) {
                 if (!model.signedIn) return@LaunchedEffect
                 if (model.catalog == null) model.loadCatalog()
@@ -82,6 +92,8 @@ fun Root(model: AppModel, health: HealthConnect) {
             LifecycleResumeEffect(model.signedIn) {
                 val back = if (!model.signedIn) null else model.scope.launch {
                     model.sendWaiting()
+                    model.sendBasket()
+                    model.lookAtInventory()
                     model.countOffers()
                     health.syncIfDue()
                 }
@@ -94,7 +106,7 @@ fun Root(model: AppModel, health: HealthConnect) {
 private class Tab(val title: String, val icon: ImageVector, val badge: Int = 0, val screen: @Composable () -> Unit)
 
 /**
- * The four parts of the app: a bar at the bottom of a phone, a rail at the side of a tablet (or of a phone lying down). Each keeps its
+ * The five parts of the app: a bar at the bottom of a phone, a rail at the side of a tablet (or of a phone lying down). Each keeps its
  * screens while another is shown.
  */
 @Composable
@@ -105,6 +117,7 @@ private fun Tabs() {
     val tabs = listOf(
         Tab(stringResource(R.string.diary), Icons.AutoMirrored.Outlined.MenuBook) { DiaryScreen() },
         Tab(stringResource(R.string.foods), Icons.Outlined.Restaurant) { FoodsScreen() },
+        Tab(stringResource(R.string.inventory), Icons.Outlined.Kitchen, model.waitingFoods) { InventoryScreen() },
         Tab(stringResource(R.string.statistics), Icons.AutoMirrored.Outlined.ShowChart) { StatisticsScreen() },
         Tab(stringResource(R.string.more), Icons.Outlined.MoreHoriz, model.offersWaiting) { MoreScreen() },
     )

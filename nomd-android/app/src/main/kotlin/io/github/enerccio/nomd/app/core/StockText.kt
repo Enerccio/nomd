@@ -59,7 +59,7 @@ object StockText {
 
     /** What an entry took: "75 g (Fridge)". */
     fun taken(stock: List<EntryStock>, food: FoodSummary): String = stock.joinToString(", ") { one ->
-        (one.grams?.let { measure(it, food) } ?: count(one.amount, one.unit)) + one.place?.let { " ($it)" }.orEmpty()
+        (one.grams?.let { measure(it, food) } ?: count(one.amount, one.unit)) + " (" + (one.placeName ?: Texts.get(R.string.to_put_away)) + ")"
     }
 
     /** A place's name; the one of new food has none of its own. */
@@ -108,18 +108,24 @@ fun StockItem.partOf(amount: Double?): Double? = amount?.takeIf { it > 0 && it <
 
 /**
  * The codes the live camera sees, frame after frame: a code counts when it was read twice shortly after each other (a single reading may be
- * wrong), and again only after it was out of sight for a while.
+ * wrong), and again only after the package was away: the camera looked at several pictures without it, for a while. A slow device that looks
+ * seldom does not count the package lying there again.
  */
-class SeenCodes(private val quiet: Long = 2000) {
-    private val seen = mutableMapOf<String, Long>()
+class SeenCodes(private val quiet: Long = 2000, private val frames: Int = 6) {
+    private class Seen(var at: Long, var missed: Int = 0)
+
+    private val seen = mutableMapOf<String, Seen>()
     private var candidate: String? = null
     private var candidateAt = 0L
 
-    /** Whether the code read at a time (milliseconds) is a new package. */
-    fun isNew(code: String, at: Long): Boolean {
+    /** A picture looked at: the code in it (null: none) at a time in milliseconds. Whether it is a new package. */
+    fun isNew(code: String?, at: Long): Boolean {
+        seen.forEach { (one, last) -> if (one != code) last.missed++ }
+        if (code == null) return false
         val before = seen[code]
-        if (before != null && at - before < quiet) {
-            seen[code] = at
+        if (before != null && (at - before.at < quiet || before.missed < frames)) {
+            before.at = at
+            before.missed = 0
             return false
         }
         if (candidate != code || at - candidateAt > quiet) {
@@ -128,7 +134,7 @@ class SeenCodes(private val quiet: Long = 2000) {
             return false
         }
         candidate = null
-        seen[code] = at
+        seen[code] = Seen(at)
         return true
     }
 }

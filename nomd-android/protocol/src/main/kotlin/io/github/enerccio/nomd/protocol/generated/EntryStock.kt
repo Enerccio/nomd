@@ -10,6 +10,7 @@ import kotlinx.serialization.Serializable
  * What a diary entry took from a lot of the inventory.
  * @property amount In the unit.
  * @property place The id of its place.
+ * @property placeName The name of its place; none for food that waits to be put away.
  */
 @Serializable
 public data class EntryStock(
@@ -18,4 +19,5 @@ public data class EntryStock(
     val unit: StockUnit,
     val grams: Double? = null,
     val place: String? = null,
+    val placeName: String? = null,
 )

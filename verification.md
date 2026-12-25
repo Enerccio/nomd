@@ -212,3 +212,4 @@ is unverified, whatever wrote it.
 | `26e1691` |  | `claude-opus-5-6` | yes (auto) |
 | `e6e0090` |  | `claude-opus-5-6` | yes (auto) |
 | `727abae` |  | `claude-opus-5-6` | yes (auto) |
+| `3da11a7` |  | `claude-opus-5-6` | yes (auto) |

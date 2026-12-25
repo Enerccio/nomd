@@ -96,6 +96,18 @@ class ShoppingTest {
         assertEquals(listOf("basket.json"), folder.list()?.toList())
     }
 
+    @Test fun theBasketIsKeptAlsoAfterItsFolderWasCleared() = runBlocking {
+        val basket = basket()
+        basket.scan("4006381333931")
+        basket.clear()
+        val line = basket.scan("4006381333948")
+        basket.photo(line.id, ProductPhoto.FRONT, Bytes(byteArrayOf(1)))
+        val again = basket().status.value
+        assertEquals(listOf<String?>("4006381333948"), again.lines.map { it.barcode })
+        assertEquals(listOf(ProductPhoto.FRONT), again.lines[0].photos)
+        assertEquals(2, again.waiting)
+    }
+
     @Test fun aLostAnswerIsAskedForAgainWithTheSameKey() = runBlocking {
         fake.drop(ConnectionError.Kind.LOST)
         fake.on("POST", scanPath, 200, answer("found", item("i1", "Rice")))
@@ -146,6 +158,15 @@ class ShoppingTest {
         basket.send()
         assertEquals(0, basket.status.value.waiting)
         assertEquals(2, basket.status.value.lines.size)
+    }
+
+    @Test fun aShopsOwnCodeIsOfTheGoodsItsFirstDigitsName() {
+        val line = BasketLine("a", barcode = "2966666", state = BasketLine.State.UNKNOWN)
+        assertTrue(line.isOf("2966666001233"))
+        assertFalse(line.isOf("2955555001238"))
+        assertTrue(line.copy(barcode = "5901234123457").isOf("5901234123457"))
+        assertFalse(line.copy(barcode = "5901234123457").isOf("5901234999999"))
+        assertFalse(line.copy(barcode = null).isOf("5901234123457"))
     }
 
     // ---- reminders

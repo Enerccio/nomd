@@ -161,6 +161,15 @@ import NomdProtocol
         #expect(await basket.status.waiting == 0)
         #expect(await basket.status.lines.count == 2)
     }
+
+    @Test func aShopsOwnCodeIsOfTheGoodsItsFirstDigitsName() {
+        let line = BasketLine(id: "a", barcode: "2966666", state: .unknown)
+        #expect(line.isOf("2966666001233"))
+        #expect(!line.isOf("2955555001238"))
+        #expect(BasketLine(id: "b", barcode: "5901234123457", state: .known).isOf("5901234123457"))
+        #expect(!BasketLine(id: "b", barcode: "5901234123457", state: .known).isOf("5901234999999"))
+        #expect(!BasketLine(id: "c", state: .known).isOf("5901234123457"))
+    }
 }
 
 @Suite struct StockRemindersTests {

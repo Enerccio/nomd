@@ -47,6 +47,7 @@ import io.github.enerccio.nomd.protocol.EntryInput
 import io.github.enerccio.nomd.protocol.FoodKind
 import io.github.enerccio.nomd.protocol.FoodSummary
 import io.github.enerccio.nomd.protocol.MealGroup
+import io.github.enerccio.nomd.protocol.StockItem
 import io.github.enerccio.nomd.protocol.Storage
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
@@ -128,6 +129,8 @@ fun FoodSearchScreen(mode: SearchMode, close: () -> Unit) {
         searching = true
         try {
             results = model.load { model.api.barcode(code) } ?: return@launch
+            // in none of the databases here: Open Food Facts is asked by the server
+            if (results.isEmpty()) results = listOfNotNull(model.quiet { model.api.findBarcode(code) }?.food)
             results.singleOrNull()?.let { choose(it) }
         } finally {
             searching = false
@@ -240,6 +243,10 @@ fun AddEntryScreen(food: FoodSummary, day: String, startGroup: String, groups: L
     var byRemaining by remember { mutableStateOf(false) }
     var scale by remember { mutableStateOf<Double?>(null) }
     var withLid by remember { mutableStateOf(false) }
+    // what is at home of the food
+    var stock by remember { mutableStateOf(emptyList<StockItem>()) }
+    var fromStock by remember { mutableStateOf(true) }
+    LaunchedEffect(Unit) { if (food.kind != FoodKind.RECIPE) stock = model.quiet { model.api.foodStock(food.id) }?.items.orEmpty() }
     val storage = food.storage
     val left = if (storage == null) null else scale?.let { leftOf(storage, it, withLid) }
     val eaten = storage?.remaining?.let { before -> left?.let { before - it } }
@@ -249,10 +256,11 @@ fun AddEntryScreen(food: FoodSummary, day: String, startGroup: String, groups: L
             val at = time.ifEmpty { null }
             val logged = model.attempt {
                 if (byRemaining) model.api.logRemaining(day, EntryInput(food.id, scale!!, mealGroup = meal, time = at, withLid = withLid))
-                else model.api.addEntry(day, EntryInput(food.id, amount!!, portion, meal, at, true.takeIf { planned || Days.isAhead(day) }), food)
+                else model.api.addEntry(day, EntryInput(food.id, amount!!, portion, meal, at, true.takeIf { planned || Days.isAhead(day) }, fromStock = false.takeIf { !fromStock }), food)
             }
             if (logged) {
                 model.diaryChanged()
+                model.inventoryChanged()
                 done()
             }
         }
@@ -273,6 +281,10 @@ fun AddEntryScreen(food: FoodSummary, day: String, startGroup: String, groups: L
                 }
             } else {
                 AmountSection(food, amount, portion, { amount = it }) { portion = it }
+                if (stock.isNotEmpty()) StockPortions(food, stock, fromStock, { fromStock = it }) {
+                    portion = null
+                    amount = it
+                }
             }
             Section {
                 // the day, as it may not be today (a food's Log goes to the day the diary is on)

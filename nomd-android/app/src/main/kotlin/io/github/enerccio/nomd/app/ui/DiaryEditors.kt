@@ -18,6 +18,7 @@ import io.github.enerccio.nomd.app.core.Days
 import io.github.enerccio.nomd.app.core.Drafts
 import io.github.enerccio.nomd.app.core.Format
 import io.github.enerccio.nomd.app.core.PhotoSource
+import io.github.enerccio.nomd.app.core.StockText
 import io.github.enerccio.nomd.app.core.amountText
 import io.github.enerccio.nomd.app.core.portion
 import io.github.enerccio.nomd.protocol.Activity
@@ -34,6 +35,7 @@ import io.github.enerccio.nomd.protocol.EntryReplace
 import io.github.enerccio.nomd.protocol.EntryUnbundle
 import io.github.enerccio.nomd.protocol.Exercise
 import io.github.enerccio.nomd.protocol.ExerciseInput
+import io.github.enerccio.nomd.protocol.FoodKind
 import io.github.enerccio.nomd.protocol.MealGroup
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -49,6 +51,12 @@ fun EntryEditScreen(entry: DiaryEntry, groups: List<MealGroup>, today: String?, 
     val navigator = LocalNavigator.current
     val key = "entry." + entry.id
     var draft by remember { mutableStateOf(EntryDraft(entry.amount, entry.portion, entry.mealGroup.orEmpty(), entry.time.orEmpty(), entry.planned == true)) }
+    var fromStock by remember { mutableStateOf(entry.notFromStock != true) }
+    // the food is at home, so the entry can take from it
+    var atHome by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        if (entry.food.kind != FoodKind.RECIPE && !model.waiting(entry)) atHome = !model.quiet { model.api.foodStock(entry.food.id) }?.items.isNullOrEmpty()
+    }
     Screen(stringResource(R.string.entry), onClose = {
         Drafts.remove(key)
         close()
@@ -56,6 +64,8 @@ fun EntryEditScreen(entry: DiaryEntry, groups: List<MealGroup>, today: String?, 
         BarButton(stringResource(R.string.save), (draft.amount ?: 0.0) > 0) {
             val change = EntryChange(draft.amount, draft.portion.orEmpty(), draft.time, draft.group, draft.planned)
             if (model.attempt { model.api.changeEntry(entry.id, change) }) {
+                if (fromStock == (entry.notFromStock == true)) model.attempt { model.api.setFromStock(entry.id, fromStock) }
+                model.inventoryChanged()
                 Drafts.remove(key)
                 close()
             }
@@ -65,6 +75,11 @@ fun EntryEditScreen(entry: DiaryEntry, groups: List<MealGroup>, today: String?, 
             KeepsDraft(key, entry.food.name, draft) { draft = it }
             Tiles { FoodRow(entry.food) { navigator.open { FoodDetailScreen(entry.food.id) } } }
             AmountSection(entry.food, draft.amount, draft.portion, { draft = draft.copy(amount = it) }) { draft = draft.copy(portion = it) }
+            val taken = entry.stock.orEmpty()
+            if (atHome || taken.isNotEmpty()) Section {
+                if (taken.isNotEmpty()) TextLine(stringResource(R.string.from_the_inventory, StockText.taken(taken, entry.food)), secondary)
+                ToggleRow(stringResource(R.string.take_from_the_inventory), fromStock) { fromStock = it }
+            }
             Section {
                 GroupRow(groups, draft.group) { draft = draft.copy(group = it) }
                 TimeRow(stringResource(R.string.time), draft.time) { draft = draft.copy(time = it) }

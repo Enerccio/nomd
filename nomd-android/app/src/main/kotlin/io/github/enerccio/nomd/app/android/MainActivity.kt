@@ -13,7 +13,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         val app = application as NomdApplication
         if (savedInstanceState == null) open(intent)
-        setContent { Root(app.model, app.health) }
+        setContent { Root(app.model, app.health, app.reminders) }
     }
 
     override fun onNewIntent(intent: Intent) {
