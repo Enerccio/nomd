@@ -304,7 +304,7 @@ class CookingPlannerTest extends NomdTestBase {
         ReflectionTestUtils.setField(target, "planService", Proxy.newProxyInstance(getClass().getClassLoader(),
                 new Class<?>[]{RecipePlanService.class}, (_, method, arguments) -> {
                     if (method.getName().equals("plan")) {
-                        assertThat(foodService.search(name, 5)).hasSize(1);
+                        assertThat(foodService.findAllForUser()).extracting(Food::getName).contains(name);
                         throw new IllegalStateException("No plan today");
                     }
                     return method.invoke(planService, arguments);
@@ -314,7 +314,9 @@ class CookingPlannerTest extends NomdTestBase {
         } finally {
             ReflectionTestUtils.setField(target, "planService", planService);
         }
-        assertThat(foodService.search(name, 5)).isEmpty();
+        // the search offers similar foods when it finds none: only the name itself counts
+        assertThat(foodService.search(name, 0)).extracting(Food::getName).doesNotContain(name);
+        assertThat(foodService.findAllForUser()).extracting(Food::getName).doesNotContain(name).contains(beef.getName());
         assertThat(planService.open()).isEmpty();
         assertThat(first(state).state()).isEqualTo(DishState.PROPOSED);
         plannerService.confirm(state.id(), 1, true, true);

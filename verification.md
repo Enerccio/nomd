@@ -248,3 +248,4 @@ is unverified, whatever wrote it.
 | `c3aab56` |  | `claude-opus-5-6` | yes (auto) |
 | `f084f3f` |  | `claude-opus-5-6` | yes (auto) |
 | `d302883` |  | `claude-opus-5-6` | yes (auto) |
+| `410491e` |  | `claude-opus-5-6` | yes (auto) |
