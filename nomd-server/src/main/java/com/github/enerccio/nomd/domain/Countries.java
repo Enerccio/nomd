@@ -34,7 +34,8 @@ public final class Countries {
 
     /** The country proposed to a user who has not said theirs, by their language; {@code null} for one of many countries. */
     public static String proposed(Locale language) {
-        if (CODES.contains(language.getCountry())) {
+        // English is nomd's own language and that of many countries: its locale says nothing of the user
+        if (!"en".equals(language.getLanguage()) && CODES.contains(language.getCountry())) {
             return language.getCountry();
         }
         return switch (language.getLanguage()) {

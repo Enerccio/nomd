@@ -52,7 +52,7 @@
       "type": "array",
       "description": "Items at home that are only a name and may be it",
       "items": {
-        "type": "string"
+        "$ref": "StockItem.schema.json"
       }
     },
     "spoiled": {

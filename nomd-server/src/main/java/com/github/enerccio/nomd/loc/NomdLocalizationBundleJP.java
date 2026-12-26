@@ -545,6 +545,7 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_FOOD_OR_WORDS, "食品または言葉");
         setValue(NM_L.LABEL_WHICH_IN_BASKET, "かごの中のこれ");
         setValue(NM_L.LABEL_CANCEL_PLAN, "予定を取り消す");
+        setValue(NM_L.LABEL_INSTEAD_OF, "%sの代わり");
         setValue(NM_L.LABEL_COOKING_PLANNER, "料理プランナー");
         setValue(NM_L.LABEL_ONE_PORTION, "1人分");
         setValue(NM_L.LABEL_PLANNER_PROMPT, "料理プランナーのプロンプト");

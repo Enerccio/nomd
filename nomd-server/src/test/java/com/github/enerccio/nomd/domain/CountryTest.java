@@ -68,4 +68,12 @@ class CountryTest extends NomdTestBase {
         assertThat(Countries.normalize(" sk ")).isEqualTo("SK");
         assertThat(Countries.normalize(" ")).isNull();
     }
+
+    @Test
+    void theCountryIsProposedFromALanguageOfOneCountryOnly() {
+        assertThat(Countries.proposed(Locale.of("sk"))).isEqualTo("SK");
+        assertThat(Countries.proposed(Locale.of("de", "AT"))).isEqualTo("AT");
+        assertThat(Countries.proposed(Locale.US)).isNull();
+        assertThat(Countries.proposed(Locale.ENGLISH)).isNull();
+    }
 }

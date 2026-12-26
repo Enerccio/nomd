@@ -545,6 +545,7 @@ public class NomdLocalizationBundleCZ extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_FOOD_OR_WORDS, "Potravina nebo text");
         setValue(NM_L.LABEL_WHICH_IN_BASKET, "Je to tohle v košíku");
         setValue(NM_L.LABEL_CANCEL_PLAN, "Zrušit plán");
+        setValue(NM_L.LABEL_INSTEAD_OF, "Místo: %s");
         setValue(NM_L.LABEL_COOKING_PLANNER, "Plánovač vaření");
         setValue(NM_L.LABEL_ONE_PORTION, "1 porce");
         setValue(NM_L.LABEL_PLANNER_PROMPT, "Prompt plánovače vaření");

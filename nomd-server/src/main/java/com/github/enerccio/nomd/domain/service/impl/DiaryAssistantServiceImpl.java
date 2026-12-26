@@ -10,6 +10,7 @@ import com.github.enerccio.nomd.domain.assistant.InventoryChangeTools;
 import com.github.enerccio.nomd.domain.assistant.InventoryTools;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.Comparator;
 import com.github.enerccio.nomd.domain.assistant.KeepTools;
 import com.github.enerccio.nomd.domain.assistant.DateTools;
 import com.github.enerccio.nomd.domain.assistant.ProductTools;
@@ -944,6 +945,7 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
     // --- the cooking planner ---
 
     private static final int FOUND_FOODS = 4;
+    private static final int SEARCHED_FOODS = 60;
     private static final int MAX_NAMES = 40;
     private static final int MAX_QUESTIONS = 3;
     private static final int MAX_CHOICES = 8;
@@ -1121,11 +1123,17 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
             }
             Portion portion = food == null ? null : portionOf(food, request.portion());
             String insteadOf = blankToNull(request.insteadOf());
-            lines.add(new DishLine(food == null ? null : DishService.idOf(food), food == null ? request.name().strip()
+            lines.add(new DishLine(food == null ? null : DishService.idOf(food), food == null ? plainName(request.name())
                     : null, request.amount(), portion == null ? null : portion.key(), insteadOf,
                     insteadOf == null ? null : blankToNull(request.effect())));
         }
         return lines;
+    }
+
+    /** The name of an ingredient without a food; given as to find_ingredients (sour cream|kyslá smotana), the user's of them. */
+    private String plainName(String name) {
+        String[] names = name.split("\\|");
+        return names.length < 2 ? name.strip() : names["en".equals(loc.getCurrentLanguage().code()) ? 0 : names.length - 1].strip();
     }
 
     private static DishOrigin writtenBy(String text) {
@@ -1186,8 +1194,11 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
                         }
                     }
                 }
-                for (String name : words) {
-                    for (Food food : name.isBlank() ? List.<Food>of() : foodService.search(name.strip(), FOUND_FOODS)) {
+                for (int i = 0; i < words.length; i++) {
+                    // the databases are searched in their language: another one's word is something else there (soľ, sole)
+                    boolean first = i == 0;
+                    for (Food food : words[i].isBlank() ? List.<Food>of() : plainFirst(words[i].strip()).stream()
+                            .filter(food -> first || found.isEmpty() || food.getId() != null).limit(FOUND_FOODS).toList()) {
                         found.putIfAbsent(food.sameUuid() == null ? DishService.idOf(food) : food.sameUuid(), food);
                     }
                 }
@@ -1199,6 +1210,13 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
                 }
             }
             return text.toString();
+        }
+
+        /** The foods of the name, those that are it and nothing more first: "Salt, table" before "Celery salt". */
+        private List<Food> plainFirst(String name) throws Exception {
+            String wanted = ShopTexts.text(name.split(",")[0]);
+            return foodService.search(name, SEARCHED_FOODS).stream().sorted(Comparator.comparingInt(food ->
+                    food.getId() != null ? 0 : ShopTexts.text(food.getName().split(",")[0]).equals(wanted) ? 1 : 2)).toList();
         }
 
         /** Whether every word is in the text, case and accents aside. */
@@ -1330,8 +1348,11 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
                     if (ingredient == null) {
                         throw new IllegalArgumentException("there is no food " + one.ingredient());
                     }
-                    standIns.add(new DishStandIn(DishService.idOf(ingredient),
-                            stockAdvisorService.lotOf(one.item()).item().getUuid(), true));
+                    StockItem item = stockAdvisorService.lotOf(one.item()).item();
+                    if (item.getFood() != null) {
+                        // what is only a name at home is asked about on the card
+                        standIns.add(new DishStandIn(DishService.idOf(ingredient), item.getUuid(), true));
+                    }
                 }
             } else if (ingredients != null) {
                 standIns = List.of();

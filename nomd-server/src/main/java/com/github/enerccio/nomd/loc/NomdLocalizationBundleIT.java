@@ -545,6 +545,7 @@ public class NomdLocalizationBundleIT extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_FOOD_OR_WORDS, "Alimento o testo libero");
         setValue(NM_L.LABEL_WHICH_IN_BASKET, "È questo nel cestino");
         setValue(NM_L.LABEL_CANCEL_PLAN, "Annulla il piano");
+        setValue(NM_L.LABEL_INSTEAD_OF, "Al posto di: %s");
         setValue(NM_L.LABEL_COOKING_PLANNER, "Pianificatore di cucina");
         setValue(NM_L.LABEL_ONE_PORTION, "1 porzione");
         setValue(NM_L.LABEL_PLANNER_PROMPT, "Prompt del pianificatore di cucina");

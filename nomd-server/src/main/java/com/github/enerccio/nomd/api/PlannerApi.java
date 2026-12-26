@@ -41,6 +41,9 @@ public class PlannerApi implements NomdApi.Area {
     private ApiViews views;
 
     @Autowired
+    private InventoryViews inventoryViews;
+
+    @Autowired
     private Localization loc;
 
     @Autowired
@@ -271,7 +274,7 @@ public class PlannerApi implements NomdApi.Area {
         return json;
     }
 
-    private JsonObject item(StockAdvisorService.Ingredient one, DishLine replaced) {
+    private JsonObject item(StockAdvisorService.Ingredient one, DishLine replaced) throws Exception {
         JsonObject json = new JsonObject();
         if (one.food().getId() != null || one.food().getSourceId() != null) {
             json.addProperty("food", ApiViews.foodId(one.food()));
@@ -287,7 +290,7 @@ public class PlannerApi implements NomdApi.Area {
             json.addProperty("insteadOf", replaced.insteadOf());
             ApiJson.put(json, "effect", replaced.effect());
         }
-        json.add("maybe", ApiJson.strings(one.named(), lot -> lot.item().getName()));
+        json.add("maybe", inventoryViews.items(one.named()));
         json.addProperty("spoiled", !one.spoiled().isEmpty());
         return json;
     }

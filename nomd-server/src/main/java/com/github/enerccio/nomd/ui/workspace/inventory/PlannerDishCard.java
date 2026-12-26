@@ -279,7 +279,7 @@ public class PlannerDishCard extends Div {
         Div buttons = new Div();
         buttons.addClassName(NomdCssStyles.STOCK_ABOUT);
         if (replaced != null) {
-            about.add(PlannerDialog.small(loc.getValue(NM_L.MSG_INSTEAD_OF).formatted(name(one.food()), replaced.insteadOf())
+            about.add(PlannerDialog.small(loc.getValue(NM_L.LABEL_INSTEAD_OF).formatted(replaced.insteadOf())
                     + (replaced.effect() == null ? "" : ": " + replaced.effect())));
             Button keep = new Button(loc.getValue(NM_L.LABEL_KEEP_ORIGINAL), e -> planner.say(
                     loc.getValue(NM_L.MSG_KEEP_ORIGINAL).formatted(replaced.insteadOf(), name(one.food()))));

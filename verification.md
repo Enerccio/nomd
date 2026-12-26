@@ -243,3 +243,4 @@ is unverified, whatever wrote it.
 | `a8feb50` |  | `claude-opus-5-6` | yes (auto) |
 | `6228575` |  | `claude-opus-5-6` | yes (auto) |
 | `4ef7317` |  | `claude-opus-5-6` | yes (auto) |
+| `ec127a9` |  | `claude-opus-5-6` | yes (auto) |

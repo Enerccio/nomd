@@ -286,7 +286,7 @@ public class DishServiceImpl implements DishService {
         Map<String, Food> unknown = new LinkedHashMap<>();
         for (RecipeIngredient row : rows) {
             Map<Nutrient, Double> values = foodService.getNutrients(row.getFood());
-            if (!values.containsKey(Nutrient.ENERGY)) {
+            if (!values.containsKey(Nutrient.ENERGY) && !isSaltOrWater(values)) {
                 unknown.put(row.getFood().sameUuid(), row.getFood());
             }
             double factor = factor(row);
@@ -299,6 +299,12 @@ public class DishServiceImpl implements DishService {
         String recipe = dish.saved() != null ? dish.saved() : dish.recipe();
         return new Card(dish, recipe == null ? null : foodService.findVisible(recipe), rows, stock, standIns, portion,
                 List.copyOf(unknown.values()), day, left);
+    }
+
+    /** Whether it can't have calories, though its database does not say so: next to all of it is water and minerals. */
+    private static boolean isSaltOrWater(Map<Nutrient, Double> values) {
+        return values.getOrDefault(Nutrient.WATER, 0.0) + values.getOrDefault(Nutrient.ASH, 0.0) >= 99
+                || values.getOrDefault(Nutrient.SODIUM, 0.0) >= 35_000;
     }
 
     private static double factor(RecipeIngredient row) {

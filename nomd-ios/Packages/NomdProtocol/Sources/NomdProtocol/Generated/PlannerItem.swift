@@ -23,11 +23,11 @@ public struct PlannerItem: Codable, Hashable, Sendable {
     /// What the replacement changes
     public var effect: String?
     /// Items at home that are only a name and may be it
-    public var maybe: [String]
+    public var maybe: [StockItem]
     /// There is some, past its use by
     public var spoiled: Bool
 
-    public init(food: String? = nil, name: String, have: IngredientHave, needed: Double? = nil, available: Double? = nil, lacking: Double? = nil, unit: String, standsFor: String? = nil, insteadOf: String? = nil, effect: String? = nil, maybe: [String], spoiled: Bool) {
+    public init(food: String? = nil, name: String, have: IngredientHave, needed: Double? = nil, available: Double? = nil, lacking: Double? = nil, unit: String, standsFor: String? = nil, insteadOf: String? = nil, effect: String? = nil, maybe: [StockItem], spoiled: Bool) {
         self.food = food
         self.name = name
         self.have = have

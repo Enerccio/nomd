@@ -545,6 +545,7 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_FOOD_OR_WORDS, "식품 또는 글");
         setValue(NM_L.LABEL_WHICH_IN_BASKET, "장바구니의 이것임");
         setValue(NM_L.LABEL_CANCEL_PLAN, "계획 취소");
+        setValue(NM_L.LABEL_INSTEAD_OF, "%s 대신");
         setValue(NM_L.LABEL_COOKING_PLANNER, "요리 플래너");
         setValue(NM_L.LABEL_ONE_PORTION, "1인분");
         setValue(NM_L.LABEL_PLANNER_PROMPT, "요리 플래너의 프롬프트");

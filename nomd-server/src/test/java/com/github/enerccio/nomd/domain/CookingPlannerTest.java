@@ -345,6 +345,29 @@ class CookingPlannerTest extends NomdTestBase {
     }
 
     @Test
+    void anIngredientsNameIsOnlyItsNameAndSaltMissesNoCalories() throws Exception {
+        login();
+        Food beef = food("beef", 200);
+        Food salt = foodService.save(named("salt"));
+        foodService.setNutrients(salt, Map.of(Nutrient.SODIUM, 38_700.0, Nutrient.ASH, 99.0), null);
+        createAI();
+        String panko = uniqueName("panko");
+        llm.enqueue(MockLLMResponse.toolCall("propose_dish", """
+                        {"name": "Patties", "servings": 2, "steps": "1. Fry.", "writtenBy": "user", "ingredients": [
+                          {"food": "%s", "amount": 400}, {"food": "%s", "amount": 4}, {"name": "%s|panko strúhanka", "amount": 20}]}"""
+                        .formatted(beef.getId(), salt.getId(), panko)), MockLLMResponse.text("There."));
+        State state = done(plannerService.say(null, "Patties"));
+        assertThat(dishService.card(first(state)).unknown()).singleElement()
+                .satisfies(food -> assertThat(food.getName()).isEqualTo(panko));
+    }
+
+    private Food named(String name) {
+        Food food = new Food();
+        food.setName(uniqueName(name));
+        return food;
+    }
+
+    @Test
     void theUsersOwnRecipeIsOnlyPlannedAndAChangedOneIsACopy() throws Exception {
         login();
         Food beef = food("beef", 200);

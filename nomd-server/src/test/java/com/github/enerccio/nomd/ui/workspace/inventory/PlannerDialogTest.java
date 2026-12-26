@@ -101,7 +101,7 @@ class PlannerDialogTest extends PlatformUITestBase {
         PlannerDishCard card = dialog.cardsForTest().getFirst();
         assertThat(card.textForTest()).contains(name).contains("1 portion: 350").contains("At home")
                 .contains(beef.getName() + " 400 g").contains("To buy")
-                .contains(tortilla.getName() + " instead of corn tortillas: softer");
+                .contains("Instead of corn tortillas: softer");
 
         // closed and opened again it is still there
         dialog.close();

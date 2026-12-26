@@ -76,18 +76,25 @@ public class CookingPlannerServiceImpl implements CookingPlannerService {
     }
 
     private State state(RecipeChat chat) {
-        Run run = runs.get(key(chat.getRecipeKey().substring(RecipeChat.PLANNER.length())));
+        return state(chat, runs);
+    }
+
+    private State state(RecipeChat chat, Map<String, Run> running) {
+        Run run = running.get(key(chat.getRecipeKey().substring(RecipeChat.PLANNER.length())));
         return new State(chat, run != null, run == null ? null : run.progress);
     }
 
     @Override
     public List<State> chats() throws Exception {
-        return chatService.planners().stream().map(this::state).toList();
+        // asked before the conversations are read: one whose answer is saved meanwhile is not one without an answer
+        Map<String, Run> running = Map.copyOf(runs);
+        return chatService.planners().stream().map(chat -> state(chat, running)).toList();
     }
 
     @Override
     public State chat(String id) throws Exception {
-        return state(chatService.planner(id));
+        Map<String, Run> running = Map.copyOf(runs);
+        return state(chatService.planner(id), running);
     }
 
     private static String uuid(String id) {
@@ -153,10 +160,13 @@ public class CookingPlannerServiceImpl implements CookingPlannerService {
             String key = key(id);
             Thread.ofVirtual().name("cooking-planner").start(() -> {
                 try (ThreadCopyRequestAttributes.InRequestScope _ = new ThreadCopyRequestAttributes.InRequestScope(request)) {
-                    answer(ai, id, key, run);
-                } finally {
-                    runs.remove(key, run);
-                    tell(key);
+                    // the pages are told while the user is known here: they read the conversation
+                    try {
+                        answer(ai, id, key, run);
+                    } finally {
+                        runs.remove(key, run);
+                        tell(key);
+                    }
                 }
             });
             return state(chat);

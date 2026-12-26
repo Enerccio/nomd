@@ -29,6 +29,6 @@ public data class PlannerItem(
     val standsFor: String? = null,
     val insteadOf: String? = null,
     val effect: String? = null,
-    val maybe: List<String>,
+    val maybe: List<StockItem>,
     val spoiled: Boolean,
 )
