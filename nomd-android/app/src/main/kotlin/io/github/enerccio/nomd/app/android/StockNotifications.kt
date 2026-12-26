@@ -156,7 +156,7 @@ class StockReminderReceiver : BroadcastReceiver() {
     }
 }
 
-/** Sends the scans and photos of the shopping when the network is there, also after the app was closed. */
+/** Sends the scans and photos of the shopping and the receipts when the network is there, also after the app was closed. */
 class BasketJob : JobService() {
     private var work: Job? = null
 
@@ -165,7 +165,7 @@ class BasketJob : JobService() {
         work = app.model.scope.launch {
             var done = false
             try {
-                done = app.model.sendBasketNow()
+                done = app.model.sendBasketNow() and app.model.sendReceiptsNow()
             } finally {
                 // not all sent: the system tries again later
                 jobFinished(parameters, !done)

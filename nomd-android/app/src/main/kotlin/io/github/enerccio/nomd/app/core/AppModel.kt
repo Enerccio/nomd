@@ -15,6 +15,8 @@ import io.github.enerccio.nomd.client.OkHttpTransport
 import io.github.enerccio.nomd.client.PairingLink
 import io.github.enerccio.nomd.client.PendingChange
 import io.github.enerccio.nomd.client.ServerError
+import io.github.enerccio.nomd.client.ReceiptQueue
+import io.github.enerccio.nomd.client.ReceiptQueueStatus
 import io.github.enerccio.nomd.client.ShoppingBasket
 import io.github.enerccio.nomd.protocol.Biometric
 import io.github.enerccio.nomd.protocol.Catalog
@@ -95,6 +97,12 @@ class AppModel(
     var basketStatus by mutableStateOf(BasketStatus())
         private set
 
+    /** The receipts photographed on this device that the server does not have yet. */
+    var receipts by mutableStateOf<ReceiptQueue?>(null)
+        private set
+    var receiptStatus by mutableStateOf(ReceiptQueueStatus())
+        private set
+
     /** Bumped when the inventory should load again. */
     var inventoryVersion by mutableIntStateOf(0)
         private set
@@ -108,6 +116,7 @@ class AppModel(
     private val photos = PhotoCache()
     private var watching: Job? = null
     private var watchingBasket: Job? = null
+    private var watchingReceipts: Job? = null
 
     /** Called when the user logs out (the health sync starts again). */
     var onSignOut: () -> Unit = {}
@@ -115,7 +124,7 @@ class AppModel(
     /** Called when the inventory was read (its reminders follow it). */
     var onInventory: (Inventory) -> Unit = {}
 
-    /** Called when scans or photos wait here: they are to be sent also after the app was closed. */
+    /** Called when scans, photos or receipts wait here: they are to be sent also after the app was closed. */
     var onBasketWaits: () -> Unit = {}
 
     init {
@@ -145,6 +154,10 @@ class AppModel(
         basket = shopping
         watchingBasket?.cancel()
         watchingBasket = scope.launch { shopping.status.collect { basketStatus = it } }
+        val queue = ReceiptQueue(made, File(File(files, "receipts"), name))
+        receipts = queue
+        watchingReceipts?.cancel()
+        watchingReceipts = scope.launch { queue.status.collect { receiptStatus = it } }
         return made
     }
 
@@ -164,6 +177,22 @@ class AppModel(
         val done = basket.status.value.waiting == 0
         if (done) inventoryChanged()
         return done
+    }
+
+    /** Sends the receipts that wait on this device. */
+    fun sendReceipts() {
+        if (!signedIn || receipts?.status?.value?.waiting != true) return
+        onBasketWaits()
+        scope.launch { sendReceiptsNow() }
+    }
+
+    /** Sends the receipts; returns whether none waits any more. */
+    suspend fun sendReceiptsNow(): Boolean {
+        val queue = receipts ?: return true
+        if (!signedIn || !queue.status.value.waiting) return true
+        queue.send()
+        inventoryChanged()
+        return !queue.status.value.waiting
     }
 
     /** Entries just logged: one that took the last of its food is told in passing. */
@@ -263,6 +292,7 @@ class AppModel(
     fun signOut() {
         client?.let { scope.launch { it.signOut() } }
         basket?.let { scope.launch { it.clear() } }
+        receipts?.let { scope.launch { it.clear() } }
         waitingFoods = 0
         signedIn = false
         Drafts.clear()

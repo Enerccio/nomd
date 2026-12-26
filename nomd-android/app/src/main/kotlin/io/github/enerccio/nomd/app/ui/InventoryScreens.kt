@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.DriveFileMove
+import androidx.compose.material.icons.automirrored.outlined.ReceiptLong
 import androidx.compose.material.icons.automirrored.outlined.Undo
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.FilterAlt
@@ -249,6 +250,9 @@ private fun InventoryList() {
                         Tiles {
                             val basket = model.basketStatus
                             LinkRow(stringResource(R.string.shopping), icon = Icons.Outlined.ShoppingCart, value = if (basket.open) stringResource(R.string.in_the_basket, basket.count) else null) { sheet = InventorySheet.SHOPPING }
+                            LinkRow(
+                                stringResource(R.string.receipts), icon = Icons.AutoMirrored.Outlined.ReceiptLong, badge = shown.receipts.orEmpty().count { !it.isRead }, marked = navigator.marks("receipts"),
+                            ) { navigator.open("receipts") { ReceiptsScreen() } }
                             if (shown.waiting.isNotEmpty()) LinkRow(
                                 stringResource(R.string.to_put_away), icon = Icons.Outlined.MoveToInbox, badge = shown.waiting.size, marked = navigator.marks("waiting"),
                             ) { navigator.open("waiting") { PutAwayScreen() } }
@@ -553,6 +557,7 @@ fun StockItemScreen(id: String, places: List<StockPlace>) {
         Form {
             Section {
                 LotParts(lot, places)
+                StockText.price(lot)?.let { TextLine(it, secondary, MaterialTheme.typography.bodySmall) }
                 lot.estimateNote?.takeIf { lot.dateKind == StockDateKind.ESTIMATED }?.let { TextLine(it, secondary, MaterialTheme.typography.bodySmall) }
                 lot.note?.takeIf { it.isNotEmpty() }?.let { TextLine(it, style = MaterialTheme.typography.bodySmall) }
                 if (lot.unit == StockUnit.STAPLE) LevelRow(lot.level ?: StapleLevel.HAVE) { level -> model.scope.launch { change { model.api.changeStock(id, StockChange(level = level)) } } }
@@ -652,7 +657,7 @@ private fun ReadingRow(item: StockItem, confirm: () -> Unit, changed: (StockItem
 }
 
 @Composable
-private fun BusyRow(text: String) = TileRow {
+internal fun BusyRow(text: String) = TileRow {
     CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
     Text(text, color = secondary)
 }

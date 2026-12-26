@@ -84,8 +84,8 @@ import kotlinx.coroutines.withContext
 
 object Photos {
     /** A photo to send: turned upright, scaled to [maxSide] at most, JPEG. The server scales again; this keeps the upload small. */
-    fun prepared(data: ByteArray, maxSide: Int = 1600): Bytes? {
-        val bitmap = decode(data, maxSide) ?: return null
+    fun prepared(data: ByteArray, maxSide: Int = 1600, shorter: Int = maxSide): Bytes? {
+        val bitmap = decode(data, shorter) ?: return null
         val side = max(bitmap.width, bitmap.height)
         val orientation = runCatching {
             ExifInterface(data.inputStream()).getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL)
@@ -104,6 +104,17 @@ object Photos {
         val upright = Bitmap.createBitmap(bitmap, 0, 0, bitmap.width, bitmap.height, matrix, true)
         return Bytes(ByteArrayOutputStream().also { upright.compress(Bitmap.CompressFormat.JPEG, 85, it) }.toByteArray())
     }
+
+    /** The photo of a receipt or of a part of it: a long one keeps its width, so that its text can be read. */
+    fun receipt(data: ByteArray): Bytes? {
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeByteArray(data, 0, data.size, bounds)
+        if (bounds.outWidth <= 0) return null
+        val scale = (RECEIPT_WIDTH.toDouble() / minOf(bounds.outWidth, bounds.outHeight)).coerceAtMost(1.0)
+        return prepared(data, (max(bounds.outWidth, bounds.outHeight) * scale).roundToInt().coerceIn(1, 17_000), RECEIPT_WIDTH)
+    }
+
+    private const val RECEIPT_WIDTH = 1176
 
     /** The picture, read at a fraction of its size when it is much larger than [side] pixels. */
     fun decode(data: ByteArray, side: Int): Bitmap? {
@@ -260,7 +271,7 @@ fun DocumentStrip(documents: List<DocumentInput>, onRemove: (Int) -> Unit) {
  * send (JPEG, scaled); with [addDocuments] a copied PDF too.
  */
 @Composable
-fun photoMenu(multiple: Boolean = true, addDocuments: ((List<DocumentInput>) -> Unit)? = null, add: (List<Bytes>) -> Unit): () -> List<MenuItem> {
+fun photoMenu(multiple: Boolean = true, addDocuments: ((List<DocumentInput>) -> Unit)? = null, prepare: (ByteArray) -> Bytes? = { Photos.prepared(it) }, add: (List<Bytes>) -> Unit): () -> List<MenuItem> {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val give by rememberUpdatedState(add)
@@ -269,7 +280,7 @@ fun photoMenu(multiple: Boolean = true, addDocuments: ((List<DocumentInput>) -> 
 
     fun send(uris: List<Uri>) {
         scope.launch {
-            val photos = withContext(Dispatchers.IO) { uris.mapNotNull { uri -> Documents.bytes(context, uri)?.let { Photos.prepared(it) } } }
+            val photos = withContext(Dispatchers.IO) { uris.mapNotNull { uri -> Documents.bytes(context, uri)?.let(prepare) } }
             if (photos.isNotEmpty()) give(if (multiple) photos else photos.take(1))
         }
     }
@@ -278,7 +289,7 @@ fun photoMenu(multiple: Boolean = true, addDocuments: ((List<DocumentInput>) -> 
         val path = file ?: return@rememberLauncherForActivityResult
         file = null
         scope.launch {
-            val photo = withContext(Dispatchers.IO) { File(path).let { f -> (if (taken) Photos.prepared(f.readBytes()) else null).also { f.delete() } } }
+            val photo = withContext(Dispatchers.IO) { File(path).let { f -> (if (taken) prepare(f.readBytes()) else null).also { f.delete() } } }
             if (photo != null) give(listOf(photo))
         }
     }
@@ -324,9 +335,9 @@ fun mayUseCamera(context: Context): Boolean =
 
 /** A row that adds photos. */
 @Composable
-fun PhotoRow(title: String, multiple: Boolean = true, addDocuments: ((List<DocumentInput>) -> Unit)? = null, add: (List<Bytes>) -> Unit) {
+fun PhotoRow(title: String, multiple: Boolean = true, addDocuments: ((List<DocumentInput>) -> Unit)? = null, prepare: (ByteArray) -> Bytes? = { Photos.prepared(it) }, add: (List<Bytes>) -> Unit) {
     var open by remember { mutableStateOf(false) }
-    val items = photoMenu(multiple, addDocuments, add)
+    val items = photoMenu(multiple, addDocuments, prepare, add)
     Box {
         ActionRow(title, Icons.Outlined.PhotoCamera) { open = true }
         Menu(open, { open = false }, items)

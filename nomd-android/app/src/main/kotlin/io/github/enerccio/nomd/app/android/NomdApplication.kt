@@ -46,6 +46,7 @@ class NomdApplication : Application() {
                 scope.launch {
                     model.sendWaiting()
                     model.sendBasket()
+                    model.sendReceipts()
                 }
             }
         })

@@ -13,6 +13,7 @@ import io.github.enerccio.nomd.protocol.StockMoveKind
 import io.github.enerccio.nomd.protocol.StockPlace
 import io.github.enerccio.nomd.protocol.StockUnit
 import io.github.enerccio.nomd.protocol.StoragePlace
+import java.text.NumberFormat
 
 /** The words of the inventory. */
 object StockText {
@@ -60,6 +61,28 @@ object StockText {
     /** What an entry took: "75 g (Fridge)". */
     fun taken(stock: List<EntryStock>, food: FoodSummary): String = stock.joinToString(", ") { one ->
         (one.grams?.let { measure(it, food) } ?: count(one.amount, one.unit)) + " (" + (one.placeName ?: Texts.get(R.string.to_put_away)) + ")"
+    }
+
+    /** "1,234.50 CZK"; a whole number without decimals. */
+    fun money(value: Double, currency: String?): String {
+        val cents = Math.round(value * 100)
+        val digits = if (cents % 100 == 0L) 0 else 2
+        val number = NumberFormat.getNumberInstance().apply {
+            minimumFractionDigits = digits
+            maximumFractionDigits = digits
+        }.format(cents / 100.0)
+        return listOfNotNull(number, currency).joinToString(" ")
+    }
+
+    /** What it cost, as a receipt said it; null without a price. */
+    fun price(item: StockItem): String? {
+        val price = item.price ?: return null
+        return when (item.unit) {
+            StockUnit.STAPLE -> null
+            StockUnit.GRAMS -> Texts.get(R.string.price_per_100_g, money(price * 100, item.currency))
+            StockUnit.PIECE -> Texts.get(R.string.price_a_piece, money(price, item.currency))
+            else -> Texts.get(R.string.price_a_package, money(price, item.currency))
+        }
     }
 
     /** A place's name; the one of new food has none of its own. */

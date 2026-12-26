@@ -82,12 +82,13 @@ fun Root(model: AppModel, health: HealthConnect, reminders: StockNotifications) 
                     model.sendWaiting()
                 }
             }
-            // scans and photos waiting: tried again every half a minute while the app is open
-            val basketWaits = model.basketStatus.waiting > 0
+            // scans, photos and receipts waiting: tried again every half a minute while the app is open
+            val basketWaits = model.basketStatus.waiting > 0 || model.receiptStatus.waiting
             LaunchedEffect(basketWaits, model.signedIn) {
                 while (basketWaits) {
                     delay(30_000)
                     model.sendBasket()
+                    model.sendReceipts()
                 }
             }
             LaunchedEffect(model.signedIn) {
@@ -100,6 +101,7 @@ fun Root(model: AppModel, health: HealthConnect, reminders: StockNotifications) 
                 val back = if (!model.signedIn) null else model.scope.launch {
                     model.sendWaiting()
                     model.sendBasket()
+                    model.sendReceipts()
                     model.lookAtInventory()
                     model.countOffers()
                     health.syncIfDue()

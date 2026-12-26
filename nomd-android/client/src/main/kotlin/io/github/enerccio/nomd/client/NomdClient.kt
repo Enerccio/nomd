@@ -415,6 +415,41 @@ class NomdClient(
     internal suspend fun deliver(method: String, path: String, body: ByteArray?, timeout: Long): ByteArray =
         withContext(confined) { authorized(method, path, body, timeout) }
 
+    // ---------------------------------------------------------------- receipts
+
+    /** The receipts, the latest first (without their lines). */
+    suspend fun receipts(): List<Receipt> = get("/receipts")
+
+    /** A receipt with its lines and what confirming it does. */
+    suspend fun receipt(id: String): Receipt = get("/receipts/" + escaped(id))
+
+    /** Corrects what a draft says of the shop and the purchase. */
+    suspend fun changeReceipt(id: String, change: ReceiptChange): Receipt = call("PUT", "/receipts/" + escaped(id), change)
+
+    /** Corrects a line of a draft. */
+    suspend fun changeReceipt(id: String, line: Int, change: ReceiptLineChange): Receipt = call("PUT", "/receipts/" + escaped(id) + "/lines/" + line, change)
+
+    /** Has a receipt read again; its corrections are lost. */
+    suspend fun readReceipt(id: String): Receipt = call("POST", "/receipts/" + escaped(id) + "/read", ReceiptConfirm())
+
+    /** Confirms a draft; [again]: also when it was confirmed before. */
+    suspend fun confirmReceipt(id: String, again: Boolean): Receipt = call("POST", "/receipts/" + escaped(id) + "/confirm", ReceiptConfirm(again))
+
+    /** Removes a receipt with its files; the food it brought stays. */
+    suspend fun removeReceipt(id: String) = done("DELETE", "/receipts/" + escaped(id))
+
+    /** A photo of a receipt or its PDF, null when it is gone. */
+    suspend fun receiptFile(id: String, file: String): ByteArray? = image("/receipts/" + escaped(id) + "/files/" + escaped(file))
+
+    /** Removes the photos or the PDF of a receipt; what was read stays. */
+    suspend fun removeReceiptFiles(id: String): Receipt = call("DELETE", "/receipts/" + escaped(id) + "/files", NONE)
+
+    /** The foods remembered for the texts of the shops' receipts. */
+    suspend fun receiptTexts(): List<ReceiptText> = get("/receipts/links")
+
+    /** Forgets the food of a shop's text. */
+    suspend fun forgetReceiptText(id: String) = done("DELETE", "/receipts/links/" + escaped(id))
+
     // ---------------------------------------------------------------- storage
 
     /** The stored recipes: what is in the fridge and the freezer. */
