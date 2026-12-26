@@ -178,7 +178,7 @@ struct InventoryView: View {
     }
 
     enum Sheet: String, Identifiable {
-        case add, places, settings, eat, cook, list
+        case add, places, settings, eat, cook, planner, list
         var id: String { rawValue }
     }
 
@@ -229,6 +229,7 @@ struct InventoryView: View {
                 Section {
                     Button { sheet = .eat } label: { Label("What should I eat?", systemImage: "fork.knife.circle") }
                     Button { sheet = .cook } label: { Label("What can I cook?", systemImage: "frying.pan") }
+                    Button { sheet = .planner } label: { Label("Cooking planner", systemImage: "sparkles") }
                 }
                 .disabled(inventory == nil)
                 if let inventory {
@@ -299,6 +300,7 @@ struct InventoryView: View {
                 case .settings: StockSettingsView()
                 case .eat: EatView(day: inventory?.today ?? Days.local(Date()), today: inventory?.today, groups: nil)
                 case .cook: CookView()
+                case .planner: PlannerView()
                 case .list: ShoppingListView()
                 }
             }

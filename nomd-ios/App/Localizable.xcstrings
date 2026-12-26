@@ -316,6 +316,58 @@
         }
       }
     },
+    "%@ left of the day's budget after it" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "potom zbývá z denního limitu %@"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "danach bleiben %@ vom Tagesbudget"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "después quedan %@ del presupuesto del día"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "reste %@ du budget du jour ensuite"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "dopo restano %@ del budget del giorno"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "食べたあとの一日の残り: %@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "먹은 뒤 하루 예산 %@ 남음"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "potom zostáva z denného limitu %@"
+          }
+        }
+      }
+    },
     "%@ ml logged + %@ ml in food and drinks" : {
       "localizations" : {
         "cs" : {
@@ -572,6 +624,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ nad rozpočet"
+          }
+        }
+      }
+    },
+    "%@ over the day's budget" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ nad denní limit"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ über dem Tagesbudget"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ por encima del presupuesto del día"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ au-delà du budget du jour"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ oltre il budget del giorno"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一日の予算を%@超過"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "하루 예산을 %@ 초과"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ nad denný limit"
           }
         }
       }
@@ -1726,6 +1830,58 @@
         }
       }
     },
+    "1 portion" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 porce"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 Portion"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 porción"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 portion"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 porzione"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1人分"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1인분"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 porcia"
+          }
+        }
+      }
+    },
     "2 weeks" : {
       "localizations" : {
         "cs" : {
@@ -1826,6 +1982,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "3 mesiace"
+          }
+        }
+      }
+    },
+    "A changed copy of your recipe %@" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Změněná kopie vašeho receptu %@"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine geänderte Kopie Ihres Rezepts %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una copia modificada de su receta %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une copie modifiée de votre recette %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una copia modificata della tua ricetta %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ご自身のレシピ「%@」を変更したコピー"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내 레시피 %@의 변경된 사본"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zmenená kópia vášho receptu %@"
           }
         }
       }
@@ -5262,6 +5470,58 @@
         }
       }
     },
+    "Ask again" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeptat se znovu"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erneut fragen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preguntar de nuevo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Redemander"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chiedi di nuovo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "もう一度聞く"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다시 묻기"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opýtať sa znova"
+          }
+        }
+      }
+    },
     "Ask anything about your diary: what you ate this week, which nutrients are low, what to eat tonight." : {
       "localizations" : {
         "cs" : {
@@ -8232,6 +8492,58 @@
         }
       }
     },
+    "Cooking planner" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plánovač vaření"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kochplaner"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Planificador de cocina"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Planificateur de cuisine"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pianificatore di cucina"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "料理プランナー"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "요리 플래너"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plánovač varenia"
+          }
+        }
+      }
+    },
     "Copy" : {
       "localizations" : {
         "cs" : {
@@ -10052,6 +10364,58 @@
         }
       }
     },
+    "Delete this conversation? What you confirmed in it stays." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Smazat tuto konverzaci? Co jste v ní potvrdili, zůstane."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Gespräch löschen? Was Sie darin bestätigt haben, bleibt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Eliminar esta conversación? Lo que confirmó en ella se conserva."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer cette conversation ? Ce que vous y avez confirmé reste."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminare questa conversazione? Ciò che hai confermato resta."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この会話を削除しますか?確認した内容は残ります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 대화를 삭제할까요? 확인한 내용은 남습니다."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zmazať tento rozhovor? Čo ste v ňom potvrdili, zostane."
+          }
+        }
+      }
+    },
     "Deposit" : {
       "localizations" : {
         "cs" : {
@@ -10780,6 +11144,58 @@
         }
       }
     },
+    "Earlier conversations" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Předchozí konverzace"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frühere Gespräche"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conversaciones anteriores"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conversations précédentes"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conversazioni precedenti"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "以前の会話"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이전 대화"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Predchádzajúce rozhovory"
+          }
+        }
+      }
+    },
     "Eat soon" : {
       "localizations" : {
         "cs" : {
@@ -11404,6 +11820,58 @@
         }
       }
     },
+    "Instead of %@" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Místo: %@"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Statt: %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En lugar de %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Au lieu de : %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Al posto di: %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@の代わり"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 대신"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Namiesto: %@"
+          }
+        }
+      }
+    },
     "It completes your shopping: what you scanned gets its price, only what is missing is added." : {
       "localizations" : {
         "cs" : {
@@ -11504,6 +11972,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bola zmazaná, takže zmeny nemožno uložiť."
+          }
+        }
+      }
+    },
+    "Keep the original" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ponechat původní"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Original behalten"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantener el original"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Garder l'original"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tieni l'originale"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "元のままにする"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "원래대로"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ponechať pôvodné"
           }
         }
       }
@@ -11976,6 +12496,58 @@
         }
       }
     },
+    "New conversation" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nová konverzace"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neues Gespräch"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nueva conversación"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nouvelle conversation"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nuova conversazione"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新しい会話"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "새 대화"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nový rozhovor"
+          }
+        }
+      }
+    },
     "No connection. A new receipt is kept on this phone and sent when the server can be reached." : {
       "localizations" : {
         "cs" : {
@@ -12128,6 +12700,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bez potraviny, len názov"
+          }
+        }
+      }
+    },
+    "No model to ask: add one in AI providers, or choose your default model in Settings." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Není koho se zeptat: přidejte model v Poskytovatelích AI, nebo vyberte výchozí model v Nastavení."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kein Modell zum Fragen: Füge eines unter KI-Anbieter hinzu oder wähle dein Standardmodell in den Einstellungen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay ningún modelo al que preguntar: añade uno en Proveedores de IA o elige tu modelo predeterminado en Ajustes."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun modèle à interroger : ajoutez-en un dans Fournisseurs d'IA, ou choisissez votre modèle par défaut dans Paramètres."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessun modello a cui chiedere: aggiungine uno in Provider di IA, oppure scegli il modello predefinito in Impostazioni."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "問い合わせるモデルがありません。AIプロバイダーで追加するか、設定でデフォルトのモデルを選択してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "질문할 모델이 없습니다. AI 제공자에서 모델을 추가하거나 설정에서 기본 모델을 선택하세요."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie je koho sa opýtať: pridajte model v Poskytovateľoch inferencie alebo vyberte predvolený model v Nastaveniach."
           }
         }
       }
@@ -13276,6 +13900,58 @@
         }
       }
     },
+    "Open the recipe" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otevřít recept"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rezept öffnen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir la receta"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrir la recette"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apri la ricetta"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "レシピを開く"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "레시피 열기"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otvoriť recept"
+          }
+        }
+      }
+    },
     "Part %lld" : {
       "localizations" : {
         "cs" : {
@@ -14160,6 +14836,58 @@
         }
       }
     },
+    "Salisbury steaks, something Mexican for four, use up the chicken…" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salisburské steaky, něco mexického pro čtyři, spotřebovat kuře…"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salisbury-Steaks, etwas Mexikanisches für vier, das Hähnchen aufbrauchen…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filetes Salisbury, algo mexicano para cuatro, gastar el pollo…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Steaks Salisbury, un plat mexicain pour quatre, finir le poulet…"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salisbury steak, qualcosa di messicano per quattro, finire il pollo…"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ソールズベリーステーキ、4人分のメキシコ料理、鶏肉を使い切る…"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "솔즈베리 스테이크, 4인분 멕시코 요리, 닭고기 다 쓰기…"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salisburské steaky, niečo mexické pre štyroch, minúť kura…"
+          }
+        }
+      }
+    },
     "Save and evaluate" : {
       "localizations" : {
         "cs" : {
@@ -14260,6 +14988,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ušetriť kalórie"
+          }
+        }
+      }
+    },
+    "Saved in your recipes." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uloženo ve vašich receptech."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Ihren Rezepten gespeichert."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardada en sus recetas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistrée dans vos recettes."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salvata nelle tue ricette."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "レシピに保存しました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내 레시피에 저장했습니다."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uložené vo vašich receptoch."
           }
         }
       }
@@ -15092,6 +15872,110 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Niečo iné"
+          }
+        }
+      }
+    },
+    "Steps" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Postup"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zubereitung"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pasos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Étapes"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Procedimento"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "作り方"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "조리 순서"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Postup"
+          }
+        }
+      }
+    },
+    "Stop" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zastavit"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stopp"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Detener"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arrêter"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ferma"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "停止"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "중지"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zastaviť"
           }
         }
       }
@@ -33152,6 +34036,58 @@
         }
       }
     },
+    "The recipe's page" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stránka receptu"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seite des Rezepts"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Página de la receta"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Page de la recette"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pagina della ricetta"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "レシピのページ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "레시피 페이지"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stránka receptu"
+          }
+        }
+      }
+    },
     "The scale shows" : {
       "localizations" : {
         "cs" : {
@@ -33564,6 +34500,110 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Trend vyhladzuje denné váženia: každý deň sa posunie o desatinu cesty k hodnote dňa. Denná energia podľa trendu je to, čo ste zjedli v dokončených dňoch posledných štyroch týždňov, mínus energia, ktorej zodpovedá zmena trendu (asi 7 700 kcal na kilogram)."
+          }
+        }
+      }
+    },
+    "The web search is not available to you, so the planner knows only your own recipes and one you paste here." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vyhledávání na webu nemáte k dispozici, plánovač proto zná jen vaše recepty a recept, který sem vložíte."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Websuche steht Ihnen nicht zur Verfügung, daher kennt der Planer nur Ihre eigenen Rezepte und eines, das Sie hier einfügen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La búsqueda web no está disponible para usted: el planificador solo conoce sus recetas y la que pegue aquí."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La recherche web ne vous est pas ouverte : le planificateur ne connaît que vos recettes et celle que vous collez ici."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La ricerca web non è disponibile per te: il pianificatore conosce solo le tue ricette e quella che incolli qui."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ウェブ検索を利用できないため、プランナーが使えるのはご自身のレシピとここに貼り付けたレシピだけです。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "웹 검색을 사용할 수 없어 플래너는 내 레시피와 여기에 붙여 넣은 레시피만 알고 있습니다."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hľadanie na webe nemáte k dispozícii, plánovač preto pozná len vaše recepty a recept, ktorý sem vložíte."
+          }
+        }
+      }
+    },
+    "This has no answer yet." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na tohle ještě není odpověď."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Darauf gibt es noch keine Antwort."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esto aún no tiene respuesta."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas encore de réponse à ceci."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non c'è ancora risposta."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "まだ回答がありません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아직 답이 없습니다."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na toto ešte nie je odpoveď."
           }
         }
       }
@@ -35232,6 +36272,58 @@
         }
       }
     },
+    "Use %@ as the recipe has it, not %@." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Použij %1$@ jako v receptu, ne %2$@."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nimm %1$@ wie im Rezept, nicht %2$@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usa %1$@ como en la receta, no %2$@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utilise %1$@ comme dans la recette, pas %2$@."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usa %1$@ come nella ricetta, non %2$@."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$@ではなく、レシピどおり%1$@を使ってください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$@ 말고 레시피대로 %1$@ 사용해 줘."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Použi %1$@ ako v recepte, nie %2$@."
+          }
+        }
+      }
+    },
     "Use by" : {
       "localizations" : {
         "cs" : {
@@ -36636,6 +37728,58 @@
         }
       }
     },
+    "What do you want to cook? Name a dish, a wish, or what to use up. The planner finds a real recipe, compares it with what is at home, and proposes what to buy. Nothing is saved until you confirm." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Co chcete vařit? Napište jídlo, přání, nebo co je třeba spotřebovat. Plánovač najde skutečný recept, porovná ho s tím, co máte doma, a navrhne, co koupit. Nic se neuloží, dokud to nepotvrdíte."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Was möchten Sie kochen? Nennen Sie ein Gericht, einen Wunsch oder was aufgebraucht werden soll. Der Planer findet ein echtes Rezept, vergleicht es mit Ihrem Vorrat und schlägt vor, was zu kaufen ist. Gespeichert wird erst, wenn Sie bestätigen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Qué quiere cocinar? Diga un plato, un deseo o lo que hay que gastar. El planificador encuentra una receta real, la compara con lo que tiene en casa y propone qué comprar. No se guarda nada hasta que lo confirme."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Que voulez-vous cuisiner ? Indiquez un plat, une envie ou ce qu'il faut finir. Le planificateur trouve une vraie recette, la compare à ce que vous avez et propose quoi acheter. Rien n'est enregistré avant votre confirmation."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cosa vuoi cucinare? Indica un piatto, un desiderio o cosa finire. Il pianificatore trova una ricetta vera, la confronta con ciò che hai in casa e propone cosa comprare. Nulla viene salvato finché non confermi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "何を作りますか?料理名、希望、使い切りたいものを書いてください。プランナーが実在のレシピを探し、家にあるものと比べて買うものを提案します。確認するまで何も保存されません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "무엇을 요리할까요? 요리 이름, 바라는 것, 다 써야 할 재료를 적어 주세요. 플래너가 실제 레시피를 찾아 집에 있는 것과 비교하고 살 것을 제안합니다. 확인하기 전에는 아무것도 저장되지 않습니다."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Čo chcete variť? Napíšte jedlo, prianie, alebo čo treba minúť. Plánovač nájde skutočný recept, porovná ho s tým, čo máte doma, a navrhne, čo kúpiť. Nič sa neuloží, kým to nepotvrdíte."
+          }
+        }
+      }
+    },
     "What happened to it" : {
       "localizations" : {
         "cs" : {
@@ -36896,6 +38040,58 @@
         }
       }
     },
+    "What shops there do not have is replaced, and you are told. It is the country of your settings." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Co tam v obchodech nemají, se nahradí a dozvíte se to. Je to země z vašeho nastavení."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Was es dort nicht gibt, wird ersetzt, und es wird Ihnen gesagt. Es ist das Land Ihrer Einstellungen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo que no hay allí en las tiendas se sustituye, y se le avisa. Es el país de sus ajustes."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce que les magasins n'ont pas là-bas est remplacé, et on vous le dit. C'est le pays de vos réglages."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ciò che lì i negozi non hanno viene sostituito, e ti viene detto. È il paese delle tue impostazioni."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "そこの店にないものは置き換え、その旨をお知らせします。設定の国と同じものです。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "그곳 가게에 없는 것은 바꾸고 알려 드립니다. 설정의 국가와 같습니다."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Čo tam v obchodoch nemajú, sa nahradí a dozviete sa to. Je to krajina z vašich nastavení."
+          }
+        }
+      }
+    },
     "What should I eat?" : {
       "localizations" : {
         "cs" : {
@@ -37100,6 +38296,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kedy"
+          }
+        }
+      }
+    },
+    "Where do you shop?" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kde nakupujete?"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wo kaufen Sie ein?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Dónde compra?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Où faites-vous vos courses ?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dove fai la spesa?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "どこで買い物をしますか?"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "어디에서 장을 보나요?"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kde nakupujete?"
           }
         }
       }
@@ -37572,6 +38820,58 @@
         }
       }
     },
+    "Without nutrient values, not counted: %@" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bez výživových hodnot, nezapočítáno: %@"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ohne Nährwerte, nicht mitgezählt: %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin valores nutricionales, no contado: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sans valeurs nutritives, non compté : %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Senza valori nutrizionali, non contato: %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "栄養価がなく計算に含まれないもの: %@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "영양 정보가 없어 계산에 빠진 것: %@"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bez výživových hodnôt, nezapočítané: %@"
+          }
+        }
+      }
+    },
     "Without photos" : {
       "localizations" : {
         "cs" : {
@@ -37984,6 +39284,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Napíšte, čo ste jedli, alebo pridajte fotky taniera, obalu či váhy. Nič sa nezaznamená, kým návrh nezaznamenáte."
+          }
+        }
+      }
+    },
+    "Written by the language model, not taken from a published recipe." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Napsal jazykový model, není převzat z publikovaného receptu."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vom Sprachmodell geschrieben, nicht aus einem veröffentlichten Rezept."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escrita por el modelo de lenguaje, no tomada de una receta publicada."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Écrite par le modèle de langage, pas tirée d'une recette publiée."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scritta dal modello linguistico, non presa da una ricetta pubblicata."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "言語モデルが書いたもので、公開されたレシピではありません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "언어 모델이 쓴 것으로, 공개된 레시피가 아닙니다."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Napísal jazykový model, nie je prevzatý z publikovaného receptu."
           }
         }
       }
@@ -38764,6 +40116,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Váš názor: %@"
+          }
+        }
+      }
+    },
+    "Your own recipe" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Váš vlastní recept"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ihr eigenes Rezept"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Su propia receta"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre propre recette"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tua ricetta"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ご自身のレシピ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내 레시피"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Váš vlastný recept"
           }
         }
       }

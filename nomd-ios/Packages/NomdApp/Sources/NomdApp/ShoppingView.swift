@@ -130,7 +130,7 @@ struct ShoppingView: View {
                 HStack {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(line.title).font(.headline).lineLimit(2)
-                        line.stateText.font(.caption).foregroundStyle(.secondary)
+                        line.stateText?.font(.caption).foregroundStyle(.secondary)
                     }
                     Spacer()
                     Text(line.amountText).font(.title3.bold()).monospacedDigit()
@@ -213,7 +213,9 @@ struct ShoppingView: View {
                         if let food = line.food, food.hasPhoto { ServerPhoto(source: .foodSmall(food.id), size: 36) }
                         VStack(alignment: .leading, spacing: 2) {
                             Text(line.title).lineLimit(2)
-                            line.stateText.font(.caption).foregroundStyle(line.wantsPhotos && line.photos.isEmpty ? .orange : .secondary)
+                            if let state = line.stateText {
+                                state.font(.caption).foregroundStyle(line.wantsPhotos && line.photos.isEmpty ? .orange : .secondary)
+                            }
                         }
                         Spacer()
                         if line.wantsPhotos {
@@ -268,12 +270,15 @@ extension BasketLine {
         byWeight ? Format.grams(amount) : Format.number(amount)
     }
 
-    @MainActor var stateText: Text {
+    /// How far a line is looked up, else the product's brand and size, if any is known.
+    @MainActor var stateText: Text? {
         switch state {
-        case .sending: Text("Not looked up yet")
-        case .unknown: photos.isEmpty ? Text("Nobody knows this barcode") : Text("Photos kept")
-        case .unreachable: Text("Open Food Facts cannot be asked now.")
-        case .known: Text([food?.brand, size.map { StockText.measure($0, food) }].compactMap { $0 }.joined(separator: " · "))
+        case .sending: return Text("Not looked up yet")
+        case .unknown: return photos.isEmpty ? Text("Nobody knows this barcode") : Text("Photos kept")
+        case .unreachable: return Text("Open Food Facts cannot be asked now.")
+        case .known:
+            let about = [food?.brand, size.map { StockText.measure($0, food) }].compactMap { $0 }
+            return about.isEmpty ? nil : Text(about.joined(separator: " · "))
         }
     }
 }

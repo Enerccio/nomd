@@ -45,6 +45,8 @@ struct ShoppingListView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var adding = false
     @State private var picking = false
+    @State private var talking = false
+    @State private var finishing = false
     @State private var editing: ShoppingItem?
     @State private var planning: FoodSummary?
 
@@ -67,7 +69,13 @@ struct ShoppingListView: View {
                         Button { adding = true } label: { Label("Add", systemImage: "plus") }
                     } header: { Text("To buy") }
                     if !status.ticked.isEmpty {
-                        Section("In the basket") { ForEach(status.ticked) { ShoppingRow(row: $0) } }
+                        Section("In the basket") {
+                            ForEach(status.ticked) { ShoppingRow(row: $0) }
+                            Button { finishing = true } label: { Label("Shopping done", systemImage: "basket") }
+                                .confirmationDialog("The \(status.count) in the basket then wait to be put away.", isPresented: $finishing, titleVisibility: .visible) {
+                                    Button("Shopping done") { Task { await model.basket?.done(); model.sendBasket() } }
+                                }
+                        }
                     }
                     if !list.offers.isEmpty {
                         Section("Ran out or runs low") { ForEach(list.offers, id: \.self) { offer($0) } }
@@ -75,6 +83,7 @@ struct ShoppingListView: View {
                     Section("To cook") {
                         ForEach(list.plans) { PlanRow(plan: $0, named: true) { await model.basket?.refresh() } }
                         Button { picking = true } label: { Label("Plan to cook", systemImage: "calendar.badge.plus") }
+                        Button { talking = true } label: { Label("Cooking planner", systemImage: "sparkles") }
                     }
                 }
             }
@@ -95,6 +104,7 @@ struct ShoppingListView: View {
             .task(id: model.inventoryVersion) { await model.basket?.refresh() }
             .sheet(isPresented: $adding) { ShoppingItemView(row: nil) }
             .sheet(item: $editing) { ShoppingItemView(row: $0) }
+            .sheet(isPresented: $talking, onDismiss: { Task { await model.basket?.refresh() } }) { PlannerView() }
             .sheet(isPresented: $picking) { RecipePicker { planning = $0 } }
             .sheet(item: $planning) { recipe in
                 PlanView(recipe: recipe.id, name: recipe.name, amount: 1, portion: nil) { await model.basket?.refresh() }
@@ -302,6 +312,7 @@ struct PlanRow: View {
     @State private var key = UUID().uuidString
     @State private var changing = false
     @State private var cancelling = false
+    @State private var reading = false
 
     var body: some View {
         HStack {
@@ -311,12 +322,13 @@ struct PlanRow: View {
                 if plan.past {
                     Text("Its day is over: it reserves nothing until you move it").font(.caption).foregroundStyle(.orange)
                 } else if !plan.missing.isEmpty {
-                    Text("Missing: \(plan.missing.map(\.name).joined(separator: ", "))").font(.caption).foregroundStyle(.secondary)
+                    Text("Missing: \(plan.missing.map(\.name).joined(separator: ", "))").font(.caption).foregroundStyle(.secondary).lineLimit(2)
                 }
             }
             Spacer()
             AsyncButton("Cooked") { await cooked() }.buttonStyle(.bordered)
             Menu {
+                if named { Button { reading = true } label: { Label("Open the recipe", systemImage: "book") } }
                 Button { changing = true } label: { Label("Change", systemImage: "pencil") }
                 Button(role: .destructive) { cancelling = true } label: { Label("Cancel the plan", systemImage: "calendar.badge.minus") }
             } label: {
@@ -326,6 +338,12 @@ struct PlanRow: View {
         }
         .sheet(isPresented: $changing) {
             PlanView(recipe: plan.recipe.id, name: plan.recipe.name, amount: plan.amount, portion: plan.portion, plan: plan, done: changed)
+        }
+        .sheet(isPresented: $reading, onDismiss: { Task { await changed() } }) {
+            NomdNavigation {
+                FoodDetailView(id: plan.recipe.id)
+                    .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close") { reading = false } } }
+            }
         }
         .confirmationDialog("Cancel this plan? What it reserved is free again, and what it put on the shopping list goes from it.",
                             isPresented: $cancelling, titleVisibility: .visible) {

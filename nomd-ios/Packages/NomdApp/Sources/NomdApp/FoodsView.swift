@@ -21,7 +21,7 @@ struct FoodsView: View {
     @AppStorage("sort.supplements") private var supplementSort = FoodOrder(.name).stored
 
     enum Sheet: String, Identifiable {
-        case food, supplement, recipe, photos, search, advanced, finder
+        case food, supplement, recipe, photos, search, advanced, finder, planner
         var id: String { rawValue }
     }
 
@@ -96,6 +96,7 @@ struct FoodsView: View {
                         Button { sheet = .recipe } label: { Label("New recipe", systemImage: "frying.pan") }
                         Button { sheet = .supplement } label: { Label("New supplement", systemImage: "pills") }
                         Button { sheet = .photos } label: { Label("Foods from label photos", systemImage: "camera.viewfinder") }
+                        Button { sheet = .planner } label: { Label("Cooking planner", systemImage: "sparkles") }
                     } label: {
                         Image(systemName: "plus")
                     }
@@ -114,6 +115,7 @@ struct FoodsView: View {
                 case .supplement: FoodEditorView(food: nil, kind: .supplement)
                 case .recipe: RecipeEditorView(recipe: nil)
                 case .photos: FoodsFromPhotosView()
+                case .planner: PlannerView()
                 case .search: FoodBrowserView()
                 case .advanced: FoodAdvancedSearchView(kind: kind)
                 case .finder: FoodFinderView(kind: kind)
@@ -246,6 +248,18 @@ struct FoodDetailView: View {
     @State private var confirmRevert = false
     @State private var confirmDelete = false
 
+    /// What is written about the food, a recipe's steps, and the page a recipe was read from.
+    @ViewBuilder private func notes(_ food: Food) -> some View {
+        if let notes = food.notes, !notes.isEmpty {
+            Section("Notes") { Text(notes) }
+        }
+        if food.kind == .recipe, let page = food.sourceUrl, page.hasPrefix("http"), let url = URL(string: page) {
+            Section {
+                LabeledContent("The recipe's page") { Link(siteName(page), destination: url) }
+            }
+        }
+    }
+
     var body: some View {
         List {
             if let food {
@@ -319,6 +333,7 @@ struct FoodDetailView: View {
                         }
                     }
                 }
+                if food.kind == .recipe { notes(food) }   // the steps, where one cooks from them
                 if food.kind == .recipe && food.own {
                     RecipeAtHomeSection(recipe: food) { await load() }
                     StorageSection(recipe: food.id, storage: Binding(get: { self.food?.storage },
@@ -352,9 +367,7 @@ struct FoodDetailView: View {
                         Text("The carbohydrates are a European label's, without fiber, and the fiber is unknown, so they fall short of the total by it. Enter the fiber: it is added to them.")
                     }
                 }
-                if let notes = food.notes, !notes.isEmpty {
-                    Section("Notes") { Text(notes) }
-                }
+                if food.kind != .recipe { notes(food) }
                 if !food.barcodes.isEmpty {
                     Section("Barcodes") { Text(food.barcodes.joined(separator: ", ")).font(.callout.monospaced()) }
                 }

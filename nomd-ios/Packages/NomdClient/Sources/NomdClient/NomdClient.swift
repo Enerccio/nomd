@@ -907,6 +907,49 @@ public actor NomdClient {
         try await get("/inventory/cookable")
     }
 
+    // MARK: the cooking planner: the model answers in the background, the conversation is read again while it is working
+
+    /// The conversations kept, and what the planner can use.
+    public func planner() async throws -> PlannerHome {
+        try await get("/assistant/planner")
+    }
+
+    public func plannerChat(_ chat: String) async throws -> PlannerChat {
+        try await get("/assistant/planner/" + escaped(chat))
+    }
+
+    /// Begins the conversation `chat` (the app's own new id).
+    public func beginPlanner(_ chat: String, _ text: String) async throws -> PlannerChat {
+        try await call("POST", "/assistant/planner", body: PlannerMessage(id: chat, text: text))
+    }
+
+    /// Says something in a conversation; without words the last message is asked again.
+    public func sayToPlanner(_ chat: String, _ text: String?) async throws -> PlannerChat {
+        try await call("POST", "/assistant/planner/" + escaped(chat), body: PlannerMessage(text: text))
+    }
+
+    public func stopPlanner(_ chat: String) async throws -> PlannerChat {
+        try await call("POST", "/assistant/planner/" + escaped(chat) + "/stop", body: EmptyBody?.none)
+    }
+
+    /// Forgets a conversation; what was confirmed in it stays.
+    public func forgetPlannerChat(_ chat: String) async throws {
+        let _: Done = try await call("DELETE", "/assistant/planner/" + escaped(chat), body: EmptyBody?.none)
+    }
+
+    public func changeDish(_ chat: String, _ dish: Int, _ change: PlannerDishChange) async throws -> PlannerChat {
+        try await call("PUT", "/assistant/planner/" + escaped(chat) + "/dishes/\(dish)", body: change)
+    }
+
+    public func dropDish(_ chat: String, _ dish: Int) async throws -> PlannerChat {
+        try await call("DELETE", "/assistant/planner/" + escaped(chat) + "/dishes/\(dish)", body: EmptyBody?.none)
+    }
+
+    /// Saves the dish's recipe, plans it and lets the shopping list follow, all of it or nothing; sent again it does nothing more.
+    public func confirmDish(_ chat: String, _ dish: Int, _ confirm: PlannerConfirm) async throws -> PlannerChat {
+        try await call("POST", "/assistant/planner/" + escaped(chat) + "/dishes/\(dish)/confirm", body: confirm)
+    }
+
     /// Does the changes of the inventory the user confirmed, all of them or none.
     public func confirm(_ proposals: [StockProposal]) async throws -> [StockItem] {
         try await turn("/inventory/proposals", body: StockProposals(proposals: proposals.map(\.input)))

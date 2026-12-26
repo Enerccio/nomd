@@ -45,6 +45,8 @@ private struct IngredientLine: View {
             Spacer()
             have.font(.caption).multilineTextAlignment(.trailing)
         }
+        // under the whole row: the label at its end would begin the line there
+        .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
     }
 
     @ViewBuilder private var have: some View {

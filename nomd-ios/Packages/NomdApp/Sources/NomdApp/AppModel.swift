@@ -468,6 +468,14 @@ public final class AppModel {
         }
     }
 
+    /// What `work` reads, `nil` with its error shown when it fails.
+    func reading<Value>(_ work: () async throws -> Value) async -> Value? {
+        do { return try await work() } catch {
+            if !(error is CancellationError) { report(error) }
+            return nil
+        }
+    }
+
     public func report(_ error: Error) {
         // a call given up (the screen closed, the words of a search changed) is no error
         if error is CancellationError || error is OfflineQueued || (error as? URLError)?.code == .cancelled { return }

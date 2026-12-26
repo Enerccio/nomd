@@ -32,6 +32,8 @@ struct ChatPanel<Extra: View>: View {
     var photos = true
     /// Keeps the text written and not sent under this key, so it outlives the app being stopped.
     var draftKey: String?
+    /// Off while nothing can be said.
+    var enabled = true
     let send: (String, [Data], [DocumentInput]) async -> Void
     @ViewBuilder let extra: () -> Extra
     @State private var text = ""
@@ -105,7 +107,7 @@ struct ChatPanel<Extra: View>: View {
                     } label: {
                         Image(systemName: "arrow.up.circle.fill").font(.title2)
                     }
-                    .disabled(sending || text.trimmingCharacters(in: .whitespaces).isEmpty && attached.isEmpty && documents.isEmpty)
+                    .disabled(!enabled || sending || text.trimmingCharacters(in: .whitespaces).isEmpty && attached.isEmpty && documents.isEmpty)
                     .accessibilityLabel("Send")
                 }
             }

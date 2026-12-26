@@ -245,3 +245,4 @@ is unverified, whatever wrote it.
 | `4ef7317` |  | `claude-opus-5-6` | yes (auto) |
 | `ec127a9` |  | `claude-opus-5-6` | yes (auto) |
 | `403d100` |  | `claude-opus-5-6` | yes (auto) |
+| `c3aab56` |  | `claude-opus-5-6` | yes (auto) |
