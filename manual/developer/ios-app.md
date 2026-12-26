@@ -111,6 +111,10 @@ with a key of its own, so it may be sent again until it is answered. A call that
 `ShoppingView` shows `LiveScanner` (`Capture.swift`: `DataScannerViewController`, which also takes the photos with `capturePhoto`). A code counts once while it stays in sight. The Simulator has no scanner:
 there the view has a field for the code and takes photos from the library.
 
+The ticks of the shopping list are calls of the same queue (`tick`, `untick`), so they keep their order among the scans. The list read last is kept in `basket.json`, and `BasketStatus.list` is it with the waiting calls done to it: a
+tick, a scan of a barcode in a row's `barcodes`, *Done* and *Drop*. After sending, the list and the trip are read again. `ShoppingListViews.swift` has the list, a row, the plans (`PlanRow`, `PlanView`) and `WhichInBasketView`; changes other than
+ticks go straight to the server and hand their answer to `listed`.
+
 ### Receipts
 
 `ReceiptQueue.swift` keeps a new receipt (its files and a key, in Application Support, a folder per server) until the server has it: `add`, `send` (one after another; no connection, 401, 408, 429 or a 5xx leaves it for the next

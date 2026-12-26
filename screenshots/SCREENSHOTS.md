@@ -108,7 +108,7 @@ a running server is not consistent. `restore.sh 00-empty` gives an empty data fo
 Every flow starts a fresh browser (1920x932, light), logs in and works through the real UI. Pictures are written to
 `out/<name>.png`; names starting with `_` are scratch files (`_fail-<name>.png` is the page at a failure). The text of the
 build under the login button, tooltips and toasts are hidden. `shoot-llm` changes data (it keeps an evaluation and creates
-foods), so `shoot-all.sh` runs it on a fresh copy of `06-users`, and `shoot-receipts` (a trip and a draft) and `shoot-cooking` (it picks a food, cooks nothing) on others; a second run on the same state shows *No food created*.
+foods), so `shoot-all.sh` runs it on a fresh copy of `06-users`, and `shoot-receipts` (a trip and a draft) and `shoot-cooking` (it picks a food, cooks nothing) and `shoot-shopping` (plans and a list) on others; a second run on the same state shows *No food created*.
 
 ## The iPhone app
 
@@ -204,6 +204,10 @@ The app's today is the server's: before **Day starts at** (at night) it is the d
 | `recipe-assistant.png` | `shoot-llm` | a fresh 06-users, the fake model | user/foods/recipes.md |
 | `recipe-at-home.png` | `shoot-cooking` | a fresh 06-users | user/inventory.md |
 | `recipe-cooked.png` | `shoot-cooking` | a fresh 06-users | user/inventory.md |
+| `plan-cooking.png` | `shoot-shopping` | a fresh 06-users | user/inventory.md |
+| `recipe-planned.png` | `shoot-shopping` | a fresh 06-users | user/inventory.md |
+| `shopping-list.png` | `shoot-shopping` | a fresh 06-users | user/inventory.md |
+| `diary-to-cook.png` | `shoot-shopping` | a fresh 06-users | user/diary/index.md |
 | `recipe-editor.png` | `shoot-foods` | 06-users | user/foods/recipes.md |
 | `settings-api-keys.png` | `shoot-settings` | 06-users | user/settings.md |
 | `settings-diary.png` | `shoot-settings` | 06-users | user/settings.md |

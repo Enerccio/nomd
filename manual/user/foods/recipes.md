@@ -103,7 +103,8 @@ Check them before saving; you can change them like any field.
 ### At home
 
 If you keep an [inventory](../inventory.md), this section says which ingredients are at home for as much of the recipe as you want to make, and **Cooked** takes them
-off the inventory and can store the dish. See [Cooking](../inventory.md#cooking).
+off the inventory and can store the dish. See [Cooking](../inventory.md#cooking). **Plan to cook** plans it for a day and puts what is missing on the shopping list, see
+[Recipes planned to cook](../inventory.md#recipes-planned-to-cook).
 
 ### Portions
 

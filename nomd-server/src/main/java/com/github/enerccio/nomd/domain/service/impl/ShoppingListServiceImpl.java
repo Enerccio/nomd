@@ -34,6 +34,7 @@ import org.springframework.context.annotation.Lazy;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.HashMap;
@@ -43,6 +44,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.stream.Stream;
 
 public class ShoppingListServiceImpl extends ExtendableServiceImpl<ShoppingItem, ShoppingItemRepository>
         implements ShoppingListService {
@@ -344,11 +346,11 @@ public class ShoppingListServiceImpl extends ExtendableServiceImpl<ShoppingItem,
     public List<Offer> offers(int limit) throws Exception {
         Set<String> listed = new HashSet<>();
         for (ShoppingItem item : getRepository().findByStatus(currentUser, ON_LIST)) {
-            listed.add(whatItIs(item.getFood(), item.getText()));
+            listed.addAll(whatItIs(item.getFood(), item.getText()));
         }
         ShoppingTrip trip = tripService.current();
         for (Lot lot : trip == null ? List.<Lot>of() : stockService.ofTrip(trip)) {
-            listed.add(whatItIs(lot.item().getFood(), lot.item().getName()));
+            listed.addAll(whatItIs(lot.item().getFood(), lot.item().getName()));
         }
         List<Offer> offers = new ArrayList<>();
         for (Lot lot : stockService.stock()) {
@@ -358,11 +360,25 @@ public class ShoppingListServiceImpl extends ExtendableServiceImpl<ShoppingItem,
         }
         stockService.usedUp(USED_UP).forEach(lot -> offers.add(new Offer(lot.item(), false)));
         return offers.stream().filter(offer -> offer.item().getFood() != null || !StringUtils.isBlank(offer.item().getName()))
-                .filter(offer -> listed.add(whatItIs(offer.item().getFood(), offer.item().getName()))).limit(limit).toList();
+                .filter(offer -> {
+                    List<String> what = whatItIs(offer.item().getFood(), offer.item().getName());
+                    boolean isNew = Collections.disjoint(listed, what);
+                    listed.addAll(what);
+                    return isNew;
+                }).limit(limit).toList();
     }
 
-    private static String whatItIs(Food food, String text) {
-        return food != null ? food.sameUuid() : ShopTexts.text(text);
+    private static boolean isSame(ShoppingItem row, Food food, String text) {
+        return row.getFood() == null || food == null
+                ? row.getFood() == food && ShopTexts.text(row.getText()).equals(ShopTexts.text(text))
+                : row.getFood().sameUuid().equals(food.sameUuid());
+    }
+
+    /** The food and its name: goods known only by a name are the food of that name here, as nothing is changed by it. */
+    private static List<String> whatItIs(Food food, String text) {
+        String name = food != null ? food.getName() : text;
+        List<String> what = StringUtils.isBlank(name) ? List.of() : List.of(ShopTexts.text(name));
+        return food == null ? what : Stream.concat(Stream.of(food.sameUuid()), what.stream()).toList();
     }
 
     // --- the user's changes ---
@@ -424,7 +440,7 @@ public class ShoppingListServiceImpl extends ExtendableServiceImpl<ShoppingItem,
         item.setNotFood(food == null && (wanted.notFood() != null ? wanted.notFood() : wasNotFood(text)));
         for (ShoppingItem same : getRepository().findByStatus(currentUser, Set.of(ShoppingItemStatus.OPEN))) {
             // what plans lack stays apart: the row typed is reckoned against it
-            if (!same.followsPlans() && whatItIs(same.getFood(), same.getText()).equals(whatItIs(food, text))) {
+            if (!same.followsPlans() && isSame(same, food, text)) {
                 return shown(together(same, item));
             }
         }

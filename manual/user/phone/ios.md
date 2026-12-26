@@ -176,6 +176,13 @@ The tab **Inventory** is the [inventory](../inventory.md) of the web: your food 
 
 A recipe's page in **Foods** has the section **At home** with **Cooked**, as in the web: see [Cooking](../inventory.md#cooking). It needs the server too.
 
+### The shopping list
+
+**Shopping list** in the Inventory tab is the [shopping list](../inventory.md#shopping-list) of the web, with the number of what is to be bought. Tap a row to tick it; its menu changes or removes it.
+The share button sends the list as text. **Plan to cook** plans a recipe, as on the recipe's page, and the plans stand under **To cook** here and on their day in the diary.
+
+Ticks need no connection: they stay on the phone and are sent in their order when the server can be reached. Adding, changing and planning need the server.
+
 ### Shopping
 
 **Shopping** keeps the camera open: point it at one product after another. Each barcode adds a package with a buzz and shows the name; the same product again counts
@@ -183,10 +190,11 @@ one more, once it was out of sight. Below the camera are the last product with *
 
 - **Nobody knows a barcode?** nomd says so at once, with another buzz, and the same camera takes the photos: **Front**, **Nutrition table**, **Date**. Take
   any of them, or go on with **Without photos**. The [language model](../language-models.md) reads them while you shop, and you confirm the product at home.
+- **To buy** is the shopping list: scanning a product ticks its row, a tap ticks loose goods and puts them into the basket. When you scanned another brand, **It is this one in the basket** in the row's menu says so.
 - **Loose goods** lists what you bought without a barcode before; type a new name for others. Their weight can wait.
 - **No signal?** The codes and photos stay on the phone and are sent later, also when you closed the app. The line under the camera says how many wait.
 - The basket is on the server, so you can close the app and go on, on another device too.
-- **Shopping done** puts the basket into **To put away**. **Drop the trip** throws it away.
+- **Shopping done** puts the basket into **To put away**; what is not ticked stays on the list. **Drop the trip** throws it away.
 
 A phone without a camera scanner has a field for the barcode instead.
 
@@ -297,7 +305,7 @@ soon as the server answers again: when the network comes back, when you open the
 **Try again**. Then the diary loads the day from the server, with all its nutrients. If the server refuses a change (the day was finished
 on another device meanwhile, the entry was removed there), the app tells you why and drops that change.
 
-The **Inventory** shows the food as it was last loaded, and [Shopping](#shopping) works without a connection, and a new [receipt](#receipts) waits on the phone; other changes of the inventory need it.
+The **Inventory** shows the food as it was last loaded, [Shopping](#shopping) and the ticks of the [shopping list](#the-shopping-list) work without a connection, and a new [receipt](#receipts) waits on the phone; other changes of the inventory need it.
 
 **Add food** finds only the foods logged before while there is no connection: searching the databases, the barcode scanner and the
 assistant need the server. Foods, recipes, statistics and the other screens show what was loaded last where they can; changing them

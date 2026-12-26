@@ -79,8 +79,8 @@ with the recipe they had then, which `RecipeChatService.recipes` reads from the 
 conversation without the recipes. A conversation that is not the one kept goes without the earlier ones. A photo is not kept, so a
 recipe opened again starts a new prefix.
 
-**The inventory in the chats.** The diary's chat, the recipe assistant and MCP have `InventoryTools` (`inventory`, `cookable_recipes`) and `InventoryChangeTools` (`inventory_add`, `inventory_take`,
-`inventory_move`, `recipe_cooked`), answered by `StockAdvisorService` in short lines. The stock is not in the system prompt, so the prefix stays the same for prompt caches. In a chat a change is a
+**The inventory in the chats.** The diary's chat, the recipe assistant and MCP have `InventoryTools` (`inventory`, `cookable_recipes`, `shopping_list`) and `InventoryChangeTools` (`inventory_add`, `inventory_take`,
+`inventory_move`, `recipe_cooked`, `shopping_add`, `plan_recipe`), answered by `StockAdvisorService` in short lines. The stock is not in the system prompt, so the prefix stays the same for prompt caches. In a chat a change is a
 `StockProposal` in `ChatAnswer.changes` (and the recipe assistant's answer): the page or the app keeps the waiting ones, drops an earlier one that a new one `replaces`, and applies the ticked ones together
 (`StockAdvisorService.apply`, `POST /inventory/proposals`; all or none). Within one answer the later of *ran out* and another taking of the same food counts, and the later of two cookings of the same recipe (`excludes`). Over MCP a change is done at once. The model names
 a lot by its number (`#12`), looked up only among the user's own lots. `StockAdvisorService.state` says when the inventory is empty, not used or only spoiled: *what to eat* and *what to cook* then answer without asking a model.

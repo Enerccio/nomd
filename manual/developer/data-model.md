@@ -66,6 +66,8 @@ Every entity is an `ExtendableEntity`: owner (`userId`), `uuid`, `creation`, `mo
 | `StockPlace` (`stock_places`, V10) | `kind` (`StoragePlace`), `waiting` (the one *To put away*), `position` | name; see [The inventory](#the-inventory) |
 | `StockItem` (`stock_items`, V10) | `food_id`, `place_id`, `trip_id`, `unit` (`StockUnit`), `status` (`StockStatus`), `barcode`, `untilDay`, `dateKind` (`StockDateKind`) | name, size of one, opened on, days it keeps opened, bought on, frozen on, price and currency, note, the staple's level, the photos (`ProductPhoto` → resource) and what was read from them (`ProductDraft`) |
 | `Cooking` (`cookings`, V12) | `recipe_id`, `batch_id` (the storage it went into), `day`, `clientKey` (unique per user) | the amount and the portion, the share of the whole recipe, the grams stored, what it took of other recipes' storages (`leftovers`); see [Cooking](#cooking) |
+| `PlannedRecipe` (`planned_recipes`, V13) | `recipe_id`, `cooking_id` (the cooking that fulfilled it), `day` (none: some day), `clientKey` (unique per user) | the amount and the portion, the share of the whole recipe, `shopping` (what it lacks goes on the list); see [Planned recipes](#planned-recipes-and-the-shopping-list) |
+| `ShoppingItem` (`shopping_items`, V13) | `food_id`, `status` (`ShoppingItemStatus`: open, ticked, bought, dismissed), `origin` (`ShoppingItemOrigin`: hand, ran out, plan), `clientKey` (unique per user) | the words, amount, unit, size of one, not food, `own` (the user changed what a plan put there), the plans it is for, what ticked it |
 | `StockMove` (`stock_moves`, V10) | `item_id`, `entry_id`, `cooking_id` (V12), `kind` (`StockMoveKind`), `amount` (signed), `day`, `clientKey` (unique per user) | |
 | `ShoppingTrip` (`shopping_trips`, V10) | `status` (`TripStatus`: open, done) | shop, when it was done |
 | `Receipt` (`receipts`, V11) | `trip_id`, `status` (`ReceiptStatus`: waiting, running, failed, draft, done), `day`, `clientKey` (unique per user) | shop, time, total, discount, currency, the lines (`ReceiptLine`, JSON), what the model said, the error, the files (resources) |
@@ -132,6 +134,24 @@ as thrown away first.
 (`Cooking.leftovers`), else by its ingredients. Logging the cooked recipe follows its batch only, so nothing is counted twice.
 
 Tests: `CookingTest` (what is taken and from where, shares, shortages, undo, nested recipes, a repeated key, stand-ins, ownership), `CookingCrudTest`, `CookedDialogTest`, `DataTransferTest`, `NomdApiTest`.
+
+### Planned recipes and the shopping list
+
+A `PlannedRecipe` is open while no cooking that counts is linked, so undoing the cooking opens it again. It is no diary entry and counts nothing there. `RecipePlanService` plans, moves, cancels and cooks one (`cooked`: the plan's
+amount, today). A cooking made elsewhere fulfils the plan of its day, else one up to 7 days over, else one without a day.
+
+**What is reserved is computed, never stored** (`RecipePlanService.held`, `reservations`, `missing`): the open plans whose day is not over take from the stock one after another, by day, those without a day last, each only what the earlier ones leave; planned diary
+entries of the next 60 days do so before the cooking of their day. What a plan does not get is what it lacks. Reservations are told (`StockItem.reserved`, `RecipeMatch.reserved`), nothing is refused because of them.
+
+`ShoppingListService.follow` makes the list agree with the plans at each reading and each scan. What the plans lack is added up per food (stand-ins and versions count as the food), rounded to whole packages of the size known from the
+stock (95 % of an amount is enough), else grams, and one `PLAN` row per food carries it. The user's rows of the food cover their amount first and are never changed. A `PLAN` row the user changes becomes `own` and is theirs; one they remove is
+`DISMISSED` for those plans. `BOUGHT` rows are kept (the latest 200) to know the words again.
+
+**Ticks** are safe to repeat and to come in any order. `tick` has a key; a repeated key changes nothing; an untick names the tick it takes back (`of`), so one that arrives first voids it. A tick for a row that is gone uses the food or words
+the phone sent. A tick by hand makes a lot in the trip's basket (after *Done*: in *To put away*). `StockScanService` ticks the row whose food, version or stand-in was scanned. `ShoppingTripService.finish` turns ticked rows into bought ones,
+dropping the trip opens them, and `ReceiptService.confirm` takes off what the receipt has.
+
+Tests: `ShoppingListTest` (reservations, following the plans, packages, ticks, repeated and out of order, ownership, the data file), `PlannedRecipeCrudTest`, `ShoppingItemCrudTest`, `ShoppingListUITest`, `NomdApiTest`.
 
 Tests: `ReceiptTest` (matching, completing without doubling, the repeated receipt, remembered texts, ownership, the data file), `ReceiptCrudTest`, `StockLinkCrudTest`, `ReceiptDialogsTest`, `NomdApiTest`.
 

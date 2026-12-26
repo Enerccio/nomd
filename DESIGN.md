@@ -8,7 +8,7 @@ boots to the login and a workspace with the diary and the food sections (see [Wo
 services, tests; see [Data model](#data-model)). A food opens in its section with its label, portions and values, editable when it is the user's own; a recipe is edited there by its ingredients (a tree that opens recipes in recipes), final weight (the difference counted as water) and portions by count or weight (see [Workspace](#workspace)). The settings have the user's body and daily energy (BMR, TDEE, the daily calorie limit, see [Body and daily energy](#body-and-daily-energy-settings--general)). nomd's own data file (export and import of a user's foods, recipes, diary, biometrics, exercise and targets, an
 upload in the Diary part, see [Data file](#data-file)) and the shared foods: reference databases (one read-only SQLite file each; the foods in use are cached in the main database, see [Reference databases](#reference-databases-and-the-cache-of-used-foods-decided)): imports for USDA FoodData Central (with Branded Foods), the German BLS 4.0, the Czech NutriDatabáze, the Canadian Nutrient File, the Swiss Food Composition Database, the Swedish Food Agency's database, the Japanese standard tables, Ciqual, CoFID, Fineli and Open Food Facts (Admin
 → Food databases, see [USDA import](#usda-import), [BLS import](#bls-import) and
-[NutriDatabáze import](#nutridatabáze-import), [CNF import](#cnf-import), [Swiss import](#swiss-import), [Swedish import](#swedish-import), [Japanese import](#japanese-import), [Ciqual import](#ciqual-import), [CoFID import](#cofid-import), [Fineli import](#fineli-import), [Open Food Facts import](#open-food-facts-import)). The diary is built, with its AI evaluation of the day (see [The diary](#the-diary) and [The diary's language model](#the-diarys-language-model)), and so are the Dashboard and the Statistics with the language model's reviews of weeks and months (see [Dashboard and statistics](#dashboard-and-statistics)), logging and creating foods from photos, foods' photos and the recipe assistant (see [Logging from photos](#logging-from-photos)), the models' web search (see [The web search](#the-web-search-decided-built)), supplement stacks with nutrient targets and their upper limits (see [Supplements](#supplements)), the kitchen: cookware, the weighing calculator and stored recipes with what is left and their expiry (see [Cookware and the weighing calculator](#cookware-and-the-weighing-calculator)), blood tests with their markers over time (see [Lab results](#lab-results)), and the inventory with the phones' shopping mode, the receipts of shops, the suggestions of the language model from it and cooking that takes from it (phases 1 to 4 of [Inventory, shopping and planned cooking](#inventory-shopping-and-planned-cooking)); the HTTP API for the phone apps, the MCP server for agents and outgoing webhooks (see [API and MCP](#api-and-mcp)), and the iOS app on the API, with the sync with Apple Health (see [Phone apps](#phone-apps)); matching and language logging are not yet. The manual (user and developer guide, Retype, English) is in `manual/`, its pictures taken by `screenshots/`. Personal data
+[NutriDatabáze import](#nutridatabáze-import), [CNF import](#cnf-import), [Swiss import](#swiss-import), [Swedish import](#swedish-import), [Japanese import](#japanese-import), [Ciqual import](#ciqual-import), [CoFID import](#cofid-import), [Fineli import](#fineli-import), [Open Food Facts import](#open-food-facts-import)). The diary is built, with its AI evaluation of the day (see [The diary](#the-diary) and [The diary's language model](#the-diarys-language-model)), and so are the Dashboard and the Statistics with the language model's reviews of weeks and months (see [Dashboard and statistics](#dashboard-and-statistics)), logging and creating foods from photos, foods' photos and the recipe assistant (see [Logging from photos](#logging-from-photos)), the models' web search (see [The web search](#the-web-search-decided-built)), supplement stacks with nutrient targets and their upper limits (see [Supplements](#supplements)), the kitchen: cookware, the weighing calculator and stored recipes with what is left and their expiry (see [Cookware and the weighing calculator](#cookware-and-the-weighing-calculator)), blood tests with their markers over time (see [Lab results](#lab-results)), and the inventory with the phones' shopping mode, the receipts of shops, the suggestions of the language model from it and cooking that takes from it (phases 1 to 5, with the shopping list and planned recipes, of [Inventory, shopping and planned cooking](#inventory-shopping-and-planned-cooking)); the HTTP API for the phone apps, the MCP server for agents and outgoing webhooks (see [API and MCP](#api-and-mcp)), and the iOS app on the API, with the sync with Apple Health (see [Phone apps](#phone-apps)); matching and language logging are not yet. The manual (user and developer guide, Retype, English) is in `manual/`, its pictures taken by `screenshots/`. Personal data
 used during development (Cronometer exports, foods and recipes read from Cronometer) lives in `private/`, never in
 git.
 
@@ -1742,7 +1742,7 @@ not grams, staples need no amount, a correction is one tap, and the diary never 
 - **One hook for the diary**: `StockService.follow`, called where an entry is saved (`DiaryEntryServiceImpl`), so the web, the API, MCP, copies, groups and the phones' queue behave
   alike. An entry takes only from lots bought by its day, so filling in last week does not eat today's shopping. An import takes nothing but what its file says. A size not known: nothing is taken.
 - **Ran out** empties all lots of a food as a correction, never as waste (a staple is *Out*), and can be undone as one. Foods with nothing left stay findable (*Used up*, the latest lot of
-  each, `GET /inventory/used-up`): what the shopping list of phase 5 will offer. Logging that takes the last of a food says so in passing (`lastOne` of the entry), never in a dialog.
+  each, `GET /inventory/used-up`): what the shopping list offers. Logging that takes the last of a food says so in passing (`lastOne` of the entry), never in a dialog.
 - **Eating a recipe takes nothing** from its ingredients; cooking it does (phase 4).
 - **Places**: *To put away* cannot be renamed or removed; Fridge, Freezer and Pantry are made at the first use. A removed place sends its food back to *To put away*.
 - **Trips**: one open trip per user, shared by their devices. What is in the basket is not in the stock until **Done**; an empty trip is dropped then; a scan that arrives after Done goes to *To put away*.
@@ -1808,6 +1808,23 @@ not grams, staples need no amount, a correction is one tap, and the diary never 
 - **The data file** has the cookings with what they took, and the *stands for* links. Storages are not in it, as before, so neither is what a cooking stored or took from one.
 - **For phase 5**: `StockAdvisorService.missing` adds up what several recipes lack, each with its share.
 
+### Decided while building phase 5
+
+- **Planning to cook is not planning to eat.** A `PlannedRecipe` counts nothing in the diary; a planned entry does. The first reserves the ingredients and fills the shopping list, the second says what will be eaten. In the diary the plans of a
+  day stand in their own strip above the meals, never among the entries.
+- **Reservations are computed and only told.** Plans take one after another by day, those without a day last, each what the earlier ones leave; planned entries (60 days ahead) come before the cooking of their day. Nothing is refused because of
+  them. Only planned recipes feed the list, not planned entries.
+- **A plan whose day is over** reserves nothing and puts nothing on the list until it is moved; there is no question about it.
+- **Cooked in one tap** cooks the plan's amount today and stores it as the last time. A cooking from the recipe's page or by the model fulfils the plan of that day, else one up to 7 days over, else one without a day; one for a later day stays. **Undo** opens the plan again.
+- **The list follows the plans, the user's rows are theirs.** One row per food over all plans, in whole packages of the size known from the stock, else grams. What the user typed covers its amount first; a changed row is the user's; a removed one stays away for those plans.
+- **Ran out and running low** are offers, never rows by themselves.
+- **A tick by hand** puts loose goods as they stand on the list into the basket; *not food* is only ticked. A scan ticks the same food, its versions and what stands for it, or exactly the same words; another brand is said by hand and can be remembered.
+- **Offline**: ticks are calls of the basket's queue, with keys, in order with the scans. A tick carries what the row said, so it works when the row is gone; one that arrives after *Done* goes to *To put away*; an untick that arrives first voids its tick. Other changes of the list need the server.
+- **Food in the open trip's basket** is not at home yet, so a plan still lacks it, but its row is ticked.
+- **The model** proposes with `shopping_add` and `plan_recipe` in the chats, and does it at once over MCP.
+- **The data file** has the plans and the list. Imported into another account of the same server, ids that are taken there are given anew.
+- **For phase 6**: `RecipePlanService.plan` and `ShoppingListService` (add, or let the plan fill it) are what the planner chat needs; `RecipePlanService.held` says what a plan gets and lacks after what others reserve.
+
 ### Whose it is (decided 2026-12-25)
 
 **One user's**, like the foods and the diary: every entity is an `OwnedEntity` read with `findAllForUser`, and nobody else sees it. People
@@ -1816,8 +1833,7 @@ common inventory is not planned.
 
 ### Data
 
-New tables (one migration per phase; phase 1 is `V10`, phase 2 `V11`, phase 4 `V12`). Columns only for what is searched or summed, the rest `@ExtendedAttribute`. `ShoppingList` and
-`ShoppingItem` are not built; phase 3 needed no table.
+New tables (one migration per phase; phase 1 is `V10`, phase 2 `V11`, phase 4 `V12`, phase 5 `V13`). Columns only for what is searched or summed, the rest `@ExtendedAttribute`. Phase 3 needed no table.
 
 | Entity | What it holds |
 |---|---|
@@ -1828,13 +1844,14 @@ New tables (one migration per phase; phase 1 is `V10`, phase 2 `V11`, phase 4 `V
 | `ShoppingTrip` | open or done, day, shop |
 | `Receipt` | status (waiting, running, failed, draft, done), day, shop, time, total, currency, its lines, its photos or PDF, the trip it completed, the phone's key |
 | `StockLink` | the food in stock that stands for another food; the shop's receipt text that means a food |
-| `ShoppingList`, `ShoppingItem` | text, food if known, amount, for which planned recipe, ticked |
+| `PlannedRecipe` | the recipe, how much of it, the day or none, whether it feeds the list, the cooking that fulfilled it, the phone's key |
+| `ShoppingItem` | a row of the user's one list: food or words, amount, status (open, ticked, bought, dismissed), where it comes from, for which plans, what ticked it, the phone's key |
 
 Batches stay as they are and are shown beside the items. The data file (export and import), the trash, cleanup and account deletion cover the new entities in the phase that adds them.
 
 ### Tools of the language model
 
-- `inventory` (all, expiring, a place, words), `cookable_recipes`, `inventory_add`, `inventory_take`, `inventory_move`, `recipe_cooked` (built), `shopping_list`, `shopping_add` (phase 5): for the
+- `inventory` (all, expiring, a place, words), `cookable_recipes`, `inventory_add`, `inventory_take`, `inventory_move`, `recipe_cooked`, `shopping_list`, `shopping_add`, `plan_recipe` (built): for the
   diary's chat, the recipe assistant and MCP (reading with the read scope, changes with write).
 - **"What should I eat?"** joins what is at home with what the model can read already: what is left of today's budget and targets, the
   nutrient gaps, the recipes and how often they are eaten. What ends soonest and the leftovers come first. A suggestion can be put into the diary
@@ -1852,7 +1869,7 @@ Each is useful alone and ends with web, API, iPhone, Android, every language, ma
    twice is noticed (shop, time, total), and a receipt of a scanned trip only completes it.
 3. **The model knows what is at home** (built). The tools above, "what should I eat", "what can I cook" from the user's own recipes, MCP.
 4. **Cooking takes from the stock** (built). **Cooked** on a recipe with its preview, stands-for links, what a recipe lacks.
-5. **Shopping list and planned recipes.** The list (by hand, from what a recipe lacks, from staples running low), ticked in the shop, also
+5. **Shopping list and planned recipes** (built). The list (by hand, from what a recipe lacks, from staples running low), ticked in the shop, also
    offline; ticked items go to **To put away**. A recipe planned for a day reserves its ingredients.
 6. **The cooking planner.** A chat: "I want to make Salisbury steaks". It asks what it needs to know (which meat, for how many), finds a real
    recipe with the web search and names its page, compares it with the stock, and proposes replacements that shops of the user's country have (the

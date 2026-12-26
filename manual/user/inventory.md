@@ -23,7 +23,7 @@ shown: **All food**, **Ending soon**, **Opened**, **Staples** or [**Used up**](#
 
 A row says what there is (*2 × 200 g*, *½ package*) and its date: **Use by** (red once it is past: do not eat it), **Best before** (it may
 still be fine afterwards) or **Estimated until** (nobody printed it, see [Dates](#dates)). A click opens the food,
-and **Ran out** says that there is none left.
+and **Ran out** says that there is none left. Under it stands what of it is [planned](#recipes-planned-to-cook) for something: *300 g for cooking Pancakes*.
 
 ## Adding food
 
@@ -179,7 +179,7 @@ model, and it says how much of the day's budget is left after it. Pick the meal,
 
 **What can I cook?** compares your [recipes](foods/recipes.md) with the food at home and lists those you have something for, the best first: how many
 ingredients are at home, what is **Missing**, of what there is **Not enough**, and the food in it that ends soon. This is computed and needs no model.
-A click opens the recipe.
+Food reserved for something else counts as at home, and the recipe says what it is **Planned for**. A click opens the recipe.
 
 ![Recipes against the food at home](../images/inventory-cook.png)
 
@@ -221,10 +221,63 @@ Eating the dish later takes from the storage, never from the ingredients a secon
 **Receipts** has a tab **What stands for what** with the foods you said stand for another one, such as a shop's brand for the *Butter* of a recipe. **Forget** removes one.
 It is used by **Cooked**, by [What can I cook?](#what-can-i-cook) and by the language model.
 
+## Recipes planned to cook
+
+**Plan to cook** on a recipe's page, or on the [shopping list](#shopping-list), says that you mean to make so much of it on a **Day**, or **some day**.
+
+![Planning to cook a recipe](../images/plan-cooking.png)
+
+- **It counts nothing in the diary.** Planning to cook is about the food at home and the shopping; what you will eat of the dish is
+  [planned](diary/index.md#planned-food) or logged in the diary as any food. So nothing is counted twice.
+- **It reserves the food it needs.** The food says so in the inventory, and other plans, [What can I cook?](#what-can-i-cook) and [What should I eat?](#what-should-i-eat)
+  know what is spoken for. A plan takes what an earlier one leaves. A planned diary entry reserves its food too.
+- **Nothing is locked.** You can eat or cook what is reserved; the plan then lacks it.
+- **What is missing goes on the [shopping list](#shopping-list)**, unless you untick it.
+
+Your plans stand on the recipe's page, on the shopping list and in the [diary](diary/index.md#recipes-to-cook) on their day.
+
+![A recipe with a plan](../images/recipe-planned.png)
+
+| | |
+|---|---|
+| **Cooked** | the recipe was made as planned: takes the food off at once and stores the dish as you did the last time. **Undo** on the recipe's page takes it back and the plan stands again |
+| **Change** | another amount or another day |
+| **Cancel the plan** | what it reserved is free, and what it put on the shopping list goes from it |
+
+To correct what is taken, use **Cooked** under the ingredients instead: it shows the [preview](#cooking) and fulfils the plan of that day. A plan whose day has passed reserves nothing and
+puts nothing on the list until you move it to another day.
+
+## Shopping list
+
+**Shopping list** has what is **To buy**, what is **In the basket**, what ran out, and the recipes planned to cook.
+
+![The shopping list](../images/shopping-list.png)
+
+- **You add** a food or words in the field at the top: *Rice*, *candles*. A click on a row changes its amount. Mark what is **Not food**: ticking it puts nothing into the inventory.
+- **Planned recipes add** what they lack, added up over all of them, in whole packages when nomd knows the size of the package, with the recipes named. When you change or cancel a plan,
+  its rows follow. A row you changed is yours and stays as you left it; what you removed does not come back for the same plan.
+- **Ran out or runs low** offers the foods you used up and the staples that run low. **Add** takes one over; nothing gets on the list from there by itself.
+
+When you typed *rice* yourself, a plan that needs rice adds only what your row does not cover.
+
+**Copy** gives the list as text, **Print** as a page with boxes to tick.
+
+### Ticking
+
+In the shop the [phone](phone/ios.md#the-shopping-list) shows the list while you scan:
+
+- **Scanning** a product ticks its row when it is the same food, or one that [stands for](#what-stands-for-what) it.
+- **A tick by hand** puts loose goods into the basket, as they stand on the list.
+- **It is this one in the basket** says that another brand you scanned is what the row meant, and can remember it.
+- **Unticking** takes loose goods out of the basket again; what was scanned stays in it.
+
+**Shopping done** puts what is in the basket into [To put away](#to-put-away) and takes the ticked rows off the list. The rest stays for the next time. When you drop the trip, everything is
+to be bought again. A [receipt](#receipts) you confirm without having scanned takes what it has off the list too.
+
 ## Telling the assistant
 
 The [Diary assistant](diary/chat.md) and the [recipe assistant](foods/recipes.md#the-recipe-assistant) know the inventory too. Ask *what ends this week?*, or tell them what
-happened: *I threw the yogurt away and put the bread into the freezer*, or *I cooked a double batch of the pancakes*. They answer with **Proposed changes of the inventory**: untick what is wrong,
+happened: *I threw the yogurt away and put the bread into the freezer*, or *I cooked a double batch of the pancakes*. They also put things on the [shopping list](#shopping-list) and [plan a recipe](#recipes-planned-to-cook): *plan half a batch of the pancakes for tomorrow and put candles on the list*. They answer with **Proposed changes of the inventory**: untick what is wrong,
 then **Confirm** or **Discard**. Nothing changes before you confirm.
 
 ## Used up

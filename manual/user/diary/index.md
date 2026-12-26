@@ -47,7 +47,7 @@ the dashboard within a second, without reloading the page.
 ### The calendar
 
 The calendar has arrows to page through the months. Each day with something logged has a dot (**Logged**), each [finished
-day](#finishing-a-day) another (**Finished**); today and the day shown are marked. Weeks start on the day your language's
+day](#finishing-a-day) another (**Finished**), and a day with a [recipe to cook](#recipes-to-cook) a third (**To cook**); today and the day shown are marked. Weeks start on the day your language's
 calendar starts them.
 
 ### Searching the diary
@@ -155,6 +155,13 @@ A food of a database that has no value for a nutrient counts as unknown, never a
 Double-click an entry, or right-click it and choose **Edit**: the window **Change the entry** has the amount, the unit, the
 time and **Planned**. The food and the group are not changed there: move an entry to another group by dragging it (below); to change the food,
 delete the entry and add another.
+
+### Recipes to cook
+
+A recipe [planned to cook](../inventory.md#recipes-planned-to-cook) stands above the day's meals under **To cook**, with **Cooked**, **Change** and **Cancel the plan**. It is not an
+entry: the day counts nothing of it. Plan or log what you eat of it as any food.
+
+![A day with a recipe to cook](../../images/diary-to-cook.png)
 
 ### Planned food
 

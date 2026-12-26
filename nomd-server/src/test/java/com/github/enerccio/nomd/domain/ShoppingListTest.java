@@ -379,6 +379,12 @@ class ShoppingListTest extends NomdTestBase {
         assertThat(listService.rows()).singleElement()
                 .satisfies(row -> assertThat(row.item().getOrigin()).isEqualTo(ShoppingItemOrigin.RAN_OUT));
         assertThat(listService.offers(10)).extracting(offer -> offer.item().getFood().getId()).containsExactly(salt.getId());
+        // a staple known only by its name is not offered beside the food of that name on the list
+        stockService.add(new NewLot(null, pepper.getName().toUpperCase(), null, StockUnit.STAPLE, null, null, StapleLevel.LOW, fridge(),
+                null, null, null, null, null, null, null, null, null, null));
+        assertThat(listService.offers(10)).hasSize(2);
+        listService.add(NewItem.of(pepper, null, null));
+        assertThat(listService.offers(10)).extracting(offer -> offer.item().getFood().getId()).containsExactly(salt.getId());
     }
 
     // --- in the shop ---

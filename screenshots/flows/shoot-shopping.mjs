@@ -21,6 +21,9 @@ await main(async ({ page }) => {
   await api('POST', '/shopping/list', { name: 'Baking paper', notFood: true });
   await api('POST', '/shopping/list', { name: 'Lemons', unit: 'piece', amount: 3 });
 
+  const banana = (await api('GET', '/inventory')).items.find(item => item.food?.name === 'Banana');
+  await api('POST', `/inventory/items/${banana.id}/ranout`, {});
+
   await section(page, 'plan-cooking', async () => {
     await openRecipe(page, 'Chicken and rice');
     await button(page, 'Plan to cook').first().click();
@@ -43,7 +46,6 @@ await main(async ({ page }) => {
     await snapDialog(page, 'shopping-list');
     await button(dialog(page), 'Close').last().click();
     await idle(page, 600);
-    await snap(page, 'inventory-reserved');
     await page.setViewportSize(DESKTOP);
   });
 
