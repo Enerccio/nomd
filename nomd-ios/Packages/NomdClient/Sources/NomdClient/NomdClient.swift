@@ -930,6 +930,49 @@ public actor NomdClient {
         let _: Done = try await call("DELETE", "/cookings/" + escaped(id), body: EmptyBody?.none)
     }
 
+    // MARK: recipes planned to cook, and the shopping list (its ticks go through `ShoppingBasket`)
+
+    /// The recipes to be cooked, by day, those without a day last.
+    public func plans() async throws -> [PlannedRecipe] {
+        try await get("/plans")
+    }
+
+    /// Plans one of the user's recipes; the same key again plans nothing.
+    public func plan(_ input: PlannedRecipeInput) async throws -> PlannedRecipe {
+        try await call("POST", "/plans", body: input)
+    }
+
+    public func changePlan(_ id: String, _ change: PlannedRecipeChange) async throws -> PlannedRecipe {
+        try await call("PUT", "/plans/" + escaped(id), body: change)
+    }
+
+    public func cancelPlan(_ id: String) async throws {
+        let _: Done = try await call("DELETE", "/plans/" + escaped(id), body: EmptyBody?.none)
+    }
+
+    /// The planned recipe was cooked today, as much as was planned; sent again it cooks nothing more.
+    public func cookPlan(_ id: String, key: String) async throws -> Cooking {
+        try await call("POST", "/plans/" + escaped(id) + "/cooked", body: PlannedRecipeCooked(key: key))
+    }
+
+    public func shoppingList() async throws -> ShoppingList {
+        try await get("/shopping/list")
+    }
+
+    /// Puts a food, or words, on the shopping list; the same key again adds nothing.
+    public func addToList(_ input: ShoppingItemInput) async throws -> ShoppingList {
+        try await call("POST", "/shopping/list", body: input)
+    }
+
+    /// Changes a row: it is the user's from now on.
+    public func changeOnList(_ id: String, _ change: ShoppingItemChange) async throws -> ShoppingList {
+        try await call("PUT", "/shopping/list/" + escaped(id), body: change)
+    }
+
+    public func removeFromList(_ id: String) async throws -> ShoppingList {
+        try await call("DELETE", "/shopping/list/" + escaped(id), body: EmptyBody?.none)
+    }
+
     /// The foods at home that stand for a food recipes name.
     public func standIns() async throws -> [StandIn] {
         try await get("/inventory/stand-ins")

@@ -38,6 +38,86 @@ import NomdProtocol
         (try? JSONSerialization.jsonObject(with: request.httpBody ?? Data())) as? [String: Any] ?? [:]
     }
 
+    private let listPath = "/api/v1/shopping/list"
+
+    private func row(_ id: String, _ name: String, ticked: Bool = false, barcode: String? = nil, notFood: Bool = false) -> String {
+        let codes = barcode.map { "\"\($0)\"" } ?? ""
+        return #"{"id":"\#(id)","name":"\#(name)","unit":"package","amount":2,"origin":"hand","own":false,"notFood":\#(notFood),"ticked":\#(ticked),"plans":[],"barcodes":[\#(codes)]}"#
+    }
+
+    private func list(_ rows: String...) -> String {
+        "{\"items\":[\(rows.joined(separator: ","))],\"offers\":[],\"plans\":[]}"
+    }
+
+    @Test func rowsTickedWithoutAConnectionAreSentInTheirOrderAfterTheAppWasClosed() async throws {
+        let fake = FakeServer()
+        let code = "4006381333931"
+        let done = list(row("r1", "Rice", ticked: true), row("r2", "Lemons", ticked: true), row("r3", "Candles"))
+        fake.on("GET", listPath, 200, list(row("r1", "Rice", barcode: code), row("r2", "Lemons"), row("r3", "Candles", notFood: true)))
+        fake.on("GET", listPath, 200, done)
+        let folder = folder()
+        let keys = Keys()
+        var basket = basket(fake, folder: folder, keys: keys)
+        await basket.refresh()
+        let rows = await basket.status.toBuy
+        try #require(rows.map(\.name) == ["Rice", "Lemons", "Candles"])
+        fake.down(.notConnectedToInternet)
+        let before = fake.requests.count
+        await basket.tick(rows[2])
+        #expect(await !basket.status.open)
+        await basket.tick(rows[1])
+        #expect(await basket.status.open)
+        // a scan ticks its row at once too
+        await basket.scan(code)
+        #expect(await basket.status.toBuy.isEmpty)
+        await basket.untick(rows[2])
+        await basket.send()
+        #expect(await basket.status.waiting == 4)
+
+        basket = self.basket(fake, folder: folder, keys: keys)
+        #expect(await basket.status.ticked.map(\.name) == ["Rice", "Lemons"])
+        fake.down(nil)
+        // the first answer is lost: the tick is sent again with its key
+        fake.drop(.networkConnectionLost)
+        fake.on("POST", listPath + "/r3/tick", 200, list(row("r1", "Rice"), row("r2", "Lemons"), row("r3", "Candles", ticked: true)))
+        fake.on("POST", listPath + "/r3/tick", 200, done)
+        fake.on("POST", listPath + "/r2/tick", 200, list(row("r1", "Rice", barcode: code), row("r2", "Lemons", ticked: true), row("r3", "Candles", ticked: true)))
+        fake.on("POST", scanPath, 200, answer("found", item("i1", name: "Rice", barcode: code)))
+        fake.on("GET", "/api/v1/shopping/trips/open", 200,
+                "{\"id\":\"t1\",\"open\":true,\"items\":[\(item("i1", name: "Rice", barcode: code)),\(item("i2", name: "Lemons"))]}")
+        await basket.send()
+        await basket.send()
+        #expect(await basket.status.waiting == 0)
+        let sent = fake.requests.dropFirst(before).filter { $0.httpMethod == "POST" }.map(body)
+        #expect(sent.map { $0["key"] as? String } == ["k1", "k1", "k2", "k3", "k4"])
+        #expect(sent.last?["of"] as? String == "k1")
+        #expect(sent[2]["name"] as? String == "Lemons")
+        #expect(await basket.status.toBuy.map(\.name) == ["Candles"])
+        // the loose goods ticked are in the basket
+        #expect(await Set(basket.status.lines.compactMap(\.name)) == ["Rice", "Lemons"])
+    }
+
+    @Test func aRowIsAnotherBrandInTheBasketAndDoneTakesWhatIsTickedOffTheList() async throws {
+        let fake = FakeServer()
+        fake.on("GET", listPath, 200, list(row("r1", "Rice"), row("r2", "Oil")))
+        fake.on("POST", scanPath, 200, answer("found", item("i1", name: "Basmati rice", barcode: "4006381333931")))
+        fake.on("POST", listPath + "/r1/tick", 200, list(row("r1", "Rice", ticked: true), row("r2", "Oil")))
+        fake.on("POST", "/api/v1/shopping/trips/open/done", 200, #"{"id":"t1","open":false,"items":[]}"#)
+        let basket = basket(fake, folder: folder(), keys: Keys())
+        await basket.refresh()
+        let line = await basket.scan("4006381333931")
+        let rice = try #require(await basket.status.toBuy.first)
+        await basket.tick(rice, scanned: line, remember: true)
+        #expect(await basket.status.toBuy.map(\.name) == ["Oil"])
+        await basket.done()
+        #expect(await basket.status.list?.items.map(\.name) == ["Oil"])
+        await basket.send()
+        let calls = fake.requests.filter { $0.httpMethod == "POST" }
+        #expect(calls.map { $0.url?.lastPathComponent } == ["scan", "tick", "done"])
+        #expect(body(calls[1])["scan"] as? String == line.id)
+        #expect(body(calls[1])["remember"] as? Bool == true)
+    }
+
     @Test func aScanIsShownAtOnceAndAnsweredByTheServer() async {
         let fake = FakeServer()
         fake.on("POST", scanPath, 200, answer("found", item("i1", name: "Oat flakes", barcode: "4006381333931")))

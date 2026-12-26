@@ -60,18 +60,26 @@ public struct BasketStatus: Sendable, Equatable {
     public var offline = false
     /// A trip goes on (here or on the server).
     public var open = false
+    /// The shopping list as the server had it last, with what was ticked here since; nil before it was read.
+    public var list: ShoppingList?
     public init() {}
+
+    /// The rows of the shopping list still to be bought.
+    public var toBuy: [ShoppingItem] { (list?.items ?? []).filter { !$0.ticked } }
+
+    /// The rows of the shopping list that are ticked.
+    public var ticked: [ShoppingItem] { (list?.items ?? []).filter(\.ticked) }
 
     /// How many things are in it: packages, a weighed thing counts one.
     public var count: Int { lines.reduce(0) { $0 + ($1.byWeight ? 1 : Int($1.amount.rounded())) } }
 }
 
 /// The shopping trip on the phone: every scan, count and photo is kept in a queue on the device first and sent in its
-/// order in the background, so the shopping goes on without a connection and after the app was closed. Everything has a
-/// key of its own: a call sent again (its answer was lost) changes nothing on the server.
+/// order in the background, so the shopping goes on without a connection and after the app was closed. The rows ticked on
+/// the shopping list go the same way. Everything has a key of its own: a call sent again (its answer was lost) changes nothing on the server.
 public actor ShoppingBasket {
     struct Call: Codable, Sendable, Equatable {
-        enum Kind: String, Codable, Sendable { case scan, count, photo, done, drop }
+        enum Kind: String, Codable, Sendable { case scan, count, photo, tick, done, drop }
         var kind: Kind
         var line: String
         /// The key the server knows the call by.
@@ -83,6 +91,8 @@ public actor ShoppingBasket {
         var photo: ProductPhoto?
         /// The photo's file in the folder.
         var file: String?
+        /// The tick of the shopping list's row `line`, or its taking back.
+        var tick: ShoppingTick?
     }
 
     private struct Kept: Codable {
@@ -91,6 +101,8 @@ public actor ShoppingBasket {
         var open = false
         /// The names of the barcodes scanned before, to show one without a connection.
         var names: [String: String] = [:]
+        /// The shopping list as the server had it last.
+        var list: ShoppingList?
     }
 
     private let client: NomdClient
@@ -125,7 +137,28 @@ public actor ShoppingBasket {
         status.waiting = kept.calls.count
         status.offline = offline
         status.open = kept.open
+        status.list = kept.list
+        status.list?.items = ticked(kept.list?.items ?? [])
         return status
+    }
+
+    /// The rows with what waits here done to them, as the server will do it.
+    private func ticked(_ rows: [ShoppingItem]) -> [ShoppingItem] {
+        var rows = rows
+        for call in kept.calls {
+            switch call.kind {
+            case .tick:
+                for index in rows.indices where rows[index].id == call.line { rows[index].ticked = call.tick?.ticked != false }
+            case .scan:
+                if let code = call.barcode, let index = rows.firstIndex(where: { !$0.ticked && $0.barcodes.contains(code) }) {
+                    rows[index].ticked = true
+                }
+            case .done: rows.removeAll(where: \.ticked)
+            case .drop: for index in rows.indices { rows[index].ticked = false }
+            case .count, .photo: break
+            }
+        }
+        return rows
     }
 
     // MARK: what the user does
@@ -182,6 +215,32 @@ public actor ShoppingBasket {
         save()
     }
 
+    /// Ticks a row of the shopping list: loose goods come into the basket by it. With `scanned` it is that line of the basket
+    /// (another brand of it), which `remember` keeps for the next time.
+    public func tick(_ row: ShoppingItem, scanned: BasketLine? = nil, remember: Bool = false) {
+        let key = newKey()
+        // with what the row says: it may be gone from the server when this arrives
+        let tick = ShoppingTick(key: key, ticked: true, scan: scanned?.id, remember: remember ? true : nil, food: row.food?.id, name: row.name,
+                                unit: row.unit, amount: row.amount, size: row.size, notFood: row.notFood ? true : nil)
+        kept.calls.append(Call(kind: .tick, line: row.id, key: key, tick: tick))
+        if !row.notFood { kept.open = true }
+        save()
+    }
+
+    /// Takes the tick of a row back.
+    public func untick(_ row: ShoppingItem) {
+        let key = newKey()
+        let of = kept.calls.last { $0.kind == .tick && $0.line == row.id && $0.tick?.ticked != false }?.key
+        kept.calls.append(Call(kind: .tick, line: row.id, key: key, tick: ShoppingTick(key: key, ticked: false, of: of)))
+        save()
+    }
+
+    /// The shopping list as the server answered a change of it.
+    public func listed(_ list: ShoppingList) {
+        kept.list = list
+        save()
+    }
+
     /// The shopping is done: what is in the basket waits to be put away once the server has it.
     public func done() {
         kept.calls.append(Call(kind: .done, line: "", key: newKey()))
@@ -213,15 +272,20 @@ public actor ShoppingBasket {
         guard !flushing else { return }
         flushing = true
         defer { flushing = false }
+        // what was sent changed the list, a tick also the basket
+        var listChanged = false
+        var basketChanged = false
         while let call = kept.calls.first {
             do {
                 let answer = try await deliver(call)
                 offline = false
                 sent(call)
                 apply(answer, to: call)
+                if call.kind == .tick { basketChanged = true } else if call.kind != .photo { listChanged = true }
             } catch let error as ServerError where (400..<500).contains(error.status) && error.status != 401 && error.status != 429 {
                 // refused (removed elsewhere, the trip ended): nothing to try again
                 offline = false
+                listChanged = true
                 sent(call)
                 if call.kind == .scan, let line = kept.lines.firstIndex(where: { $0.id == call.line && $0.item == nil }) {
                     kept.lines[line].state = .unreachable
@@ -233,11 +297,33 @@ public actor ShoppingBasket {
             }
             save()
         }
+        if basketChanged { await readTrip() }
+        if listChanged, kept.list != nil { await readList() }
     }
 
     /// Shows the trip as the server has it, once nothing waits here (another device may have added to it).
     public func refresh() async {
         await send()
+        await readTrip()
+        await readList()
+    }
+
+    private func readList() async {
+        guard kept.calls.isEmpty else { return }
+        do {
+            let data = try await client.deliver("GET", "/shopping/list", body: nil, timeout: 30)
+            // ticked meanwhile: what waits is shown over it, and it is read again after it
+            kept.list = try decoder.decode(ShoppingList.self, from: data)
+            save()
+        } catch let error as ServerError where error.status == 404 {
+            // a server without a list
+        } catch {
+            offline = Offline.unreachable(error)
+            handler?(status)
+        }
+    }
+
+    private func readTrip() async {
         guard kept.calls.isEmpty else { return }
         do {
             let data = try await client.deliver("GET", "/shopping/trips/open", body: nil, timeout: 30)
@@ -284,6 +370,9 @@ public actor ShoppingBasket {
             }
             let path = "/shopping/scans/" + call.line + "/photos/" + (call.photo ?? .front).rawValue
             return try await client.deliver("PUT", path, body: try encoder.encode(PhotoInput(photo: data)), timeout: 120)
+        case .tick:
+            let input = call.tick ?? ShoppingTick(key: call.key)
+            return try await client.deliver("POST", "/shopping/list/" + call.line + "/tick", body: try encoder.encode(input), timeout: 60)
         case .done:
             return try await client.deliver("POST", "/shopping/trips/open/done", body: Data("{}".utf8), timeout: 60)
         case .drop:
@@ -301,6 +390,10 @@ public actor ShoppingBasket {
     }
 
     private func apply(_ data: Data, to call: Call) {
+        if call.kind == .tick {
+            if let list = try? decoder.decode(ShoppingList.self, from: data) { kept.list = list }
+            return
+        }
         guard let index = kept.lines.firstIndex(where: { $0.id == call.line }) else { return }
         var item: StockItem?
         if call.kind == .scan, let answer = try? decoder.decode(ScanAnswer.self, from: data) {

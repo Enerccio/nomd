@@ -63,7 +63,7 @@ private struct IngredientLine: View {
 }
 
 /// How much of a recipe: a number of the whole of it, or of one of its portions; half, one and two at a tap.
-private struct ShareFields: View {
+struct ShareFields: View {
     @Binding var amount: Double?
     @Binding var portion: String?
     let portions: [CookingPortion]
@@ -108,6 +108,7 @@ struct RecipeAtHomeSection: View {
     @State private var amount: Double? = 1
     @State private var portion: String?
     @State private var cooking = false
+    @State private var planning = false
     @State private var asked: CookingLine?
     @State private var undoing: Cooking?
 
@@ -118,6 +119,9 @@ struct RecipeAtHomeSection: View {
                 ForEach(Array(plan.lines.enumerated()), id: \.offset) { _, line in row(line) }
                 Button { cooking = true } label: { Label("Cooked", systemImage: "checkmark.circle") }
                     .disabled(!((amount ?? 0) > 0))
+                Button { planning = true } label: { Label("Plan to cook", systemImage: "calendar.badge.plus") }
+                    .disabled(!((amount ?? 0) > 0))
+                ForEach(plan.plans ?? []) { PlanRow(plan: $0, named: false, changed: changed) }
                 ForEach(plan.cookings, id: \.id) { cooking in
                     VStack(alignment: .leading, spacing: 4) {
                         Text(cooking.line).font(.caption).foregroundStyle(.secondary)
@@ -133,6 +137,9 @@ struct RecipeAtHomeSection: View {
                 .task(id: ShareKey(recipe: recipe.id, amount: amount, portion: portion, version: model.inventoryVersion)) { await load() }
                 .sheet(isPresented: $cooking) {
                     CookedView(recipe: recipe.id, name: recipe.name, amount: amount ?? 1, portion: portion) { await changed() }
+                }
+                .sheet(isPresented: $planning) {
+                    PlanView(recipe: recipe.id, name: recipe.name, amount: amount ?? 1, portion: portion) {}
                 }
                 .sheet(item: $asked) { line in
                     AtHomePicker(name: line.name) { lot in await itIs(line, lot) }

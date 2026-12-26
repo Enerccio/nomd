@@ -357,6 +357,7 @@ private struct MatchRow: View {
                             }
                         }
                         if let until = match.until { Text("Uses food that ends \(StockText.day(until))") }
+                        if let reserved = match.reserved, !reserved.isEmpty { Text("Planned for: \(reserved.joined(separator: ", "))") }
                     }
                     .font(.caption).foregroundStyle(.secondary)
                 }

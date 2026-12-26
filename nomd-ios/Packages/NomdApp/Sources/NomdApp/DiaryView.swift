@@ -173,6 +173,9 @@ struct DiaryView: View {
                       add: { ml in Task { await changeWater(DayChange(waterAdd: ml)) } },
                       set: { ml in Task { await changeWater(DayChange(water: ml)) } })
         }
+        if let cooking = diary.cooking, !cooking.isEmpty {
+            Section("To cook") { ForEach(cooking) { PlanRow(plan: $0, named: true) { await load() } } }
+        }
         let allGroups = groups(diary)
         ForEach(allGroups, id: \.key) { group in
             let entries = groupEntries(diary, group.key)

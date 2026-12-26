@@ -178,7 +178,7 @@ struct InventoryView: View {
     }
 
     enum Sheet: String, Identifiable {
-        case add, places, settings, eat, cook
+        case add, places, settings, eat, cook, list
         var id: String { rawValue }
     }
 
@@ -206,6 +206,13 @@ struct InventoryView: View {
                             if model.basketStatus.open {
                                 Text("\(model.basketStatus.count) in the basket").foregroundStyle(.secondary)
                             }
+                        }
+                    }
+                    Button { sheet = .list } label: {
+                        HStack {
+                            Label("Shopping list", systemImage: "checklist")
+                            Spacer()
+                            if !model.basketStatus.toBuy.isEmpty { Text(verbatim: "\(model.basketStatus.toBuy.count)").foregroundStyle(.secondary) }
                         }
                     }
                     NavigationLink { ReceiptsView() } label: {
@@ -292,6 +299,7 @@ struct InventoryView: View {
                 case .settings: StockSettingsView()
                 case .eat: EatView(day: inventory?.today ?? Days.local(Date()), today: inventory?.today, groups: nil)
                 case .cook: CookView()
+                case .list: ShoppingListView()
                 }
             }
             #if os(iOS)
@@ -376,6 +384,8 @@ struct InventoryView: View {
             let read = try await model.api.inventory()
             inventory = read
             model.inventoryRead(read)
+            // a plan changed what is to be bought
+            if let basket = model.basket { Task { await basket.refresh() } }
             if filter == .usedUp { usedUp = try await model.api.usedUpStock() }
         } catch {
             model.report(error)
@@ -426,6 +436,15 @@ struct StockDateTag: View {
     }
 }
 
+/// What of a lot is planned for something: it can be used all the same.
+private struct ReservedLines: View {
+    let item: StockItem
+
+    var body: some View {
+        ForEach(item.reserved ?? [], id: \.self) { Text(verbatim: $0.text).font(.caption).foregroundStyle(.tint) }
+    }
+}
+
 struct StockRow: View {
     let item: StockItem
 
@@ -438,6 +457,7 @@ struct StockRow: View {
                 if let opened = item.openedOn, !item.usedUp {
                     Text("opened \(StockText.day(opened))").font(.caption).foregroundStyle(.secondary)
                 }
+                if !item.usedUp { ReservedLines(item: item) }
             }
             Spacer()
             if !item.usedUp {
@@ -690,6 +710,7 @@ struct StockItemView: View {
                             if let opened = item.openedOn { Text("opened \(StockText.day(opened))").font(.caption).foregroundStyle(.secondary) }
                             if let price = StockText.price(item) { Text(price).font(.caption).foregroundStyle(.secondary) }
                             if let frozen = item.frozenOn { Text("frozen \(StockText.day(frozen))").font(.caption).foregroundStyle(.secondary) }
+                            ReservedLines(item: item)
                         }
                     }
                     if let note = item.estimateNote, item.dateKind == .estimated {

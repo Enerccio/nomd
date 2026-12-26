@@ -22,6 +22,8 @@ struct ShoppingView: View {
     @State private var finishing = false
     @State private var dropping = false
     @State private var flash = false
+    /// The row of the list whose brand is asked for.
+    @State private var another: ShoppingItem?
 
     private var lines: [BasketLine] { model.basketStatus.lines }
 
@@ -47,6 +49,7 @@ struct ShoppingView: View {
             .confirmationDialog("Drop this shopping trip with everything in its basket?", isPresented: $dropping, titleVisibility: .visible) {
                 Button("Drop the trip", role: .destructive) { run { await $0.drop() }; dismiss() }
             }
+            .sheet(item: $another) { WhichInBasketView(row: $0, lines: free) }
             .sheet(isPresented: $loose) {
                 LooseGoodsView { food, name in
                     run { basket in
@@ -185,6 +188,12 @@ struct ShoppingView: View {
 
     // MARK: the basket
 
+    /// What is in the basket for nothing on the list.
+    private var free: [BasketLine] {
+        let used = Set(model.basketStatus.ticked.compactMap(\.item))
+        return lines.filter { $0.item.map { !used.contains($0) } ?? true }
+    }
+
     private var basket: some View {
         List {
             if model.basketStatus.waiting > 0 {
@@ -192,6 +201,11 @@ struct ShoppingView: View {
                       : "Sending \(model.basketStatus.waiting)…",
                       systemImage: model.basketStatus.offline ? "wifi.slash" : "arrow.up.circle")
                     .font(.footnote).foregroundStyle(.secondary)
+            }
+            if !model.basketStatus.toBuy.isEmpty {
+                Section("To buy") {
+                    ForEach(model.basketStatus.toBuy) { row in ShoppingRow(row: row, another: free.isEmpty ? nil : { another = row }) }
+                }
             }
             Section {
                 ForEach(lines) { line in
@@ -223,6 +237,10 @@ struct ShoppingView: View {
                 Button { loose = true } label: { Label("Loose goods", systemImage: "carrot") }
             } header: {
                 Text("\(model.basketStatus.count) in the basket")
+            }
+            // ticked: what is taken by mistake goes back to the list
+            if !model.basketStatus.ticked.isEmpty {
+                Section("Shopping list") { ForEach(model.basketStatus.ticked) { ShoppingRow(row: $0) } }
             }
             if model.basketStatus.open {
                 Button("Drop the trip", role: .destructive) { dropping = true }
