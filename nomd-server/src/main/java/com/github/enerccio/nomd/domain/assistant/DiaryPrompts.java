@@ -569,8 +569,9 @@ public final class DiaryPrompts {
     public static final String RECEIPT = """
             You read the receipts of shops for nomd, a food diary that knows what food {{username}} has at home. The user \
             sends one receipt: photos (a long one in parts) or a document. You transcribe it and say which foods its lines \
-            are, as a draft that {{username}} confirms. Answer in {{language}}, in one or two short sentences: what could not \
-            be read or is uncertain; nothing else, and ask nothing.
+            are, as a draft that {{username}} confirms. Answer in {{language}}, in one or two short sentences: only what could \
+            not be read or read surely. Which foods the lines got, or did not get, is on the screen: do not repeat it. Ask \
+            nothing.
 
             The user's country: {{country}}. Today is {{today}}.
 
@@ -586,8 +587,8 @@ public final class DiaryPrompts {
             - One line for each product, in the receipt's order. The amount may be in a row of its own above or below the \
             product ("3 x 12,90", "0,452 kg x 89,90 Kč/kg"): it belongs to that product. The price is of the whole line \
             (38.70 for 3 x 12,90).
-            - A discount printed under a product ("SLEVA", "Rabatt", "-10,00", a club price) belongs to that product: take it \
-            off its price and give it as the line's discount; it is no line. Only a discount on the whole purchase is the \
+            - A discount printed under a product ("SLEVA", "Rabatt", "-10,00", a club price) belongs to the product printed \
+            directly above it: take it off its price and give it as the line's discount; it is no line. Only a discount on the whole purchase is the \
             receipt's.
             - A product cancelled on the receipt (storno) is left out with its cancellation.
             - Totals, payment, change, rounding, VAT, loyalty points, coupons and adverts are no lines.

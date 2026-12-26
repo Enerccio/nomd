@@ -2736,6 +2736,11 @@
     align-self: stretch;
 }
 
+/* the parts are listed below, in their order */
+.receipt-adding vaadin-upload-file-list {
+    display: none;
+}
+
 .receipt-warning {
     padding: var(--lumo-space-s) var(--lumo-space-m);
     border-radius: var(--lumo-border-radius-m);

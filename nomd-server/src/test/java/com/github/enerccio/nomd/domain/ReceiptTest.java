@@ -290,6 +290,49 @@ class ReceiptTest extends NomdTestBase {
     }
 
     @Test
+    void looseGoodsGetTheirWeightOverTheOneOfTheLastTime() throws Exception {
+        login();
+        Food apples = food("Apples");
+        stockService.add(NewLot.of(apples, StockUnit.PACKAGE, 1.0, 500.0).at(placeService.places().getFirst()));
+        ShoppingTrip trip = tripService.begin();
+        Lot loose = scanService.addLoose(trip, apples, null, "a1").lot();
+        assertThat(loose.item().getSize()).isEqualTo(500);
+        tripService.finish(trip);
+        Receipt receipt = draft("Shop", stockService.today(), AFTERNOON, 24.0,
+                line(1, "JABLKA", StockUnit.GRAMS, 800, null, 24.0, apples));
+        assertThat(receiptService.plan(receipt).lines().getFirst().effect()).isEqualTo(ReceiptEffect.WEIGHS);
+        receiptService.confirm(receipt, false);
+        Lot weighed = stockService.lot(loose.item().getUuid());
+        assertThat(weighed.measure()).isEqualTo(800);
+        assertThat(stockService.stock()).hasSize(2);
+    }
+
+    @Test
+    void aPackageOfAnotherSizeIsNotTheScannedOne() throws Exception {
+        login();
+        Food yogurt = food("Yogurt");
+        Food cola = food("Cola");
+        ShoppingTrip trip = tripService.begin();
+        stockService.add(new NewLot(yogurt, null, "4000000000013", StockUnit.PACKAGE, 2.0, 150.0, null, null, null, null, null,
+                null, null, null, null, null, trip, null));
+        stockService.add(new NewLot(cola, null, "4000000000020", StockUnit.PACKAGE, 1.0, 1980.0, null, null, null, null, null,
+                null, null, null, null, null, trip, null));
+        tripService.finish(trip);
+        Receipt receipt = draft("Shop", stockService.today(), AFTERNOON, 9.0,
+                line(1, "YOG 500G", StockUnit.PACKAGE, 2, 500.0, 3.0, yogurt),
+                line(2, "YOG 150G", StockUnit.PACKAGE, 2, 150.0, 2.0, yogurt),
+                line(3, "COLA 6X330", StockUnit.PACKAGE, 6, 330.0, 4.0, cola));
+        Plan plan = receiptService.plan(receipt);
+        assertThat(plan.lines()).extracting(Planned::effect).startsWith(ReceiptEffect.ADDS, ReceiptEffect.PRICES);
+        // six cans, scanned as one package: nothing more is added
+        assertThat(plan.lines().get(2).adds()).isZero();
+        receiptService.confirm(receipt, false);
+        assertThat(lotOf(cola).left()).isEqualTo(1);
+        assertThat(lotOf(cola).item().getPrice()).isEqualTo(4);
+        assertThat(stockService.ofFood(yogurt)).extracting(lot -> lot.item().getSize()).containsExactlyInAnyOrder(150.0, 500.0);
+    }
+
+    @Test
     void moreOrFewerThanScannedIsSaidAndTheRestIsAdded() throws Exception {
         login();
         LocalDate today = stockService.today();

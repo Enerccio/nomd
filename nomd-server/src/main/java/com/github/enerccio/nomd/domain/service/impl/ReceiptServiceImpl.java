@@ -55,6 +55,8 @@ public class ReceiptServiceImpl extends ExtendableServiceImpl<Receipt, ReceiptRe
     private static final int MAX_WORDS = 1000;
     /** Weighed twice, once by the shop and once at home: within this it is the same piece. */
     private static final double SAME_WEIGHT = 1.25;
+    /** Packages whose sizes differ by more are other goods of the same food. */
+    private static final double SAME_SIZE = 1.25;
     /** Currencies whose cash totals are rounded to whole units or more. */
     private static final Map<String, Double> ROUNDED = Map.of("CZK", 0.51, "SEK", 0.51, "NOK", 0.51, "HUF", 2.51,
             "DKK", 0.26);
@@ -431,10 +433,31 @@ public class ReceiptServiceImpl extends ExtendableServiceImpl<Receipt, ReceiptRe
 
     /** Whether the line is of what was scanned. */
     private boolean is(ReceiptLine line, Food food, Scanned scanned) throws Exception {
-        return food != null ? same(food, scanned.food())
+        return food != null ? same(food, scanned.food()) && sameSize(line, scanned)
                 : line.item() != null ? scanned.lots().stream().anyMatch(lot -> lot.item().getUuid().equals(line.item()))
                 : scanned.food() == null && !ShopTexts.text(line.label()).isEmpty()
                         && ShopTexts.text(line.label()).equals(ShopTexts.text(scanned.label()));
+    }
+
+    /** Whether its packages may be the scanned ones: 500 g of a yogurt is not its cup of 150 g. */
+    private static boolean sameSize(ReceiptLine line, Scanned scanned) {
+        return !sized(line, scanned) || alike(line.size(), scanned.size()) || packed(line, scanned);
+    }
+
+    /** Whether they are the same goods packed otherwise: six cans of 330 ml, scanned as one package. */
+    private static boolean packed(ReceiptLine line, Scanned scanned) {
+        return sized(line, scanned) && !alike(line.size(), scanned.size())
+                && alike(line.size() * line.amount(), scanned.size() * scanned.amount());
+    }
+
+    /** Whether the size of a package is known of both. */
+    private static boolean sized(ReceiptLine line, Scanned scanned) {
+        return line.unit() == StockUnit.PACKAGE && scanned.unit() == StockUnit.PACKAGE && line.size() != null
+                && scanned.size() != null && !loose(scanned);
+    }
+
+    private static boolean alike(double one, double other) {
+        return Math.max(one, other) <= Math.min(one, other) * SAME_SIZE;
     }
 
     private Rest find(List<Rest> rests, ReceiptLine line, Food food) throws Exception {
@@ -467,10 +490,11 @@ public class ReceiptServiceImpl extends ExtendableServiceImpl<Receipt, ReceiptRe
         if (weighed != (scanned.unit() == StockUnit.GRAMS)) {
             // one counts, the other weighs: they are the same goods
             rest.left = 0;
-            return new Planned(line, food, scanned, weighed && scanned.size() == null && first ? ReceiptEffect.WEIGHS
-                    : ReceiptEffect.PRICES, 0);
+            boolean weighs = weighed && first && (scanned.size() == null
+                    || loose(scanned) && Math.abs(line.amount() / scanned.amount() - scanned.size()) >= 1);
+            return new Planned(line, food, scanned, weighs ? ReceiptEffect.WEIGHS : ReceiptEffect.PRICES, 0);
         }
-        if (!weighed && line.unit() != scanned.unit()) {
+        if (!weighed && line.unit() != scanned.unit() || packed(line, scanned)) {
             // a package of ten eggs, scanned as ten pieces or the other way round
             rest.left = 0;
             return new Planned(line, food, scanned, ReceiptEffect.PRICES, 0);
@@ -483,6 +507,12 @@ public class ReceiptServiceImpl extends ExtendableServiceImpl<Receipt, ReceiptRe
         }
         rest.left = 0;
         return new Planned(line, food, scanned, ReceiptEffect.ADDS_REST, missing);
+    }
+
+    /** Whether it was put into the basket without a barcode: its size is only the one it had the last time. */
+    private static boolean loose(Scanned scanned) {
+        return scanned.unit() == StockUnit.PACKAGE && scanned.amount() >= NOTHING && scanned.trip() != null
+                && scanned.lots().stream().allMatch(lot -> lot.item().getBarcode() == null);
     }
 
     /** The trip most of the lines were scanned on. */
@@ -603,7 +633,7 @@ public class ReceiptServiceImpl extends ExtendableServiceImpl<Receipt, ReceiptRe
         Double paid = lines.stream().anyMatch(line -> line.line().price() == null) ? null
                 : Double.valueOf(Math.max(0, lines.stream().mapToDouble(line -> line.line().price()).sum()));
         boolean alike = scanned.unit() != StockUnit.STAPLE
-                && lines.stream().allMatch(line -> line.line().unit() == scanned.unit());
+                && lines.stream().allMatch(line -> line.line().unit() == scanned.unit() && !packed(line.line(), scanned));
         double amount = alike ? lines.stream().mapToDouble(line -> line.line().amount()).sum() : scanned.amount();
         // the same piece weighed twice: what was paid is for what is in the inventory
         if (alike && scanned.unit() == StockUnit.GRAMS && lines.stream().allMatch(line -> line.adds() == 0)) {
@@ -627,7 +657,13 @@ public class ReceiptServiceImpl extends ExtendableServiceImpl<Receipt, ReceiptRe
             covered = Math.max(0, covered - open);
             stockService.paid(item, item.getUnit() == scanned.unit() ? price : null, receipt.getCurrency(), receipt.getUuid(),
                     first.number(), part);
-            if (item.getStatus() != StockStatus.OPEN || item.isStaple() || item.getUnit() == StockUnit.GRAMS || item.getSize() != null) {
+            if (item.getStatus() != StockStatus.OPEN || item.isStaple() || item.getUnit() == StockUnit.GRAMS) {
+                continue;
+            }
+            if (item.getSize() != null) {
+                if (weigh && first.unit() == StockUnit.GRAMS && loose(scanned)) {
+                    stockService.change(item, null, null, null, null, grams / scanned.amount(), null);
+                }
                 continue;
             }
             if (weigh && first.unit() == StockUnit.GRAMS && scanned.amount() >= NOTHING && lot.left() > NOTHING) {
