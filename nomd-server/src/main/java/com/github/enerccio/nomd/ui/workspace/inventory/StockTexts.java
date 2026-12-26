@@ -261,6 +261,11 @@ public final class StockTexts {
                 .formatted(weighed(loc, item, one.amount()), heldBy(loc, one.by()));
     }
 
+    /** What of a stored recipe is spoken for, in grams. */
+    public static String reservationOfStored(Localization loc, RecipePlanService.Reservation one) {
+        return loc.getValue(NM_L.MSG_RESERVED_TO_COOK).formatted(measure(loc, null, one.amount()), heldBy(loc, one.by()));
+    }
+
     /** So much of a lot by its weight where that is known. */
     private static String weighed(Localization loc, StockItem item, double amount) {
         Double one = StockService.measureOfOne(item);
@@ -283,7 +288,7 @@ public final class StockTexts {
             return loc.getValue(NM_L.MSG_SHOPPING_FOR).formatted(String.join(", ", row.plans().stream()
                     .map(planned -> purpose(loc, planned.getRecipe(), planned.getDay())).toList()));
         }
-        return row.item().getOrigin() == ShoppingItemOrigin.RAN_OUT ? loc.getValue(NM_L.LABEL_RAN_OUT) : "";
+        return row.item().getOrigin() == ShoppingItemOrigin.RAN_OUT ? loc.getValue(NM_L.LABEL_RAN_OUT_OR_LOW) : "";
     }
 
     /** The rows still to be bought as text, a line each, to send or to print. */
@@ -298,6 +303,12 @@ public final class StockTexts {
             }
         }
         return text.toString();
+    }
+
+    /** What is missing of an ingredient: "Rice 200 g". */
+    public static String lacking(Localization loc, StockAdvisorService.Ingredient one) {
+        String name = one.food().displayName(loc.getCurrentLanguage().code());
+        return one.lacking() == null ? name : name + " " + measure(loc, one.food(), one.lacking());
     }
 
     /** "Rice 200 g": an ingredient with what so much of the recipe takes. */

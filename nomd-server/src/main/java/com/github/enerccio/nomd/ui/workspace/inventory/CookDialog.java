@@ -210,12 +210,20 @@ public class CookDialog extends Dialog {
             stored.addClassNames(NomdCssStyles.STOCK_TAG, NomdCssStyles.STOCK_TAG_COLD);
             about.add(stored);
         }
+        Button plan = new Button(loc.getValue(NM_L.LABEL_PLAN_COOKING),
+                e -> new PlanDialog(match.recipe(), 1.0, null, () -> { }).open());
+        plan.addThemeVariants(ButtonVariant.LUMO_SMALL, ButtonVariant.LUMO_TERTIARY);
+        about.add(plan);
         row.add(about);
         if (why != null) {
             row.add(new Span(why));
         }
         needs(row, match, Have.PARTLY, NM_L.MSG_PARTLY_THERE);
         needs(row, match, Have.MISSING, NM_L.MSG_MISSING);
+        if (!match.held().isEmpty()) {
+            row.add(small(loc.getValue(NM_L.MSG_PLANNED_FOR).formatted(match.held().stream()
+                    .map(held -> StockTexts.heldBy(loc, held)).distinct().collect(Collectors.joining(", ")))));
+        }
         for (DiaryAssistantService.Cover cover : covers) {
             Div line = new Div(small(StockTexts.cover(loc, cover)));
             line.addClassName(NomdCssStyles.STOCK_ABOUT);

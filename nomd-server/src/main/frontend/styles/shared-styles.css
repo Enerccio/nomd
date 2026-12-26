@@ -1020,8 +1020,21 @@
     background: #0ca30c;
 }
 
+/* a recipe is to be cooked: beside what is logged */
+.diary-calendar-cooking {
+    border-radius: 1px;
+    background: #d9730d;
+}
+
+.diary-calendar-marks {
+    display: flex;
+    gap: 2px;
+    height: 0.45em;
+}
+
 .diary-calendar-legend {
     display: flex;
+    flex-wrap: wrap;
     gap: var(--lumo-space-m);
     margin-top: var(--lumo-space-s);
     font-size: var(--lumo-font-size-xxs);
@@ -2727,6 +2740,47 @@
     padding: var(--lumo-space-s) var(--lumo-space-m);
     border-top: 1px solid var(--lumo-primary-color-50pct);
     background: var(--lumo-primary-color-10pct);
+}
+
+/* the shopping list and what is planned to cook */
+.planned-recipes {
+    display: flex;
+    flex-direction: column;
+}
+
+.shopping-add {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--lumo-space-s);
+}
+
+.shopping-add vaadin-combo-box {
+    flex: 1 1 14em;
+}
+
+.shopping-add vaadin-select {
+    width: 9em;
+}
+
+.shopping-rows .stock-row {
+    flex-wrap: nowrap;
+}
+
+.shopping-rows .stock-row > :last-child {
+    flex: none;
+    flex-wrap: nowrap;
+}
+
+.shopping-offers {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--lumo-space-xs);
+}
+
+.shopping-offers .diary-section-title {
+    flex: 1 0 100%;
 }
 
 /* what to eat and what to cook */

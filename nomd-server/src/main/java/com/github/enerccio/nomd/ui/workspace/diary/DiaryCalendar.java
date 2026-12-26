@@ -22,7 +22,8 @@ import java.util.Set;
 import java.util.function.Consumer;
 
 /**
- * A month of days, each marked when something was logged on it and when it was completed; a click shows the day.
+ * A month of days, each marked when something was logged on it, when it was completed and when a recipe is to be
+ * cooked on it; a click shows the day.
  * The arrows page through the months.
  */
 @Configurable
@@ -30,7 +31,11 @@ import java.util.function.Consumer;
 public class DiaryCalendar extends Div {
 
     /** The marks of the days shown. */
-    public record Marks(Set<LocalDate> logged, Set<LocalDate> completed) {
+    public record Marks(Set<LocalDate> logged, Set<LocalDate> completed, Set<LocalDate> cooking) {
+
+        public Marks(Set<LocalDate> logged, Set<LocalDate> completed) {
+            this(logged, completed, Set.of());
+        }
     }
 
     /** Reads the marks of the days from and to (both included). */
@@ -68,7 +73,8 @@ public class DiaryCalendar extends Div {
         header.addClassName(NomdCssStyles.DIARY_CALENDAR_HEADER);
         days.addClassName(NomdCssStyles.DIARY_CALENDAR_DAYS);
         Div legend = new Div(legendLine(NomdCssStyles.DIARY_CALENDAR_LOGGED, NM_L.LABEL_LOGGED),
-                legendLine(NomdCssStyles.DIARY_CALENDAR_COMPLETED, NM_L.LABEL_FINISHED));
+                legendLine(NomdCssStyles.DIARY_CALENDAR_COMPLETED, NM_L.LABEL_FINISHED),
+                legendLine(NomdCssStyles.DIARY_CALENDAR_COOKING, NM_L.LABEL_TO_COOK));
         legend.addClassName(NomdCssStyles.DIARY_CALENDAR_LEGEND);
         add(header, days, legend);
         return this;
@@ -144,7 +150,9 @@ public class DiaryCalendar extends Div {
                     @APILocals(name = "current", type = LocalDate.class),
                     @APILocals(name = "number", type = Span.class),
                     @APILocals(name = "mark", type = Span.class),
-                    @APILocals(name = "cell", type = Div.class)})
+                    @APILocals(name = "marked", type = Div.class),
+                    @APILocals(name = "cell", type = Div.class),
+                    @APILocals(name = "cooking", type = Span.class)})
     private void render() throws Exception {
         String text = month.getMonth().getDisplayName(TextStyle.FULL_STANDALONE, loc.getLocale()) + " " + month.getYear();
         title.setText(Character.toUpperCase(text.charAt(0)) + text.substring(1));
@@ -163,7 +171,9 @@ public class DiaryCalendar extends Div {
             Span number = new Span(String.valueOf(day.getDayOfMonth()));
             Span mark = new Span();
             mark.addClassName(NomdCssStyles.DIARY_CALENDAR_MARK);
-            Div cell = new Div(number, mark);
+            Div marked = new Div(mark);
+            marked.addClassName(NomdCssStyles.DIARY_CALENDAR_MARKS);
+            Div cell = new Div(number, marked);
             cell.addClassName(NomdCssStyles.DIARY_CALENDAR_DAY);
             if (!YearMonth.from(day).equals(month)) {
                 cell.addClassName(NomdCssStyles.DIARY_CALENDAR_OUTSIDE);
@@ -174,6 +184,12 @@ public class DiaryCalendar extends Div {
             } else if (marks.logged().contains(day)) {
                 mark.addClassName(NomdCssStyles.DIARY_CALENDAR_LOGGED);
                 cell.getElement().setAttribute("title", loc.getValue(NM_L.LABEL_LOGGED));
+            }
+            if (marks.cooking().contains(day)) {
+                Span cooking = new Span();
+                cooking.addClassNames(NomdCssStyles.DIARY_CALENDAR_MARK, NomdCssStyles.DIARY_CALENDAR_COOKING);
+                cooking.getElement().setAttribute("title", loc.getValue(NM_L.LABEL_TO_COOK));
+                marked.add(cooking);
             }
             if (day.equals(today)) {
                 cell.addClassName(NomdCssStyles.DIARY_CALENDAR_TODAY);

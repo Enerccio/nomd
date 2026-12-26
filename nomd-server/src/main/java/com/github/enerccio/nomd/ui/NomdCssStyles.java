@@ -173,6 +173,8 @@ public final class NomdCssStyles {
     public static final String DIARY_CALENDAR_MARK = "diary-calendar-mark";
     public static final String DIARY_CALENDAR_LOGGED = "diary-calendar-logged";
     public static final String DIARY_CALENDAR_COMPLETED = "diary-calendar-completed";
+    public static final String DIARY_CALENDAR_COOKING = "diary-calendar-cooking";
+    public static final String DIARY_CALENDAR_MARKS = "diary-calendar-marks";
     public static final String DIARY_CALENDAR_LEGEND = "diary-calendar-legend";
     public static final String DIARY_CALENDAR_LEGEND_LINE = "diary-calendar-legend-line";
     public static final String DIARY_INFO = "diary-info";
@@ -421,6 +423,14 @@ public final class NomdCssStyles {
     public static final String STOCK_VALUES = "stock-values";
     /** The changes of the inventory a model proposes in a chat. */
     public static final String STOCK_PROPOSALS = "stock-proposals";
+    /** The recipes planned to cook, a line each. */
+    public static final String PLANNED_RECIPES = "planned-recipes";
+    /** The fields that put something on the shopping list. */
+    public static final String SHOPPING_ADD = "shopping-add";
+    /** The rows of the shopping list: their buttons stay at the end of the line. */
+    public static final String SHOPPING_ROWS = "shopping-rows";
+    /** What ran out, a button each. */
+    public static final String SHOPPING_OFFERS = "shopping-offers";
     // what to eat and what to cook
     public static final String COOKING_SHARE = "cooking-share";
     public static final String COOKING_LINES = "cooking-lines";

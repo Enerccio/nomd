@@ -16,6 +16,7 @@ import com.github.enerccio.nomd.ui.workspace.diary.SaveCaloriesDialog;
 import com.github.enerccio.nomd.ui.workspace.diary.DiarySearchDialog;
 import com.github.enerccio.nomd.ui.workspace.diary.DayCountryDialog;
 import com.github.enerccio.nomd.domain.Countries;
+import com.github.enerccio.nomd.domain.service.RecipePlanService;
 import com.github.enerccio.nomd.domain.service.DiaryAssistantService;
 import com.github.enerccio.nomd.domain.model.impl.DiaryDay;
 import com.github.enerccio.llm.commons.ui.UIPushGuard;
@@ -33,6 +34,7 @@ import com.github.enerccio.nomd.domain.label.LabelTemplate;
 import com.github.enerccio.nomd.domain.model.impl.Biometric;
 import com.github.enerccio.nomd.domain.model.impl.DiaryEntry;
 import com.github.enerccio.nomd.domain.model.impl.Exercise;
+import com.github.enerccio.nomd.domain.model.impl.PlannedRecipe;
 import com.github.enerccio.nomd.domain.model.impl.settings.UserSetting;
 import com.github.enerccio.nomd.domain.service.BiometricService;
 import com.github.enerccio.nomd.domain.service.DataTransferService;
@@ -65,6 +67,7 @@ import com.github.enerccio.nomd.ui.workspace.diary.NutrientSourcesDialog;
 import com.github.enerccio.nomd.ui.workspace.diary.OpinionDialog;
 import com.github.enerccio.nomd.ui.workspace.diary.WaterDialog;
 import com.github.enerccio.nomd.ui.workspace.inventory.EatDialog;
+import com.github.enerccio.nomd.ui.workspace.inventory.PlannedRecipes;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.shared.Registration;
 import com.vaadin.flow.component.button.Button;
@@ -97,6 +100,7 @@ import java.util.List;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * The food diary of a day: the day's table (Biometrics, the user's groups, Other) with the calendar beside it, the
@@ -110,6 +114,9 @@ import java.util.Set;
 public class DiaryPart implements WorkspaceComponent {
 
     private static final Logger log = LoggerFactory.getLogger(DiaryPart.class);
+
+    @Autowired
+    private RecipePlanService planService;
 
     @Autowired
     private Localization loc;
@@ -158,6 +165,8 @@ public class DiaryPart implements WorkspaceComponent {
     private final Workspace workspace;
     private final DiaryTable table = new DiaryTable();
     private final DiaryCalendar calendar = new DiaryCalendar();
+    /** The recipes to be cooked on the day; they count nothing. */
+    private PlannedRecipes toCook;
     private final DiaryInfoPanel info = new DiaryInfoPanel();
     private final DiaryChat chat = new DiaryChat();
     private final NutritionLabel label = new NutritionLabel();
@@ -258,7 +267,8 @@ public class DiaryPart implements WorkspaceComponent {
         // the calendar marks the days before the start of the tracking too: the diary shows them
         calendar.setLoader((from, to) -> trackingStart.everything(() -> new DiaryCalendar.Marks(
                 new HashSet<>(diaryService.findLoggedDays(from, to)),
-                new HashSet<>(diaryDayService.findCompletedDays(from, to)))));
+                new HashSet<>(diaryDayService.findCompletedDays(from, to)),
+                planService.ofDays(from, to).stream().map(PlannedRecipe::getDay).collect(Collectors.toSet()))));
         calendar.setOnSelect(this::showDay);
         info.create();
         chat.create();
@@ -267,7 +277,9 @@ public class DiaryPart implements WorkspaceComponent {
                 e -> new EatDialog(day, this::reload).open());
         Div side = new Div(calendar, eat, chat);
         side.addClassName(NomdCssStyles.DIARY_SIDE);
-        Div content = new Div(createHeader(), table, info);
+        toCook = new PlannedRecipes(loc.getValue(NM_L.LABEL_TO_COOK), true, this::reload);
+        toCook.setOpenRecipe(workspace != null && workspace.opensFoods() ? workspace::openFood : null);
+        Div content = new Div(createHeader(), toCook, table, info);
         content.addClassName(NomdCssStyles.DIARY_CONTENT);
         selectionTitle.addClassName(NomdCssStyles.DIARY_SECTION_TITLE);
         details.create();
@@ -536,6 +548,7 @@ public class DiaryPart implements WorkspaceComponent {
         table.show(day, completed, setting.getMealGroups(), setting.isPortionsFirst(), entries, biometrics, exercises,
                 stackService.plannedOn(day));
         calendar.show(day, today);
+        toCook.show(planned -> day.equals(planned.getDay()));
         double burned = 0;
         for (Exercise exercise : exercises) {
             burned += exercise.getEnergy();

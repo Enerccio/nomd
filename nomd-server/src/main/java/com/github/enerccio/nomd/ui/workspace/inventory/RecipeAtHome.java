@@ -34,7 +34,8 @@ import java.util.function.Consumer;
 
 /**
  * What of a recipe is at home, on its page: for so much of it, each ingredient as there, there in part or missing with how
- * much; says which food at home an ingredient is, cooks the recipe ({@link CookedDialog}) and takes a cooking back. Not
+ * much; says which food at home an ingredient is, plans the recipe ({@link PlanDialog}), cooks it ({@link CookedDialog})
+ * and takes a cooking back. Not
  * shown to a user who keeps no inventory.
  */
 @Configurable(preConstruction = true)
@@ -69,6 +70,8 @@ public class RecipeAtHome extends Div {
     private final Div lines = new Div();
     private final Div cookings = new Div();
     private final Button cooked;
+    private final Button plan;
+    private final PlannedRecipes plans = new PlannedRecipes(null, false, this::changed);
     private Food recipe;
     private Registration dataChanges;
 
@@ -85,11 +88,13 @@ public class RecipeAtHome extends Div {
         title.addClassName(NomdCssStyles.RECIPE_STORAGE_TITLE);
         share = new RecipeShare(recipe, this::show);
         cooked = new Button(loc.getValue(NM_L.LABEL_COOKED), VaadinIcon.CHECK.create(), e -> guard.accept(this::openCooked));
-        Div header = new Div(title, share, cooked);
+        plan = new Button(loc.getValue(NM_L.LABEL_PLAN_COOKING), VaadinIcon.CALENDAR_CLOCK.create(),
+                e -> guard.accept(this::openPlan));
+        Div header = new Div(title, share, cooked, plan);
         header.addClassName(NomdCssStyles.RECIPE_STORAGE_HEADER);
         lines.addClassName(NomdCssStyles.STOCK_ROWS);
         cookings.addClassName(NomdCssStyles.STOCK_ROWS);
-        add(header, lines, cookings);
+        add(header, lines, plans, cookings);
         addAttachListener(e -> {
             stopListening();
             dataChanges = DataChangesOnPage.listen(e.getUI(), currentUser.getId(), this::show);
@@ -116,6 +121,10 @@ public class RecipeAtHome extends Div {
         new CookedDialog(recipe, share.getAmount(), share.getPortion(), this::changed).open();
     }
 
+    private void openPlan() {
+        new PlanDialog(recipe, share.getAmount(), share.getPortion(), this::changed).open();
+    }
+
     private void changed() {
         show();
         onCooked.run();
@@ -123,11 +132,13 @@ public class RecipeAtHome extends Div {
 
     private void show() {
         try {
-            boolean used = advisorService.state(stockService.today()) != StockState.UNUSED;
+            plans.show(planned -> planned.getRecipe().getId().equals(recipe.getId()));
+            boolean used = plans.isVisible() || advisorService.state(stockService.today()) != StockState.UNUSED;
             setVisible(used);
             Double part = share.share();
             share.setInvalid(part == null);
             cooked.setEnabled(part != null);
+            plan.setEnabled(part != null);
             if (!used || part == null) {
                 return;
             }
@@ -226,6 +237,11 @@ public class RecipeAtHome extends Div {
     /** For tests: what it says of the ingredients, and of the cookings. */
     public List<String> linesForTest() {
         return List.of(lines.getElement().getTextRecursively(), cookings.getElement().getTextRecursively());
+    }
+
+    /** For tests: what it says of the plans. */
+    public String plansForTest() {
+        return plans.textForTest();
     }
 
     /** For tests: how much of the recipe it is about. */

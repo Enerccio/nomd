@@ -22,6 +22,9 @@ import com.github.enerccio.nomd.domain.service.DiaryAssistantService.DateRead;
 import com.github.enerccio.nomd.domain.service.OffPhotoService;
 import com.github.enerccio.nomd.domain.service.ReceiptReadingService;
 import com.github.enerccio.nomd.domain.service.ReceiptService;
+import com.github.enerccio.nomd.domain.service.RecipePlanService;
+import com.github.enerccio.nomd.domain.service.RecipePlanService.Reservation;
+import com.github.enerccio.nomd.domain.service.ShoppingListService;
 import com.github.enerccio.nomd.domain.service.ShoppingTripService;
 import com.github.enerccio.nomd.domain.service.StockPlaceService;
 import com.github.enerccio.nomd.domain.service.StockScanService;
@@ -40,6 +43,7 @@ import com.github.enerccio.nomd.ui.workspace.inventory.EatDialog;
 import com.github.enerccio.nomd.ui.workspace.inventory.ProductConfirmDialog;
 import com.github.enerccio.nomd.ui.workspace.inventory.ReceiptDialog;
 import com.github.enerccio.nomd.ui.workspace.inventory.ReceiptsDialog;
+import com.github.enerccio.nomd.ui.workspace.inventory.ShoppingListDialog;
 import com.github.enerccio.nomd.ui.workspace.inventory.StockAddDialog;
 import com.github.enerccio.nomd.ui.workspace.inventory.StockDatesDialog;
 import com.github.enerccio.nomd.ui.workspace.inventory.StockItemDialog;
@@ -139,7 +143,14 @@ public class InventoryPart implements WorkspaceComponent {
     @Autowired
     private OffPhotoService offPhotos;
 
+    @Autowired
+    private RecipePlanService planService;
+
+    @Autowired
+    private ShoppingListService listService;
+
     private final Workspace workspace;
+    private final Button shopping = new Button(VaadinIcon.CART.create());
     private final Div trip = new Div();
     private final Div receipts = new Div();
     private final Div waiting = new Div();
@@ -149,6 +160,7 @@ public class InventoryPart implements WorkspaceComponent {
     private final TextField search = new TextField();
     private final Map<String, Choice> choices = new HashMap<>();
     private List<StockPlace> places = List.of();
+    private Map<String, List<Reservation>> reservations = Map.of();
     private Registration dataChanges;
 
     public InventoryPart(Workspace workspace) {
@@ -164,6 +176,8 @@ public class InventoryPart implements WorkspaceComponent {
                 e -> new EatDialog(null, this::refreshQuietly).open());
         Button cook = new Button(loc.getValue(NM_L.LABEL_WHAT_TO_COOK), VaadinIcon.FIRE.create(),
                 e -> new CookDialog(workspace != null && workspace.opensFoods() ? workspace::openFood : null).open());
+        shopping.addClickListener(e -> new ShoppingListDialog(workspace != null && workspace.opensFoods()
+                ? workspace::openFood : null, this::refreshQuietly).open());
         Button edit = new Button(loc.getValue(NM_L.LABEL_PLACES), VaadinIcon.STORAGE.create(),
                 e -> new StockPlacesDialog(this::refreshQuietly).open());
         Button bought = new Button(loc.getValue(NM_L.LABEL_RECEIPTS), VaadinIcon.INVOICE.create(),
@@ -187,7 +201,7 @@ public class InventoryPart implements WorkspaceComponent {
         search.setClearButtonVisible(true);
         search.setValueChangeMode(ValueChangeMode.LAZY);
         search.addValueChangeListener(e -> refreshQuietly());
-        Div tools = new Div(add, eat, cook, bought, edit, settings, byDate, filter, search);
+        Div tools = new Div(add, eat, cook, shopping, bought, edit, settings, byDate, filter, search);
         tools.addClassName(NomdCssStyles.STOCK_TOOLS);
         trip.addClassName(NomdCssStyles.STOCK_ROW);
         receipts.addClassName(NomdCssStyles.STOCK_ROWS);
@@ -215,6 +229,9 @@ public class InventoryPart implements WorkspaceComponent {
     @Override
     public void refresh() throws Exception {
         places = placeService.places();
+        reservations = planService.reservations();
+        long toBuy = listService.rows().stream().filter(row -> !row.isTicked()).count();
+        shopping.setText(loc.getValue(NM_L.LABEL_SHOPPING_LIST) + (toBuy == 0 ? "" : " (" + toBuy + ")"));
         List<Lot> stock = stockService.stock();
         showTrip();
         showReceipts();
@@ -614,6 +631,7 @@ public class InventoryPart implements WorkspaceComponent {
         if (item.getFrozenOn() != null) {
             about.add(tag(loc.getValue(NM_L.MSG_FROZEN_ON).formatted(StockTexts.day(loc, item.getFrozenOn())), null));
         }
+        reserved(about, item.getUuid(), one -> StockTexts.reservation(loc, item, one));
         if (item.getNote() != null) {
             Span note = new Span(item.getNote());
             note.addClassName(NomdCssStyles.DASHBOARD_HINT);
@@ -623,6 +641,14 @@ public class InventoryPart implements WorkspaceComponent {
             unknown(about, item);
         }
         return about;
+    }
+
+    /** What of a lot is planned for something: it can be used all the same. */
+    private void reserved(Div about, String uuid, java.util.function.Function<Reservation, String> text) {
+        for (Reservation one : reservations.getOrDefault(uuid, List.of())) {
+            Span tag = tag(text.apply(one), NomdCssStyles.STOCK_TAG_COLD);
+            about.add(tag);
+        }
     }
 
     /** An unknown product: what was read of it is confirmed, its photos are read, its barcode is looked up again. */
@@ -691,6 +717,7 @@ public class InventoryPart implements WorkspaceComponent {
                                     ? NomdCssStyles.STOCK_TAG_SOON : null));
         }
         about.add(tag(loc.getValue(NM_L.MSG_STORED_RECIPE), null));
+        reserved(about, batch.getUuid(), one -> StockTexts.reservationOfStored(loc, one));
         Div row = new Div(about);
         row.addClassName(NomdCssStyles.STOCK_ROW);
         return row;
