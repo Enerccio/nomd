@@ -51,6 +51,7 @@ import io.github.enerccio.nomd.protocol.RecipeDraftInput
 import io.github.enerccio.nomd.protocol.RecipeInput
 import io.github.enerccio.nomd.protocol.RecipePreview
 import io.github.enerccio.nomd.protocol.RecipeRequest
+import io.github.enerccio.nomd.protocol.StockProposal
 import java.util.Collections
 import kotlinx.coroutines.delay
 import kotlinx.serialization.Serializable
@@ -155,17 +156,21 @@ fun RecipeEditorScreen(recipe: Food?, close: () -> Unit) {
     }
     val assistant = @Composable {
         ChatPanel(conversation, stringResource(R.string.add_200_g_of_rice_the_pot_weighs), draftKey = "recipe-chat." + (recipe?.id ?: "new"), send = { said ->
+            var proposed: List<StockProposal>? = null
             model.turn(said, { conversation }, { conversation = it }) { messages ->
                 val answer = model.api.assistantRecipe(RecipeRequest(recipe?.id, edit.told, messages))
                 val changed = answer.draft
                 edit = edit.copy(name = changed.name?.ifEmpty { null } ?: edit.name, ingredients = RecipeEdit.ingredients(changed.ingredients), finalWeight = changed.finalWeight, portions = changed.portions)
+                proposed = answer.changes
                 answer.text
             }
+            conversation = conversation.propose(proposed)
         }) {
             if (conversation.messages.isEmpty()) {
                 chatHint { stringResource(R.string.tell_the_assistant_what_goes_into_the_recipe) }
                 chatHint { stringResource(R.string.a_pdf_a_restaurants_nutrition_table_say_goes) }
             }
+            proposedChanges(conversation) { conversation = conversation.copy(changes = emptyList()) }
         }
     }
     val clear = @Composable {

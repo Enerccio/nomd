@@ -1,7 +1,23 @@
 package io.github.enerccio.nomd.client
 
 import io.github.enerccio.nomd.protocol.*
+import io.github.enerccio.nomd.protocol.ChatAnswer
+import io.github.enerccio.nomd.protocol.CookAnswer
+import io.github.enerccio.nomd.protocol.CookRequest
+import io.github.enerccio.nomd.protocol.EatAnswer
+import io.github.enerccio.nomd.protocol.EatRequest
+import io.github.enerccio.nomd.protocol.RecipeMatches
+import io.github.enerccio.nomd.protocol.StockProposal
+import io.github.enerccio.nomd.protocol.StockProposals
 import io.github.enerccio.nomd.protocol.Target // over Kotlin's own Target
+import java.io.File
+import java.net.URI
+import java.net.URISyntaxException
+import java.time.Instant
+import java.time.ZoneId
+import java.util.UUID
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -15,14 +31,6 @@ import kotlinx.serialization.DeserializationStrategy
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.serializer
-import java.io.File
-import java.net.URI
-import java.net.URISyntaxException
-import java.time.Instant
-import java.time.ZoneId
-import java.util.UUID
-import kotlin.time.Duration
-import kotlin.time.Duration.Companion.seconds
 
 /**
  * The HTTP API of a nomd server (`/api/v1`, `openapi.yaml` of nomd-protocol) and the login of this device (the platform's OAuth: login and
@@ -604,7 +612,19 @@ class NomdClient(
     suspend fun assistantBloodwork(request: BloodworkRequest): BloodworkAnswer = turn("/assistant/bloodwork", request)
 
     /** A question about the diary of a day. */
-    suspend fun assistantChat(request: ChatRequest): TextAnswer = turn("/assistant/chat", request)
+    suspend fun assistantChat(request: ChatRequest): ChatAnswer = turn("/assistant/chat", request)
+
+    /** What should I eat? The model's suggestions of the food at home (nothing is logged). */
+    suspend fun eat(request: EatRequest): EatAnswer = turn("/assistant/eat", request)
+
+    /** What can I cook? The user's recipes the model picks for the food at home. */
+    suspend fun cook(wish: String?): CookAnswer = turn("/assistant/cook", CookRequest(wish))
+
+    /** The user's recipes that use food at home, the best match first; no model is asked. */
+    suspend fun cookable(): RecipeMatches = get("/inventory/cookable")
+
+    /** Does the changes of the inventory the user confirmed, all of them or none. */
+    suspend fun confirm(proposals: List<StockProposal>): List<StockItem> = turn("/inventory/proposals", StockProposals(proposals.map { it.input }))
 
     /** The model's evaluation of a day (kept as the day's note). */
     suspend fun evaluate(day: String): TextAnswer = turn("/days/" + escaped(day) + "/evaluate", NONE)

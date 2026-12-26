@@ -51,6 +51,7 @@ import androidx.compose.material.icons.outlined.LayersClear
 import androidx.compose.material.icons.outlined.LockOpen
 import androidx.compose.material.icons.outlined.MonitorHeart
 import androidx.compose.material.icons.outlined.RateReview
+import androidx.compose.material.icons.outlined.Restaurant
 import androidx.compose.material.icons.outlined.Savings
 import androidx.compose.material.icons.outlined.SwapVert
 import androidx.compose.material.icons.outlined.Verified
@@ -135,6 +136,7 @@ private sealed interface DiarySheet {
     /** What the user tells the evaluator about the day. */
     data object Opinion : DiarySheet
     data object Chat : DiarySheet
+    data object Eat : DiarySheet
     data object Search : DiarySheet
     data class Copy(val entries: List<String>, val group: String) : DiarySheet
     data class Share(val entries: List<String>, val name: String) : DiarySheet
@@ -432,6 +434,7 @@ private fun SheetOf(diary: Diary, sheet: DiarySheet) {
             }
         }
         DiarySheet.Chat -> Sheet(close) { DayChatScreen(day, close) }
+        DiarySheet.Eat -> Sheet(close) { EatScreen(day, shown?.today, groups, close) }
         DiarySheet.Search -> {
             val all = groups(shown)
             Sheet({ diary.sheet = null }) {
@@ -768,6 +771,7 @@ private fun LazyListScope.rest(diary: Diary, day: DiaryDay) {
             ActionRow(if (day.opinion.isNullOrEmpty()) stringResource(R.string.my_opinion_for_the_evaluator) else stringResource(R.string.change_my_opinion), Icons.Outlined.RateReview) { diary.sheet = DiarySheet.Opinion }
             ActionRow(if (day.aiNote.isNullOrEmpty()) stringResource(R.string.evaluate_the_day) else stringResource(R.string.evaluate_again), Icons.Outlined.AutoAwesome, busy = diary.evaluating) { diary.evaluate(day.day) }
             ActionRow(stringResource(R.string.ask_about_the_diary), Icons.Outlined.Forum) { diary.sheet = DiarySheet.Chat }
+            ActionRow(stringResource(R.string.what_to_eat), Icons.Outlined.Restaurant) { diary.sheet = DiarySheet.Eat }
         }
     }
     gap()

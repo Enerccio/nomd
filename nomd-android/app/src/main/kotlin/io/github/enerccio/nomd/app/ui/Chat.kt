@@ -53,6 +53,7 @@ import io.github.enerccio.nomd.app.core.baseUnit
 import io.github.enerccio.nomd.app.core.factor
 import io.github.enerccio.nomd.app.core.grams
 import io.github.enerccio.nomd.app.core.portion
+import io.github.enerccio.nomd.client.adding
 import io.github.enerccio.nomd.protocol.AcceptRequest
 import io.github.enerccio.nomd.protocol.Bytes
 import io.github.enerccio.nomd.protocol.ChatMessage
@@ -64,17 +65,24 @@ import io.github.enerccio.nomd.protocol.LogRequest
 import io.github.enerccio.nomd.protocol.MealGroup
 import io.github.enerccio.nomd.protocol.ProposedEntry
 import io.github.enerccio.nomd.protocol.ProposedInput
+import io.github.enerccio.nomd.protocol.StockProposal
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.serializer
 
 /** The messages of a conversation with the assistant, as the API takes them (the whole conversation each turn). */
 @Serializable
-data class Conversation(val messages: List<ChatMessage> = emptyList()) {
+data class Conversation(
+    val messages: List<ChatMessage> = emptyList(),
+    /** The changes of the inventory the assistant proposed that wait for the user. */
+    val changes: List<StockProposal> = emptyList(),
+) {
     fun user(text: String, photos: List<Bytes> = emptyList(), documents: List<DocumentInput> = emptyList()) =
-        Conversation(messages + ChatMessage("user", text.ifEmpty { null }, photos.ifEmpty { null }, documents.ifEmpty { null }))
+        copy(messages = messages + ChatMessage("user", text.ifEmpty { null }, photos.ifEmpty { null }, documents.ifEmpty { null }))
 
-    fun assistant(text: String) = Conversation(messages + ChatMessage("assistant", text))
+    fun assistant(text: String) = copy(messages = messages + ChatMessage("assistant", text))
+
+    fun propose(more: List<StockProposal>?) = if (more.isNullOrEmpty()) this else copy(changes = changes.adding(more))
 }
 
 /** What the user sends in a turn. */
@@ -325,9 +333,16 @@ fun DayChatScreen(day: String, close: () -> Unit) {
         close()
     }) {
         ChatPanel(conversation, stringResource(R.string.ask_about_your_diary), photos = false, draftKey = key, top = { KeepsDraft(key, "", conversation) { conversation = it } }, send = { said ->
-            model.turn(said, { conversation }, { conversation = it }) { model.api.assistantChat(ChatRequest(day, it)).text }
+            var proposed: List<StockProposal>? = null
+            model.turn(said, { conversation }, { conversation = it }) { messages ->
+                val answer = model.api.assistantChat(ChatRequest(day, messages))
+                proposed = answer.changes
+                answer.text
+            }
+            conversation = conversation.propose(proposed)
         }) {
             if (conversation.messages.isEmpty()) chatHint { stringResource(R.string.ask_anything_about_your_diary_what_you_ate) }
+            proposedChanges(conversation) { conversation = conversation.copy(changes = emptyList()) }
         }
     }
 }

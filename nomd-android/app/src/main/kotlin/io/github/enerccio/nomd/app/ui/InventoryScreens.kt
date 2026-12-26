@@ -38,8 +38,10 @@ import androidx.compose.material.icons.outlined.PhotoCamera
 import androidx.compose.material.icons.outlined.QrCodeScanner
 import androidx.compose.material.icons.outlined.RemoveCircleOutline
 import androidx.compose.material.icons.outlined.RemoveShoppingCart
+import androidx.compose.material.icons.outlined.Restaurant
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.ShoppingCart
+import androidx.compose.material.icons.outlined.SoupKitchen
 import androidx.compose.material.icons.outlined.Verified
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
@@ -143,7 +145,7 @@ private enum class StockFilter(val title: Int) {
     ALL(R.string.all_food), EXPIRING(R.string.ending_soon), OPENED(R.string.opened), STAPLES(R.string.staples), USED_UP(R.string.used_up)
 }
 
-private enum class InventorySheet { ADD, PLACES, SETTINGS, SHOPPING }
+private enum class InventorySheet { ADD, PLACES, SETTINGS, SHOPPING, EAT, COOK }
 
 private class StockGroup(val id: String, val title: String, val items: MutableList<StockItem> = mutableListOf(), val stored: MutableList<Storage> = mutableListOf())
 
@@ -259,6 +261,13 @@ private fun InventoryList() {
                         }
                     }
                     gap()
+                    item {
+                        Tiles {
+                            LinkRow(stringResource(R.string.what_to_eat), icon = Icons.Outlined.Restaurant) { sheet = InventorySheet.EAT }
+                            LinkRow(stringResource(R.string.what_to_cook), icon = Icons.Outlined.SoupKitchen) { sheet = InventorySheet.COOK }
+                        }
+                    }
+                    gap()
                     if (reminders.offer(shown)) {
                         item { ReminderOffer(reminders) }
                         gap()
@@ -299,6 +308,8 @@ private fun InventoryList() {
         InventorySheet.PLACES -> Sheet(close) { StockPlacesScreen() }
         InventorySheet.SETTINGS -> Sheet(close) { StockSettingsScreen() }
         InventorySheet.SHOPPING -> Sheet(close) { ShoppingScreen(close) }
+        InventorySheet.EAT -> Sheet(close) { EatScreen(inventory?.today ?: Days.today(), inventory?.today, null, close) }
+        InventorySheet.COOK -> Sheet(close) { CookScreen(close) }
         null -> Unit
     }
 }
