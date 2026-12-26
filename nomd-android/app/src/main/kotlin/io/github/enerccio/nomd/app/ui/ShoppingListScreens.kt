@@ -8,11 +8,13 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.EventBusy
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.ShoppingBasket
+import androidx.compose.material.icons.outlined.SoupKitchen
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -73,6 +75,8 @@ fun ShoppingListScreen(close: () -> Unit) {
     var adding by rememberSaveable { mutableStateOf(false) }
     var planning by remember { mutableStateOf<FoodSummary?>(null) }
     var picking by rememberSaveable { mutableStateOf(false) }
+    var talking by rememberSaveable { mutableStateOf(false) }
+    var finishing by rememberSaveable { mutableStateOf(false) }
     val title = stringResource(R.string.shopping_list)
     LaunchedEffect(model.inventoryVersion) { model.basket?.refresh() }
     Screen(title, {
@@ -95,6 +99,8 @@ fun ShoppingListScreen(close: () -> Unit) {
                 gap()
                 item { SectionHeader(stringResource(R.string.in_basket)) }
                 rows(status.ticked, null, null)
+                gap()
+                item { Tiles { ActionRow(stringResource(R.string.shopping_done), Icons.Outlined.ShoppingBasket) { finishing = true } } }
             }
             gap()
             item { Tiles { ActionRow(stringResource(R.string.add), Icons.Filled.Add) { adding = true } } }
@@ -108,12 +114,21 @@ fun ShoppingListScreen(close: () -> Unit) {
                 Section(stringResource(R.string.to_cook)) {
                     list.plans.forEach { PlanRow(it, named = true) { model.basket?.refresh() } }
                     ActionRow(stringResource(R.string.plan_to_cook), Icons.Filled.Add) { picking = true }
+                    ActionRow(stringResource(R.string.cooking_planner), Icons.Outlined.AutoAwesome) { talking = true }
                 }
             }
         }
     }
+    if (finishing) Confirm(stringResource(R.string.the_in_the_basket_then_wait_to_be, status.count), stringResource(R.string.shopping_done), destructive = false, onClose = { finishing = false }) {
+        val basket = model.basket ?: return@Confirm
+        model.scope.launch {
+            basket.done()
+            model.sendBasket()
+        }
+    }
     if (adding) Sheet({ adding = false }) { AddToListScreen { adding = false } }
     editing?.let { row -> Sheet({ editing = null }) { ChangeRowScreen(row) { editing = null } } }
+    if (talking) Sheet({ talking = false }) { PlannerScreen { talking = false } }
     if (picking) Sheet({ picking = false }) {
         RecipePicker({ picking = false }) {
             picking = false
@@ -264,9 +279,11 @@ fun PlanRow(plan: PlannedRecipe, named: Boolean, changed: suspend () -> Unit) {
     val model = LocalModel.current
     var changing by remember { mutableStateOf(false) }
     var cancelling by remember { mutableStateOf(false) }
+    var reading by remember { mutableStateOf(false) }
     val key = remember(plan.id) { UUID.randomUUID().toString() }
     val change = stringResource(R.string.change)
     val cancel = stringResource(R.string.cancel_plan)
+    val open = stringResource(R.string.open_recipe)
     TileRow({ changing = true }) {
         val day = plan.day?.let { Days.long(it) } ?: stringResource(R.string.some_day)
         val about = when {
@@ -284,8 +301,15 @@ fun PlanRow(plan: PlannedRecipe, named: Boolean, changed: suspend () -> Unit) {
                 changed()
             }
         }
-        MenuButton({ listOf(MenuItem(change, Icons.Outlined.Edit) { changing = true }, MenuItem(cancel, Icons.Outlined.EventBusy, destructive = true) { cancelling = true }) }, stringResource(R.string.more) + ": " + plan.recipe.name)
+        MenuButton({
+            listOfNotNull(
+                MenuItem(open, Icons.Outlined.SoupKitchen) { reading = true }.takeIf { named },
+                MenuItem(change, Icons.Outlined.Edit) { changing = true },
+                MenuItem(cancel, Icons.Outlined.EventBusy, destructive = true) { cancelling = true },
+            )
+        }, stringResource(R.string.more) + ": " + plan.recipe.name)
     }
+    if (reading) Sheet({ reading = false }) { FoodDetailScreen(plan.recipe.id) }
     if (changing) Sheet({ changing = false }) { PlanScreen(plan.recipe.id, plan.recipe.name, plan.amount, plan.portion, plan, changed) { changing = false } }
     if (cancelling) Confirm(stringResource(R.string.cancel_plan_question), cancel, onClose = { cancelling = false }) {
         model.scope.launch {

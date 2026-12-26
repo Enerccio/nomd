@@ -96,6 +96,8 @@ fun ChatPanel(
     photos: Boolean = true,
     /** Keeps the text written and not sent under this key, so it outlives the app being stopped. */
     draftKey: String? = null,
+    /** Off while nothing can be said. */
+    enabled: Boolean = true,
     top: (@Composable () -> Unit)? = null,
     send: suspend (Said) -> Unit,
     extra: LazyListScope.() -> Unit,
@@ -159,7 +161,7 @@ fun ChatPanel(
                     keyboardOptions = KeyboardOptions(KeyboardCapitalization.Sentences),
                     colors = OutlinedTextFieldDefaults.colors(focusedContainerColor = LocalMeaning.current.tile, unfocusedContainerColor = LocalMeaning.current.tile),
                 )
-                IconAction(Icons.AutoMirrored.Filled.Send, stringResource(R.string.send), !sending && (text.isNotBlank() || attached.isNotEmpty() || documents.isNotEmpty()), MaterialTheme.colorScheme.primary, ::submit)
+                IconAction(Icons.AutoMirrored.Filled.Send, stringResource(R.string.send), enabled && !sending && (text.isNotBlank() || attached.isNotEmpty() || documents.isNotEmpty()), MaterialTheme.colorScheme.primary, ::submit)
             }
         }
     }

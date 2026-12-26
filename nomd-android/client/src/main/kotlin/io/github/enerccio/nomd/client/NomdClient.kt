@@ -623,6 +623,33 @@ class NomdClient(
     /** The user's recipes that use food at home, the best match first; no model is asked. */
     suspend fun cookable(): RecipeMatches = get("/inventory/cookable")
 
+    // ---- the cooking planner: the model answers in the background, the conversation is read again while it is working
+
+    /** The conversations kept, and what the planner can use. */
+    suspend fun planner(): PlannerHome = get("/assistant/planner")
+
+    suspend fun plannerChat(chat: String): PlannerChat = get("/assistant/planner/" + escaped(chat))
+
+    /** Begins the conversation [chat] (the app's own new id). */
+    suspend fun beginPlanner(chat: String, text: String): PlannerChat = call("POST", "/assistant/planner", PlannerMessage(chat, text))
+
+    /** Says something in a conversation; without words the last message is asked again. */
+    suspend fun sayToPlanner(chat: String, text: String?): PlannerChat = call("POST", "/assistant/planner/" + escaped(chat), PlannerMessage(text = text))
+
+    suspend fun stopPlanner(chat: String): PlannerChat = call("POST", "/assistant/planner/" + escaped(chat) + "/stop", NONE)
+
+    /** Forgets a conversation; what was confirmed in it stays. */
+    suspend fun forgetPlannerChat(chat: String) = done("DELETE", "/assistant/planner/" + escaped(chat))
+
+    suspend fun changeDish(chat: String, dish: Int, change: PlannerDishChange): PlannerChat =
+        call("PUT", "/assistant/planner/" + escaped(chat) + "/dishes/" + dish, change)
+
+    suspend fun dropDish(chat: String, dish: Int): PlannerChat = call("DELETE", "/assistant/planner/" + escaped(chat) + "/dishes/" + dish, NONE)
+
+    /** Saves the dish's recipe, plans it and lets the shopping list follow, all of it or nothing; sent again it does nothing more. */
+    suspend fun confirmDish(chat: String, dish: Int, confirm: PlannerConfirm): PlannerChat =
+        call("POST", "/assistant/planner/" + escaped(chat) + "/dishes/" + dish + "/confirm", confirm)
+
     /** Does the changes of the inventory the user confirmed, all of them or none. */
     suspend fun confirm(proposals: List<StockProposal>): List<StockItem> = turn("/inventory/proposals", StockProposals(proposals.map { it.input }))
 

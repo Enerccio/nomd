@@ -15,6 +15,7 @@ import androidx.compose.material.icons.automirrored.outlined.Undo
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.AddCircle
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.outlined.OpenInNew
 import androidx.compose.material.icons.outlined.AddCircleOutline
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.ContentCopy
@@ -42,6 +43,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -63,7 +65,7 @@ import io.github.enerccio.nomd.protocol.NutrientValue
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-private enum class FoodsSheet { FOOD, SUPPLEMENT, RECIPE, PHOTOS, SEARCH, ADVANCED, FINDER }
+private enum class FoodsSheet { FOOD, SUPPLEMENT, RECIPE, PHOTOS, SEARCH, ADVANCED, FINDER, PLANNER }
 
 /** The user's own foods, recipes and supplements; new ones by hand or from photos of their labels. A food opens over the list, on a wide tablet beside it. */
 @Composable
@@ -133,10 +135,12 @@ private fun FoodList(nav: Nav) {
         val newRecipe = stringResource(R.string.new_recipe)
         val newSupplement = stringResource(R.string.new_supplement)
         val photos = stringResource(R.string.foods_from_label_photos)
+        val planner = stringResource(R.string.cooking_planner)
         MenuButton({
             listOf(
                 MenuItem(newFood, Icons.Outlined.LocalDining) { sheet = FoodsSheet.FOOD }, MenuItem(newRecipe, Icons.Outlined.SoupKitchen) { sheet = FoodsSheet.RECIPE },
                 MenuItem(newSupplement, Icons.Outlined.Medication) { sheet = FoodsSheet.SUPPLEMENT }, MenuItem(photos, Icons.Outlined.PhotoCamera) { sheet = FoodsSheet.PHOTOS },
+                MenuItem(planner, Icons.Outlined.AutoAwesome) { sheet = FoodsSheet.PLANNER },
             )
         }, stringResource(R.string.add), Icons.Filled.AddCircle, tint = MaterialTheme.colorScheme.primary)
     }) {
@@ -189,6 +193,7 @@ private fun FoodList(nav: Nav) {
                 FoodsSheet.SUPPLEMENT -> FoodEditorScreen(null, FoodKind.SUPPLEMENT, close = close)
                 FoodsSheet.RECIPE -> RecipeEditorScreen(null, close)
                 FoodsSheet.PHOTOS -> FoodsFromPhotosScreen(close)
+                FoodsSheet.PLANNER -> PlannerScreen(close)
                 FoodsSheet.SEARCH -> FoodBrowserScreen()
                 FoodsSheet.ADVANCED -> FoodAdvancedSearchScreen(kind)
                 FoodsSheet.FINDER -> FoodFinderScreen(kind, close)
@@ -275,6 +280,16 @@ private fun FoodBrowserScreen() {
 /** The nutrients shown at first. */
 internal val mainNutrients = setOf("energy", "protein", "carbs", "fat", "fiber", "sugars", "saturated", "sodium")
 
+/** What is written about the food, a recipe's steps, and the page a recipe was read from. */
+@Composable
+private fun Notes(shown: Food) {
+    val uris = LocalUriHandler.current
+    shown.notes?.takeIf { it.isNotEmpty() }?.let { Section(stringResource(R.string.notes)) { TextLine(it) } }
+    shown.sourceUrl?.takeIf { shown.kind == FoodKind.RECIPE && it.startsWith("http") }?.let { url ->
+        Tiles { LinkRow(stringResource(R.string.recipe_page), value = host(url), icon = Icons.Outlined.OpenInNew) { uris.openUri(url) } }
+    }
+}
+
 /** A food whole: its values, portions and details; changed, copied, logged. */
 @Composable
 fun FoodDetailScreen(id: String) {
@@ -336,6 +351,7 @@ fun FoodDetailScreen(id: String) {
                     if (shown.own) ActionRow(stringResource(R.string.change_the_ingredients), Icons.Outlined.Edit) { editing = true }
                 }
             }
+            if (shown.kind == FoodKind.RECIPE) Notes(shown)   // the steps, where one cooks from them
             if (shown.kind == FoodKind.RECIPE && shown.own) RecipeAtHomeSection(shown, ::load)
             if (shown.kind == FoodKind.RECIPE && shown.own) StorageSection(shown.id, shown.storage) { food = food?.copy(storage = it) }
             if (shown.portions.isNotEmpty()) Section(stringResource(R.string.portions)) {
@@ -349,7 +365,7 @@ fun FoodDetailScreen(id: String) {
                 values.forEach { NutrientRow(it) }
                 if (all || shown.nutrients.size > values.size) ActionRow(if (all) stringResource(R.string.fewer_nutrients) else stringResource(R.string.all_nutrients_2, shown.nutrients.size)) { all = !all }
             }
-            shown.notes?.takeIf { it.isNotEmpty() }?.let { Section(stringResource(R.string.notes)) { TextLine(it) } }
+            if (shown.kind != FoodKind.RECIPE) Notes(shown)
             if (shown.barcodes.isNotEmpty()) Section(stringResource(R.string.barcodes)) { TextLine(shown.barcodes.joinToString(", "), style = LocalTextStyle.current.digits) }
             shown.provenance?.takeIf { it.isNotEmpty() }?.let { Section(stringResource(R.string.where_the_values_come_from)) { TextLine(it, style = MaterialTheme.typography.bodySmall) } }
             if (!shown.own || shown.basedOn != null) Tiles {

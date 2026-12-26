@@ -146,7 +146,7 @@ private enum class StockFilter(val title: Int) {
     ALL(R.string.all_food), EXPIRING(R.string.ending_soon), OPENED(R.string.opened), STAPLES(R.string.staples), USED_UP(R.string.used_up)
 }
 
-private enum class InventorySheet { ADD, PLACES, SETTINGS, LIST, SHOPPING, EAT, COOK }
+private enum class InventorySheet { ADD, PLACES, SETTINGS, LIST, SHOPPING, EAT, COOK, PLANNER }
 
 private class StockGroup(val id: String, val title: String, val items: MutableList<StockItem> = mutableListOf(), val stored: MutableList<Storage> = mutableListOf())
 
@@ -269,6 +269,7 @@ private fun InventoryList() {
                         Tiles {
                             LinkRow(stringResource(R.string.what_to_eat), icon = Icons.Outlined.Restaurant) { sheet = InventorySheet.EAT }
                             LinkRow(stringResource(R.string.what_to_cook), icon = Icons.Outlined.SoupKitchen) { sheet = InventorySheet.COOK }
+                            LinkRow(stringResource(R.string.cooking_planner), icon = Icons.Outlined.AutoAwesome) { sheet = InventorySheet.PLANNER }
                         }
                     }
                     gap()
@@ -315,6 +316,7 @@ private fun InventoryList() {
         InventorySheet.SHOPPING -> Sheet(close) { ShoppingScreen(close) }
         InventorySheet.EAT -> Sheet(close) { EatScreen(inventory?.today ?: Days.today(), inventory?.today, null, close) }
         InventorySheet.COOK -> Sheet(close) { CookScreen(close) }
+        InventorySheet.PLANNER -> Sheet(close) { PlannerScreen(close) }
         null -> Unit
     }
 }
