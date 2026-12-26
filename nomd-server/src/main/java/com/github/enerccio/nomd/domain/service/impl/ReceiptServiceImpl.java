@@ -57,6 +57,8 @@ public class ReceiptServiceImpl extends ExtendableServiceImpl<Receipt, ReceiptRe
     private static final double SAME_WEIGHT = 1.25;
     /** Packages whose sizes differ by more are other goods of the same food. */
     private static final double SAME_SIZE = 1.25;
+    /** The same goods packed otherwise weigh the same, but for the rounding of a package's size. */
+    private static final double SAME_TOTAL = 1.05;
     /** Currencies whose cash totals are rounded to whole units or more. */
     private static final Map<String, Double> ROUNDED = Map.of("CZK", 0.51, "SEK", 0.51, "NOK", 0.51, "HUF", 2.51,
             "DKK", 0.26);
@@ -444,10 +446,19 @@ public class ReceiptServiceImpl extends ExtendableServiceImpl<Receipt, ReceiptRe
         return !sized(line, scanned) || alike(line.size(), scanned.size()) || packed(line, scanned);
     }
 
-    /** Whether they are the same goods packed otherwise: six cans of 330 ml, scanned as one package. */
+    /**
+     * Whether they are the same goods packed otherwise: six cans of 330 ml, scanned as one package. A whole number of the
+     * small ones makes a big one: two pots of 500 g are not seven cups of 150 g.
+     */
     private static boolean packed(ReceiptLine line, Scanned scanned) {
-        return sized(line, scanned) && !alike(line.size(), scanned.size())
-                && alike(line.size() * line.amount(), scanned.size() * scanned.amount());
+        if (!sized(line, scanned) || alike(line.size(), scanned.size()) || line.amount() <= NOTHING
+                || scanned.amount() <= NOTHING) {
+            return false;
+        }
+        double pieces = Math.max(line.amount(), scanned.amount()) / Math.min(line.amount(), scanned.amount());
+        double one = line.size() * line.amount();
+        double other = scanned.size() * scanned.amount();
+        return Math.abs(pieces - Math.rint(pieces)) < 0.01 && Math.max(one, other) <= Math.min(one, other) * SAME_TOTAL;
     }
 
     /** Whether the size of a package is known of both. */

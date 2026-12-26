@@ -333,6 +333,19 @@ class ReceiptTest extends NomdTestBase {
     }
 
     @Test
+    void aTotalThatHappensToBeCloseDoesNotMakeTheSameGoods() throws Exception {
+        login();
+        Food yogurt = food("Yogurt");
+        ShoppingTrip trip = tripService.begin();
+        stockService.add(new NewLot(yogurt, null, "4000000000013", StockUnit.PACKAGE, 7.0, 150.0, null, null, null, null, null,
+                null, null, null, null, null, trip, null));
+        tripService.finish(trip);
+        Receipt receipt = draft("Shop", stockService.today(), AFTERNOON, 3.6,
+                line(1, "YOG 500G", StockUnit.PACKAGE, 2, 500.0, 3.6, yogurt));
+        assertThat(receiptService.plan(receipt).lines()).extracting(Planned::effect).containsExactly(ReceiptEffect.ADDS);
+    }
+
+    @Test
     void moreOrFewerThanScannedIsSaidAndTheRestIsAdded() throws Exception {
         login();
         LocalDate today = stockService.today();
