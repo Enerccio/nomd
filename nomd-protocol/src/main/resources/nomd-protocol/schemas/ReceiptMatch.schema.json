@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/ReceiptMatch.schema.json",
+  "title": "ReceiptMatch",
+  "description": "How the food of a line is known: confirmed before for the shop's text, scanned in the shop that day, proposed, or chosen by the user.",
+  "type": "string",
+  "enum": [
+    "remembered",
+    "scanned",
+    "proposed",
+    "chosen"
+  ]
+}

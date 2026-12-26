@@ -13,6 +13,7 @@ import kotlinx.serialization.Serializable
  * @property items Everything in the stock, what ends soonest first; not what is in the basket of a trip that goes on.
  * @property stored The stored recipes: they are food at home too.
  * @property trip The trip that goes on.
+ * @property receipts The receipts not confirmed yet: read now, to be checked, or not read.
  */
 @Serializable
 public data class Inventory(
@@ -22,4 +23,5 @@ public data class Inventory(
     val items: List<StockItem>,
     val stored: List<Storage>,
     val trip: ShoppingTrip? = null,
+    val receipts: List<Receipt>? = null,
 )

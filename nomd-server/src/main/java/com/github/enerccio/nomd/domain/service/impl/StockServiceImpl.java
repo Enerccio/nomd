@@ -18,11 +18,13 @@ import com.github.enerccio.nomd.domain.model.impl.DiaryEntry;
 import com.github.enerccio.nomd.domain.model.impl.Food;
 import com.github.enerccio.nomd.domain.model.impl.ShoppingTrip;
 import com.github.enerccio.nomd.domain.model.impl.StockItem;
+import com.github.enerccio.nomd.domain.model.impl.StockLink;
 import com.github.enerccio.nomd.domain.model.impl.StockMove;
 import com.github.enerccio.nomd.domain.model.impl.StockPlace;
 import com.github.enerccio.nomd.domain.model.impl.settings.UserSetting;
 import com.github.enerccio.nomd.domain.repository.DiaryEntryRepository;
 import com.github.enerccio.nomd.domain.repository.StockItemRepository;
+import com.github.enerccio.nomd.domain.repository.StockLinkRepository;
 import com.github.enerccio.nomd.domain.repository.StockMoveRepository;
 import com.github.enerccio.nomd.domain.service.FoodService;
 import com.github.enerccio.nomd.domain.service.StockPlaceService;
@@ -51,6 +53,8 @@ public class StockServiceImpl extends ExtendableServiceImpl<StockItem, StockItem
     /** The longest a date or an estimate reaches, days: ten years. */
     private static final int MAX_DAYS = 3650;
     private static final double MAX_AMOUNT = 1_000_000;
+    /** How many of the latest lots are looked at for those bought on a day. */
+    private static final int BOUGHT_WINDOW = 1000;
 
     /** What an entry takes first: what is open, then what ends soonest (without a date last), then what is oldest. */
     private static final Comparator<Lot> TAKING = Comparator
@@ -64,6 +68,9 @@ public class StockServiceImpl extends ExtendableServiceImpl<StockItem, StockItem
 
     @Autowired
     private DiaryEntryRepository entryRepository;
+
+    @Autowired
+    private StockLinkRepository linkRepository;
 
     @Autowired
     private StockPlaceService placeService;
@@ -528,6 +535,44 @@ public class StockServiceImpl extends ExtendableServiceImpl<StockItem, StockItem
             move.setAmount(move.getAmount() * factor);
             moveRepository.save(move);
         }
+        if (item.getPrice() != null) {
+            item.setPrice(item.getPrice() / factor);
+        }
+        if (item.getReceiptAmount() != null) {
+            item.setReceiptAmount(item.getReceiptAmount() * factor);
+        }
+    }
+
+    @Override
+    @CommonTx
+    public Lot paid(StockItem item, Double price, String currency, String receipt, Integer line, Double amount)
+            throws Exception {
+        // also of food eaten or thrown away since: the statistics say what it cost
+        StockItem current = own(item);
+        if (price != null && price >= 0) {
+            current.setPrice(price);
+            current.setCurrency(blankToNull(currency));
+        }
+        current.setReceipt(receipt);
+        current.setReceiptLine(line);
+        current.setReceiptAmount(amount);
+        return lot(save(current));
+    }
+
+    @Override
+    @CommonTxReadOnly
+    public List<Bought> bought(LocalDate day) throws Exception {
+        List<Bought> bought = new ArrayList<>();
+        for (StockItem item : getRepository().findLatest(currentUser, BOUGHT_WINDOW)) {
+            if (day.equals(item.getBoughtOn())) {
+                double amount = 0;
+                for (StockMove move : moveRepository.findByItem(item)) {
+                    amount += move.getKind() == StockMoveKind.BOUGHT ? move.getAmount() : 0;
+                }
+                bought.add(new Bought(lot(item), amount));
+            }
+        }
+        return bought.reversed();
     }
 
     @Override
@@ -643,6 +688,8 @@ public class StockServiceImpl extends ExtendableServiceImpl<StockItem, StockItem
         part.setEstimateNote(from.getEstimateNote());
         part.setPrice(from.getPrice());
         part.setCurrency(from.getCurrency());
+        part.setReceipt(from.getReceipt());
+        part.setReceiptLine(from.getReceiptLine());
         part.setNote(from.getNote());
         part = save(part);
         move(from, kind, -amount, day, entry, null, null, part.getUuid());
@@ -989,6 +1036,10 @@ public class StockServiceImpl extends ExtendableServiceImpl<StockItem, StockItem
             item.setFood(to);
             item.setName(to.getName());
             save(item);
+        }
+        for (StockLink link : linkRepository.findByFood(currentUser, from)) {
+            link.setFood(to);
+            linkRepository.save(link);
         }
     }
 

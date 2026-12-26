@@ -11,8 +11,8 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 
 /**
- * The inventory in nomd's data file. Not in it: the photos of unknown products (as the foods' photos) and the shopping
- * trips; what lies in the basket of one is written as waiting to be put away.
+ * The inventory in nomd's data file. Not in it: the photos of unknown products and of receipts (as the foods' photos),
+ * receipts not confirmed yet and the shopping trips; what lies in the basket of one is written as waiting to be put away.
  */
 public interface StockTransferService {
 

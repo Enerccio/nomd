@@ -21,6 +21,8 @@ import com.github.enerccio.nomd.domain.model.impl.StockPlace;
 import com.github.enerccio.nomd.domain.model.impl.settings.UserSetting;
 import com.github.enerccio.nomd.domain.service.BatchService;
 import com.github.enerccio.nomd.domain.service.DiaryAssistantService;
+import com.github.enerccio.nomd.domain.service.ReceiptReadingService;
+import com.github.enerccio.nomd.domain.service.ReceiptService;
 import com.github.enerccio.nomd.domain.service.ShoppingTripService;
 import com.github.enerccio.nomd.domain.service.StockPlaceService;
 import com.github.enerccio.nomd.domain.service.StockScanService;
@@ -68,6 +70,15 @@ public class InventoryApi implements NomdApi.Area {
     private BatchService batchService;
 
     @Autowired
+    private ReceiptService receiptService;
+
+    @Autowired
+    private ReceiptReadingService readingService;
+
+    @Autowired
+    private ReceiptsApi receiptsApi;
+
+    @Autowired
     private DiaryApi diaryApi;
 
     @Autowired
@@ -83,7 +94,7 @@ public class InventoryApi implements NomdApi.Area {
     public List<ApiRoute> routes() {
         List<ApiRoute> routes = new ArrayList<>(new Routes("Inventory")
                 .get("/inventory", "What the user has at home: the places, the food with what is left and its "
-                        + "dates, the stored recipes, the trip that goes on",
+                        + "dates, the stored recipes, the trip that goes on, the receipts to confirm",
                         this::inventory)
                 .put("/inventory/settings", "The settings of the inventory (a field left out keeps its value)",
                         this::changeSettings)
@@ -186,6 +197,7 @@ public class InventoryApi implements NomdApi.Area {
 
     private ApiResponse inventory(ApiCall call) throws Exception {
         scanService.resume();
+        readingService.resume();
         JsonObject json = new JsonObject();
         json.addProperty("today", stockService.today().toString());
         json.add("settings", settings());
@@ -198,6 +210,7 @@ public class InventoryApi implements NomdApi.Area {
             }
         }
         json.add("stored", ApiJson.array(stored, one -> one));
+        json.add("receipts", ApiJson.array(receiptService.open(), receiptsApi::summary));
         ShoppingTrip trip = tripService.current();
         if (trip != null) {
             json.add("trip", stock.trip(trip));

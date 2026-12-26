@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/ReceiptConfirm.schema.json",
+  "title": "ReceiptConfirm",
+  "description": "Confirms a draft.",
+  "type": "object",
+  "properties": {
+    "again": {
+      "type": "boolean",
+      "description": "The receipt was confirmed before and is to be added again."
+    }
+  }
+}

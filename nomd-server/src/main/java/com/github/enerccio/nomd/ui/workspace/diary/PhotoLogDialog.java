@@ -18,6 +18,7 @@ import com.github.enerccio.llm.commons.ui.UIPushGuard;
 import com.github.enerccio.llm.commons.ui.widgets.Notification;
 import com.github.enerccio.llm.commons.utils.UIUtils;
 import com.github.enerccio.nomd.domain.assistant.Documents;
+import com.github.enerccio.nomd.domain.assistant.ReceiptPictures;
 import com.github.enerccio.nomd.domain.collections.Nutrient;
 import com.github.enerccio.nomd.domain.model.MealGroup;
 import com.github.enerccio.nomd.domain.model.impl.DiaryEntry;
@@ -440,6 +441,15 @@ public class PhotoLogDialog extends Dialog {
     /** Whether the photos or the documents (a scan) need a multimodal model. */
     public static boolean needImages(Map<String, LLMAttachment> photos, Map<String, Documents.Document> documents) {
         return !photos.isEmpty() || documents.values().stream().anyMatch(Documents.Document::scanned);
+    }
+
+    /** The photo of a receipt as {@link #scaled}, by its width: a long and narrow one stays readable. */
+    public static byte[] scaledReceipt(byte[] data) throws IOException {
+        BufferedImage source = ImageIO.read(new ByteArrayInputStream(data));
+        if (source == null) {
+            throw new IOException("Not an image");
+        }
+        return scaled(data, ReceiptPictures.longestSide(source.getWidth(), source.getHeight()));
     }
 
     /**

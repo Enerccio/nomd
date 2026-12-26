@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/ReceiptRepeated.schema.json",
+  "title": "ReceiptRepeated",
+  "description": "The receipt this one is again: of the same shop, day, time and total.",
+  "type": "object",
+  "required": [
+    "id",
+    "name",
+    "confirmed"
+  ],
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "name": {
+      "type": "string",
+      "description": "Its shop and day."
+    },
+    "confirmed": {
+      "type": "boolean",
+      "description": "Whether it is confirmed: this one is confirmed only with again."
+    }
+  }
+}

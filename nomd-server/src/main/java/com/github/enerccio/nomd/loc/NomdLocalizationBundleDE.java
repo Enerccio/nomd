@@ -500,6 +500,18 @@ public class NomdLocalizationBundleDE extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_PUT_ALL_AWAY, "Alles mit Ort einräumen");
         setValue(NM_L.LABEL_RAN_OUT, "Aufgebraucht");
         setValue(NM_L.LABEL_USED_UP, "Verbraucht");
+        setValue(NM_L.LABEL_RECEIPTS, "Kassenbons");
+        setValue(NM_L.LABEL_SHOP, "Geschäft");
+        setValue(NM_L.LABEL_PRICE, "Preis");
+        setValue(NM_L.LABEL_CURRENCY, "Währung");
+        setValue(NM_L.LABEL_READ_RECEIPT, "Bon auslesen");
+        setValue(NM_L.LABEL_READ_AGAIN, "Erneut auslesen");
+        setValue(NM_L.LABEL_RECEIPT_TEXTS, "Gemerkte Texte");
+        setValue(NM_L.LABEL_AS_SCANNED, "Wie gescannt");
+        setValue(NM_L.LABEL_NOT_ON_RECEIPT, "Gescannt, nicht auf dem Bon");
+        setValue(NM_L.LABEL_ADD_AGAIN, "Nochmals hinzufügen");
+        setValue(NM_L.LABEL_REMOVE_PHOTOS, "Fotos entfernen");
+        setValue(NM_L.LABEL_FORGET, "Vergessen");
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Deinstalliert");
         setValue(NM_L.ENUM_BUNDLE_STATE_INSTALLED, "Installiert");
         setValue(NM_L.ENUM_BUNDLE_STATE_RESOLVED, "Aufgelöst");
@@ -845,6 +857,21 @@ public class NomdLocalizationBundleDE extends TextBundleBase<NM_L> {
         setValue(NM_L.ENUM_DOMAIN_STOCK_ITEM, "Lebensmittel im Vorrat");
         setValue(NM_L.ENUM_DOMAIN_STOCK_MOVE, "Vorratsänderung");
         setValue(NM_L.ENUM_DOMAIN_SHOPPING_TRIP, "Einkauf");
+        setValue(NM_L.ENUM_DOMAIN_RECEIPT, "Kassenbon");
+        setValue(NM_L.ENUM_DOMAIN_STOCK_LINK, "Text eines Bons");
+        setValue(NM_L.ENUM_RECEIPT_LINE_DEPOSIT, "Pfand");
+        setValue(NM_L.ENUM_RECEIPT_LINE_NOT_FOOD, "Kein Lebensmittel");
+        setValue(NM_L.ENUM_RECEIPT_LINE_UNREADABLE, "Unleserlich");
+        setValue(NM_L.ENUM_RECEIPT_MATCH_REMEMBERED, "Gemerkt");
+        setValue(NM_L.ENUM_RECEIPT_MATCH_SCANNED, "Gescannt");
+        setValue(NM_L.ENUM_RECEIPT_MATCH_PROPOSED, "Vorgeschlagen");
+        setValue(NM_L.ENUM_RECEIPT_MATCH_CHOSEN, "Von dir gewählt");
+        setValue(NM_L.ENUM_RECEIPT_EFFECT_ADDS, "Wird hinzugefügt");
+        setValue(NM_L.ENUM_RECEIPT_EFFECT_PRICES, "Bekommt den Preis");
+        setValue(NM_L.ENUM_RECEIPT_EFFECT_WEIGHS, "Bekommt Gewicht und Preis");
+        setValue(NM_L.ENUM_RECEIPT_EFFECT_ADDS_REST, "Weniger gescannt: der Rest wird hinzugefügt");
+        setValue(NM_L.ENUM_RECEIPT_EFFECT_FEWER, "Mehr gescannt als bezahlt");
+        setValue(NM_L.ENUM_RECEIPT_EFFECT_NOTHING, "Ausgelassen");
 
         // --- ERROR ---
         setValue(NM_L.ERROR_EXTENSION_INSTALL_FAILED, "Die Erweiterung konnte nicht geladen werden: %s");
@@ -907,6 +934,8 @@ public class NomdLocalizationBundleDE extends TextBundleBase<NM_L> {
         setValue(NM_L.ERROR_SAVING_BLOCKED, "Kalorien lassen sich nicht an zwei Tagen hintereinander aufsparen: Am %s wurden schon welche aufgespart.");
         setValue(NM_L.ERROR_SAVING_REFUSED, "Nur heute oder gestern lassen sich Kalorien aufsparen: wenn der Tag abgeschlossen ist, vom Budget etwas übrig ist und der Tag danach noch nicht abgeschlossen ist.");
         setValue(NM_L.ERROR_WHAT_IS_IT, "Ein Lebensmittel wählen oder einen Namen eingeben.");
+        setValue(NM_L.ERROR_RECEIPT_REPEATED, "Dieser Bon wurde schon hinzugefügt.");
+        setValue(NM_L.ERROR_RECEIPT_NOT_READ, "Daraus konnte kein Bon gelesen werden.");
 
         // --- MSG ---
         setValue(NM_L.MSG_EXTENSION_INSTALLED_SUCCESS, "Erweiterung erfolgreich geladen.");
@@ -1306,6 +1335,22 @@ public class NomdLocalizationBundleDE extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_PHOTOS_OF_PRODUCT_HINT, "In keiner Datenbank? Fotos der Vorderseite, der Nährwerttabelle und des Datums liest das Sprachmodell; du bestätigst das Gelesene.");
         setValue(NM_L.MSG_STORED_RECIPE, "gelagertes Rezept");
         setValue(NM_L.MSG_LAST_ONE, "%s: Das war das Letzte.");
+        setValue(NM_L.MSG_RECEIPT_HINT, "Fotos eines Bons (ein langer in Teilen, von oben nach unten) oder sein PDF. Der Server liest ihn aus: Du kannst dieses Fenster schließen.");
+        setValue(NM_L.MSG_RECEIPT_READING, "Der Bon wird ausgelesen…");
+        setValue(NM_L.MSG_RECEIPT_WAITS, "Ein Bon wartet auf die Prüfung");
+        setValue(NM_L.MSG_RECEIPT_REPEATS, "Diesen Bon hast du schon hinzugefügt (%s). Ohne dein Ja wird nichts hinzugefügt.");
+        setValue(NM_L.MSG_RECEIPT_DIFFERENCE, "Die Zeilen ergeben %s, auf dem Bon steht %s: Etwas fehlt vielleicht oder wurde falsch gelesen.");
+        setValue(NM_L.MSG_RECEIPT_COMPLETES, "Er ergänzt deinen Einkauf vom %s: Gescanntes bekommt seinen Preis, nur Fehlendes wird hinzugefügt.");
+        setValue(NM_L.MSG_RECEIPT_NO_FOOD, "Ohne Lebensmittel wird es mit seinem Namen hinzugefügt; was es ist, kannst du später sagen.");
+        setValue(NM_L.MSG_RECEIPTS_EMPTY, "Noch keine Bons.");
+        setValue(NM_L.MSG_RECEIPT_TEXTS_HINT, "Was die Kurztexte der Geschäfte bedeuten, wie du es bestätigt hast.");
+        setValue(NM_L.MSG_RECEIPT_TEXTS_EMPTY, "Noch ist nichts gemerkt.");
+        setValue(NM_L.MSG_DELETE_RECEIPT, "Den Bon löschen? Die Lebensmittel daraus bleiben im Vorrat.");
+        setValue(NM_L.MSG_REMOVE_RECEIPT_PHOTOS, "Die Fotos entfernen? Was daraus gelesen wurde, bleibt.");
+        setValue(NM_L.MSG_READ_RECEIPT_AGAIN, "Erneut auslesen? Deine Korrekturen gehen verloren.");
+        setValue(NM_L.MSG_PRICE_PACKAGE, "%s pro Packung");
+        setValue(NM_L.MSG_PRICE_PIECE, "%s pro Stück");
+        setValue(NM_L.MSG_PRICE_WEIGHT, "%s pro 100 g");
         setValue(NM_L.DESC_USERNAME, "Dein Name: der vollständige Name deines Kontos, sonst der Login.");
         setValue(NM_L.DESC_LANGUAGE, "Die Sprache der Oberfläche, in der geantwortet werden soll.");
         setValue(NM_L.DESC_TODAY, "Das heutige Datum.");

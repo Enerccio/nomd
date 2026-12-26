@@ -21,8 +21,26 @@ public final class NomdFile {
                        List<TargetEntry> targets, Inventory inventory) {
     }
 
-    /** What is at home: the places and the lots of food. */
-    public record Inventory(List<PlaceEntry> places, List<StockEntry> items) {
+    /**
+     * What is at home: the places and the lots of food; the confirmed receipts, and the foods remembered for the texts
+     * shops print on them.
+     */
+    public record Inventory(List<PlaceEntry> places, List<StockEntry> items, List<ReceiptEntry> receipts,
+                            List<ReceiptTextEntry> receiptTexts) {
+    }
+
+    /** A confirmed receipt, without its photos; {@code day} as printed, {@code time} "HH:mm". */
+    public record ReceiptEntry(String id, String shop, String day, String time, Double total, Double discount,
+                               String currency, List<ReceiptLineEntry> lines) {
+    }
+
+    /** {@code price}: of the whole line, after its {@code discount}; {@code out}: it was left out. */
+    public record ReceiptLineEntry(String text, String name, String kind, FoodRef food, String unit, Double amount,
+                                   Double size, Double price, Double discount, Boolean out) {
+    }
+
+    /** The food a shop means by the text on its receipts, and the grams of its package. */
+    public record ReceiptTextEntry(String shop, String text, FoodRef food, Double size) {
     }
 
     /** {@code waiting}: the place where bought food waits to be put away (every user has one, without a name). */
@@ -37,7 +55,7 @@ public final class NomdFile {
                              String level, String until, String dateKind, String openedOn, Integer openDays,
                              String boughtOn, String frozenOn, Integer estimatedDays, String estimatedFrom,
                              String estimateNote, Double price, String currency, String note, Boolean thrownAway,
-                             List<StockMoveEntry> moves) {
+                             List<StockMoveEntry> moves, String receipt, Integer receiptLine) {
     }
 
     /** A move that is no diary entry's, below zero what left. */

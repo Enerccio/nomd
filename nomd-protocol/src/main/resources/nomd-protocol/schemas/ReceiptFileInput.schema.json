@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/ReceiptFileInput.schema.json",
+  "title": "ReceiptFileInput",
+  "description": "A photo or a PDF of a receipt.",
+  "type": "object",
+  "required": [
+    "data"
+  ],
+  "properties": {
+    "name": {
+      "type": "string"
+    },
+    "data": {
+      "type": "string",
+      "contentEncoding": "base64",
+      "description": "A PDF or an image"
+    }
+  }
+}

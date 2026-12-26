@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/ReceiptLineChange.schema.json",
+  "title": "ReceiptLineChange",
+  "description": "Corrects a line of a draft; a field left out keeps its value. A food or a name makes the line food, and it is no longer left out.",
+  "type": "object",
+  "properties": {
+    "food": {
+      "type": "string",
+      "description": "The food it means (its id)."
+    },
+    "name": {
+      "type": "string",
+      "description": "A name instead of the food: which food it is can be said later."
+    },
+    "unit": {
+      "$ref": "StockUnit.schema.json"
+    },
+    "amount": {
+      "type": "number"
+    },
+    "size": {
+      "type": "number",
+      "description": "Grams of one package or piece; 0: not known."
+    },
+    "price": {
+      "type": "number",
+      "description": "Of the whole line."
+    },
+    "out": {
+      "type": "boolean",
+      "description": "Whether it is left out."
+    }
+  }
+}

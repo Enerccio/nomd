@@ -58,6 +58,7 @@
     <bean class="com.github.enerccio.nomd.api.StorageApi" />
     <bean class="com.github.enerccio.nomd.api.InventoryViews" />
     <bean class="com.github.enerccio.nomd.api.InventoryApi" />
+    <bean class="com.github.enerccio.nomd.api.ReceiptsApi" />
     <bean class="com.github.enerccio.nomd.api.ProfileApi" />
     <bean class="com.github.enerccio.nomd.api.AssistantApi" />
     <bean class="com.github.enerccio.nomd.api.ReviewsApi" />
@@ -261,6 +262,14 @@
         <property name="entityManager" ref="em"/>
     </bean>
 
+    <bean id="receiptRepository" class="com.github.enerccio.nomd.domain.repository.impl.JpaReceiptRepository">
+        <property name="entityManager" ref="em"/>
+    </bean>
+
+    <bean id="stockLinkRepository" class="com.github.enerccio.nomd.domain.repository.impl.JpaStockLinkRepository">
+        <property name="entityManager" ref="em"/>
+    </bean>
+
     <bean id="diaryEntryRepository" class="com.github.enerccio.nomd.domain.repository.impl.JpaDiaryEntryRepository">
         <property name="entityManager" ref="em"/>
     </bean>
@@ -357,6 +366,16 @@
     </bean>
 
     <bean class="com.github.enerccio.nomd.domain.service.impl.StockScanServiceImpl" />
+
+    <bean class="com.github.enerccio.nomd.domain.service.impl.StockLinkServiceImpl">
+        <property name="repository" ref="stockLinkRepository" />
+    </bean>
+
+    <bean class="com.github.enerccio.nomd.domain.service.impl.ReceiptServiceImpl">
+        <property name="repository" ref="receiptRepository" />
+    </bean>
+
+    <bean class="com.github.enerccio.nomd.domain.service.impl.ReceiptReadingServiceImpl" />
 
     <bean class="com.github.enerccio.nomd.domain.service.impl.StockTransferServiceImpl" />
 

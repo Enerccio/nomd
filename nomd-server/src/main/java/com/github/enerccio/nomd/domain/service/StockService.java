@@ -260,7 +260,23 @@ public interface StockService extends ExtendableService<StockItem, StockItemRepo
      */
     void follow(DiaryEntry entry, boolean eatenNow) throws Exception;
 
-    /** The lots of one food of the user's become lots of the other, into which it is merged. */
+    /**
+     * What the lot cost, as a receipt says, also of one used up or thrown away since.
+     *
+     * @param price  what one unit of its amount cost; {@code null}: the receipt does not say, the price stays
+     * @param line   the number of the receipt's line
+     * @param amount how much of what was bought the receipt has, {@code null} for all of it
+     */
+    Lot paid(StockItem item, Double price, String currency, String receipt, Integer line, Double amount) throws Exception;
+
+    /** A lot with how much of it was bought, in its unit: 0 of a part split off another lot. */
+    record Bought(Lot lot, double amount) {
+    }
+
+    /** The lots bought on the user's day, in a basket, at home, used up or thrown away, the oldest first. */
+    List<Bought> bought(LocalDate day) throws Exception;
+
+    /** The lots of one food of the user's become lots of the other, into which it is merged; so do the texts of receipts that mean it. */
     void replaceFood(Food from, Food to) throws Exception;
 
     /** The user's switch on an entry: it is taken off the stock, or not (what it took is put back). */

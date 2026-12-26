@@ -500,6 +500,18 @@ public class NomdLocalizationBundleES extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_PUT_ALL_AWAY, "Guardar todo lo que tiene lugar");
         setValue(NM_L.LABEL_RAN_OUT, "Se acabó");
         setValue(NM_L.LABEL_USED_UP, "Agotados");
+        setValue(NM_L.LABEL_RECEIPTS, "Tiques de compra");
+        setValue(NM_L.LABEL_SHOP, "Tienda");
+        setValue(NM_L.LABEL_PRICE, "Precio");
+        setValue(NM_L.LABEL_CURRENCY, "Moneda");
+        setValue(NM_L.LABEL_READ_RECEIPT, "Leer el tique");
+        setValue(NM_L.LABEL_READ_AGAIN, "Leer de nuevo");
+        setValue(NM_L.LABEL_RECEIPT_TEXTS, "Textos recordados");
+        setValue(NM_L.LABEL_AS_SCANNED, "Como lo escaneado");
+        setValue(NM_L.LABEL_NOT_ON_RECEIPT, "Escaneado, no está en el tique");
+        setValue(NM_L.LABEL_ADD_AGAIN, "Añadirlo otra vez");
+        setValue(NM_L.LABEL_REMOVE_PHOTOS, "Quitar las fotos");
+        setValue(NM_L.LABEL_FORGET, "Olvidar");
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Desinstalado");
         setValue(NM_L.ENUM_BUNDLE_STATE_INSTALLED, "Instalado");
         setValue(NM_L.ENUM_BUNDLE_STATE_RESOLVED, "Resuelto");
@@ -845,6 +857,21 @@ public class NomdLocalizationBundleES extends TextBundleBase<NM_L> {
         setValue(NM_L.ENUM_DOMAIN_STOCK_ITEM, "Alimento del inventario");
         setValue(NM_L.ENUM_DOMAIN_STOCK_MOVE, "Cambio del inventario");
         setValue(NM_L.ENUM_DOMAIN_SHOPPING_TRIP, "Compra");
+        setValue(NM_L.ENUM_DOMAIN_RECEIPT, "Tique de compra");
+        setValue(NM_L.ENUM_DOMAIN_STOCK_LINK, "Texto de tique");
+        setValue(NM_L.ENUM_RECEIPT_LINE_DEPOSIT, "Depósito por envase");
+        setValue(NM_L.ENUM_RECEIPT_LINE_NOT_FOOD, "No es comida");
+        setValue(NM_L.ENUM_RECEIPT_LINE_UNREADABLE, "Ilegible");
+        setValue(NM_L.ENUM_RECEIPT_MATCH_REMEMBERED, "Recordado");
+        setValue(NM_L.ENUM_RECEIPT_MATCH_SCANNED, "Escaneado");
+        setValue(NM_L.ENUM_RECEIPT_MATCH_PROPOSED, "Propuesto");
+        setValue(NM_L.ENUM_RECEIPT_MATCH_CHOSEN, "Elegido por ti");
+        setValue(NM_L.ENUM_RECEIPT_EFFECT_ADDS, "Se añadirá");
+        setValue(NM_L.ENUM_RECEIPT_EFFECT_PRICES, "Recibe su precio");
+        setValue(NM_L.ENUM_RECEIPT_EFFECT_WEIGHS, "Recibe su peso y su precio");
+        setValue(NM_L.ENUM_RECEIPT_EFFECT_ADDS_REST, "Se escaneó menos: se añade el resto");
+        setValue(NM_L.ENUM_RECEIPT_EFFECT_FEWER, "Se escaneó más de lo pagado");
+        setValue(NM_L.ENUM_RECEIPT_EFFECT_NOTHING, "Se omite");
 
         // --- ERROR ---
         setValue(NM_L.ERROR_EXTENSION_INSTALL_FAILED, "No se pudo cargar la extensión: %s");
@@ -907,6 +934,8 @@ public class NomdLocalizationBundleES extends TextBundleBase<NM_L> {
         setValue(NM_L.ERROR_SAVING_BLOCKED, "No se pueden guardar calorías dos días seguidos: ya se guardaron el %s.");
         setValue(NM_L.ERROR_SAVING_REFUSED, "Solo hoy o ayer pueden guardar calorías: con el día terminado, si sobra parte del presupuesto y mientras el día siguiente no esté terminado.");
         setValue(NM_L.ERROR_WHAT_IS_IT, "Elige un alimento o escribe un nombre.");
+        setValue(NM_L.ERROR_RECEIPT_REPEATED, "Este tique ya se añadió.");
+        setValue(NM_L.ERROR_RECEIPT_NOT_READ, "No se pudo leer ningún tique.");
 
         // --- MSG ---
         setValue(NM_L.MSG_EXTENSION_INSTALLED_SUCCESS, "Extensión cargada correctamente.");
@@ -1306,6 +1335,22 @@ public class NomdLocalizationBundleES extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_PHOTOS_OF_PRODUCT_HINT, "¿No está en ninguna base? El modelo de lenguaje lee fotos del frente, la tabla nutricional y la fecha; tú confirmas lo leído.");
         setValue(NM_L.MSG_STORED_RECIPE, "receta guardada");
         setValue(NM_L.MSG_LAST_ONE, "%s: era lo último.");
+        setValue(NM_L.MSG_RECEIPT_HINT, "Fotos de un tique (si es largo, por partes de arriba abajo) o su PDF. Lo lee el servidor: puedes cerrar esta ventana.");
+        setValue(NM_L.MSG_RECEIPT_READING, "Leyendo el tique…");
+        setValue(NM_L.MSG_RECEIPT_WAITS, "Un tique espera a que lo revises");
+        setValue(NM_L.MSG_RECEIPT_REPEATS, "Ya añadiste este tique (%s). No se añade nada si no lo dices.");
+        setValue(NM_L.MSG_RECEIPT_DIFFERENCE, "Las líneas suman %s y el tique dice %s: quizá falte algo o se leyó mal.");
+        setValue(NM_L.MSG_RECEIPT_COMPLETES, "Completa tu compra del %s: lo escaneado recibe su precio y solo se añade lo que falta.");
+        setValue(NM_L.MSG_RECEIPT_NO_FOOD, "Sin alimento se añade por su nombre; puedes decir después qué es.");
+        setValue(NM_L.MSG_RECEIPTS_EMPTY, "Todavía no hay tiques.");
+        setValue(NM_L.MSG_RECEIPT_TEXTS_HINT, "Lo que significan los textos abreviados de las tiendas, según lo confirmaste.");
+        setValue(NM_L.MSG_RECEIPT_TEXTS_EMPTY, "Todavía no se recuerda nada.");
+        setValue(NM_L.MSG_DELETE_RECEIPT, "¿Eliminar el tique? La comida que trajo se queda en el inventario.");
+        setValue(NM_L.MSG_REMOVE_RECEIPT_PHOTOS, "¿Quitar las fotos? Lo que se leyó de ellas se conserva.");
+        setValue(NM_L.MSG_READ_RECEIPT_AGAIN, "¿Leerlo de nuevo? Se perderán tus correcciones.");
+        setValue(NM_L.MSG_PRICE_PACKAGE, "%s el paquete");
+        setValue(NM_L.MSG_PRICE_PIECE, "%s la unidad");
+        setValue(NM_L.MSG_PRICE_WEIGHT, "%s por 100 g");
         setValue(NM_L.DESC_USERNAME, "Tu nombre: el nombre completo de tu cuenta o, si no, el nombre de usuario.");
         setValue(NM_L.DESC_LANGUAGE, "El idioma de la interfaz, el que se debe usar para responder.");
         setValue(NM_L.DESC_TODAY, "La fecha de hoy.");

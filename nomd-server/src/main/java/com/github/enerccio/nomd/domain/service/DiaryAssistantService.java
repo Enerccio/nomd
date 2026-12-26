@@ -13,6 +13,7 @@ import com.github.enerccio.nomd.domain.model.impl.LabReport;
 import com.github.enerccio.nomd.domain.collections.ProductPhoto;
 import com.github.enerccio.nomd.domain.collections.StockDateKind;
 import com.github.enerccio.nomd.domain.model.ProductDraft;
+import com.github.enerccio.nomd.domain.model.ReceiptLine;
 import com.github.enerccio.nomd.domain.model.impl.Food;
 import com.github.enerccio.nomd.domain.model.impl.StockItem;
 import com.github.enerccio.nomd.domain.model.impl.RecipeIngredient;
@@ -232,6 +233,27 @@ public interface DiaryAssistantService {
      */
     DatesAnswer readDates(AI ai, List<StockService.Lot> lots, List<byte[]> photos, Progress progress,
                           BooleanSupplier cancelled) throws Exception;
+
+    /** What is known when a receipt is read: the foods confirmed for the shop's texts, and what was scanned that day. */
+    interface ReceiptMemory {
+
+        /** The lines, those whose text the user confirmed before with its food. */
+        List<ReceiptLine> remember(String shop, List<ReceiptLine> lines) throws Exception;
+
+        /** What was bought and scanned that day and no receipt has yet. */
+        List<ReceiptService.Scanned> scanned(LocalDate day, java.time.LocalTime time) throws Exception;
+    }
+
+    /** What reading a receipt gave: the model's answer, and the receipt, {@code null} when it could not be read. */
+    record ReceiptAnswer(String text, ReceiptService.Head head, List<ReceiptLine> lines) {
+    }
+
+    /**
+     * Reads a shop's receipt from photos or documents ({@link ReceiptMemory} first, then the user's foods and the
+     * databases say what its lines are). Nothing is saved but the database foods it proposes. Waits for the answer.
+     */
+    ReceiptAnswer readReceipt(AI ai, LLMChatMessage message, ReceiptMemory memory, Progress progress,
+                              BooleanSupplier cancelled) throws Exception;
 
     /** The estimate of how long food at home keeps: the model's answer and the lot as it left it. */
     record KeepingAnswer(String text, StockService.Lot lot) {

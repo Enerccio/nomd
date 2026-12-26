@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/ReceiptInput.schema.json",
+  "title": "ReceiptInput",
+  "description": "A receipt to read: the photos of its parts from top to bottom, or a PDF (at most 12 files).",
+  "type": "object",
+  "required": [
+    "files"
+  ],
+  "properties": {
+    "key": {
+      "type": "string",
+      "description": "A key of the receipt, made by the app (a UUID): sent again, nothing is added twice."
+    },
+    "files": {
+      "type": "array",
+      "items": {
+        "$ref": "ReceiptFileInput.schema.json"
+      }
+    }
+  }
+}

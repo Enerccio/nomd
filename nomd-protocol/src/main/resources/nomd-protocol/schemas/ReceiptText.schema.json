@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/ReceiptText.schema.json",
+  "title": "ReceiptText",
+  "description": "The food remembered for a text on a shop's receipts.",
+  "type": "object",
+  "required": [
+    "id",
+    "food"
+  ],
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "shop": {
+      "type": "string"
+    },
+    "text": {
+      "type": "string",
+      "description": "As printed the last time."
+    },
+    "food": {
+      "$ref": "FoodSummary.schema.json"
+    },
+    "size": {
+      "type": "number",
+      "description": "Grams of one package; none: not known."
+    }
+  }
+}

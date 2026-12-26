@@ -132,6 +132,10 @@ class NomdApiTest extends NomdTestBase {
                 || path.startsWith("/statistics/wasted")) {
             return inventorySchema(method, path);
         }
+        if (path.startsWith("/receipts")) {
+            return path.equals("/receipts/links") ? "ReceiptText"
+                    : method.equals("DELETE") && !path.endsWith("/files") ? "Done" : "Receipt";
+        }
         if (path.equals("/assistant/find")) {
             return "FindAnswer";
         }
@@ -1244,6 +1248,9 @@ class NomdApiTest extends NomdTestBase {
     @Autowired
     private InventoryApi inventoryApi;
 
+    @Autowired
+    private ReceiptsApi receiptsApi;
+
     /** A user with nothing at home. */
     private void loginAnother() throws Exception {
         login();
@@ -1261,13 +1268,15 @@ class NomdApiTest extends NomdTestBase {
             if (line.matches("  /\\S+:")) {
                 path = line.strip().replaceAll(":$", "");
             } else if (path != null && line.matches("    (get|post|put|delete):") && (path.startsWith("/inventory")
-                    || path.startsWith("/shopping") || path.equals("/foods/{food}/stock")
+                    || path.startsWith("/shopping") || path.startsWith("/receipts") || path.equals("/foods/{food}/stock")
                     || path.equals("/entries/{entry}/stock") || path.equals("/statistics/wasted"))) {
                 documented.add(line.strip().replace(":", "").toUpperCase(java.util.Locale.ROOT) + " " + path);
             }
         }
         java.util.Set<String> routes = new java.util.TreeSet<>();
-        inventoryApi.routes().forEach(route -> routes.add(route.route().method() + " " + route.route().path()));
+        for (NomdApi.Area area : List.of(inventoryApi, receiptsApi)) {
+            area.routes().forEach(route -> routes.add(route.route().method() + " " + route.route().path()));
+        }
         assertThat(routes).isEqualTo(documented);
     }
 
@@ -1404,5 +1413,100 @@ class NomdApiTest extends NomdTestBase {
         assertThat(call("PUT", "/shopping/scans/" + key + "/photos/front", "{\"photo\": \"%s\"}".formatted(png())).status())
                 .isEqualTo(404);
         assertThat(token).isNotEqualTo(mine);
+    }
+
+    @Test
+    void aReceiptIsReadCorrectedAndConfirmed() throws Exception {
+        loginAnother();
+        AI ai = createAI();
+        ai.setMultimodal(true);
+        aiService.save(ai);
+        UserSetting setting = settingService.getOrCreate(UserSetting.class);
+        setting.setDefaultModel(ai.getId());
+        settingService.save(setting);
+        String today = ok("GET", "/inventory", null).object().get("today").getAsString();
+        String bananas = food(uniqueName("bananas"), 89, 1);
+        ok("POST", "/shopping/trips/open/scan", "{\"key\": \"%s\", \"food\": \"%s\"}"
+                .formatted(java.util.UUID.randomUUID(), bananas));
+        ok("POST", "/shopping/trips/open/scan", "{\"key\": \"%s\", \"food\": \"%s\"}"
+                .formatted(java.util.UUID.randomUUID(), food(uniqueName("tea"), 1, 0)));
+        String read = """
+                {"shop": "Corner shop", "date": "%s", "time": "17:42", "total": 80, "currency": "CZK", "lines": [
+                 {"text": "BANANY", "name": "Bananas", "kind": "food", "amount": 800, "unit": "gram", "price": 24},
+                 {"text": "UDON 200G", "name": "Udon", "kind": "food", "amount": 2, "unit": "package", "packageGrams": 200, "price": 50},
+                 {"text": "ZALOHA", "kind": "deposit", "price": 3}]}""".formatted(today);
+        llm.enqueue(MockLLMResponse.toolCall("fill_receipt", read), MockLLMResponse.toolCall("match_lines",
+                "{\"matches\": [{\"line\": 1, \"scanned\": 1}]}"), MockLLMResponse.text("Read."));
+        assertThat(call("POST", "/receipts", "{\"files\": []}").status()).isEqualTo(400);
+        assertThat(call("POST", "/receipts", "{\"files\": [{\"data\": \"bm8=\"}]}").status()).isEqualTo(400);
+        String key = java.util.UUID.randomUUID().toString();
+        String add = "{\"key\": \"%s\", \"files\": [{\"data\": \"%s\"}]}";
+        String id = ok("POST", "/receipts", add.formatted(key, png())).object().get("id").getAsString();
+        assertThat(ok("POST", "/receipts", add.formatted(key, png())).object().get("id").getAsString()).isEqualTo(id);
+        String path = "/receipts/" + id;
+        JsonObject receipt = null;
+        for (int i = 0; i < 100; i++) {
+            receipt = ok("GET", path, null).object();
+            if (receipt.get("status").getAsString().equals("draft")) {
+                break;
+            }
+            Thread.sleep(50);
+        }
+        assertThat(receipt.get("status").getAsString()).as(receipt.toString()).isEqualTo("draft");
+        JsonObject first = receipt.getAsJsonArray("lines").get(0).getAsJsonObject();
+        assertThat(first.get("effect").getAsString()).isEqualTo("weighs");
+        assertThat(first.get("match").getAsString()).isEqualTo("scanned");
+        assertThat(receipt.getAsJsonArray("notPaid")).hasSize(1);
+        assertThat(receipt.get("difference").getAsDouble()).isEqualTo(-3);
+        assertThat(ok("GET", "/inventory", null).object().getAsJsonArray("receipts")).hasSize(1);
+        String file = receipt.getAsJsonArray("files").get(0).getAsJsonObject().get("id").getAsString();
+        assertThat(call("GET", path + "/files/" + file, null).status()).isEqualTo(200);
+        assertThat(call("GET", path + "/files/nothing", null).status()).isEqualTo(404);
+
+        ok("PUT", path, "{\"total\": 77, \"shop\": \"The corner\"}");
+        String udon = food(uniqueName("udon"), 130, 4);
+        receipt = ok("PUT", path + "/lines/2", "{\"food\": \"%s\", \"size\": 210}".formatted(udon)).object();
+        assertThat(receipt.has("difference")).isFalse();
+        assertThat(receipt.get("time").getAsString()).isEqualTo("17:42");
+        assertThat(receipt.getAsJsonArray("lines").get(1).getAsJsonObject().get("match").getAsString()).isEqualTo("chosen");
+        assertThat(call("PUT", path + "/lines/9", "{\"out\": true}").status()).isEqualTo(400);
+        assertThat(call("PUT", path, "{\"time\": \"noon\"}").status()).isEqualTo(400);
+        String mine = token;
+        login();
+        token = apiKeyService.create(uniqueName("key"), Set.of(ApiScope.WRITE), null).token();
+        assertThat(call("GET", path, null).status()).isEqualTo(404);
+        assertThat(call("POST", path + "/confirm", "{}").status()).isEqualTo(404);
+        assertThat(call("GET", path + "/files/" + file, null).status()).isEqualTo(404);
+        assertThat(ok("GET", "/receipts", null).array()).isEmpty();
+        token = mine;
+        receipt = ok("POST", path + "/confirm", "{}").object();
+        assertThat(receipt.get("status").getAsString()).isEqualTo("done");
+        assertThat(receipt.has("trip")).isTrue();
+        JsonArray items = ok("GET", "/inventory", null).object().getAsJsonArray("items");
+        assertThat(items).hasSize(3);
+        JsonObject lot = ok("GET", "/foods/" + udon + "/stock", null).object().getAsJsonArray("items").get(0).getAsJsonObject();
+        assertThat(lot.get("price").getAsDouble()).isEqualTo(25);
+        assertThat(lot.get("size").getAsDouble()).isEqualTo(210);
+        JsonArray links = ok("GET", "/receipts/links", null).array();
+        assertThat(links).hasSize(2);
+        String link = links.get(0).getAsJsonObject().get("id").getAsString();
+        ok("DELETE", "/receipts/links/" + link, null);
+        assertThat(call("DELETE", "/receipts/links/" + link, null).status()).isEqualTo(404);
+        assertThat(ok("DELETE", path + "/files", null).object().getAsJsonArray("files")).isEmpty();
+
+        // the same receipt from another photo
+        llm.enqueue(MockLLMResponse.toolCall("fill_receipt", read.replace("Corner shop", "The corner").replace("80,", "77,")),
+                MockLLMResponse.text("Read."));
+        String again = "/receipts/" + ok("POST", "/receipts", add.formatted(java.util.UUID.randomUUID(), png())).object()
+                .get("id").getAsString();
+        for (int i = 0; i < 100 && !ok("GET", again, null).object().get("status").getAsString().equals("draft"); i++) {
+            Thread.sleep(50);
+        }
+        receipt = ok("GET", again, null).object();
+        assertThat(receipt.getAsJsonObject("repeats").get("id").getAsString()).isEqualTo(id);
+        assertThat(call("POST", again + "/confirm", "{}").status()).isEqualTo(409);
+        ok("DELETE", again, null);
+        assertThat(ok("GET", "/receipts", null).array()).hasSize(1);
+        assertThat(ok("GET", "/inventory", null).object().getAsJsonArray("receipts")).isEmpty();
     }
 }

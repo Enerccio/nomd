@@ -16,6 +16,8 @@ import com.github.enerccio.nomd.domain.model.impl.StockPlace;
 import com.github.enerccio.nomd.domain.model.impl.StockItem;
 import com.github.enerccio.nomd.domain.model.impl.StockMove;
 import com.github.enerccio.nomd.domain.model.impl.ShoppingTrip;
+import com.github.enerccio.nomd.domain.model.impl.Receipt;
+import com.github.enerccio.nomd.domain.model.impl.StockLink;
 import com.github.enerccio.nomd.domain.model.impl.Biometric;
 import com.github.enerccio.nomd.domain.model.impl.Exercise;
 
@@ -43,5 +45,7 @@ public class NomdLocalizationImpl extends LocalizationImpl {
         putDomainObject(StockItem.class, NM_L.ENUM_DOMAIN_STOCK_ITEM);
         putDomainObject(StockMove.class, NM_L.ENUM_DOMAIN_STOCK_MOVE);
         putDomainObject(ShoppingTrip.class, NM_L.ENUM_DOMAIN_SHOPPING_TRIP);
+        putDomainObject(Receipt.class, NM_L.ENUM_DOMAIN_RECEIPT);
+        putDomainObject(StockLink.class, NM_L.ENUM_DOMAIN_STOCK_LINK);
     }
 }

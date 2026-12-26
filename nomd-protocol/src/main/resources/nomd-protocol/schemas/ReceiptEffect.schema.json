@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/ReceiptEffect.schema.json",
+  "title": "ReceiptEffect",
+  "description": "What confirming does with a line: adds the food; only gives what was scanned its price; also its weight or package size; adds what was not scanned of it; fewer are on the receipt than were scanned (their number stays); nothing.",
+  "type": "string",
+  "enum": [
+    "adds",
+    "prices",
+    "weighs",
+    "adds_rest",
+    "fewer",
+    "nothing"
+  ]
+}

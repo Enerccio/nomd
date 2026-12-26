@@ -500,6 +500,18 @@ public class NomdLocalizationBundleIT extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_PUT_ALL_AWAY, "Riponi tutto ciò che ha un luogo");
         setValue(NM_L.LABEL_RAN_OUT, "Finito");
         setValue(NM_L.LABEL_USED_UP, "Esauriti");
+        setValue(NM_L.LABEL_RECEIPTS, "Scontrini");
+        setValue(NM_L.LABEL_SHOP, "Negozio");
+        setValue(NM_L.LABEL_PRICE, "Prezzo");
+        setValue(NM_L.LABEL_CURRENCY, "Valuta");
+        setValue(NM_L.LABEL_READ_RECEIPT, "Leggi lo scontrino");
+        setValue(NM_L.LABEL_READ_AGAIN, "Leggi di nuovo");
+        setValue(NM_L.LABEL_RECEIPT_TEXTS, "Testi ricordati");
+        setValue(NM_L.LABEL_AS_SCANNED, "Come scansionato");
+        setValue(NM_L.LABEL_NOT_ON_RECEIPT, "Scansionato, non sullo scontrino");
+        setValue(NM_L.LABEL_ADD_AGAIN, "Aggiungilo di nuovo");
+        setValue(NM_L.LABEL_REMOVE_PHOTOS, "Rimuovi le foto");
+        setValue(NM_L.LABEL_FORGET, "Dimentica");
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Disinstallato");
         setValue(NM_L.ENUM_BUNDLE_STATE_INSTALLED, "Installato");
         setValue(NM_L.ENUM_BUNDLE_STATE_RESOLVED, "Risolto");
@@ -845,6 +857,21 @@ public class NomdLocalizationBundleIT extends TextBundleBase<NM_L> {
         setValue(NM_L.ENUM_DOMAIN_STOCK_ITEM, "Alimento in dispensa");
         setValue(NM_L.ENUM_DOMAIN_STOCK_MOVE, "Modifica della dispensa");
         setValue(NM_L.ENUM_DOMAIN_SHOPPING_TRIP, "Spesa");
+        setValue(NM_L.ENUM_DOMAIN_RECEIPT, "Scontrino");
+        setValue(NM_L.ENUM_DOMAIN_STOCK_LINK, "Testo di scontrino");
+        setValue(NM_L.ENUM_RECEIPT_LINE_DEPOSIT, "Cauzione");
+        setValue(NM_L.ENUM_RECEIPT_LINE_NOT_FOOD, "Non è cibo");
+        setValue(NM_L.ENUM_RECEIPT_LINE_UNREADABLE, "Illeggibile");
+        setValue(NM_L.ENUM_RECEIPT_MATCH_REMEMBERED, "Ricordato");
+        setValue(NM_L.ENUM_RECEIPT_MATCH_SCANNED, "Scansionato");
+        setValue(NM_L.ENUM_RECEIPT_MATCH_PROPOSED, "Proposto");
+        setValue(NM_L.ENUM_RECEIPT_MATCH_CHOSEN, "Scelto da te");
+        setValue(NM_L.ENUM_RECEIPT_EFFECT_ADDS, "Verrà aggiunto");
+        setValue(NM_L.ENUM_RECEIPT_EFFECT_PRICES, "Riceve il prezzo");
+        setValue(NM_L.ENUM_RECEIPT_EFFECT_WEIGHS, "Riceve peso e prezzo");
+        setValue(NM_L.ENUM_RECEIPT_EFFECT_ADDS_REST, "Scansionati di meno: si aggiunge il resto");
+        setValue(NM_L.ENUM_RECEIPT_EFFECT_FEWER, "Scansionati più di quelli pagati");
+        setValue(NM_L.ENUM_RECEIPT_EFFECT_NOTHING, "Escluso");
 
         // --- ERROR ---
         setValue(NM_L.ERROR_EXTENSION_INSTALL_FAILED, "Impossibile caricare l'estensione: %s");
@@ -907,6 +934,8 @@ public class NomdLocalizationBundleIT extends TextBundleBase<NM_L> {
         setValue(NM_L.ERROR_SAVING_BLOCKED, "Non si possono mettere da parte calorie per due giorni di fila: è già stato fatto il %s.");
         setValue(NM_L.ERROR_SAVING_REFUSED, "Solo oggi o ieri si possono mettere da parte calorie: a giorno concluso, se resta una parte del budget e finché il giorno dopo non è concluso.");
         setValue(NM_L.ERROR_WHAT_IS_IT, "Scegli un alimento o scrivi un nome.");
+        setValue(NM_L.ERROR_RECEIPT_REPEATED, "Questo scontrino è già stato aggiunto.");
+        setValue(NM_L.ERROR_RECEIPT_NOT_READ, "Non è stato possibile leggere uno scontrino.");
 
         // --- MSG ---
         setValue(NM_L.MSG_EXTENSION_INSTALLED_SUCCESS, "Estensione caricata con successo.");
@@ -1306,6 +1335,22 @@ public class NomdLocalizationBundleIT extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_PHOTOS_OF_PRODUCT_HINT, "In nessun database? Il modello linguistico legge le foto del fronte, della tabella nutrizionale e della data; tu confermi.");
         setValue(NM_L.MSG_STORED_RECIPE, "ricetta conservata");
         setValue(NM_L.MSG_LAST_ONE, "%s: era l'ultimo.");
+        setValue(NM_L.MSG_RECEIPT_HINT, "Foto di uno scontrino (se è lungo a pezzi, dall’alto in basso) o il suo PDF. Lo legge il server: puoi chiudere questa finestra.");
+        setValue(NM_L.MSG_RECEIPT_READING, "Lettura dello scontrino…");
+        setValue(NM_L.MSG_RECEIPT_WAITS, "Uno scontrino aspetta di essere controllato");
+        setValue(NM_L.MSG_RECEIPT_REPEATS, "Hai già aggiunto questo scontrino (%s). Non si aggiunge nulla se non lo dici tu.");
+        setValue(NM_L.MSG_RECEIPT_DIFFERENCE, "Le righe fanno %s, lo scontrino dice %s: forse manca qualcosa o è stato letto male.");
+        setValue(NM_L.MSG_RECEIPT_COMPLETES, "Completa la tua spesa del %s: ciò che hai scansionato riceve il prezzo, si aggiunge solo ciò che manca.");
+        setValue(NM_L.MSG_RECEIPT_NO_FOOD, "Senza un alimento si aggiunge col suo nome; puoi dire più tardi che cos’è.");
+        setValue(NM_L.MSG_RECEIPTS_EMPTY, "Ancora nessuno scontrino.");
+        setValue(NM_L.MSG_RECEIPT_TEXTS_HINT, "Che cosa significano i testi abbreviati dei negozi, come hai confermato.");
+        setValue(NM_L.MSG_RECEIPT_TEXTS_EMPTY, "Non c’è ancora nulla di ricordato.");
+        setValue(NM_L.MSG_DELETE_RECEIPT, "Eliminare lo scontrino? Il cibo che ha portato resta nella dispensa.");
+        setValue(NM_L.MSG_REMOVE_RECEIPT_PHOTOS, "Rimuovere le foto? Ciò che ne è stato letto resta.");
+        setValue(NM_L.MSG_READ_RECEIPT_AGAIN, "Leggerlo di nuovo? Le tue correzioni andranno perse.");
+        setValue(NM_L.MSG_PRICE_PACKAGE, "%s a confezione");
+        setValue(NM_L.MSG_PRICE_PIECE, "%s al pezzo");
+        setValue(NM_L.MSG_PRICE_WEIGHT, "%s per 100 g");
         setValue(NM_L.DESC_USERNAME, "Il tuo nome: il nome completo del tuo account, altrimenti il nome di accesso.");
         setValue(NM_L.DESC_LANGUAGE, "La lingua dell'interfaccia, quella in cui rispondere.");
         setValue(NM_L.DESC_TODAY, "La data di oggi.");

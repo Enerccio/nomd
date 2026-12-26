@@ -499,6 +499,18 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_PUT_ALL_AWAY, "Put away all with a place");
         setValue(NM_L.LABEL_RAN_OUT, "Ran out");
         setValue(NM_L.LABEL_USED_UP, "Used up");
+        setValue(NM_L.LABEL_RECEIPTS, "Receipts");
+        setValue(NM_L.LABEL_SHOP, "Shop");
+        setValue(NM_L.LABEL_PRICE, "Price");
+        setValue(NM_L.LABEL_CURRENCY, "Currency");
+        setValue(NM_L.LABEL_READ_RECEIPT, "Read the receipt");
+        setValue(NM_L.LABEL_READ_AGAIN, "Read again");
+        setValue(NM_L.LABEL_RECEIPT_TEXTS, "Remembered texts");
+        setValue(NM_L.LABEL_AS_SCANNED, "As scanned");
+        setValue(NM_L.LABEL_NOT_ON_RECEIPT, "Scanned, not on the receipt");
+        setValue(NM_L.LABEL_ADD_AGAIN, "Add it again");
+        setValue(NM_L.LABEL_REMOVE_PHOTOS, "Remove the photos");
+        setValue(NM_L.LABEL_FORGET, "Forget");
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Uninstalled");
         setValue(NM_L.ENUM_BUNDLE_STATE_INSTALLED, "Installed");
         setValue(NM_L.ENUM_BUNDLE_STATE_RESOLVED, "Resolved");
@@ -844,6 +856,21 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.ENUM_DOMAIN_STOCK_ITEM, "Food in the inventory");
         setValue(NM_L.ENUM_DOMAIN_STOCK_MOVE, "Change of the inventory");
         setValue(NM_L.ENUM_DOMAIN_SHOPPING_TRIP, "Shopping trip");
+        setValue(NM_L.ENUM_DOMAIN_RECEIPT, "Receipt");
+        setValue(NM_L.ENUM_DOMAIN_STOCK_LINK, "Receipt text");
+        setValue(NM_L.ENUM_RECEIPT_LINE_DEPOSIT, "Deposit");
+        setValue(NM_L.ENUM_RECEIPT_LINE_NOT_FOOD, "Not food");
+        setValue(NM_L.ENUM_RECEIPT_LINE_UNREADABLE, "Unreadable");
+        setValue(NM_L.ENUM_RECEIPT_MATCH_REMEMBERED, "Remembered");
+        setValue(NM_L.ENUM_RECEIPT_MATCH_SCANNED, "Scanned");
+        setValue(NM_L.ENUM_RECEIPT_MATCH_PROPOSED, "Proposed");
+        setValue(NM_L.ENUM_RECEIPT_MATCH_CHOSEN, "Picked by you");
+        setValue(NM_L.ENUM_RECEIPT_EFFECT_ADDS, "Will be added");
+        setValue(NM_L.ENUM_RECEIPT_EFFECT_PRICES, "Gets its price");
+        setValue(NM_L.ENUM_RECEIPT_EFFECT_WEIGHS, "Gets its weight and price");
+        setValue(NM_L.ENUM_RECEIPT_EFFECT_ADDS_REST, "Fewer were scanned: the rest is added");
+        setValue(NM_L.ENUM_RECEIPT_EFFECT_FEWER, "More were scanned than paid for");
+        setValue(NM_L.ENUM_RECEIPT_EFFECT_NOTHING, "Left out");
 
         // --- ERROR ---
         setValue(NM_L.ERROR_EXTENSION_INSTALL_FAILED, "Failed to load extension: %s");
@@ -906,6 +933,8 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.ERROR_SAVING_BLOCKED, "Calories cannot be saved two days in a row: %s saved some.");
         setValue(NM_L.ERROR_SAVING_REFUSED, "Only today or yesterday can save calories: once finished, with a part of the budget left, and while the day after is not finished.");
         setValue(NM_L.ERROR_WHAT_IS_IT, "Pick a food or enter a name.");
+        setValue(NM_L.ERROR_RECEIPT_REPEATED, "This receipt was added before.");
+        setValue(NM_L.ERROR_RECEIPT_NOT_READ, "No receipt could be read from it.");
 
         // --- MSG ---
         setValue(NM_L.MSG_EXTENSION_INSTALLED_SUCCESS, "Extension loaded successfully.");
@@ -1305,6 +1334,22 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_PHOTOS_OF_PRODUCT_HINT, "Not in any database? Photos of its front, nutrition table and date are read by the language model; you confirm what it reads.");
         setValue(NM_L.MSG_STORED_RECIPE, "stored recipe");
         setValue(NM_L.MSG_LAST_ONE, "%s: that was the last one.");
+        setValue(NM_L.MSG_RECEIPT_HINT, "Photos of one receipt (a long one in parts, from top to bottom) or its PDF. The server reads it: you can close this window.");
+        setValue(NM_L.MSG_RECEIPT_READING, "The receipt is being read…");
+        setValue(NM_L.MSG_RECEIPT_WAITS, "A receipt waits to be checked");
+        setValue(NM_L.MSG_RECEIPT_REPEATS, "You have added this receipt before (%s). Nothing is added unless you say so.");
+        setValue(NM_L.MSG_RECEIPT_DIFFERENCE, "The lines add up to %s, the receipt says %s: something may be missing or misread.");
+        setValue(NM_L.MSG_RECEIPT_COMPLETES, "It completes your shopping of %s: what you scanned gets its price, only what is missing is added.");
+        setValue(NM_L.MSG_RECEIPT_NO_FOOD, "Without a food it is added by its name; you can say later what it is.");
+        setValue(NM_L.MSG_RECEIPTS_EMPTY, "No receipts yet.");
+        setValue(NM_L.MSG_RECEIPT_TEXTS_HINT, "What the shops’ short texts mean, as you confirmed it.");
+        setValue(NM_L.MSG_RECEIPT_TEXTS_EMPTY, "Nothing is remembered yet.");
+        setValue(NM_L.MSG_DELETE_RECEIPT, "Delete the receipt? The food it brought stays in the inventory.");
+        setValue(NM_L.MSG_REMOVE_RECEIPT_PHOTOS, "Remove the photos? What was read from them stays.");
+        setValue(NM_L.MSG_READ_RECEIPT_AGAIN, "Read it again? Your corrections are lost.");
+        setValue(NM_L.MSG_PRICE_PACKAGE, "%s a package");
+        setValue(NM_L.MSG_PRICE_PIECE, "%s a piece");
+        setValue(NM_L.MSG_PRICE_WEIGHT, "%s per 100 g");
         setValue(NM_L.DESC_USERNAME, "Your name: the full name of your account, else the login.");
         setValue(NM_L.DESC_LANGUAGE, "The language of the interface, the one to answer in.");
         setValue(NM_L.DESC_TODAY, "Today's date.");

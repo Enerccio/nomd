@@ -48,6 +48,8 @@
         <class>com.github.enerccio.nomd.domain.model.impl.ShoppingTrip</class>
         <class>com.github.enerccio.nomd.domain.model.impl.StockItem</class>
         <class>com.github.enerccio.nomd.domain.model.impl.StockMove</class>
+        <class>com.github.enerccio.nomd.domain.model.impl.Receipt</class>
+        <class>com.github.enerccio.nomd.domain.model.impl.StockLink</class>
         <class>com.github.enerccio.nomd.domain.model.impl.DiaryDay</class>
         <class>com.github.enerccio.nomd.domain.model.impl.NutrientTarget</class>
         <class>com.github.enerccio.nomd.domain.model.impl.Biometric</class>

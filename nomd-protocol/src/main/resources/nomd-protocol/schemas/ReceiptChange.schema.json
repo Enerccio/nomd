@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/ReceiptChange.schema.json",
+  "title": "ReceiptChange",
+  "description": "Corrects what a draft says of the shop and the purchase; a field left out keeps its value.",
+  "type": "object",
+  "properties": {
+    "shop": {
+      "type": "string"
+    },
+    "day": {
+      "type": "string",
+      "description": "Empty: not known."
+    },
+    "time": {
+      "type": "string",
+      "description": "HH:mm; empty: not known."
+    },
+    "total": {
+      "type": "number",
+      "description": "What was paid in all."
+    },
+    "discount": {
+      "type": "number",
+      "description": "A discount on the whole purchase, above zero; those of a line are taken off the line."
+    },
+    "currency": {
+      "type": "string",
+      "description": "The ISO code."
+    }
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/ReceiptLine.schema.json",
+  "title": "ReceiptLine",
+  "description": "A line of a receipt.",
+  "type": "object",
+  "required": [
+    "number",
+    "kind",
+    "unit",
+    "amount",
+    "out"
+  ],
+  "properties": {
+    "number": {
+      "type": "integer",
+      "description": "The line's number, which stays."
+    },
+    "text": {
+      "type": "string",
+      "description": "As printed; none: it cannot be read."
+    },
+    "name": {
+      "type": "string",
+      "description": "The food's name, else what it is in plain words."
+    },
+    "kind": {
+      "$ref": "ReceiptLineKind.schema.json"
+    },
+    "unit": {
+      "$ref": "StockUnit.schema.json"
+    },
+    "amount": {
+      "type": "number",
+      "description": "How much was bought, in the unit."
+    },
+    "size": {
+      "type": "number",
+      "description": "Grams of one package or piece; none: not known."
+    },
+    "price": {
+      "type": "number",
+      "description": "Paid for the whole line, its discounts taken off; none: it cannot be read."
+    },
+    "discount": {
+      "type": "number",
+      "description": "The discounts taken off, above zero."
+    },
+    "food": {
+      "$ref": "FoodSummary.schema.json"
+    },
+    "match": {
+      "$ref": "ReceiptMatch.schema.json"
+    },
+    "out": {
+      "type": "boolean",
+      "description": "Whether it is left out."
+    },
+    "effect": {
+      "$ref": "ReceiptEffect.schema.json",
+      "description": "Of a draft."
+    },
+    "adds": {
+      "type": "number",
+      "description": "Of a draft: how much is added to the inventory, in the unit."
+    }
+  }
+}

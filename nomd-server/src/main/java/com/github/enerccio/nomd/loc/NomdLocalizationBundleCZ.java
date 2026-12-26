@@ -500,6 +500,18 @@ public class NomdLocalizationBundleCZ extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_PUT_ALL_AWAY, "Uložit vše, co má místo");
         setValue(NM_L.LABEL_RAN_OUT, "Došlo");
         setValue(NM_L.LABEL_USED_UP, "Spotřebované");
+        setValue(NM_L.LABEL_RECEIPTS, "Účtenky");
+        setValue(NM_L.LABEL_SHOP, "Obchod");
+        setValue(NM_L.LABEL_PRICE, "Cena");
+        setValue(NM_L.LABEL_CURRENCY, "Měna");
+        setValue(NM_L.LABEL_READ_RECEIPT, "Přečíst účtenku");
+        setValue(NM_L.LABEL_READ_AGAIN, "Přečíst znovu");
+        setValue(NM_L.LABEL_RECEIPT_TEXTS, "Zapamatované texty");
+        setValue(NM_L.LABEL_AS_SCANNED, "Jak naskenováno");
+        setValue(NM_L.LABEL_NOT_ON_RECEIPT, "Naskenováno, na účtence není");
+        setValue(NM_L.LABEL_ADD_AGAIN, "Přidat znovu");
+        setValue(NM_L.LABEL_REMOVE_PHOTOS, "Odebrat fotky");
+        setValue(NM_L.LABEL_FORGET, "Zapomenout");
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Odinstalováno");
         setValue(NM_L.ENUM_BUNDLE_STATE_INSTALLED, "Nainstalováno");
         setValue(NM_L.ENUM_BUNDLE_STATE_RESOLVED, "Vyřešeno");
@@ -845,6 +857,21 @@ public class NomdLocalizationBundleCZ extends TextBundleBase<NM_L> {
         setValue(NM_L.ENUM_DOMAIN_STOCK_ITEM, "Potravina v zásobách");
         setValue(NM_L.ENUM_DOMAIN_STOCK_MOVE, "Změna zásob");
         setValue(NM_L.ENUM_DOMAIN_SHOPPING_TRIP, "Nákup");
+        setValue(NM_L.ENUM_DOMAIN_RECEIPT, "Účtenka");
+        setValue(NM_L.ENUM_DOMAIN_STOCK_LINK, "Text z účtenky");
+        setValue(NM_L.ENUM_RECEIPT_LINE_DEPOSIT, "Záloha na obal");
+        setValue(NM_L.ENUM_RECEIPT_LINE_NOT_FOOD, "Není jídlo");
+        setValue(NM_L.ENUM_RECEIPT_LINE_UNREADABLE, "Nečitelné");
+        setValue(NM_L.ENUM_RECEIPT_MATCH_REMEMBERED, "Zapamatováno");
+        setValue(NM_L.ENUM_RECEIPT_MATCH_SCANNED, "Naskenováno");
+        setValue(NM_L.ENUM_RECEIPT_MATCH_PROPOSED, "Návrh");
+        setValue(NM_L.ENUM_RECEIPT_MATCH_CHOSEN, "Vybráno vámi");
+        setValue(NM_L.ENUM_RECEIPT_EFFECT_ADDS, "Přidá se");
+        setValue(NM_L.ENUM_RECEIPT_EFFECT_PRICES, "Doplní se cena");
+        setValue(NM_L.ENUM_RECEIPT_EFFECT_WEIGHS, "Doplní se hmotnost a cena");
+        setValue(NM_L.ENUM_RECEIPT_EFFECT_ADDS_REST, "Naskenováno méně: zbytek se přidá");
+        setValue(NM_L.ENUM_RECEIPT_EFFECT_FEWER, "Naskenováno víc, než je zaplaceno");
+        setValue(NM_L.ENUM_RECEIPT_EFFECT_NOTHING, "Vynecháno");
 
         // --- ERROR ---
         setValue(NM_L.ERROR_EXTENSION_INSTALL_FAILED, "Rozšíření se nepodařilo načíst: %s");
@@ -907,6 +934,8 @@ public class NomdLocalizationBundleCZ extends TextBundleBase<NM_L> {
         setValue(NM_L.ERROR_SAVING_BLOCKED, "Kalorie nelze ušetřit dva dny po sobě: už byly ušetřeny dne %s.");
         setValue(NM_L.ERROR_SAVING_REFUSED, "Kalorie lze ušetřit jen dnes nebo ze včerejška: když je den dokončený, zbývá část rozpočtu a další den ještě není dokončený.");
         setValue(NM_L.ERROR_WHAT_IS_IT, "Vyberte potravinu nebo zadejte název.");
+        setValue(NM_L.ERROR_RECEIPT_REPEATED, "Tato účtenka už byla přidána.");
+        setValue(NM_L.ERROR_RECEIPT_NOT_READ, "Žádnou účtenku se z toho přečíst nepodařilo.");
 
         // --- MSG ---
         setValue(NM_L.MSG_EXTENSION_INSTALLED_SUCCESS, "Rozšíření bylo úspěšně načteno.");
@@ -1306,6 +1335,22 @@ public class NomdLocalizationBundleCZ extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_PHOTOS_OF_PRODUCT_HINT, "Není v žádné databázi? Fotky přední strany, výživové tabulky a data přečte jazykový model; přečtené potvrdíte.");
         setValue(NM_L.MSG_STORED_RECIPE, "uložený recept");
         setValue(NM_L.MSG_LAST_ONE, "%s: to bylo poslední.");
+        setValue(NM_L.MSG_RECEIPT_HINT, "Fotky jedné účtenky (dlouhá po částech, odshora dolů) nebo její PDF. Čte ji server: okno můžete zavřít.");
+        setValue(NM_L.MSG_RECEIPT_READING, "Účtenka se čte…");
+        setValue(NM_L.MSG_RECEIPT_WAITS, "Účtenka čeká na kontrolu");
+        setValue(NM_L.MSG_RECEIPT_REPEATS, "Tuto účtenku už jste přidali (%s). Bez vašeho souhlasu se nic nepřidá.");
+        setValue(NM_L.MSG_RECEIPT_DIFFERENCE, "Řádky dávají %s, na účtence je %s: něco možná chybí nebo je přečteno špatně.");
+        setValue(NM_L.MSG_RECEIPT_COMPLETES, "Doplní váš nákup z %s: naskenované dostane cenu, přidá se jen to, co chybí.");
+        setValue(NM_L.MSG_RECEIPT_NO_FOOD, "Bez potraviny se přidá pod svým názvem; co to je, můžete říct později.");
+        setValue(NM_L.MSG_RECEIPTS_EMPTY, "Zatím žádné účtenky.");
+        setValue(NM_L.MSG_RECEIPT_TEXTS_HINT, "Co znamenají zkrácené texty obchodů, jak jste to potvrdili.");
+        setValue(NM_L.MSG_RECEIPT_TEXTS_EMPTY, "Zatím není nic zapamatováno.");
+        setValue(NM_L.MSG_DELETE_RECEIPT, "Smazat účtenku? Jídlo z ní v zásobách zůstane.");
+        setValue(NM_L.MSG_REMOVE_RECEIPT_PHOTOS, "Odebrat fotky? Co se z nich přečetlo, zůstane.");
+        setValue(NM_L.MSG_READ_RECEIPT_AGAIN, "Přečíst znovu? Vaše opravy se ztratí.");
+        setValue(NM_L.MSG_PRICE_PACKAGE, "%s za balení");
+        setValue(NM_L.MSG_PRICE_PIECE, "%s za kus");
+        setValue(NM_L.MSG_PRICE_WEIGHT, "%s za 100 g");
         setValue(NM_L.DESC_USERNAME, "Vaše jméno: celé jméno účtu, jinak přihlašovací jméno.");
         setValue(NM_L.DESC_LANGUAGE, "Jazyk rozhraní, ve kterém se má odpovídat.");
         setValue(NM_L.DESC_TODAY, "Dnešní datum.");

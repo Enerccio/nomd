@@ -17,13 +17,16 @@ public struct Inventory: Codable, Hashable, Sendable {
     public var stored: [Storage]
     /// The trip that goes on.
     public var trip: ShoppingTrip?
+    /// The receipts not confirmed yet: read now, to be checked, or not read.
+    public var receipts: [Receipt]?
 
-    public init(today: String, settings: StockSettings, places: [StockPlace], items: [StockItem], stored: [Storage], trip: ShoppingTrip? = nil) {
+    public init(today: String, settings: StockSettings, places: [StockPlace], items: [StockItem], stored: [Storage], trip: ShoppingTrip? = nil, receipts: [Receipt]? = nil) {
         self.today = today
         self.settings = settings
         self.places = places
         self.items = items
         self.stored = stored
         self.trip = trip
+        self.receipts = receipts
     }
 }

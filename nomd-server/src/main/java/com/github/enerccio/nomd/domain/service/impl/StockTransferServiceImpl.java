@@ -9,7 +9,12 @@ import com.github.enerccio.nomd.domain.collections.StockMoveKind;
 import com.github.enerccio.nomd.domain.collections.StockStatus;
 import com.github.enerccio.nomd.domain.collections.StockUnit;
 import com.github.enerccio.nomd.domain.collections.StoragePlace;
+import com.github.enerccio.nomd.domain.collections.ReceiptLineKind;
+import com.github.enerccio.nomd.domain.collections.ReceiptStatus;
+import com.github.enerccio.nomd.domain.model.ReceiptLine;
 import com.github.enerccio.nomd.domain.model.impl.DiaryEntry;
+import com.github.enerccio.nomd.domain.model.impl.Receipt;
+import com.github.enerccio.nomd.domain.model.impl.StockLink;
 import com.github.enerccio.nomd.domain.model.impl.Food;
 import com.github.enerccio.nomd.domain.model.impl.StockItem;
 import com.github.enerccio.nomd.domain.model.impl.StockMove;
@@ -17,6 +22,10 @@ import com.github.enerccio.nomd.domain.model.impl.StockPlace;
 import com.github.enerccio.nomd.domain.repository.DiaryEntryRepository;
 import com.github.enerccio.nomd.domain.repository.StockItemRepository;
 import com.github.enerccio.nomd.domain.repository.StockMoveRepository;
+import com.github.enerccio.nomd.domain.repository.ReceiptRepository;
+import com.github.enerccio.nomd.domain.service.FoodService;
+import com.github.enerccio.nomd.domain.service.ReceiptService;
+import com.github.enerccio.nomd.domain.service.StockLinkService;
 import com.github.enerccio.nomd.domain.service.StockPlaceService;
 import com.github.enerccio.nomd.domain.service.StockService;
 import com.github.enerccio.nomd.domain.service.StockTransferService;
@@ -24,6 +33,7 @@ import com.github.enerccio.nomd.domain.transfer.NomdFile;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -54,11 +64,29 @@ public class StockTransferServiceImpl implements StockTransferService {
     @Autowired
     private DiaryEntryRepository entryRepository;
 
+    @Autowired
+    private ReceiptService receiptService;
+
+    @Autowired
+    private ReceiptRepository receiptRepository;
+
+    @Autowired
+    private StockLinkService linkService;
+
+    @Autowired
+    private FoodService foodService;
+
     @Override
     @CommonTxReadOnly
     public NomdFile.Inventory export(Function<Food, NomdFile.FoodRef> ref) throws Exception {
         List<StockItem> items = itemRepository.findAll(currentUser);
-        if (items.isEmpty()) {
+        List<NomdFile.ReceiptEntry> receipts = exportReceipts(ref);
+        List<NomdFile.ReceiptTextEntry> texts = new ArrayList<>();
+        for (StockLink link : linkService.links()) {
+            texts.add(new NomdFile.ReceiptTextEntry(link.getShopName(), link.getPrinted(), ref.apply(link.getFood()),
+                    link.getSize()));
+        }
+        if (items.isEmpty() && receipts.isEmpty() && texts.isEmpty()) {
             return null;
         }
         List<NomdFile.PlaceEntry> places = new ArrayList<>();
@@ -85,9 +113,78 @@ public class StockTransferServiceImpl implements StockTransferService {
                     item.getSize(), lower(item.getLevel()), text(item.getUntilDay()), lower(item.getDateKind()),
                     text(item.getOpenedOn()), item.getOpenDays(), text(item.getBoughtOn()), text(item.getFrozenOn()),
                     item.getEstimatedDays(), text(item.getEstimatedFrom()), item.getEstimateNote(), item.getPrice(),
-                    item.getCurrency(), item.getNote(), item.getStatus() == StockStatus.THROWN_AWAY ? true : null, moves));
+                    item.getCurrency(), item.getNote(), item.getStatus() == StockStatus.THROWN_AWAY ? true : null, moves,
+                    item.getReceipt(), item.getReceiptLine()));
         }
-        return new NomdFile.Inventory(places, entries);
+        return new NomdFile.Inventory(places, entries, receipts.isEmpty() ? null : receipts,
+                texts.isEmpty() ? null : texts);
+    }
+
+    /** The confirmed receipts, the oldest first. */
+    private List<NomdFile.ReceiptEntry> exportReceipts(Function<Food, NomdFile.FoodRef> ref) throws Exception {
+        List<NomdFile.ReceiptEntry> receipts = new ArrayList<>();
+        for (Receipt receipt : receiptService.latest(Integer.MAX_VALUE).reversed()) {
+            if (!receipt.isDone()) {
+                continue;
+            }
+            List<NomdFile.ReceiptLineEntry> lines = new ArrayList<>();
+            for (ReceiptLine line : receipt.getLines()) {
+                Food food = line.food() == null ? null : foodService.findVisible(line.food());
+                lines.add(new NomdFile.ReceiptLineEntry(line.text(), line.name(), lower(line.kind()),
+                        food == null ? null : ref.apply(food), lower(line.unit()), line.amount(), line.size(), line.price(),
+                        line.discount(), line.out() ? true : null));
+            }
+            receipts.add(new NomdFile.ReceiptEntry(receipt.getUuid(), receipt.getShop(), text(receipt.getDay()),
+                    receipt.getTime() == null ? null : receipt.getTime().toString(), receipt.getTotal(),
+                    receipt.getDiscount(), receipt.getCurrency(), lines));
+        }
+        return receipts;
+    }
+
+    private void loadReceipts(List<NomdFile.ReceiptEntry> entries, FoodOf foods, Consumer<String> warn) throws Exception {
+        for (NomdFile.ReceiptEntry entry : entries == null ? List.<NomdFile.ReceiptEntry>of() : entries) {
+            if (entry == null || blank(entry.id())) {
+                warn.accept("A receipt without an id was left out");
+                continue;
+            }
+            String what = "Receipt " + (blank(entry.shop()) ? entry.id() : "\"" + entry.shop() + "\"");
+            Receipt receipt = receiptRepository.findByUuid(entry.id(), currentUser);
+            if (receipt == null) {
+                receipt = new Receipt();
+                if (!receiptRepository.isTaken(entry.id())) {
+                    receipt.setUuid(entry.id());
+                }
+            }
+            receipt.setStatus(ReceiptStatus.DONE);
+            receipt.setShop(trim(entry.shop()));
+            receipt.setDay(date(warn, what, entry.day()));
+            LocalTime time = null;
+            if (!blank(entry.time())) {
+                try {
+                    time = LocalTime.parse(entry.time().strip());
+                } catch (DateTimeParseException e) {
+                    warn.accept(what + ": the time \"" + entry.time() + "\" is not HH:mm; left out");
+                }
+            }
+            receipt.setTime(time);
+            receipt.setTotal(entry.total());
+            receipt.setDiscount(entry.discount());
+            receipt.setCurrency(trim(entry.currency()));
+            List<ReceiptLine> lines = new ArrayList<>();
+            for (NomdFile.ReceiptLineEntry line : entry.lines() == null ? List.<NomdFile.ReceiptLineEntry>of()
+                    : entry.lines()) {
+                if (line == null) {
+                    continue;
+                }
+                Food food = line.food() == null ? null : foods.find(what, line.food());
+                lines.add(new ReceiptLine(lines.size() + 1, trim(line.text()), trim(line.name()),
+                        parse(warn, what, line.kind(), ReceiptLineKind.class), parse(warn, what, line.unit(), StockUnit.class),
+                        line.amount(), line.size(), line.price(), line.discount(), food == null ? null : food.getUuid(), null,
+                        null, Boolean.TRUE.equals(line.out())));
+            }
+            receipt.setLines(lines);
+            receiptService.save(receipt);
+        }
     }
 
     @Override
@@ -153,6 +250,8 @@ public class StockTransferServiceImpl implements StockTransferService {
             }
             item.setPrice(entry.price());
             item.setCurrency(trim(entry.currency()));
+            item.setReceipt(trim(entry.receipt()));
+            item.setReceiptLine(entry.receiptLine());
             item.setNote(trim(entry.note()));
             item.setStatus(Boolean.TRUE.equals(entry.thrownAway()) ? StockStatus.THROWN_AWAY : StockStatus.OPEN);
             item = stockService.save(item);
@@ -170,6 +269,15 @@ public class StockTransferServiceImpl implements StockTransferService {
                 save(item, done, move.amount(), date(warn, what, move.day()), null, move.grams(), null);
             }
             loaded.put(entry.id(), item);
+        }
+        loadReceipts(inventory.receipts(), foods, warn);
+        for (NomdFile.ReceiptTextEntry text : inventory.receiptTexts() == null ? List.<NomdFile.ReceiptTextEntry>of()
+                : inventory.receiptTexts()) {
+            Food food = text == null || blank(text.text()) || text.food() == null ? null
+                    : foods.find("Receipt text \"" + text.text() + "\"", text.food());
+            if (food != null) {
+                linkService.learn(text.shop(), text.text(), food, text.size());
+            }
         }
         return loaded;
     }

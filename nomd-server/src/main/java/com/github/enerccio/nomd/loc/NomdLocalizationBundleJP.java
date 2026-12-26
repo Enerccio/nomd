@@ -500,6 +500,18 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_PUT_ALL_AWAY, "場所が決まったものを全部片づける");
         setValue(NM_L.LABEL_RAN_OUT, "なくなった");
         setValue(NM_L.LABEL_USED_UP, "使い切ったもの");
+        setValue(NM_L.LABEL_RECEIPTS, "レシート");
+        setValue(NM_L.LABEL_SHOP, "店");
+        setValue(NM_L.LABEL_PRICE, "価格");
+        setValue(NM_L.LABEL_CURRENCY, "通貨");
+        setValue(NM_L.LABEL_READ_RECEIPT, "レシートを読み取る");
+        setValue(NM_L.LABEL_READ_AGAIN, "もう一度読み取る");
+        setValue(NM_L.LABEL_RECEIPT_TEXTS, "記憶した表記");
+        setValue(NM_L.LABEL_AS_SCANNED, "スキャンどおり");
+        setValue(NM_L.LABEL_NOT_ON_RECEIPT, "スキャン済みでレシートにないもの");
+        setValue(NM_L.LABEL_ADD_AGAIN, "もう一度追加");
+        setValue(NM_L.LABEL_REMOVE_PHOTOS, "写真を削除");
+        setValue(NM_L.LABEL_FORGET, "忘れる");
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "アンインストール済み");
         setValue(NM_L.ENUM_BUNDLE_STATE_INSTALLED, "インストール済み");
         setValue(NM_L.ENUM_BUNDLE_STATE_RESOLVED, "解決済み");
@@ -845,6 +857,21 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.ENUM_DOMAIN_STOCK_ITEM, "在庫の食品");
         setValue(NM_L.ENUM_DOMAIN_STOCK_MOVE, "在庫の変更");
         setValue(NM_L.ENUM_DOMAIN_SHOPPING_TRIP, "買い物");
+        setValue(NM_L.ENUM_DOMAIN_RECEIPT, "レシート");
+        setValue(NM_L.ENUM_DOMAIN_STOCK_LINK, "レシートの表記");
+        setValue(NM_L.ENUM_RECEIPT_LINE_DEPOSIT, "容器保証金");
+        setValue(NM_L.ENUM_RECEIPT_LINE_NOT_FOOD, "食品以外");
+        setValue(NM_L.ENUM_RECEIPT_LINE_UNREADABLE, "判読不能");
+        setValue(NM_L.ENUM_RECEIPT_MATCH_REMEMBERED, "記憶済み");
+        setValue(NM_L.ENUM_RECEIPT_MATCH_SCANNED, "スキャン済み");
+        setValue(NM_L.ENUM_RECEIPT_MATCH_PROPOSED, "提案");
+        setValue(NM_L.ENUM_RECEIPT_MATCH_CHOSEN, "自分で選択");
+        setValue(NM_L.ENUM_RECEIPT_EFFECT_ADDS, "追加します");
+        setValue(NM_L.ENUM_RECEIPT_EFFECT_PRICES, "価格を記入");
+        setValue(NM_L.ENUM_RECEIPT_EFFECT_WEIGHS, "重さと価格を記入");
+        setValue(NM_L.ENUM_RECEIPT_EFFECT_ADDS_REST, "スキャンが少ない分を追加");
+        setValue(NM_L.ENUM_RECEIPT_EFFECT_FEWER, "支払いよりスキャンが多い");
+        setValue(NM_L.ENUM_RECEIPT_EFFECT_NOTHING, "対象外");
 
         // --- ERROR ---
         setValue(NM_L.ERROR_EXTENSION_INSTALL_FAILED, "拡張機能の読み込みに失敗しました：%s");
@@ -907,6 +934,8 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.ERROR_SAVING_BLOCKED, "2 日続けてカロリーを貯めることはできません。%s にすでに貯めています。");
         setValue(NM_L.ERROR_SAVING_REFUSED, "カロリーを貯められるのは今日か昨日だけです。その日が完了していて、予算が残っていて、翌日がまだ完了していない場合に限ります。");
         setValue(NM_L.ERROR_WHAT_IS_IT, "食品を選ぶか、名前を入力してください。");
+        setValue(NM_L.ERROR_RECEIPT_REPEATED, "このレシートは追加済みです。");
+        setValue(NM_L.ERROR_RECEIPT_NOT_READ, "レシートを読み取れませんでした。");
 
         // --- MSG ---
         setValue(NM_L.MSG_EXTENSION_INSTALLED_SUCCESS, "拡張機能を読み込みました。");
@@ -1306,6 +1335,22 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_PHOTOS_OF_PRODUCT_HINT, "どのデータベースにもない場合は、表面・栄養成分表・日付の写真を言語モデルが読み取ります。内容は確認して確定します。");
         setValue(NM_L.MSG_STORED_RECIPE, "保存中のレシピ");
         setValue(NM_L.MSG_LAST_ONE, "%s：これで最後です。");
+        setValue(NM_L.MSG_RECEIPT_HINT, "1枚のレシートの写真（長い場合は上から順に分けて）またはPDF。読み取りはサーバーで行われるので、この画面は閉じてかまいません。");
+        setValue(NM_L.MSG_RECEIPT_READING, "レシートを読み取っています…");
+        setValue(NM_L.MSG_RECEIPT_WAITS, "確認待ちのレシートがあります");
+        setValue(NM_L.MSG_RECEIPT_REPEATS, "このレシートは追加済みです（%s）。指示しないかぎり何も追加されません。");
+        setValue(NM_L.MSG_RECEIPT_DIFFERENCE, "明細の合計は%s、レシートの合計は%sです。抜けや読み違いがあるかもしれません。");
+        setValue(NM_L.MSG_RECEIPT_COMPLETES, "%sの買い物を補います。スキャン済みのものには価格が入り、足りないものだけが追加されます。");
+        setValue(NM_L.MSG_RECEIPT_NO_FOOD, "食品を選ばない場合は名前で追加されます。何であるかは後で指定できます。");
+        setValue(NM_L.MSG_RECEIPTS_EMPTY, "レシートはまだありません。");
+        setValue(NM_L.MSG_RECEIPT_TEXTS_HINT, "確認した内容に基づく、店の略記の意味です。");
+        setValue(NM_L.MSG_RECEIPT_TEXTS_EMPTY, "記憶したものはまだありません。");
+        setValue(NM_L.MSG_DELETE_RECEIPT, "レシートを削除しますか？追加された食品は在庫に残ります。");
+        setValue(NM_L.MSG_REMOVE_RECEIPT_PHOTOS, "写真を削除しますか？読み取った内容は残ります。");
+        setValue(NM_L.MSG_READ_RECEIPT_AGAIN, "もう一度読み取りますか？修正した内容は失われます。");
+        setValue(NM_L.MSG_PRICE_PACKAGE, "1パック%s");
+        setValue(NM_L.MSG_PRICE_PIECE, "1個%s");
+        setValue(NM_L.MSG_PRICE_WEIGHT, "100 gあたり%s");
         setValue(NM_L.DESC_USERNAME, "あなたの名前：アカウントの氏名。ない場合はログイン名。");
         setValue(NM_L.DESC_LANGUAGE, "インターフェースの言語。回答に使う言語です。");
         setValue(NM_L.DESC_TODAY, "今日の日付。");

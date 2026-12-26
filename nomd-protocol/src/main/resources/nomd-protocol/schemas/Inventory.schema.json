@@ -44,6 +44,13 @@
     "trip": {
       "$ref": "ShoppingTrip.schema.json",
       "description": "The trip that goes on."
+    },
+    "receipts": {
+      "type": "array",
+      "items": {
+        "$ref": "Receipt.schema.json"
+      },
+      "description": "The receipts not confirmed yet: read now, to be checked, or not read."
     }
   }
 }

@@ -24,6 +24,7 @@ import com.github.enerccio.nomd.domain.repository.StockItemRepository;
 import com.github.enerccio.nomd.domain.service.DiaryAssistantService;
 import com.github.enerccio.nomd.domain.service.FoodService;
 import com.github.enerccio.nomd.domain.service.OffProductService;
+import com.github.enerccio.nomd.domain.service.ReceiptService;
 import com.github.enerccio.nomd.domain.service.ShoppingTripService;
 import com.github.enerccio.nomd.domain.service.StockScanService;
 import com.github.enerccio.nomd.domain.service.StockService;
@@ -67,6 +68,9 @@ public class StockScanServiceImpl implements StockScanService {
 
     @Autowired
     private ShoppingTripService tripService;
+
+    @Autowired
+    private ReceiptService receiptService;
 
     @Autowired
     private FoodService foodService;
@@ -433,6 +437,10 @@ public class StockScanServiceImpl implements StockScanService {
         StockService.Lot lot = stockService.change(item, food, null, null, null, null, null);
         StockItem current = lot.item();
         dropReading(current);
+        if (current.getReceipt() != null) {
+            // the shop's text means this food from now on
+            receiptService.identified(current.getReceipt(), current.getReceiptLine(), current.getFood(), current.getSize());
+        }
         if (current.getBarcode() != null) {
             // the other packages of the same unknown product
             for (StockItem other : itemRepository.findUnknown(currentUser)) {

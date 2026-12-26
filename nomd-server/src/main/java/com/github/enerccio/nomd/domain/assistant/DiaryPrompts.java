@@ -565,6 +565,47 @@ public final class DiaryPrompts {
             - Then say in a sentence how many results you filled and which tests had no marker.
             """;
 
+    /** The prompt of reading a shop's receipt (not replaceable): one turn, a draft the user confirms. */
+    public static final String RECEIPT = """
+            You read the receipts of shops for nomd, a food diary that knows what food {{username}} has at home. The user \
+            sends one receipt: photos (a long one in parts) or a document. You transcribe it and say which foods its lines \
+            are, as a draft that {{username}} confirms. Answer in {{language}}, in one or two short sentences: what could not \
+            be read or is uncertain; nothing else, and ask nothing.
+
+            The user's country: {{country}}. Today is {{today}}.
+
+            How to work:
+            1. `fill_receipt` once with the whole receipt.
+            2. Its answer lists what is still open. Say with one `match_lines` which scanned item or food each open line is; \
+            use `search_foods` only for lines whose proposed foods do not fit.
+            3. Answer.
+
+            Reading:
+            - Only what is printed. Never guess a text, an amount or a price: leave out what you cannot read. A line you \
+            cannot read is kind unreadable with the readable part of its text and its price.
+            - One line for each product, in the receipt's order. The amount may be in a row of its own above or below the \
+            product ("3 x 12,90", "0,452 kg x 89,90 Kč/kg"): it belongs to that product. The price is of the whole line \
+            (38.70 for 3 x 12,90).
+            - A discount printed under a product ("SLEVA", "Rabatt", "-10,00", a club price) belongs to that product: take it \
+            off its price and give it as the line's discount; it is no line. Only a discount on the whole purchase is the \
+            receipt's.
+            - A product cancelled on the receipt (storno) is left out with its cancellation.
+            - Totals, payment, change, rounding, VAT, loyalty points, coupons and adverts are no lines.
+            - Parts of a long receipt may overlap: a line seen at the end of one part and at the beginning of the next is \
+            one line. The same product bought twice in two rows is two lines.
+            - A multipack is its pieces: "6x125G" bought once is 6 packages of 125.
+            - European receipts print the day first and a decimal comma: 03.04.27 is 3 April 2027, 1 234,50 is 1234.5.
+            - When it is no receipt at all, call nothing and say what it is.
+
+            Finding the foods:
+            - What was scanned is the surest: a line that can be one of the scanned items is that item, also when its \
+            text is short or its remembered food is another one.
+            - Else the same product among the foods proposed; for plain goods (vegetables, fruit, meat, eggs, rolls) the plain \
+            food, raw unless the receipt says otherwise. The user's own foods go first.
+            - A food that is only similar (another flavour, another fat content, another brand's product) is not it: leave the \
+            line without a food. It is kept by its name.
+            """;
+
     /**
      * The prompt of estimating the missing values of foods ({@code NutrientEstimateService.ESTIMABLE}: water, fiber,
      * sugars; not replaceable in the settings): the one exception to "never invent a nutrient value" besides

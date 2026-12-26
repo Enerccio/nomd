@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/Receipt.schema.json",
+  "title": "Receipt",
+  "description": "A shop's receipt. A list has only what it says of the purchase.",
+  "type": "object",
+  "required": [
+    "id",
+    "status"
+  ],
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "status": {
+      "$ref": "ReceiptStatus.schema.json"
+    },
+    "shop": {
+      "type": "string"
+    },
+    "day": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+      "description": "As printed."
+    },
+    "time": {
+      "type": "string",
+      "pattern": "^\\d{2}:\\d{2}$",
+      "description": "As printed."
+    },
+    "total": {
+      "type": "number",
+      "description": "What was paid in all."
+    },
+    "discount": {
+      "type": "number",
+      "description": "A discount on the whole purchase, above zero; those of a line are taken off the line."
+    },
+    "currency": {
+      "type": "string",
+      "description": "The ISO code."
+    },
+    "error": {
+      "type": "string",
+      "description": "Why it could not be read."
+    },
+    "words": {
+      "type": "string",
+      "description": "What the language model says about it."
+    },
+    "files": {
+      "type": "array",
+      "items": {
+        "$ref": "ReceiptFile.schema.json"
+      }
+    },
+    "lines": {
+      "type": "array",
+      "items": {
+        "$ref": "ReceiptLine.schema.json"
+      }
+    },
+    "notPaid": {
+      "type": "array",
+      "items": {
+        "$ref": "ReceiptScanned.schema.json"
+      },
+      "description": "Of a draft: what was scanned on the trip and is not on it; it stays as it is."
+    },
+    "trip": {
+      "type": "string",
+      "description": "The id of the shopping trip it completes."
+    },
+    "repeats": {
+      "$ref": "ReceiptRepeated.schema.json"
+    },
+    "difference": {
+      "type": "number",
+      "description": "What the lines add up to less the total; none: they agree, or it can't be told."
+    }
+  }
+}

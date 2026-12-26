@@ -139,6 +139,20 @@ public class StockItem extends ExtendableEntity {
     @Transient
     private String currency;
 
+    /** The uuid of the receipt that gave the price, and the number of its line; {@code null} without one. */
+    @ExtendedAttribute
+    @Transient
+    private String receipt;
+
+    @ExtendedAttribute
+    @Transient
+    private Integer receiptLine;
+
+    /** How much of what was bought the receipt has, when it has less than was scanned; {@code null}: all of it. */
+    @ExtendedAttribute
+    @Transient
+    private Double receiptAmount;
+
     @ExtendedAttribute
     @Transient
     private String note;
@@ -344,6 +358,30 @@ public class StockItem extends ExtendableEntity {
 
     public void setCurrency(String currency) {
         this.currency = currency;
+    }
+
+    public String getReceipt() {
+        return receipt;
+    }
+
+    public void setReceipt(String receipt) {
+        this.receipt = receipt;
+    }
+
+    public Double getReceiptAmount() {
+        return receiptAmount;
+    }
+
+    public void setReceiptAmount(Double receiptAmount) {
+        this.receiptAmount = receiptAmount;
+    }
+
+    public Integer getReceiptLine() {
+        return receiptLine;
+    }
+
+    public void setReceiptLine(Integer receiptLine) {
+        this.receiptLine = receiptLine;
     }
 
     public String getNote() {

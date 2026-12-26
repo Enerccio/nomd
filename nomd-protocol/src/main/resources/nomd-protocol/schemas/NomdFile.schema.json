@@ -558,6 +558,20 @@
           "items": {
             "$ref": "#/$defs/stockItem"
           }
+        },
+        "receipts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/receipt"
+          },
+          "description": "The confirmed receipts, without their photos."
+        },
+        "receiptTexts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/receiptText"
+          },
+          "description": "The foods remembered for the texts of the shops' receipts."
         }
       },
       "additionalProperties": false
@@ -703,6 +717,14 @@
           "items": {
             "$ref": "#/$defs/stockMove"
           }
+        },
+        "receipt": {
+          "type": "string",
+          "description": "The id of the receipt it was bought with."
+        },
+        "receiptLine": {
+          "type": "integer",
+          "description": "Its line there, from 1."
         }
       },
       "additionalProperties": false
@@ -761,6 +783,124 @@
         }
       },
       "additionalProperties": false
+    },
+    "receipt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "shop": {
+          "type": "string"
+        },
+        "day": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "description": "As printed."
+        },
+        "time": {
+          "type": "string",
+          "pattern": "^\\d{2}:\\d{2}$",
+          "description": "As printed."
+        },
+        "total": {
+          "type": "number",
+          "description": "What was paid in all."
+        },
+        "discount": {
+          "type": "number",
+          "description": "A discount on the whole purchase, above zero; those of a line are taken off the line."
+        },
+        "currency": {
+          "type": "string",
+          "description": "The ISO code."
+        },
+        "lines": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/receiptLine"
+          }
+        }
+      }
+    },
+    "receiptLine": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "text": {
+          "type": "string",
+          "description": "As printed."
+        },
+        "name": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "food",
+            "deposit",
+            "not_food",
+            "unreadable"
+          ]
+        },
+        "food": {
+          "$ref": "#/$defs/foodRef"
+        },
+        "unit": {
+          "type": "string",
+          "enum": [
+            "package",
+            "grams",
+            "piece"
+          ]
+        },
+        "amount": {
+          "type": "number"
+        },
+        "size": {
+          "type": "number",
+          "description": "Grams of one package or piece."
+        },
+        "price": {
+          "type": "number",
+          "description": "Of the whole line."
+        },
+        "discount": {
+          "type": "number"
+        },
+        "out": {
+          "type": "boolean",
+          "description": "It was left out."
+        }
+      }
+    },
+    "receiptText": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "text",
+        "food"
+      ],
+      "properties": {
+        "shop": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string",
+          "description": "As printed."
+        },
+        "food": {
+          "$ref": "#/$defs/foodRef"
+        },
+        "size": {
+          "type": "number",
+          "description": "Grams of one package."
+        }
+      }
     }
   }
 }

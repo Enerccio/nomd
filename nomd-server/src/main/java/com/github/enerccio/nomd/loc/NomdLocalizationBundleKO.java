@@ -500,6 +500,18 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_PUT_ALL_AWAY, "장소가 있는 것 모두 정리");
         setValue(NM_L.LABEL_RAN_OUT, "다 떨어짐");
         setValue(NM_L.LABEL_USED_UP, "다 쓴 식품");
+        setValue(NM_L.LABEL_RECEIPTS, "영수증");
+        setValue(NM_L.LABEL_SHOP, "가게");
+        setValue(NM_L.LABEL_PRICE, "가격");
+        setValue(NM_L.LABEL_CURRENCY, "통화");
+        setValue(NM_L.LABEL_READ_RECEIPT, "영수증 읽기");
+        setValue(NM_L.LABEL_READ_AGAIN, "다시 읽기");
+        setValue(NM_L.LABEL_RECEIPT_TEXTS, "기억한 표기");
+        setValue(NM_L.LABEL_AS_SCANNED, "스캔한 그대로");
+        setValue(NM_L.LABEL_NOT_ON_RECEIPT, "스캔했지만 영수증에 없음");
+        setValue(NM_L.LABEL_ADD_AGAIN, "다시 추가");
+        setValue(NM_L.LABEL_REMOVE_PHOTOS, "사진 제거");
+        setValue(NM_L.LABEL_FORGET, "잊기");
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "설치 제거됨");
         setValue(NM_L.ENUM_BUNDLE_STATE_INSTALLED, "설치됨");
         setValue(NM_L.ENUM_BUNDLE_STATE_RESOLVED, "해결됨");
@@ -845,6 +857,21 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.ENUM_DOMAIN_STOCK_ITEM, "재고 식품");
         setValue(NM_L.ENUM_DOMAIN_STOCK_MOVE, "재고 변경");
         setValue(NM_L.ENUM_DOMAIN_SHOPPING_TRIP, "장보기");
+        setValue(NM_L.ENUM_DOMAIN_RECEIPT, "영수증");
+        setValue(NM_L.ENUM_DOMAIN_STOCK_LINK, "영수증 표기");
+        setValue(NM_L.ENUM_RECEIPT_LINE_DEPOSIT, "보증금");
+        setValue(NM_L.ENUM_RECEIPT_LINE_NOT_FOOD, "식품 아님");
+        setValue(NM_L.ENUM_RECEIPT_LINE_UNREADABLE, "읽을 수 없음");
+        setValue(NM_L.ENUM_RECEIPT_MATCH_REMEMBERED, "기억됨");
+        setValue(NM_L.ENUM_RECEIPT_MATCH_SCANNED, "스캔됨");
+        setValue(NM_L.ENUM_RECEIPT_MATCH_PROPOSED, "제안");
+        setValue(NM_L.ENUM_RECEIPT_MATCH_CHOSEN, "직접 선택");
+        setValue(NM_L.ENUM_RECEIPT_EFFECT_ADDS, "추가됨");
+        setValue(NM_L.ENUM_RECEIPT_EFFECT_PRICES, "가격 입력");
+        setValue(NM_L.ENUM_RECEIPT_EFFECT_WEIGHS, "무게와 가격 입력");
+        setValue(NM_L.ENUM_RECEIPT_EFFECT_ADDS_REST, "스캔이 적어 나머지를 추가");
+        setValue(NM_L.ENUM_RECEIPT_EFFECT_FEWER, "결제보다 많이 스캔함");
+        setValue(NM_L.ENUM_RECEIPT_EFFECT_NOTHING, "제외됨");
 
         // --- ERROR ---
         setValue(NM_L.ERROR_EXTENSION_INSTALL_FAILED, "확장 기능을 불러오지 못했습니다: %s");
@@ -907,6 +934,8 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.ERROR_SAVING_BLOCKED, "이틀 연속으로 칼로리를 아껴 둘 수 없습니다. %s에 이미 아껴 두었습니다.");
         setValue(NM_L.ERROR_SAVING_REFUSED, "칼로리는 오늘이나 어제만 아껴 둘 수 있습니다. 그날이 완료되었고, 예산이 남아 있으며, 다음 날이 아직 완료되지 않았을 때 가능합니다.");
         setValue(NM_L.ERROR_WHAT_IS_IT, "식품을 선택하거나 이름을 입력하세요.");
+        setValue(NM_L.ERROR_RECEIPT_REPEATED, "이미 추가한 영수증입니다.");
+        setValue(NM_L.ERROR_RECEIPT_NOT_READ, "영수증을 읽을 수 없었습니다.");
 
         // --- MSG ---
         setValue(NM_L.MSG_EXTENSION_INSTALLED_SUCCESS, "확장 기능을 불러왔습니다.");
@@ -1306,6 +1335,22 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_PHOTOS_OF_PRODUCT_HINT, "어느 데이터베이스에도 없나요? 앞면, 영양성분표, 날짜 사진을 언어 모델이 읽고, 읽은 내용은 직접 확인합니다.");
         setValue(NM_L.MSG_STORED_RECIPE, "보관 중인 레시피");
         setValue(NM_L.MSG_LAST_ONE, "%s: 마지막이었습니다.");
+        setValue(NM_L.MSG_RECEIPT_HINT, "영수증 한 장의 사진(길면 위에서 아래로 나누어) 또는 PDF. 서버가 읽으므로 이 창을 닫아도 됩니다.");
+        setValue(NM_L.MSG_RECEIPT_READING, "영수증을 읽는 중…");
+        setValue(NM_L.MSG_RECEIPT_WAITS, "확인을 기다리는 영수증이 있습니다");
+        setValue(NM_L.MSG_RECEIPT_REPEATS, "이미 추가한 영수증입니다(%s). 원하지 않으면 아무것도 추가되지 않습니다.");
+        setValue(NM_L.MSG_RECEIPT_DIFFERENCE, "항목 합계는 %s, 영수증 합계는 %s입니다. 빠졌거나 잘못 읽은 것이 있을 수 있습니다.");
+        setValue(NM_L.MSG_RECEIPT_COMPLETES, "%s 장보기를 보완합니다. 스캔한 것에는 가격이 들어가고 빠진 것만 추가됩니다.");
+        setValue(NM_L.MSG_RECEIPT_NO_FOOD, "식품을 고르지 않으면 이름으로 추가되며, 무엇인지는 나중에 정할 수 있습니다.");
+        setValue(NM_L.MSG_RECEIPTS_EMPTY, "아직 영수증이 없습니다.");
+        setValue(NM_L.MSG_RECEIPT_TEXTS_HINT, "확인한 대로, 가게의 줄임 표기가 뜻하는 것입니다.");
+        setValue(NM_L.MSG_RECEIPT_TEXTS_EMPTY, "아직 기억한 것이 없습니다.");
+        setValue(NM_L.MSG_DELETE_RECEIPT, "영수증을 삭제할까요? 추가된 식품은 재고에 남습니다.");
+        setValue(NM_L.MSG_REMOVE_RECEIPT_PHOTOS, "사진을 제거할까요? 읽은 내용은 남습니다.");
+        setValue(NM_L.MSG_READ_RECEIPT_AGAIN, "다시 읽을까요? 수정한 내용이 사라집니다.");
+        setValue(NM_L.MSG_PRICE_PACKAGE, "한 봉지에 %s");
+        setValue(NM_L.MSG_PRICE_PIECE, "한 개에 %s");
+        setValue(NM_L.MSG_PRICE_WEIGHT, "100 g당 %s");
         setValue(NM_L.DESC_USERNAME, "사용자의 이름: 계정의 전체 이름이며, 없으면 로그인 이름.");
         setValue(NM_L.DESC_LANGUAGE, "인터페이스 언어이자 답변에 사용할 언어.");
         setValue(NM_L.DESC_TODAY, "오늘 날짜.");

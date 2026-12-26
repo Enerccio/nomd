@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/ReceiptStatus.schema.json",
+  "title": "ReceiptStatus",
+  "description": "How far a receipt is: waiting to be read, being read, not read (error says why), a draft to confirm, confirmed.",
+  "type": "string",
+  "enum": [
+    "waiting",
+    "running",
+    "failed",
+    "draft",
+    "done"
+  ]
+}

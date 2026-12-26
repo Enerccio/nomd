@@ -48,6 +48,12 @@ import com.github.enerccio.nomd.domain.assistant.MicroTools;
 import com.github.enerccio.nomd.domain.assistant.PhotoTools;
 import com.github.enerccio.nomd.domain.assistant.RecipeTools;
 import com.github.enerccio.nomd.domain.assistant.EstimateTools;
+import com.github.enerccio.nomd.domain.assistant.ReceiptTools;
+import com.github.enerccio.nomd.domain.collections.StockUnit;
+import com.github.enerccio.nomd.domain.collections.ReceiptLineKind;
+import com.github.enerccio.nomd.domain.service.ReceiptService;
+import com.github.enerccio.nomd.domain.model.ReceiptLine;
+import com.github.enerccio.nomd.domain.collections.ReceiptMatch;
 import com.github.enerccio.nomd.domain.assistant.ReviewTools;
 import com.github.enerccio.nomd.domain.Countries;
 import com.github.enerccio.nomd.domain.collections.ActivityLevel;
@@ -1094,6 +1100,279 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
         String text = converse(ai, payload, inferenceServices.getFunctionRegistry().bind(DateTools.class, tools), progress,
                 cancelled);
         return new DatesAnswer(text, List.copyOf(dates));
+    }
+
+    @Override
+    @NoTx
+    public ReceiptAnswer readReceipt(AI ai, LLMChatMessage message, ReceiptMemory memory, Progress progress,
+                                     BooleanSupplier cancelled) throws Exception {
+        if (ai == null) {
+            throw new IllegalArgumentException("Reading a receipt needs a model");
+        }
+        LocalDate today = setting().dayOf(LocalDateTime.now());
+        List<LLMChatMessage> payload = new ArrayList<>();
+        payload.add(LLMChatMessage.of(LLMRole.SYSTEM, render(DiaryPrompts.RECEIPT, data(today, List.of())).strip()));
+        payload.add(message);
+        ReceiptToolsImpl tools = new ReceiptToolsImpl(memory);
+        String text = converse(ai, payload, inferenceServices.getFunctionRegistry().bind(ReceiptTools.class, tools),
+                progress, cancelled);
+        return new ReceiptAnswer(text, tools.head, List.copyOf(tools.lines));
+    }
+
+    /** The tools of reading a receipt: what it filled is kept here until the turn ends. */
+    private final class ReceiptToolsImpl implements ReceiptTools {
+
+        /** The most lines of one receipt. */
+        private static final int MAX_LINES = 300;
+        /** How many foods are proposed for a line. */
+        private static final int PROPOSED = 6;
+        private static final int MAX_PRINTED = 200;
+
+        private final PhotoToolsImpl lookups = new PhotoToolsImpl(List.of(), List.of());
+        private final ReceiptMemory memory;
+        private ReceiptService.Head head;
+        private List<ReceiptLine> lines = new ArrayList<>();
+        private List<ReceiptService.Scanned> scanned = List.of();
+
+        ReceiptToolsImpl(ReceiptMemory memory) {
+            this.memory = memory;
+        }
+
+        @Override
+        public void searchFoods(FunctionContinuation continuation, String query, Integer limit) {
+            lookups.searchFoods(continuation, query, limit);
+        }
+
+        @Override
+        public void food(FunctionContinuation continuation, String id) {
+            lookups.food(continuation, id);
+        }
+
+        @Override
+        public void getPhoto(FunctionContinuation continuation, String food, Integer number) {
+            lookups.getPhoto(continuation, food, number);
+        }
+
+        @Override
+        public void findBarcode(FunctionContinuation continuation, String barcode) {
+            lookups.findBarcode(continuation, barcode);
+        }
+
+        @Override
+        public void nutrientCodes(FunctionContinuation continuation) {
+            lookups.nutrientCodes(continuation);
+        }
+
+        @Override
+        public void fillReceipt(FunctionContinuation continuation, String shop, String date, String time, Double total,
+                                Double discount, String currency, List<LineRequest> requests) {
+            try {
+                continuation.complete(fill(shop, date, time, total, discount, currency,
+                        requests == null ? List.of() : requests));
+            } catch (IllegalArgumentException e) {
+                continuation.complete("Nothing was filled: " + e.getMessage());
+            } catch (Exception e) {
+                log.warn("fill_receipt failed", e);
+                continuation.fail(e);
+            }
+        }
+
+        private String fill(String shop, String date, String time, Double total, Double discount, String currency,
+                            List<LineRequest> requests) throws Exception {
+            if (requests.size() > MAX_LINES) {
+                throw new IllegalArgumentException("a receipt has at most " + MAX_LINES + " lines");
+            }
+            StringBuilder text = new StringBuilder();
+            LocalDate day = null;
+            if (date != null && !date.isBlank()) {
+                try {
+                    day = LocalDate.parse(date.strip());
+                } catch (DateTimeParseException e) {
+                    throw new IllegalArgumentException("the date is YYYY-MM-DD, not " + date + "; leave it out when it "
+                            + "cannot be read");
+                }
+                if (day.isAfter(LocalDate.now().plusDays(1))) {
+                    throw new IllegalArgumentException(day + " is still to come: read the date again (the day is printed "
+                            + "first), or leave it out");
+                }
+            }
+            LocalTime at = null;
+            if (time != null && time.strip().matches("\\d{1,2}:\\d{2}(:\\d{2})?")) {
+                try {
+                    at = LocalTime.parse(time.strip().indexOf(':') == 1 ? "0" + time.strip() : time.strip());
+                } catch (DateTimeParseException e) {
+                    // a receipt without a time is one too
+                }
+            }
+            List<ReceiptLine> read = new ArrayList<>();
+            for (LineRequest request : requests) {
+                if (request == null) {
+                    continue;
+                }
+                ReceiptLineKind kind = lineKind(request.kind());
+                String printed = StringUtils.abbreviate(blankToNull(request.text()), MAX_PRINTED);
+                String name = StringUtils.abbreviate(blankToNull(request.name()), MAX_PRINTED);
+                if (printed == null && name == null) {
+                    kind = ReceiptLineKind.UNREADABLE;
+                }
+                read.add(ReceiptLine.read(read.size() + 1, printed, name, kind, lineUnit(request.unit()), request.amount(),
+                        request.packageGrams(), request.price(), request.discount() == null || request.discount() == 0
+                                ? null : Double.valueOf(Math.abs(request.discount()))));
+            }
+            if (read.isEmpty()) {
+                throw new IllegalArgumentException("the receipt has no lines");
+            }
+            head = new ReceiptService.Head(blankToNull(shop), day, at, total,
+                    discount == null || discount == 0 ? null : Double.valueOf(Math.abs(discount)), blankToNull(currency));
+            lines = new ArrayList<>(memory.remember(shop, read));
+            scanned = memory.scanned(day, at);
+            text.append("Filled ").append(lines.size()).append(" lines.\n");
+            Set<Integer> known = new HashSet<>();
+            for (ReceiptLine line : lines) {
+                if (line.food() != null && scanned.stream().anyMatch(one -> one.food() != null
+                        && one.food().getUuid().equals(line.food()))) {
+                    known.add(line.number());
+                }
+            }
+            if (!scanned.isEmpty()) {
+                text.append("\nThe user scanned these when shopping that day:\n");
+                for (int i = 0; i < scanned.size(); i++) {
+                    text.append(i + 1).append(". ").append(scannedText(scanned.get(i))).append('\n');
+                }
+            }
+            text.append("\nThe lines still open:\n");
+            int open = 0;
+            for (ReceiptLine line : lines) {
+                if (line.kind() != ReceiptLineKind.FOOD || known.contains(line.number())) {
+                    continue;
+                }
+                if (line.food() != null) {
+                    if (!scanned.isEmpty()) {
+                        Food before = foodService.findVisible(line.food());
+                        text.append("- line ").append(line.number()).append(" \"").append(line.text())
+                                .append("\": remembered as ").append(before == null ? line.name() : before.getName())
+                                .append("; only when it is one of the scanned items, say which\n");
+                        open++;
+                    }
+                    continue;
+                }
+                open++;
+                text.append("- line ").append(line.number()).append(" \"").append(line.label()).append("\"");
+                LineRequest request = requests.stream().filter(java.util.Objects::nonNull).skip(line.number() - 1L)
+                        .findFirst().orElse(null);
+                List<Food> proposed = proposed(line, request);
+                text.append(proposed.isEmpty() ? ": no food found\n" : ":\n");
+                for (Food food : proposed) {
+                    text.append("  - ").append(food.isShared() ? "" : "the user's own: ").append(describe(food)).append('\n');
+                }
+            }
+            if (open == 0) {
+                text.append("none: every food is known. Answer now.\n");
+            }
+            return text.toString().strip();
+        }
+
+        /** Foods the line may be: by its name, then by what it is in English. */
+        private List<Food> proposed(ReceiptLine line, LineRequest request) throws Exception {
+            Map<String, Food> found = new java.util.LinkedHashMap<>();
+            for (String words : Arrays.asList(line.name(), request == null ? null : request.search())) {
+                if (words == null || words.isBlank()) {
+                    continue;
+                }
+                int taken = 0;
+                for (Food food : foodService.search(words, PROPOSED)) {
+                    if (!food.isRecipe() && taken++ < PROPOSED / 2 + (found.isEmpty() ? 1 : 0)) {
+                        found.putIfAbsent(DiaryAssistantService.foodId(food), food);
+                    }
+                }
+            }
+            return found.values().stream().limit(PROPOSED).toList();
+        }
+
+        private String scannedText(ReceiptService.Scanned one) {
+            StringBuilder text = new StringBuilder(one.food() == null ? Objects.toString(one.label(), "an unknown product")
+                    : one.food().getName());
+            if (one.food() != null && one.food().getBrand() != null) {
+                text.append(" (").append(one.food().getBrand()).append(')');
+            }
+            switch (one.unit()) {
+                case STAPLE -> { }
+                case GRAMS -> text.append(", ").append(num(one.amount())).append(" g");
+                case PIECE -> text.append(", ").append(num(one.amount())).append(" pieces");
+                case PACKAGE -> text.append(", ").append(num(one.amount())).append(" packages");
+            }
+            if (one.size() != null) {
+                text.append(" of ").append(num(one.size())).append(" g");
+            }
+            return text.toString();
+        }
+
+        @Override
+        public void matchLines(FunctionContinuation continuation, List<MatchRequest> matches) {
+            try {
+                List<String> wrong = new ArrayList<>();
+                int taken = 0;
+                for (MatchRequest match : matches == null ? List.<MatchRequest>of() : matches) {
+                    if (match == null || match.scanned() == null && (match.food() == null || match.food().isBlank())) {
+                        continue;
+                    }
+                    if (match.line() == null || match.line() < 1 || match.line() > lines.size()) {
+                        wrong.add("there is no line " + match.line());
+                        continue;
+                    }
+                    ReceiptLine line = lines.get(match.line() - 1);
+                    if (line.kind() != ReceiptLineKind.FOOD) {
+                        wrong.add("line " + match.line() + " is no food");
+                        continue;
+                    }
+                    Double size = line.size() != null ? line.size() : match.packageGrams();
+                    if (match.scanned() != null) {
+                        if (match.scanned() < 1 || match.scanned() > scanned.size()) {
+                            wrong.add("there is no scanned item " + match.scanned());
+                            continue;
+                        }
+                        ReceiptService.Scanned one = scanned.get(match.scanned() - 1);
+                        lines.set(match.line() - 1, one.food() == null ? line.withItem(one.item())
+                                : line.withFood(one.food().getUuid(), ReceiptMatch.SCANNED, size));
+                        taken++;
+                        continue;
+                    }
+                    Food food = lookUp(match.food());
+                    if (food == null || food.isRecipe()) {
+                        wrong.add("line " + match.line() + ": no food " + match.food());
+                        continue;
+                    }
+                    if (line.match() == ReceiptMatch.REMEMBERED) {
+                        // the user said it: only what was scanned knows better
+                        continue;
+                    }
+                    Food stored = food.getId() == null ? foodService.cache(food) : food;
+                    lines.set(match.line() - 1, line.withFood(stored.getUuid(), ReceiptMatch.PROPOSED,
+                            size != null || line.unit() != StockUnit.PACKAGE ? size : PackageSizes.of(stored)));
+                    taken++;
+                }
+                continuation.complete("Taken: " + taken + (wrong.isEmpty() ? "." : "; not taken: "
+                        + String.join("; ", wrong) + "."));
+            } catch (Exception e) {
+                log.warn("match_lines failed", e);
+                continuation.fail(e);
+            }
+        }
+    }
+
+    private static ReceiptLineKind lineKind(String kind) {
+        String text = kind == null ? "" : kind.strip().toLowerCase(Locale.ROOT).replace(' ', '_').replace('-', '_');
+        return switch (text) {
+            case "deposit" -> ReceiptLineKind.DEPOSIT;
+            case "not_food", "nonfood", "non_food", "other" -> ReceiptLineKind.NOT_FOOD;
+            case "unreadable" -> ReceiptLineKind.UNREADABLE;
+            default -> ReceiptLineKind.FOOD;
+        };
+    }
+
+    private static StockUnit lineUnit(String unit) {
+        String text = unit == null ? "" : unit.strip().toLowerCase(Locale.ROOT);
+        return text.startsWith("g") ? StockUnit.GRAMS : text.startsWith("pi") ? StockUnit.PIECE : StockUnit.PACKAGE;
     }
 
     /** A lot in a line for the model: what it is, how much, where, since when and its date. */

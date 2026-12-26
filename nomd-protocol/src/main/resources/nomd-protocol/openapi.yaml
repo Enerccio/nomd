@@ -14,7 +14,7 @@ info:
     A new major version gets a new path.
 
     **Errors.** 400 a wrong request, 401 no valid key or token, 403 not the user's (a shared food can't be changed), 404
-    not found, 409 not possible now (no model set up, a model that can't see photos); the body is `ApiError`.
+    not found, 409 not possible now (no model set up, a model that can't see photos, a receipt that was confirmed before); the body is `ApiError`.
 
     **Turns of the language model.** A `POST` may carry a key of the client's, `?turn=<key>` (up to 100 characters, a
     UUID): the same request (the same user, path and body) sent again with the same key gets the answer of the first
@@ -339,7 +339,7 @@ paths:
   /inventory:
     get:
       tags: [Inventory]
-      summary: "What the user has at home: the places, the food with what is left and its dates, the stored recipes, the trip that goes on"
+      summary: "What the user has at home: the places, the food with what is left and its dates, the stored recipes, the trip that goes on, the receipts to confirm"
       security: [{bearer: [read]}]
       responses:
         "200":
@@ -1148,6 +1148,222 @@ paths:
             application/json: {schema: {$ref: "#/components/schemas/Wasted"}}
         default: {$ref: "#/components/responses/Error"}
   # <<< inventory
+  # >>> receipts
+  /receipts:
+    get:
+      tags: [Receipts]
+      summary: "The user's receipts, the latest first, without their lines"
+      security: [{bearer: [read]}]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {type: array, items: {$ref: "#/components/schemas/Receipt"}}}
+        default: {$ref: "#/components/responses/Error"}
+    post:
+      tags: [Receipts]
+      summary: "Adds a receipt: the photos of its parts in their order, or a PDF. It is read in the background; the answer comes at once"
+      security: [{bearer: [write]}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/ReceiptInput"}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/Receipt"}}
+        default: {$ref: "#/components/responses/Error"}
+  /receipts/links:
+    get:
+      tags: [Receipts]
+      summary: "The foods remembered for the texts of the shops' receipts"
+      security: [{bearer: [read]}]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {type: array, items: {$ref: "#/components/schemas/ReceiptText"}}}
+        default: {$ref: "#/components/responses/Error"}
+  /receipts/links/{link}:
+    delete:
+      tags: [Receipts]
+      summary: "Forgets the food of a shop's text"
+      security: [{bearer: [write]}]
+      parameters:
+        - name: link
+          in: path
+          required: true
+          schema: {type: string}
+          description: "The text's id"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/Done"}}
+        default: {$ref: "#/components/responses/Error"}
+  /receipts/{receipt}:
+    get:
+      tags: [Receipts]
+      summary: "A receipt with its lines and what confirming it does"
+      security: [{bearer: [read]}]
+      parameters:
+        - name: receipt
+          in: path
+          required: true
+          schema: {type: string}
+          description: "The receipt's id"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/Receipt"}}
+        default: {$ref: "#/components/responses/Error"}
+    put:
+      tags: [Receipts]
+      summary: "Corrects the shop, the day and the rest of a draft (a field left out keeps its value)"
+      security: [{bearer: [write]}]
+      parameters:
+        - name: receipt
+          in: path
+          required: true
+          schema: {type: string}
+          description: "The receipt's id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/ReceiptChange"}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/Receipt"}}
+        default: {$ref: "#/components/responses/Error"}
+    delete:
+      tags: [Receipts]
+      summary: "Removes a receipt with its files; the food it added stays"
+      security: [{bearer: [write]}]
+      parameters:
+        - name: receipt
+          in: path
+          required: true
+          schema: {type: string}
+          description: "The receipt's id"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/Done"}}
+        default: {$ref: "#/components/responses/Error"}
+  /receipts/{receipt}/read:
+    post:
+      tags: [Receipts]
+      summary: "Has the receipt read again; what was corrected on it is lost"
+      security: [{bearer: [write]}]
+      parameters:
+        - name: receipt
+          in: path
+          required: true
+          schema: {type: string}
+          description: "The receipt's id"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/Receipt"}}
+        default: {$ref: "#/components/responses/Error"}
+  /receipts/{receipt}/lines/{line}:
+    put:
+      tags: [Receipts]
+      summary: "Corrects a line of a draft (a field left out keeps its value)"
+      security: [{bearer: [write]}]
+      parameters:
+        - name: receipt
+          in: path
+          required: true
+          schema: {type: string}
+          description: "The receipt's id"
+        - name: line
+          in: path
+          required: true
+          schema: {type: string}
+          description: "The line's number"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/ReceiptLineChange"}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/Receipt"}}
+        default: {$ref: "#/components/responses/Error"}
+  /receipts/{receipt}/confirm:
+    post:
+      tags: [Receipts]
+      summary: "Confirms a draft: what was scanned gets its price, the rest waits to be put away; 409 when the receipt was confirmed before, unless again is set"
+      security: [{bearer: [write]}]
+      parameters:
+        - name: receipt
+          in: path
+          required: true
+          schema: {type: string}
+          description: "The receipt's id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/ReceiptConfirm"}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/Receipt"}}
+        default: {$ref: "#/components/responses/Error"}
+  /receipts/{receipt}/files:
+    delete:
+      tags: [Receipts]
+      summary: "Removes the photos or the PDF of a receipt; what was read stays"
+      security: [{bearer: [write]}]
+      parameters:
+        - name: receipt
+          in: path
+          required: true
+          schema: {type: string}
+          description: "The receipt's id"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/Receipt"}}
+        default: {$ref: "#/components/responses/Error"}
+  /receipts/{receipt}/files/{file}:
+    get:
+      tags: [Receipts]
+      summary: "A photo of a receipt, or its PDF"
+      security: [{bearer: [read]}]
+      parameters:
+        - name: receipt
+          in: path
+          required: true
+          schema: {type: string}
+          description: "The receipt's id"
+        - name: file
+          in: path
+          required: true
+          schema: {type: string}
+          description: "The file's id"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/pdf: {schema: {type: string, format: binary}}
+            image/*: {schema: {type: string, format: binary}}
+        default: {$ref: "#/components/responses/Error"}
+  # <<< receipts
   /cookware:
     get:
       tags: [Supplements]
@@ -3205,6 +3421,36 @@ components:
       $ref: "schemas/ProposedEntry.schema.json"
     ProposedInput:
       $ref: "schemas/ProposedInput.schema.json"
+    Receipt:
+      $ref: "schemas/Receipt.schema.json"
+    ReceiptChange:
+      $ref: "schemas/ReceiptChange.schema.json"
+    ReceiptConfirm:
+      $ref: "schemas/ReceiptConfirm.schema.json"
+    ReceiptEffect:
+      $ref: "schemas/ReceiptEffect.schema.json"
+    ReceiptFile:
+      $ref: "schemas/ReceiptFile.schema.json"
+    ReceiptFileInput:
+      $ref: "schemas/ReceiptFileInput.schema.json"
+    ReceiptInput:
+      $ref: "schemas/ReceiptInput.schema.json"
+    ReceiptLine:
+      $ref: "schemas/ReceiptLine.schema.json"
+    ReceiptLineChange:
+      $ref: "schemas/ReceiptLineChange.schema.json"
+    ReceiptLineKind:
+      $ref: "schemas/ReceiptLineKind.schema.json"
+    ReceiptMatch:
+      $ref: "schemas/ReceiptMatch.schema.json"
+    ReceiptRepeated:
+      $ref: "schemas/ReceiptRepeated.schema.json"
+    ReceiptScanned:
+      $ref: "schemas/ReceiptScanned.schema.json"
+    ReceiptStatus:
+      $ref: "schemas/ReceiptStatus.schema.json"
+    ReceiptText:
+      $ref: "schemas/ReceiptText.schema.json"
     RecipeAnswer:
       $ref: "schemas/RecipeAnswer.schema.json"
     RecipeChat:
