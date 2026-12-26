@@ -13,7 +13,7 @@ fun StockProposal.replaces(other: StockProposal): Boolean {
 
 /** What is sent back once the user confirms it. */
 val StockProposal.input: StockProposalInput
-    get() = StockProposalInput(kind, item, food?.id, name, unit, amount, size, place, until, dateKind, reason, frozen)
+    get() = StockProposalInput(kind, item, food?.id, name, unit, amount, size, place, until, dateKind, reason, frozen, store)
 
 /** The changes that wait with those of a new answer: one the model proposes again takes the place of the earlier one. */
 fun List<StockProposal>.adding(more: List<StockProposal>): List<StockProposal> = filterNot { earlier -> more.any { it.replaces(earlier) } } + more

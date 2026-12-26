@@ -320,6 +320,7 @@ struct FoodDetailView: View {
                     }
                 }
                 if food.kind == .recipe && food.own {
+                    RecipeAtHomeSection(recipe: food) { await load() }
                     StorageSection(recipe: food.id, storage: Binding(get: { self.food?.storage },
                                                                       set: { self.food?.storage = $0 }))
                 }

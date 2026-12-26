@@ -547,7 +547,7 @@ private fun HeadScreen(receipt: Receipt, save: suspend (ReceiptChange) -> Unit) 
     }
 }
 
-/** What the shops' short texts mean, as the user confirmed it; each can be forgotten. */
+/** What the shops' short texts mean, and which food at home stands for another one, as the user confirmed it; each can be forgotten. */
 @Composable
 private fun ReceiptTextsScreen() {
     val model = LocalModel.current
@@ -576,6 +576,8 @@ private fun ReceiptTextsScreen() {
                 }
             }
             item { Footnote(stringResource(R.string.what_the_shops_short_texts_mean_as_you_confirmed)) }
+            gap()
+            item { StandInsSection() }
         }
     }
 }

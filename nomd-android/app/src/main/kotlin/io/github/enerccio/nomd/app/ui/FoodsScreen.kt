@@ -336,6 +336,7 @@ fun FoodDetailScreen(id: String) {
                     if (shown.own) ActionRow(stringResource(R.string.change_the_ingredients), Icons.Outlined.Edit) { editing = true }
                 }
             }
+            if (shown.kind == FoodKind.RECIPE && shown.own) RecipeAtHomeSection(shown, ::load)
             if (shown.kind == FoodKind.RECIPE && shown.own) StorageSection(shown.id, shown.storage) { food = food?.copy(storage = it) }
             if (shown.portions.isNotEmpty()) Section(stringResource(R.string.portions)) {
                 shown.portions.forEach { portion ->

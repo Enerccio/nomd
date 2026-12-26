@@ -41,6 +41,7 @@ import io.github.enerccio.nomd.protocol.ProposedInput
 import io.github.enerccio.nomd.protocol.RecipeCover
 import io.github.enerccio.nomd.protocol.RecipeMatch
 import io.github.enerccio.nomd.protocol.RecipeMatches
+import io.github.enerccio.nomd.protocol.StockChange
 import io.github.enerccio.nomd.protocol.StockProposal
 import io.github.enerccio.nomd.protocol.StockState
 
@@ -244,8 +245,32 @@ private fun MatchRow(match: RecipeMatch, why: String? = null, covers: List<Recip
                 if (match.stored) stringResource(R.string.leftover) else null,
                 if (match.partly.isEmpty()) null else stringResource(R.string.partly_there, match.partly.joinToString(", ") { it.name }),
                 if (match.missing.isEmpty()) null else stringResource(R.string.missing, match.missing.joinToString(", ") { it.name }),
-            ) + covers.map { line(it) } + listOfNotNull(match.until?.let { stringResource(R.string.uses_ending, Days.medium(it)) })
+                match.until?.let { stringResource(R.string.uses_ending, Days.medium(it)) },
+            )
             lines.forEach { Text(it, style = MaterialTheme.typography.bodySmall, color = secondary) }
+            covers.forEach { cover ->
+                Text(line(cover), style = MaterialTheme.typography.bodySmall, color = secondary)
+                val item = cover.item
+                if (cover.guess && item != null) Remember(stringResource(R.string.remember), cover.food, item, cover.itemFood)
+            }
+            (match.missing + match.partly).forEach { need ->
+                need.maybe.orEmpty().forEach { Remember(stringResource(R.string.need_is_it_this, need.name, StockText.name(it)), need.food, it.id, null) }
+            }
+        }
+    }
+}
+
+/** A button by which the food at home is the ingredient from now on: a lot that is only a name becomes the food. */
+@Composable
+private fun Remember(title: String, food: String, item: String, atHome: String?) {
+    val model = LocalModel.current
+    val remembered = stringResource(R.string.stand_in_remembered)
+    var said by remember(food, item) { mutableStateOf(false) }
+    AsyncTextButton(title, !said) {
+        said = model.attempt { if (atHome != null) model.api.standFor(food, atHome) else model.api.changeStock(item, StockChange(food = food)) }
+        if (said) {
+            model.notice = remembered
+            model.inventoryChanged()
         }
     }
 }

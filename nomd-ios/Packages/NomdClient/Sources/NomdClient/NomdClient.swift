@@ -912,6 +912,38 @@ public actor NomdClient {
         try await turn("/inventory/proposals", body: StockProposals(proposals: proposals.map(\.input)))
     }
 
+    // MARK: cooking
+
+    /// What cooking so much of the user's recipe takes off the inventory, and what is missing; nothing is changed.
+    public func cookingPlan(_ recipe: String, amount: Double, portion: String?) async throws -> CookingPlan {
+        try await get("/foods/" + escaped(recipe) + "/cooking?amount=" + escaped(String(amount))
+                      + (portion.map { "&portion=" + escaped($0) } ?? ""))
+    }
+
+    /// The recipe was cooked; the same key again cooks nothing.
+    public func cooked(_ recipe: String, _ input: CookingInput) async throws -> Cooking {
+        try await call("POST", "/foods/" + escaped(recipe) + "/cooking", body: input)
+    }
+
+    /// Takes a cooking back: what it took is in the inventory again.
+    public func undoCooking(_ id: String) async throws {
+        let _: Done = try await call("DELETE", "/cookings/" + escaped(id), body: EmptyBody?.none)
+    }
+
+    /// The foods at home that stand for a food recipes name.
+    public func standIns() async throws -> [StandIn] {
+        try await get("/inventory/stand-ins")
+    }
+
+    /// Remembers that a food at home stands for a food recipes name.
+    public func standFor(_ food: String, atHome: String) async throws -> StandIn {
+        try await call("POST", "/inventory/stand-ins", body: StandInInput(food: food, atHome: atHome))
+    }
+
+    public func forgetStandIn(_ id: String) async throws {
+        let _: Done = try await call("DELETE", "/inventory/stand-ins/" + escaped(id), body: EmptyBody?.none)
+    }
+
     /// The model's evaluation of a day (kept as the day's note).
     public func evaluate(_ day: String) async throws -> TextAnswer {
         try await turn("/days/" + escaped(day) + "/evaluate", body: EmptyBody?.none)

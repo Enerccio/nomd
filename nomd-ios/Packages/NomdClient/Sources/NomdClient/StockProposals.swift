@@ -12,7 +12,7 @@ public extension StockProposal {
     /// What is sent back once the user confirms it.
     var input: StockProposalInput {
         StockProposalInput(kind: kind, item: item, food: food?.id, name: name, unit: unit, amount: amount, size: size, place: place,
-                           until: until, dateKind: dateKind, reason: reason, frozen: frozen)
+                           until: until, dateKind: dateKind, reason: reason, frozen: frozen, store: store)
     }
 }
 

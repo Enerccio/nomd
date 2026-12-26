@@ -16,6 +16,15 @@ enum StockText {
         Format.number(value) + " " + (food?.baseUnit ?? "g")
     }
 
+    /// What a lot of an unknown size is counted in.
+    static func unit(_ unit: StockUnit) -> String {
+        switch unit {
+        case .grams: "g"
+        case .piece: String(localized: "Pieces")
+        default: String(localized: "Packages")
+        }
+    }
+
     static func count(_ amount: Double, _ unit: StockUnit) -> String {
         switch unit {
         case .grams: Format.grams(amount)
@@ -734,7 +743,7 @@ struct StockItemView: View {
                                 if move.amount != 0 { Text((move.amount > 0 ? "+" : "−") + StockText.count(abs(move.amount), item.unit)).monospacedDigit() }
                             } label: {
                                 Text(move.ranOut == true ? "Ran out" : Self.title(move.kind))
-                                Text(StockText.day(move.day))
+                                Text(verbatim: [StockText.day(move.day), move.recipe].compactMap { $0 }.joined(separator: " · "))
                             }
                         }
                     }
@@ -805,6 +814,7 @@ struct StockItemView: View {
         case .thrownAway: "Thrown away"
         case .opened: "Opened"
         case .moved: "Moved"
+        case .cooked: "Cooked"
         default: "Corrected"
         }
     }

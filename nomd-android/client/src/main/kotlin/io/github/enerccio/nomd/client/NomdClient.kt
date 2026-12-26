@@ -626,6 +626,26 @@ class NomdClient(
     /** Does the changes of the inventory the user confirmed, all of them or none. */
     suspend fun confirm(proposals: List<StockProposal>): List<StockItem> = turn("/inventory/proposals", StockProposals(proposals.map { it.input }))
 
+    // ---- cooking
+
+    /** What cooking so much of the user's recipe takes off the inventory, and what is missing; nothing is changed. */
+    suspend fun cookingPlan(recipe: String, amount: Double, portion: String?): CookingPlan =
+        get("/foods/" + escaped(recipe) + "/cooking?amount=" + escaped(amount.toString()) + (portion?.let { "&portion=" + escaped(it) } ?: ""))
+
+    /** The recipe was cooked; the same key again cooks nothing. */
+    suspend fun cooked(recipe: String, input: CookingInput): Cooking = call("POST", "/foods/" + escaped(recipe) + "/cooking", input)
+
+    /** Takes a cooking back: what it took is in the inventory again. */
+    suspend fun undoCooking(id: String) = done("DELETE", "/cookings/" + escaped(id))
+
+    /** The foods at home that stand for a food recipes name. */
+    suspend fun standIns(): List<StandIn> = get("/inventory/stand-ins")
+
+    /** Remembers that a food at home stands for a food recipes name. */
+    suspend fun standFor(food: String, atHome: String): StandIn = call("POST", "/inventory/stand-ins", StandInInput(food, atHome))
+
+    suspend fun forgetStandIn(id: String) = done("DELETE", "/inventory/stand-ins/" + escaped(id))
+
     /** The model's evaluation of a day (kept as the day's note). */
     suspend fun evaluate(day: String): TextAnswer = turn("/days/" + escaped(day) + "/evaluate", NONE)
 

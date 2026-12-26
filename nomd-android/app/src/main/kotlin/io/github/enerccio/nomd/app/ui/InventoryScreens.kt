@@ -606,7 +606,7 @@ fun StockItemScreen(id: String, places: List<StockPlace>) {
             if (moves.isNotEmpty()) Section(stringResource(R.string.what_happened_to_it)) {
                 moves.forEach { move ->
                     TileRow {
-                        TitleAndNote(if (move.ranOut == true) stringResource(R.string.ran_out) else StockText.move(move.kind), Days.medium(move.day))
+                        TitleAndNote(if (move.ranOut == true) stringResource(R.string.ran_out) else StockText.move(move.kind), listOfNotNull(Days.medium(move.day), move.recipe).joinToString(" · "))
                         if (move.amount != 0.0) Text((if (move.amount > 0) "+" else "−") + StockText.count(abs(move.amount), lot.unit), style = LocalTextStyle.current.digits, color = secondary)
                     }
                 }

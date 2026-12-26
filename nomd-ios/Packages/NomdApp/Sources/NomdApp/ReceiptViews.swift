@@ -615,7 +615,8 @@ private struct ReceiptHeadView: View {
     }
 }
 
-/// What the shops' short texts mean, as the user confirmed it; each can be forgotten.
+/// What the shops' short texts mean, and which food at home stands for another one, as the user confirmed it; each can be
+/// forgotten.
 struct ReceiptTextsView: View {
     @Environment(AppModel.self) private var model
     @State private var texts: [ReceiptText]?
@@ -637,6 +638,7 @@ struct ReceiptTextsView: View {
                 } footer: {
                     Text("What the shops’ short texts mean, as you confirmed it.")
                 }
+                StandInsSection()
             }
         }
         .overlay { if texts == nil { ProgressView() } }

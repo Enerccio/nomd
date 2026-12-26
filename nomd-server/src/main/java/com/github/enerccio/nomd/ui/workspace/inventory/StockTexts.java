@@ -28,7 +28,10 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.FormatStyle;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 /** How the inventory is written: names, amounts ("2 × 500 g", "250 / 500 g"), days and places. */
 public final class StockTexts {
@@ -239,10 +242,21 @@ public final class StockTexts {
     public static String cooking(Localization loc, CookingService.Cooked cooked) {
         Cooking cooking = cooked.cooking();
         List<String> taken = new ArrayList<>();
+        // the lots of one food together
+        Map<String, Double> weighed = new LinkedHashMap<>();
+        Map<String, Food> foods = new HashMap<>();
         for (StockService.Taken one : cooked.taken()) {
-            taken.add(name(loc, one.item()) + " " + (one.grams() != null && one.grams() > 0
-                    ? measure(loc, one.item().getFood(), one.grams()) : amount(loc, one.item(), one.amount())));
+            String name = name(loc, one.item());
+            if (one.grams() != null && one.grams() > 0) {
+                weighed.merge(name, one.grams(), Double::sum);
+                foods.putIfAbsent(name, one.item().getFood());
+            } else {
+                taken.add(name + " " + amount(loc, one.item(), one.amount()));
+            }
         }
+        List<String> together = new ArrayList<>();
+        weighed.forEach((name, grams) -> together.add(name + " " + measure(loc, foods.get(name), grams)));
+        taken.addAll(0, together);
         for (Cooking.Leftover one : cooking.getLeftovers()) {
             taken.add(one.name() + " " + NutrientFormat.format(one.grams(), "g", loc.getLocale()));
         }

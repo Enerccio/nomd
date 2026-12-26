@@ -327,6 +327,8 @@ struct CookView: View {
 
 /// A recipe: how much of it is at home, what is missing, and what the model says covers it. It opens the recipe.
 private struct MatchRow: View {
+    @Environment(AppModel.self) private var model
+    @State private var said: Set<String> = []
     let match: RecipeMatch
     var why: String?
     var covers: [RecipeCover] = []
@@ -343,13 +345,44 @@ private struct MatchRow: View {
                         if match.stored { Text("Leftover").foregroundStyle(.tint) }
                         if !match.partly.isEmpty { Text("Not enough: \(names(match.partly))") }
                         if !match.missing.isEmpty { Text("Missing: \(names(match.missing))") }
-                        ForEach(covers, id: \.self) { cover in cover.line }
+                        ForEach(covers, id: \.self) { cover in
+                            cover.line
+                            if cover.guess, let item = cover.item {
+                                remember("Remember it", cover.food, item, atHome: cover.itemFood)
+                            }
+                        }
+                        ForEach((match.missing + match.partly).filter { !($0.maybe ?? []).isEmpty }, id: \.food) { need in
+                            ForEach(need.maybe ?? []) { lot in
+                                remember("\(need.name) – Is it your “\(StockText.name(lot))”?", need.food, lot.id, atHome: nil)
+                            }
+                        }
                         if let until = match.until { Text("Uses food that ends \(StockText.day(until))") }
                     }
                     .font(.caption).foregroundStyle(.secondary)
                 }
             }
         }
+    }
+
+    /// A button by which the food at home is the ingredient from now on: a lot that is only a name becomes the food.
+    private func remember(_ title: LocalizedStringKey, _ food: String, _ item: String, atHome: String?) -> some View {
+        Button(title) {
+            Task {
+                let worked = await model.attempt {
+                    if let atHome {
+                        _ = try await model.api.standFor(food, atHome: atHome)
+                    } else {
+                        _ = try await model.api.changeStock(item, StockChange(food: food))
+                    }
+                }
+                if worked {
+                    said.insert(food + item)
+                    model.notice = String(localized: "Remembered.")
+                    model.inventoryChanged()
+                }
+            }
+        }
+        .buttonStyle(.bordered).controlSize(.small).disabled(said.contains(food + item))
     }
 
     private func names(_ needs: [RecipeNeed]) -> String { needs.map(\.name).joined(separator: ", ") }

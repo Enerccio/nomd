@@ -2,6 +2,7 @@ package io.github.enerccio.nomd.app.core
 
 import io.github.enerccio.nomd.app.R
 import io.github.enerccio.nomd.client.BasketLine
+import io.github.enerccio.nomd.protocol.Cooking
 import io.github.enerccio.nomd.protocol.EntryStock
 import io.github.enerccio.nomd.protocol.FoodSummary
 import io.github.enerccio.nomd.protocol.Inventory
@@ -25,6 +26,32 @@ object StockText {
 
     /** A measure of the food: grams, or the units of a supplement. */
     fun measure(value: Double, food: FoodSummary?): String = Format.number(value) + " " + (food?.baseUnit ?: "g")
+
+    /** "200 g", "3 capsules": an amount in the unit of a recipe's ingredient. */
+    fun measure(value: Double, unit: String): String = Format.number(value) + " " + unit
+
+    /** What a lot of an unknown size is counted in. */
+    fun unit(unit: StockUnit): String = when (unit) {
+        StockUnit.GRAMS -> "g"
+        StockUnit.PIECE -> Texts.get(R.string.pieces)
+        else -> Texts.get(R.string.packages)
+    }
+
+    /** How much of a recipe: "the whole recipe", "0.5 × the whole recipe", "3 × 1 bowl". */
+    fun share(amount: Double?, portion: String?): String {
+        val of = portion ?: Texts.get(R.string.whole_recipe)
+        return if (amount == null || amount == 1.0) of else Format.number(amount) + " × " + of
+    }
+
+    /** "Cooked on 3 Jan 2027: the whole recipe. Takes: Rice 200 g". */
+    fun cooking(cooking: Cooking): String {
+        // the lots of one food together
+        val took = cooking.taken.groupBy { it.name }.map { (name, lots) ->
+            name + " " + if (lots.all { it.grams != null }) Format.grams(lots.sumOf { it.grams ?: 0.0 }) else lots.joinToString(" + ") { count(it.amount, it.unit) }
+        } + cooking.leftovers.map { it.name + " " + Format.grams(it.grams) }
+        return Texts.get(R.string.cooked_on, Days.medium(cooking.day), share(cooking.amount, cooking.portion)) + ". " +
+            if (took.isEmpty()) Texts.get(R.string.cooking_takes_nothing) else Texts.get(R.string.cooking_takes, took.joinToString(", "))
+    }
 
     fun count(amount: Double, unit: StockUnit): String = when (unit) {
         StockUnit.GRAMS -> Format.grams(amount)
@@ -106,6 +133,7 @@ object StockText {
         StockMoveKind.THROWN_AWAY -> R.string.thrown_away
         StockMoveKind.OPENED -> R.string.opened
         StockMoveKind.MOVED -> R.string.moved
+        StockMoveKind.COOKED -> R.string.cooked
         else -> R.string.corrected
     })
 
