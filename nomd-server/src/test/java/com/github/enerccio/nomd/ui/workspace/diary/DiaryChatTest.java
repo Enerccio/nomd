@@ -17,6 +17,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 /** The diary's chat: questions answered by the model with the conversation, errors shown, the question taken back. */
 class DiaryChatTest extends PlatformUITestBase {
 
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.github.enerccio.nomd.domain.service.StockService stockService;
+
     private static final LocalDate DAY = LocalDate.of(2026, 7, 14);
 
     private DiaryChat chat() {
@@ -63,6 +66,28 @@ class DiaryChatTest extends PlatformUITestBase {
         assertThat(llm.lastCompletionRequest().getMessages("assistant")).contains("**Fine.**");
         assertThat(chat.conversationForTest()).extracting(m -> m.getRole())
                 .containsExactly(LLMRole.USER, LLMRole.ASSISTANT, LLMRole.USER, LLMRole.ASSISTANT);
+    }
+
+    @Test
+    void aChangeOfTheInventoryWaitsForTheUser() throws Exception {
+        login();
+        createAI();
+        DiaryChat chat = chat();
+        assertThat(chat.proposalsForTest().isVisible()).isFalse();
+        llm.enqueue(MockLLMResponse.toolCall("inventory_add", "{\"name\": \"Honey\", \"amount\": 2}"),
+                MockLLMResponse.text("Two honeys."), MockLLMResponse.toolCall("inventory_add",
+                        "{\"name\": \"Honey\", \"amount\": 3}"), MockLLMResponse.text("Three."));
+        chat.askForTest("I bought two honeys");
+        awaitAnswer(chat, 2);
+        assertThat(chat.proposalsForTest().linesForTest()).singleElement().asString().contains("Honey").contains("2");
+        assertThat(stockService.stock()).isEmpty();
+        // said again, it takes the place of the first
+        chat.askForTest("Three, sorry");
+        awaitAnswer(chat, 4);
+        assertThat(chat.proposalsForTest().linesForTest()).singleElement().asString().contains("3");
+        chat.proposalsForTest().confirmForTest();
+        assertThat(stockService.stock()).singleElement().satisfies(lot -> assertThat(lot.left()).isEqualTo(3));
+        assertThat(chat.proposalsForTest().isVisible()).isFalse();
     }
 
     @Test

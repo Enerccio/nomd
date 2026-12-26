@@ -2716,6 +2716,66 @@
     font-size: var(--lumo-font-size-s);
 }
 
+/* the changes of the inventory a model proposes in a chat */
+.stock-proposals {
+    display: flex;
+    flex-direction: column;
+    gap: var(--lumo-space-xs);
+    flex: none;
+    max-height: 40%;
+    overflow: auto;
+    padding: var(--lumo-space-s) var(--lumo-space-m);
+    border-top: 1px solid var(--lumo-primary-color-50pct);
+    background: var(--lumo-primary-color-10pct);
+}
+
+/* what to eat and what to cook */
+.suggest-content,
+.suggest-ideas {
+    display: flex;
+    flex-direction: column;
+    gap: var(--lumo-space-m);
+}
+
+.suggest-ideas:empty,
+.suggest-status:empty {
+    display: none;
+}
+
+.suggest-ask {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--lumo-space-s);
+}
+
+.suggest-ask vaadin-text-field {
+    flex: 1 1 14em;
+}
+
+.suggest-status {
+    white-space: pre-line;
+}
+
+.suggest-ideas > .stock-group {
+    gap: var(--lumo-space-xs);
+}
+
+.suggest-total {
+    font-size: var(--lumo-font-size-s);
+    color: var(--lumo-secondary-text-color);
+}
+
+.suggest-recipe {
+    display: flex;
+    flex-direction: column;
+    gap: var(--lumo-space-xs);
+    padding: var(--lumo-space-s) 0;
+}
+
+.suggest-recipe:not(:last-child) {
+    border-bottom: 1px solid var(--lumo-contrast-10pct);
+}
+
 /* receipts: the photos to read, what the receipt says of itself, its lines */
 .receipt-tabs {
     width: 100%;

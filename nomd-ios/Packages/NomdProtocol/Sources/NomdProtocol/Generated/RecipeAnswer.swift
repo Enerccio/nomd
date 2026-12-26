@@ -9,10 +9,13 @@ public struct RecipeAnswer: Codable, Hashable, Sendable {
     public var text: String
     public var draft: RecipeDraft
     public var created: [FoodSummary]
+    /// Changes of the inventory it proposes.
+    public var changes: [StockProposal]?
 
-    public init(text: String, draft: RecipeDraft, created: [FoodSummary]) {
+    public init(text: String, draft: RecipeDraft, created: [FoodSummary], changes: [StockProposal]? = nil) {
         self.text = text
         self.draft = draft
         self.created = created
+        self.changes = changes
     }
 }

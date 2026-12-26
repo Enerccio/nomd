@@ -8,10 +8,14 @@ import kotlinx.serialization.Serializable
 
 /**
  * A proposal to log.
+ * @property planned Planned, not eaten yet; a day after today is always planned.
+ * @property time The time it was eaten; none: no time.
  */
 @Serializable
 public data class AcceptRequest(
     val day: String,
     val mealGroup: String? = null,
     val proposal: List<ProposedInput>,
+    val planned: Boolean? = null,
+    val time: String? = null,
 )

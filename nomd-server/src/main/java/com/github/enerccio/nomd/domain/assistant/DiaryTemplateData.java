@@ -4,8 +4,8 @@ import com.github.enerccio.llm.commons.domain.templates.TemplateData;
 import com.github.enerccio.nomd.loc.NM_L;
 
 /**
- * The variables of the diary's prompts (the system prompt, the evaluation of a day and the review of a period; the
- * review's variables are empty in the others): who the user is, their body and energy, and the day or the period as
+ * The variables of the diary's prompts (the system prompt, the evaluation of a day, the review of a period, what to
+ * eat and what to cook; the variables of one are empty in the others): who the user is, their body and energy, and the day or the period as
  * text the model reads. Every value is text, "unknown" when it is not known, so a prompt can say "Weight: {{weight}}"
  * without conditions; only the user's own instructions are empty when there are none. {@code DiaryAssistantService} fills it in.
  */
@@ -94,6 +94,14 @@ public class DiaryTemplateData extends TemplateData {
     private String reviewQuestion = "";
 
     private String pastReviews = "";
+
+    private String inventory = "";
+
+    private String nutrientGaps = "";
+
+    private String usualMeals = "";
+
+    private String cookable = "";
 
     private String customInstructions = "";
 
@@ -473,6 +481,42 @@ public class DiaryTemplateData extends TemplateData {
 
     public void setReviewQuestion(String reviewQuestion) {
         this.reviewQuestion = reviewQuestion;
+    }
+
+    @NomdTemplateDescription(loc = NM_L.DESC_INVENTORY)
+    public String getInventory() {
+        return inventory;
+    }
+
+    public void setInventory(String inventory) {
+        this.inventory = inventory;
+    }
+
+    @NomdTemplateDescription(loc = NM_L.DESC_NUTRIENT_GAPS)
+    public String getNutrientGaps() {
+        return nutrientGaps;
+    }
+
+    public void setNutrientGaps(String nutrientGaps) {
+        this.nutrientGaps = nutrientGaps;
+    }
+
+    @NomdTemplateDescription(loc = NM_L.DESC_USUAL_MEALS)
+    public String getUsualMeals() {
+        return usualMeals;
+    }
+
+    public void setUsualMeals(String usualMeals) {
+        this.usualMeals = usualMeals;
+    }
+
+    @NomdTemplateDescription(loc = NM_L.DESC_COOKABLE)
+    public String getCookable() {
+        return cookable;
+    }
+
+    public void setCookable(String cookable) {
+        this.cookable = cookable;
     }
 
     @NomdTemplateDescription(loc = NM_L.DESC_PAST_REVIEWS)

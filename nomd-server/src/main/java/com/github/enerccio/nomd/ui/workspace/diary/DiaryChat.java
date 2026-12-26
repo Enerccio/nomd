@@ -15,6 +15,7 @@ import com.github.enerccio.llm.commons.utils.UIUtils;
 import com.github.enerccio.nomd.domain.service.DiaryAssistantService;
 import com.github.enerccio.nomd.loc.NM_L;
 import com.github.enerccio.nomd.ui.NomdCssStyles;
+import com.github.enerccio.nomd.ui.workspace.inventory.ProposedChanges;
 import com.vaadin.flow.component.DetachEvent;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.UIDetachedException;
@@ -70,6 +71,7 @@ public class DiaryChat extends Div {
     private final Span model = new Span();
     private final Button stop = new Button();
     private final Button clear = new Button();
+    private final ProposedChanges proposals = new ProposedChanges();
     private Supplier<LocalDate> day = LocalDate::now;
     private Supplier<List<DiaryAssistantService.Selected>> selection = List::of;
     private volatile boolean generating;
@@ -111,7 +113,7 @@ public class DiaryChat extends Div {
         input.setI18n(i18n);
         input.addSubmitListener(e -> ask(e.getValue()));
         input.addClassName(NomdCssStyles.DIARY_CHAT_INPUT);
-        add(header, list, input);
+        add(header, list, proposals, input);
         showConversation();
         return this;
     }
@@ -187,6 +189,7 @@ public class DiaryChat extends Div {
     private void clearChat() {
         cancelled = true;
         conversation.clear();
+        proposals.clear();
         showConversation();
     }
 
@@ -248,6 +251,7 @@ public class DiaryChat extends Div {
                     @APIParameter(name = "ui", type = UI.class),
                     @APIParameter(name = "request", type = RequestAttributes.class)},
             locals = {@APILocals(name = "_", type = ThreadCopyRequestAttributes.InRequestScope.class),
+                    @APILocals(name = "result", type = DiaryAssistantService.ChatAnswer.class),
                     @APILocals(name = "text", type = String.class),
                     @APILocals(name = "e", type = CancellationException.class),
                     @APILocals(name = "e", type = Exception.class),
@@ -256,10 +260,11 @@ public class DiaryChat extends Div {
                         List<LLMChatMessage> history, LLMChatMessage asked, MessageListItem answer, UI ui,
                         RequestAttributes request) {
         try (ThreadCopyRequestAttributes.InRequestScope _ = new ThreadCopyRequestAttributes.InRequestScope(request)) {
-            String text = assistantService.chat(ai, shownDay, selected, history,
+            DiaryAssistantService.ChatAnswer result = assistantService.chat(ai, shownDay, selected, history,
                     (name, arguments) -> onPage(ui, () -> answer.setText("*" + loc.getValue(NM_L.MSG_CHAT_LOOKING_UP)
                             .formatted(DiaryAssistantService.describeCall(name, arguments)) + "*")),
                     () -> cancelled || ui.isClosing());
+            String text = result.text();
             onPage(ui, () -> {
                 if (!conversation.contains(asked)) {
                     // cleared while it was answered
@@ -269,6 +274,7 @@ public class DiaryChat extends Div {
                 answer.removeClassNames(NomdCssStyles.DIARY_CHAT_PENDING);
                 answer.setText(text.isBlank() ? "–" : text);
                 answer.setTime(Instant.now());
+                proposals.propose(result.changes());
             });
         } catch (CancellationException e) {
             onPage(ui, () -> takeBack(asked, answer, null));
@@ -341,6 +347,13 @@ public class DiaryChat extends Div {
             returns = @APIReturn(type = List.class))
     List<LLMChatMessage> conversationForTest() {
         return List.copyOf(conversation);
+    }
+
+    /** Only for the tests: the changes of the inventory that wait to be confirmed. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = ProposedChanges.class))
+    ProposedChanges proposalsForTest() {
+        return proposals;
     }
 
     /** Only for the tests: the messages shown. */

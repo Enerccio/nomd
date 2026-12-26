@@ -226,6 +226,16 @@ public class UserSetting extends BaseUserSetting {
     @Transient
     private String reviewSystemPrompt;
 
+    /** The user's own system prompt of "What should I eat?", {@code null} for the built-in one. */
+    @ExtendedAttribute
+    @Transient
+    private String mealsPrompt;
+
+    /** The user's own system prompt of "What can I cook?", {@code null} for the built-in one. */
+    @ExtendedAttribute
+    @Transient
+    private String cookingPrompt;
+
     /** The user's own prompt that asks for the review of a period, {@code null} for the built-in one. */
     @ExtendedAttribute
     @Transient
@@ -653,6 +663,22 @@ public class UserSetting extends BaseUserSetting {
 
     public void setReviewSystemPrompt(String reviewSystemPrompt) {
         this.reviewSystemPrompt = reviewSystemPrompt;
+    }
+
+    public String getMealsPrompt() {
+        return mealsPrompt;
+    }
+
+    public void setMealsPrompt(String mealsPrompt) {
+        this.mealsPrompt = mealsPrompt;
+    }
+
+    public String getCookingPrompt() {
+        return cookingPrompt;
+    }
+
+    public void setCookingPrompt(String cookingPrompt) {
+        this.cookingPrompt = cookingPrompt;
     }
 
     public String getReviewPrompt() {

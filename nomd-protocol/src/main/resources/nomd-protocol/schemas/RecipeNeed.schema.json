@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/RecipeNeed.schema.json",
+  "title": "RecipeNeed",
+  "description": "An ingredient of a recipe that is missing, or not enough of.",
+  "type": "object",
+  "required": [
+    "food",
+    "name",
+    "unit"
+  ],
+  "properties": {
+    "food": {
+      "type": "string",
+      "description": "The food's id."
+    },
+    "name": {
+      "type": "string"
+    },
+    "needed": {
+      "type": "number",
+      "description": "What the whole recipe takes, in the unit."
+    },
+    "available": {
+      "type": "number",
+      "description": "What there is of it."
+    },
+    "unit": {
+      "type": "string",
+      "description": "g, or a supplement's unit."
+    }
+  }
+}

@@ -7,6 +7,8 @@ import com.github.enerccio.llm.commons.domain.security.model.ApiScope;
 import com.github.enerccio.llm.commons.domain.service.InferenceServices;
 import com.github.enerccio.llm.commons.domain.service.function.FunctionDefinition;
 import com.github.enerccio.nomd.domain.assistant.DiaryTools;
+import com.github.enerccio.nomd.domain.assistant.InventoryChangeTools;
+import com.github.enerccio.nomd.domain.assistant.InventoryTools;
 import com.github.enerccio.nomd.domain.service.DiaryAssistantService;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
@@ -51,7 +53,12 @@ public class NomdMcpTools implements McpToolProvider {
                 + "one on a day with its amount in grams, or in portions of the food (food lists its portions). day and week "
                 + "summarize days against the user's targets; day_entries gives the ids of a day's entries to change or remove "
                 + "them. There is no tool that creates foods: when a food is missing, tell the user to add it in nomd (Foods "
-                + "from photos reads a label). Never guess nutrient values.";
+                + "from photos reads a label). Never guess nutrient values. inventory shows the food the user has at home and "
+                + "the cooked leftovers, cookable_recipes their recipes against it: look there before you suggest what to eat, "
+                + "cook or buy; suggest leftovers and what ends soonest first, and never what is spoiled. When it says the "
+                + "inventory is empty or not used, say so and do not invent what is at home. log_food with planned true puts "
+                + "a suggestion into the diary, and logged food is taken off the inventory by itself. inventory_add, "
+                + "inventory_take and inventory_move change the inventory at once: only what the user told you.";
     }
 
     @Override
@@ -59,6 +66,10 @@ public class NomdMcpTools implements McpToolProvider {
         List<FunctionDefinition> diary = inferenceServices.getFunctionRegistry().definitionsOf(DiaryTools.class).stream()
                 .filter(f -> DIARY_FUNCTIONS.contains(f.getName())).toList();
         List<McpTool> tools = new ArrayList<>(McpTool.functions(diary, diaryAssistantService::diaryTools, ApiScope.READ, true));
+        tools.addAll(McpTool.functions(inferenceServices.getFunctionRegistry().definitionsOf(InventoryTools.class),
+                diaryAssistantService::inventoryTools, ApiScope.READ, true));
+        tools.addAll(McpTool.functions(inferenceServices.getFunctionRegistry().definitionsOf(InventoryChangeTools.class),
+                diaryAssistantService::inventoryChangeTools, ApiScope.WRITE, false));
         tools.addAll(routeTools());
         return tools;
     }

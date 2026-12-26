@@ -35,6 +35,8 @@ import com.github.enerccio.nomd.ui.components.food.NutrientFormat;
 import com.github.enerccio.nomd.ui.components.food.OffPhotos;
 import com.github.enerccio.nomd.ui.workspace.Workspace;
 import com.github.enerccio.nomd.ui.workspace.WorkspaceComponent;
+import com.github.enerccio.nomd.ui.workspace.inventory.CookDialog;
+import com.github.enerccio.nomd.ui.workspace.inventory.EatDialog;
 import com.github.enerccio.nomd.ui.workspace.inventory.ProductConfirmDialog;
 import com.github.enerccio.nomd.ui.workspace.inventory.ReceiptDialog;
 import com.github.enerccio.nomd.ui.workspace.inventory.ReceiptsDialog;
@@ -158,6 +160,10 @@ public class InventoryPart implements WorkspaceComponent {
         Button add = new Button(loc.getValue(NM_L.LABEL_ADD_TO_INVENTORY), VaadinIcon.PLUS.create(),
                 e -> new StockAddDialog(this::refreshQuietly).open());
         add.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
+        Button eat = new Button(loc.getValue(NM_L.LABEL_WHAT_TO_EAT), VaadinIcon.CUTLERY.create(),
+                e -> new EatDialog(null, this::refreshQuietly).open());
+        Button cook = new Button(loc.getValue(NM_L.LABEL_WHAT_TO_COOK), VaadinIcon.FIRE.create(),
+                e -> new CookDialog(workspace != null && workspace.opensFoods() ? workspace::openFood : null).open());
         Button edit = new Button(loc.getValue(NM_L.LABEL_PLACES), VaadinIcon.STORAGE.create(),
                 e -> new StockPlacesDialog(this::refreshQuietly).open());
         Button bought = new Button(loc.getValue(NM_L.LABEL_RECEIPTS), VaadinIcon.INVOICE.create(),
@@ -181,7 +187,7 @@ public class InventoryPart implements WorkspaceComponent {
         search.setClearButtonVisible(true);
         search.setValueChangeMode(ValueChangeMode.LAZY);
         search.addValueChangeListener(e -> refreshQuietly());
-        Div tools = new Div(add, bought, edit, settings, byDate, filter, search);
+        Div tools = new Div(add, eat, cook, bought, edit, settings, byDate, filter, search);
         tools.addClassName(NomdCssStyles.STOCK_TOOLS);
         trip.addClassName(NomdCssStyles.STOCK_ROW);
         receipts.addClassName(NomdCssStyles.STOCK_ROWS);

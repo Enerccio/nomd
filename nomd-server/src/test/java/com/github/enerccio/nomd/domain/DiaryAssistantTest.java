@@ -316,7 +316,7 @@ class DiaryAssistantTest extends NomdTestBase {
         conversation.add(LLMChatMessage.of(LLMRole.USER, "And now?"));
         llm.reply("Now this.");
 
-        assertThat(assistantService.chat(ai, DAY, List.of(), conversation, (n, a) -> { }, () -> false))
+        assertThat(assistantService.chat(ai, DAY, List.of(), conversation, (n, a) -> { }, () -> false).text())
                 .isEqualTo("Now this.");
         MockLLMRequest request = llm.lastCompletionRequest();
         assertThat(request.getMessages().getFirst().role()).isEqualTo("system");
@@ -488,7 +488,7 @@ class DiaryAssistantTest extends NomdTestBase {
         llm.enqueue(MockLLMResponse.toolCall("evaluations", "{\"from\": \"" + DAY.minusDays(1) + "\", \"to\": \""
                 + DAY + "\"}"), MockLLMResponse.text("Little protein."));
 
-        assertThat(assistantService.chat(ai, DAY, List.of(), conversation, (n, a) -> { }, () -> false))
+        assertThat(assistantService.chat(ai, DAY, List.of(), conversation, (n, a) -> { }, () -> false).text())
                 .isEqualTo("Little protein.");
         String result = llm.lastCompletionRequest().getMessages("tool").getFirst();
         assertThat(result).contains("# Monday " + DAY.minusDays(1)).contains("The user's note: Ate out.")

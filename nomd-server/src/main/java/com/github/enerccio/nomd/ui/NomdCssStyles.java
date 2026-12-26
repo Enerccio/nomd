@@ -419,6 +419,15 @@ public final class NomdCssStyles {
     public static final String STOCK_TAG_SPOILED = "stock-tag-spoiled";
     public static final String STOCK_TAG_COLD = "stock-tag-cold";
     public static final String STOCK_VALUES = "stock-values";
+    /** The changes of the inventory a model proposes in a chat. */
+    public static final String STOCK_PROPOSALS = "stock-proposals";
+    // what to eat and what to cook
+    public static final String SUGGEST_CONTENT = "suggest-content";
+    public static final String SUGGEST_ASK = "suggest-ask";
+    public static final String SUGGEST_STATUS = "suggest-status";
+    public static final String SUGGEST_IDEAS = "suggest-ideas";
+    public static final String SUGGEST_TOTAL = "suggest-total";
+    public static final String SUGGEST_RECIPE = "suggest-recipe";
     public static final String RECEIPT_TABS = "receipt-tabs";
     public static final String RECEIPT_ADDING = "receipt-adding";
     public static final String RECEIPT_WARNING = "receipt-warning";

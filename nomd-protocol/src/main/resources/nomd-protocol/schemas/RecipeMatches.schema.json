@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/RecipeMatches.schema.json",
+  "title": "RecipeMatches",
+  "description": "What can I cook? The user's recipes that use food at home, the best match first.",
+  "type": "object",
+  "required": [
+    "state",
+    "recipes"
+  ],
+  "properties": {
+    "state": {
+      "$ref": "StockState.schema.json"
+    },
+    "recipes": {
+      "type": "array",
+      "items": {
+        "$ref": "RecipeMatch.schema.json"
+      }
+    }
+  }
+}

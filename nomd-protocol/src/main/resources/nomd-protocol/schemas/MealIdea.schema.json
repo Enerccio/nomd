@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/MealIdea.schema.json",
+  "title": "MealIdea",
+  "description": "A suggestion of what to eat; logged with POST /assistant/log/accept.",
+  "type": "object",
+  "required": [
+    "title",
+    "foods",
+    "energy",
+    "protein",
+    "carbs",
+    "fat"
+  ],
+  "properties": {
+    "title": {
+      "type": "string"
+    },
+    "why": {
+      "type": "string"
+    },
+    "mealGroup": {
+      "type": "string",
+      "description": "The key of the meal group it is for."
+    },
+    "foods": {
+      "type": "array",
+      "items": {
+        "$ref": "MealFood.schema.json"
+      }
+    },
+    "energy": {
+      "type": "number"
+    },
+    "protein": {
+      "type": "number"
+    },
+    "carbs": {
+      "type": "number"
+    },
+    "fat": {
+      "type": "number"
+    }
+  }
+}

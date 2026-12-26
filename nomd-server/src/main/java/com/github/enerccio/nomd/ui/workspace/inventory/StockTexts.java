@@ -2,11 +2,15 @@ package com.github.enerccio.nomd.ui.workspace.inventory;
 
 import com.github.enerccio.llm.commons.loc.Localization;
 import com.github.enerccio.nomd.domain.collections.ReceiptStatus;
+import com.github.enerccio.nomd.domain.collections.StockState;
 import com.github.enerccio.nomd.domain.collections.StockUnit;
+import com.github.enerccio.nomd.domain.model.PackageSizes;
+import com.github.enerccio.nomd.domain.model.StockProposal;
 import com.github.enerccio.nomd.domain.model.impl.Food;
 import com.github.enerccio.nomd.domain.model.impl.Receipt;
 import com.github.enerccio.nomd.domain.model.impl.StockItem;
 import com.github.enerccio.nomd.domain.model.impl.StockPlace;
+import com.github.enerccio.nomd.domain.service.DiaryAssistantService;
 import com.github.enerccio.nomd.domain.service.StockService;
 import com.github.enerccio.nomd.domain.service.StockService.Lot;
 import com.github.enerccio.nomd.loc.NM_L;
@@ -121,6 +125,65 @@ public final class StockTexts {
     public static String until(Localization loc, StockItem item) {
         return item.getUntil() == null ? ""
                 : loc.getValue(item.getUntilKind().getLabel()) + " " + day(loc, item.getUntil());
+    }
+
+    /** A change the model proposes: "Throw away: Milk, 1 × 500 g (Fridge)". */
+    public static String proposal(Localization loc, StockProposal proposal) {
+        StockItem item = proposal.item();
+        List<String> parts = new ArrayList<>();
+        NM_L what;
+        if (item == null) {
+            what = NM_L.MSG_PROPOSAL_ADD;
+            StockUnit unit = proposal.unit() == null ? StockUnit.PACKAGE : proposal.unit();
+            parts.add(proposal.food() == null ? proposal.name()
+                    : proposal.food().displayName(loc.getCurrentLanguage().code()));
+            if (unit != StockUnit.STAPLE) {
+                parts.add(amount(loc, proposal.food(), unit, proposal.amount() == null ? 1 : proposal.amount(),
+                        proposal.size() != null ? proposal.size() : PackageSizes.of(proposal.food())));
+            }
+            parts.add(place(loc, proposal.place()));
+        } else {
+            parts.add(name(loc, item));
+            if (proposal.amount() != null) {
+                parts.add(amount(loc, item, proposal.amount()));
+            }
+            if (proposal.place() != null) {
+                what = NM_L.MSG_PROPOSAL_MOVE;
+                parts.add(place(loc, item.getPlace()) + " → " + place(loc, proposal.place()));
+                if (proposal.frozen()) {
+                    parts.add(loc.getValue(NM_L.LABEL_FREEZING_NOW));
+                }
+            } else {
+                what = switch (proposal.reason()) {
+                    case THROWN_AWAY -> NM_L.MSG_PROPOSAL_THROW;
+                    case RAN_OUT -> NM_L.MSG_PROPOSAL_RAN_OUT;
+                    case EATEN -> NM_L.MSG_PROPOSAL_EATEN;
+                };
+            }
+        }
+        if (proposal.until() != null) {
+            parts.add(loc.getValue(proposal.dateKind().getLabel()) + " " + day(loc, proposal.until()));
+        }
+        return loc.getValue(what).formatted(String.join(", ", parts));
+    }
+
+    /** Why there is nothing to suggest from; {@code null} when there is food. */
+    public static String state(Localization loc, StockState state) {
+        return switch (state) {
+            case FOOD -> null;
+            case EMPTY -> loc.getValue(NM_L.MSG_NOTHING_TO_EAT);
+            case UNUSED -> loc.getValue(NM_L.MSG_INVENTORY_UNUSED);
+            case SPOILED -> loc.getValue(NM_L.MSG_ONLY_SPOILED);
+        };
+    }
+
+    /** What covers an ingredient a recipe lacks: "Butter: replace it with Olive oil". */
+    public static String cover(Localization loc, DiaryAssistantService.Cover cover) {
+        String ingredient = cover.ingredient().displayName(loc.getCurrentLanguage().code());
+        String text = cover.item() == null ? loc.getValue(NM_L.MSG_COVER_WITHOUT).formatted(ingredient)
+                : loc.getValue(cover.guess() ? NM_L.MSG_COVER_GUESS : NM_L.MSG_COVER_REPLACEMENT)
+                        .formatted(ingredient, name(loc, cover.item().item()));
+        return cover.note() == null || cover.note().isBlank() ? text : text + " – " + cover.note().strip();
     }
 
     /** What a diary entry took: "250 / 500 g (Fridge)", more than one apart by commas. */

@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/CookRequest.schema.json",
+  "title": "CookRequest",
+  "description": "What can I cook? The model picks from the user's recipes.",
+  "type": "object",
+  "properties": {
+    "wish": {
+      "type": "string",
+      "maxLength": 500,
+      "description": "What the user would like."
+    }
+  }
+}

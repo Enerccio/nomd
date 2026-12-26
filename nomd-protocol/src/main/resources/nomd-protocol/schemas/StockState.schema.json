@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/StockState.schema.json",
+  "title": "StockState",
+  "description": "Whether the inventory has food to eat or cook from: food, empty (nothing in it), unused (the user never put anything into it), or spoiled (everything is past its use by).",
+  "type": "string",
+  "enum": [
+    "food",
+    "empty",
+    "unused",
+    "spoiled"
+  ]
+}

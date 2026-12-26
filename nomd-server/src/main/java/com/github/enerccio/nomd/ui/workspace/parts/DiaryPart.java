@@ -64,6 +64,7 @@ import com.github.enerccio.nomd.ui.workspace.diary.LlmExportDialog;
 import com.github.enerccio.nomd.ui.workspace.diary.NutrientSourcesDialog;
 import com.github.enerccio.nomd.ui.workspace.diary.OpinionDialog;
 import com.github.enerccio.nomd.ui.workspace.diary.WaterDialog;
+import com.github.enerccio.nomd.ui.workspace.inventory.EatDialog;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.shared.Registration;
 import com.vaadin.flow.component.button.Button;
@@ -210,6 +211,7 @@ public class DiaryPart implements WorkspaceComponent {
     @PublicAPI(from = "0.1.0",
             returns = @APIReturn(type = Component.class),
             locals = {@APILocals(name = "layout", type = Div.class),
+                    @APILocals(name = "eat", type = Button.class),
                     @APILocals(name = "side", type = Div.class),
                     @APILocals(name = "content", type = Div.class),
                     @APILocals(name = "export", type = Button.class),
@@ -261,7 +263,9 @@ public class DiaryPart implements WorkspaceComponent {
         info.create();
         chat.create();
         chat.setContext(() -> day, this::selected);
-        Div side = new Div(calendar, chat);
+        Button eat = new Button(loc.getValue(NM_L.LABEL_WHAT_TO_EAT), VaadinIcon.CUTLERY.create(),
+                e -> new EatDialog(day, this::reload).open());
+        Div side = new Div(calendar, eat, chat);
         side.addClassName(NomdCssStyles.DIARY_SIDE);
         Div content = new Div(createHeader(), table, info);
         content.addClassName(NomdCssStyles.DIARY_CONTENT);

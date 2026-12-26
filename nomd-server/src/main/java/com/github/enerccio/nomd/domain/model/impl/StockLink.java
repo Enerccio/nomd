@@ -36,7 +36,7 @@ public class StockLink extends ExtendableEntity {
     @Column(nullable = false, length = 64)
     private String shop = "";
 
-    /** The text as {@code ShopTexts} compares it. */
+    /** The text as {@code ShopTexts} compares it; the uuid of the recipe's food of a food that stands for it. */
     @Column(nullable = false, length = 128)
     private String text = "";
 

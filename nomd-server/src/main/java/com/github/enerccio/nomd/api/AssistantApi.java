@@ -1,5 +1,10 @@
 package com.github.enerccio.nomd.api;
 
+import com.github.enerccio.nomd.domain.collections.StockDateKind;
+import com.github.enerccio.nomd.domain.collections.StockState;
+import com.github.enerccio.nomd.domain.model.impl.StockItem;
+import com.github.enerccio.nomd.domain.service.StockAdvisorService;
+import com.github.enerccio.nomd.domain.service.StockService;
 import com.github.enerccio.nomd.domain.collections.AssistantTask;
 import com.github.enerccio.llm.commons.api.ApiCall;
 import com.github.enerccio.llm.commons.api.ApiException;
@@ -57,6 +62,15 @@ public class AssistantApi implements NomdApi.Area {
     private ApiViews views;
 
     @Autowired
+    private InventoryViews stock;
+
+    @Autowired
+    private StockService stockService;
+
+    @Autowired
+    private StockAdvisorService advisorService;
+
+    @Autowired
     private DiaryAssistantService assistantService;
 
     @Autowired
@@ -91,6 +105,10 @@ public class AssistantApi implements NomdApi.Area {
                         this::clearRecipeChat)
                 .post("/assistant/frying", "Estimates a deep-fried recipe's crumbs left in the oil and the oil lost "
                         + "otherwise, from photos and the recipe; nothing is saved", this::frying)
+                .post("/assistant/eat", "What should I eat? The model's suggestions of the food at home, for a day; nothing is "
+                        + "logged", this::eat)
+                .post("/assistant/cook", "What can I cook? The user's recipes the model picks for the food at home, with what "
+                        + "covers what is missing", this::cook)
                 .post("/assistant/cookware", "A piece of kitchenware from photos and its weights in words",
                         this::cookware)
                 .post("/assistant/chat", "A question about the diary of a day", this::chat)
@@ -237,7 +255,9 @@ public class AssistantApi implements NomdApi.Area {
         if (group != null) {
             group = MealGroup.resolve(settingService.getOrCreate(UserSetting.class).getMealGroups(), group);
         }
-        List<DiaryEntry> entries = assistantService.logProposal(day, group, proposal(body));
+        String time = ApiJson.string(body, "time");
+        List<DiaryEntry> entries = assistantService.logProposal(day, group, proposal(body),
+                Boolean.TRUE.equals(ApiJson.bool(body, "planned")), time == null ? null : DiaryApi.time(time));
         return ApiJson.ok(diaryApi.logged(diaryApi.reload(entries)));
     }
 
@@ -283,6 +303,7 @@ public class AssistantApi implements NomdApi.Area {
         json.addProperty("text", answer.text() == null ? "" : answer.text());
         json.add("draft", draft(answer.draft()));
         json.add("created", created(answer.created()));
+        json.add("changes", ApiJson.array(answer.changes(), stock::proposal));
         return ApiJson.ok(json);
     }
 
@@ -405,16 +426,89 @@ public class AssistantApi implements NomdApi.Area {
         return ApiJson.ok(json);
     }
 
+    // --- what to eat and what to cook ---
+
+    /** The model of the suggestions, {@code null} when there is nothing at home to ask it about. */
+    private AI suggesting(boolean food) throws Exception {
+        return food ? model(AssistantTask.SUGGESTIONS, false) : null;
+    }
+
+    private ApiResponse eat(ApiCall call) throws Exception {
+        JsonObject body = ApiJson.body(call);
+        LocalDate day = ApiJson.day(ApiJson.requiredString(body, "day"));
+        LocalDate today = stockService.today();
+        if (day.isBefore(today)) {
+            day = today;
+        }
+        AI ai = suggesting(advisorService.state(day) == StockState.FOOD);
+        DiaryAssistantService.MealsAnswer answer = assistantService.suggestMeals(ai, day, ApiJson.string(body, "wish"),
+                ApiJson.strings(body, "without"), QUIET, () -> false);
+        JsonObject json = new JsonObject();
+        InventoryViews.day(json, "day", day);
+        json.addProperty("state", ApiJson.enumName(answer.state()));
+        ApiJson.put(json, "text", answer.text());
+        ApiJson.put(json, "left", answer.left());
+        json.add("ideas", ApiJson.array(answer.ideas(), this::idea));
+        return ApiJson.ok(json);
+    }
+
+    private JsonObject idea(DiaryAssistantService.MealIdea idea) throws Exception {
+        JsonObject json = new JsonObject();
+        json.addProperty("title", idea.title());
+        ApiJson.put(json, "why", idea.why());
+        ApiJson.put(json, "mealGroup", idea.mealGroup());
+        json.add("foods", ApiJson.array(idea.foods(), food -> {
+            JsonObject one = new JsonObject();
+            one.add("entry", proposed(food.entry()));
+            StockItem item = food.lot() == null ? null : food.lot().item();
+            if (item != null) {
+                one.addProperty("item", item.getUuid());
+                ApiJson.put(one, "place", item.isWaiting() ? null : item.getPlace().getName());
+            }
+            InventoryViews.day(one, "until", food.until());
+            if (food.until() != null) {
+                one.addProperty("dateKind", ApiJson.enumName(item == null ? StockDateKind.ESTIMATED : item.getUntilKind()));
+            }
+            one.addProperty("past", food.past());
+            one.addProperty("leftover", food.leftover() != null);
+            return one;
+        }));
+        json.addProperty("energy", ApiJson.round(idea.value(Nutrient.ENERGY)));
+        json.addProperty("protein", ApiJson.round(idea.value(Nutrient.PROTEIN)));
+        json.addProperty("carbs", ApiJson.round(idea.value(Nutrient.CARBS)));
+        json.addProperty("fat", ApiJson.round(idea.value(Nutrient.FAT)));
+        return json;
+    }
+
+    private ApiResponse cook(ApiCall call) throws Exception {
+        JsonObject body = ApiJson.body(call);
+        DiaryAssistantService.CookAnswer answer = assistantService.suggestCooking(
+                suggesting(!advisorService.cookable(stockService.today()).isEmpty()), ApiJson.string(body, "wish"), QUIET,
+                () -> false);
+        JsonObject json = new JsonObject();
+        json.addProperty("state", ApiJson.enumName(answer.state()));
+        ApiJson.put(json, "text", answer.text());
+        json.add("ideas", ApiJson.array(answer.ideas(), idea -> {
+            JsonObject one = new JsonObject();
+            one.add("recipe", stock.match(idea.match()));
+            ApiJson.put(one, "why", idea.why());
+            one.add("covers", ApiJson.array(idea.covers(), stock::cover));
+            return one;
+        }));
+        return ApiJson.ok(json);
+    }
+
     // --- questions and the evaluation ---
 
     private ApiResponse chat(ApiCall call) throws Exception {
         JsonObject body = ApiJson.body(call);
         LocalDate day = ApiJson.day(ApiJson.requiredString(body, "day"));
         List<LLMChatMessage> conversation = conversation(body);
-        String text = assistantService.chat(model(AssistantTask.CHAT, hasImages(conversation)), day, List.of(),
-                conversation, QUIET, () -> false);
+        DiaryAssistantService.ChatAnswer answer = assistantService.chat(model(AssistantTask.CHAT, hasImages(conversation)),
+                day, List.of(), conversation, QUIET, () -> false);
         JsonObject json = new JsonObject();
-        json.addProperty("text", text == null ? "" : text);
+        json.addProperty("text", answer.text() == null ? "" : answer.text());
+        json.add("changes", ApiJson.array(answer.changes(), stock::proposal));
         return ApiJson.ok(json);
     }
 

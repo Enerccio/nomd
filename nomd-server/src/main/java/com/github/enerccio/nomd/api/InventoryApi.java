@@ -1,5 +1,9 @@
 package com.github.enerccio.nomd.api;
 
+import com.github.enerccio.nomd.domain.collections.StockProposalKind;
+import com.github.enerccio.nomd.domain.collections.StockTakeReason;
+import com.github.enerccio.nomd.domain.model.StockProposal;
+import com.github.enerccio.nomd.domain.service.StockAdvisorService;
 import com.github.enerccio.llm.commons.api.ApiCall;
 import com.github.enerccio.llm.commons.api.ApiException;
 import com.github.enerccio.llm.commons.api.ApiResponse;
@@ -56,6 +60,9 @@ public class InventoryApi implements NomdApi.Area {
 
     @Autowired
     private StockService stockService;
+
+    @Autowired
+    private StockAdvisorService advisorService;
 
     @Autowired
     private StockPlaceService placeService;
@@ -133,6 +140,12 @@ public class InventoryApi implements NomdApi.Area {
                         this::discard)
                 .post("/inventory/items/{item}/ranout", "The food ran out: every lot of it is emptied, as a correction, not thrown away",
                         this::ranOut)
+                .post("/inventory/proposals", "Does the changes of the inventory the model proposed and the user confirmed, all of "
+                        + "them or none; the lots after it",
+                        this::proposals)
+                .get("/inventory/cookable", "The user's recipes that use food at home, with what is missing, the best match "
+                        + "first",
+                        this::cookable)
                 .getList("/inventory/used-up", "The foods the user had and has no more, the latest lot of each",
                         this::usedUp)
                 .post("/inventory/items/{item}/restore", "Takes back the last throwing away, or that the food ran out",
@@ -461,7 +474,47 @@ public class InventoryApi implements NomdApi.Area {
                 Boolean.TRUE.equals(ApiJson.bool(body, "frozen"))));
     }
 
+    /** The most recipes "What can I cook?" lists. */
+    private static final int COOKABLE = 60;
+
+    private ApiResponse cookable(ApiCall call) throws Exception {
+        LocalDate today = stockService.today();
+        List<StockAdvisorService.RecipeMatch> matches = advisorService.cookable(today);
+        JsonObject json = new JsonObject();
+        json.addProperty("state", ApiJson.enumName(advisorService.state(today)));
+        json.add("recipes", ApiJson.array(matches.subList(0, Math.min(COOKABLE, matches.size())), stock::match));
+        return ApiJson.ok(json);
+    }
+
     // --- the language model ---
+
+    private ApiResponse proposals(ApiCall call) throws Exception {
+        List<StockProposal> proposals = new ArrayList<>();
+        for (JsonObject one : ApiJson.objects(ApiJson.body(call), "proposals")) {
+            proposals.add(proposal(one));
+        }
+        return ApiJson.ok(stock.items(advisorService.apply(proposals)));
+    }
+
+    /** A change as the app sends it back: what the user confirmed, checked as if they had made it themself. */
+    private StockProposal proposal(JsonObject body) throws Exception {
+        StockProposalKind kind = ApiJson.enumOf(StockProposalKind.class, ApiJson.requiredString(body, "kind"));
+        String food = ApiJson.string(body, "food");
+        String item = ApiJson.string(body, "item");
+        StockTakeReason reason = ApiJson.enumOf(StockTakeReason.class, ApiJson.string(body, "reason"));
+        StockPlace place = ApiJson.string(body, "place") == null ? null
+                : placeService.place(ApiJson.string(body, "place"));
+        if (kind != StockProposalKind.ADD && item == null) {
+            throw new IllegalArgumentException("item is missing");
+        }
+        if (kind == StockProposalKind.TAKE && reason == null || kind == StockProposalKind.MOVE && place == null) {
+            throw new IllegalArgumentException(kind == StockProposalKind.TAKE ? "reason is missing" : "place is missing");
+        }
+        return new StockProposal(kind, kind == StockProposalKind.ADD ? null : stockService.lot(item).item(),
+                food == null ? null : views.food(food), ApiJson.string(body, "name"), unit(body),
+                ApiJson.number(body, "amount"), ApiJson.number(body, "size"), place, ApiJson.dayOrNull(body, "until"),
+                dateKind(body), reason, Boolean.TRUE.equals(ApiJson.bool(body, "frozen")));
+    }
 
     private ApiResponse estimate(ApiCall call) throws Exception {
         var conversation = AssistantApi.conversation(ApiJson.body(call));

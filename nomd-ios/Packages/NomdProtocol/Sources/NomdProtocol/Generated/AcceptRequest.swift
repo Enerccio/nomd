@@ -9,10 +9,16 @@ public struct AcceptRequest: Codable, Hashable, Sendable {
     public var day: String
     public var mealGroup: String?
     public var proposal: [ProposedInput]
+    /// Planned, not eaten yet; a day after today is always planned.
+    public var planned: Bool?
+    /// The time it was eaten; none: no time.
+    public var time: String?
 
-    public init(day: String, mealGroup: String? = nil, proposal: [ProposedInput]) {
+    public init(day: String, mealGroup: String? = nil, proposal: [ProposedInput], planned: Bool? = nil, time: String? = nil) {
         self.day = day
         self.mealGroup = mealGroup
         self.proposal = proposal
+        self.planned = planned
+        self.time = time
     }
 }

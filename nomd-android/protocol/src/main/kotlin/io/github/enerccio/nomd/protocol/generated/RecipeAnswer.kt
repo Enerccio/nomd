@@ -8,10 +8,12 @@ import kotlinx.serialization.Serializable
 
 /**
  * The model's answer, the recipe and the foods it created.
+ * @property changes Changes of the inventory it proposes.
  */
 @Serializable
 public data class RecipeAnswer(
     val text: String,
     val draft: RecipeDraft,
     val created: List<FoodSummary>,
+    val changes: List<StockProposal>? = null,
 )

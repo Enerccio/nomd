@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/RecipeMatch.schema.json",
+  "title": "RecipeMatch",
+  "description": "A recipe of the user's against the food at home.",
+  "type": "object",
+  "required": [
+    "recipe",
+    "have",
+    "total",
+    "partly",
+    "missing",
+    "stored"
+  ],
+  "properties": {
+    "recipe": {
+      "$ref": "FoodSummary.schema.json"
+    },
+    "have": {
+      "type": "integer",
+      "description": "How many ingredients there are enough of."
+    },
+    "total": {
+      "type": "integer",
+      "description": "How many it has (water is not counted)."
+    },
+    "partly": {
+      "type": "array",
+      "items": {
+        "$ref": "RecipeNeed.schema.json"
+      },
+      "description": "Those there is some of."
+    },
+    "missing": {
+      "type": "array",
+      "items": {
+        "$ref": "RecipeNeed.schema.json"
+      }
+    },
+    "until": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+      "description": "The soonest day any of the food it uses ends."
+    },
+    "stored": {
+      "type": "boolean",
+      "description": "Some of it is at home cooked."
+    }
+  }
+}

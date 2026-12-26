@@ -64,6 +64,9 @@ class NomdApiTest extends NomdTestBase {
     @Autowired
     private OwnNutrientService ownNutrientService;
 
+    @Autowired
+    private com.github.enerccio.nomd.domain.service.StockService stockService;
+
     private String token;
 
     private static final String BASE = "https://enerccio.github.io/nomd/protocol/";
@@ -136,6 +139,9 @@ class NomdApiTest extends NomdTestBase {
             return path.equals("/receipts/links") ? "ReceiptText"
                     : method.equals("DELETE") && !path.endsWith("/files") ? "Done" : "Receipt";
         }
+        if (path.equals("/assistant/eat") || path.equals("/assistant/cook") || path.equals("/assistant/chat")) {
+            return path.endsWith("eat") ? "EatAnswer" : path.endsWith("cook") ? "CookAnswer" : "ChatAnswer";
+        }
         if (path.equals("/assistant/find")) {
             return "FindAnswer";
         }
@@ -200,6 +206,9 @@ class NomdApiTest extends NomdTestBase {
     private static String inventorySchema(String method, String path) {
         if (path.equals("/inventory")) {
             return "Inventory";
+        }
+        if (path.equals("/inventory/cookable")) {
+            return "RecipeMatches";
         }
         if (path.equals("/inventory/settings")) {
             return "StockSettings";
@@ -1255,6 +1264,75 @@ class NomdApiTest extends NomdTestBase {
     private void loginAnother() throws Exception {
         login();
         token = apiKeyService.create(uniqueName("key"), Set.of(ApiScope.WRITE), null).token();
+    }
+
+    @Test
+    void theModelSuggestsWhatToEatAndCookAndItsChangesAreConfirmed() throws Exception {
+        createAI();
+        assertThat(ok("POST", "/assistant/eat", "{\"day\": \"2026-07-02\"}").object().get("state").getAsString())
+                .isEqualTo("unused");
+        assertThat(ok("GET", "/inventory/cookable", null).object().getAsJsonArray("recipes")).isEmpty();
+        String cheese = food(uniqueName("cheese"), 350, 25);
+        String bread = food(uniqueName("bread"), 250, 8);
+        String toast = ok("POST", "/recipes", """
+                {"name": "%s", "ingredients": [{"food": "%s", "amount": 50}, {"food": "%s", "amount": 80}]}
+                """.formatted(uniqueName("toast"), cheese, bread)).object().get("id").getAsString();
+        JsonObject lot = ok("POST", "/inventory/items",
+                "{\"food\": \"%s\", \"amount\": 2, \"size\": 100}".formatted(cheese)).object();
+        JsonObject home = ok("GET", "/inventory", null).object();
+        String today = home.get("today").getAsString();
+
+        llm.enqueue(MockLLMResponse.toolCall("suggest_meals", """
+                {"meals": [{"title": "Cheese", "why": "It is there.", "foods": [{"food": "%s", "packages": 0.5}]}]}"""
+                .formatted(cheese)), MockLLMResponse.text("Cheese."));
+        JsonObject eat = ok("POST", "/assistant/eat", "{\"day\": \"%s\", \"wish\": \"quick\", \"without\": [\"Soup\"]}"
+                .formatted(today)).object();
+        assertThat(eat.get("day").getAsString()).isEqualTo(today);
+        JsonObject idea = eat.getAsJsonArray("ideas").get(0).getAsJsonObject();
+        assertThat(idea.get("energy").getAsDouble()).isEqualTo(175);
+        assertThat(idea.getAsJsonArray("foods").get(0).getAsJsonObject().get("item").getAsString())
+                .isEqualTo(lot.get("id").getAsString());
+        JsonObject planned = ok("POST", "/assistant/log/accept", """
+                {"day": "%s", "planned": true, "proposal": [{"food": "%s", "amount": 50}]}""".formatted(today, cheese))
+                .array().get(0).getAsJsonObject();
+        assertThat(planned.get("planned").getAsBoolean()).isTrue();
+
+        JsonObject match = ok("GET", "/inventory/cookable", null).object().getAsJsonArray("recipes").get(0).getAsJsonObject();
+        assertThat(match.get("have").getAsInt()).isEqualTo(1);
+        assertThat(match.getAsJsonArray("missing").get(0).getAsJsonObject().get("food").getAsString()).isEqualTo(bread);
+        llm.enqueue(MockLLMResponse.toolCall("pick_recipes", """
+                {"recipes": [{"recipe": "%s", "covers": [{"ingredient": "%s", "kind": "replacement"}]}]}"""
+                .formatted(toast, bread)), MockLLMResponse.text("Toast."));
+        JsonObject cook = ok("POST", "/assistant/cook", "{}").object();
+        assertThat(cook.getAsJsonArray("ideas").get(0).getAsJsonObject().getAsJsonArray("covers")).hasSize(1);
+
+        String number = "#" + stockService.lot(lot.get("id").getAsString()).item().getId();
+        llm.enqueue(MockLLMResponse.toolCall("inventory_take", "{\"item\": \"" + number
+                + "\", \"reason\": \"eaten\", \"amount\": 1}")
+                .andToolCall("inventory_add", "{\"food\": \"" + bread + "\", \"place\": \"room\"}"),
+                MockLLMResponse.text("Confirm it below."));
+        JsonArray changes = ok("POST", "/assistant/chat", """
+                {"day": "%s", "messages": [{"role": "user", "text": "I ate one cheese"}]}""".formatted(today)).object()
+                .getAsJsonArray("changes");
+        assertThat(changes).hasSize(2);
+        assertThat(ok("GET", "/inventory/items/" + lot.get("id").getAsString(), null).object().get("left").getAsDouble())
+                .isEqualTo(2);
+        JsonObject added = changes.get(1).getAsJsonObject();
+        String confirmed = """
+                {"proposals": [{"kind": "take", "item": "%s", "reason": "eaten", "amount": 1},
+                  {"kind": "add", "food": "%s", "place": "%s"}]}""".formatted(lot.get("id").getAsString(), bread,
+                added.get("place").getAsString());
+        assertThat(ok("POST", "/inventory/proposals", confirmed).array()).hasSize(2);
+        assertThat(ok("GET", "/inventory/items/" + lot.get("id").getAsString(), null).object().get("left").getAsDouble())
+                .isEqualTo(1);
+        assertThat(call("POST", "/inventory/proposals", "{\"proposals\": [{\"kind\": \"take\"}]}").status()).isEqualTo(400);
+
+        // a key that only reads can look, not change
+        String writing = token;
+        token = apiKeyService.create(uniqueName("key"), Set.of(ApiScope.READ), null).token();
+        ok("GET", "/inventory/cookable", null);
+        assertThat(call("POST", "/inventory/proposals", confirmed).status()).isEqualTo(403);
+        token = writing;
     }
 
     /** Every call of the inventory is in openapi.yaml, and every one there is a route. */

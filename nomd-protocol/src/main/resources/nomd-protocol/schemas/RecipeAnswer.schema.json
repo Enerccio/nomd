@@ -21,6 +21,13 @@
       "items": {
         "$ref": "FoodSummary.schema.json"
       }
+    },
+    "changes": {
+      "type": "array",
+      "items": {
+        "$ref": "StockProposal.schema.json"
+      },
+      "description": "Changes of the inventory it proposes."
     }
   }
 }

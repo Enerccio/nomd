@@ -1,5 +1,11 @@
 package com.github.enerccio.nomd.api;
 
+import com.github.enerccio.llm.commons.loc.Localization;
+import com.github.enerccio.nomd.domain.model.StockProposal;
+import com.github.enerccio.nomd.domain.service.DiaryAssistantService;
+import com.github.enerccio.nomd.domain.service.StockAdvisorService.Have;
+import com.github.enerccio.nomd.domain.service.StockAdvisorService.RecipeMatch;
+import com.github.enerccio.nomd.ui.workspace.inventory.StockTexts;
 import com.github.enerccio.nomd.domain.collections.Nutrient;
 import com.github.enerccio.nomd.domain.collections.ProductPhoto;
 import com.github.enerccio.nomd.domain.model.ProductDraft;
@@ -29,6 +35,9 @@ public class InventoryViews {
 
     @Autowired
     private StockService stockService;
+
+    @Autowired
+    private Localization loc;
 
     public static JsonObject place(StockPlace place) {
         JsonObject json = new JsonObject();
@@ -183,6 +192,72 @@ public class InventoryViews {
         if (remembered.openDays() != null) {
             json.addProperty("openDays", remembered.openDays());
         }
+        return json;
+    }
+
+    /** A change of the inventory the model proposes. */
+    public JsonObject proposal(StockProposal proposal) throws Exception {
+        JsonObject json = new JsonObject();
+        json.addProperty("kind", ApiJson.enumName(proposal.kind()));
+        ApiJson.put(json, "item", proposal.item() == null ? null : proposal.item().getUuid());
+        if (proposal.food() != null) {
+            json.add("food", views.foodSummary(proposal.food()));
+        }
+        ApiJson.put(json, "name", proposal.name());
+        if (proposal.unit() != null) {
+            json.addProperty("unit", ApiJson.enumName(proposal.unit()));
+        }
+        ApiJson.put(json, "amount", proposal.amount());
+        ApiJson.put(json, "size", proposal.size());
+        ApiJson.put(json, "place", proposal.place() == null ? null : proposal.place().getUuid());
+        day(json, "until", proposal.until());
+        if (proposal.dateKind() != null) {
+            json.addProperty("dateKind", ApiJson.enumName(proposal.dateKind()));
+        }
+        if (proposal.reason() != null) {
+            json.addProperty("reason", ApiJson.enumName(proposal.reason()));
+        }
+        json.addProperty("frozen", proposal.frozen());
+        json.addProperty("text", StockTexts.proposal(loc, proposal));
+        return json;
+    }
+
+    /** A recipe against the stock. */
+    public JsonObject match(RecipeMatch match) throws Exception {
+        JsonObject json = new JsonObject();
+        json.add("recipe", views.foodSummary(match.recipe()));
+        json.addProperty("have", match.count(Have.HAVE));
+        json.addProperty("total", match.ingredients().size());
+        json.add("partly", needs(match, Have.PARTLY));
+        json.add("missing", needs(match, Have.MISSING));
+        day(json, "until", match.until());
+        json.addProperty("stored", match.stored());
+        return json;
+    }
+
+    private JsonArray needs(RecipeMatch match, Have have) throws Exception {
+        return ApiJson.array(match.ingredients().stream().filter(one -> one.have() == have).toList(), one -> {
+            JsonObject json = new JsonObject();
+            json.addProperty("food", ApiViews.foodId(one.food()));
+            json.addProperty("name", one.food().displayName(views.language()));
+            ApiJson.put(json, "needed", one.needed());
+            ApiJson.put(json, "available", one.available());
+            json.addProperty("unit", StockTexts.measureUnit(loc, one.food()));
+            return json;
+        });
+    }
+
+    /** What covers an ingredient a recipe lacks. */
+    public JsonObject cover(DiaryAssistantService.Cover cover) {
+        JsonObject json = new JsonObject();
+        json.addProperty("food", ApiViews.foodId(cover.ingredient()));
+        json.addProperty("ingredient", cover.ingredient().displayName(views.language()));
+        if (cover.item() != null) {
+            json.addProperty("item", cover.item().item().getUuid());
+            json.addProperty("name", StockTexts.name(loc, cover.item().item()));
+        }
+        json.addProperty("guess", cover.guess());
+        ApiJson.put(json, "note", cover.note());
         return json;
     }
 

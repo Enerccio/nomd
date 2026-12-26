@@ -22,6 +22,7 @@ import com.github.enerccio.nomd.domain.service.RecipeChatService;
 import com.github.enerccio.nomd.loc.NM_L;
 import com.github.enerccio.nomd.ui.NomdCssStyles;
 import com.github.enerccio.nomd.ui.workspace.diary.PhotoLogDialog;
+import com.github.enerccio.nomd.ui.workspace.inventory.ProposedChanges;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.UIDetachedException;
 import com.vaadin.flow.component.button.Button;
@@ -90,6 +91,7 @@ public class RecipeAssistantDialog extends Dialog {
     private final MessageList messages = new MessageList();
     private final MessageInput input = new MessageInput();
     private final Button stop = new Button();
+    private final ProposedChanges proposals = new ProposedChanges();
     private final List<LLMChatMessage> conversation = new ArrayList<>();
     private volatile boolean cancelled;
     private volatile boolean working;
@@ -141,7 +143,7 @@ public class RecipeAssistantDialog extends Dialog {
         stop.addClickListener(e -> cancelled = true);
         Div send = new Div(input, stop);
         send.addClassName(NomdCssStyles.RECIPE_ASSISTANT_SEND);
-        Div content = new Div(hint, messages, upload, thumbnails, send);
+        Div content = new Div(hint, messages, proposals, upload, thumbnails, send);
         content.addClassName(NomdCssStyles.RECIPE_ASSISTANT_CONTENT);
         add(content);
         Button clear = new Button(loc.getValue(L.LABEL_CLEAR), e -> clear());
@@ -199,6 +201,7 @@ public class RecipeAssistantDialog extends Dialog {
             return;
         }
         conversation.clear();
+        proposals.clear();
         messages.setItems(List.of());
     }
 
@@ -292,6 +295,7 @@ public class RecipeAssistantDialog extends Dialog {
                     answer.setText(result.text().isBlank() ? "–" : result.text());
                     answer.setTime(Instant.now());
                     apply.accept(result.draft());
+                    proposals.propose(result.changes());
                     JavascriptLibrary.scrollToBottomAfterLayout(messages.getElement());
                 });
             } catch (CancellationException e) {

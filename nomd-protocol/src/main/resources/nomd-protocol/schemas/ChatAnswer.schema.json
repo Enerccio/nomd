@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/ChatAnswer.schema.json",
+  "title": "ChatAnswer",
+  "description": "The model's answer to a question about the diary, and the changes of the inventory it proposes.",
+  "type": "object",
+  "required": [
+    "text"
+  ],
+  "properties": {
+    "text": {
+      "type": "string"
+    },
+    "changes": {
+      "type": "array",
+      "items": {
+        "$ref": "StockProposal.schema.json"
+      }
+    }
+  }
+}

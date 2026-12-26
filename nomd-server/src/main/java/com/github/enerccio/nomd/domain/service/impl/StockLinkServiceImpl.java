@@ -12,7 +12,10 @@ import com.github.enerccio.nomd.domain.service.StockLinkService;
 import org.apache.commons.lang3.StringUtils;
 import org.hibernate.Hibernate;
 
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class StockLinkServiceImpl extends ExtendableServiceImpl<StockLink, StockLinkRepository> implements StockLinkService {
 
@@ -65,6 +68,48 @@ public class StockLinkServiceImpl extends ExtendableServiceImpl<StockLink, Stock
         link.setSize(size != null ? size : same ? link.getSize() : null);
         link.setShopName(StringUtils.isBlank(shop) ? null : StringUtils.abbreviate(shop.strip(), ShopTexts.MAX_SHOP));
         link.setPrinted(StringUtils.abbreviate(printed.strip(), ShopTexts.MAX_TEXT));
+        save(link);
+    }
+
+    private static String same(Food food) {
+        return food.getBasedOn() != null ? food.getBasedOn() : food.getUuid();
+    }
+
+    @Override
+    @CommonTxReadOnly
+    public Map<String, List<Food>> standIns() throws Exception {
+        Map<String, List<Food>> foods = new HashMap<>();
+        // the latest changed first
+        for (StockLink link : getRepository().findByShop(currentUser, StockLinkKind.STANDS_FOR, "")) {
+            Food food = loaded(link).getFood();
+            if (!food.isDeleted()) {
+                foods.computeIfAbsent(link.getText(), key -> new ArrayList<>()).add(food);
+            }
+        }
+        return foods;
+    }
+
+    @Override
+    @CommonTx
+    public void standFor(Food named, Food atHome) throws Exception {
+        if (named == null || named.getUuid() == null || atHome == null || atHome.getId() == null
+                || same(named).equals(same(atHome))) {
+            throw new IllegalArgumentException("A food stands for another one");
+        }
+        StockLink link = null;
+        for (StockLink known : getRepository().findByShop(currentUser, StockLinkKind.STANDS_FOR, "")) {
+            if (known.getText().equals(same(named)) && known.getFood().getId().equals(atHome.getId())) {
+                link = known;
+            }
+        }
+        if (link == null) {
+            link = new StockLink();
+            link.setKind(StockLinkKind.STANDS_FOR);
+            link.setText(same(named));
+        }
+        link.setFood(atHome);
+        // what the trash calls it
+        link.setPrinted(StringUtils.abbreviate(named.getName(), ShopTexts.MAX_TEXT));
         save(link);
     }
 

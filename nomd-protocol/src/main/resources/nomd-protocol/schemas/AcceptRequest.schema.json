@@ -21,6 +21,15 @@
       "items": {
         "$ref": "ProposedInput.schema.json"
       }
+    },
+    "planned": {
+      "type": "boolean",
+      "description": "Planned, not eaten yet; a day after today is always planned."
+    },
+    "time": {
+      "type": "string",
+      "pattern": "^\\d{2}:\\d{2}$",
+      "description": "The time it was eaten; none: no time."
     }
   }
 }

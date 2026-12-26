@@ -92,10 +92,13 @@ class NomdMcpToolsTest extends NomdTestBase {
         List<String> all = tools(write);
         assertThat(all).contains("search_foods", "food", "day", "week", "days", "biometrics", "top_foods", "day_entries",
                 "calendar", "find_barcode", "targets", "weight_trend", "catalog", "find_activity", "log_food",
-                "change_entry", "remove_entry", "log_exercise", "record_measurement", "take_supplements", "finish_day");
+                "change_entry", "remove_entry", "log_exercise", "record_measurement", "take_supplements", "finish_day",
+                "inventory", "cookable_recipes", "inventory_add", "inventory_take", "inventory_move");
         assertThat(all).doesNotContain("selected_items").noneMatch(name -> name.contains("create"));
         List<String> reading = tools(read);
-        assertThat(reading).contains("search_foods", "day_entries", "targets").doesNotContain("log_food", "remove_entry");
+        assertThat(reading).contains("search_foods", "day_entries", "targets", "inventory", "cookable_recipes")
+                .doesNotContain("log_food", "remove_entry", "inventory_add", "inventory_take", "inventory_move");
+        assertThat(init.get("instructions").getAsString()).contains("cookable_recipes");
     }
 
     @Test
@@ -131,6 +134,25 @@ class NomdMcpToolsTest extends NomdTestBase {
         call(write, "remove_entry", "{\"entry\":\"" + entryId + "\"}");
         JsonObject after = JsonParser.parseString(call(read, "day_entries", "{\"day\":\"" + DAY + "\"}")).getAsJsonObject();
         assertThat(after.getAsJsonArray("entries").toString()).doesNotContain(entryId);
+    }
+
+    @Test
+    void anAgentReadsTheInventoryAndChangesItAtOnce() {
+        String name = uniqueName("market jam");
+        assertThat(call(write, "inventory_add", "{\"name\": \"" + name + "\", \"amount\": 2, \"place\": \"fridge\"}"))
+                .startsWith("Done: ").contains(name);
+        String listed = call(read, "inventory", "{\"words\": \"" + name + "\"}");
+        assertThat(listed).contains("2 packages");
+        String item = listed.replaceAll("(?s).*- (#\\d+) .*", "$1");
+        call(write, "inventory_move", "{\"item\": \"" + item + "\", \"place\": \"freezer\"}");
+        assertThat(call(read, "inventory", "{\"place\": \"freezer\"}")).contains(name);
+        call(write, "inventory_take", "{\"item\": \"" + item + "\", \"reason\": \"ran_out\"}");
+        assertThat(call(read, "inventory", "{\"words\": \"" + name + "\"}")).doesNotContain(name);
+        assertThat(call(write, "inventory_take", "{\"item\": \"" + item + "\", \"reason\": \"eaten\"}"))
+                .startsWith("Nothing was changed: ");
+        JsonObject denied = rpc(read, "tools/call", JsonParser.parseString(
+                "{\"name\":\"inventory_take\",\"arguments\":{\"item\":\"" + item + "\",\"reason\":\"eaten\"}}").getAsJsonObject());
+        assertThat(denied.has("error")).isTrue();
     }
 
     @Test

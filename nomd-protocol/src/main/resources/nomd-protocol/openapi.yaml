@@ -82,7 +82,39 @@ paths:
         "200":
           description: OK
           content:
-            application/json: {schema: {$ref: "#/components/schemas/TextAnswer"}}
+            application/json: {schema: {$ref: "#/components/schemas/ChatAnswer"}}
+        default: {$ref: "#/components/responses/Error"}
+  /assistant/eat:
+    post:
+      tags: [Assistant]
+      summary: "What should I eat? The model's suggestions of the food at home, for a day; nothing is logged"
+      security: [{bearer: [write]}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/EatRequest"}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/EatAnswer"}}
+        default: {$ref: "#/components/responses/Error"}
+  /assistant/cook:
+    post:
+      tags: [Assistant]
+      summary: "What can I cook? The user's recipes the model picks for the food at home, with what covers what is missing"
+      security: [{bearer: [write]}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/CookRequest"}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/CookAnswer"}}
         default: {$ref: "#/components/responses/Error"}
   /assistant/cookware:
     post:
@@ -443,6 +475,33 @@ paths:
           description: OK
           content:
             application/json: {schema: {type: array, items: {$ref: "#/components/schemas/FoodSummary"}}}
+        default: {$ref: "#/components/responses/Error"}
+  /inventory/proposals:
+    post:
+      tags: [Inventory]
+      summary: "Does the changes of the inventory the model proposed and the user confirmed, all of them or none; the lots after it"
+      security: [{bearer: [write]}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/StockProposals"}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {type: array, items: {$ref: "#/components/schemas/StockItem"}}}
+        default: {$ref: "#/components/responses/Error"}
+  /inventory/cookable:
+    get:
+      tags: [Inventory]
+      summary: "The user's recipes that use food at home, with what is missing, the best match first"
+      security: [{bearer: [read]}]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/RecipeMatches"}}
         default: {$ref: "#/components/responses/Error"}
   /inventory/used-up:
     get:
@@ -3235,12 +3294,20 @@ components:
       $ref: "schemas/BundleChange.schema.json"
     Catalog:
       $ref: "schemas/Catalog.schema.json"
+    ChatAnswer:
+      $ref: "schemas/ChatAnswer.schema.json"
     ChatMessage:
       $ref: "schemas/ChatMessage.schema.json"
     ChatRequest:
       $ref: "schemas/ChatRequest.schema.json"
     Choice:
       $ref: "schemas/Choice.schema.json"
+    CookAnswer:
+      $ref: "schemas/CookAnswer.schema.json"
+    CookIdea:
+      $ref: "schemas/CookIdea.schema.json"
+    CookRequest:
+      $ref: "schemas/CookRequest.schema.json"
     Cookware:
       $ref: "schemas/Cookware.schema.json"
     CookwareAnswer:
@@ -3277,6 +3344,10 @@ components:
       $ref: "schemas/Done.schema.json"
     DuplicateInput:
       $ref: "schemas/DuplicateInput.schema.json"
+    EatAnswer:
+      $ref: "schemas/EatAnswer.schema.json"
+    EatRequest:
+      $ref: "schemas/EatRequest.schema.json"
     EnergyEstimate:
       $ref: "schemas/EnergyEstimate.schema.json"
     EntryArrange:
@@ -3377,8 +3448,12 @@ components:
       $ref: "schemas/LogRequest.schema.json"
     MacroTarget:
       $ref: "schemas/MacroTarget.schema.json"
+    MealFood:
+      $ref: "schemas/MealFood.schema.json"
     MealGroup:
       $ref: "schemas/MealGroup.schema.json"
+    MealIdea:
+      $ref: "schemas/MealIdea.schema.json"
     MealSkip:
       $ref: "schemas/MealSkip.schema.json"
     Metric:
@@ -3457,12 +3532,20 @@ components:
       $ref: "schemas/RecipeChat.schema.json"
     RecipeChatMessage:
       $ref: "schemas/RecipeChatMessage.schema.json"
+    RecipeCover:
+      $ref: "schemas/RecipeCover.schema.json"
     RecipeDraft:
       $ref: "schemas/RecipeDraft.schema.json"
     RecipeDraftInput:
       $ref: "schemas/RecipeDraftInput.schema.json"
     RecipeInput:
       $ref: "schemas/RecipeInput.schema.json"
+    RecipeMatch:
+      $ref: "schemas/RecipeMatch.schema.json"
+    RecipeMatches:
+      $ref: "schemas/RecipeMatches.schema.json"
+    RecipeNeed:
+      $ref: "schemas/RecipeNeed.schema.json"
     RecipePreview:
       $ref: "schemas/RecipePreview.schema.json"
     RecipeRequest:
@@ -3537,10 +3620,22 @@ components:
       $ref: "schemas/StockPlaceInput.schema.json"
     StockPlaceOrder:
       $ref: "schemas/StockPlaceOrder.schema.json"
+    StockProposal:
+      $ref: "schemas/StockProposal.schema.json"
+    StockProposalInput:
+      $ref: "schemas/StockProposalInput.schema.json"
+    StockProposalKind:
+      $ref: "schemas/StockProposalKind.schema.json"
+    StockProposals:
+      $ref: "schemas/StockProposals.schema.json"
     StockPut:
       $ref: "schemas/StockPut.schema.json"
     StockSettings:
       $ref: "schemas/StockSettings.schema.json"
+    StockState:
+      $ref: "schemas/StockState.schema.json"
+    StockTakeReason:
+      $ref: "schemas/StockTakeReason.schema.json"
     StockUnit:
       $ref: "schemas/StockUnit.schema.json"
     Storage:

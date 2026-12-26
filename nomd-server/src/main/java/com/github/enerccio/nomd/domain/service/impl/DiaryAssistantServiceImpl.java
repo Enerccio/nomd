@@ -1,5 +1,13 @@
 package com.github.enerccio.nomd.domain.service.impl;
 
+import com.github.enerccio.nomd.domain.service.StatisticsService;
+import com.github.enerccio.nomd.domain.service.StockAdvisorService;
+import com.github.enerccio.nomd.domain.model.StockProposal;
+import com.github.enerccio.nomd.domain.collections.StockState;
+import com.github.enerccio.nomd.domain.assistant.CookTools;
+import com.github.enerccio.nomd.domain.assistant.MealTools;
+import com.github.enerccio.nomd.domain.assistant.InventoryChangeTools;
+import com.github.enerccio.nomd.domain.assistant.InventoryTools;
 import java.util.Arrays;
 import java.util.Collections;
 import com.github.enerccio.nomd.domain.assistant.KeepTools;
@@ -234,6 +242,12 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
     private BatchService batchService;
 
     @Autowired
+    private StockAdvisorService stockAdvisorService;
+
+    @Autowired
+    private StatisticsService statisticsService;
+
+    @Autowired
     private RecipeChatService recipeChatService;
 
     @Autowired
@@ -303,6 +317,18 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
     public String reviewPromptSource() throws Exception {
         String own = setting().getReviewPrompt();
         return own == null || own.isBlank() ? DiaryPrompts.REVIEW : own;
+    }
+
+    @Override
+    public String mealsPromptSource() throws Exception {
+        String own = setting().getMealsPrompt();
+        return own == null || own.isBlank() ? DiaryPrompts.MEALS : own;
+    }
+
+    @Override
+    public String cookingPromptSource() throws Exception {
+        String own = setting().getCookingPrompt();
+        return own == null || own.isBlank() ? DiaryPrompts.COOKING : own;
     }
 
     @Override
@@ -396,7 +422,7 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
         List<LLMChatMessage> payload = new ArrayList<>();
         payload.add(LLMChatMessage.of(LLMRole.SYSTEM, render(systemPromptSource(), data)));
         payload.add(LLMChatMessage.of(LLMRole.USER, render(evaluationPromptSource(), data) + opinionText(day)));
-        String answer = converse(ai, payload, diaryTools(selection), progress, cancelled);
+        String answer = converse(ai, payload, diaryTools(selection).and(inventoryTools()), progress, cancelled);
         diaryDayService.setAiNote(day, answer);
         return answer;
     }
@@ -422,7 +448,7 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
 
     @Override
     @NoTx
-    public String chat(AI ai, LocalDate day, List<Selected> selection, List<LLMChatMessage> conversation,
+    public ChatAnswer chat(AI ai, LocalDate day, List<Selected> selection, List<LLMChatMessage> conversation,
                        Progress progress, BooleanSupplier cancelled) throws Exception {
         if (ai == null) {
             throw new IllegalArgumentException("The chat needs a model");
@@ -444,7 +470,427 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
         List<LLMChatMessage> payload = new ArrayList<>();
         payload.add(LLMChatMessage.of(LLMRole.SYSTEM, render(systemPromptSource(), data(day, selection))));
         payload.addAll(recent);
-        return converse(ai, payload, diaryTools(selection), progress, cancelled);
+        payload.getFirst().setContent(payload.getFirst().getContent() + "\n" + DiaryPrompts.INVENTORY_CHANGES);
+        InventoryChanges changes = new InventoryChanges(false);
+        String text = converse(ai, payload, diaryTools(selection).and(inventoryTools()).and(bound(changes)), progress,
+                cancelled);
+        return new ChatAnswer(text, List.copyOf(changes.proposed));
+    }
+
+    // --- the inventory ---
+
+    @Override
+    @NoTx
+    public FunctionSet inventoryTools() {
+        return inferenceServices.getFunctionRegistry().bind(InventoryTools.class, new InventoryLookups());
+    }
+
+    @Override
+    @NoTx
+    public FunctionSet inventoryChangeTools() {
+        return bound(new InventoryChanges(true));
+    }
+
+    private FunctionSet bound(InventoryChanges changes) {
+        return inferenceServices.getFunctionRegistry().bind(InventoryChangeTools.class, changes);
+    }
+
+    private final class InventoryLookups implements InventoryTools {
+
+        private final Tools lookups = new Tools(List.of());
+
+        @Override
+        public void inventory(FunctionContinuation continuation, String part, String place, String words) {
+            lookups.run(continuation, "inventory", () -> {
+                StockAdvisorService.Part asked;
+                try {
+                    asked = StringUtils.isBlank(part) ? null
+                            : StockAdvisorService.Part.valueOf(part.strip().toUpperCase(Locale.ROOT));
+                } catch (IllegalArgumentException e) {
+                    throw new IllegalArgumentException("the part is all, expiring, waiting, leftovers or used_up");
+                }
+                return stockAdvisorService.inventoryText(new StockAdvisorService.Query(asked, place, words),
+                        stockService.today(), false);
+            });
+        }
+
+        @Override
+        public void cookableRecipes(FunctionContinuation continuation, Integer limit) {
+            lookups.run(continuation, "cookable_recipes", () -> {
+                LocalDate today = stockService.today();
+                String nothing = stockAdvisorService.stateText(stockAdvisorService.state(today));
+                return nothing != null ? nothing : stockAdvisorService.cookableText(stockAdvisorService.cookable(today),
+                        limit == null || limit <= 0 ? 10 : Math.min(limit, 40));
+            });
+        }
+    }
+
+    /** Changes of the inventory: done at once for an agent, else only proposed. */
+    private final class InventoryChanges implements InventoryChangeTools {
+
+        private final boolean atOnce;
+        private final List<StockProposal> proposed = new ArrayList<>();
+
+        InventoryChanges(boolean atOnce) {
+            this.atOnce = atOnce;
+        }
+
+        private void change(FunctionContinuation continuation, String name, Callable<StockProposal> change) {
+            try {
+                StockProposal proposal = change.call();
+                if (atOnce) {
+                    stockAdvisorService.apply(List.of(proposal));
+                    continuation.complete("Done: " + stockAdvisorService.proposalText(proposal) + ".");
+                } else {
+                    proposed.add(proposal);
+                    continuation.complete("Proposed, not done yet, the user confirms it below your answer: "
+                            + stockAdvisorService.proposalText(proposal) + ".");
+                }
+            } catch (IllegalArgumentException e) {
+                continuation.complete("Nothing was " + (atOnce ? "changed" : "proposed") + ": " + e.getMessage());
+            } catch (Exception e) {
+                log.warn("{} failed", name, e);
+                continuation.fail(e);
+            }
+        }
+
+        @Override
+        public void inventoryAdd(FunctionContinuation continuation, String food, String name, Double amount, String unit,
+                                 Double packageGrams, String place, String until, String dateKind) {
+            change(continuation, "inventory_add", () -> {
+                Food found = StringUtils.isBlank(food) ? null : lookUp(food);
+                if (found == null && !StringUtils.isBlank(food)) {
+                    throw new IllegalArgumentException("there is no food " + food);
+                }
+                return stockAdvisorService.proposeAdd(found, name, amount, unit, packageGrams, place, until, dateKind);
+            });
+        }
+
+        @Override
+        public void inventoryTake(FunctionContinuation continuation, String item, String reason, Double amount) {
+            change(continuation, "inventory_take", () -> stockAdvisorService.proposeTake(item, amount, reason));
+        }
+
+        @Override
+        public void inventoryMove(FunctionContinuation continuation, String item, String place, Double amount,
+                                  Boolean frozen, String until, String dateKind) {
+            change(continuation, "inventory_move", () -> stockAdvisorService.proposeMove(item, place, amount, frozen, until,
+                    dateKind));
+        }
+    }
+
+    // --- what to eat and what to cook ---
+
+    /** How many days back what the user usually eats and the gaps look. */
+    private static final int USUAL_MEALS_DAYS = 28;
+    private static final int GAP_DAYS = 7;
+    private static final int GAPS = 8;
+    private static final int MAX_IDEAS = 6;
+    /** How many of the recipes the model picks from. */
+    private static final int COOKABLE = 30;
+
+    private static String wishText(String wish) {
+        return StringUtils.isBlank(wish) ? "" : " I would like: " + StringUtils.left(wish.strip(), MAX_WISH);
+    }
+
+    private String gapsText(LocalDate today) throws Exception {
+        StatisticsService.Gaps gaps = statisticsService.gaps(today, GAP_DAYS);
+        if (gaps.finishedDays() < StatisticsService.GAP_MIN_DAYS) {
+            return "Not known: too few finished days in the last week.";
+        }
+        List<String> lines = new ArrayList<>();
+        for (StatisticsService.Gap gap : gaps.gaps().subList(0, Math.min(GAPS, gaps.gaps().size()))) {
+            lines.add(name(gap.nutrient()) + " " + num(gap.average()) + " of " + num(gap.minimum()) + " "
+                    + gap.nutrient().getUnit().getSymbol());
+        }
+        return lines.isEmpty() ? "None." : "On average over the last week: " + String.join(", ", lines) + ".";
+    }
+
+    @Override
+    @NoTx
+    public MealsAnswer suggestMeals(AI ai, LocalDate day, String wish, List<String> without, Progress progress,
+                                    BooleanSupplier cancelled) throws Exception {
+        LocalDate today = stockService.today();
+        LocalDate asked = day == null || day.isBefore(today) ? today : day;
+        double burned = exerciseService.findDays(asked, asked).stream().mapToDouble(Exercise::getEnergy).sum();
+        Double budget = diaryDayService.budget(asked, burned, energyProfileService.profile());
+        Double left = budget == null ? null
+                : budget - diaryEntryService.totals(asked, asked).getOrDefault(Nutrient.ENERGY, 0.0);
+        StockState state = stockAdvisorService.state(asked);
+        if (state != StockState.FOOD) {
+            return new MealsAnswer(state, null, List.of(), left);
+        }
+        if (ai == null) {
+            throw new IllegalArgumentException("The suggestions need a model");
+        }
+        DiaryTemplateData data = data(asked, List.of());
+        data.setInventory(stockAdvisorService.inventoryText(StockAdvisorService.Query.EVERYTHING, asked, true));
+        data.setNutrientGaps(gapsText(today));
+        data.setUsualMeals(usualMealsText(today.minusDays(USUAL_MEALS_DAYS), today.minusDays(1)));
+        List<LLMChatMessage> payload = new ArrayList<>();
+        payload.add(LLMChatMessage.of(LLMRole.SYSTEM, render(mealsPromptSource(), data)));
+        payload.add(LLMChatMessage.of(LLMRole.USER, "What should I eat?" + wishText(wish)
+                + (without == null || without.isEmpty() ? "" : "\nI have seen these and want something else: "
+                + String.join("; ", without))));
+        MealToolsImpl tools = new MealToolsImpl(asked, left);
+        String text = converse(ai, payload, inferenceServices.getFunctionRegistry().bind(MealTools.class, tools), progress,
+                cancelled);
+        return new MealsAnswer(state, text, tools.ideas, left);
+    }
+
+    private final class MealToolsImpl implements MealTools {
+
+        private final Tools lookups = new Tools(List.of());
+        private final LocalDate day;
+        private final Double left;
+        private List<MealIdea> ideas = List.of();
+
+        MealToolsImpl(LocalDate day, Double left) {
+            this.day = day;
+            this.left = left;
+        }
+
+        @Override
+        public void food(FunctionContinuation continuation, String id) {
+            lookups.food(continuation, id);
+        }
+
+        @Override
+        public void suggestMeals(FunctionContinuation continuation, List<MealRequest> meals) {
+            lookups.run(continuation, "suggest_meals", () -> suggest(meals == null ? List.of() : meals));
+        }
+
+        private String suggest(List<MealRequest> requests) throws Exception {
+            List<MealGroup> groups = setting().getMealGroups();
+            List<MealIdea> made = new ArrayList<>();
+            List<String> errors = new ArrayList<>();
+            for (MealRequest request : requests) {
+                String title = StringUtils.isBlank(request.title()) ? "Suggestion " + (made.size() + 1)
+                        : request.title().strip();
+                try {
+                    List<MealFood> foods = new ArrayList<>();
+                    for (MealTools.FoodRequest food : request.foods() == null ? List.<MealTools.FoodRequest>of() : request.foods()) {
+                        foods.add(mealFood(food));
+                    }
+                    if (foods.isEmpty()) {
+                        throw new IllegalArgumentException("it has no food");
+                    }
+                    made.add(new MealIdea(title, blankToNull(request.why()), MealGroup.resolve(groups, request.meal()),
+                            List.copyOf(foods)));
+                } catch (IllegalArgumentException e) {
+                    errors.add("\"" + title + "\": " + e.getMessage());
+                }
+            }
+            if (!errors.isEmpty()) {
+                return "Nothing was shown, correct these and give all the suggestions again.\n" + String.join("\n", errors);
+            }
+            ideas = List.copyOf(made.subList(0, Math.min(MAX_IDEAS, made.size())));
+            if (ideas.isEmpty()) {
+                return "No suggestions are shown now.";
+            }
+            StringBuilder text = new StringBuilder("Shown to the user:\n");
+            for (MealIdea idea : ideas) {
+                Map<Nutrient, Double> sum = new EnumMap<>(Nutrient.class);
+                idea.entries().forEach(entry -> entry.values().forEach((nutrient, value) ->
+                        sum.merge(nutrient, value, Double::sum)));
+                text.append("- ").append(idea.title()).append(": ").append(macros(sum));
+                if (left != null) {
+                    double after = left - idea.value(Nutrient.ENERGY);
+                    text.append("; ").append(after >= 0 ? kcal(after) + " of the budget left after it"
+                            : "goes " + kcal(-after) + " OVER the day's budget: make it smaller, or say so");
+                }
+                for (MealFood food : idea.foods()) {
+                    if (food.past()) {
+                        text.append("; ").append(food.entry().food().getName())
+                                .append(" is past its best before: say so");
+                    }
+                }
+                text.append('\n');
+            }
+            return text.toString();
+        }
+
+        /** The food of a suggestion, which has to be at home, and enough of it. */
+        private MealFood mealFood(MealTools.FoodRequest request) throws Exception {
+            Food asked = lookUp(request.food());
+            if (asked == null) {
+                throw new IllegalArgumentException("there is no food " + request.food());
+            }
+            if (asked.isRecipe()) {
+                Batch stored = stockAdvisorService.leftover(asked, day);
+                if (stored == null) {
+                    throw new IllegalArgumentException(asked.getName() + " is not stored at home (or past its day)");
+                }
+                double grams = amountOf(request, null, asked);
+                Double there = batchService.remaining(stored);
+                enough(asked, grams, there);
+                return new MealFood(proposed(asked, grams, null, null), null, stored, stored.getUseBy(), false);
+            }
+            List<StockService.Lot> lots = stockAdvisorService.edible(asked, day);
+            if (lots.isEmpty()) {
+                throw new IllegalArgumentException(asked.getName() + " is not in the inventory, or spoiled");
+            }
+            StockService.Lot first = lots.getFirst();
+            // the food as the inventory has it: the user's version of a database's one
+            Food food = first.item().getFood();
+            Double one = first.item().isStaple() || first.item().getUnit() == StockUnit.GRAMS ? null
+                    : StockService.measureOfOne(first.item());
+            double amount = amountOf(request, one, food);
+            Double there = 0.0;
+            for (StockService.Lot lot : lots) {
+                Double measure = lot.measure();
+                there = there == null || measure == null ? null : Double.valueOf(there + measure);
+            }
+            enough(food, amount, there);
+            LocalDate until = first.item().getUntil();
+            return new MealFood(proposed(food, amount, one != null && request.packages() != null ? request.packages() : null,
+                    one), first, null, until, first.item().isPast(day));
+        }
+
+        private double amountOf(MealTools.FoodRequest request, Double one, Food food) {
+            Double amount = request.packages() != null && request.packages() > 0 && one != null ? Double.valueOf(
+                    request.packages() * one) : request.grams();
+            if (amount == null || !(amount > 0)) {
+                throw new IllegalArgumentException("give the grams of " + food.getName() + (one == null
+                        ? " (it is not counted in packages of a known size)" : ", or its packages"));
+            }
+            return Math.round(amount * 10) / 10.0;
+        }
+
+        private void enough(Food food, double amount, Double there) {
+            // a little more than the rounded number the model read is all of it
+            if (there != null && amount > there * 1.02 + 0.5) {
+                throw new IllegalArgumentException("there is only " + num(there) + " " + (food.isPerUnit() ? unitOf(food)
+                        : "g") + " of " + food.getName());
+            }
+        }
+
+        private Proposed proposed(Food food, double amount, Double packages, Double one) throws Exception {
+            Amounts.Resolved resolved = Amounts.resolve(food, amount, null);
+            Map<Nutrient, Double> values = new EnumMap<>(Nutrient.class);
+            foodService.getNutrients(food).forEach((nutrient, value) -> values.put(nutrient, value * resolved.factor()));
+            java.text.NumberFormat format = java.text.NumberFormat.getNumberInstance(loc.getLocale());
+            format.setMaximumFractionDigits(1);
+            String unit = " " + (food.isPerUnit() ? unitOf(food) : "g");
+            String all = format.format(amount) + unit;
+            java.text.NumberFormat count = java.text.NumberFormat.getNumberInstance(loc.getLocale());
+            count.setMaximumFractionDigits(2);
+            String text = packages == null ? all : count.format(packages) + " × " + format.format(one) + unit
+                    + (packages == 1 ? "" : " (" + all + ")");
+            return new Proposed(food, amount, null, text, resolved.grams(), values, null);
+        }
+    }
+
+    @Override
+    @NoTx
+    public CookAnswer suggestCooking(AI ai, String wish, Progress progress, BooleanSupplier cancelled) throws Exception {
+        LocalDate today = stockService.today();
+        StockState state = stockAdvisorService.state(today);
+        List<StockAdvisorService.RecipeMatch> matches = state != StockState.FOOD ? List.of()
+                : stockAdvisorService.cookable(today);
+        if (matches.isEmpty()) {
+            return new CookAnswer(state, null, List.of());
+        }
+        if (ai == null) {
+            throw new IllegalArgumentException("The suggestions need a model");
+        }
+        DiaryTemplateData data = data(today, List.of());
+        data.setInventory(stockAdvisorService.inventoryText(StockAdvisorService.Query.EVERYTHING, today, false));
+        data.setCookable(stockAdvisorService.cookableText(matches, COOKABLE));
+        List<LLMChatMessage> payload = new ArrayList<>();
+        payload.add(LLMChatMessage.of(LLMRole.SYSTEM, render(cookingPromptSource(), data)));
+        payload.add(LLMChatMessage.of(LLMRole.USER, "What can I cook?" + wishText(wish)));
+        CookToolsImpl tools = new CookToolsImpl(matches, today);
+        String text = converse(ai, payload, inferenceServices.getFunctionRegistry().bind(CookTools.class, tools), progress,
+                cancelled);
+        return new CookAnswer(state, text, tools.ideas);
+    }
+
+    private final class CookToolsImpl implements CookTools {
+
+        private final Tools lookups = new Tools(List.of());
+        private final List<StockAdvisorService.RecipeMatch> matches;
+        private final LocalDate day;
+        private List<CookIdea> ideas = List.of();
+
+        CookToolsImpl(List<StockAdvisorService.RecipeMatch> matches, LocalDate day) {
+            this.matches = matches;
+            this.day = day;
+        }
+
+        @Override
+        public void food(FunctionContinuation continuation, String id) {
+            lookups.food(continuation, id);
+        }
+
+        @Override
+        public void pickRecipes(FunctionContinuation continuation, List<CookRequest> recipes) {
+            lookups.run(continuation, "pick_recipes", () -> pick(recipes == null ? List.of() : recipes));
+        }
+
+        private String pick(List<CookRequest> requests) throws Exception {
+            List<CookIdea> made = new ArrayList<>();
+            List<String> errors = new ArrayList<>();
+            for (CookRequest request : requests) {
+                try {
+                    CookIdea idea = idea(request);
+                    if (made.stream().noneMatch(one -> one.match() == idea.match())) {
+                        made.add(idea);
+                    }
+                } catch (IllegalArgumentException e) {
+                    errors.add("Recipe " + request.recipe() + ": " + e.getMessage());
+                }
+            }
+            if (!errors.isEmpty()) {
+                return "Nothing was shown, correct these and give all the recipes again.\n" + String.join("\n", errors);
+            }
+            ideas = List.copyOf(made.subList(0, Math.min(MAX_IDEAS, made.size())));
+            StringBuilder text = new StringBuilder(ideas.isEmpty() ? "No recipes are shown now." : "Shown to the user:\n");
+            for (CookIdea idea : ideas) {
+                List<String> missing = idea.match().ingredients().stream()
+                        .filter(one -> one.have() != StockAdvisorService.Have.HAVE && idea.covers().stream()
+                                .noneMatch(cover -> cover.ingredient() == one.food()))
+                        .map(one -> one.food().getName() + (one.have() == StockAdvisorService.Have.PARTLY ? " (partly there)"
+                                : "")).toList();
+                text.append("- ").append(idea.match().recipe().getName()).append(": ")
+                        .append(missing.isEmpty() ? "nothing is missing" : "still missing " + String.join(", ", missing))
+                        .append('\n');
+            }
+            return text.toString();
+        }
+
+        private CookIdea idea(CookRequest request) throws Exception {
+            Food recipe = lookUp(request.recipe());
+            StockAdvisorService.RecipeMatch match = recipe == null ? null : matches.stream()
+                    .filter(one -> one.recipe().getId().equals(recipe.getId())).findFirst().orElse(null);
+            if (match == null) {
+                throw new IllegalArgumentException("it is not one of the recipes of the list");
+            }
+            List<Cover> covers = new ArrayList<>();
+            for (CoverRequest cover : request.covers() == null ? List.<CoverRequest>of() : request.covers()) {
+                Food ingredient = lookUp(cover.ingredient());
+                StockAdvisorService.Ingredient lacking = ingredient == null ? null : match.ingredients().stream()
+                        .filter(one -> one.food().getId().equals(ingredient.getId())).findFirst().orElse(null);
+                if (lacking == null) {
+                    throw new IllegalArgumentException(cover.ingredient() + " is not one of its ingredients");
+                }
+                if (lacking.have() == StockAdvisorService.Have.HAVE) {
+                    // it is there: nothing to cover
+                    continue;
+                }
+                StockService.Lot lot = StringUtils.isBlank(cover.item()) ? null : stockAdvisorService.lotOf(cover.item());
+                if (lot != null && (lot.item().isSpoiled(day) || lot.isEmpty() || lot.item().isStaple()
+                        && lot.item().getLevel() == com.github.enerccio.nomd.domain.collections.StapleLevel.OUT)) {
+                    throw new IllegalArgumentException(cover.item() + " is spoiled or used up");
+                }
+                boolean guess = "same_kind".equalsIgnoreCase(StringUtils.strip(cover.kind()));
+                if (guess && lot == null) {
+                    throw new IllegalArgumentException("same_kind names the item at home it is");
+                }
+                covers.add(new Cover(lacking.food(), lot, guess, blankToNull(cover.note())));
+            }
+            return new CookIdea(match, blankToNull(request.why()), List.copyOf(covers));
+        }
     }
 
     // --- the review of a period ---
@@ -1832,7 +2278,7 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
         RecipeToolsImpl tools = new RecipeToolsImpl(recipe, draft, images(turns));
         List<LLMChatMessage> payload = new ArrayList<>();
         payload.add(LLMChatMessage.of(LLMRole.SYSTEM, render(DiaryPrompts.RECIPE, data(setting().dayOf(LocalDateTime.now()), List.of()))
-                + "\n\n" + containersText()));
+                + "\n\n" + containersText() + "\n" + DiaryPrompts.INVENTORY_CHANGES));
         // the recipe changes with every turn: it goes with the user's message, and the messages before keep the recipe
         // they were sent with, so that each request starts with the one before and a prompt cache reads it
         String key = RecipeChatService.keyOf(recipe);
@@ -1841,15 +2287,16 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
         for (int i = 0; i < turns.size(); i++) {
             payload.add(withRecipe(turns.get(i), recipes.get(i)));
         }
-        String text = converse(ai, payload, inferenceServices.getFunctionRegistry().bind(RecipeTools.class, tools),
-                progress, cancelled);
+        InventoryChanges changes = new InventoryChanges(false);
+        String text = converse(ai, payload, inferenceServices.getFunctionRegistry().bind(RecipeTools.class, tools)
+                .and(inventoryTools()).and(bound(changes)), progress, cancelled);
         try {
             // kept for the next time the assistant is opened (the page or the app may be gone by then)
             recipeChatService.store(key, turns, recipes, text);
         } catch (Exception e) {
             log.warn("The recipe assistant's conversation was not kept", e);
         }
-        return new RecipeAnswer(text, tools.draft(), tools.photos.created);
+        return new RecipeAnswer(text, tools.draft(), tools.photos.created, List.copyOf(changes.proposed));
     }
 
     /** The recipes the messages were sent with before, to change; none when what is kept can't be read. */
@@ -2226,10 +2673,17 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
     @Override
     @CommonTx
     public List<DiaryEntry> logProposal(LocalDate day, String mealGroup, List<Proposed> proposal) throws Exception {
+        return logProposal(day, mealGroup, proposal, false, null);
+    }
+
+    @Override
+    @CommonTx
+    public List<DiaryEntry> logProposal(LocalDate day, String mealGroup, List<Proposed> proposal, boolean planned,
+                                        String time) throws Exception {
         List<DiaryEntry> logged = new ArrayList<>();
         for (Proposed entry : proposal) {
-            logged.add(diaryEntryService.add(day, entry.food(), entry.amount(), entry.portionKey(), mealGroup, null,
-                    MatchMethod.LLM));
+            logged.add(diaryEntryService.add(day, entry.food(), entry.amount(), entry.portionKey(), mealGroup, time,
+                    MatchMethod.LLM, planned));
         }
         return logged;
     }

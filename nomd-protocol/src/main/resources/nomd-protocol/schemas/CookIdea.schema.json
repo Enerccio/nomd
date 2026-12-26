@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/CookIdea.schema.json",
+  "title": "CookIdea",
+  "description": "A recipe the model picked.",
+  "type": "object",
+  "required": [
+    "recipe",
+    "covers"
+  ],
+  "properties": {
+    "recipe": {
+      "$ref": "RecipeMatch.schema.json"
+    },
+    "why": {
+      "type": "string"
+    },
+    "covers": {
+      "type": "array",
+      "items": {
+        "$ref": "RecipeCover.schema.json"
+      }
+    }
+  }
+}

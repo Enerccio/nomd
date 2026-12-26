@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/RecipeCover.schema.json",
+  "title": "RecipeCover",
+  "description": "What covers an ingredient a recipe lacks, as the model says.",
+  "type": "object",
+  "required": [
+    "food",
+    "ingredient",
+    "guess"
+  ],
+  "properties": {
+    "food": {
+      "type": "string",
+      "description": "The ingredient's id."
+    },
+    "ingredient": {
+      "type": "string",
+      "description": "The ingredient's name."
+    },
+    "item": {
+      "type": "string",
+      "description": "The lot at home: its id; none: do without the ingredient."
+    },
+    "name": {
+      "type": "string",
+      "description": "What that lot is."
+    },
+    "guess": {
+      "type": "boolean",
+      "description": "The model takes it for the same kind of food (its guess); else it is a replacement."
+    },
+    "note": {
+      "type": "string"
+    }
+  }
+}

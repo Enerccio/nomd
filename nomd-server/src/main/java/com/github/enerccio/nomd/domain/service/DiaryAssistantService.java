@@ -13,7 +13,9 @@ import com.github.enerccio.nomd.domain.model.impl.LabReport;
 import com.github.enerccio.nomd.domain.collections.ProductPhoto;
 import com.github.enerccio.nomd.domain.collections.StockDateKind;
 import com.github.enerccio.nomd.domain.model.ProductDraft;
+import com.github.enerccio.nomd.domain.collections.StockState;
 import com.github.enerccio.nomd.domain.model.ReceiptLine;
+import com.github.enerccio.nomd.domain.model.StockProposal;
 import com.github.enerccio.nomd.domain.model.impl.Food;
 import com.github.enerccio.nomd.domain.model.impl.StockItem;
 import com.github.enerccio.nomd.domain.model.impl.RecipeIngredient;
@@ -284,6 +286,93 @@ public interface DiaryAssistantService {
     FryingEstimate estimateFrying(AI ai, RecipeDraft draft, FryingDraft frying, LLMChatMessage message, Progress progress,
                                   BooleanSupplier cancelled) throws Exception;
 
+    /** The prompt of "What should I eat?" as the user set it, else the built-in one (not rendered). */
+    String mealsPromptSource() throws Exception;
+
+    /** The prompt of "What can I cook?" as the user set it, else the built-in one (not rendered). */
+    String cookingPromptSource() throws Exception;
+
+    /**
+     * A food of a suggestion: what would be logged, and the lot or the stored recipe it comes from.
+     *
+     * @param lot      the one that ends soonest, {@code null} for a stored recipe
+     * @param leftover the stored recipe, {@code null} for food of the inventory
+     * @param until    the day that lot or recipe ends, {@code null} without one
+     * @param past     whether that day is past on the day of the suggestion (its best before: what is past its use by is
+     *                 never suggested)
+     */
+    record MealFood(Proposed entry, StockService.Lot lot, Batch leftover, LocalDate until, boolean past) {
+    }
+
+    /** A suggestion of what to eat; {@code mealGroup} is the key of a group of the diary, {@code null} for none. */
+    record MealIdea(String title, String why, String mealGroup, List<MealFood> foods) {
+
+        /** What all of it gives of the nutrient. */
+        public double value(Nutrient nutrient) {
+            return foods.stream().mapToDouble(food -> food.entry().value(nutrient)).sum();
+        }
+
+        /** The entries to log. */
+        public List<Proposed> entries() {
+            return foods.stream().map(MealFood::entry).toList();
+        }
+    }
+
+    /**
+     * The answer to "What should I eat?".
+     *
+     * @param state what is at home; without food the model is not asked, and there is no text
+     * @param left  the calories left of the day's budget with its plan, {@code null} without a budget
+     */
+    record MealsAnswer(StockState state, String text, List<MealIdea> ideas, Double left) {
+    }
+
+    /** The most words of a wish, in characters. */
+    int MAX_WISH = 500;
+
+    /**
+     * What to eat of the food at home on a day (a past one: today): the model gets the inventory, the day with what is left
+     * of its budget, the nutrients that run low and what the user usually eats, and suggests meals of food that is there, whose
+     * values nomd computes. Nothing is logged. Waits for the answer.
+     *
+     * @param wish    what the user would like, {@code null} for nothing
+     * @param without the titles of suggestions the user has seen and does not want again
+     */
+    MealsAnswer suggestMeals(AI ai, LocalDate day, String wish, List<String> without, Progress progress,
+                             BooleanSupplier cancelled) throws Exception;
+
+    /**
+     * What covers an ingredient a recipe lacks.
+     *
+     * @param item  the lot at home, {@code null} when the dish does without it
+     * @param guess the model takes it for the same kind of food; else it is a replacement
+     */
+    record Cover(Food ingredient, StockService.Lot item, boolean guess, String note) {
+    }
+
+    /** A recipe the model picked, as it matches the stock. */
+    record CookIdea(StockAdvisorService.RecipeMatch match, String why, List<Cover> covers) {
+    }
+
+    /** The answer to "What can I cook?"; without food at home, or a recipe that uses any, the model is not asked. */
+    record CookAnswer(StockState state, String text, List<CookIdea> ideas) {
+    }
+
+    /**
+     * Picks of the user's recipes that match the food at home ({@link StockAdvisorService#cookable}) those to cook, with
+     * what covers their missing ingredients. Nothing is changed. Waits for the answer.
+     */
+    CookAnswer suggestCooking(AI ai, String wish, Progress progress, BooleanSupplier cancelled) throws Exception;
+
+    /** The tools that read the inventory ({@link com.github.enerccio.nomd.domain.assistant.InventoryTools}), for an agent. */
+    com.github.enerccio.llm.commons.domain.service.function.FunctionSet inventoryTools();
+
+    /**
+     * The tools that change the inventory ({@link com.github.enerccio.nomd.domain.assistant.InventoryChangeTools}) at once,
+     * for an agent whose user confirms its calls.
+     */
+    com.github.enerccio.llm.commons.domain.service.function.FunctionSet inventoryChangeTools();
+
     /** The model's answer to a search of the user's foods and the foods it shows, in its order. */
     record FindAnswer(String text, List<Food> foods) {
     }
@@ -320,8 +409,11 @@ public interface DiaryAssistantService {
     record RecipeDraft(String name, List<RecipeIngredient> ingredients, Double cookedWeight, List<Portion> portions) {
     }
 
-    /** The recipe assistant's answer to a turn: its text, the recipe as the tools left it and the foods it created. */
-    record RecipeAnswer(String text, RecipeDraft draft, List<Food> created) {
+    /**
+     * The recipe assistant's answer to a turn: its text, the recipe as the tools left it, the foods it created and the
+     * changes of the inventory it proposes.
+     */
+    record RecipeAnswer(String text, RecipeDraft draft, List<Food> created, List<StockProposal> changes) {
     }
 
     /**
@@ -385,17 +477,31 @@ public interface DiaryAssistantService {
     /** Logs the accepted proposal on the day in the group ({@code null}: Other), matched by the language model. */
     List<DiaryEntry> logProposal(LocalDate day, String mealGroup, List<Proposed> proposal) throws Exception;
 
+    /**
+     * As {@link #logProposal(LocalDate, String, List)}, planned or eaten.
+     *
+     * @param time {@code HH:mm}, {@code null} for none
+     */
+    List<DiaryEntry> logProposal(LocalDate day, String mealGroup, List<Proposed> proposal, boolean planned, String time)
+            throws Exception;
+
+    /** The answer of the chat, and the changes of the inventory it proposes. */
+    record ChatAnswer(String text, List<StockProposal> changes) {
+    }
+
     /** How many of the last messages of a chat are sent with a question. */
     int MAX_CHAT_HISTORY = 20;
 
     /**
      * Answers the last question of a chat about the diary: the system prompt of the day and the rows selected, then the
      * last {@link #MAX_CHAT_HISTORY} messages of the conversation (user and assistant, the last one the question), the
-     * tools offered as for {@link #evaluate}. Waits for the answer (call it off the page's thread); nothing is kept.
+     * tools offered as for {@link #evaluate}, and those that propose changes of the inventory. Waits for the answer (call
+     * it off the page's thread); nothing is kept or changed: the user confirms the changes
+     * ({@link StockAdvisorService#apply}).
      *
      * @throws java.util.concurrent.CancellationException when it was cancelled
      */
-    String chat(AI ai, LocalDate day, List<Selected> selection, List<LLMChatMessage> conversation, Progress progress,
+    ChatAnswer chat(AI ai, LocalDate day, List<Selected> selection, List<LLMChatMessage> conversation, Progress progress,
                 BooleanSupplier cancelled) throws Exception;
 
     /** A tool call as the user is shown it: "food 260411", "week 2026-11-17". */
