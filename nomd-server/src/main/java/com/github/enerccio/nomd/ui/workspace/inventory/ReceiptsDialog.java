@@ -107,6 +107,8 @@ public class ReceiptsDialog extends Dialog {
         upload.setAcceptedFileExtensions(".pdf", ".jpg", ".jpeg", ".png", ".webp", ".gif");
         upload.setUploadButton(new Button(loc.getValue(NM_L.LABEL_ADD_PHOTOS_OR_PDF), VaadinIcon.UPLOAD.create()));
         upload.addClassName(NomdCssStyles.DIARY_PHOTO_UPLOAD);
+        // the parts of a long receipt arrive in the order they were picked in
+        upload.getElement().setProperty("maxConcurrentUploads", 1);
         JavascriptLibrary.forwardPastedImages(getElement(), upload.getElement());
         picked.addClassName(NomdCssStyles.STOCK_ROWS);
         read.setText(loc.getValue(NM_L.LABEL_READ_RECEIPT));
@@ -145,7 +147,17 @@ public class ReceiptsDialog extends Dialog {
             remove.addThemeVariants(ButtonVariant.LUMO_ICON, ButtonVariant.LUMO_TERTIARY);
             remove.setTooltipText(loc.getValue(L.LABEL_REMOVE));
             remove.setAriaLabel(loc.getValue(L.LABEL_REMOVE));
-            Div row = new Div(new Span((i + 1) + ". " + file.name()), remove);
+            int index = i;
+            Button up = new Button(VaadinIcon.ARROW_UP.create(), e -> {
+                files.remove(file);
+                files.add(index - 1, file);
+                showPicked();
+            });
+            up.addThemeVariants(ButtonVariant.LUMO_ICON, ButtonVariant.LUMO_TERTIARY);
+            up.setTooltipText(loc.getValue(L.LABEL_MOVE_UP));
+            up.setAriaLabel(loc.getValue(L.LABEL_MOVE_UP));
+            up.setVisible(index > 0);
+            Div row = new Div(new Span((i + 1) + ". " + file.name()), up, remove);
             row.addClassName(NomdCssStyles.STOCK_ROW);
             picked.add(row);
         }
