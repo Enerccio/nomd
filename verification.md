@@ -235,3 +235,4 @@ is unverified, whatever wrote it.
 | `228b92b` |  | `claude-opus-5-6` | yes (auto) |
 | `a3944d2` |  | `claude-opus-5-6` | yes (auto) |
 | `6584b6c` |  | `claude-opus-5-6` | yes (auto) |
+| `a309c68` |  | `claude-opus-5-6` | yes (auto) |

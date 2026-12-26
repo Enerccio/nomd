@@ -174,6 +174,8 @@ The tab **Inventory** is the [inventory](../inventory.md) of the web: your food 
 
 [What should I eat?](../inventory.md#what-should-i-eat) and [What can I cook?](../inventory.md#what-can-i-cook) are above the list. They need the server.
 
+A recipe's page in **Foods** has the section **At home** with **Cooked**, as in the web: see [Cooking](../inventory.md#cooking). It needs the server too.
+
 ### Shopping
 
 **Shopping** keeps the camera open: point it at one product after another. Each barcode adds a package with a buzz and shows the name; the same product again counts
@@ -200,7 +202,7 @@ your photos, a long receipt part by part, or a PDF from your files. The arrows p
 
 - **No connection?** The receipt is kept under **Only on this phone** and sent by itself when the server can be reached. If the server refuses it, the reason is there, and you can try again or delete it.
 - Tap a receipt to check it: tap a line to change it, the circle before it to leave it out, then **Add to the inventory**.
-- The menu at the top reads it again, removes its photos or deletes it. **Remembered texts** is in the list of receipts.
+- The menu at the top reads it again, removes its photos or deletes it. **Remembered texts** is in the list of receipts, with **What stands for what** under it.
 
 ### Reminders
 

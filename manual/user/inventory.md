@@ -154,7 +154,7 @@ inventory** when you ate it somewhere else.
 - Change the amount, delete the entry or restore it, and the inventory follows.
 - [Planned food](diary/index.md#planned-food) takes nothing until it is eaten.
 - An entry on an earlier day takes only food you had bought by that day.
-- A recipe takes nothing: neither when you cook it nor when you eat it.
+- A recipe takes nothing when you eat it. Its ingredients come off when you [cook](#cooking) it.
 - Food is matched exactly. Raw rice at home is not touched by *cooked rice* from a food database.
 
 When logging takes the last of a food, nomd says so in passing (*Rolled oats: that was the last one.*). There is nothing to answer.
@@ -186,15 +186,45 @@ A click opens the recipe.
 **Let the model pick** chooses the ones worth cooking now, for your wish if you wrote one, and says what could stand in for something missing:
 
 - *replace it with*: another food you have, or doing without it;
-- *perhaps your ...*: food at home that the model takes for the ingredient, such as a shop's own brand. That is its guess, marked as one.
+- *perhaps your ...*: food at home that the model takes for the ingredient, such as a shop's own brand. That is its guess, marked as one. **Remember it** when
+  it is right, and from then on the food [stands for](#what-stands-for-what) the ingredient.
 
-An ingredient counts as being at home only when it is the same food as in the inventory. Food you added under a name alone matches nothing.
-Water is not counted. Cooking takes nothing off the inventory by itself.
+An ingredient counts as being at home when it is the same food as in the inventory, or when you said that another one stands for it. Food you added
+under a name alone matches nothing, so nomd asks about one with a fitting name: *Is it your "Olive oil"?* A click makes it that food. Water is not counted.
+
+## Cooking
+
+The page of each of your recipes has a section **At home**: for as much of it as you say (**the whole recipe**, **½**, **2**, or a number of its portions) it shows
+of each ingredient whether it is **At home**, **Missing**, or how much of it there is.
+
+![What a recipe needs, and what is at home](../images/recipe-at-home.png)
+
+When an ingredient is missing but you do have it, under a name alone or as another food, press **It is at home** and pick it. nomd remembers it.
+
+**Cooked** says that you made the recipe, and takes the food off. First it shows what it takes, ingredient by ingredient and package by package: the opened one first, then
+what ends soonest.
+
+![Cooked: what is taken off the inventory](../images/recipe-cooked.png)
+
+- Change any amount, or empty it to take nothing. What there is too little of never stands in the way.
+- **Something else at home** takes another food for the ingredient. Tick **Remember** if it should always stand for it.
+- A [staple](#adding-food) takes nothing.
+- Food past its **Use by** is not taken, unless you type an amount for it.
+- A recipe used in this one is taken from its [storage](foods/recipes.md#storage) when some is stored, else its ingredients are taken.
+- **Store what is cooked** puts the dish into the recipe's [storage](foods/recipes.md#storage), on top of what is still there. The next time it is ticked as you left it.
+
+The last cookings are listed in the section, each with **Undo**: the food is back in the inventory as it was, and what was stored is taken out again.
+Eating the dish later takes from the storage, never from the ingredients a second time. You can cook a recipe as often as you like.
+
+### What stands for what
+
+**Receipts** has a tab **What stands for what** with the foods you said stand for another one, such as a shop's brand for the *Butter* of a recipe. **Forget** removes one.
+It is used by **Cooked**, by [What can I cook?](#what-can-i-cook) and by the language model.
 
 ## Telling the assistant
 
 The [Diary assistant](diary/chat.md) and the [recipe assistant](foods/recipes.md#the-recipe-assistant) know the inventory too. Ask *what ends this week?*, or tell them what
-happened: *I threw the yogurt away and put the bread into the freezer*. They answer with **Proposed changes of the inventory**: untick what is wrong,
+happened: *I threw the yogurt away and put the bread into the freezer*, or *I cooked a double batch of the pancakes*. They answer with **Proposed changes of the inventory**: untick what is wrong,
 then **Confirm** or **Discard**. Nothing changes before you confirm.
 
 ## Used up

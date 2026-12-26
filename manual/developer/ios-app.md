@@ -122,6 +122,11 @@ screens are in `ReceiptViews.swift`.
 `SuggestionViews.swift` has `EatView`, `CookView` and `ProposedChanges`, the card of the chat and the recipe assistant. `StockProposals.swift` in `NomdClient` keeps the waiting proposals (`adding`: a new one takes the place of
 the one it `replaces`, as `StockProposal.replaces` on the server) and turns them into what is sent back (`input`).
 
+### Cooking
+
+`CookingViews.swift` has `RecipeAtHomeSection` (on a recipe's page), `CookedView`, `AtHomePicker` and `StandInsSection` (under the remembered texts). `CookingDraft.swift` in `NomdClient` is what the user corrects: a row per lot, the foods picked for
+what is missing, which stay when the amount changes, and `input`, what is sent. A `CookedView` keeps one key, so sending again cooks once.
+
 ## Texts: String Catalogs
 
 The app's texts are English literals in SwiftUI (`Text("...")`, `LocalizedStringKey` titles of the helpers (for example the number field's `title:`), else `String(localized: "...")`), and the translations are in **`App/Localizable.xcstrings`** and **`App/InfoPlist.xcstrings`**

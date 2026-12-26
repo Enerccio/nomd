@@ -25,4 +25,6 @@ on 06-users
 run shoot-receipts.mjs
 on 06-users
 run shoot-suggestions.mjs
+on 06-users
+run shoot-cooking.mjs
 echo done

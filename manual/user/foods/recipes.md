@@ -25,7 +25,7 @@ thrown-away one counts as eaten up), and unmarking opens the last storage again.
 
 ## A recipe's view
 
-![A recipe: ingredients, final weight and portions](../../images/recipe-editor.png)
+![A recipe: ingredients, final weight and what of it is at home](../../images/recipe-editor.png)
 
 The top is the same as a food's: **Back**, the title, **Duplicate**, **Save**, and the fields **Name**, **Brand** and **Category**,
 the **Photo** and the **Barcode**. A recipe also has the button **Assistant**, see [below](#the-recipe-assistant). Under them are
@@ -99,6 +99,11 @@ from any ingredient. Untick **Deep fried** and the oil leaves the recipe.
 oil after frying (its sediment), the skimmer and the fried food, and say what you fried and how (*battered fish, two
 batches*). The model knows the recipe and the weights; it fills in both fields and says why in a line under them.
 Check them before saving; you can change them like any field.
+
+### At home
+
+If you keep an [inventory](../inventory.md), this section says which ingredients are at home for as much of the recipe as you want to make, and **Cooked** takes them
+off the inventory and can store the dish. See [Cooking](../inventory.md#cooking).
 
 ### Portions
 

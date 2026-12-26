@@ -6,7 +6,7 @@ repo = os.path.join(root, '..')
 # the state a flow runs on: a chain flow starts from the step before it (bin/chain.txt), the shooting flows as bin/shoot-all.sh says
 state = {'shoot-diary': '06-users', 'shoot-foods': '06-users', 'shoot-inventory': '06-users', 'shoot-settings': '06-users', 'shoot-phone': '06-users',
          'shoot-llm': 'a fresh 06-users, the fake model', 'shoot-receipts': 'a fresh 06-users, the fake model',
-         'shoot-suggestions': 'a fresh 06-users, the fake model'}
+         'shoot-suggestions': 'a fresh 06-users, the fake model', 'shoot-cooking': 'a fresh 06-users'}
 prev = '00-empty'
 for line in open(os.path.join(root, 'bin', 'chain.txt'), encoding='utf-8'):
     if not line.strip() or line.startswith('#'): continue

@@ -65,10 +65,11 @@ Every entity is an `ExtendableEntity`: owner (`userId`), `uuid`, `creation`, `mo
 | `Batch` (`batches`) | recipe, cookware, status (`BatchStatus`: open, finished, discarded) | remaining grams (the net weight at the last weighing), cooked-on day, keep-for days, closed-on day; extended: `weighedAfter` (the highest diary entry id when it was weighed), `place` (`StoragePlace`: fridge, freezer, room), `keepForNote` (the storage assistant's reason). A recipe has at most one open batch, its **storage** (`BatchService.storage`): new entries of the recipe get it (`DiaryEntry.batch`, set by `DiaryEntryServiceImpl.save`), and what is left is `remaining` less the grams of its entries after `weighedAfter` that are not planned (`BatchService.remaining`), so an entry changed or deleted later counts right. The use-by day is the cooked-on day plus the keep-for days; past it the batch is expired, and the diary's search hides the recipe (as one whose last batch was thrown away) |
 | `StockPlace` (`stock_places`, V10) | `kind` (`StoragePlace`), `waiting` (the one *To put away*), `position` | name; see [The inventory](#the-inventory) |
 | `StockItem` (`stock_items`, V10) | `food_id`, `place_id`, `trip_id`, `unit` (`StockUnit`), `status` (`StockStatus`), `barcode`, `untilDay`, `dateKind` (`StockDateKind`) | name, size of one, opened on, days it keeps opened, bought on, frozen on, price and currency, note, the staple's level, the photos (`ProductPhoto` → resource) and what was read from them (`ProductDraft`) |
-| `StockMove` (`stock_moves`, V10) | `item_id`, `entry_id`, `kind` (`StockMoveKind`), `amount` (signed), `day`, `clientKey` (unique per user) | |
+| `Cooking` (`cookings`, V12) | `recipe_id`, `batch_id` (the storage it went into), `day`, `clientKey` (unique per user) | the amount and the portion, the share of the whole recipe, the grams stored, what it took of other recipes' storages (`leftovers`); see [Cooking](#cooking) |
+| `StockMove` (`stock_moves`, V10) | `item_id`, `entry_id`, `cooking_id` (V12), `kind` (`StockMoveKind`), `amount` (signed), `day`, `clientKey` (unique per user) | |
 | `ShoppingTrip` (`shopping_trips`, V10) | `status` (`TripStatus`: open, done) | shop, when it was done |
 | `Receipt` (`receipts`, V11) | `trip_id`, `status` (`ReceiptStatus`: waiting, running, failed, draft, done), `day`, `clientKey` (unique per user) | shop, time, total, discount, currency, the lines (`ReceiptLine`, JSON), what the model said, the error, the files (resources) |
-| `StockLink` (`stock_links`, V11) | `food_id`, `kind` (`RECEIPT`), `shop` and `text` (normalized) | the text as printed, the size of one package; see [Receipts](#receipts) |
+| `StockLink` (`stock_links`, V11) | `food_id`, `kind` (`StockLinkKind`), `shop` and `text` (normalized) | the text as printed, the size of one package; see [Receipts](#receipts) |
 | `Webhook` (`webhooks`, the platform's) | name, `enabled`, `secret` (encrypted, `EncryptedStringConverter`) | URL, events (codes of `WebhookEvent`), `hours` (the hour of `targets.short` and `diary.nothing_logged` the user set, by code), the day each scheduled event was last sent for |
 | `WebhookDelivery` (`webhook_deliveries`, the platform's) | `webhook_id`, `eventId`, `type`, `status` (`WebhookDeliveryStatus`), `attempts`, `nextAttempt` (epoch ms) | the body as signed, the last status code, error and attempt time; see [HTTP API](api.md#webhooks) |
 
@@ -81,7 +82,7 @@ discriminator must be the simple class name.
 ### The inventory
 
 A `StockItem` is a **lot**: food bought together, with one date, in one place. How much of it there is, is not stored: it is the **sum of its moves**
-(`StockMove`), without the moves of a deleted diary entry. So changing, deleting and restoring an entry corrects the stock by itself, and two devices
+(`StockMove`), without the moves of a deleted diary entry or [cooking](#cooking). So changing, deleting and restoring an entry corrects the stock by itself, and two devices
 add up in any order. `StockService.Lot` is a lot with what is left, never below zero. Only throwing the rest away closes a lot; *used up* follows from the sum.
 `ranOut` empties every lot of a food with `CORRECTED` moves that share a key (`StockMove.ranOut`), so they are not waste and `undoRanOut` takes them back together; a staple gets the level `OUT`.
 `usedUp` lists the foods with nothing left, the latest lot of each. `tookLast` says which of the entries just logged took the last of their food: the API answers `lastOne` on such an entry, the web shows `StockNotices.last`.
@@ -110,13 +111,27 @@ future), an open trip finished, the texts remembered as `StockLink`s. It refuses
 A `StockLink` is found by the shop and the text in their normalized form (case, accents and spacing do not count). A lot without a food that is identified later teaches its link too. A price is per package, per 100 g or per
 piece, by the lot's `unit`.
 
-`StockLinkKind.STANDS_FOR` is a food at home that stands for another food of a recipe: `StockLinkService.standFor` keeps one (its `text` is the uuid of the recipe's food) and `standIns` reads them; `StockAdvisorService.cookable` counts
-them. No screen makes one, and the data file has only the receipts' links.
+`StockLinkKind.STANDS_FOR` is a food at home that stands for another food of a recipe: `StockLinkService.standFor` keeps one (its `text` is the uuid of the recipe's food) and `standIns` reads them; `StockAdvisorService.cookable` and
+`CookingService.plan` use them. `replaceFood` moves both ends of a link; the data file has both kinds.
 
 ### Recipes against the stock
 
 `StockAdvisorService.cookable` compares the user's recipes with the lots that are not past their use by: each ingredient is there, partly or missing (95 % counts as enough), matched by the food, its versions and its stand-ins, never by the name.
 Water is left out; a recipe in a recipe counts as its stored batch when there is one, else as its ingredients. The order is the share of ingredients and of weight at home, with a bonus for food that ends soon.
+A missing ingredient names the lots without a food whose name fits (`maybe`): making one of them the food is a change of the lot, not a link.
+`missing(shares, day)` adds up what several recipes, each with its share, lack.
+
+### Cooking
+
+`CookingService.plan(recipe, share, day)` says what so much of a recipe takes: per ingredient the needed and the available amount, the lots to take from (the food's own first, then its stand-ins; the opened one, then by date), what is
+lacking, what is past its use by and the names that may be it. It writes nothing. `share` turns an amount of a portion into the share of the whole recipe. `cook(recipe, request)` makes a `Cooking` with its moves (`StockMoveKind.COOKED`,
+and `OPENED` where it opens a package), as the plan says or as the request's takes do. A key used before returns the first cooking. With *store* the recipe's weight goes into its `Batch`: one that is open grows, an expired one is closed
+as thrown away first.
+
+`undo` deletes the cooking (soft): its moves then count no more, and a batch is `remaining` without it. Nothing is written back, so nothing can be written back wrong. The key stays used. A recipe in a recipe is taken from its open batch
+(`Cooking.leftovers`), else by its ingredients. Logging the cooked recipe follows its batch only, so nothing is counted twice.
+
+Tests: `CookingTest` (what is taken and from where, shares, shortages, undo, nested recipes, a repeated key, stand-ins, ownership), `CookingCrudTest`, `CookedDialogTest`, `DataTransferTest`, `NomdApiTest`.
 
 Tests: `ReceiptTest` (matching, completing without doubling, the repeated receipt, remembered texts, ownership, the data file), `ReceiptCrudTest`, `StockLinkCrudTest`, `ReceiptDialogsTest`, `NomdApiTest`.
 

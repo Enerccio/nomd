@@ -42,7 +42,7 @@ claude mcp add --transport http nomd https://nomd.example.com/api/v1/mcp --heade
 | | Tools |
 |---|---|
 | Look up | search foods, a food with its nutrients and portions, a barcode, a day, a week or any range of days against your targets, a day's entries with their ids, the calendar, the history of a measurement, the foods that gave the most of a nutrient, your targets, the [inventory](inventory.md) (all of it, what ends soon, a place, a search) with the stored recipes, which of your recipes there is food for, the activities of exercise, the names of nutrients, measurements and meal groups |
-| Log (a key with **Write**) | log a food, change or remove an entry, log exercise, record a measurement, tick a supplement stack, add water, finish a day and set its note, add food to the inventory, take it off (thrown away, ran out, eaten without logging) and move it |
+| Log (a key with **Write**) | log a food, change or remove an entry, log exercise, record a measurement, tick a supplement stack, add water, finish a day and set its note, add food to the inventory, take it off (thrown away, ran out, eaten without logging) and move it, say that a recipe was [cooked](inventory.md#cooking) |
 
 An agent changes the inventory at once: nomd asks nothing, so let the agent's app ask you before it uses a tool that writes. Food that it logs in the
 diary comes off the inventory by itself. Ask it, for example, *what should I cook tonight from what I have?*

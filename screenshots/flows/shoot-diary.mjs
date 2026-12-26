@@ -75,6 +75,7 @@ await main(async ({ page }) => {
   });
   await section(page, 'diary-finished-day', async () => {
     await page.locator('.diary-header vaadin-button').first().click();       // the day before
+    await page.mouse.move(700, 900);                                         // no tooltip of the button
     await idle(page, 1200);
     await page.evaluate(() => document.querySelector('.diary-content')?.scrollTo(0, 0));
     await snap(page, 'diary-finished-day', { clip: { x: CONTENT.x, y: 0, width: CONTENT.width, height: 470 } });

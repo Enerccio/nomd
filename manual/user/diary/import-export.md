@@ -30,7 +30,7 @@ The section says what the two buttons do, and has:
 | **biometrics** | weight and the other measurements, with their time and where they came from |
 | **exercise** | activity, minutes, energy |
 | **targets** | your minimum, maximum and upper limit of nutrients |
-| **inventory** | your places and the [food at home](../inventory.md), with its dates and what the diary took from it. What is in the basket of a shopping trip is written as waiting to be put away; photos of unknown products are left out. With it go the [receipts](../inventory.md#receipts) you confirmed, without their photos, and what the shops' texts mean |
+| **inventory** | your places and the [food at home](../inventory.md), with its dates, what the diary and your cooking took from it, and what stands for what. What is in the basket of a shopping trip is written as waiting to be put away; photos of unknown products are left out. With it go the [receipts](../inventory.md#receipts) you confirmed, without their photos, and what the shops' texts mean |
 
 A food from a food database is not copied into the file: an entry or an ingredient refers to it by the database and its id. That
 keeps the file small, and it means **the server that imports the file must have the same databases**.
