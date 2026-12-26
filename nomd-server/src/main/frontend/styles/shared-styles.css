@@ -2776,6 +2776,54 @@
     border-bottom: 1px solid var(--lumo-contrast-10pct);
 }
 
+/* a recipe cooked: how much of it, what it takes line by line */
+.cooking-share,
+.cooking-store {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--lumo-space-xs) var(--lumo-space-s);
+}
+
+.cooking-share vaadin-select {
+    width: 12em;
+}
+
+.cooking-share vaadin-button {
+    min-width: 2.5em;
+}
+
+.cooking-lines {
+    display: flex;
+    flex-direction: column;
+}
+
+.cooking-line {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: var(--lumo-space-s) 0;
+    border-bottom: 1px solid var(--lumo-contrast-10pct);
+}
+
+.cooking-line > .stock-row {
+    align-self: stretch;
+    padding-inline-start: var(--lumo-space-m);
+}
+
+.cooking-line > .stock-row > .stock-about:last-child {
+    margin-inline-start: auto;
+}
+
+.cooking-line > span:empty {
+    display: none;
+}
+
+.cooking-amount {
+    flex: none;
+    width: 8em;
+}
+
 /* receipts: the photos to read, what the receipt says of itself, its lines */
 .receipt-tabs {
     width: 100%;

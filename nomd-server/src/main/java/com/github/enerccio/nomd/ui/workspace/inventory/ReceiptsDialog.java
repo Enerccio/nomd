@@ -35,7 +35,7 @@ import java.util.List;
 
 /**
  * The receipts: a new one from its photos or PDF, which the server reads on its own, the ones there are with how far they
- * are, and the foods remembered for the shops' texts.
+ * are, the foods remembered for the shops' texts, and those that stand for a food recipes name.
  */
 @Configurable(preConstruction = true)
 public class ReceiptsDialog extends Dialog {
@@ -64,6 +64,7 @@ public class ReceiptsDialog extends Dialog {
     private final Button read = new Button();
     private final Div receipts = new Div();
     private final Div texts = new Div();
+    private final Div standIns = new Div();
     private Registration dataChanges;
 
     public ReceiptsDialog(Runnable onChanged) {
@@ -72,10 +73,12 @@ public class ReceiptsDialog extends Dialog {
         addClassName(NomdCssStyles.DIARY_DIALOG);
         receipts.addClassName(NomdCssStyles.STOCK_ROWS);
         texts.addClassName(NomdCssStyles.STOCK_ROWS);
+        standIns.addClassName(NomdCssStyles.STOCK_ROWS);
         TabSheet tabs = new TabSheet();
         tabs.addClassName(NomdCssStyles.RECEIPT_TABS);
         tabs.add(loc.getValue(NM_L.LABEL_RECEIPTS), new Div(adding(), receipts));
         tabs.add(loc.getValue(NM_L.LABEL_RECEIPT_TEXTS), new Div(hint(NM_L.MSG_RECEIPT_TEXTS_HINT), texts));
+        tabs.add(loc.getValue(NM_L.LABEL_STAND_INS), new Div(hint(NM_L.MSG_STAND_INS_HINT), standIns));
         add(tabs);
         getFooter().add(new Button(loc.getValue(L.LABEL_CLOSE), e -> close()));
         setWidth("44em");
@@ -209,6 +212,10 @@ public class ReceiptsDialog extends Dialog {
             for (StockLink link : links) {
                 texts.add(row(link));
             }
+            standIns.removeAll();
+            for (StockLink link : linkService.standInLinks()) {
+                standIns.add(standIn(link));
+            }
         } catch (Exception e) {
             UIUtils.internalServerError(loc, e);
         }
@@ -245,7 +252,17 @@ public class ReceiptsDialog extends Dialog {
                 : " · " + StockTexts.measure(loc, link.getFood(), link.getSize())));
         Span shop = new Span(link.getShopName() == null ? "" : link.getShopName());
         shop.addClassName(NomdCssStyles.DASHBOARD_HINT);
-        Div about = new Div(text, food, shop);
+        return row(link, new Div(text, food, shop));
+    }
+
+    private Div standIn(StockLink link) {
+        return row(link, new Div(new Span(loc.getValue(NM_L.MSG_STANDS_FOR).formatted(
+                link.getFood().displayName(loc.getCurrentLanguage().code()),
+                link.getPrinted() == null ? link.getText() : link.getPrinted()))));
+    }
+
+    /** What is remembered, with the button that forgets it. */
+    private Div row(StockLink link, Div about) {
         about.addClassName(NomdCssStyles.STOCK_ABOUT);
         Button forget = new Button(loc.getValue(NM_L.LABEL_FORGET), e -> run(() -> linkService.forget(link.getUuid())));
         forget.addThemeVariants(ButtonVariant.LUMO_TERTIARY, ButtonVariant.LUMO_SMALL);
@@ -261,6 +278,10 @@ public class ReceiptsDialog extends Dialog {
 
     String receiptsForTest() {
         return receipts.getElement().getTextRecursively();
+    }
+
+    String standInsForTest() {
+        return standIns.getElement().getTextRecursively();
     }
 
     String textsForTest() {

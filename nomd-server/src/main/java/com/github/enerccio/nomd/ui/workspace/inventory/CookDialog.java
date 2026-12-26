@@ -14,6 +14,8 @@ import com.github.enerccio.nomd.domain.service.DiaryAssistantService;
 import com.github.enerccio.nomd.domain.service.StockAdvisorService;
 import com.github.enerccio.nomd.domain.service.StockAdvisorService.Have;
 import com.github.enerccio.nomd.domain.service.StockAdvisorService.RecipeMatch;
+import com.github.enerccio.nomd.domain.service.StockLinkService;
+import com.github.enerccio.nomd.domain.service.StockScanService;
 import com.github.enerccio.nomd.domain.service.StockService;
 import com.github.enerccio.nomd.loc.NM_L;
 import com.github.enerccio.nomd.ui.NomdCssStyles;
@@ -60,6 +62,12 @@ public class CookDialog extends Dialog {
 
     @Autowired
     private StockService stockService;
+
+    @Autowired
+    private StockScanService scanService;
+
+    @Autowired
+    private StockLinkService linkService;
 
     private final Consumer<Food> openRecipe;
     private final TextField wish = new TextField();
@@ -209,12 +217,47 @@ public class CookDialog extends Dialog {
         needs(row, match, Have.PARTLY, NM_L.MSG_PARTLY_THERE);
         needs(row, match, Have.MISSING, NM_L.MSG_MISSING);
         for (DiaryAssistantService.Cover cover : covers) {
-            row.add(small(StockTexts.cover(loc, cover)));
+            Div line = new Div(small(StockTexts.cover(loc, cover)));
+            line.addClassName(NomdCssStyles.STOCK_ABOUT);
+            if (cover.guess() && cover.item() != null) {
+                line.add(remember(NM_L.LABEL_REMEMBER, cover.ingredient(), cover.item()));
+            }
+            row.add(line);
+        }
+        for (StockAdvisorService.Ingredient one : match.ingredients()) {
+            for (StockService.Lot named : one.named()) {
+                Div line = new Div(small(one.food().displayName(loc.getCurrentLanguage().code())),
+                        remember(NM_L.MSG_IS_IT_THIS, one.food(), named));
+                line.addClassName(NomdCssStyles.STOCK_ABOUT);
+                row.add(line);
+            }
         }
         if (match.until() != null) {
             row.add(small(loc.getValue(NM_L.MSG_USES_ENDING).formatted(StockTexts.day(loc, match.until()))));
         }
         return row;
+    }
+
+    /** A button by which the food at home is the ingredient from now on: what is only a name becomes the food. */
+    private Button remember(NM_L text, Food ingredient, StockService.Lot lot) {
+        Button button = new Button(loc.getValue(text).formatted(StockTexts.name(loc, lot.item())));
+        button.addThemeVariants(ButtonVariant.LUMO_SMALL);
+        button.addClickListener(e -> {
+            try {
+                if (lot.item().getFood() == null) {
+                    scanService.setFood(lot.item(), ingredient);
+                } else {
+                    linkService.standFor(ingredient, lot.item().getFood());
+                }
+                button.setEnabled(false);
+                Notification.success(loc.getValue(NM_L.MSG_STAND_IN_REMEMBERED));
+            } catch (IllegalArgumentException ex) {
+                Notification.warning(ex.getMessage());
+            } catch (Exception ex) {
+                UIUtils.internalServerError(loc, ex);
+            }
+        });
+        return button;
     }
 
     private void needs(Div row, RecipeMatch match, Have have, NM_L label) {

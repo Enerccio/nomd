@@ -6,6 +6,7 @@ import com.github.enerccio.nomd.domain.collections.StockState;
 import com.github.enerccio.nomd.domain.collections.StockUnit;
 import com.github.enerccio.nomd.domain.model.PackageSizes;
 import com.github.enerccio.nomd.domain.model.StockProposal;
+import com.github.enerccio.nomd.domain.model.impl.Cooking;
 import com.github.enerccio.nomd.domain.model.impl.Food;
 import com.github.enerccio.nomd.domain.model.impl.Receipt;
 import com.github.enerccio.nomd.domain.model.impl.StockItem;
@@ -17,7 +18,10 @@ import com.github.enerccio.nomd.domain.service.StockAdvisorService;
 import com.github.enerccio.nomd.domain.service.StockService;
 import com.github.enerccio.nomd.domain.service.StockService.Lot;
 import com.github.enerccio.nomd.loc.NM_L;
+import com.github.enerccio.nomd.ui.NomdCssStyles;
 import com.github.enerccio.nomd.ui.components.food.NutrientFormat;
+import com.vaadin.flow.component.html.Span;
+
 
 import java.text.NumberFormat;
 import java.time.LocalDate;
@@ -205,6 +209,47 @@ public final class StockTexts {
     public static String share(Localization loc, Double amount, String portion) {
         String of = portion == null ? loc.getValue(NM_L.LABEL_WHOLE_RECIPE) : portion;
         return amount == null || amount == 1 ? of : NutrientFormat.format(amount, loc.getLocale()) + " × " + of;
+    }
+
+    /** "Rice 200 g": an ingredient with what so much of the recipe takes. */
+    public static String ingredient(Localization loc, StockAdvisorService.Ingredient one) {
+        String name = one.food().displayName(loc.getCurrentLanguage().code());
+        return one.needed() == null ? name : name + " " + measure(loc, one.food(), one.needed());
+    }
+
+    /** How much of an ingredient is at home: "At home", "120 g of 300 g at home", "Missing". */
+    public static Span haveTag(Localization loc, StockAdvisorService.Ingredient one) {
+        boolean known = one.available() != null && one.needed() != null;
+        Span tag = new Span(switch (one.have()) {
+            case HAVE -> loc.getValue(NM_L.LABEL_AT_HOME);
+            case PARTLY -> known ? loc.getValue(NM_L.MSG_SO_MUCH_AT_HOME).formatted(measure(loc, one.food(), one.available()),
+                    measure(loc, one.food(), one.needed())) : loc.getValue(NM_L.LABEL_NOT_ENOUGH);
+            case MISSING -> loc.getValue(NM_L.LABEL_MISSING);
+        });
+        tag.addClassName(NomdCssStyles.STOCK_TAG);
+        switch (one.have()) {
+            case HAVE -> tag.addClassName(NomdCssStyles.STOCK_TAG_COLD);
+            case PARTLY -> tag.addClassName(NomdCssStyles.STOCK_TAG_SOON);
+            case MISSING -> tag.addClassName(NomdCssStyles.STOCK_TAG_SPOILED);
+        }
+        return tag;
+    }
+
+    /** "Cooked on 3 Jan 2027: the whole recipe. Takes: Rice 200 g". */
+    public static String cooking(Localization loc, CookingService.Cooked cooked) {
+        Cooking cooking = cooked.cooking();
+        List<String> taken = new ArrayList<>();
+        for (StockService.Taken one : cooked.taken()) {
+            taken.add(name(loc, one.item()) + " " + (one.grams() != null && one.grams() > 0
+                    ? measure(loc, one.item().getFood(), one.grams()) : amount(loc, one.item(), one.amount())));
+        }
+        for (Cooking.Leftover one : cooking.getLeftovers()) {
+            taken.add(one.name() + " " + NutrientFormat.format(one.grams(), "g", loc.getLocale()));
+        }
+        return loc.getValue(NM_L.MSG_COOKED_ON).formatted(day(loc, cooking.getDay()),
+                share(loc, cooking.getAmount(), cooking.getPortion())) + ". "
+                + (taken.isEmpty() ? loc.getValue(NM_L.MSG_COOKING_TAKES_NOTHING)
+                : loc.getValue(NM_L.MSG_COOKING_TAKES).formatted(String.join(", ", taken)));
     }
 
     /** Why there is nothing to suggest from; {@code null} when there is food. */

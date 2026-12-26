@@ -2,6 +2,7 @@ package com.github.enerccio.nomd.ui.workspace.foods;
 
 import com.github.enerccio.llm.commons.ui.navigation.PageHistory;
 import com.github.enerccio.nomd.domain.model.impl.RecipeIngredient;
+import com.github.enerccio.nomd.ui.workspace.inventory.RecipeAtHome;
 import com.github.enerccio.nomd.ui.workspace.sharing.ShareDialog;
 import com.github.enerccio.nomd.ui.workspace.diary.DiaryEntryDialog;
 import com.github.enerccio.nomd.ui.workspace.diary.DiaryDayMemory;
@@ -159,6 +160,7 @@ public class FoodItemView {
     private RecipeIngredients ingredients;
     private RecipeFrying frying;
     private RecipeStorage storage;
+    private RecipeAtHome atHome;
     private Button duplicateButton;
     private boolean loading;
     // the values the language model estimated
@@ -231,7 +233,8 @@ public class FoodItemView {
             if (editable && food.getId() != null) {
                 // where the cooked recipe is kept, what is left and how long it keeps
                 storage = new RecipeStorage(food).create();
-                root.add(storage);
+                atHome = new RecipeAtHome(food, this::leave, storage::reload);
+                root.add(atHome, storage);
             }
         }
         root.add(createTop(), createLabelRow(), createDescription(), createNotes(), createDetails());
@@ -932,6 +935,13 @@ public class FoodItemView {
     }
 
     /** For tests: the recipe assistant (opened). */
+    /** For tests: what of a saved recipe is at home, {@code null} for any other food. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = RecipeAtHome.class))
+    public RecipeAtHome atHomeForTest() {
+        return atHome;
+    }
+
     /** For tests: the storage of a saved recipe, {@code null} for any other food. */
     @PublicAPI(from = "0.1.0",
             returns = @APIReturn(type = RecipeStorage.class))
@@ -1124,6 +1134,9 @@ public class FoodItemView {
             }
             Notification.success(message);
             load();
+            if (atHome != null) {
+                atHome.reload(food);
+            }
             then.run();
         } catch (IllegalArgumentException e) {
             if (e.getMessage() != null && e.getMessage().contains("itself")) {
@@ -1139,7 +1152,7 @@ public class FoodItemView {
 
     /**
      * A new food just saved gets what a saved one has: the header's Log, Estimate, Merge and Delete, and a recipe's
-     * storage under its ingredients.
+     * storage and what of it is at home under its ingredients.
      */
     @PublicAPI(from = "0.1.0",
             returns = @APIReturn(type = void.class),
@@ -1150,7 +1163,9 @@ public class FoodItemView {
         header = fresh;
         if (ingredients != null && editable && storage == null) {
             storage = new RecipeStorage(food).create();
-            root.addComponentAtIndex(root.indexOf(ingredients) + 1, storage);
+            atHome = new RecipeAtHome(food, this::leave, storage::reload);
+            root.addComponentAtIndex(root.indexOf(ingredients) + 1, atHome);
+            root.addComponentAtIndex(root.indexOf(atHome) + 1, storage);
         }
     }
 

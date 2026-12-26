@@ -277,7 +277,9 @@ public class StockItemDialog extends Dialog {
             for (StockMove move : stockService.moves(lot.item())) {
                 String amount = StockTexts.amount(loc, lot.item(), Math.abs(move.getAmount()));
                 moves.add(new Span(StockTexts.day(loc, move.getDay()) + " · " + loc.getValue(move.getRanOut() != null ? NM_L.LABEL_RAN_OUT
-                                : move.getKind().getLabel())),
+                                : move.getKind().getLabel())
+                                + (move.getCooking() == null || move.getCooking().getName() == null ? ""
+                                : ": " + move.getCooking().getName())),
                         new Span((move.getAmount() < 0 ? "−" : "+") + amount));
             }
         } catch (Exception e) {

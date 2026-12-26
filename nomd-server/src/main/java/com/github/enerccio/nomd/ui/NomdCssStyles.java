@@ -422,6 +422,11 @@ public final class NomdCssStyles {
     /** The changes of the inventory a model proposes in a chat. */
     public static final String STOCK_PROPOSALS = "stock-proposals";
     // what to eat and what to cook
+    public static final String COOKING_SHARE = "cooking-share";
+    public static final String COOKING_LINES = "cooking-lines";
+    public static final String COOKING_LINE = "cooking-line";
+    public static final String COOKING_AMOUNT = "cooking-amount";
+    public static final String COOKING_STORE = "cooking-store";
     public static final String SUGGEST_CONTENT = "suggest-content";
     public static final String SUGGEST_ASK = "suggest-ask";
     public static final String SUGGEST_STATUS = "suggest-status";
