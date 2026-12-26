@@ -41,6 +41,7 @@ import com.github.enerccio.nomd.ui.workspace.WorkspaceComponent;
 import com.github.enerccio.nomd.ui.workspace.inventory.CookDialog;
 import com.github.enerccio.nomd.ui.workspace.inventory.EatDialog;
 import com.github.enerccio.nomd.ui.workspace.inventory.ProductConfirmDialog;
+import com.github.enerccio.nomd.ui.workspace.inventory.PlannerDialog;
 import com.github.enerccio.nomd.ui.workspace.inventory.ReceiptDialog;
 import com.github.enerccio.nomd.ui.workspace.inventory.ReceiptsDialog;
 import com.github.enerccio.nomd.ui.workspace.inventory.ShoppingListDialog;
@@ -176,6 +177,9 @@ public class InventoryPart implements WorkspaceComponent {
                 e -> new EatDialog(null, this::refreshQuietly).open());
         Button cook = new Button(loc.getValue(NM_L.LABEL_WHAT_TO_COOK), VaadinIcon.FIRE.create(),
                 e -> new CookDialog(workspace != null && workspace.opensFoods() ? workspace::openFood : null).open());
+        Button planner = new Button(loc.getValue(NM_L.LABEL_COOKING_PLANNER), VaadinIcon.COMMENTS_O.create(),
+                e -> new PlannerDialog(workspace != null && workspace.opensFoods() ? workspace::openFood : null,
+                        this::refreshQuietly).open());
         shopping.addClickListener(e -> new ShoppingListDialog(workspace != null && workspace.opensFoods()
                 ? workspace::openFood : null, this::refreshQuietly).open());
         Button edit = new Button(loc.getValue(NM_L.LABEL_PLACES), VaadinIcon.STORAGE.create(),
@@ -201,7 +205,7 @@ public class InventoryPart implements WorkspaceComponent {
         search.setClearButtonVisible(true);
         search.setValueChangeMode(ValueChangeMode.LAZY);
         search.addValueChangeListener(e -> refreshQuietly());
-        Div tools = new Div(add, eat, cook, shopping, bought, edit, settings, byDate, filter, search);
+        Div tools = new Div(add, eat, cook, planner, shopping, bought, edit, settings, byDate, filter, search);
         tools.addClassName(NomdCssStyles.STOCK_TOOLS);
         trip.addClassName(NomdCssStyles.STOCK_ROW);
         receipts.addClassName(NomdCssStyles.STOCK_ROWS);

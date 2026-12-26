@@ -2830,6 +2830,133 @@
     border-bottom: 1px solid var(--lumo-contrast-10pct);
 }
 
+/* the cooking planner: the conversation with its cards and questions scrolls, the message is written below it */
+.planner::part(content) {
+    padding: 0;
+}
+
+.planner-content {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+.planner-scroll {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: var(--lumo-space-m);
+    padding: var(--lumo-space-m);
+}
+
+.planner-scroll > * {
+    flex: none;
+}
+
+.planner-messages {
+    height: auto;
+    overflow: visible;
+    padding: 0;
+}
+
+.planner-messages vaadin-message {
+    padding-inline: 0;
+}
+
+.planner-country {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--lumo-space-s);
+}
+
+.planner-country vaadin-combo-box {
+    flex: 1 1 16em;
+}
+
+.planner-questions {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--lumo-space-s);
+}
+
+.planner-question {
+    font-weight: 600;
+}
+
+.planner-choices {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: var(--lumo-space-s);
+}
+
+/* an answer, with what helps to choose it */
+.planner-choice {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    max-width: 18em;
+}
+
+.planner-choice vaadin-button {
+    height: auto;
+    white-space: normal;
+    text-align: start;
+}
+
+.planner-page {
+    font-size: var(--lumo-font-size-s);
+    overflow-wrap: anywhere;
+}
+
+.planner-status {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--lumo-space-s);
+    padding: 0 var(--lumo-space-m);
+    color: var(--lumo-secondary-text-color);
+    font-size: var(--lumo-font-size-s);
+}
+
+.planner-status[hidden],
+.planner-questions[hidden],
+.planner-country[hidden] {
+    display: none;
+}
+
+.planner-chat {
+    display: flex;
+    align-items: center;
+    gap: var(--lumo-space-s);
+}
+
+.planner-chat > :first-child {
+    flex: 1 1 auto;
+    max-width: 22em;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.planner-dish {
+    gap: var(--lumo-space-s);
+}
+
+.planner-steps {
+    white-space: pre-line;
+}
+
+.food-item-source {
+    display: flex;
+    flex-direction: column;
+    gap: var(--lumo-space-xs);
+}
+
 /* a recipe cooked: how much of it, what it takes line by line */
 .cooking-share,
 .cooking-store {

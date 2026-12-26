@@ -118,7 +118,14 @@ public class ShoppingListDialog extends Dialog {
                 new PlanDialog(e.getValue(), 1.0, null, this::changed).open();
             }
         });
-        Div content = new Div(adding, rows, offers, plans, recipe);
+        Button planner = new Button(loc.getValue(NM_L.LABEL_COOKING_PLANNER), VaadinIcon.COMMENTS_O.create(),
+                e -> new PlannerDialog(openRecipe == null ? null : dish -> {
+                    close();
+                    openRecipe.accept(dish);
+                }, this::changed).open());
+        Div cook = new Div(recipe, planner);
+        cook.addClassName(NomdCssStyles.SUGGEST_ASK);
+        Div content = new Div(adding, rows, offers, plans, cook);
         content.addClassName(NomdCssStyles.SUGGEST_CONTENT);
         add(content);
         Button copy = new Button(loc.getValue(L.LABEL_COPY), VaadinIcon.COPY.create(), e -> copy());

@@ -19,6 +19,7 @@ import com.github.enerccio.nomd.domain.service.FoodService;
 import com.github.enerccio.nomd.domain.service.NutrientEstimateService;
 import com.github.enerccio.nomd.loc.NM_L;
 import com.github.enerccio.nomd.ui.NomdCssStyles;
+import com.github.enerccio.nomd.ui.workspace.inventory.PlannerDialog;
 import com.github.enerccio.nomd.ui.workspace.diary.PhotoLogDialog;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.button.Button;
@@ -125,7 +126,8 @@ public class FoodListView {
                     @APILocals(name = "estimate", type = Button.class),
                     @APILocals(name = "estimates", type = ContextMenu.class),
                     @APILocals(name = "massChanges", type = Button.class),
-                    @APILocals(name = "changes", type = ContextMenu.class)})
+                    @APILocals(name = "changes", type = ContextMenu.class),
+                    @APILocals(name = "planner", type = Button.class)})
     public Component create() throws Exception {
         VerticalLayout layout = new VerticalLayout();
         listLayout = layout;
@@ -226,7 +228,9 @@ public class FoodListView {
             changes.setOpenOnClick(true);
             changes.addItem(loc.getValue(NM_L.LABEL_EATEN_UP) + "…",
                     e -> FoodSearchDialog.massEatenUp(this::showSafely).open());
-            top.add(massChanges);
+            Button planner = new Button(loc.getValue(NM_L.LABEL_COOKING_PLANNER), VaadinIcon.FIRE.create(),
+                    e -> new PlannerDialog(this::open, this::showSafely).open());
+            top.add(planner, massChanges);
         }
         corrected.addClassName(NomdCssStyles.FOOD_LIST_HINT);
         corrected.setVisible(false);

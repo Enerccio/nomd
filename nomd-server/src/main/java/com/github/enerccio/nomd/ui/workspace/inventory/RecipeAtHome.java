@@ -71,6 +71,7 @@ public class RecipeAtHome extends Div {
     private final Div cookings = new Div();
     private final Button cooked;
     private final Button plan;
+    private final Button shopping;
     private final PlannedRecipes plans = new PlannedRecipes(null, false, this::changed);
     private Food recipe;
     private Registration dataChanges;
@@ -90,7 +91,10 @@ public class RecipeAtHome extends Div {
         cooked = new Button(loc.getValue(NM_L.LABEL_COOKED), VaadinIcon.CHECK.create(), e -> guard.accept(this::openCooked));
         plan = new Button(loc.getValue(NM_L.LABEL_PLAN_COOKING), VaadinIcon.CALENDAR_CLOCK.create(),
                 e -> guard.accept(this::openPlan));
-        Div header = new Div(title, share, cooked, plan);
+        shopping = new Button(loc.getValue(NM_L.LABEL_SHOPPING_LIST), VaadinIcon.CART.create(),
+                e -> guard.accept(() -> new ShoppingListDialog(null, this::changed).open()));
+        shopping.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
+        Div header = new Div(title, share, cooked, plan, shopping);
         header.addClassName(NomdCssStyles.RECIPE_STORAGE_HEADER);
         lines.addClassName(NomdCssStyles.STOCK_ROWS);
         cookings.addClassName(NomdCssStyles.STOCK_ROWS);
@@ -133,6 +137,7 @@ public class RecipeAtHome extends Div {
     private void show() {
         try {
             plans.show(planned -> planned.getRecipe().getId().equals(recipe.getId()));
+            shopping.setVisible(plans.isVisible());
             boolean used = plans.isVisible() || advisorService.state(stockService.today()) != StockState.UNUSED;
             setVisible(used);
             Double part = share.share();

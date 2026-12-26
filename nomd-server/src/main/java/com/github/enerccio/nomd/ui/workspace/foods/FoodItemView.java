@@ -2,6 +2,7 @@ package com.github.enerccio.nomd.ui.workspace.foods;
 
 import com.github.enerccio.llm.commons.ui.navigation.PageHistory;
 import com.github.enerccio.nomd.domain.model.impl.RecipeIngredient;
+import com.github.enerccio.nomd.ui.workspace.inventory.PlannerDialog;
 import com.github.enerccio.nomd.ui.workspace.inventory.RecipeAtHome;
 import com.github.enerccio.nomd.ui.workspace.sharing.ShareDialog;
 import com.github.enerccio.nomd.ui.workspace.diary.DiaryEntryDialog;
@@ -568,14 +569,25 @@ public class FoodItemView {
     }
 
     @PublicAPI(from = "0.1.0",
-            returns = @APIReturn(type = Component.class))
+            returns = @APIReturn(type = Component.class),
+            locals = {@APILocals(name = "url", type = String.class),
+                    @APILocals(name = "source", type = Div.class),
+                    @APILocals(name = "both", type = Div.class)})
     private Component createNotes() {
         notes = new TextArea(loc.getValue(NM_L.LABEL_NOTE));
         notes.setReadOnly(!editable);
         notes.setValueChangeMode(ValueChangeMode.LAZY);
         notes.addValueChangeListener(e -> changed());
         notes.addClassName(NomdCssStyles.FOOD_ITEM_NOTES);
-        return notes;
+        String url = food.isRecipe() ? food.getSourceUrl() : null;
+        if (url == null || !url.matches("(?i)https?://.+")) {
+            return notes;
+        }
+        Div source = new Div(new Span(loc.getValue(NM_L.LABEL_RECIPE_PAGE) + ":"), PlannerDialog.page(url));
+        source.addClassName(NomdCssStyles.STOCK_ABOUT);
+        Div both = new Div(notes, source);
+        both.addClassName(NomdCssStyles.FOOD_ITEM_SOURCE);
+        return both;
     }
 
     @PublicAPI(from = "0.1.0",
