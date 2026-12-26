@@ -349,6 +349,31 @@ class StockAdvisorTest extends NomdTestBase {
     }
 
     @Test
+    void ofRunningOutAndTakingTheSameFoodTheLaterProposalCounts() throws Exception {
+        login();
+        AI ai = createAI();
+        Food milk = food("milk", 60, 3);
+        Food butter = food("butter", 700, 1);
+        Lot lot = packages(milk, 3, today().plusDays(3), StockDateKind.USE_BY);
+        Lot other = packages(milk, 1, today().plusDays(9), StockDateKind.USE_BY);
+        Lot spread = packages(butter, 1, null, null);
+        String take = "{\"item\": \"%s\", \"reason\": \"%s\"}";
+        llm.enqueue(MockLLMResponse.toolCall("inventory_take", take.formatted(number(spread), "eaten"))
+                        .andToolCall("inventory_take", take.formatted(number(lot), "eaten")),
+                MockLLMResponse.toolCall("inventory_take", take.formatted(number(other), "ran_out")),
+                MockLLMResponse.text("There is no milk."));
+
+        ChatAnswer answer = chat(ai, "I ate the butter and the milk ran out.");
+        assertThat(llm.getCompletionRequests().get(2).getMessages("tool").getLast()).contains("in place of the earlier");
+        assertThat(answer.changes()).extracting(StockProposal::reason)
+                .containsExactly(StockTakeReason.EATEN, StockTakeReason.RAN_OUT);
+        assertThat(answer.changes().getFirst().item().getId()).isEqualTo(spread.item().getId());
+        advisorService.apply(answer.changes());
+        assertThat(left(lot)).isZero();
+        assertThat(left(other)).isZero();
+    }
+
+    @Test
     void changesAreDoneAllOrNoneAndOnlyInOnesOwnInventory() throws Exception {
         login();
         Food milk = food("milk", 60, 3);

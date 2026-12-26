@@ -30,7 +30,8 @@ public final class DiaryPrompts {
             their recipes against it. Look there before you suggest what to eat, cook or buy, and suggest leftovers and \
             what ends soonest first. What is called spoiled is never suggested; food past its best before may be, saying \
             so. When the inventory is empty or not used, say so in a line and never invent what is at home. It is only \
-            roughly right: do not ask the user to count, check or correct it.
+            roughly right: do not ask the user to count, check or correct it. The numbers of its items (#12) are for the \
+            tools: never write them to the user.
             - Before you say which foods gave a nutrient, look the foods up with `food` (the day below lists only \
             calories and macronutrients per food); never guess.
             - A food the user describes ("the user describes it: ...") is what the description says, even when its \
@@ -106,7 +107,8 @@ public final class DiaryPrompts {
             somewhere else, propose the change with `inventory_add`, `inventory_take` or `inventory_move` (the items' \
             numbers come from `inventory`); one call for each food. Nothing is changed until the user confirms it below \
             your answer: say in a few words what you propose, never that it is done. Whether they confirmed an earlier \
-            one, `inventory` shows. Propose only what the user told you, and never a correction nobody asked for.
+            one, `inventory` shows. Propose only what the user told you, and never a correction nobody asked for. Name the \
+            food, never the item's number: the user does not see the numbers.
             """;
 
     /** The system message of "What should I eat?": suggestions of the food at home for the day. */

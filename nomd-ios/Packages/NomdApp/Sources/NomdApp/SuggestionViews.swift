@@ -58,13 +58,18 @@ private struct WishField: View {
     let title: LocalizedStringKey
     let working: Bool
     let ask: () -> Void
+    @FocusState private var typing: Bool
 
     var body: some View {
         TextField("Any wish? Something warm, 10 minutes…", text: $wish)
+            .focused($typing)
             .submitLabel(.go)
             .onSubmit { if !working { ask() } }
             .onChange(of: wish) { if wish.count > 500 { wish = String(wish.prefix(500)) } }
-        Button(action: ask) {
+        Button {
+            typing = false   // the keyboard would cover the answer
+            ask()
+        } label: {
             HStack {
                 Label(title, systemImage: "sparkles")
                 if working { Spacer(); ProgressView() }
@@ -283,8 +288,10 @@ struct CookView: View {
                                 }
                             }
                         }
-                        Section("Your recipes") {
-                            ForEach(matches.recipes, id: \.recipe.id) { MatchRow(match: $0) }
+                        if !others.isEmpty {
+                            Section("Your recipes") {
+                                ForEach(others, id: \.recipe.id) { MatchRow(match: $0) }
+                            }
                         }
                     }
                 }
@@ -301,6 +308,12 @@ struct CookView: View {
                 }
             }
         }
+    }
+
+    /// The recipes the model did not pick.
+    private var others: [RecipeMatch] {
+        let picked = Set(answer?.ideas.map(\.recipe.recipe.id) ?? [])
+        return matches?.recipes.filter { !picked.contains($0.recipe.id) } ?? []
     }
 
     private func ask() {

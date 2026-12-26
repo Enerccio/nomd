@@ -33,6 +33,7 @@ import org.springframework.beans.factory.annotation.Configurable;
 import org.springframework.web.context.request.RequestAttributes;
 
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.CancellationException;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
@@ -67,6 +68,7 @@ public class CookDialog extends Dialog {
     private final Span status = new Span();
     private final Div ideas = new Div();
     private final Div recipes = new Div();
+    private List<RecipeMatch> matches = List.of();
     private volatile boolean working;
     private volatile boolean cancelled;
 
@@ -96,13 +98,13 @@ public class CookDialog extends Dialog {
         getFooter().add(stop, new Button(loc.getValue(L.LABEL_CLOSE), e -> close()));
         try {
             StockState state = advisorService.state(stockService.today());
-            List<RecipeMatch> matches = advisorService.cookable(stockService.today());
+            matches = advisorService.cookable(stockService.today());
             asking.setVisible(!matches.isEmpty());
             if (matches.isEmpty()) {
                 status.setText(state == StockState.FOOD ? loc.getValue(NM_L.MSG_NO_RECIPE_FITS)
                         : StockTexts.state(loc, state));
             }
-            matches.stream().limit(SHOWN).forEach(match -> recipes.add(row(match, null, List.of())));
+            showOthers(Set.of());
         } catch (Exception e) {
             UIUtils.internalServerError(loc, e);
         }
@@ -164,6 +166,14 @@ public class CookDialog extends Dialog {
             card.setClassName(NomdCssStyles.STOCK_GROUP);
             ideas.add(card);
         }
+        showOthers(answer.ideas().stream().map(idea -> idea.match().recipe().getUuid()).collect(Collectors.toSet()));
+    }
+
+    /** The recipes the model did not pick. */
+    private void showOthers(Set<String> picked) {
+        recipes.removeAll();
+        matches.stream().filter(match -> !picked.contains(match.recipe().getUuid())).limit(SHOWN)
+                .forEach(match -> recipes.add(row(match, null, List.of())));
     }
 
     /** A recipe: how much of it is at home, what is missing, and what the model says covers it. */

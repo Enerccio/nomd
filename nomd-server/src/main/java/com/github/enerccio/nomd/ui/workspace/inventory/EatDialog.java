@@ -15,6 +15,7 @@ import com.github.enerccio.nomd.domain.model.MealGroup;
 import com.github.enerccio.nomd.domain.model.impl.DiaryEntry;
 import com.github.enerccio.nomd.domain.model.impl.settings.UserSetting;
 import com.github.enerccio.nomd.domain.service.DiaryAssistantService;
+import com.github.enerccio.nomd.domain.service.DiaryEntryService;
 import com.github.enerccio.nomd.domain.service.StockAdvisorService;
 import com.github.enerccio.nomd.domain.service.StockService;
 import com.github.enerccio.nomd.loc.NM_L;
@@ -289,6 +290,8 @@ public class EatDialog extends Dialog {
             StockNotices.last(loc, stockService, entries);
             buttons.setEnabled(false);
             onLogged.run();
+        } catch (DiaryEntryService.DayCompletedException e) {
+            Notification.warning(loc.getValue(NM_L.MSG_DAY_COMPLETED));
         } catch (Exception e) {
             UIUtils.internalServerError(loc, e);
         }

@@ -20,6 +20,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -84,9 +85,14 @@ private val StockState.text: Int?
 /** What the user would like, in a word or two, and the button that asks the model. */
 @Composable
 private fun Wish(wish: String, onWish: (String) -> Unit, button: String, busy: Boolean, ask: () -> Unit) {
+    val focus = LocalFocusManager.current
+    val send = {   // the keyboard would cover the answer
+        focus.clearFocus()
+        ask()
+    }
     Tiles {
-        TextRow(stringResource(R.string.wish_placeholder), wish, capitalize = true, onDone = { if (!busy) ask() }) { onWish(it.take(500)) }
-        ActionRow(button, Icons.Outlined.AutoAwesome, !busy, busy = busy, onClick = ask)
+        TextRow(stringResource(R.string.wish_placeholder), wish, capitalize = true, onDone = { if (!busy) send() }) { onWish(it.take(500)) }
+        ActionRow(button, Icons.Outlined.AutoAwesome, !busy, busy = busy, onClick = send)
     }
 }
 
@@ -213,8 +219,12 @@ fun CookScreen(close: () -> Unit) {
                     }
                     gap()
                 }
-                item { SectionHeader(stringResource(R.string.your_recipes)) }
-                tiles(all.recipes, { it.recipe.id }) { MatchRow(it) }
+                val picked = answer?.ideas?.map { it.recipe.recipe.id }.orEmpty()
+                val others = all.recipes.filter { it.recipe.id !in picked }
+                if (others.isNotEmpty()) {
+                    item { SectionHeader(stringResource(R.string.your_recipes)) }
+                    tiles(others, { it.recipe.id }) { MatchRow(it) }
+                }
             }
         }
     }

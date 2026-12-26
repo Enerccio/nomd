@@ -542,8 +542,10 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
                     stockAdvisorService.apply(List.of(proposal));
                     continuation.complete("Done: " + stockAdvisorService.proposalText(proposal) + ".");
                 } else {
+                    boolean instead = proposed.removeIf(proposal::excludes);
                     proposed.add(proposal);
-                    continuation.complete("Proposed, not done yet, the user confirms it below your answer: "
+                    continuation.complete("Proposed, not done yet, the user confirms it below your answer"
+                            + (instead ? " (in place of the earlier proposal for this food): " : ": ")
                             + stockAdvisorService.proposalText(proposal) + ".");
                 }
             } catch (IllegalArgumentException e) {

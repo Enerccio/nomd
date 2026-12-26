@@ -30,9 +30,10 @@ public interface InventoryChangeTools {
                       String dateKind);
 
     @LLMFunction(name = "inventory_take", description = "Takes food off the inventory that is gone without being logged: "
-            + "thrown away, ran out (there is none any more: every item of that food is emptied), or eaten without logging "
-            + "it. Food that is logged in the diary is taken off by itself: do not take it again. The answer says whether "
-            + "it is done, or proposed to the user to confirm.")
+            + "thrown away, eaten without logging it (also when one item is finished while other items of the food are "
+            + "left), or ran out (there is none of that food anywhere at home any more: every item of it is emptied). Food that is "
+            + "logged in the diary is taken off by itself: do not take it again. The answer says whether it is done, or "
+            + "proposed to the user to confirm.")
     void inventoryTake(FunctionContinuation continuation,
                        @LLMParam(description = "The item's number from inventory, e.g. #12") String item,
                        @LLMParam(description = "thrown_away, ran_out or eaten") String reason,

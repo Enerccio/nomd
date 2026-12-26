@@ -34,4 +34,15 @@ public record StockProposal(StockProposalKind kind, StockItem item, Food food, S
                 : food != null ? other.food != null && food.getUuid().equals(other.food.getUuid())
                 : other.food == null && name != null && name.equalsIgnoreCase(other.name));
     }
+
+    /**
+     * Whether it cannot stand beside an earlier one of the same answer: a food that ran out leaves nothing to take of its
+     * lots, so of the two the later one counts.
+     */
+    public boolean excludes(StockProposal earlier) {
+        return kind == StockProposalKind.TAKE && earlier.kind == StockProposalKind.TAKE
+                && (reason == StockTakeReason.RAN_OUT || earlier.reason == StockTakeReason.RAN_OUT)
+                && (item.getUuid().equals(earlier.item.getUuid()) || item.getFood() != null && earlier.item.getFood() != null
+                && item.getFood().getUuid().equals(earlier.item.getFood().getUuid()));
+    }
 }
