@@ -49,6 +49,7 @@ nomd has four parts.
 | See today at a glance | [Dashboard](dashboard.md) |
 | See how your weeks and months went | [Statistics](statistics.md) |
 | Know what food is at home and until when | [Inventory](inventory.md) |
+| Plan a dish, buy for it, cook it and log it | [From a wish to the plate](from-wish-to-plate.md) |
 | Give a recipe, a food or a meal to another user | [Sharing](sharing.md) |
 
 ## Where to start
@@ -73,6 +74,7 @@ food database.
 | [The diary](diary/index.md) | The day, the calendar, groups, entries, finishing days |
 | [Foods](foods/index.md) | The food sections of the workspace |
 | [Supplements](supplements.md) | Supplement stacks and their upper limits |
+| [Inventory](inventory.md) | The food at home, receipts, the shopping list, cooking and its planner |
 | [Kitchenware](kitchenware.md) | Your pots, pans and boxes with their weights |
 | [Bloodwork](bloodwork.md) | Your blood tests, their markers over time |
 | [Dashboard](dashboard.md) | Today at a glance |

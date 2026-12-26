@@ -83,7 +83,7 @@ when there is a network, also when the app is closed.
 
 `ReceiptQueue.kt` is the port of the [iPhone's](ios-app.md#receipts); `BasketJob` sends its receipts too. The screens are in `ReceiptScreens.kt`.
 
-`SuggestionScreens.kt` and the client's `StockProposals.kt` are the port of the iPhone's [suggestions](ios-app.md#suggestions), `CookingScreens.kt` and `CookingDraft.kt` of its [cooking](ios-app.md#cooking), `ShoppingListScreens.kt` of its [shopping list](ios-app.md#shopping).
+`SuggestionScreens.kt` and the client's `StockProposals.kt` are the port of the iPhone's [suggestions](ios-app.md#suggestions), `CookingScreens.kt` and `CookingDraft.kt` of its [cooking](ios-app.md#cooking), `ShoppingListScreens.kt` of its [shopping list](ios-app.md#shopping), `PlannerScreens.kt` and the client's `Planner.kt` of its cooking planner.
 
 To try the scanner, start an emulator with a picture as its camera: `emulator -avd <name> -camera-back imagefile:<picture.png>`; it reads the picture again whenever the camera opens.
 

@@ -29,4 +29,6 @@ on 06-users
 run shoot-cooking.mjs
 on 06-users
 run shoot-shopping.mjs
+on 06-users
+run shoot-planner.mjs
 echo done

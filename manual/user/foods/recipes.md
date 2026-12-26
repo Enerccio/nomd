@@ -184,3 +184,8 @@ recipe. Nothing is saved by the assistant except the foods it makes.
 It knows your [inventory](../inventory.md) too: ask it to use up what ends soon. A change of the inventory you tell it about is
 [proposed](../inventory.md#telling-the-assistant) for you to confirm. Which of your recipes you have the food for shows
 [What can I cook?](../inventory.md#what-can-i-cook).
+
+### A recipe from the web
+
+The [cooking planner](../inventory.md#cooking-planner) finds a recipe, matches its ingredients with your foods and saves it once you confirm. The steps, what was replaced and where the recipe comes from stand in its notes, and its page links the
+page it was read from.

@@ -247,3 +247,4 @@ is unverified, whatever wrote it.
 | `403d100` |  | `claude-opus-5-6` | yes (auto) |
 | `c3aab56` |  | `claude-opus-5-6` | yes (auto) |
 | `f084f3f` |  | `claude-opus-5-6` | yes (auto) |
+| `d302883` |  | `claude-opus-5-6` | yes (auto) |

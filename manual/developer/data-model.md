@@ -57,7 +57,7 @@ Every entity is an `ExtendableEntity`: owner (`userId`), `uuid`, `creation`, `mo
 | `Exercise` (`exercises`) | `day`, `energy` | name, minutes, the activity code and MET, the weight used, origin, start time, position |
 | `SupplementStack` (`supplement_stacks`) | name | items, days of the week, time, active from and to, whether it logs itself, position |
 | `Cookware` (`cookware`) | name | empty weight, lid weight, photo; `netWeight(gross, withLid)` |
-| `RecipeChat` (`recipe_chats`) | `recipeKey` (a recipe's uuid, or `new`) | the messages (`RecipeChat.Message`: role, text, photo count, time, the recipe sent with it); see [language model](language-model.md) |
+| `RecipeChat` (`recipe_chats`) | `recipeKey` (a recipe's uuid, `new`, or `plan:<uuid>` for the cooking planner) | the messages (`RecipeChat.Message`: role, text, photo count, time, the recipe sent with it); see [language model](language-model.md) |
 | `FoodDescription` (`food_descriptions`) | `foodUuid` (any food the user sees, own or shared) | the text, at most 500 characters; the user's own description of the food for the language model, see [language model](language-model.md) |
 | `Review` (`reviews`) | `fromDay`, `toDay`, `period` (`ReviewPeriod`: WEEK, MONTH, DAYS) | the text (Markdown), the user's question, the model's name; see [language model](language-model.md) |
 | `FoodShare` (`food_shares`, V9) | the recipient, the source food's uuid, the status (`ShareStatus`: pending, accepted, declined) | owned by the sender; kind (`ShareKind`), name, message, times, and while it waits the snapshot of what is offered (`SharedFoods`, JSON); see [Sharing](#sharing) |
@@ -126,7 +126,7 @@ A missing ingredient names the lots without a food whose name fits (`maybe`): ma
 ### Cooking
 
 `CookingService.plan(recipe, share, day)` says what so much of a recipe takes: per ingredient the needed and the available amount, the lots to take from (the food's own first, then its stand-ins; the opened one, then by date), what is
-lacking, what is past its use by and the names that may be it. It writes nothing. `share` turns an amount of a portion into the share of the whole recipe. `cook(recipe, request)` makes a `Cooking` with its moves (`StockMoveKind.COOKED`,
+lacking, what is past its use by and the names that may be it. A rest of a lot under a gram, at most a tenth of it, is taken with it. It writes nothing. `share` turns an amount of a portion into the share of the whole recipe. `cook(recipe, request)` makes a `Cooking` with its moves (`StockMoveKind.COOKED`,
 and `OPENED` where it opens a package), as the plan says or as the request's takes do. A key used before returns the first cooking. With *store* the recipe's weight goes into its `Batch`: one that is open grows, an expired one is closed
 as thrown away first.
 

@@ -15,6 +15,8 @@ The inventory is yours alone. Other users of the server do not see it.
 
 ![The Inventory](../images/inventory.png)
 
+New to it? [From a wish to the plate](from-wish-to-plate.md) shows on one page how planning, shopping, cooking and the diary belong together.
+
 ## The tab
 
 The food is listed **By place** or **By date** (past their date, in the next days, later, without a date). The second list picks what is
@@ -221,6 +223,28 @@ Eating the dish later takes from the storage, never from the ingredients a secon
 **Receipts** has a tab **What stands for what** with the foods you said stand for another one, such as a shop's brand for the *Butter* of a recipe. **Forget** removes one.
 It is used by **Cooked**, by [What can I cook?](#what-can-i-cook) and by the language model.
 
+## Cooking planner
+
+**Cooking planner** is a conversation that ends in a dish you confirm. Name a dish (*Salisbury steaks*), a wish (*something Mexican for four*) or what is to be used up. It is in the Inventory, on the
+[shopping list](#shopping-list) and among your [recipes](foods/recipes.md), and needs a [language model](language-models.md).
+
+![Questions to tap](../images/planner-questions.png)
+
+- **It asks little**: tap an answer, or write your own. It does not ask what your inventory already says.
+- **The recipe is a real one**: one of yours, or one it finds on the web, with a link to its page. Without the [web search](administration/index.md#web-search) it knows your own recipes and one you paste. It writes a recipe itself only when you ask it to, and
+  the recipe then says so.
+- **For the shops of your country**: what they do not have is replaced, and the card says by what and what that changes. Tell it when you want the original. It uses the **Country of residence** of your [Settings](settings.md) and asks for it when there is none.
+
+![A dish to confirm](../images/planner-dish.png)
+
+The card shows the dish with its **Portions** and **Day**, both yours to change, the nutrients of a portion against that day's budget, what is **At home** and what is **To buy**. What other plans reserve does not count as at home. **Steps** opens the steps. The numbers
+come from the foods, never from the model or the page; ingredients without nutrient values are named.
+
+**Confirm** does everything at once: it saves the recipe with its steps and the address of its page, [plans it](#recipes-planned-to-cook), and puts what is missing on the shopping list. Untick **Plan to cook** or **What is missing goes on the shopping list** to leave that out.
+Nothing is saved before. **Discard** takes the card away.
+
+You can plan several dishes in one conversation and go on with it later: the clock lists the earlier ones. The answer goes on when you close the window. **Stop** ends it, and **Ask again** asks once more.
+
 ## Recipes planned to cook
 
 **Plan to cook** on a recipe's page, or on the [shopping list](#shopping-list), says that you mean to make so much of it on a **Day**, or **some day**.
@@ -271,7 +295,7 @@ In the shop the [phone](phone/ios.md#the-shopping-list) shows the list while you
 - **It is this one in the basket** says that another brand you scanned is what the row meant, and can remember it.
 - **Unticking** takes loose goods out of the basket again; what was scanned stays in it.
 
-**Shopping done** puts what is in the basket into [To put away](#to-put-away) and takes the ticked rows off the list. The rest stays for the next time. When you drop the trip, everything is
+**Shopping done**, on the list as well as in the shopping mode, puts what is in the basket into [To put away](#to-put-away) and takes the ticked rows off the list. The rest stays for the next time. When you drop the trip, everything is
 to be bought again. A [receipt](#receipts) you confirm without having scanned takes what it has off the list too.
 
 ## Telling the assistant

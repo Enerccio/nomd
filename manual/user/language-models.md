@@ -27,6 +27,7 @@ Foods made from a label are the one place where a model writes values, and it co
 | **Read a report** of a blood test | [Bloodwork](bloodwork.md#reading-a-report-from-files) | tool calls, **Multimodal** for photos and scanned PDFs |
 | **Receipts**: what you bought, read from photos or a PDF | [Inventory](inventory.md#receipts) | tool calls, **Multimodal** for photos and scanned PDFs |
 | **What should I eat?** and **What can I cook?** | [Inventory](inventory.md#what-should-i-eat), the diary | tool calls |
+| The **cooking planner** | [Inventory](inventory.md#cooking-planner) | tool calls; the [web search](administration/index.md#web-search) to find recipes |
 | **Translating the names** of the food databases | Admin → [Food databases](administration/food-databases.md#translated-names) | structured output; a small, cheap model does it well |
 
 The same features are in the [iPhone app](phone/ios.md) and go through your server and the same model.

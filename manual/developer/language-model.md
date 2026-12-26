@@ -68,6 +68,7 @@ entry are the food's own for the amount.
 | **a shop's receipt** from photos or a PDF | in the background (`ReceiptReadingService`), added in `ReceiptsDialog` or by `POST /receipts` | `readReceipt` (`ReceiptTools`: `fill_receipt` transcribes it and answers with the remembered foods, what was scanned that day and foods that may be the others; `match_lines` says which they are; `search_foods`), `DiaryPrompts.RECEIPT`; `ReceiptPictures` cuts a long picture into overlapping pieces; a draft, the user confirms it |
 | **what to eat** from the food at home | `EatDialog` (diary, Inventory); `/assistant/eat` | `suggestMeals` (`MealTools`: `suggest_meals`, with `food`; `DiaryPrompts.MEALS`); the server checks each food (at home, not past its use by, enough of it) and computes the nutrients; `logProposal` puts one into the diary |
 | **what to cook** from the food at home | `CookDialog` (Inventory); `/assistant/cook` | `suggestCooking` (`CookTools`: `pick_recipes`; `DiaryPrompts.COOKING`) over `StockAdvisorService.cookable`; a cover is `same_kind` (a guess) or `replacement` |
+| **the cooking planner** | `PlannerDialog` (Inventory, shopping list, recipes); `/assistant/planner` | `plannerTurn` (`PlannerTools`), run in the background by `CookingPlannerService`; see [below](#the-cooking-planner) |
 | **a blood test report** from a PDF or photos | `BloodworkFilesDialog` (the Bloodwork tab) | `labReportFromDocuments` (`LabTools`: `fill_report`; `DiaryPrompts.LAB_REPORT` with the list of markers after it); the report comes back unsaved, the user saves it |
 | **missing water, fiber and sugars** | `NutrientEstimateDialog` (the water bar's menu, the Foods section, a food's page) | `estimateNutrients` (`EstimateTools`: `search_foods`, `food`, `propose_value`; `DiaryPrompts.ESTIMATE`, at most `ESTIMATE_CHUNK` foods a request); stored by `NutrientEstimateService.save` |
 | **missing vitamins and minerals** | `MicroEstimateDialog` (the water bar's menu, the Foods section, a food's page), a conversation per food | `microTurn` (`MicroTools`: `search_foods`, `food`, `propose_references`; `DiaryPrompts.MICRO`); values by `NutrientEstimateService.referenceValues`, stored by `saveReferenced` |
@@ -84,6 +85,18 @@ recipe opened again starts a new prefix.
 `StockProposal` in `ChatAnswer.changes` (and the recipe assistant's answer): the page or the app keeps the waiting ones, drops an earlier one that a new one `replaces`, and applies the ticked ones together
 (`StockAdvisorService.apply`, `POST /inventory/proposals`; all or none). Within one answer the later of *ran out* and another taking of the same food counts, and the later of two cookings of the same recipe (`excludes`). Over MCP a change is done at once. The model names
 a lot by its number (`#12`), looked up only among the user's own lots. `StockAdvisorService.state` says when the inventory is empty, not used or only spoiled: *what to eat* and *what to cook* then answer without asking a model.
+
+### The cooking planner
+
+`CookingPlannerService` keeps the conversations (`RecipeChat` with the key `plan:<uuid>`, the 30 newest) and runs each answer on a virtual thread, one at a time per conversation; `watch` tells an open page of a change, the apps ask again every 1.5 seconds.
+Stopped or failed, the user's message stays unanswered: an empty text asks it again, a new one is sent together with it. `DiaryPrompts.PLANNER` has only what stays for a conversation; the day and the dishes on the screen follow the user's words and are kept in
+`RecipeChat.Message.recipe` as they were sent, so the prefix stays the same for prompt caches.
+
+`PlannerTools`: `find_ingredients` (all ingredients at once, `english|local` names; what is at home, the user's foods, then the databases, an exact name first), `ask_user`, `propose_dish`, `drop_dish` and `food`, beside `inventory`, `cookable_recipes`, `shopping_list` and the web's tools.
+The server checks what the model gives: a `source` has to be a page read in this conversation, an answer's `url` one the search gave, and a recipe without either says who wrote it (`DishOrigin`). `DishService.card` computes a dish against the stock less what other plans
+reserve, its nutrients and the day's budget. `DishService.confirm` locks the user and saves the recipe, its new foods, the links and the plan in one transaction; a dish confirmed before answers what it saved. MCP's `save_recipe` (`RecipeSaveTools`) goes through the same `check` and `save`.
+
+Tests: `CookingPlannerTest`, `PlannerDialogTest`, `NomdApiTest`, `NomdMcpToolsTest`.
 
 PDFs go with the photos to logging, foods from photos and the recipe assistant (the web's upload takes `.pdf`, the API's
 message has `documents`, the iPhone picks them from Files). `domain.assistant.Documents` reads one with PDFBox: its text

@@ -48,7 +48,7 @@ The **User** section tells nomd who you are, so that it can work out how much yo
 | **Weight** | read only: your latest weight and the day it was measured. The weight is not a setting but a [measurement](diary/biometrics.md), so **Enter weight** opens a small dialog (**Weight**, **Body fat**, **Save**) that records a new one |
 | **Body fat** | read only, your latest measurement, if you have one |
 | **Target weight** | the weight you aim for, in kg or lb (pick at the end of the field) |
-| **Country of residence** | where you live. The [diary assistant](diary/chat.md#what-the-model-knows-and-what-it-never-makes-up) thinks of its foods and the way meals go there; a day spent elsewhere gets [its own country](diary/index.md#the-country-of-a-day) in the diary |
+| **Country of residence** | where you live. The [diary assistant](diary/chat.md#what-the-model-knows-and-what-it-never-makes-up) thinks of its foods and the way meals go there; a day spent elsewhere gets [its own country](diary/index.md#the-country-of-a-day) in the diary. The [cooking planner](inventory.md#cooking-planner) replaces what its shops do not have |
 | **Lean body mass** | your own, from a DEXA scan for example; leave it empty to have it from your latest body fat or estimated. The [diary assistant](diary/chat.md#what-the-model-knows-and-what-it-never-makes-up) counts protein per kg on it when you are obese |
 
 The **Energy** section sets the calories:
@@ -104,6 +104,7 @@ Under them each feature can have a model of its own; an empty one shows the defa
 | **Storage of recipes** | **Gauge with AI**, how long a stored recipe keeps |
 | **Estimate missing values** | the estimates of water, fiber, sugars, vitamins and minerals |
 | **What to eat and cook** | [What should I eat?](inventory.md#what-should-i-eat) and [What can I cook?](inventory.md#what-can-i-cook) |
+| **Cooking planner** | the [cooking planner](inventory.md#cooking-planner) |
 | **Kitchenware** | pieces read from photos |
 | **Bloodwork** | blood test reports read from files |
 
@@ -171,6 +172,7 @@ shown grey in the field:
 | **Review request prompt** | what **Review** asks the model, with the period and your question |
 | **"What should I eat?" prompt** | the day and the food at home, for [suggestions of meals](inventory.md#what-should-i-eat) |
 | **"What can I cook?" prompt** | your recipes against the food at home, for [picking one](inventory.md#what-can-i-cook) |
+| **Cooking planner's prompt** | how the [cooking planner](inventory.md#cooking-planner) works with you |
 
 A prompt is a template with `{{variables}}` that are filled in from your day, for example `{{weight}}`, `{{water}}` or `{{dayOverview}}`. The hint of each field lists the variables and
 can write the built-in text into the field for you to change. `{{customInstructions}}` is your instructions: a prompt of your own

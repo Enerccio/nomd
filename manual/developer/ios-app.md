@@ -126,6 +126,8 @@ screens are in `ReceiptViews.swift`.
 `SuggestionViews.swift` has `EatView`, `CookView` and `ProposedChanges`, the card of the chat and the recipe assistant. `StockProposals.swift` in `NomdClient` keeps the waiting proposals (`adding`: a new one takes the place of
 the one it `replaces`, as `StockProposal.replaces` on the server) and turns them into what is sent back (`input`).
 
+`PlannerViews.swift` has the [cooking planner](language-model.md#the-cooking-planner): `PlannerView` asks for the conversation every 1.5 seconds while it is `working`, `Planner.swift` in `NomdClient` puts the tapped answers into the text that is sent.
+
 ### Cooking
 
 `CookingViews.swift` has `RecipeAtHomeSection` (on a recipe's page), `CookedView`, `AtHomePicker` and `StandInsSection` (under the remembered texts). `CookingDraft.swift` in `NomdClient` is what the user corrects: a row per lot, the foods picked for

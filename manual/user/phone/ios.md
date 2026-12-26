@@ -172,14 +172,14 @@ The tab **Inventory** is the [inventory](../inventory.md) of the web: your food 
 **Ran out** (its menu on Android), **+** adds one thing, and the menu has your
 **Places** and the **Inventory settings**.
 
-[What should I eat?](../inventory.md#what-should-i-eat) and [What can I cook?](../inventory.md#what-can-i-cook) are above the list. They need the server.
+[What should I eat?](../inventory.md#what-should-i-eat) and [What can I cook?](../inventory.md#what-can-i-cook) are above the list, and so is the [Cooking planner](../inventory.md#cooking-planner), which is also on the shopping list and in the **+** menu of your recipes. They need the server. The planner's answer goes on when you leave the app.
 
 A recipe's page in **Foods** has the section **At home** with **Cooked**, as in the web: see [Cooking](../inventory.md#cooking). It needs the server too.
 
 ### The shopping list
 
 **Shopping list** in the Inventory tab is the [shopping list](../inventory.md#shopping-list) of the web, with the number of what is to be bought. Tap a row to tick it; its menu changes or removes it.
-The share button sends the list as text. **Plan to cook** plans a recipe, as on the recipe's page, and the plans stand under **To cook** here and on their day in the diary.
+The share button sends the list as text. **Plan to cook** plans a recipe, as on the recipe's page, and the plans stand under **To cook** here and on their day in the diary; a plan's menu opens the recipe, changes or cancels it. **Shopping done** under **In the basket** ends the shopping.
 
 Ticks need no connection: they stay on the phone and are sent in their order when the server can be reached. Adding, changing and planning need the server.
 

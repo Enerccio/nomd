@@ -1678,7 +1678,7 @@ handles Czech input either way.
 
 ## Inventory, shopping and planned cooking
 
-**Phases 1 (Inventory), 2 (Receipts), 3 (The model knows what is at home) and 4 (Cooking takes from the stock) are built** on the web, the API, the iPhone and Android; phases 5 and 6 are planned. What is at home, in packages and with dates; what to eat or cook from it; what to buy for the rest.
+**All six phases are built** on the web, the API, the iPhone and Android: the inventory, receipts, a model that knows what is at home, cooking from the stock, the shopping list with planned recipes, and the cooking planner. What is at home, in packages and with dates; what to eat or cook from it; what to buy for the rest.
 Its rule: **it must cost less than it gives.** An inventory dies when every pinch of salt has to be counted, so packages are counted,
 not grams, staples need no amount, a correction is one tap, and the diary never depends on the stock being right.
 
@@ -1825,6 +1825,27 @@ not grams, staples need no amount, a correction is one tap, and the diary never 
 - **The data file** has the plans and the list. Imported into another account of the same server, ids that are taken there are given anew.
 - **For phase 6**: `RecipePlanService.plan` and `ShoppingListService` (add, or let the plan fill it) are what the planner chat needs; `RecipePlanService.held` says what a plan gets and lacks after what others reserve.
 
+### Decided while building phase 6
+
+- **The planner is a conversation of its own** (`CookingPlannerService`, the task `PLANNER` with its own model and prompt), reached from the inventory, the shopping list and the recipes. It ends in a card per dish, the only thing that saves.
+- **The source is enforced, not asked for.** `propose_dish` takes a page's address only when that page was read in the conversation, and an answer to tap only a page the search gave. A recipe with neither a page nor an own recipe
+  has to say who wrote it: the user, or the model because it was asked to, which the card and the recipe's notes say. Without the web search the planner says so and asks for a recipe.
+- **One tool for a whole dish** (`propose_dish`: the ingredients, steps, replacements), beside `find_ingredients` for all of them at once, `ask_user`, `food`, `drop_dish` and the inventory's reading tools. Few rounds, short answers. The server
+  computes the nutrients, the day's budget and what is at home; the model only names foods.
+- **Confirming is all or nothing and once**: the recipe, its new foods, what stands for what and the plan in one transaction; the shopping list follows the plan. Confirmed again it does nothing more. Planning and the list can be left out.
+  A confirmed dish is changed on its recipe's page, not in the chat.
+- **An own recipe cooked as it is** is only planned; a changed one becomes a copy.
+- **An ingredient no database has** becomes the user's food without values, made only on confirming; the card names it. Salt and water count as known, since they have no calories to miss.
+- **Replacements** for the country (`UserSetting.country`) are said on the card with what they change, and are in the recipe's notes with the steps and the origin; `sourceUrl` is the page. The country is proposed from the language of the interface, except English, which
+  belongs to no one country, and is saved only when the user says so.
+- **The card reckons with the stock less what others reserve**, for the day on it; a past day counts as today.
+- **A turn runs on the server**, so it goes on when the page or the app is closed. Stopped or failed it leaves the message, which can be asked again.
+- **The conversations** are `recipe_chats` with keys of their own (no migration); the 30 newest are kept. They are not in the data file; the recipes and plans confirmed in them are.
+- **Prompt caching**: the system prompt has nothing that changes within a conversation. The day and the dishes on the screen follow the user's words and are kept with the message as they were sent.
+- **Over MCP** an agent has its own chat and web, so only `save_recipe` was missing: the same checks, saved at once, planned with `plan_recipe`.
+- **A rest of less than a gram** (bought in whole grams for a recipe that needs a part of one) is taken with the rest of the lot, when it is at most a tenth of it.
+- **Left open**: photos in the planner (a page of a cookbook goes to the recipe assistant), one confirmation for several dishes, a shop's own offer or prices, and scaling a recipe's times.
+
 ### Whose it is (decided 2026-12-25)
 
 **One user's**, like the foods and the diary: every entity is an `OwnedEntity` read with `findAllForUser`, and nobody else sees it. People
@@ -1833,7 +1854,7 @@ common inventory is not planned.
 
 ### Data
 
-New tables (one migration per phase; phase 1 is `V10`, phase 2 `V11`, phase 4 `V12`, phase 5 `V13`). Columns only for what is searched or summed, the rest `@ExtendedAttribute`. Phase 3 needed no table.
+New tables (one migration per phase; phase 1 is `V10`, phase 2 `V11`, phase 4 `V12`, phase 5 `V13`). Columns only for what is searched or summed, the rest `@ExtendedAttribute`. Phases 3 and 6 needed no table.
 
 | Entity | What it holds |
 |---|---|
@@ -1851,12 +1872,14 @@ Batches stay as they are and are shown beside the items. The data file (export a
 
 ### Tools of the language model
 
-- `inventory` (all, expiring, a place, words), `cookable_recipes`, `inventory_add`, `inventory_take`, `inventory_move`, `recipe_cooked`, `shopping_list`, `shopping_add`, `plan_recipe` (built): for the
+- `inventory` (all, expiring, a place, words), `cookable_recipes`, `inventory_add`, `inventory_take`, `inventory_move`, `recipe_cooked`, `shopping_list`, `shopping_add`, `plan_recipe`: for the
   diary's chat, the recipe assistant and MCP (reading with the read scope, changes with write).
 - **"What should I eat?"** joins what is at home with what the model can read already: what is left of today's budget and targets, the
   nutrient gaps, the recipes and how often they are eaten. What ends soonest and the leftovers come first. A suggestion can be put into the diary
   as planned.
 - What is past its use by is given to the model as spoiled, so that it does not suggest it.
+
+- `save_recipe`: over MCP only, a recipe with its source; in the planner `propose_dish` puts it on a card instead.
 
 ### Phases
 
@@ -1871,9 +1894,9 @@ Each is useful alone and ends with web, API, iPhone, Android, every language, ma
 4. **Cooking takes from the stock** (built). **Cooked** on a recipe with its preview, stands-for links, what a recipe lacks.
 5. **Shopping list and planned recipes** (built). The list (by hand, from what a recipe lacks, from staples running low), ticked in the shop, also
    offline; ticked items go to **To put away**. A recipe planned for a day reserves its ingredients.
-6. **The cooking planner.** A chat: "I want to make Salisbury steaks". It asks what it needs to know (which meat, for how many), finds a real
+6. **The cooking planner** (built). A chat: "I want to make Salisbury steaks". It asks what it needs to know (which meat, for how many), finds a real
    recipe with the web search and names its page, compares it with the stock, and proposes replacements that shops of the user's country have (the
-   country is in Settings). The result is a recipe draft with its source and a shopping list. It does not invent a recipe; a replacement
+   country is in Settings). The result is one card with the recipe, its source, what is at home and what is to buy. It does not invent a recipe; a replacement
    is marked as one. Nutrients come from the foods, never from the page or the model.
 
 ### Risks
@@ -1981,7 +2004,7 @@ The rules are in `CLAUDE.md`. The model id is not written into commit messages, 
     administrator translates a whole database into a language (Admin → Food databases, see
     [Translated names](#translated-names)) with a model chosen for it, so its foods are shown and found in that
     language; the original names stay stored and searchable.
-12. **Inventory** (phases 1 to 3 of 6 done: the food at home, putting away, the phones' shopping mode, the diary taking from it; receipts; the language model's tools, what to eat and what to cook): what is at home and until when, what to cook from it, what to buy, see
+12. **Inventory** (done: the food at home, putting away, the phones' shopping mode, receipts, what to eat and what to cook, cooking from the stock, the shopping list with planned recipes, the cooking planner): what is at home and until when, what to cook from it, what to buy, see
     [Inventory, shopping and planned cooking](#inventory-shopping-and-planned-cooking).
 
 ## Open decisions
