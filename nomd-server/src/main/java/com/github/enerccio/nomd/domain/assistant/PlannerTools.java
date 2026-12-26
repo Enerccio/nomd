@@ -69,7 +69,8 @@ public interface PlannerTools {
     void proposeDish(FunctionContinuation continuation,
                      @LLMParam(description = "The number of the dish to change; left out for another dish", required = false)
                      Integer dish,
-                     @LLMParam(description = "The dish's name, in the user's language", required = false) String name,
+                     @LLMParam(description = "The dish's name in the user's language, translated "
+                             + "when the page is in another one", required = false) String name,
                      @LLMParam(description = "The food id of the user's own recipe it is; without ingredients it is cooked as "
                              + "it is, with ingredients it is saved as a changed copy", required = false) String recipe,
                      @LLMParam(description = "The ingredients of the whole recipe", required = false)

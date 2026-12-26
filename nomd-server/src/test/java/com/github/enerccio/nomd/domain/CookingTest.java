@@ -140,6 +140,23 @@ class CookingTest extends NomdTestBase {
     }
 
     @Test
+    void whatIsBoughtInWholeGramsLeavesNoRest() throws Exception {
+        login();
+        Food broccoli = food("broccoli");
+        Food saffron = food("saffron");
+        Food soup = recipe("soup", broccoli, 166.67, saffron, 0.5);
+        Lot bought = stockService.add(NewLot.of(broccoli, StockUnit.GRAMS, 167.0, null).at(fridge()));
+        Lot jar = stockService.add(NewLot.of(saffron, StockUnit.GRAMS, 1.0, null).at(fridge()));
+        Line line = line(cookingService.plan(soup, 1, today()), broccoli);
+        assertThat(line.takes().getFirst().measure()).isCloseTo(167, within(1e-6));
+        assertThat(line.last()).isTrue();
+        cookingService.cook(soup, Request.of(1, false));
+        assertThat(left(bought)).isCloseTo(0, within(1e-6));
+        // half a jar is no rest
+        assertThat(left(jar)).isCloseTo(0.5, within(1e-6));
+    }
+
+    @Test
     void takesTheOpenedLotFirstThenWhatEndsSoonestAndPutsAllOfItBack() throws Exception {
         login();
         Food rice = food("rice");

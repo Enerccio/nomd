@@ -141,6 +141,9 @@ public class CookingServiceImpl extends ExtendableServiceImpl<Cooking, CookingRe
                 continue;
             }
             double measure = Math.min(need, there * one);
+            if (isRest(lot, there * one, measure)) {
+                measure = there * one;
+            }
             need -= measure;
             left.put(lot.item().getUuid(), there - measure / one);
             takes.add(new Take(lot, measure / one, measure));
@@ -148,6 +151,16 @@ public class CookingServiceImpl extends ExtendableServiceImpl<Cooking, CookingRe
         boolean last = !takes.isEmpty() && ingredient.lots().stream().allMatch(lot -> !lot.item().isStaple()
                 && left.getOrDefault(lot.item().getUuid(), lot.left()) < StockService.NOTHING);
         return new Line(ingredient, List.copyOf(takes), null, last);
+    }
+
+    /**
+     * Whether what would stay of a lot is only a rest: bought in whole grams for a recipe that needs a part of one, or what
+     * sticks to the bag. It goes with the rest of the lot, else a third of a gram would be listed as food at home.
+     */
+    private static boolean isRest(Lot lot, double there, double taken) {
+        Food food = lot.item().getFood();
+        double rest = there - taken;
+        return rest > 0 && rest < 1 && rest <= there / 10 && (food == null || !food.isPerUnit());
     }
 
     // --- doing it ---
