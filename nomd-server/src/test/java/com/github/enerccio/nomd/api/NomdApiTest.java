@@ -1,5 +1,6 @@
 package com.github.enerccio.nomd.api;
 
+import java.time.LocalTime;
 import com.github.enerccio.llm.commons.domain.service.SettingService;
 import com.github.enerccio.nomd.domain.model.impl.settings.UserSetting;
 import com.github.enerccio.llm.commons.api.ApiDispatcher;
@@ -683,7 +684,15 @@ class NomdApiTest extends NomdTestBase {
         assertThat(weighed.get("weight").getAsDouble()).isEqualTo(65);
         assertThat(weighed.get("bmr").getAsDouble()).isGreaterThan(1000);
         // the trend starts at the first weigh-in; too short yet for a change a week or an energy estimate
+        // (weighed on the calendar's day, which after midnight is not the user's yet)
+        UserSetting setting = settingService.getOrCreate(UserSetting.class);
+        LocalTime dayStart = setting.getDayStart();
+        setting.setDayStart(LocalTime.MIDNIGHT);
+        settingService.save(setting);
         JsonObject trend = ok("GET", "/statistics/trend", null).object();
+        setting = settingService.getOrCreate(UserSetting.class);
+        setting.setDayStart(dayStart);
+        settingService.save(setting);
         assertThat(trend.get("trend").getAsDouble()).isEqualTo(65);
         assertThat(trend.getAsJsonArray("points").asList()).anySatisfy(p -> assertThat(p.getAsJsonObject()
                 .get("reading").getAsDouble()).isEqualTo(65));

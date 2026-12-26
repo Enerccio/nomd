@@ -1,5 +1,8 @@
 package com.github.enerccio.nomd.ui.workspace.parts;
 
+import com.github.enerccio.llm.commons.domain.service.SettingService;
+import com.github.enerccio.nomd.domain.model.impl.settings.UserSetting;
+import java.time.LocalTime;
 import com.github.enerccio.nomd.domain.model.impl.Biometric;
 import com.github.enerccio.nomd.domain.service.BiometricService;
 import com.github.enerccio.nomd.domain.service.DiaryDayService;
@@ -33,6 +36,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /** The dashboard and the statistics: built for a user with and without data, the graphs' configuration. */
 class StatisticsPartsTest extends PlatformUITestBase {
+
+    @Autowired
+    private SettingService settingService;
 
     @Autowired
     private FoodService foodService;
@@ -99,6 +105,10 @@ class StatisticsPartsTest extends PlatformUITestBase {
     @Test
     void withoutDataTheGraphsSayThereIsNothingAndWithFoodTheEnergyGraphShows() throws Exception {
         login();
+        // the test logs on the calendar's day: also after midnight it is the user's
+        UserSetting setting = settingService.getOrCreate(UserSetting.class);
+        setting.setDayStart(LocalTime.MIDNIGHT);
+        settingService.save(setting);
         StatisticsPart part = new StatisticsPart(null);
         UI.getCurrent().add(part.create());
         Component layout = part.getGraphs();
