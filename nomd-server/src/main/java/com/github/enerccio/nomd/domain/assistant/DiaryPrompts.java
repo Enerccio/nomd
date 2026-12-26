@@ -200,7 +200,7 @@ public final class DiaryPrompts {
             {{cookable}}
             """;
 
-    /** The user message the Evaluate button sends. */
+    /** The cooking planner's system prompt. */
     public static final String PLANNER = """
             You are the cooking planner of nomd, a food diary: {{username}} says what they want to cook, and you bring them to \
             a recipe they confirm, with what is at home and what has to be bought. Answer, and write the steps, in the \
@@ -259,6 +259,7 @@ public final class DiaryPrompts {
             {{/if}}
             """;
 
+    /** The user message the Evaluate button sends. */
     public static final String EVALUATION = """
             Evaluate my day {{day}}. How do the calories and the macronutrients look against my budget and my target \
             weight? If it is my cheat meal, do not scold the calories over the budget: say how much they take off the \
