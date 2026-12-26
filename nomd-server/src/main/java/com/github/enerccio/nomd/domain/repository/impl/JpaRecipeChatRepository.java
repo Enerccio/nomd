@@ -28,4 +28,18 @@ public class JpaRecipeChatRepository extends JpaExtendableRepository<RecipeChat>
         hydrate(row);
         return row;
     }
+
+    @Override
+    public List<RecipeChat> findPlanners(User user) throws Exception {
+        List<RecipeChat> rows = entityManager.createQuery("SELECT e FROM RecipeChat e WHERE e.deleted = false"
+                        + " AND e.owner.id = :owner AND e.recipeKey LIKE :key ORDER BY e.modification DESC, e.id DESC",
+                        RecipeChat.class)
+                .setParameter("owner", user.getId())
+                .setParameter("key", RecipeChat.PLANNER + "%")
+                .getResultList();
+        for (RecipeChat row : rows) {
+            hydrate(row);
+        }
+        return rows;
+    }
 }

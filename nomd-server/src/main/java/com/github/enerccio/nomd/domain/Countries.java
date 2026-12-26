@@ -32,6 +32,24 @@ public final class Countries {
         return code == null ? null : Locale.of("", code).getDisplayCountry(language);
     }
 
+    /** The country proposed to a user who has not said theirs, by their language; {@code null} for one of many countries. */
+    public static String proposed(Locale language) {
+        if (CODES.contains(language.getCountry())) {
+            return language.getCountry();
+        }
+        return switch (language.getLanguage()) {
+            case "sk" -> "SK";
+            case "cs" -> "CZ";
+            case "de" -> "DE";
+            case "fr" -> "FR";
+            case "es" -> "ES";
+            case "it" -> "IT";
+            case "ja" -> "JP";
+            case "ko" -> "KR";
+            default -> null;
+        };
+    }
+
     /** Every code, by its name in the language. */
     public static List<String> codes(Locale language) {
         Collator collator = Collator.getInstance(language);

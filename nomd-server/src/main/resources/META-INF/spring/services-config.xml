@@ -61,6 +61,7 @@
     <bean class="com.github.enerccio.nomd.api.ReceiptsApi" />
     <bean class="com.github.enerccio.nomd.api.CookingApi" />
     <bean class="com.github.enerccio.nomd.api.ShoppingApi" />
+    <bean class="com.github.enerccio.nomd.api.PlannerApi" />
     <bean class="com.github.enerccio.nomd.api.ProfileApi" />
     <bean class="com.github.enerccio.nomd.api.AssistantApi" />
     <bean class="com.github.enerccio.nomd.api.ReviewsApi" />
@@ -404,6 +405,10 @@
     </bean>
 
     <bean class="com.github.enerccio.nomd.domain.service.impl.ReceiptReadingServiceImpl" />
+
+    <bean class="com.github.enerccio.nomd.domain.service.impl.DishServiceImpl" />
+
+    <bean class="com.github.enerccio.nomd.domain.service.impl.CookingPlannerServiceImpl" />
 
     <bean class="com.github.enerccio.nomd.domain.service.impl.StockTransferServiceImpl" />
 

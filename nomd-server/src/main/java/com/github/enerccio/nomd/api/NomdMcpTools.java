@@ -9,6 +9,7 @@ import com.github.enerccio.llm.commons.domain.service.function.FunctionDefinitio
 import com.github.enerccio.nomd.domain.assistant.DiaryTools;
 import com.github.enerccio.nomd.domain.assistant.InventoryChangeTools;
 import com.github.enerccio.nomd.domain.assistant.InventoryTools;
+import com.github.enerccio.nomd.domain.assistant.RecipeSaveTools;
 import com.github.enerccio.nomd.domain.service.DiaryAssistantService;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
@@ -52,8 +53,11 @@ public class NomdMcpTools implements McpToolProvider {
         return "nomd is the user's nutrition diary. Foods have ids: search_foods (or find_barcode) gives them, then log_food logs "
                 + "one on a day with its amount in grams, or in portions of the food (food lists its portions). day and week "
                 + "summarize days against the user's targets; day_entries gives the ids of a day's entries to change or remove "
-                + "them. There is no tool that creates foods: when a food is missing, tell the user to add it in nomd (Foods "
-                + "from photos reads a label). Never guess nutrient values. inventory shows the food the user has at home and "
+                + "them. There is no tool that creates foods with values: when a food is missing, tell the user to add it in nomd "
+                + "(Foods from photos reads a label). save_recipe saves a recipe of foods nomd has, whose values it computes: when "
+                + "the user wants to cook something, look at their own recipes and the food at home first, then take a real recipe "
+                + "from the web, show them what you take from it and what you replace, and save it once they agree; never make a "
+                + "recipe up unless they ask for that. Never guess nutrient values. inventory shows the food the user has at home and "
                 + "the cooked leftovers, cookable_recipes their recipes against it: look there before you suggest what to eat, "
                 + "cook or buy; suggest leftovers and what ends soonest first, and never what is spoiled. When it says the "
                 + "inventory is empty or not used, say so and do not invent what is at home. log_food with planned true puts "
@@ -74,6 +78,8 @@ public class NomdMcpTools implements McpToolProvider {
                 diaryAssistantService::inventoryTools, ApiScope.READ, true));
         tools.addAll(McpTool.functions(inferenceServices.getFunctionRegistry().definitionsOf(InventoryChangeTools.class),
                 diaryAssistantService::inventoryChangeTools, ApiScope.WRITE, false));
+        tools.addAll(McpTool.functions(inferenceServices.getFunctionRegistry().definitionsOf(RecipeSaveTools.class),
+                diaryAssistantService::recipeSaveTools, ApiScope.WRITE, false));
         tools.addAll(routeTools());
         return tools;
     }

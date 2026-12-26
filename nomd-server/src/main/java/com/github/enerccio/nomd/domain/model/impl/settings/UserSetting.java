@@ -236,6 +236,11 @@ public class UserSetting extends BaseUserSetting {
     @Transient
     private String cookingPrompt;
 
+    /** The user's own system prompt of the cooking planner, {@code null} for the built-in one. */
+    @ExtendedAttribute
+    @Transient
+    private String plannerPrompt;
+
     /** The user's own prompt that asks for the review of a period, {@code null} for the built-in one. */
     @ExtendedAttribute
     @Transient
@@ -679,6 +684,14 @@ public class UserSetting extends BaseUserSetting {
 
     public void setCookingPrompt(String cookingPrompt) {
         this.cookingPrompt = cookingPrompt;
+    }
+
+    public String getPlannerPrompt() {
+        return plannerPrompt;
+    }
+
+    public void setPlannerPrompt(String plannerPrompt) {
+        this.plannerPrompt = plannerPrompt;
     }
 
     public String getReviewPrompt() {

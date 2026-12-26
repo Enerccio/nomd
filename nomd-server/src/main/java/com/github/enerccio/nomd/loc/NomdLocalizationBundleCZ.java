@@ -545,6 +545,17 @@ public class NomdLocalizationBundleCZ extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_FOOD_OR_WORDS, "Potravina nebo text");
         setValue(NM_L.LABEL_WHICH_IN_BASKET, "Je to tohle v košíku");
         setValue(NM_L.LABEL_CANCEL_PLAN, "Zrušit plán");
+        setValue(NM_L.LABEL_COOKING_PLANNER, "Plánovač vaření");
+        setValue(NM_L.LABEL_ONE_PORTION, "1 porce");
+        setValue(NM_L.LABEL_PLANNER_PROMPT, "Prompt plánovače vaření");
+        setValue(NM_L.LABEL_NEW_CONVERSATION, "Nová konverzace");
+        setValue(NM_L.LABEL_EARLIER_CONVERSATIONS, "Předchozí konverzace");
+        setValue(NM_L.LABEL_KEEP_ORIGINAL, "Ponechat původní");
+        setValue(NM_L.LABEL_ASK_AGAIN, "Zeptat se znovu");
+        setValue(NM_L.LABEL_RECIPE_PAGE, "Stránka receptu");
+        setValue(NM_L.LABEL_OPEN_RECIPE, "Otevřít recept");
+        setValue(NM_L.LABEL_STEPS, "Postup");
+        setValue(NM_L.LABEL_SHOP_COUNTRY, "Kde nakupujete?");
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Odinstalováno");
         setValue(NM_L.ENUM_BUNDLE_STATE_INSTALLED, "Nainstalováno");
         setValue(NM_L.ENUM_BUNDLE_STATE_RESOLVED, "Vyřešeno");
@@ -974,6 +985,8 @@ public class NomdLocalizationBundleCZ extends TextBundleBase<NM_L> {
         setValue(NM_L.ERROR_WHAT_IS_IT, "Vyberte potravinu nebo zadejte název.");
         setValue(NM_L.ERROR_RECEIPT_REPEATED, "Tato účtenka už byla přidána.");
         setValue(NM_L.ERROR_RECEIPT_NOT_READ, "Žádnou účtenku se z toho přečíst nepodařilo.");
+        setValue(NM_L.ERROR_PLANNER_WORKING, "Plánovač ještě odpovídá.");
+        setValue(NM_L.ERROR_NOTHING_TO_CONFIRM, "Tohle je váš vlastní recept beze změny: není co uložit, dá se jen naplánovat.");
 
         // --- MSG ---
         setValue(NM_L.MSG_EXTENSION_INSTALLED_SUCCESS, "Rozšíření bylo úspěšně načteno.");
@@ -1449,6 +1462,25 @@ public class NomdLocalizationBundleCZ extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_SHOPPING_FOR, "na %s");
         setValue(NM_L.MSG_SHOPPING_LIST_EMPTY, "Není co kupovat. Přidejte potravinu nebo text, nebo naplánujte recept: co pro něj chybí, přijde sem.");
         setValue(NM_L.MSG_NOT_FOOD_HINT, "Odškrtnutí nedá nic do zásob");
+        setValue(NM_L.MSG_INSTEAD_OF, "%1$s místo: %2$s");
+        setValue(NM_L.MSG_KEEP_ORIGINAL, "Použij %1$s jako v receptu, ne %2$s.");
+        setValue(NM_L.MSG_RECIPE_BY_MODEL, "Napsal jazykový model, není převzat z publikovaného receptu.");
+        setValue(NM_L.MSG_COPY_OF, "Změněná kopie vašeho receptu %s");
+        setValue(NM_L.MSG_YOUR_RECIPE, "Váš vlastní recept");
+        setValue(NM_L.MSG_PLANNER_WELCOME, "Co chcete vařit? Napište jídlo, přání, nebo co je třeba spotřebovat. Plánovač najde skutečný recept, porovná ho s tím, co máte doma, a navrhne, co koupit. Nic se neuloží, dokud to nepotvrdíte.");
+        setValue(NM_L.MSG_PLANNER_PLACEHOLDER, "Salisburské steaky, něco mexického pro čtyři, spotřebovat kuře…");
+        setValue(NM_L.MSG_PLANNER_WEB, "Hledám recepty na webu…");
+        setValue(NM_L.MSG_PLANNER_HOME, "Dívám se, co je doma…");
+        setValue(NM_L.MSG_PLANNER_FOODS, "Přiřazuji suroviny…");
+        setValue(NM_L.MSG_PLANNER_DISH, "Skládám jídlo…");
+        setValue(NM_L.MSG_PLANNER_NO_WEB, "Vyhledávání na webu nemáte k dispozici, plánovač proto zná jen vaše recepty a recept, který sem vložíte.");
+        setValue(NM_L.MSG_SHOP_COUNTRY_HINT, "Co tam v obchodech nemají, se nahradí a dozvíte se to. Je to země z vašeho nastavení.");
+        setValue(NM_L.MSG_NO_ANSWER, "Na tohle ještě není odpověď.");
+        setValue(NM_L.MSG_NO_VALUES_FOR, "Bez výživových hodnot, nezapočítáno: %s");
+        setValue(NM_L.MSG_LEFT_OF_DAY, "potom zbývá z denního limitu %s");
+        setValue(NM_L.MSG_OVER_DAY, "%s nad denní limit");
+        setValue(NM_L.MSG_DISH_CONFIRMED, "Uloženo ve vašich receptech.");
+        setValue(NM_L.MSG_DELETE_CONVERSATION, "Smazat tuto konverzaci? Co jste v ní potvrdili, zůstane.");
         setValue(NM_L.DESC_USERNAME, "Vaše jméno: celé jméno účtu, jinak přihlašovací jméno.");
         setValue(NM_L.DESC_LANGUAGE, "Jazyk rozhraní, ve kterém se má odpovídat.");
         setValue(NM_L.DESC_TODAY, "Dnešní datum.");

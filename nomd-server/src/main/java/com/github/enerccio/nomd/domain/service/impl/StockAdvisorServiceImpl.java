@@ -532,7 +532,7 @@ public class StockAdvisorServiceImpl implements StockAdvisorService {
                 continue;
             }
             Map<String, Need> needs = new LinkedHashMap<>();
-            collect(recipe, 1, needs, leftovers, 0);
+            collect(foodService.getIngredients(recipe), 1, needs, leftovers, 0);
             List<Ingredient> ingredients = new ArrayList<>();
             for (Need need : needs.values()) {
                 ingredients.add(ingredient(need, home, standIns));
@@ -566,15 +566,40 @@ public class StockAdvisorServiceImpl implements StockAdvisorService {
     @NoTx
     public List<Ingredient> ingredients(List<Share> recipes, LocalDate day, Map<String, Double> held) throws Exception {
         Map<String, Need> needs = new LinkedHashMap<>();
+        Map<Long, Stored> leftovers = leftoversByRecipe(day, held);
+        for (Share one : recipes) {
+            collect(foodService.getIngredients(one.recipe()), one.share(), needs, leftovers, 0);
+        }
+        return against(needs, day, held, linkService.standIns());
+    }
+
+    @Override
+    @NoTx
+    public List<Ingredient> ingredientsOf(List<RecipeIngredient> rows, double share, LocalDate day, Map<String, Double> held,
+                                          Map<String, List<Food>> alsoStandIn) throws Exception {
+        Map<String, Need> needs = new LinkedHashMap<>();
+        collect(rows, share, needs, leftoversByRecipe(day, held), 0);
+        Map<String, List<Food>> standIns = new HashMap<>(linkService.standIns());
+        alsoStandIn.forEach((food, others) -> standIns.merge(food, others, (known, more) -> {
+            List<Food> all = new ArrayList<>(more);
+            all.addAll(known);
+            return all;
+        }));
+        return against(needs, day, held, standIns);
+    }
+
+    /** The stored recipes with what others leave of them. */
+    private Map<Long, Stored> leftoversByRecipe(LocalDate day, Map<String, Double> held) throws Exception {
         Map<Long, Stored> leftovers = leftoversByRecipe(day);
         leftovers.replaceAll((recipe, one) -> one.left() == null ? one : new Stored(one.batch(),
                 Math.max(0, one.left() - held.getOrDefault(one.batch().getUuid(), 0.0))));
         leftovers.values().removeIf(one -> one.left() != null && one.left() < 1);
-        for (Share one : recipes) {
-            collect(one.recipe(), one.share(), needs, leftovers, 0);
-        }
+        return leftovers;
+    }
+
+    private List<Ingredient> against(Map<String, Need> needs, LocalDate day, Map<String, Double> held,
+                                     Map<String, List<Food>> standIns) throws Exception {
         AtHome home = atHome(day, held);
-        Map<String, List<Food>> standIns = linkService.standIns();
         List<Ingredient> ingredients = new ArrayList<>();
         for (Need need : needs.values()) {
             ingredients.add(ingredient(need, home, standIns));
@@ -589,9 +614,9 @@ public class StockAdvisorServiceImpl implements StockAdvisorService {
     }
 
     /** Adds what so much of the recipe takes; a recipe in it that is not at home cooked adds its own ingredients. */
-    private void collect(Food recipe, double part, Map<String, Need> needs, Map<Long, Stored> leftovers, int depth)
-            throws Exception {
-        for (RecipeIngredient ingredient : foodService.getIngredients(recipe)) {
+    private void collect(List<RecipeIngredient> rows, double part, Map<String, Need> needs, Map<Long, Stored> leftovers,
+                         int depth) throws Exception {
+        for (RecipeIngredient ingredient : rows) {
             Food food = ingredient.getFood();
             if (food == null || isWater(food)) {
                 continue;
@@ -602,7 +627,8 @@ public class StockAdvisorServiceImpl implements StockAdvisorService {
             boolean enough = left != null && (left.left() == null || amount == null || left.left() >= amount * ENOUGH);
             if (food.isRecipe() && !enough && depth < MAX_DEPTH) {
                 Double whole = food.getFinalWeight() != null ? food.getFinalWeight() : food.getRawWeight();
-                collect(food, amount == null || whole == null || whole <= 0 ? part : amount / whole, needs, leftovers, depth + 1);
+                collect(foodService.getIngredients(food), amount == null || whole == null || whole <= 0 ? part : amount / whole,
+                        needs, leftovers, depth + 1);
                 continue;
             }
             Need need = needs.computeIfAbsent(food.sameUuid(), key -> new Need(food));

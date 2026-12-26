@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/PlannerChatSummary.schema.json",
+  "title": "PlannerChatSummary",
+  "description": "A conversation with the cooking planner in the list.",
+  "type": "object",
+  "required": [
+    "id",
+    "title",
+    "at",
+    "working"
+  ],
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "title": {
+      "type": "string"
+    },
+    "at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "working": {
+      "type": "boolean",
+      "description": "The model answers now"
+    }
+  }
+}

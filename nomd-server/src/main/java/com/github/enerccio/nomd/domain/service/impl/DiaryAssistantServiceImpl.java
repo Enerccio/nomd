@@ -22,6 +22,8 @@ import com.github.enerccio.nomd.domain.collections.ProductPhoto;
 import com.github.enerccio.nomd.domain.collections.AssistantTask;
 import com.github.enerccio.nomd.domain.service.BatchService;
 import com.github.enerccio.nomd.domain.model.MacroTargets;
+import com.github.enerccio.nomd.domain.model.ShopTexts;
+import com.github.enerccio.nomd.domain.model.impl.RecipeChat;
 import com.github.enerccio.nomd.domain.model.impl.Batch;
 import com.github.enerccio.nomd.domain.collections.StoragePlace;
 import com.github.enerccio.nomd.domain.assistant.StorageTools;
@@ -54,6 +56,8 @@ import com.github.enerccio.nomd.domain.assistant.LabelTools;
 import com.github.enerccio.nomd.domain.assistant.LabelUnits;
 import com.github.enerccio.nomd.domain.assistant.MicroTools;
 import com.github.enerccio.nomd.domain.assistant.PhotoTools;
+import com.github.enerccio.nomd.domain.assistant.PlannerTools;
+import com.github.enerccio.nomd.domain.assistant.RecipeSaveTools;
 import com.github.enerccio.nomd.domain.assistant.RecipeTools;
 import com.github.enerccio.nomd.domain.assistant.EstimateTools;
 import com.github.enerccio.nomd.domain.assistant.ReceiptTools;
@@ -94,6 +98,13 @@ import com.github.enerccio.nomd.domain.model.impl.Review;
 import com.github.enerccio.nomd.domain.model.impl.settings.UserSetting;
 import com.github.enerccio.nomd.domain.service.BiometricService;
 import com.github.enerccio.nomd.domain.service.CookwareService;
+import com.github.enerccio.nomd.domain.planner.DishLine;
+import com.github.enerccio.nomd.domain.planner.DishOrigin;
+import com.github.enerccio.nomd.domain.planner.DishStandIn;
+import com.github.enerccio.nomd.domain.planner.DishState;
+import com.github.enerccio.nomd.domain.planner.PlannedDish;
+import com.github.enerccio.nomd.domain.planner.PlannerQuestion;
+import com.github.enerccio.nomd.domain.service.DishService;
 import com.github.enerccio.nomd.domain.service.RecipeChatService;
 import com.github.enerccio.nomd.domain.service.ReviewService;
 import com.github.enerccio.nomd.domain.service.DiaryAssistantService;
@@ -130,6 +141,7 @@ import java.util.EnumMap;
 import com.github.enerccio.llm.commons.domain.model.impl.Resource;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.HashMap;
 import java.util.EnumSet;
@@ -249,6 +261,9 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
 
     @Autowired
     private RecipeChatService recipeChatService;
+
+    @Autowired
+    private DishService dishService;
 
     @Autowired
     private com.github.enerccio.nomd.domain.service.WebSearchService webSearchService;
@@ -924,6 +939,458 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
             }
             return new CookIdea(match, blankToNull(request.why()), List.copyOf(covers));
         }
+    }
+
+    // --- the cooking planner ---
+
+    private static final int FOUND_FOODS = 4;
+    private static final int MAX_NAMES = 40;
+    private static final int MAX_QUESTIONS = 3;
+    private static final int MAX_CHOICES = 8;
+    private static final int MAX_DISHES = 20;
+    private static final java.util.regex.Pattern ADDRESS = java.util.regex.Pattern.compile("https?://[^\\s<>\"'\\])]+");
+
+    @Override
+    public String plannerPromptSource() throws Exception {
+        String own = setting().getPlannerPrompt();
+        return own == null || own.isBlank() ? DiaryPrompts.PLANNER : own;
+    }
+
+    @Override
+    @NoTx
+    public PlannerAnswer plannerTurn(AI ai, PlannerTurn turn, Progress progress, BooleanSupplier cancelled) throws Exception {
+        if (ai == null) {
+            throw new IllegalArgumentException("The cooking planner needs a model");
+        }
+        List<RecipeChat.Message> messages = turn.messages();
+        if (messages.isEmpty() || !"user".equals(messages.getLast().role())) {
+            throw new IllegalArgumentException("The conversation ends with the user's message");
+        }
+        LocalDate today = stockService.today();
+        List<LLMChatMessage> payload = new ArrayList<>();
+        // what changes from turn to turn goes with the user's messages, which keep it: each request starts with the one before
+        payload.add(LLMChatMessage.of(LLMRole.SYSTEM, render(plannerPromptSource(), data(today, List.of()))));
+        String told = plannerContext(today, turn);
+        for (int i = 0; i < messages.size(); i++) {
+            RecipeChat.Message message = messages.get(i);
+            LLMChatMessage said = LLMChatMessage.of("user".equals(message.role()) ? LLMRole.USER : LLMRole.ASSISTANT,
+                    message.text());
+            payload.add(withRecipe(said, i == messages.size() - 1 ? told : message.recipe()));
+        }
+        WebPages pages = new WebPages(turn.pages());
+        messages.forEach(message -> pages.foundIn(message.text() + " " + message.recipe()));
+        PlannerToolsImpl tools = new PlannerToolsImpl(turn.dishes(), pages);
+        String text = converse(ai, payload, inferenceServices.getFunctionRegistry().bind(PlannerTools.class, tools)
+                .and(inventoryTools()), progress, cancelled, pages);
+        String asked = tools.questions.isEmpty() ? null : "(You asked with answers to tap: " + String.join("; ",
+                tools.questions.stream().map(question -> question.question() + " [" + String.join(" / ",
+                        question.choices().stream().map(choice -> choice.text() + (choice.url() == null ? ""
+                                : " " + choice.url())).toList()) + "]").toList()) + ")";
+        return new PlannerAnswer(text, told, asked, List.copyOf(tools.questions), List.copyOf(tools.dishes),
+                List.copyOf(pages.read));
+    }
+
+    /** The day and the dishes; a dish the conversation was told the same way before is only named. */
+    private String plannerContext(LocalDate today, PlannerTurn turn) throws Exception {
+        StringBuilder text = new StringBuilder("## Now (added by nomd)\nToday is ").append(today.getDayOfWeek()
+                .getDisplayName(TextStyle.FULL, Locale.ENGLISH)).append(' ').append(today).append('.');
+        if (turn.dishes().isEmpty()) {
+            return text.append(" No dishes on the screen yet.").toString();
+        }
+        for (PlannedDish dish : turn.dishes()) {
+            String lines = dishText(dish);
+            String title = "\n### Dish " + dish.number() + "\n";
+            String before = null;
+            for (RecipeChat.Message message : turn.messages()) {
+                int at = message.recipe() == null ? -1 : message.recipe().indexOf(title);
+                if (at >= 0 && !message.recipe().startsWith("As told before", at + title.length())) {
+                    before = message.recipe().substring(at);
+                }
+            }
+            text.append(title).append(before != null && before.startsWith(title + lines) ? "As told before." : lines);
+        }
+        return text.toString();
+    }
+
+    private String dishText(PlannedDish dish) throws Exception {
+        StringBuilder text = new StringBuilder(dish.name()).append(switch (dish.state()) {
+            case PROPOSED -> ": on a card, not confirmed.";
+            case CONFIRMED -> ": confirmed and saved.";
+            case DROPPED -> ": dropped.";
+        });
+        if (dish.saved() != null) {
+            Food saved = dishService.food(dish.saved());
+            text.append(saved == null ? " Its recipe was deleted since." : " Its recipe is " + label(saved) + ".");
+        }
+        if (!dish.isProposed()) {
+            return text.append('\n').toString();
+        }
+        text.append("\nCooked: ").append(num(dish.portions())).append(dish.servings() == null ? " × the whole recipe"
+                : " portions (the recipe makes " + num(dish.servings()) + ")").append(", ")
+                .append(dish.day() == null ? "some day" : dish.day());
+        if (dish.recipe() != null) {
+            Food own = dishService.food(dish.recipe());
+            text.append("\nThe user's recipe").append(dish.isAsItIs() ? " as it is" : ", changed").append(": ")
+                    .append(own == null ? "deleted since" : label(own));
+        }
+        if (dish.source() != null) {
+            text.append("\nSource: ").append(dish.source());
+        }
+        for (DishLine line : dish.ingredients() == null ? List.<DishLine>of() : dish.ingredients()) {
+            Food food = dishService.food(line.food());
+            Portion portion = food == null || line.portion() == null ? null : food.getPortion(line.portion());
+            text.append("\n- ").append(food == null ? line.name() + " (no food)" : food.getName() + " [food "
+                    + DiaryAssistantService.foodId(food) + "]").append(", ").append(num(line.amount()))
+                    .append(portion == null ? " g" : " × " + portion.name());
+            if (line.insteadOf() != null) {
+                text.append(", instead of ").append(line.insteadOf());
+            }
+        }
+        if (dish.ingredients() != null && dish.steps() != null) {
+            text.append("\nSteps:\n").append(dish.steps());
+        }
+        return text.append('\n').toString();
+    }
+
+    /** The pages of the web of one conversation: those read, and every address the model may show the user. */
+    private static final class WebPages {
+
+        private final LinkedHashSet<String> read = new LinkedHashSet<>();
+        private final Set<String> known = new HashSet<>();
+
+        WebPages(List<String> before) {
+            before.forEach(this::read);
+        }
+
+        synchronized void read(String url) {
+            read.add(url);
+            known.add(plain(url));
+        }
+
+        synchronized void foundIn(String text) {
+            java.util.regex.Matcher matcher = ADDRESS.matcher(text);
+            while (matcher.find()) {
+                known.add(plain(matcher.group()));
+            }
+        }
+
+        synchronized boolean isKnown(String url) {
+            return known.contains(plain(url));
+        }
+
+        synchronized boolean isRead(String url) {
+            return read.stream().anyMatch(one -> plain(one).equals(plain(url)));
+        }
+
+        /** An address without what does not tell pages apart. */
+        private static String plain(String url) {
+            String plain = url.strip().replaceFirst("(?i)^https?://", "").replaceFirst("(?i)^www\\.", "")
+                    .replaceFirst("#.*$", "").replaceFirst("[?&]utm_.*$", "").replaceFirst("[/.,;:]+$", "");
+            int path = plain.indexOf('/');
+            return path < 0 ? plain.toLowerCase(Locale.ROOT)
+                    : plain.substring(0, path).toLowerCase(Locale.ROOT) + plain.substring(path);
+        }
+    }
+
+    /** Only an address of the web is ever shown as a link. */
+    private static String address(String url) {
+        String text = blankToNull(url);
+        if (text != null && !text.matches("(?i)https?://[^\\s<>\"']+")) {
+            throw new IllegalArgumentException("not an address of a page: " + url);
+        }
+        return text;
+    }
+
+    /** The ingredients of a request, their foods looked up. */
+    private List<DishLine> dishLines(List<PlannerTools.IngredientRequest> requests) throws Exception {
+        List<DishLine> lines = new ArrayList<>();
+        for (PlannerTools.IngredientRequest request : requests) {
+            Food food = StringUtils.isBlank(request.food()) ? null : lookUp(request.food());
+            if (food == null && !StringUtils.isBlank(request.food())) {
+                throw new IllegalArgumentException("there is no food " + request.food());
+            }
+            if (food == null && StringUtils.isBlank(request.name())) {
+                throw new IllegalArgumentException("an ingredient has a food, or a name when no food fits");
+            }
+            if (request.amount() == null || !(request.amount() > 0)) {
+                throw new IllegalArgumentException("the amount of " + (food == null ? request.name() : food.getName())
+                        + " is missing");
+            }
+            if (food == null && !StringUtils.isBlank(request.portion())) {
+                throw new IllegalArgumentException("give " + request.name() + " in grams: it has no portions");
+            }
+            Portion portion = food == null ? null : portionOf(food, request.portion());
+            String insteadOf = blankToNull(request.insteadOf());
+            lines.add(new DishLine(food == null ? null : DishService.idOf(food), food == null ? request.name().strip()
+                    : null, request.amount(), portion == null ? null : portion.key(), insteadOf,
+                    insteadOf == null ? null : blankToNull(request.effect())));
+        }
+        return lines;
+    }
+
+    private static DishOrigin writtenBy(String text) {
+        return switch (StringUtils.defaultString(text).strip().toLowerCase(Locale.ROOT)) {
+            case "user" -> DishOrigin.USER;
+            case "model" -> DishOrigin.MODEL;
+            default -> throw new IllegalArgumentException("say where the recipe comes from: source (the page you read), recipe "
+                    + "(the user's own), or writtenBy user or model");
+        };
+    }
+
+    private final class PlannerToolsImpl implements PlannerTools {
+
+        private final Tools lookups = new Tools(List.of());
+        private final List<PlannedDish> dishes;
+        private final WebPages pages;
+        private final List<PlannerQuestion> questions = new ArrayList<>();
+
+        PlannerToolsImpl(List<PlannedDish> dishes, WebPages pages) {
+            this.dishes = new ArrayList<>(dishes);
+            this.pages = pages;
+        }
+
+        @Override
+        public void food(FunctionContinuation continuation, String id) {
+            lookups.food(continuation, id);
+        }
+
+        @Override
+        public void findIngredients(FunctionContinuation continuation, List<String> names) {
+            lookups.run(continuation, "find_ingredients", () -> find(names == null ? List.of() : names));
+        }
+
+        private String find(List<String> names) throws Exception {
+            if (names.isEmpty() || names.size() > MAX_NAMES) {
+                throw new IllegalArgumentException("give 1 to " + MAX_NAMES + " names");
+            }
+            LocalDate today = stockService.today();
+            List<StockService.Lot> home = stockService.stock().stream().filter(lot -> !lot.item().isSpoiled(today)).toList();
+            StringBuilder text = new StringBuilder();
+            for (String asked : names) {
+                Map<String, Food> found = new LinkedHashMap<>();
+                Map<String, String> atHome = new LinkedHashMap<>();
+                String[] words = StringUtils.defaultString(asked).split("\\|");
+                for (String name : words) {
+                    if (name.isBlank()) {
+                        continue;
+                    }
+                    for (StockService.Lot lot : home) {
+                        Food food = lot.item().getFood();
+                        if (food == null) {
+                            if (isLike(name, lot.item().getName())) {
+                                atHome.put("#" + lot.item().getId(), "\"" + lot.item().getName() + "\" (only a name)");
+                            }
+                        } else if (isLike(name, food.getName() + " " + String.join(" ", food.getTranslatedNames().values())
+                                + " " + String.join(" ", food.getAliases()))) {
+                            found.putIfAbsent(food.sameUuid(), food);
+                        }
+                    }
+                }
+                for (String name : words) {
+                    for (Food food : name.isBlank() ? List.<Food>of() : foodService.search(name.strip(), FOUND_FOODS)) {
+                        found.putIfAbsent(food.sameUuid() == null ? DishService.idOf(food) : food.sameUuid(), food);
+                    }
+                }
+                text.append("## ").append(asked).append('\n');
+                atHome.forEach((number, name) -> text.append("- AT HOME ").append(number).append(' ').append(name).append('\n'));
+                found.values().stream().limit(FOUND_FOODS * 2).forEach(food -> text.append(foundLine(food, home)));
+                if (found.isEmpty() && atHome.isEmpty()) {
+                    text.append("No food matches: try another name, or give only the name.\n");
+                }
+            }
+            return text.toString();
+        }
+
+        /** Whether every word is in the text, case and accents aside. */
+        private static boolean isLike(String words, String text) {
+            String in = " " + ShopTexts.text(text);
+            String[] wanted = ShopTexts.text(words).split(" ");
+            return ShopTexts.text(words).length() > 2 && Arrays.stream(wanted).allMatch(word -> in.contains(" " + word));
+        }
+
+        private String foundLine(Food food, List<StockService.Lot> home) {
+            Double energy;
+            try {
+                energy = foodService.getNutrients(food).get(Nutrient.ENERGY);
+            } catch (Exception e) {
+                throw new IllegalStateException(e);
+            }
+            StringBuilder text = new StringBuilder("- ").append(describe(food)).append(": ").append(energy == null
+                    ? "energy unknown" : kcal(energy) + " per " + (food.isPerUnit() ? unitOf(food) : "100 g"));
+            List<String> portions = food.getPortions().stream().filter(portion -> portion.grams() != null).limit(4)
+                    .map(portion -> portion.name() + " = " + num(portion.grams()) + " g").toList();
+            if (!portions.isEmpty()) {
+                text.append("; portions: ").append(String.join(", ", portions));
+            }
+            for (StockService.Lot lot : home) {
+                if (food.sameUuid() != null && lot.item().getFood() != null
+                        && food.sameUuid().equals(lot.item().getFood().sameUuid())) {
+                    text.append("; AT HOME #").append(lot.item().getId());
+                    if (lot.measure() != null) {
+                        text.append(' ').append(num(lot.measure())).append(" g");
+                    }
+                }
+            }
+            return text.append('\n').toString();
+        }
+
+        @Override
+        public void askUser(FunctionContinuation continuation, List<QuestionRequest> requests) {
+            lookups.run(continuation, "ask_user", () -> ask(requests == null ? List.of() : requests));
+        }
+
+        private String ask(List<QuestionRequest> requests) {
+            if (requests.isEmpty() || requests.size() > MAX_QUESTIONS) {
+                throw new IllegalArgumentException("ask one to " + MAX_QUESTIONS + " questions");
+            }
+            List<PlannerQuestion> made = new ArrayList<>();
+            for (QuestionRequest request : requests) {
+                if (StringUtils.isBlank(request.question())) {
+                    throw new IllegalArgumentException("a question is empty");
+                }
+                List<PlannerQuestion.Choice> choices = new ArrayList<>();
+                for (ChoiceRequest choice : request.choices() == null ? List.<ChoiceRequest>of() : request.choices()) {
+                    if (StringUtils.isBlank(choice.text()) || choices.size() >= MAX_CHOICES) {
+                        continue;
+                    }
+                    String url = address(choice.url());
+                    if (url != null && !pages.isKnown(url)) {
+                        throw new IllegalArgumentException("the web search did not give the address " + url
+                                + ": show only pages it found");
+                    }
+                    choices.add(new PlannerQuestion.Choice(StringUtils.left(choice.text().strip(), 200),
+                            StringUtils.left(blankToNull(choice.detail()), 300), url));
+                }
+                made.add(new PlannerQuestion(StringUtils.left(request.question().strip(), 300), choices,
+                        Boolean.TRUE.equals(request.several())));
+            }
+            questions.clear();
+            questions.addAll(made);
+            return "Shown to the user, who answers in the next message. End your turn now, with at most a sentence.";
+        }
+
+        @Override
+        public void proposeDish(FunctionContinuation continuation, Integer dish, String name, String recipe,
+                                List<IngredientRequest> ingredients, Double servings, String steps, String source,
+                                String writtenBy, Double portions, String day, List<StandInRequest> atHome) {
+            lookups.run(continuation, "propose_dish", () -> {
+                try {
+                    return propose(dish, name, recipe, ingredients, servings, steps, source, writtenBy, portions, day, atHome);
+                } catch (IllegalArgumentException e) {
+                    return "The card did not change: " + e.getMessage();
+                }
+            });
+        }
+
+        private String propose(Integer number, String name, String recipe, List<IngredientRequest> ingredients,
+                               Double servings, String steps, String source, String writtenBy, Double portions, String day,
+                               List<StandInRequest> atHome) throws Exception {
+            int at = -1;
+            for (int i = 0; i < dishes.size(); i++) {
+                PlannedDish one = dishes.get(i);
+                // the same dish without its number is that dish
+                if (number != null ? one.number() == number : one.isProposed() && one.name().equalsIgnoreCase(
+                        StringUtils.defaultString(name).strip())) {
+                    at = i;
+                }
+            }
+            if (number != null && at < 0) {
+                throw new IllegalArgumentException("there is no dish " + number + " (leave the number out for a new one)");
+            }
+            PlannedDish before = at < 0 ? null : dishes.get(at);
+            if (before != null && before.state() == DishState.CONFIRMED) {
+                throw new IllegalArgumentException("dish " + before.number() + " is saved already: the user changes it on the "
+                        + "recipe's page; leave the number out for another dish");
+            }
+            if (before == null && dishes.size() >= MAX_DISHES) {
+                throw new IllegalArgumentException("this conversation has enough dishes: the user starts a new one");
+            }
+            Food own = StringUtils.isBlank(recipe) ? null : lookUp(recipe);
+            if (own == null && !StringUtils.isBlank(recipe) || own != null && (!own.isRecipe() || own.isShared())) {
+                throw new IllegalArgumentException(recipe + " is not a recipe of the user's");
+            }
+            String page = address(source);
+            if (page != null && !pages.isRead(page)) {
+                throw new IllegalArgumentException("the page " + page + " was not read in this conversation: read it with "
+                        + "read_web_page first and take the recipe from it");
+            }
+            // where it comes from: said now, else as it was
+            boolean said = own != null || page != null || !StringUtils.isBlank(writtenBy);
+            DishOrigin origin = page != null ? DishOrigin.WEB : own != null ? DishOrigin.RECIPE
+                    : said || before == null ? writtenBy(writtenBy) : before.origin();
+            String base = own != null ? own.getUuid() : said || before == null ? null : before.recipe();
+            String from = page != null ? page : said || before == null ? null : before.source();
+            List<DishLine> lines = ingredients != null && !ingredients.isEmpty() ? dishLines(ingredients)
+                    : before == null || own != null && !own.getUuid().equals(before.recipe()) ? null : before.ingredients();
+            List<DishStandIn> standIns = before == null ? List.of() : before.standIns();
+            if (atHome != null) {
+                standIns = new ArrayList<>();
+                for (StandInRequest one : atHome) {
+                    Food ingredient = lookUp(one.ingredient());
+                    if (ingredient == null) {
+                        throw new IllegalArgumentException("there is no food " + one.ingredient());
+                    }
+                    standIns.add(new DishStandIn(DishService.idOf(ingredient),
+                            stockAdvisorService.lotOf(one.item()).item().getUuid(), true));
+                }
+            } else if (ingredients != null) {
+                standIns = List.of();
+            }
+            String on = StringUtils.isBlank(day) ? before == null ? null : before.day()
+                    : day.strip().matches("(?i)none|null|some day") ? null : day.strip();
+            Double makes = servings != null ? servings : before == null ? null : before.servings();
+            PlannedDish dish = dishService.check(new PlannedDish(before != null ? before.number()
+                    : dishes.stream().mapToInt(PlannedDish::number).max().orElse(0) + 1,
+                    before != null ? before.key() : UUID.randomUUID().toString(), DishState.PROPOSED,
+                    !StringUtils.isBlank(name) ? name : before == null || own != null ? null : before.name(), base, lines, makes,
+                    !StringUtils.isBlank(steps) ? steps : before == null ? null : before.steps(), from, origin,
+                    portions != null ? portions : before == null || servings != null ? null : before.portions(), on, standIns,
+                    null, null));
+            String answer = dishService.text(dishService.card(dish));
+            if (at < 0) {
+                dishes.add(dish);
+            } else {
+                dishes.set(at, dish);
+            }
+            return "On the user's card, not saved yet.\n" + answer;
+        }
+
+        @Override
+        public void dropDish(FunctionContinuation continuation, Integer dish) {
+            lookups.run(continuation, "drop_dish", () -> {
+                for (int i = 0; i < dishes.size(); i++) {
+                    if (dish != null && dishes.get(i).number() == dish && dishes.get(i).isProposed()) {
+                        dishes.set(i, dishes.get(i).in(DishState.DROPPED));
+                        return "Dropped.";
+                    }
+                }
+                throw new IllegalArgumentException("there is no dish " + dish + " to drop");
+            });
+        }
+    }
+
+    @Override
+    @NoTx
+    public FunctionSet recipeSaveTools() {
+        Tools lookups = new Tools(List.of());
+        RecipeSaveTools tools = (continuation, name, ingredients, servings, steps, source, recipe, writtenBy) ->
+                lookups.run(continuation, "save_recipe", () -> {
+                    if (ingredients == null || ingredients.isEmpty()) {
+                        throw new IllegalArgumentException("the ingredients are missing");
+                    }
+                    Food own = StringUtils.isBlank(recipe) ? null : lookUp(recipe);
+                    if (own == null && !StringUtils.isBlank(recipe)) {
+                        throw new IllegalArgumentException(recipe + " is not a recipe of the user's");
+                    }
+                    String page = address(source);
+                    PlannedDish dish = new PlannedDish(1, null, DishState.PROPOSED, name, own == null ? null : own.getUuid(),
+                            dishLines(ingredients), servings, steps, page, page != null ? DishOrigin.WEB
+                            : own != null ? DishOrigin.RECIPE : writtenBy(writtenBy), null, null, List.of(), null, null);
+                    String card = dishService.text(dishService.card(dishService.check(dish)));
+                    Food saved = dishService.save(dish);
+                    return "Saved " + label(saved) + ".\n" + card.substring(card.indexOf('\n') + 1);
+                });
+        return inferenceServices.getFunctionRegistry().bind(RecipeSaveTools.class, tools);
     }
 
     // --- the review of a period ---
@@ -3412,12 +3879,18 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
     /** Asks the model, runs the tools it calls and asks again, until it answers or the rounds run out. */
     private String converse(AI ai, List<LLMChatMessage> payload, FunctionSet functions, Progress progress,
                             BooleanSupplier cancelled) throws Exception {
+        return converse(ai, payload, functions, progress, cancelled, new WebPages(List.of()));
+    }
+
+    /** @param pages told of the pages of the web read on the way */
+    private String converse(AI ai, List<LLMChatMessage> payload, FunctionSet functions, Progress progress,
+                            BooleanSupplier cancelled, WebPages pages) throws Exception {
         InferenceService service = inferenceServices.forAIOrThrow(ai);
         ShownPhotos outer = SHOWN_PHOTOS.get();
         ShownPhotos shown = new ShownPhotos(ai.isMultimodal());
         SHOWN_PHOTOS.set(shown);
         try {
-            return converse(service, payload, withWeb(ai, functions, progress, cancelled), progress, cancelled, shown,
+            return converse(service, payload, withWeb(ai, functions, progress, cancelled, pages), progress, cancelled, shown,
                     MAX_TOOL_ROUNDS);
         } finally {
             if (outer == null) {
@@ -3475,7 +3948,8 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
      * The tools with {@link WebTools} when the user may use the web and a search source is set up; as they are
      * otherwise.
      */
-    private FunctionSet withWeb(AI ai, FunctionSet functions, Progress progress, BooleanSupplier cancelled) {
+    private FunctionSet withWeb(AI ai, FunctionSet functions, Progress progress, BooleanSupplier cancelled,
+                                WebPages pages) {
         try {
             if (functions.contains("web_search") || !webSearchService.allowed() || !webSearchService.searchable()) {
                 return functions;
@@ -3485,7 +3959,7 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
             return functions;
         }
         return functions.and(inferenceServices.getFunctionRegistry().bind(WebTools.class,
-                new WebLookups(ai, progress, cancelled)));
+                new WebLookups(ai, progress, cancelled, pages)));
     }
 
     /** {@link WebTools} of one conversation: the question goes to the user's model for the web, which this waits for. */
@@ -3494,8 +3968,10 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
         private final AI ai;
         private final Progress progress;
         private final BooleanSupplier cancelled;
+        private final WebPages pages;
 
-        WebLookups(AI ai, Progress progress, BooleanSupplier cancelled) {
+        WebLookups(AI ai, Progress progress, BooleanSupplier cancelled, WebPages pages) {
+            this.pages = pages;
             this.ai = ai;
             this.progress = progress;
             this.cancelled = cancelled;
@@ -3522,7 +3998,8 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
 
         private void answer(FunctionContinuation continuation, String question, boolean withSearch) {
             try {
-                String answer = research(ai, question, withSearch, progress, cancelled);
+                String answer = research(ai, question, withSearch, progress, cancelled, pages);
+                pages.foundIn(answer);
                 continuation.complete(answer.isBlank() ? "The web search gave no answer." : answer);
             } catch (CancellationException e) {
                 throw e;
@@ -3538,7 +4015,7 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
      * {@link WebResearchTools}, with {@code search} only when {@code withSearch}, and its answer is the result.
      */
     private String research(AI conversation, String question, boolean withSearch, Progress progress,
-                            BooleanSupplier cancelled) throws Exception {
+                            BooleanSupplier cancelled, WebPages seen) throws Exception {
         AI model = webSearchService.model(conversation);
         if (model == null) {
             throw new IllegalStateException("there is no model to search the web with");
@@ -3553,7 +4030,7 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
                 withSearch ? String.join(", ", webSearchService.sourceNames()) : "none, read the page given",
                 today, countryText(setting.getCountry(), diaryDayService.countryOn(today)))));
         payload.add(LLMChatMessage.of(LLMRole.USER, question));
-        Research research = new Research(maxSearches, maxPages);
+        Research research = new Research(maxSearches, maxPages, seen);
         FunctionSet tools = inferenceServices.getFunctionRegistry().bind(WebResearchTools.class, research);
         if (!withSearch) {
             // a page only: no search is offered
@@ -3571,9 +4048,11 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
         private final int maxSearches;
         private final int maxPages;
         private int searches;
+        private final WebPages seen;
         private int pages;
 
-        Research(int maxSearches, int maxPages) {
+        Research(int maxSearches, int maxPages, WebPages seen) {
+            this.seen = seen;
             this.maxSearches = maxSearches;
             this.maxPages = maxPages;
         }
@@ -3606,7 +4085,9 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
                 return;
             }
             try {
-                continuation.complete(webSearchService.page(url.strip(), find, part));
+                String page = webSearchService.page(url.strip(), find, part);
+                seen.read(url.strip());
+                continuation.complete(page);
             } catch (Exception e) {
                 continuation.fail(e.getMessage());
             }

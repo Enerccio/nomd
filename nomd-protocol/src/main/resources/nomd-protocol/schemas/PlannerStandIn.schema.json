@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/PlannerStandIn.schema.json",
+  "title": "PlannerStandIn",
+  "description": "An item at home the model takes for an ingredient; accepted, it is remembered when the dish is confirmed.",
+  "type": "object",
+  "required": [
+    "item",
+    "name",
+    "ingredient",
+    "accepted"
+  ],
+  "properties": {
+    "item": {
+      "type": "string",
+      "description": "The lot's id"
+    },
+    "name": {
+      "type": "string"
+    },
+    "ingredient": {
+      "type": "string"
+    },
+    "accepted": {
+      "type": "boolean"
+    }
+  }
+}

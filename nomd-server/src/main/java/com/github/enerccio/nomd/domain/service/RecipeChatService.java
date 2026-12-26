@@ -48,6 +48,12 @@ public interface RecipeChatService extends ExtendableService<RecipeChat, RecipeC
     /** Forgets the conversation about the recipe. */
     void clear(String key) throws Exception;
 
+    /** The user's conversation with the cooking planner. @throws IllegalArgumentException when it is not theirs or gone */
+    RecipeChat planner(String id) throws Exception;
+
+    /** The user's conversations with the cooking planner, the latest changed first. */
+    List<RecipeChat> planners() throws Exception;
+
     /** The conversation of the unsaved recipe becomes the one of the recipe saved now (a recipe with its own one keeps it). */
     void adopt(String recipeUuid) throws Exception;
 }

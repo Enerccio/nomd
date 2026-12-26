@@ -364,6 +364,46 @@ public interface DiaryAssistantService {
      */
     CookAnswer suggestCooking(AI ai, String wish, Progress progress, BooleanSupplier cancelled) throws Exception;
 
+    /** The prompt of the cooking planner as the user set it, else the built-in one (not rendered). */
+    String plannerPromptSource() throws Exception;
+
+    /**
+     * A turn of the cooking planner, as it is kept.
+     *
+     * @param messages the conversation, the last message the user's
+     * @param dishes   the dishes proposed so far
+     * @param pages    the addresses of the pages read so far: a recipe's source is one of them
+     */
+    record PlannerTurn(List<com.github.enerccio.nomd.domain.model.impl.RecipeChat.Message> messages,
+                       List<com.github.enerccio.nomd.domain.planner.PlannedDish> dishes, List<String> pages) {
+    }
+
+    /**
+     * The planner's answer.
+     *
+     * @param told      what the last message was told with (the day and the dishes), kept with it
+     * @param asked     the questions in words, kept with the answer; {@code null} without any
+     * @param questions what it asks, with answers to tap
+     * @param dishes    the dishes as they are after it
+     * @param pages     the pages read, those before among them
+     */
+    record PlannerAnswer(String text, String told, String asked,
+                         List<com.github.enerccio.nomd.domain.planner.PlannerQuestion> questions,
+                         List<com.github.enerccio.nomd.domain.planner.PlannedDish> dishes, List<String> pages) {
+    }
+
+    /**
+     * A turn of planning what to cook: the model finds recipes (the user's own, then the web's), asks with answers to tap, and
+     * proposes dishes ({@link com.github.enerccio.nomd.domain.assistant.PlannerTools}), computed by {@link DishService}. It
+     * saves nothing. Waits for the answer.
+     *
+     * @throws java.util.concurrent.CancellationException when it was cancelled
+     */
+    PlannerAnswer plannerTurn(AI ai, PlannerTurn turn, Progress progress, BooleanSupplier cancelled) throws Exception;
+
+    /** The tool that saves a recipe ({@link com.github.enerccio.nomd.domain.assistant.RecipeSaveTools}), for an agent. */
+    com.github.enerccio.llm.commons.domain.service.function.FunctionSet recipeSaveTools();
+
     /** The tools that read the inventory ({@link com.github.enerccio.nomd.domain.assistant.InventoryTools}), for an agent. */
     com.github.enerccio.llm.commons.domain.service.function.FunctionSet inventoryTools();
 

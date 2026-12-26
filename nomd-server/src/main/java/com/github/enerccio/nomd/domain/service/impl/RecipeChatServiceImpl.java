@@ -116,6 +116,22 @@ public class RecipeChatServiceImpl extends ExtendableServiceImpl<RecipeChat, Rec
     }
 
     @Override
+    @CommonTxReadOnly
+    public RecipeChat planner(String id) throws Exception {
+        RecipeChat chat = id == null ? null : getRepository().findByKey(currentUser, RecipeChat.PLANNER + id);
+        if (chat == null) {
+            throw new IllegalArgumentException("No conversation " + id);
+        }
+        return chat;
+    }
+
+    @Override
+    @CommonTxReadOnly
+    public List<RecipeChat> planners() throws Exception {
+        return getRepository().findPlanners(currentUser);
+    }
+
+    @Override
     @CommonTx
     public void adopt(String recipeUuid) throws Exception {
         RecipeChat unsaved = getRepository().findByKey(currentUser, RecipeChat.NEW);

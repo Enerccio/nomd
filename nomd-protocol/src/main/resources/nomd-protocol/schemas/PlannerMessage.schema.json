@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/PlannerMessage.schema.json",
+  "title": "PlannerMessage",
+  "description": "Something said to the cooking planner.",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "For a new conversation: its id, a uuid made by the app, so that it begins only once"
+    },
+    "text": {
+      "type": "string",
+      "description": "Left out: the last message is asked again"
+    }
+  }
+}

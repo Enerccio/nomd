@@ -545,6 +545,17 @@ public class NomdLocalizationBundleDE extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_FOOD_OR_WORDS, "Lebensmittel oder Text");
         setValue(NM_L.LABEL_WHICH_IN_BASKET, "Es ist dies im Korb");
         setValue(NM_L.LABEL_CANCEL_PLAN, "Plan verwerfen");
+        setValue(NM_L.LABEL_COOKING_PLANNER, "Kochplaner");
+        setValue(NM_L.LABEL_ONE_PORTION, "1 Portion");
+        setValue(NM_L.LABEL_PLANNER_PROMPT, "Prompt des Kochplaners");
+        setValue(NM_L.LABEL_NEW_CONVERSATION, "Neues Gespräch");
+        setValue(NM_L.LABEL_EARLIER_CONVERSATIONS, "Frühere Gespräche");
+        setValue(NM_L.LABEL_KEEP_ORIGINAL, "Original behalten");
+        setValue(NM_L.LABEL_ASK_AGAIN, "Erneut fragen");
+        setValue(NM_L.LABEL_RECIPE_PAGE, "Seite des Rezepts");
+        setValue(NM_L.LABEL_OPEN_RECIPE, "Rezept öffnen");
+        setValue(NM_L.LABEL_STEPS, "Zubereitung");
+        setValue(NM_L.LABEL_SHOP_COUNTRY, "Wo kaufen Sie ein?");
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Deinstalliert");
         setValue(NM_L.ENUM_BUNDLE_STATE_INSTALLED, "Installiert");
         setValue(NM_L.ENUM_BUNDLE_STATE_RESOLVED, "Aufgelöst");
@@ -974,6 +985,8 @@ public class NomdLocalizationBundleDE extends TextBundleBase<NM_L> {
         setValue(NM_L.ERROR_WHAT_IS_IT, "Ein Lebensmittel wählen oder einen Namen eingeben.");
         setValue(NM_L.ERROR_RECEIPT_REPEATED, "Dieser Bon wurde schon hinzugefügt.");
         setValue(NM_L.ERROR_RECEIPT_NOT_READ, "Daraus konnte kein Bon gelesen werden.");
+        setValue(NM_L.ERROR_PLANNER_WORKING, "Der Planer antwortet noch.");
+        setValue(NM_L.ERROR_NOTHING_TO_CONFIRM, "Das ist Ihr eigenes, unverändertes Rezept: Es gibt nichts zu speichern, nur zu planen.");
 
         // --- MSG ---
         setValue(NM_L.MSG_EXTENSION_INSTALLED_SUCCESS, "Erweiterung erfolgreich geladen.");
@@ -1449,6 +1462,25 @@ public class NomdLocalizationBundleDE extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_SHOPPING_FOR, "für %s");
         setValue(NM_L.MSG_SHOPPING_LIST_EMPTY, "Nichts zu kaufen. Fügen Sie ein Lebensmittel oder einen Text hinzu oder planen Sie ein Rezept zum Kochen: Was dafür fehlt, kommt hierher.");
         setValue(NM_L.MSG_NOT_FOOD_HINT, "Ein Häkchen legt nichts in den Vorrat");
+        setValue(NM_L.MSG_INSTEAD_OF, "%1$s statt %2$s");
+        setValue(NM_L.MSG_KEEP_ORIGINAL, "Nimm %1$s wie im Rezept, nicht %2$s.");
+        setValue(NM_L.MSG_RECIPE_BY_MODEL, "Vom Sprachmodell geschrieben, nicht aus einem veröffentlichten Rezept.");
+        setValue(NM_L.MSG_COPY_OF, "Eine geänderte Kopie Ihres Rezepts %s");
+        setValue(NM_L.MSG_YOUR_RECIPE, "Ihr eigenes Rezept");
+        setValue(NM_L.MSG_PLANNER_WELCOME, "Was möchten Sie kochen? Nennen Sie ein Gericht, einen Wunsch oder was aufgebraucht werden soll. Der Planer findet ein echtes Rezept, vergleicht es mit Ihrem Vorrat und schlägt vor, was zu kaufen ist. Gespeichert wird erst, wenn Sie bestätigen.");
+        setValue(NM_L.MSG_PLANNER_PLACEHOLDER, "Salisbury-Steaks, etwas Mexikanisches für vier, das Hähnchen aufbrauchen…");
+        setValue(NM_L.MSG_PLANNER_WEB, "Sucht Rezepte im Web…");
+        setValue(NM_L.MSG_PLANNER_HOME, "Sieht nach, was zu Hause ist…");
+        setValue(NM_L.MSG_PLANNER_FOODS, "Ordnet die Zutaten zu…");
+        setValue(NM_L.MSG_PLANNER_DISH, "Stellt das Gericht zusammen…");
+        setValue(NM_L.MSG_PLANNER_NO_WEB, "Die Websuche steht Ihnen nicht zur Verfügung, daher kennt der Planer nur Ihre eigenen Rezepte und eines, das Sie hier einfügen.");
+        setValue(NM_L.MSG_SHOP_COUNTRY_HINT, "Was es dort nicht gibt, wird ersetzt, und es wird Ihnen gesagt. Es ist das Land Ihrer Einstellungen.");
+        setValue(NM_L.MSG_NO_ANSWER, "Darauf gibt es noch keine Antwort.");
+        setValue(NM_L.MSG_NO_VALUES_FOR, "Ohne Nährwerte, nicht mitgezählt: %s");
+        setValue(NM_L.MSG_LEFT_OF_DAY, "danach bleiben %s vom Tagesbudget");
+        setValue(NM_L.MSG_OVER_DAY, "%s über dem Tagesbudget");
+        setValue(NM_L.MSG_DISH_CONFIRMED, "In Ihren Rezepten gespeichert.");
+        setValue(NM_L.MSG_DELETE_CONVERSATION, "Dieses Gespräch löschen? Was Sie darin bestätigt haben, bleibt.");
         setValue(NM_L.DESC_USERNAME, "Dein Name: der vollständige Name deines Kontos, sonst der Login.");
         setValue(NM_L.DESC_LANGUAGE, "Die Sprache der Oberfläche, in der geantwortet werden soll.");
         setValue(NM_L.DESC_TODAY, "Das heutige Datum.");

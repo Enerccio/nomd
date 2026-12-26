@@ -545,6 +545,17 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_FOOD_OR_WORDS, "식품 또는 글");
         setValue(NM_L.LABEL_WHICH_IN_BASKET, "장바구니의 이것임");
         setValue(NM_L.LABEL_CANCEL_PLAN, "계획 취소");
+        setValue(NM_L.LABEL_COOKING_PLANNER, "요리 플래너");
+        setValue(NM_L.LABEL_ONE_PORTION, "1인분");
+        setValue(NM_L.LABEL_PLANNER_PROMPT, "요리 플래너의 프롬프트");
+        setValue(NM_L.LABEL_NEW_CONVERSATION, "새 대화");
+        setValue(NM_L.LABEL_EARLIER_CONVERSATIONS, "이전 대화");
+        setValue(NM_L.LABEL_KEEP_ORIGINAL, "원래대로");
+        setValue(NM_L.LABEL_ASK_AGAIN, "다시 묻기");
+        setValue(NM_L.LABEL_RECIPE_PAGE, "레시피 페이지");
+        setValue(NM_L.LABEL_OPEN_RECIPE, "레시피 열기");
+        setValue(NM_L.LABEL_STEPS, "조리 순서");
+        setValue(NM_L.LABEL_SHOP_COUNTRY, "어디에서 장을 보나요?");
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "설치 제거됨");
         setValue(NM_L.ENUM_BUNDLE_STATE_INSTALLED, "설치됨");
         setValue(NM_L.ENUM_BUNDLE_STATE_RESOLVED, "해결됨");
@@ -974,6 +985,8 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.ERROR_WHAT_IS_IT, "식품을 선택하거나 이름을 입력하세요.");
         setValue(NM_L.ERROR_RECEIPT_REPEATED, "이미 추가한 영수증입니다.");
         setValue(NM_L.ERROR_RECEIPT_NOT_READ, "영수증을 읽을 수 없었습니다.");
+        setValue(NM_L.ERROR_PLANNER_WORKING, "플래너가 아직 답하는 중입니다.");
+        setValue(NM_L.ERROR_NOTHING_TO_CONFIRM, "변경 없는 본인의 레시피입니다. 저장할 것은 없고 계획만 할 수 있습니다.");
 
         // --- MSG ---
         setValue(NM_L.MSG_EXTENSION_INSTALLED_SUCCESS, "확장 기능을 불러왔습니다.");
@@ -1449,6 +1462,25 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_SHOPPING_FOR, "%s에 쓸 것");
         setValue(NM_L.MSG_SHOPPING_LIST_EMPTY, "살 것이 없습니다. 식품이나 글을 추가하거나 레시피를 계획하세요. 부족한 것이 여기에 들어옵니다.");
         setValue(NM_L.MSG_NOT_FOOD_HINT, "표시해도 재고에 들어가지 않습니다");
+        setValue(NM_L.MSG_INSTEAD_OF, "%2$s 대신 %1$s");
+        setValue(NM_L.MSG_KEEP_ORIGINAL, "%2$s 말고 레시피대로 %1$s 사용해 줘.");
+        setValue(NM_L.MSG_RECIPE_BY_MODEL, "언어 모델이 쓴 것으로, 공개된 레시피가 아닙니다.");
+        setValue(NM_L.MSG_COPY_OF, "내 레시피 %s의 변경된 사본");
+        setValue(NM_L.MSG_YOUR_RECIPE, "내 레시피");
+        setValue(NM_L.MSG_PLANNER_WELCOME, "무엇을 요리할까요? 요리 이름, 바라는 것, 다 써야 할 재료를 적어 주세요. 플래너가 실제 레시피를 찾아 집에 있는 것과 비교하고 살 것을 제안합니다. 확인하기 전에는 아무것도 저장되지 않습니다.");
+        setValue(NM_L.MSG_PLANNER_PLACEHOLDER, "솔즈베리 스테이크, 4인분 멕시코 요리, 닭고기 다 쓰기…");
+        setValue(NM_L.MSG_PLANNER_WEB, "웹에서 레시피를 찾는 중…");
+        setValue(NM_L.MSG_PLANNER_HOME, "집에 있는 것을 보는 중…");
+        setValue(NM_L.MSG_PLANNER_FOODS, "재료를 맞추는 중…");
+        setValue(NM_L.MSG_PLANNER_DISH, "요리를 정리하는 중…");
+        setValue(NM_L.MSG_PLANNER_NO_WEB, "웹 검색을 사용할 수 없어 플래너는 내 레시피와 여기에 붙여 넣은 레시피만 알고 있습니다.");
+        setValue(NM_L.MSG_SHOP_COUNTRY_HINT, "그곳 가게에 없는 것은 바꾸고 알려 드립니다. 설정의 국가와 같습니다.");
+        setValue(NM_L.MSG_NO_ANSWER, "아직 답이 없습니다.");
+        setValue(NM_L.MSG_NO_VALUES_FOR, "영양 정보가 없어 계산에 빠진 것: %s");
+        setValue(NM_L.MSG_LEFT_OF_DAY, "먹은 뒤 하루 예산 %s 남음");
+        setValue(NM_L.MSG_OVER_DAY, "하루 예산을 %s 초과");
+        setValue(NM_L.MSG_DISH_CONFIRMED, "내 레시피에 저장했습니다.");
+        setValue(NM_L.MSG_DELETE_CONVERSATION, "이 대화를 삭제할까요? 확인한 내용은 남습니다.");
         setValue(NM_L.DESC_USERNAME, "사용자의 이름: 계정의 전체 이름이며, 없으면 로그인 이름.");
         setValue(NM_L.DESC_LANGUAGE, "인터페이스 언어이자 답변에 사용할 언어.");
         setValue(NM_L.DESC_TODAY, "오늘 날짜.");

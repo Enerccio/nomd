@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/PlannerChat.schema.json",
+  "title": "PlannerChat",
+  "description": "A conversation with the cooking planner. The model answers in the background: while it works, the conversation is read again.",
+  "type": "object",
+  "required": [
+    "id",
+    "title",
+    "working",
+    "unanswered",
+    "messages",
+    "questions",
+    "dishes"
+  ],
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "title": {
+      "type": "string"
+    },
+    "working": {
+      "type": "boolean",
+      "description": "The model answers now"
+    },
+    "progress": {
+      "type": "string",
+      "description": "What the model does now, as text to show"
+    },
+    "unanswered": {
+      "type": "boolean",
+      "description": "The last message has no answer and none comes (stopped, failed): it can be asked again"
+    },
+    "error": {
+      "type": "string",
+      "description": "Why the last message has no answer"
+    },
+    "messages": {
+      "type": "array",
+      "items": {
+        "$ref": "RecipeChatMessage.schema.json"
+      }
+    },
+    "questions": {
+      "type": "array",
+      "description": "What the last answer asks; the user may answer in their own words",
+      "items": {
+        "$ref": "PlannerQuestion.schema.json"
+      }
+    },
+    "dishes": {
+      "type": "array",
+      "description": "The dishes proposed and confirmed, without those dropped",
+      "items": {
+        "$ref": "PlannerDish.schema.json"
+      }
+    }
+  }
+}

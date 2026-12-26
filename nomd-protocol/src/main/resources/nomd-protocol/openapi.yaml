@@ -228,6 +228,166 @@ paths:
           content:
             application/json: {schema: {type: array, items: {$ref: "#/components/schemas/DiaryEntry"}}}
         default: {$ref: "#/components/responses/Error"}
+  /assistant/planner:
+    get:
+      tags: [Assistant]
+      summary: "The cooking planner: the conversations kept, and what it can use"
+      security: [{bearer: [read]}]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/PlannerHome"}}
+        default: {$ref: "#/components/responses/Error"}
+    post:
+      tags: [Assistant]
+      summary: "Begins a conversation with the cooking planner; the model answers in the background"
+      security: [{bearer: [write]}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/PlannerMessage"}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/PlannerChat"}}
+        default: {$ref: "#/components/responses/Error"}
+  /assistant/planner/{chat}:
+    get:
+      tags: [Assistant]
+      summary: "A conversation with the cooking planner, with what the model does now"
+      security: [{bearer: [read]}]
+      parameters:
+        - name: chat
+          in: path
+          required: true
+          schema: {type: string}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/PlannerChat"}}
+        default: {$ref: "#/components/responses/Error"}
+    post:
+      tags: [Assistant]
+      summary: "Says something in a conversation, or asks the last message again; the model answers in the background"
+      security: [{bearer: [write]}]
+      parameters:
+        - name: chat
+          in: path
+          required: true
+          schema: {type: string}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/PlannerMessage"}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/PlannerChat"}}
+        default: {$ref: "#/components/responses/Error"}
+    delete:
+      tags: [Assistant]
+      summary: "Forgets a conversation with the cooking planner; what was confirmed in it stays"
+      security: [{bearer: [write]}]
+      parameters:
+        - name: chat
+          in: path
+          required: true
+          schema: {type: string}
+      responses:
+        "200":
+          description: OK
+        default: {$ref: "#/components/responses/Error"}
+  /assistant/planner/{chat}/dishes/{dish}:
+    put:
+      tags: [Assistant]
+      summary: "Changes how much of a proposed dish is cooked, when, and what at home stands for its ingredients"
+      security: [{bearer: [write]}]
+      parameters:
+        - name: chat
+          in: path
+          required: true
+          schema: {type: string}
+        - name: dish
+          in: path
+          required: true
+          schema: {type: string}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/PlannerDishChange"}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/PlannerChat"}}
+        default: {$ref: "#/components/responses/Error"}
+    delete:
+      tags: [Assistant]
+      summary: "Takes a proposed dish off the conversation"
+      security: [{bearer: [write]}]
+      parameters:
+        - name: chat
+          in: path
+          required: true
+          schema: {type: string}
+        - name: dish
+          in: path
+          required: true
+          schema: {type: string}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/PlannerChat"}}
+        default: {$ref: "#/components/responses/Error"}
+  /assistant/planner/{chat}/dishes/{dish}/confirm:
+    post:
+      tags: [Assistant]
+      summary: "Confirms a dish: saves its recipe, plans it and lets the shopping list follow, all of it or nothing; confirmed again it does nothing more"
+      security: [{bearer: [write]}]
+      parameters:
+        - name: chat
+          in: path
+          required: true
+          schema: {type: string}
+        - name: dish
+          in: path
+          required: true
+          schema: {type: string}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/PlannerConfirm"}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/PlannerChat"}}
+        default: {$ref: "#/components/responses/Error"}
+  /assistant/planner/{chat}/stop:
+    post:
+      tags: [Assistant]
+      summary: "Stops the answer; the message stays without one"
+      security: [{bearer: [write]}]
+      parameters:
+        - name: chat
+          in: path
+          required: true
+          schema: {type: string}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/PlannerChat"}}
+        default: {$ref: "#/components/responses/Error"}
   /assistant/recipe:
     post:
       tags: [Assistant]
@@ -3804,6 +3964,32 @@ components:
       $ref: "schemas/PlannedRecipeCooked.schema.json"
     PlannedRecipeInput:
       $ref: "schemas/PlannedRecipeInput.schema.json"
+    PlannerChat:
+      $ref: "schemas/PlannerChat.schema.json"
+    PlannerChatSummary:
+      $ref: "schemas/PlannerChatSummary.schema.json"
+    PlannerChoice:
+      $ref: "schemas/PlannerChoice.schema.json"
+    PlannerConfirm:
+      $ref: "schemas/PlannerConfirm.schema.json"
+    PlannerDish:
+      $ref: "schemas/PlannerDish.schema.json"
+    PlannerDishChange:
+      $ref: "schemas/PlannerDishChange.schema.json"
+    PlannerDishState:
+      $ref: "schemas/PlannerDishState.schema.json"
+    PlannerHome:
+      $ref: "schemas/PlannerHome.schema.json"
+    PlannerItem:
+      $ref: "schemas/PlannerItem.schema.json"
+    PlannerMessage:
+      $ref: "schemas/PlannerMessage.schema.json"
+    PlannerOrigin:
+      $ref: "schemas/PlannerOrigin.schema.json"
+    PlannerQuestion:
+      $ref: "schemas/PlannerQuestion.schema.json"
+    PlannerStandIn:
+      $ref: "schemas/PlannerStandIn.schema.json"
     Point:
       $ref: "schemas/Point.schema.json"
     Portion:

@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/PlannerOrigin.schema.json",
+  "title": "PlannerOrigin",
+  "description": "Where a recipe comes from: web (a page that was read), recipe (the user's own), user (told by the user), model (written by the language model, because the user asked for that)",
+  "type": "string",
+  "enum": [
+    "web",
+    "recipe",
+    "user",
+    "model"
+  ]
+}

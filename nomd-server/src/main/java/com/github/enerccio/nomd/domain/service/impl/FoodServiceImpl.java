@@ -774,6 +774,10 @@ public class FoodServiceImpl extends ExtendableServiceImpl<Food, FoodRepository>
             }
             return values;
         }
+        if (food != null && food.getId() == null) {
+            // not saved yet: it has none
+            return values;
+        }
         nutrientRepository.findAmounts(food).forEach((code, amount) -> {
             Nutrient nutrient = Nutrient.ofCode(code);
             if (nutrient != null) {

@@ -93,13 +93,34 @@ class NomdMcpToolsTest extends NomdTestBase {
         assertThat(all).contains("search_foods", "food", "day", "week", "days", "biometrics", "top_foods", "day_entries",
                 "calendar", "find_barcode", "targets", "weight_trend", "catalog", "find_activity", "log_food",
                 "change_entry", "remove_entry", "log_exercise", "record_measurement", "take_supplements", "finish_day",
-                "inventory", "cookable_recipes", "inventory_add", "inventory_take", "inventory_move", "recipe_cooked");
+                "inventory", "cookable_recipes", "inventory_add", "inventory_take", "inventory_move", "recipe_cooked", "save_recipe");
         assertThat(all).doesNotContain("selected_items").noneMatch(name -> name.contains("create"));
         List<String> reading = tools(read);
         assertThat(reading).contains("search_foods", "day_entries", "targets", "inventory", "cookable_recipes")
                 .doesNotContain("log_food", "remove_entry", "inventory_add", "inventory_take", "inventory_move",
-                        "recipe_cooked");
+                        "recipe_cooked", "save_recipe");
         assertThat(init.get("instructions").getAsString()).contains("cookable_recipes");
+    }
+
+    @Test
+    void anAgentSavesARecipeOfKnownFoodsWithItsPage() {
+        String name = uniqueName("lentil");
+        http(write, "POST", "/foods", """
+                {"name": "%s", "kind": "food", "nutrients": [{"code": "energy", "value": 350}]}""".formatted(name));
+        String food = call(read, "search_foods", "{\"query\":\"" + name + "\"}").replaceAll("(?s).*\\[food ([^\\]]+)].*", "$1");
+        String recipe = """
+                {"name": "%s", "servings": 2, "steps": "1. Boil.", %s "ingredients": [{"food": "%s", "amount": 200}]}""";
+        // where it comes from has to be said
+        assertThat(call(write, "save_recipe", recipe.formatted(name + " soup", "", food)))
+                .startsWith("Error: say where the recipe comes from");
+        String saved = call(write, "save_recipe", recipe.formatted(name + " soup",
+                "\"source\": \"https://example.org/soup\",", food));
+        assertThat(saved).contains("Saved ").contains("350 kcal");
+        String found = JsonParser.parseString(http(read, "GET", "/foods/" + saved.replaceAll(
+                "(?s).*?\\[food ([^\\]]+)].*", "$1"), null).bodyText()).toString();
+        assertThat(found).contains("https://example.org/soup").contains("1. Boil.");
+        assertThat(call(write, "save_recipe", recipe.formatted("x", "\"writtenBy\": \"user\",", "999999999")))
+                .startsWith("Error: ");
     }
 
     @Test

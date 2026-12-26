@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/PlannerConfirm.schema.json",
+  "title": "PlannerConfirm",
+  "description": "What confirming a dish does besides saving its recipe.",
+  "type": "object",
+  "properties": {
+    "plan": {
+      "type": "boolean",
+      "description": "It is planned to cook (default true)"
+    },
+    "shopping": {
+      "type": "boolean",
+      "description": "What is missing goes on the shopping list (default true)"
+    }
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/PlannerItem.schema.json",
+  "title": "PlannerItem",
+  "description": "An ingredient of the dish against the food at home that no other plan needs.",
+  "type": "object",
+  "required": [
+    "name",
+    "have",
+    "unit",
+    "maybe",
+    "spoiled"
+  ],
+  "properties": {
+    "food": {
+      "type": "string",
+      "description": "The food's id, left out for one that is made when the dish is confirmed"
+    },
+    "name": {
+      "type": "string"
+    },
+    "have": {
+      "$ref": "IngredientHave.schema.json"
+    },
+    "needed": {
+      "type": "number",
+      "description": "Grams (units of a supplement)"
+    },
+    "available": {
+      "type": "number"
+    },
+    "lacking": {
+      "type": "number",
+      "description": "How much has to be bought, left out when not known"
+    },
+    "unit": {
+      "type": "string"
+    },
+    "standsFor": {
+      "type": "string",
+      "description": "The food at home that is taken for it"
+    },
+    "insteadOf": {
+      "type": "string",
+      "description": "What the recipe has, when this is a replacement"
+    },
+    "effect": {
+      "type": "string",
+      "description": "What the replacement changes"
+    },
+    "maybe": {
+      "type": "array",
+      "description": "Items at home that are only a name and may be it",
+      "items": {
+        "type": "string"
+      }
+    },
+    "spoiled": {
+      "type": "boolean",
+      "description": "There is some, past its use by"
+    }
+  }
+}

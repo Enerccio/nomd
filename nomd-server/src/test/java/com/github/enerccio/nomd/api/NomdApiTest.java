@@ -155,6 +155,10 @@ class NomdApiTest extends NomdTestBase {
             return path.equals("/receipts/links") ? "ReceiptText"
                     : method.equals("DELETE") && !path.endsWith("/files") ? "Done" : "Receipt";
         }
+        if (path.startsWith("/assistant/planner")) {
+            return path.equals("/assistant/planner") && method.equals("GET") ? "PlannerHome"
+                    : method.equals("DELETE") && !path.contains("/dishes/") ? "Done" : "PlannerChat";
+        }
         if (path.equals("/assistant/eat") || path.equals("/assistant/cook") || path.equals("/assistant/chat")) {
             return path.endsWith("eat") ? "EatAnswer" : path.endsWith("cook") ? "CookAnswer" : "ChatAnswer";
         }
@@ -1282,6 +1286,9 @@ class NomdApiTest extends NomdTestBase {
     @Autowired
     private ShoppingApi shoppingApi;
 
+    @Autowired
+    private PlannerApi plannerApi;
+
     /** A user with nothing at home. */
     private void loginAnother() throws Exception {
         login();
@@ -1357,6 +1364,88 @@ class NomdApiTest extends NomdTestBase {
         token = writing;
     }
 
+    /** The conversation once the model has answered. */
+    private JsonObject planner(String id) throws Exception {
+        JsonObject chat = ok("GET", "/assistant/planner/" + id, null).object();
+        for (int i = 0; i < 500 && chat.get("working").getAsBoolean(); i++) {
+            Thread.sleep(20);
+            chat = ok("GET", "/assistant/planner/" + id, null).object();
+        }
+        assertThat(chat.get("working").getAsBoolean()).isFalse();
+        return chat;
+    }
+
+    @Test
+    void aDishIsTalkedOverWithTheCookingPlannerAndConfirmed() throws Exception {
+        loginAnother();
+        assertThat(ok("GET", "/assistant/planner", null).object().get("model").getAsBoolean()).isFalse();
+        assertThat(call("POST", "/assistant/planner", "{\"text\": \"Tacos\"}").status()).isEqualTo(409);
+        createAI();
+        String beef = food(uniqueName("beef"), 200, 20);
+        String wrap = food(uniqueName("wrap"), 300, 8);
+        String lard = food(uniqueName("lard"), 900, 0);
+        String at = ok("POST", "/inventory/items", "{\"food\": \"%s\", \"amount\": 1, \"size\": 300}".formatted(lard)).object()
+                .get("id").getAsString();
+        String number = "#" + stockService.lot(at).item().getId();
+        String name = uniqueName("Tacos");
+        llm.enqueue(MockLLMResponse.toolCall("ask_user", """
+                        {"questions": [{"question": "What meat?", "choices": [{"text": "Beef"}, {"text": "Pork", "detail": "fatter"}]}]}"""),
+                MockLLMResponse.text("What meat?"));
+        String id = java.util.UUID.randomUUID().toString();
+        JsonObject begun = ok("POST", "/assistant/planner", "{\"id\": \"%s\", \"text\": \"Tacos\"}".formatted(id)).object();
+        assertThat(begun.get("id").getAsString()).isEqualTo(id);
+        JsonObject asked = planner(id).getAsJsonArray("questions").get(0).getAsJsonObject();
+        assertThat(asked.getAsJsonArray("choices")).hasSize(2);
+
+        llm.enqueue(MockLLMResponse.toolCall("propose_dish", """
+                        {"name": "%s", "servings": 2, "portions": 2, "steps": "1. Fry.", "writtenBy": "user", "ingredients": [
+                          {"food": "%s", "amount": 300}, {"food": "%s", "amount": 100, "insteadOf": "corn tortillas", "effect": "softer"},
+                          {"name": "epazote", "amount": 5}], "atHome": [{"ingredient": "%s", "item": "%s"}]}"""
+                        .formatted(name, beef, wrap, wrap, number)), MockLLMResponse.text("Here."));
+        ok("POST", "/assistant/planner/" + id, "{\"text\": \"Beef\"}");
+        JsonObject dish = planner(id).getAsJsonArray("dishes").get(0).getAsJsonObject();
+        assertThat(dish.get("state").getAsString()).isEqualTo("proposed");
+        assertThat(dish.get("energy").getAsDouble()).isEqualTo(450);
+        assertThat(dish.getAsJsonArray("unknown").get(0).getAsString()).isEqualTo("epazote");
+        assertThat(dish.getAsJsonArray("items")).hasSize(3);
+        assertThat(dish.getAsJsonArray("items").toString()).contains("corn tortillas").contains("softer");
+        assertThat(dish.getAsJsonArray("standIns").get(0).getAsJsonObject().get("accepted").getAsBoolean()).isTrue();
+
+        String path = "/assistant/planner/" + id + "/dishes/1";
+        String day = ok("GET", "/inventory", null).object().get("today").getAsString();
+        dish = ok("PUT", path, "{\"portions\": 4, \"day\": \"%s\", \"standIns\": []}".formatted(day)).object()
+                .getAsJsonArray("dishes").get(0).getAsJsonObject();
+        assertThat(dish.get("day").getAsString()).isEqualTo(day);
+        assertThat(dish.getAsJsonArray("standIns").get(0).getAsJsonObject().get("accepted").getAsBoolean()).isFalse();
+        // the day stays when only the portions are given, and goes when asked to
+        assertThat(ok("PUT", path, "{\"portions\": 2}").json().toString()).contains("\"day\":\"" + day);
+        assertThat(ok("PUT", path, "{\"someDay\": true}").object().getAsJsonArray("dishes").get(0).getAsJsonObject().has("day"))
+                .isFalse();
+        assertThat(call("PUT", path, "{\"portions\": -1}").status()).isEqualTo(400);
+        assertThat(call("PUT", "/assistant/planner/" + id + "/dishes/7", "{}").status()).isEqualTo(400);
+
+        dish = ok("POST", path + "/confirm", "{}").object().getAsJsonArray("dishes").get(0).getAsJsonObject();
+        assertThat(dish.get("state").getAsString()).isEqualTo("confirmed");
+        assertThat(dish.get("planned").getAsBoolean()).isTrue();
+        String saved = dish.getAsJsonObject("saved").get("id").getAsString();
+        JsonObject again = ok("POST", path + "/confirm", "{}").object().getAsJsonArray("dishes").get(0).getAsJsonObject();
+        assertThat(again.getAsJsonObject("saved").get("id").getAsString()).isEqualTo(saved);
+        assertThat(ok("GET", "/shopping/list", null).json().toString()).contains(name).contains("epazote");
+        assertThat(call("DELETE", path, null).status()).isEqualTo(400);
+        assertThat(ok("GET", "/assistant/planner", null).object().getAsJsonArray("chats").get(0).getAsJsonObject().get("title")
+                .getAsString()).isEqualTo(name);
+
+        // another user's is not there
+        String mine = token;
+        loginAnother();
+        assertThat(call("GET", "/assistant/planner/" + id, null).status()).isEqualTo(404);
+        assertThat(call("POST", path + "/confirm", "{}").status()).isEqualTo(404);
+        token = mine;
+        ok("DELETE", "/assistant/planner/" + id, null);
+        assertThat(call("GET", "/assistant/planner/" + id, null).status()).isEqualTo(404);
+        assertThat(ok("GET", "/foods/" + saved, null).object().get("name").getAsString()).isEqualTo(name);
+    }
+
     /** Every call of the inventory is in openapi.yaml, and every one there is a route. */
     @Test
     void theInventorysCallsAreTheDocumentedOnes() throws Exception {
@@ -1370,12 +1459,12 @@ class NomdApiTest extends NomdTestBase {
             } else if (path != null && line.matches("    (get|post|put|delete):") && (path.startsWith("/inventory")
                     || path.startsWith("/shopping") || path.startsWith("/receipts") || path.equals("/foods/{food}/stock")
                     || path.equals("/foods/{food}/cooking") || path.startsWith("/cookings") || path.startsWith("/plans")
-                    || path.equals("/entries/{entry}/stock") || path.equals("/statistics/wasted"))) {
+                    || path.startsWith("/assistant/planner") || path.equals("/entries/{entry}/stock") || path.equals("/statistics/wasted"))) {
                 documented.add(line.strip().replace(":", "").toUpperCase(java.util.Locale.ROOT) + " " + path);
             }
         }
         java.util.Set<String> routes = new java.util.TreeSet<>();
-        for (NomdApi.Area area : List.of(inventoryApi, receiptsApi, cookingApi, shoppingApi)) {
+        for (NomdApi.Area area : List.of(inventoryApi, receiptsApi, cookingApi, shoppingApi, plannerApi)) {
             area.routes().forEach(route -> routes.add(route.route().method() + " " + route.route().path()));
         }
         assertThat(routes).isEqualTo(documented);

@@ -806,6 +806,83 @@ class FixtureTests {
         roundTrip(PlannedRecipeInput.serializer(), json)
     }
 
+    @Test fun plannerChat() {
+        val json = """
+{"id":"text","title":"text","working":true,"progress":"text","unanswered":true,"error":"text","messages":[{"role":"text","text":"text","photos":1,"at":"2026-12-04T08:15:00+01:00"}],"questions":[{"question":"text","choices":[{"text":"text","detail":"text","url":"text"}],"several":true}],"dishes":[{"number":1,"state":"proposed","name":"text","origin":"web","source":"text","recipe":{"id":"text","name":"text","brand":"text","kind":"food","own":true,"perUnit":true,"unitName":"text","unitGrams":1.5,"source":"text","energy":1.5,"protein":1.5,"carbs":1.5,"fat":1.5,"portions":[{"name":"text"}],"defaultPortion":"text","lastAmount":1.5,"lastPortion":"text","hasPhoto":true,"photoSource":"text","category":"text","notes":"text","created":"2026-12-04T08:15:00+01:00","modified":"2026-12-04T08:15:00+01:00","storage":{"id":"text","food":"text","name":"text","hasPhoto":true,"status":"open","place":"fridge","expired":true}},"asItIs":true,"saved":{"id":"text","name":"text","brand":"text","kind":"food","own":true,"perUnit":true,"unitName":"text","unitGrams":1.5,"source":"text","energy":1.5,"protein":1.5,"carbs":1.5,"fat":1.5,"portions":[{"name":"text"}],"defaultPortion":"text","lastAmount":1.5,"lastPortion":"text","hasPhoto":true,"photoSource":"text","category":"text","notes":"text","created":"2026-12-04T08:15:00+01:00","modified":"2026-12-04T08:15:00+01:00","storage":{"id":"text","food":"text","name":"text","hasPhoto":true,"status":"open","place":"fridge","expired":true}},"planned":true,"servings":1.5,"portions":1.5,"day":"2026-12-04","steps":"text","energy":1.5,"protein":1.5,"carbs":1.5,"fat":1.5,"fiber":1.5,"left":1.5,"items":[{"food":"text","name":"text","have":"have","needed":1.5,"available":1.5,"lacking":1.5,"unit":"text","standsFor":"text","insteadOf":"text","effect":"text","maybe":["text"],"spoiled":true}],"standIns":[{"item":"text","name":"text","ingredient":"text","accepted":true}],"unknown":["text"]}]}
+"""
+        roundTrip(PlannerChat.serializer(), json)
+    }
+
+    @Test fun plannerChatSummary() {
+        val json = """
+{"id":"text","title":"text","at":"2026-12-04T08:15:00+01:00","working":true}
+"""
+        roundTrip(PlannerChatSummary.serializer(), json)
+    }
+
+    @Test fun plannerChoice() {
+        val json = """
+{"text":"text","detail":"text","url":"text"}
+"""
+        roundTrip(PlannerChoice.serializer(), json)
+    }
+
+    @Test fun plannerConfirm() {
+        val json = """
+{"plan":true,"shopping":true}
+"""
+        roundTrip(PlannerConfirm.serializer(), json)
+    }
+
+    @Test fun plannerDish() {
+        val json = """
+{"number":1,"state":"proposed","name":"text","origin":"web","source":"text","recipe":{"id":"text","name":"text","brand":"text","kind":"food","own":true,"perUnit":true,"unitName":"text","unitGrams":1.5,"source":"text","energy":1.5,"protein":1.5,"carbs":1.5,"fat":1.5,"portions":[{"key":"text","name":"text","grams":1.5,"servings":1.5,"units":1.5}],"defaultPortion":"text","lastAmount":1.5,"lastPortion":"text","hasPhoto":true,"photoSource":"text","category":"text","notes":"text","created":"2026-12-04T08:15:00+01:00","modified":"2026-12-04T08:15:00+01:00","storage":{"id":"text","food":"text","name":"text","hasPhoto":true,"status":"open","place":"fridge","cookware":{"id":"text","name":"text","hasPhoto":true},"madeOn":"2026-12-04","keepForDays":1,"keepForNote":"text","useBy":"2026-12-04","expired":true,"remaining":1.5,"closedOn":"2026-12-04"}},"asItIs":true,"saved":{"id":"text","name":"text","brand":"text","kind":"food","own":true,"perUnit":true,"unitName":"text","unitGrams":1.5,"source":"text","energy":1.5,"protein":1.5,"carbs":1.5,"fat":1.5,"portions":[{"key":"text","name":"text","grams":1.5,"servings":1.5,"units":1.5}],"defaultPortion":"text","lastAmount":1.5,"lastPortion":"text","hasPhoto":true,"photoSource":"text","category":"text","notes":"text","created":"2026-12-04T08:15:00+01:00","modified":"2026-12-04T08:15:00+01:00","storage":{"id":"text","food":"text","name":"text","hasPhoto":true,"status":"open","place":"fridge","cookware":{"id":"text","name":"text","hasPhoto":true},"madeOn":"2026-12-04","keepForDays":1,"keepForNote":"text","useBy":"2026-12-04","expired":true,"remaining":1.5,"closedOn":"2026-12-04"}},"planned":true,"servings":1.5,"portions":1.5,"day":"2026-12-04","steps":"text","energy":1.5,"protein":1.5,"carbs":1.5,"fat":1.5,"fiber":1.5,"left":1.5,"items":[{"food":"text","name":"text","have":"have","needed":1.5,"available":1.5,"lacking":1.5,"unit":"text","standsFor":"text","insteadOf":"text","effect":"text","maybe":["text"],"spoiled":true}],"standIns":[{"item":"text","name":"text","ingredient":"text","accepted":true}],"unknown":["text"]}
+"""
+        roundTrip(PlannerDish.serializer(), json)
+    }
+
+    @Test fun plannerDishChange() {
+        val json = """
+{"portions":1.5,"day":"2026-12-04","someDay":true,"standIns":["text"]}
+"""
+        roundTrip(PlannerDishChange.serializer(), json)
+    }
+
+    @Test fun plannerHome() {
+        val json = """
+{"chats":[{"id":"text","title":"text","at":"2026-12-04T08:15:00+01:00","working":true}],"country":"text","proposedCountry":"text","webSearch":true,"model":true}
+"""
+        roundTrip(PlannerHome.serializer(), json)
+    }
+
+    @Test fun plannerItem() {
+        val json = """
+{"food":"text","name":"text","have":"have","needed":1.5,"available":1.5,"lacking":1.5,"unit":"text","standsFor":"text","insteadOf":"text","effect":"text","maybe":["text"],"spoiled":true}
+"""
+        roundTrip(PlannerItem.serializer(), json)
+    }
+
+    @Test fun plannerMessage() {
+        val json = """
+{"id":"text","text":"text"}
+"""
+        roundTrip(PlannerMessage.serializer(), json)
+    }
+
+    @Test fun plannerQuestion() {
+        val json = """
+{"question":"text","choices":[{"text":"text","detail":"text","url":"text"}],"several":true}
+"""
+        roundTrip(PlannerQuestion.serializer(), json)
+    }
+
+    @Test fun plannerStandIn() {
+        val json = """
+{"item":"text","name":"text","ingredient":"text","accepted":true}
+"""
+        roundTrip(PlannerStandIn.serializer(), json)
+    }
+
     @Test fun point() {
         val json = """
 {"day":"2026-12-04","value":1.5}

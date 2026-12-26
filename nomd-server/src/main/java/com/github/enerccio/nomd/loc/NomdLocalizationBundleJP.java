@@ -545,6 +545,17 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_FOOD_OR_WORDS, "食品または言葉");
         setValue(NM_L.LABEL_WHICH_IN_BASKET, "かごの中のこれ");
         setValue(NM_L.LABEL_CANCEL_PLAN, "予定を取り消す");
+        setValue(NM_L.LABEL_COOKING_PLANNER, "料理プランナー");
+        setValue(NM_L.LABEL_ONE_PORTION, "1人分");
+        setValue(NM_L.LABEL_PLANNER_PROMPT, "料理プランナーのプロンプト");
+        setValue(NM_L.LABEL_NEW_CONVERSATION, "新しい会話");
+        setValue(NM_L.LABEL_EARLIER_CONVERSATIONS, "以前の会話");
+        setValue(NM_L.LABEL_KEEP_ORIGINAL, "元のままにする");
+        setValue(NM_L.LABEL_ASK_AGAIN, "もう一度聞く");
+        setValue(NM_L.LABEL_RECIPE_PAGE, "レシピのページ");
+        setValue(NM_L.LABEL_OPEN_RECIPE, "レシピを開く");
+        setValue(NM_L.LABEL_STEPS, "作り方");
+        setValue(NM_L.LABEL_SHOP_COUNTRY, "どこで買い物をしますか?");
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "アンインストール済み");
         setValue(NM_L.ENUM_BUNDLE_STATE_INSTALLED, "インストール済み");
         setValue(NM_L.ENUM_BUNDLE_STATE_RESOLVED, "解決済み");
@@ -974,6 +985,8 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.ERROR_WHAT_IS_IT, "食品を選ぶか、名前を入力してください。");
         setValue(NM_L.ERROR_RECEIPT_REPEATED, "このレシートは追加済みです。");
         setValue(NM_L.ERROR_RECEIPT_NOT_READ, "レシートを読み取れませんでした。");
+        setValue(NM_L.ERROR_PLANNER_WORKING, "プランナーはまだ回答中です。");
+        setValue(NM_L.ERROR_NOTHING_TO_CONFIRM, "これは変更のないご自身のレシピです。保存するものはなく、予定に入れることだけできます。");
 
         // --- MSG ---
         setValue(NM_L.MSG_EXTENSION_INSTALLED_SUCCESS, "拡張機能を読み込みました。");
@@ -1449,6 +1462,25 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_SHOPPING_FOR, "%s用");
         setValue(NM_L.MSG_SHOPPING_LIST_EMPTY, "買うものはありません。食品や言葉を足すか、レシピを予定してください。足りないものがここに入ります。");
         setValue(NM_L.MSG_NOT_FOOD_HINT, "チェックしても在庫には入りません");
+        setValue(NM_L.MSG_INSTEAD_OF, "%2$sの代わりに%1$s");
+        setValue(NM_L.MSG_KEEP_ORIGINAL, "%2$sではなく、レシピどおり%1$sを使ってください。");
+        setValue(NM_L.MSG_RECIPE_BY_MODEL, "言語モデルが書いたもので、公開されたレシピではありません。");
+        setValue(NM_L.MSG_COPY_OF, "ご自身のレシピ「%s」を変更したコピー");
+        setValue(NM_L.MSG_YOUR_RECIPE, "ご自身のレシピ");
+        setValue(NM_L.MSG_PLANNER_WELCOME, "何を作りますか?料理名、希望、使い切りたいものを書いてください。プランナーが実在のレシピを探し、家にあるものと比べて買うものを提案します。確認するまで何も保存されません。");
+        setValue(NM_L.MSG_PLANNER_PLACEHOLDER, "ソールズベリーステーキ、4人分のメキシコ料理、鶏肉を使い切る…");
+        setValue(NM_L.MSG_PLANNER_WEB, "ウェブでレシピを探しています…");
+        setValue(NM_L.MSG_PLANNER_HOME, "家にあるものを確認しています…");
+        setValue(NM_L.MSG_PLANNER_FOODS, "材料を照合しています…");
+        setValue(NM_L.MSG_PLANNER_DISH, "料理をまとめています…");
+        setValue(NM_L.MSG_PLANNER_NO_WEB, "ウェブ検索を利用できないため、プランナーが使えるのはご自身のレシピとここに貼り付けたレシピだけです。");
+        setValue(NM_L.MSG_SHOP_COUNTRY_HINT, "そこの店にないものは置き換え、その旨をお知らせします。設定の国と同じものです。");
+        setValue(NM_L.MSG_NO_ANSWER, "まだ回答がありません。");
+        setValue(NM_L.MSG_NO_VALUES_FOR, "栄養価がなく計算に含まれないもの: %s");
+        setValue(NM_L.MSG_LEFT_OF_DAY, "食べたあとの一日の残り: %s");
+        setValue(NM_L.MSG_OVER_DAY, "一日の予算を%s超過");
+        setValue(NM_L.MSG_DISH_CONFIRMED, "レシピに保存しました。");
+        setValue(NM_L.MSG_DELETE_CONVERSATION, "この会話を削除しますか?確認した内容は残ります。");
         setValue(NM_L.DESC_USERNAME, "あなたの名前：アカウントの氏名。ない場合はログイン名。");
         setValue(NM_L.DESC_LANGUAGE, "インターフェースの言語。回答に使う言語です。");
         setValue(NM_L.DESC_TODAY, "今日の日付。");

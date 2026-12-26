@@ -4,6 +4,7 @@ import com.github.enerccio.nomd.domain.collections.StockState;
 import com.github.enerccio.nomd.domain.model.StockProposal;
 import com.github.enerccio.nomd.domain.model.impl.Batch;
 import com.github.enerccio.nomd.domain.model.impl.Food;
+import com.github.enerccio.nomd.domain.model.impl.RecipeIngredient;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -103,6 +104,15 @@ public interface StockAdvisorService {
      * @param held the uuids of lots (and of stored recipes) to how much of each is not there, in the lot's unit (grams)
      */
     List<Ingredient> ingredients(List<Share> recipes, LocalDate day, Map<String, Double> held) throws Exception;
+
+    /**
+     * As {@link #ingredients(List, LocalDate, Map)}, of a recipe that is not saved.
+     *
+     * @param rows        its ingredients: stored foods, foods of the databases nobody used yet, and new ones
+     * @param alsoStandIn what stands for a food (its {@code sameUuid}) besides what the user had remembered
+     */
+    List<Ingredient> ingredientsOf(List<RecipeIngredient> rows, double share, LocalDate day, Map<String, Double> held,
+                                   Map<String, List<Food>> alsoStandIn) throws Exception;
 
     /**
      * What is missing for so much of the recipes, in full or in part, with how much ({@link Ingredient#lacking()}): what a

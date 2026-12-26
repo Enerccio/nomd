@@ -805,6 +805,83 @@ import Testing
         try roundTrip(PlannedRecipeInput.self, json)
     }
 
+    @Test func plannerChat() throws {
+        let json = #"""
+{"id":"text","title":"text","working":true,"progress":"text","unanswered":true,"error":"text","messages":[{"role":"text","text":"text","photos":1,"at":"2026-12-04T08:15:00+01:00"}],"questions":[{"question":"text","choices":[{"text":"text","detail":"text","url":"text"}],"several":true}],"dishes":[{"number":1,"state":"proposed","name":"text","origin":"web","source":"text","recipe":{"id":"text","name":"text","brand":"text","kind":"food","own":true,"perUnit":true,"unitName":"text","unitGrams":1.5,"source":"text","energy":1.5,"protein":1.5,"carbs":1.5,"fat":1.5,"portions":[{"name":"text"}],"defaultPortion":"text","lastAmount":1.5,"lastPortion":"text","hasPhoto":true,"photoSource":"text","category":"text","notes":"text","created":"2026-12-04T08:15:00+01:00","modified":"2026-12-04T08:15:00+01:00","storage":{"id":"text","food":"text","name":"text","hasPhoto":true,"status":"open","place":"fridge","expired":true}},"asItIs":true,"saved":{"id":"text","name":"text","brand":"text","kind":"food","own":true,"perUnit":true,"unitName":"text","unitGrams":1.5,"source":"text","energy":1.5,"protein":1.5,"carbs":1.5,"fat":1.5,"portions":[{"name":"text"}],"defaultPortion":"text","lastAmount":1.5,"lastPortion":"text","hasPhoto":true,"photoSource":"text","category":"text","notes":"text","created":"2026-12-04T08:15:00+01:00","modified":"2026-12-04T08:15:00+01:00","storage":{"id":"text","food":"text","name":"text","hasPhoto":true,"status":"open","place":"fridge","expired":true}},"planned":true,"servings":1.5,"portions":1.5,"day":"2026-12-04","steps":"text","energy":1.5,"protein":1.5,"carbs":1.5,"fat":1.5,"fiber":1.5,"left":1.5,"items":[{"food":"text","name":"text","have":"have","needed":1.5,"available":1.5,"lacking":1.5,"unit":"text","standsFor":"text","insteadOf":"text","effect":"text","maybe":["text"],"spoiled":true}],"standIns":[{"item":"text","name":"text","ingredient":"text","accepted":true}],"unknown":["text"]}]}
+"""#
+        try roundTrip(PlannerChat.self, json)
+    }
+
+    @Test func plannerChatSummary() throws {
+        let json = #"""
+{"id":"text","title":"text","at":"2026-12-04T08:15:00+01:00","working":true}
+"""#
+        try roundTrip(PlannerChatSummary.self, json)
+    }
+
+    @Test func plannerChoice() throws {
+        let json = #"""
+{"text":"text","detail":"text","url":"text"}
+"""#
+        try roundTrip(PlannerChoice.self, json)
+    }
+
+    @Test func plannerConfirm() throws {
+        let json = #"""
+{"plan":true,"shopping":true}
+"""#
+        try roundTrip(PlannerConfirm.self, json)
+    }
+
+    @Test func plannerDish() throws {
+        let json = #"""
+{"number":1,"state":"proposed","name":"text","origin":"web","source":"text","recipe":{"id":"text","name":"text","brand":"text","kind":"food","own":true,"perUnit":true,"unitName":"text","unitGrams":1.5,"source":"text","energy":1.5,"protein":1.5,"carbs":1.5,"fat":1.5,"portions":[{"key":"text","name":"text","grams":1.5,"servings":1.5,"units":1.5}],"defaultPortion":"text","lastAmount":1.5,"lastPortion":"text","hasPhoto":true,"photoSource":"text","category":"text","notes":"text","created":"2026-12-04T08:15:00+01:00","modified":"2026-12-04T08:15:00+01:00","storage":{"id":"text","food":"text","name":"text","hasPhoto":true,"status":"open","place":"fridge","cookware":{"id":"text","name":"text","hasPhoto":true},"madeOn":"2026-12-04","keepForDays":1,"keepForNote":"text","useBy":"2026-12-04","expired":true,"remaining":1.5,"closedOn":"2026-12-04"}},"asItIs":true,"saved":{"id":"text","name":"text","brand":"text","kind":"food","own":true,"perUnit":true,"unitName":"text","unitGrams":1.5,"source":"text","energy":1.5,"protein":1.5,"carbs":1.5,"fat":1.5,"portions":[{"key":"text","name":"text","grams":1.5,"servings":1.5,"units":1.5}],"defaultPortion":"text","lastAmount":1.5,"lastPortion":"text","hasPhoto":true,"photoSource":"text","category":"text","notes":"text","created":"2026-12-04T08:15:00+01:00","modified":"2026-12-04T08:15:00+01:00","storage":{"id":"text","food":"text","name":"text","hasPhoto":true,"status":"open","place":"fridge","cookware":{"id":"text","name":"text","hasPhoto":true},"madeOn":"2026-12-04","keepForDays":1,"keepForNote":"text","useBy":"2026-12-04","expired":true,"remaining":1.5,"closedOn":"2026-12-04"}},"planned":true,"servings":1.5,"portions":1.5,"day":"2026-12-04","steps":"text","energy":1.5,"protein":1.5,"carbs":1.5,"fat":1.5,"fiber":1.5,"left":1.5,"items":[{"food":"text","name":"text","have":"have","needed":1.5,"available":1.5,"lacking":1.5,"unit":"text","standsFor":"text","insteadOf":"text","effect":"text","maybe":["text"],"spoiled":true}],"standIns":[{"item":"text","name":"text","ingredient":"text","accepted":true}],"unknown":["text"]}
+"""#
+        try roundTrip(PlannerDish.self, json)
+    }
+
+    @Test func plannerDishChange() throws {
+        let json = #"""
+{"portions":1.5,"day":"2026-12-04","someDay":true,"standIns":["text"]}
+"""#
+        try roundTrip(PlannerDishChange.self, json)
+    }
+
+    @Test func plannerHome() throws {
+        let json = #"""
+{"chats":[{"id":"text","title":"text","at":"2026-12-04T08:15:00+01:00","working":true}],"country":"text","proposedCountry":"text","webSearch":true,"model":true}
+"""#
+        try roundTrip(PlannerHome.self, json)
+    }
+
+    @Test func plannerItem() throws {
+        let json = #"""
+{"food":"text","name":"text","have":"have","needed":1.5,"available":1.5,"lacking":1.5,"unit":"text","standsFor":"text","insteadOf":"text","effect":"text","maybe":["text"],"spoiled":true}
+"""#
+        try roundTrip(PlannerItem.self, json)
+    }
+
+    @Test func plannerMessage() throws {
+        let json = #"""
+{"id":"text","text":"text"}
+"""#
+        try roundTrip(PlannerMessage.self, json)
+    }
+
+    @Test func plannerQuestion() throws {
+        let json = #"""
+{"question":"text","choices":[{"text":"text","detail":"text","url":"text"}],"several":true}
+"""#
+        try roundTrip(PlannerQuestion.self, json)
+    }
+
+    @Test func plannerStandIn() throws {
+        let json = #"""
+{"item":"text","name":"text","ingredient":"text","accepted":true}
+"""#
+        try roundTrip(PlannerStandIn.self, json)
+    }
+
     @Test func point() throws {
         let json = #"""
 {"day":"2026-12-04","value":1.5}

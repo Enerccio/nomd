@@ -1,0 +1,109 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/PlannerDish.schema.json",
+  "title": "PlannerDish",
+  "description": "A dish the planner proposes. Nothing of it is saved until it is confirmed. A confirmed one has only its names and links.",
+  "type": "object",
+  "required": [
+    "number",
+    "state",
+    "name",
+    "origin",
+    "asItIs",
+    "portions",
+    "items",
+    "standIns",
+    "unknown"
+  ],
+  "properties": {
+    "number": {
+      "type": "integer",
+      "description": "Its number in the conversation"
+    },
+    "state": {
+      "$ref": "PlannerDishState.schema.json"
+    },
+    "name": {
+      "type": "string"
+    },
+    "origin": {
+      "$ref": "PlannerOrigin.schema.json"
+    },
+    "source": {
+      "type": "string",
+      "description": "The address of the page the recipe was read from"
+    },
+    "recipe": {
+      "$ref": "FoodSummary.schema.json",
+      "description": "The user's own recipe it is, or is a changed copy of"
+    },
+    "asItIs": {
+      "type": "boolean",
+      "description": "The user's own recipe unchanged: confirming only plans it"
+    },
+    "saved": {
+      "$ref": "FoodSummary.schema.json",
+      "description": "The recipe it became, once confirmed"
+    },
+    "planned": {
+      "type": "boolean",
+      "description": "Whether confirming it planned it"
+    },
+    "servings": {
+      "type": "number",
+      "description": "How many portions the whole recipe makes, left out when not known"
+    },
+    "portions": {
+      "type": "number",
+      "description": "How many portions are cooked; how many times the whole recipe without servings"
+    },
+    "day": {
+      "type": "string",
+      "format": "date",
+      "description": "The day it is cooked, left out for some day"
+    },
+    "steps": {
+      "type": "string"
+    },
+    "energy": {
+      "type": "number",
+      "description": "kcal of a portion (of the whole recipe without servings)"
+    },
+    "protein": {
+      "type": "number"
+    },
+    "carbs": {
+      "type": "number"
+    },
+    "fat": {
+      "type": "number"
+    },
+    "fiber": {
+      "type": "number"
+    },
+    "left": {
+      "type": "number",
+      "description": "kcal left of the day's budget after a portion, below 0 when over it; left out without a budget"
+    },
+    "items": {
+      "type": "array",
+      "description": "What so much of it takes, without water",
+      "items": {
+        "$ref": "PlannerItem.schema.json"
+      }
+    },
+    "standIns": {
+      "type": "array",
+      "items": {
+        "$ref": "PlannerStandIn.schema.json"
+      }
+    },
+    "unknown": {
+      "type": "array",
+      "description": "The ingredients whose calories nobody knows, not counted",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}

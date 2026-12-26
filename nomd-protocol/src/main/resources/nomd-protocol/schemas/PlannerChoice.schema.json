@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/PlannerChoice.schema.json",
+  "title": "PlannerChoice",
+  "description": "An answer to tap. The message sent is its text, with the address after it when it has one.",
+  "type": "object",
+  "required": [
+    "text"
+  ],
+  "properties": {
+    "text": {
+      "type": "string"
+    },
+    "detail": {
+      "type": "string",
+      "description": "A few words about it"
+    },
+    "url": {
+      "type": "string",
+      "description": "The page of the recipe it is"
+    }
+  }
+}
