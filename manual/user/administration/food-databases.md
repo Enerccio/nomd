@@ -98,6 +98,13 @@ Untick **Photos of products** to show none: the kept copies are removed and noth
 `images.openfoodfacts.org`. If no product shows a photo, press **Update now**: the
 import brings where they are.
 
+## Unknown barcodes
+
+A barcode that none of the databases on the server has (a product newer than the last import, say) is asked of Open Food Facts online when a user
+scans it. The product found is stored as a shared food, like an imported one that is used. The request has the barcode and nothing about the user, and a code they do
+not have is not asked for again for a day. Untick **Ask Open Food Facts about unknown barcodes** on the Open Food Facts card to never ask. The server needs to
+reach `world.openfoodfacts.org`.
+
 ## Translated names
 
 The databases are in their own languages, mostly English. nomd's interface speaks English, German, French, Spanish, Italian, Czech, Slovak, Japanese and

@@ -125,6 +125,7 @@ The desktop workspace is a vertical tab sheet. Each tab is a **part**, a class t
 | `DiaryPart` | the diary (see [User interface](ui.md)) |
 | `FoodsPart` | recipes, custom foods and the food database in one dock (the platform's `TabDock`) |
 | `SupplementsPart`, `KitchenwarePart`, `StatisticsPart` | supplement stacks, kitchenware, the graphs |
+| `InventoryPart` | the food at home, what waits to be put away, the shopping trip (its dialogs in `ui.workspace.inventory`) |
 | `UserPart` | the user's settings: General, Diary, Nutrient targets, Nutrition labels (`ui.workspace.parts.settings`), and the platform's API keys |
 | `AIPart`, `ResourcesPart`, `TrashPart` | the platform's models, resources and trash |
 | `AdminPart` | administrators: the platform's tabs plus nomd's Food databases (`parts.admin.FoodDatabasePanel`) |

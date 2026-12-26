@@ -126,6 +126,11 @@ and leaves planned entries out. It answers questions like "what gives me the mos
 The iPhone app has the gaps under **Statistics → Nutrient gaps**, and the [agents](agents.md) have them as the tools
 `nutrient_gaps` and `nutrient_sources`.
 
+## Thrown away
+
+The last card of **Graphs**, **Thrown away**, lists the food of the [inventory](inventory.md) you threw away in the picked days, with its amount and all of it
+**Together** in grams, and its price where one is known.
+
 ## Reviews
 
 The **Reviews** tab asks the [language model](language-models.md) to look back at a whole period of your diary and keeps what it

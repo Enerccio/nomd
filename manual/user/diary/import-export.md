@@ -30,6 +30,7 @@ The section says what the two buttons do, and has:
 | **biometrics** | weight and the other measurements, with their time and where they came from |
 | **exercise** | activity, minutes, energy |
 | **targets** | your minimum, maximum and upper limit of nutrients |
+| **inventory** | your places and the [food at home](../inventory.md), with its dates and what the diary took from it. What is in the basket of a shopping trip is written as waiting to be put away; photos of unknown products are left out |
 
 A food from a food database is not copied into the file: an entry or an ingredient refers to it by the database and its id. That
 keeps the file small, and it means **the server that imports the file must have the same databases**.
@@ -57,6 +58,7 @@ How the parts of the file meet what you already have:
 - **Exercise** is replaced by day in the same way.
 - A **measurement** is updated when one of the same kind, time and origin is already there, else added.
 - A **target** replaces the target of its nutrient.
+- The **inventory** is found again by its id and updated. Importing a diary takes nothing off the food at home besides what the file says it took.
 
 So the same file imported twice changes nothing the second time. **Export first** if you are unsure: the day replacement is the
 one change you may want to undo.

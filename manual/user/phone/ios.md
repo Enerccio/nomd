@@ -48,7 +48,7 @@ its entry in the web's **Settings → API keys**.
 
 ## The tabs
 
-The app has four tabs: **Diary**, **Foods**, **Statistics** and **More**.
+The app has five tabs: **Diary**, **Foods**, **Inventory**, **Statistics** and **More**. The number on **Inventory** is what waits to be put away.
 
 ## Diary
 
@@ -109,6 +109,9 @@ also when you come back to the app after the night.
 scanner: point the camera at the code of a product and the food comes up. If no food has the barcode, the app says so (*No food has the barcode 5901234123457. Make it from photos of its label in Foods,
 or search by its name.*). Pick the food, then the **Amount** in grams or in one of its portions, the meal group and the time, and press **Log**.
 
+For a food in your [inventory](../inventory.md#eating) the packages are offered as amounts (**½ package**, **1 package**, **the rest**), and **Take from the
+inventory** takes what you log off it.
+
 A [stored recipe](../foods/recipes.md#storage) past its use-by day, eaten up or thrown away, is left out of the search; **Show
 expired and eaten-up recipes** under the results brings it back. A stored recipe shows where it is and what is left, in red when it is past its use-by
 day. **Weigh what is left** logs it by the scale instead of the amount: type what **The scale shows** (or **What is left** without a
@@ -162,6 +165,36 @@ editor, **Back to the original** on that version, **Duplicate** (**Copy as my ow
   opens asking how long it keeps; tell it how it was cooked or that it went into the freezer), **Weigh what is left**, **Eaten up**
   and **Thrown away**.
 
+## Inventory
+
+The tab **Inventory** is the [inventory](../inventory.md) of the web: your food by place or by date, **To put away** with the number of what waits, a page for each food with
+**Open a package**, **Take some**, **Move**, **Estimate with AI**, **Change** and **Throw away**. The funnel filters and sorts the list, **+** adds one thing, and the menu has your
+**Places** and the **Inventory settings**.
+
+### Shopping
+
+**Shopping** keeps the camera open: point it at one product after another. Each barcode adds a package with a buzz and shows the name; the same product again counts
+one more, once it was out of sight. Below the camera are the last product with **Undo** and the basket with **−** and **+**. Nothing else is asked in the shop.
+
+- **Nobody knows a barcode?** nomd says so at once, with another buzz, and the same camera takes the photos: **Front**, **Nutrition table**, **Date**. Take
+  any of them, or go on with **Without photos**. The [language model](../language-models.md) reads them while you shop, and you confirm the product at home.
+- **Loose goods** lists what you bought without a barcode before; type a new name for others. Their weight can wait.
+- **No signal?** The codes and photos stay on the phone and are sent later, also when you closed the app. The line under the camera says how many wait.
+- The basket is on the server, so you can close the app and go on, on another device too.
+- **Shopping done** puts the basket into **To put away**. **Drop the trip** throws it away.
+
+A phone without a camera scanner has a field for the barcode instead.
+
+### Putting away
+
+**To put away** lists what waits, chilled and frozen food first. Pick the **Place**, set the **Date** if there is one, and tap **Put away**; or **Read dates from photos** and check
+them. **Check and confirm** shows what was read of an unknown product.
+
+### Reminders
+
+**Remind me** (offered once, later under **Inventory settings → Reminders on this phone**) lets the app send notifications: in the morning when the date of a food comes near, and
+when chilled food still waits to be put away two hours after the shopping. The phone plans them from the inventory it last loaded.
+
 ## Sharing
 
 **More → Sharing** has the foods, recipes and meals other users of the server offer you, and those you offered; the number of offers
@@ -184,6 +217,8 @@ are in kilograms.
 **Nutrient gaps** at its top opens the [nutrient gaps](../statistics.md#nutrient-gaps) of the last **Week**, **2 weeks** or
 **Month**. Each gap shows what you ate a day on average against the minimum, with the foods you already eat that would close
 it. A gap opens where that nutrient came from, food by food, with each food's share.
+
+**Thrown away** at the end lists the food of the inventory you threw away in the range.
 
 **Reviews** at its top opens the language model's [reviews](../statistics.md#reviews): pick **Week**, **Month** or **Days**, a day of
 the week or the month (or **From** and **To**), write what to look at if you like, and press **Review**. It can take a few minutes;
@@ -247,6 +282,8 @@ An entry not on the server yet carries a crossed-out cloud. The box counts the *
 soon as the server answers again: when the network comes back, when you open the app, every minute while some are waiting, or with
 **Try again**. Then the diary loads the day from the server, with all its nutrients. If the server refuses a change (the day was finished
 on another device meanwhile, the entry was removed there), the app tells you why and drops that change.
+
+The **Inventory** shows the food as it was last loaded, and [Shopping](#shopping) works without a connection; other changes of the inventory need it.
 
 **Add food** finds only the foods logged before while there is no connection: searching the databases, the barcode scanner and the
 assistant need the server. Foods, recipes, statistics and the other screens show what was loaded last where they can; changing them

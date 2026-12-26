@@ -59,9 +59,9 @@ Packages under `com.github.enerccio.nomd` (`nomd-server/src/main/java/...`):
 | Package | What is in it |
 |---|---|
 | (root) | `NomdConfiguration` (the platform's `Configuration` plus two development aids), `NomdDatabase` (the Flyway location and the core tables that the startup checks) |
-| `api` | the HTTP API: `NomdApi` registers the areas `DiaryApi`, `FoodsApi`, `SupplementsApi`, `ProfileApi`, `AssistantApi`, `HealthApi`; `Routes` is the small DSL they are written in; `ApiViews`, `ApiJson`, `Photos` are helpers |
+| `api` | the HTTP API: `NomdApi` registers the areas `DiaryApi`, `FoodsApi`, `SupplementsApi`, `ProfileApi`, `AssistantApi`, `InventoryApi`, `HealthApi`; `Routes` is the small DSL they are written in; `ApiViews`, `ApiJson`, `Photos` are helpers |
 | `domain.model` | value classes that are not entities: `Portion`, `MealGroup`, `NutrientWarning`, `DayKeys`, `Amounts`, `DiaryOrder`, `JsonLists`, `ImageAttachment` |
-| `domain.model.impl` | the entities: `Food`, `FoodNutrient`, `RecipeIngredient`, `Cookware`, `Batch`, `SupplementStack`, `DiaryEntry`, `DiaryDay`, `NutrientTarget`, `Biometric`, `Exercise` |
+| `domain.model.impl` | the entities: `Food`, `FoodNutrient`, `RecipeIngredient`, `Cookware`, `Batch`, `SupplementStack`, `DiaryEntry`, `DiaryDay`, `NutrientTarget`, `Biometric`, `Exercise`, `StockPlace`, `StockItem`, `StockMove`, `ShoppingTrip` |
 | `domain.model.impl.settings` | `UserSetting` (per user) and `NomdAppSettings` (per installation), both extended attributes only |
 | `domain.collections` | enums and catalogs: `Nutrient` (the catalog), `NutrientUnit`, `FoodKind`, `FoodState`, `Provenance`, `MatchMethod`, `BatchStatus`, `FoodDatabase`, `FoodSources`, `Sex`, `ActivityLevel`, `BmrFormula`, `WeightUnit`, `HeightUnit` |
 | `domain.repository`, `.impl` | one repository interface and one `Jpa...Repository` per entity; `FoodTextQuery` builds the full-text search |
@@ -76,19 +76,20 @@ Packages under `com.github.enerccio.nomd` (`nomd-server/src/main/java/...`):
 | `loc` | `NM_L` (the keys), `NomdLocalizationBundle*` (EN, DE, FR, ES, IT, CZ, SK, JP, KO), `NomdLocalizationImpl`, `UserLanguage` |
 | `ui` | `NomdCssStyles` |
 | `ui.main` | `Main` (the route `/`), `NomdJobsView` (`/jobs`), `AppShellConfig`, `NomdServlet`, `WebappApplicationInitializer` |
-| `ui.workspace` | `Workspace`, `DesktopWorkspace`, `WorkspaceComponent`; `parts/` (the sections), `parts/settings`, `parts/admin`, `diary/`, `foods/`, `phone/` |
+| `ui.workspace` | `Workspace`, `DesktopWorkspace`, `WorkspaceComponent`; `parts/` (the sections), `parts/settings`, `parts/admin`, `diary/`, `foods/`, `inventory/`, `phone/` |
 | `ui.components` | `food/` (label, rings, portions, barcode, ingredients), `stats/` (line chart, ranges), and small fields |
 
 The services in `domain.service` (interface) and `domain.service.impl` (`...Impl`): `FoodService`, `FoodEditService`,
 `FoodDatabaseImportService`, `NameTranslationService`, `DiaryEntryService`, `DiaryDayService`, `DiaryAssistantService`,
 `BiometricService`, `ExerciseService`, `NutrientTargetService`, `SupplementStackService`, `CookwareService`, `BatchService`,
+`StockService`, `StockPlaceService`, `StockScanService`, `ShoppingTripService`, `OffProductService`, `StockTransferService`,
 `EnergyProfileService`, `StatisticsService`, `DataTransferService`, `HealthSyncService`.
 
 Resources (`nomd-server/src/main/resources`):
 
 | Path | What |
 |---|---|
-| `migration/V1__initial.sql` | the one Flyway migration: the platform's tables first, then nomd's |
+| `migration/V<n>__*.sql` | the Flyway migrations: V1 has the platform's tables first, then nomd's; every later change is one of its own |
 | `META-INF/spring/*.xml` | the Spring wiring: `application-config.xml` (imports the others), `datasources-config.xml`, `services-config.xml`, `container-config.xml`, `extensions-config.xml` |
 | `META-INF/build-info/build-info.properties` | the application's name and id (`application-id=nomd`), the manual's address, the version |
 | `logback.xml` | development logging (DEBUG); `src/main/resources-release/logback.xml` (INFO) replaces it in the WAR, so no diary content is logged in production |

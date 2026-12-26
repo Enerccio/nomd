@@ -132,6 +132,12 @@ are offered, and a mistyped word is corrected first (`chese` finds `cheese`). A 
 **Save** adds the entry at the end of the group picked, **Cancel** closes the window. The window asks you to **Pick a food first** when
 there is none.
 
+#### Food at home
+
+For a food in your [inventory](../inventory.md) the window shows **At home** with what there is, and offers its packages as amounts: **½ package**,
+**1 package**, **the rest**. With **Take from the inventory** ticked, logging takes the food off; untick it when you ate it elsewhere. The entry gets a small
+mark, and opening it says what it took.
+
 #### Weighing what is left
 
 A stored recipe whose remaining weight is known can be logged by weighing what is left instead of what you took: you eat from the

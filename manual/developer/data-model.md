@@ -6,7 +6,7 @@ covers:
   - nomd-server/src/main/java/com/github/enerccio/nomd/domain/model
   - nomd-server/src/main/java/com/github/enerccio/nomd/domain/collections
   - nomd-server/src/main/java/com/github/enerccio/nomd/domain/repository
-  - nomd-server/src/main/resources/migration/V1__initial.sql
+  - nomd-server/src/main/resources/migration
   - nomd-server/src/main/java/migration
   - nomd-server/src/main/webapp/config/persistence.xml
   - nomd-protocol/src/main/resources/nomd-protocol/schemas/Nutrient.schema.json
@@ -63,6 +63,10 @@ Every entity is an `ExtendableEntity`: owner (`userId`), `uuid`, `creation`, `mo
 | `FoodShare` (`food_shares`, V9) | the recipient, the source food's uuid, the status (`ShareStatus`: pending, accepted, declined) | owned by the sender; kind (`ShareKind`), name, message, times, and while it waits the snapshot of what is offered (`SharedFoods`, JSON); see [Sharing](#sharing) |
 | `LabReport` (`lab_reports`, V8) | `day` (the day the blood was taken) | time, lab, note, `files` (uuids of the resources kept with it, linked to it: the lab's PDF as it is, photos as pictures; `LabReportService.saveReport(report, added)`, `files`, `removeFile`), the results (a JSON list of `LabResult`: marker code, the name the report printed, value or text, unit, low and high of the lab's range; `flag()` says low, normal or high). A marker is one of the catalog `LabMarker` (with its `LabCategory` and usual unit; its codes are stored, never rename one) or of the user's `OwnLabMarker` (`own_` and a random part), kept in `UserSetting.labMarkers`; `LabReportService.saveReport` makes a result naming no marker into one of the user's |
 | `Batch` (`batches`) | recipe, cookware, status (`BatchStatus`: open, finished, discarded) | remaining grams (the net weight at the last weighing), cooked-on day, keep-for days, closed-on day; extended: `weighedAfter` (the highest diary entry id when it was weighed), `place` (`StoragePlace`: fridge, freezer, room), `keepForNote` (the storage assistant's reason). A recipe has at most one open batch, its **storage** (`BatchService.storage`): new entries of the recipe get it (`DiaryEntry.batch`, set by `DiaryEntryServiceImpl.save`), and what is left is `remaining` less the grams of its entries after `weighedAfter` that are not planned (`BatchService.remaining`), so an entry changed or deleted later counts right. The use-by day is the cooked-on day plus the keep-for days; past it the batch is expired, and the diary's search hides the recipe (as one whose last batch was thrown away) |
+| `StockPlace` (`stock_places`, V10) | `kind` (`StoragePlace`), `waiting` (the one *To put away*), `position` | name; see [The inventory](#the-inventory) |
+| `StockItem` (`stock_items`, V10) | `food_id`, `place_id`, `trip_id`, `unit` (`StockUnit`), `status` (`StockStatus`), `barcode`, `untilDay`, `dateKind` (`StockDateKind`) | name, size of one, opened on, days it keeps opened, bought on, frozen on, price and currency, note, the staple's level, the photos (`ProductPhoto` → resource) and what was read from them (`ProductDraft`) |
+| `StockMove` (`stock_moves`, V10) | `item_id`, `entry_id`, `kind` (`StockMoveKind`), `amount` (signed), `day`, `clientKey` (unique per user) | |
+| `ShoppingTrip` (`shopping_trips`, V10) | `status` (`TripStatus`: open, done) | shop, when it was done |
 | `Webhook` (`webhooks`, the platform's) | name, `enabled`, `secret` (encrypted, `EncryptedStringConverter`) | URL, events (codes of `WebhookEvent`), `hours` (the hour of `targets.short` and `diary.nothing_logged` the user set, by code), the day each scheduled event was last sent for |
 | `WebhookDelivery` (`webhook_deliveries`, the platform's) | `webhook_id`, `eventId`, `type`, `status` (`WebhookDeliveryStatus`), `attempts`, `nextAttempt` (epoch ms) | the body as signed, the last status code, error and attempt time; see [HTTP API](api.md#webhooks) |
 
@@ -71,6 +75,22 @@ was last translated into) are `Setting` subclasses with extended attributes only
 energy and nutrient warnings (`NutrientWarning`), the body and the daily energy choices, the nutrition label templates and the
 four prompts of the language model are in `UserSetting`. `NomdAppSettings` needs `@DiscriminatorValue("NomdAppSettings")`: the
 discriminator must be the simple class name.
+
+### The inventory
+
+A `StockItem` is a **lot**: food bought together, with one date, in one place. How much of it there is, is not stored: it is the **sum of its moves**
+(`StockMove`), without the moves of a deleted diary entry. So changing, deleting and restoring an entry corrects the stock by itself, and two devices
+add up in any order. `StockService.Lot` is a lot with what is left, never below zero. Only throwing the rest away closes a lot; *used up* follows from the sum.
+
+`StockService.follow(entry, eatenNow)` is called by `DiaryEntryServiceImpl` for every entry saved, so each way of logging (web, API, MCP, copying, groups, the phones'
+queue) takes from the stock alike: from the opened lot first, then by date, then by the day bought, and only from lots bought by the entry's day. Planned entries, recipes, entries of an import and
+those with `notFromStock` take nothing. The moves are owned by the entry (cleanup removes them with it). Opening a package splits it off as a lot of its own.
+
+The waiting place and the first places are made when the inventory is first used (`StockPlaceService.places`). One trip is open at a time; its lots are in the stock once `ShoppingTripService.finish`
+is called. `StockScanService` looks barcodes up (the user's own answers, the databases, `OffProductService`), counts scans (a scan's `clientKey` makes it safe to send again) and has photos read in the
+background (`resume` goes on after a restart). `ShopCode` knows the shops' own codes. `StockTransferService` is the inventory in the data file.
+
+Tests: `StockTest` (the ledger, the order of taking, entries changed, deleted and restored, ownership, the data file), `StockScanTest`, the CRUD tests of the four entities, `InventoryUITest`, `NomdApiTest`.
 
 ### Sharing
 
@@ -117,17 +137,16 @@ sorts and compares as a date. The day of an entry is the user's day, whose bound
 calendar day of the entry's time. Exception: a biometric's day is the calendar day, since a watch stamps its daily values at
 midnight. Applying the day boundary to logging is not built yet.
 
-## The schema: one migration
+## The schema: migrations
 
-There is one Flyway migration, `nomd-server/src/main/resources/migration/V1__initial.sql`: the platform's tables first (copied
-from the platform's test migration), then nomd's after the line `-- === nomd ===`. Hibernate only validates. **Until the first
-release, V1 is edited instead of adding `V2__*.sql`.** When you change an entity:
+The Flyway migrations are in `nomd-server/src/main/resources/migration`: `V1__initial.sql` has the platform's tables first (copied
+from the platform's test migration), then nomd's after the line `-- === nomd ===`; the later ones add to it. Hibernate only validates. **A migration that
+was applied anywhere is never edited** (its checksum stops the server). When you change an entity:
 
 1. add the entity to `config/persistence.xml` if it is new;
-2. edit `V1__initial.sql` (a table is `create table x (...)` plus `x_SEQ` with `INSERT INTO x_SEQ (next_val) VALUES (1)`, the
+2. write a new `V<n>__<what>.sql` (a table is `create table x (...)` plus `x_SEQ` with `INSERT INTO x_SEQ (next_val) VALUES (1)`, and the
    indexes the queries need);
-3. patch a live `~/.nomd` database with `ALTER` instead of wiping it, because the first start on the old file fails validation;
-4. run the CRUD test of the entity (see [Testing](testing.md)).
+3. run the CRUD test of the entity (see [Testing](testing.md)).
 
 A change of extended attributes that must rewrite stored data is a Java migration in the package `migration`
 (`nomd-server/src/main/java/migration`, found in the same `classpath:migration`): the extended content is JSON, gzipped when long

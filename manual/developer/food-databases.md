@@ -139,6 +139,13 @@ revision, so its content never changes. A file written without the columns has n
 
 `OffPhotoTest` runs it against a local HTTP server.
 
+### Unknown barcodes
+
+`OffProductService.find(barcode)` asks `world.openfoodfacts.org` for one product when no database here has a scanned code: only a product's code (never one starting with 2, a shop's own), one request
+at a time for a code, a `User-Agent` that names only the program, and a code they do not have is remembered for a day (in memory). `OpenFoodFactsProduct` turns the answer into the same `ImportedFood` the import makes, so it is cached as a
+shared food of the source `off`. `IOException` means they could not be asked: the scan says `unreachable` and can be looked up again. An administrator turns it off apart from the photos
+(`NomdAppSettings.offLookupOff`).
+
 ### Adding a database
 
 1. Add the source code to `FoodSources` and a constant to `FoodDatabase` (with a `Format`, the download URL and `NM_L` texts

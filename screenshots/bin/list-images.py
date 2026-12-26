@@ -4,7 +4,7 @@ import glob, os, re, subprocess
 root = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 repo = os.path.join(root, '..')
 # the state a flow runs on: a chain flow starts from the step before it (bin/chain.txt), the shooting flows as bin/shoot-all.sh says
-state = {'shoot-diary': '06-users', 'shoot-foods': '06-users', 'shoot-settings': '06-users', 'shoot-phone': '06-users',
+state = {'shoot-diary': '06-users', 'shoot-foods': '06-users', 'shoot-inventory': '06-users', 'shoot-settings': '06-users', 'shoot-phone': '06-users',
          'shoot-llm': 'a fresh 06-users, the fake model'}
 prev = '00-empty'
 for line in open(os.path.join(root, 'bin', 'chain.txt'), encoding='utf-8'):
@@ -23,7 +23,7 @@ for flow in sorted(glob.glob(os.path.join(root, 'flows', '*.mjs'))):
         if not os.path.exists(os.path.join(root, 'assets', n + '.png')): rows.setdefault(n, base)
 # the iPhone app's pictures are taken by hand in the iOS Simulator (SCREENSHOTS.md, The iPhone app)
 for n in ('ios-login', 'ios-diary', 'ios-foods', 'ios-more', 'ios-apple-health',
-          'android-diary', 'android-tablet-diary', 'android-tablet-recipe'):
+          'android-diary', 'android-tablet-diary', 'android-tablet-recipe', 'android-tablet-inventory', 'android-shopping'):
     rows[n] = 'by hand'
 state['by hand'] = 'the iOS Simulator on step 06-users'
 def used(name):

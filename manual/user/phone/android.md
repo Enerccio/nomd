@@ -32,7 +32,7 @@ kept encrypted with a key of the device's Keystore and renewed by itself.
 
 ![The diary on a phone](../../images/android-diary.png)
 
-The four tabs **Diary**, **Foods**, **Statistics** and **More** are at the bottom; the back gesture goes back a screen or closes what is open.
+The five tabs **Diary**, **Foods**, **Inventory**, **Statistics** and **More** are at the bottom; the back gesture goes back a screen or closes what is open.
 Turned on its side, the phone shows the tabs at the left.
 
 ## On a tablet
@@ -42,13 +42,22 @@ Turned on its side, the phone shows the tabs at the left.
 The tabs are at the left, and a wide screen (a tablet held sideways) is used in two halves:
 
 - **Diary**: the meals at the left; the budget, water, supplements, exercise, measurements, notes and the evaluation at the right, each scrolling on its own.
-- **Foods** and **More**: the list at the left stays, and what you pick opens at the right.
+- **Foods**, **Inventory** and **More**: the list at the left stays, and what you pick opens at the right.
 - **Statistics**: the graphs in two columns.
 - **A recipe's editor**: the [recipe assistant](../foods/recipes.md#the-recipe-assistant) is open beside the recipe, so you see it change as you talk.
 
 ![A recipe with its assistant on a tablet](../../images/android-tablet-recipe.png)
 
 Everything else opens as a window in the middle. Held upright the tablet shows one list, like a phone.
+
+![The inventory on a tablet](../../images/android-tablet-inventory.png)
+
+## Shopping
+
+![Shopping on a phone](../../images/android-shopping.png)
+
+The [shopping mode](ios.md#shopping) and the [reminders](ios.md#reminders) work as on the iPhone. Android sends what waits as soon as there is a connection, also when nomd is closed.
+A reminder may come up to an hour after its time, because Android saves the battery that way.
 
 ## In place of the iPhone's swipes
 

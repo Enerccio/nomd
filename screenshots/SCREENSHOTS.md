@@ -53,6 +53,7 @@ the way. The URL is `http://127.0.0.1:8189`, not `localhost`: cookies ignore por
 | Recipes | *Vegetable chili* (1,430 g cooked, *1 plate* = 1/5, *Large bowl* 450 g), *Banana pancakes*, *Lentil soup*, *Chicken and rice* |
 | Stacks | *Morning* (08:00, every day) and *Training days* (17:30, Mon Wed Fri) |
 | Kitchenware | *Blue pot* (1,120 g, lid 330 g), *Frying pan*, *Lunch box*, *Glass bowl* |
+| Inventory | yogurt, chicken, oats (one pack opened), bananas and olive oil (a staple) in the fridge, freezer and pantry; a yogurt and a chicken still to be put away |
 | Trash | the food *Almond drink*, the stack *Old stack*, the cookware *Baking tray* |
 | API keys | *Home Assistant* (read) and *Script* (write, 30 days) |
 
@@ -132,7 +133,9 @@ from the debug APK (CLAUDE.md), against the same server on step `06-users`; the 
 1. The status bar: `adb shell settings put global sysui_demo_allowed 1`, then the broadcasts of `com.android.systemui.demo`
    (`clock -e hhmm 1700`, `notifications -e visible false`, `battery -e level 100 -e plugged false`).
 2. Log in as `alex`. On the phone `android-diary` (today); on the tablet `android-tablet-diary` (today) and
-   `android-tablet-recipe` (Foods → Recipes → *Vegetable chili* → **Change the ingredients**).
+   `android-tablet-recipe` (Foods → Recipes → *Vegetable chili* → **Change the ingredients**) and `android-tablet-inventory` (Inventory, a food open).
+   `android-shopping` (Inventory → Shopping) needs an emulator started with a drawn package as its camera
+   (`-camera-back imagefile:<picture.png>`), never a photo of a real product.
 3. `adb exec-out screencap -p`, scaled to 900 px wide (phone) or 1600 px (tablet).
 
 The app's today is the server's: before **Day starts at** (at night) it is the day before, so take them in the daytime.
@@ -158,6 +161,12 @@ The app's today is the server's: before **Day starts at** (at night) it is the d
 | `admin-food-database-sync.png` | `shoot-settings` | 06-users | user/administration/food-databases.md |
 | `admin-food-databases.png` | `shoot-settings` | 06-users | user/administration/food-databases.md |
 | `admin-users.png` | `shoot-settings` | 06-users | user/administration/index.md |
+| `almond-drink.png` | `shoot-llm` | a fresh 06-users, the fake model | - |
+| `android-diary.png` | `by hand` | the iOS Simulator on step 06-users | user/phone/android.md |
+| `android-shopping.png` | `by hand` | the iOS Simulator on step 06-users | user/phone/android.md |
+| `android-tablet-diary.png` | `by hand` | the iOS Simulator on step 06-users | user/phone/android.md |
+| `android-tablet-inventory.png` | `by hand` | the iOS Simulator on step 06-users | user/phone/android.md |
+| `android-tablet-recipe.png` | `by hand` | the iOS Simulator on step 06-users | user/phone/android.md |
 | `dashboard.png` | `shoot-diary` | 06-users | user/dashboard.md |
 | `diary-add-food.png` | `shoot-diary` | 06-users | user/diary/index.md |
 | `diary-biometric-dialog.png` | `shoot-diary` | 06-users | user/diary/biometrics.md |
@@ -177,6 +186,7 @@ The app's today is the server's: before **Day starts at** (at night) it is the d
 | `foods-database-search.png` | `shoot-foods` | 06-users | user/foods/food-database.md |
 | `foods-dock.png` | `shoot-foods` | 06-users | user/foods/index.md |
 | `foods-from-photos.png` | `shoot-llm` | a fresh 06-users, the fake model | user/foods/custom-foods.md |
+| `inventory.png` | `shoot-inventory` | 06-users | user/inventory.md |
 | `ios-apple-health.png` | `by hand` | the iOS Simulator on step 06-users | user/phone/apple-health.md |
 | `ios-diary.png` | `by hand` | the iOS Simulator on step 06-users | user/phone/ios.md |
 | `ios-foods.png` | `by hand` | the iOS Simulator on step 06-users | user/phone/ios.md |

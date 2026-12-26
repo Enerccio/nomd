@@ -102,6 +102,15 @@ login:
     `OfflineQueued` as done in `attempt`, and sends when `NWPathMonitor` sees a network, when the app becomes active, every minute
     while changes wait and with **Try again**. `OfflineTests` covers the client.
 
+### Shopping
+
+`ShoppingBasket.swift` is the shopping mode's queue, apart from the diary's: what was scanned, counted and photographed (`basket.json` and the photos in Application Support/basket/<server>), each call
+with a key of its own, so it may be sent again until it is answered. A call that never got an answer is retried (every 30 s, when a network comes, at the start), one the server refuses is dropped and told.
+`BasketLine` is a row as the phone knows it; the server's trip is merged into it. `StockReminders.swift` decides which notifications are planned from the inventory last read; `StockNotifications` in the app plans them.
+
+`ShoppingView` shows `LiveScanner` (`Capture.swift`: `DataScannerViewController`, which also takes the photos with `capturePhoto`). A code counts once while it stays in sight. The Simulator has no scanner:
+there the view has a field for the code and takes photos from the library.
+
 ## Texts: String Catalogs
 
 The app's texts are English literals in SwiftUI (`Text("...")`, `LocalizedStringKey` titles of the helpers (for example the number field's `title:`), else `String(localized: "...")`), and the translations are in **`App/Localizable.xcstrings`** and **`App/InfoPlist.xcstrings`**
@@ -184,7 +193,7 @@ external testers need Apple's beta review, a privacy policy (HealthKit) and a de
 ## Tests
 
 `swift test --package-path nomd-ios/Packages/NomdClient` (Swift Testing, `@Suite`): `NomdClientTests` (the calls and the login, on
-`FakeServer`), `RedirectTests`, `HealthSyncLogicTests`. `NomdProtocol`'s tests are the generated fixtures plus `HandWrittenTests` and
+`FakeServer`), `RedirectTests`, `HealthSyncLogicTests`, `ShoppingTests` (the basket and the reminders). `NomdProtocol`'s tests are the generated fixtures plus `HandWrittenTests` and
 `RoundTrip`. `NomdApp` has no tests: it is built by the Simulator build. See [Testing](testing.md).
 
 Not built yet: voice logging.

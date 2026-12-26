@@ -48,6 +48,7 @@ nomd has four parts.
 | Back up your diary, move it to another server | [Your data](diary/import-export.md) |
 | See today at a glance | [Dashboard](dashboard.md) |
 | See how your weeks and months went | [Statistics](statistics.md) |
+| Know what food is at home and until when | [Inventory](inventory.md) |
 | Give a recipe, a food or a meal to another user | [Sharing](sharing.md) |
 
 ## Where to start

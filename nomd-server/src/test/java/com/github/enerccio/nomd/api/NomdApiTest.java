@@ -1290,7 +1290,7 @@ class NomdApiTest extends NomdTestBase {
         assertThat(lot.get("measure").getAsDouble()).isEqualTo(450);
         assertThat(lot.get("expiring").getAsBoolean()).isTrue();
 
-        String today = LocalDate.now().toString();
+        String today = ok("GET", "/inventory", null).object().get("today").getAsString();
         JsonObject entry = ok("POST", "/days/" + today + "/entries", "{\"food\": \"%s\", \"amount\": 75}"
                 .formatted(yogurt)).object();
         String entryId = entry.get("id").getAsString();

@@ -75,6 +75,14 @@ kept answers and the queue of changes offline, assistant turns sent again with t
 `KeystoreCredentialStore` keeps the session in a file encrypted with an AES key of the Android Keystore. Backups are off
 (`allowBackup="false"`). Plain `http` is allowed, because a home server is often one.
 
+### Shopping
+
+`ShoppingBasket.kt` and `StockReminders.kt` are ports of the [iPhone's](ios-app.md#shopping). In the app, `ShoppingScreen` uses `CameraPreview` (CameraX: frames for ZXing, an `ImageCapture` through `Shutter` for the photos in the same view);
+`SeenCodes` counts a code read twice, once until it was out of sight. `StockNotifications.kt` has the reminders (inexact alarms, planned again after a restart of the device) and `BasketJob`, a `JobService` that sends what waits
+when there is a network, also when the app is closed.
+
+To try the scanner, start an emulator with a picture as its camera: `emulator -avd <name> -camera-back imagefile:<picture.png>`; it reads the picture again whenever the camera opens.
+
 ## Texts
 
 `app/src/main/res/values/strings.xml` and one folder per language of the web. The translations are those of the iOS app's String
@@ -112,8 +120,8 @@ In the emulator the Mac's `localhost` is **`10.0.2.2`**: a dev server on port 80
 
 ## Tests
 
-`./gradlew test` runs on the JVM: the generated fixtures, the client on a `FakeServer` (`NomdClientTest`, `OfflineTest`, `LogicTest`), and in the app
-the editors' values (`EditorsTest`), the code reader (`CodeReaderTest`) and the texts (`StringsTest`). There are no tests on a device: look at a changed
+`./gradlew test` runs on the JVM: the generated fixtures, the client on a `FakeServer` (`NomdClientTest`, `OfflineTest`, `ShoppingTest`, `LogicTest`), and in the app
+the editors' values (`EditorsTest`), the code reader (`CodeReaderTest`, `SeenCodesTest`) and the texts (`StringsTest`). There are no tests on a device: look at a changed
 screen in an emulator, on a phone and on a tablet held sideways.
 
 Not built yet: voice logging.

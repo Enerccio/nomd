@@ -1,0 +1,117 @@
+---
+label: Inventory
+icon: archive
+order: 775
+---
+
+# Inventory
+
+The **Inventory** is the food you have at home: what it is, how many packages, where it lies and until when it is good. It is meant to
+cost little: you count packages, not grams, you scan while you shop, and what you log in the [diary](diary/index.md) comes off by itself.
+The diary never depends on it: food that is not in the inventory is logged as always, and more than there is only empties the package.
+
+The inventory is yours alone. Other users of the server do not see it.
+
+![The Inventory](../images/inventory.png)
+
+## The tab
+
+The food is listed **By place** or **By date** (past their date, in the next days, later, without a date). The second list picks what is
+shown: **All food**, **Ending soon**, **Opened** or **Staples**; the search finds a name, a brand or a barcode. Your
+[stored recipes](foods/recipes.md#storage) are in the list too, since leftovers are food at home.
+
+A row says what there is (*2 × 200 g*, *½ package*) and its date: **Use by** (red once it is past: do not eat it), **Best before** (it may
+still be fine afterwards) or **Estimated until** (nobody printed it, see [Dates](#dates)). A click opens the food.
+
+## Adding food
+
+**Add to the inventory** adds one thing: type or scan its **Barcode**, or search it with **Pick the food**, or just give it a name. Then the
+amount, the **Size of one** package, the **Place** and the date. nomd remembers the place, the size and how you count each food, so the
+next time they are filled in. Without a place the food goes to [To put away](#to-put-away).
+
+| Amount | For |
+|---|---|
+| **Packages** | most food: so many packages of a size, such as *3 × 125 g*. A multipack is its pieces |
+| **By weight** | loose food, meat from the counter |
+| **Pieces** | eggs, tablets |
+| **Staple, without an amount** | salt, oil, spices, flour: only **Have it**, **Running low** or **Out**. Logging takes nothing off a staple |
+
+While you shop, the phone apps scan one product after another: see [Shopping](phone/ios.md#shopping).
+
+### A product nobody knows
+
+A barcode is looked for among your foods, then in the server's food databases, then at Open Food Facts on the internet, unless the
+[administrator](administration/food-databases.md#unknown-barcodes) turned that off. When nobody knows it, take photos of its **Front**, its **Nutrition table** and its
+**Date**, any of them. The [language model](language-models.md) reads them, and **Check and confirm** shows what it read. The food is saved only when
+you **Confirm**. nomd copies the values the photo shows; it never makes any up. With no nutrition table in the photos you get a food with a name
+and no values.
+
+Until then the product is in the inventory as an *Unknown product* with its photos. You can also **Pick the food** it is; nomd remembers
+the barcode for the next time. Food without a known food cannot be logged.
+
+A code that starts with **2** is the shop's own, for goods it weighs or packs. It is never asked for on the internet. nomd knows the goods again by
+the code's first digits once you said what they are, and reads the weight from codes that start with 28.
+
+## To put away
+
+What you buy waits in **To put away** until you sort it. It counts as food at home at once. Several shopping trips add up here.
+
+For each food pick the **Place** (where it was the last time is filled in), type the date if it has one, and press **Put away**. What belongs in the
+fridge or the freezer comes first. With several packages of one food you can put away only some of them, with their own date: they become a
+row of their own. **Put away all with a place** does the rest at once.
+
+**Read dates from photos** spares the typing: photograph the packages, several in one photo if you like, and the language model says which food each
+one is and what its date is. The dates are filled in for you to check; nothing is put away by itself.
+
+Putting food into a freezer asks whether **I am freezing it**. Then the printed date no longer counts.
+
+## One food
+
+A click on a food opens it:
+
+| Button | What it does |
+|---|---|
+| **Open a package** | marks a package as opened. It becomes a row of its own, because it keeps for fewer days once open; **Days it keeps once opened** sets how many |
+| **Take some** | takes food off without logging it: given away, eaten by a guest |
+| **How much is left** | corrects the amount |
+| **Move** | puts all or some of it to another place |
+| **Throw away** | throws away all or some; it counts in the [statistics](statistics.md#thrown-away) |
+| **Delete** | for what was added by mistake; it goes to the [trash](trash.md) |
+
+**What happened to it** lists every change: added, eaten, opened, moved, corrected, thrown away.
+
+### Dates
+
+Vegetables, bread or meat from the counter often have no date. **Estimate with AI** asks the language model how long the food keeps where it is; tell it
+what matters (*cut in half*, *bought at the market yesterday*). Its answer is marked **Estimated until** and is a guess, not a promise. nomd remembers the
+estimate for that food and kind of place.
+
+## Eating
+
+When you log a food that is at home, [Add food](diary/index.md#adding-a-food) shows **At home** with what there is, and offers **½ package**, **1 package** and
+**the rest** as amounts. Logging takes it off the inventory: the opened package first, then what ends soonest. Untick **Take from the
+inventory** when you ate it somewhere else.
+
+- The entry carries a small mark; its window says what it took and from where, and unticking **Take from the inventory** puts it back.
+- Change the amount, delete the entry or restore it, and the inventory follows.
+- [Planned food](diary/index.md#planned-food) takes nothing until it is eaten.
+- An entry on an earlier day takes only food you had bought by that day.
+- A recipe takes nothing: neither when you cook it nor when you eat it.
+- Food is matched exactly. Raw rice at home is not touched by *cooked rice* from a food database.
+
+## Eat soon
+
+The [dashboard](dashboard.md) has a card **Eat soon** with the food whose date is past or near. The phone apps can remind you too, see
+[Reminders](phone/ios.md#reminders).
+
+## Places
+
+**Places** has your places: a **Fridge**, a **Freezer** and a **Pantry** at first. Add, rename and reorder them, and say of each whether it is a fridge, a freezer or at room
+temperature: estimates and reminders use it. When you remove a place, what is there goes back to **To put away**.
+
+## Inventory settings
+
+The cogwheel opens them:
+
+- **Warn so many days ahead**: when food counts as ending soon (3 at first).
+- **Read photos of unknown products by itself**: the server has photos read as they arrive. Off: you press **Read the photos** when you want it.

@@ -10,7 +10,7 @@ decided, the data model, the Cronometer import, the roadmap and the open decisio
 
 Status: `nomd-server` boots on the platform (login, then a workspace with the diary, the food sections and the
 platform's parts); the entities, schema and services of foods, recipes, the diary, targets, biometrics, exercise,
-cookware and batches exist and are tested. The diary, foods and recipes have a UI; the HTTP API (`api` package, `/api/v1`) covers what the phone apps do; the iOS app (`nomd-ios`) and the Android app (`nomd-android`) use it. The MCP server is the platform's `/api/v1/mcp` with nomd's tools in `NomdMcpTools` (no tool creates foods).
+cookware, batches and the inventory (`Stock*`, `ShoppingTrip`) exist and are tested. The diary, foods and recipes have a UI; the HTTP API (`api` package, `/api/v1`) covers what the phone apps do; the iOS app (`nomd-ios`) and the Android app (`nomd-android`) use it. The MCP server is the platform's `/api/v1/mcp` with nomd's tools in `NomdMcpTools` (no tool creates foods).
 
 nomd is an application of the platform **llm-vaadin-commons** (git submodule `llm-vaadin-commons/`, package
 `com.github.enerccio.llm.commons`, its own `CLAUDE.md` and manual): users, permissions, settings, AIs and limits,
@@ -110,7 +110,8 @@ First build is slow (Vaadin downloads Node.js and npm packages).
 - **Domain:** the nutrient catalog is the enum `domain.collections.Nutrient` (its codes are stored and in the API:
   never rename one). A food without an owner is shared (admins only change it, `FoodService.saveShared`). Days are ISO
   strings (`DayKeys`). Values are per 100 g, per unit for supplements; `DiaryEntry.factor` multiplies them.
-  Entity tests use the platform's `ExtendableCrudContract` (`src/test/.../crud`).
+  What is left of a `StockItem` is the sum of its `StockMove`s (never stored); entries take
+  from the stock only through `StockService.follow`. Entity tests use the platform's `ExtendableCrudContract` (`src/test/.../crud`).
 - **Localization:** the platform's keys are `L`; nomd's are `NM_L` (`loc/NM_L.java`) with texts in
   `NomdLocalizationBundleEN` and its translation in every other `NomdLocalizationBundle*` (de, fr, es, it, cs, sk, ja,
   ko; `LocalizationTest` checks keys and placeholders). Reuse an `L` key with the same English text first. Keys are grouped by prefix (`LABEL_`,

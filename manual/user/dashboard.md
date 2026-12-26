@@ -14,7 +14,8 @@ the next thing.
 Its title says **Today** and the date. Which day that is follows the [diary's day](diary/index.md#the-day): until 04:00 it is still
 yesterday. The page is drawn again every time you open the tab, so it shows what you just did in the diary.
 
-The dashboard has three cards.
+The dashboard has three cards, and a fourth, **Eat soon**, when food in your [inventory](inventory.md) is past its date or near it. Its
+button **Inventory** opens all of it.
 
 ## Adding to today
 

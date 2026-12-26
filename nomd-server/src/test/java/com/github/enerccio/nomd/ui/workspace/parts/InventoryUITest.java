@@ -98,7 +98,7 @@ class InventoryUITest extends PlatformUITestBase {
     @Test
     void theEntryDialogOffersThePackagesAndTheSwitch() throws Exception {
         login();
-        LocalDate today = LocalDate.now();
+        LocalDate today = stockService.today();
         Food cheese = food("Hard cheese", FoodKind.FOOD);
         Lot lot = stockService.add(NewLot.of(cheese, null, 2.0, 200.0).at(placeService.places().get(1)));
 

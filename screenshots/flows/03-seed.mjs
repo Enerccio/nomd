@@ -24,4 +24,19 @@ const drink = await api('POST', '/foods', { name: 'Almond drink', kind: 'food', 
 await api('DELETE', '/foods/' + drink.id);
 await api('DELETE', '/stacks/' + old.id);
 await api('DELETE', '/cookware/' + tray.id);
+// the inventory: food at home with dates around today, some of it waiting to be put away
+const day = n => new Date(Date.now() + n * 86400000).toLocaleDateString('sv');
+const { places } = await api('GET', '/inventory');
+const place = kind => places.find(p => p.kind === kind && !p.waiting).id;
+const stock = async (name, amount, size, where, until, dateKind = 'best_before', more = {}) => api('POST', '/inventory/items',
+  { food: await foodId(name), unit: 'package', amount, size, ...(where ? { place: place(where) } : {}), ...(until === undefined ? {} : { until: day(until), dateKind }), ...more });
+await stock('Greek yogurt 2 %', 3, 150, 'fridge', 2, 'use_by');
+await stock('Chicken breast', 2, 400, 'freezer', 95, 'best_before');
+await stock('Oat flakes', 1, 500, 'room', 160);
+const oats = await stock('Oat flakes', 1, 500, 'room', 40);
+await api('POST', `/inventory/items/${oats.id}/open`, { day: day(-6) });
+await stock('Banana', 6, 120, 'room', undefined);
+await stock('Greek yogurt 2 %', 4, 150);
+await stock('Chicken breast', 1, 500, undefined, 4, 'use_by');
+await api('POST', '/inventory/items', { name: 'Olive oil', unit: 'staple', level: 'low', place: place('room') });
 console.log('seeded');

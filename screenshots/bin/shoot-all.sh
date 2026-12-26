@@ -14,6 +14,7 @@ on() { "$SHOT_ROOT/bin/restore.sh" "$1" >/dev/null; curl -s -X POST "localhost:$
 on 06-users
 run shoot-diary.mjs
 run shoot-foods.mjs
+run shoot-inventory.mjs
 run shoot-settings.mjs
 run shoot-phone.mjs
 
