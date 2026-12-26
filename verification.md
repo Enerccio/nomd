@@ -238,3 +238,4 @@ is unverified, whatever wrote it.
 | `a309c68` |  | `claude-opus-5-6` | yes (auto) |
 | `5a4ee2c` |  | `claude-opus-5-6` | yes (auto) |
 | `0aa4d14` |  | `claude-opus-5-6` | yes (auto) |
+| `387f0f9` |  | `claude-opus-5-6` | yes (auto) |

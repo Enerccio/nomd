@@ -26,6 +26,7 @@ import androidx.compose.material.icons.outlined.ArrowDownward
 import androidx.compose.material.icons.outlined.ArrowUpward
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.CheckCircle
+import androidx.compose.material.icons.outlined.Checklist
 import androidx.compose.material.icons.outlined.CloudOff
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
@@ -145,7 +146,7 @@ private enum class StockFilter(val title: Int) {
     ALL(R.string.all_food), EXPIRING(R.string.ending_soon), OPENED(R.string.opened), STAPLES(R.string.staples), USED_UP(R.string.used_up)
 }
 
-private enum class InventorySheet { ADD, PLACES, SETTINGS, SHOPPING, EAT, COOK }
+private enum class InventorySheet { ADD, PLACES, SETTINGS, LIST, SHOPPING, EAT, COOK }
 
 private class StockGroup(val id: String, val title: String, val items: MutableList<StockItem> = mutableListOf(), val stored: MutableList<Storage> = mutableListOf())
 
@@ -210,6 +211,8 @@ private fun InventoryList() {
         model.load { model.api.inventory() }?.let {
             inventory = it
             model.inventoryRead(it)
+            // a plan changed what is to be bought
+            model.basket?.refresh()
         }
         if (filter == StockFilter.USED_UP) model.quiet { model.api.usedUpStock() }?.let { usedUp = it }
     }
@@ -252,6 +255,7 @@ private fun InventoryList() {
                         Tiles {
                             val basket = model.basketStatus
                             LinkRow(stringResource(R.string.shopping), icon = Icons.Outlined.ShoppingCart, value = if (basket.open) stringResource(R.string.in_the_basket, basket.count) else null) { sheet = InventorySheet.SHOPPING }
+                            LinkRow(stringResource(R.string.shopping_list), icon = Icons.Outlined.Checklist, value = basket.toBuy.size.takeIf { it > 0 }?.toString()) { sheet = InventorySheet.LIST }
                             LinkRow(
                                 stringResource(R.string.receipts), icon = Icons.AutoMirrored.Outlined.ReceiptLong, badge = shown.receipts.orEmpty().count { !it.isRead }, marked = navigator.marks("receipts"),
                             ) { navigator.open("receipts") { ReceiptsScreen() } }
@@ -307,6 +311,7 @@ private fun InventoryList() {
         InventorySheet.ADD -> Sheet(close) { StockAddScreen(inventory?.places.orEmpty(), close) }
         InventorySheet.PLACES -> Sheet(close) { StockPlacesScreen() }
         InventorySheet.SETTINGS -> Sheet(close) { StockSettingsScreen() }
+        InventorySheet.LIST -> Sheet(close) { ShoppingListScreen(close) }
         InventorySheet.SHOPPING -> Sheet(close) { ShoppingScreen(close) }
         InventorySheet.EAT -> Sheet(close) { EatScreen(inventory?.today ?: Days.today(), inventory?.today, null, close) }
         InventorySheet.COOK -> Sheet(close) { CookScreen(close) }
@@ -369,6 +374,7 @@ fun RowScope.StockParts(item: StockItem, note: (@Composable () -> Unit)? = null)
         Text(StockText.name(item), maxLines = 2, overflow = TextOverflow.Ellipsis)
         if (!item.usedUp) StockDate(item)
         if (!item.usedUp) item.openedOn?.let { Text(stringResource(R.string.opened_2, Days.medium(it)), style = MaterialTheme.typography.bodySmall, color = secondary) }
+        if (!item.usedUp) item.reserved.orEmpty().forEach { Text(it.text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary) }
         note?.invoke()
     }
     val low = item.level == StapleLevel.LOW || item.level == StapleLevel.OUT
@@ -647,6 +653,7 @@ private fun LotParts(lot: StockItem, places: List<StockPlace>) = TileRow {
         StockDate(lot)
         lot.openedOn?.let { Text(stringResource(R.string.opened_2, Days.medium(it)), style = small, color = secondary) }
         lot.frozenOn?.let { Text(stringResource(R.string.frozen, Days.medium(it)), style = small, color = secondary) }
+        lot.reserved.orEmpty().forEach { Text(it.text, style = small, color = MaterialTheme.colorScheme.primary) }
     }
 }
 

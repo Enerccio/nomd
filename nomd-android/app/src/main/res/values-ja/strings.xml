@@ -878,4 +878,23 @@
     <string name="cooked_hint">調理で在庫から減るものです。違うところは直してください。足りないものがあっても続けられます。</string>
     <string name="need_is_it_this">%1$s – 家の「%2$s」ですか？</string>
     <string name="portion">1食分</string>
+    <string name="shopping_list">買い物リスト</string>
+    <string name="plan_to_cook">料理を予定する</string>
+    <string name="to_cook">料理する予定</string>
+    <string name="some_day">日付未定</string>
+    <string name="to_buy">買うもの</string>
+    <string name="in_basket">かごの中</string>
+    <string name="ran_out_or_low">なくなった・少ない</string>
+    <string name="food_or_words">食品または言葉</string>
+    <string name="which_in_basket">かごの中のこれ</string>
+    <string name="cancel_plan">予定を取り消す</string>
+    <string name="plan_hint">料理する予定のレシピは日記には何も加算されません。食べる分は日記で予定または記録します。必要な家の食品を取り置きますが、ほかのことにも使えます。</string>
+    <string name="missing_to_list">足りないものは買い物リストに入れる</string>
+    <string name="cooking_planned">料理を予定しました。</string>
+    <string name="not_cooked_then">予定日を過ぎました。日を移すまで何も取り置きません</string>
+    <string name="cancel_plan_question">この予定を取り消しますか？取り置いた食品は空き、買い物リストに入れたものは消えます。</string>
+    <string name="shopping_list_empty">買うものはありません。食品や言葉を足すか、レシピを予定してください。足りないものがここに入ります。</string>
+    <string name="not_food_hint">チェックしても在庫には入りません</string>
+    <string name="planned_for">予定あり: %1$s</string>
+    <string name="remember_for_next_time">覚えておく: %1$sの代わりになる</string>
 </resources>

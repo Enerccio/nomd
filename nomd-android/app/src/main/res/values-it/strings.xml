@@ -878,4 +878,23 @@
     <string name="cooked_hint">Ciò che la preparazione prende dall\'inventario. Corregga ciò che non è così; ciò che manca non impedisce nulla.</string>
     <string name="need_is_it_this">%1$s – È il suo «%2$s»?</string>
     <string name="portion">Porzione</string>
+    <string name="shopping_list">Lista della spesa</string>
+    <string name="plan_to_cook">Pianifica di cucinare</string>
+    <string name="to_cook">Da cucinare</string>
+    <string name="some_day">un giorno</string>
+    <string name="to_buy">Da comprare</string>
+    <string name="in_basket">Nel cestino</string>
+    <string name="ran_out_or_low">Finito o quasi</string>
+    <string name="food_or_words">Alimento o testo libero</string>
+    <string name="which_in_basket">È questo nel cestino</string>
+    <string name="cancel_plan">Annulla il piano</string>
+    <string name="plan_hint">Una ricetta da cucinare non conta nulla nel diario: ciò che ne mangerà si pianifica o si registra lì. Riserva gli alimenti a casa che servono, che può comunque usare per altro.</string>
+    <string name="missing_to_list">Ciò che manca va nella lista della spesa</string>
+    <string name="cooking_planned">Pianificato da cucinare.</string>
+    <string name="not_cooked_then">Il giorno è passato: non riserva nulla finché non la sposta</string>
+    <string name="cancel_plan_question">Annullare questo piano? Ciò che riservava torna libero e ciò che aveva messo nella lista della spesa viene tolto.</string>
+    <string name="shopping_list_empty">Niente da comprare. Aggiunga un alimento o un testo, o pianifichi una ricetta: ciò che manca arriva qui.</string>
+    <string name="not_food_hint">Spuntarla non mette nulla nell’inventario</string>
+    <string name="planned_for">Previsto per: %1$s</string>
+    <string name="remember_for_next_time">Ricorda: sostituisce %1$s</string>
 </resources>

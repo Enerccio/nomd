@@ -878,4 +878,23 @@
     <string name="cooked_hint">요리로 재고에서 줄어드는 것입니다. 다른 부분은 고치세요. 없는 것이 있어도 괜찮습니다.</string>
     <string name="need_is_it_this">%1$s – 집에 있는 “%2$s”인가요?</string>
     <string name="portion">1인분</string>
+    <string name="shopping_list">장보기 목록</string>
+    <string name="plan_to_cook">요리 계획하기</string>
+    <string name="to_cook">요리할 것</string>
+    <string name="some_day">날짜 미정</string>
+    <string name="to_buy">살 것</string>
+    <string name="in_basket">장바구니에 있음</string>
+    <string name="ran_out_or_low">떨어졌거나 얼마 안 남음</string>
+    <string name="food_or_words">식품 또는 글</string>
+    <string name="which_in_basket">장바구니의 이것임</string>
+    <string name="cancel_plan">계획 취소</string>
+    <string name="plan_hint">요리할 계획인 레시피는 일기에 아무것도 더하지 않습니다. 먹을 양은 일기에 계획하거나 기록하세요. 필요한 집의 식품을 맡아 두지만 다른 데에도 쓸 수 있습니다.</string>
+    <string name="missing_to_list">부족한 것은 장보기 목록에 넣기</string>
+    <string name="cooking_planned">요리를 계획했습니다.</string>
+    <string name="not_cooked_then">날짜가 지났습니다. 옮길 때까지 아무것도 맡아 두지 않습니다</string>
+    <string name="cancel_plan_question">이 계획을 취소할까요? 맡아 둔 식품은 풀리고, 장보기 목록에 넣은 것은 빠집니다.</string>
+    <string name="shopping_list_empty">살 것이 없습니다. 식품이나 글을 추가하거나 레시피를 계획하세요. 부족한 것이 여기에 들어옵니다.</string>
+    <string name="not_food_hint">표시해도 재고에 들어가지 않습니다</string>
+    <string name="planned_for">계획됨: %1$s</string>
+    <string name="remember_for_next_time">기억하기: %1$s 대신 쓸 수 있음</string>
 </resources>

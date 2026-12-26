@@ -68,6 +68,7 @@ import io.github.enerccio.nomd.app.core.StockText
 import io.github.enerccio.nomd.client.BasketLine
 import io.github.enerccio.nomd.client.ShoppingBasket
 import io.github.enerccio.nomd.protocol.FoodSummary
+import io.github.enerccio.nomd.protocol.ShoppingItem
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -98,6 +99,10 @@ fun ShoppingScreen(close: () -> Unit) {
     var skipped by rememberSaveable { mutableStateOf(emptyList<String>()) }
     var finishing by remember { mutableStateOf(false) }
     var dropping by remember { mutableStateOf(false) }
+    // the row of the list whose brand is asked for
+    var another by remember { mutableStateOf<ShoppingItem?>(null) }
+    // what is in the basket for nothing on the list
+    val free = status.lines.filter { line -> line.item == null || status.ticked.none { it.item == line.item } }
 
     /** Changes the basket, then sends what waits. */
     fun run(work: suspend (ShoppingBasket) -> Unit) {
@@ -145,7 +150,7 @@ fun ShoppingScreen(close: () -> Unit) {
         }, ::run)
     }
     val basket = @Composable {
-        Basket({ photographing = it.id }, ::run, {
+        Basket({ row: ShoppingItem -> another = row }.takeIf { free.isNotEmpty() }, { photographing = it.id }, ::run, {
             navigator.open {
                 LooseGoodsScreen { food, name ->
                     navigator.close()
@@ -176,6 +181,7 @@ fun ShoppingScreen(close: () -> Unit) {
         run { it.done() }
         close()
     }
+    another?.let { row -> Sheet({ another = null }) { WhichInBasketScreen(row, free) { another = null } } }
     if (dropping) Confirm(stringResource(R.string.drop_this_shopping_trip_with_everything_in_its), stringResource(R.string.drop_the_trip), onClose = { dropping = false }) {
         run { it.drop() }
         close()
@@ -269,11 +275,16 @@ private fun LastScan(
 
 /** The basket with its counts, and what waits to be sent. */
 @Composable
-private fun Basket(photograph: (BasketLine) -> Unit, run: (suspend (ShoppingBasket) -> Unit) -> Unit, loose: () -> Unit, drop: () -> Unit) {
+private fun Basket(another: ((ShoppingItem) -> Unit)?, photograph: (BasketLine) -> Unit, run: (suspend (ShoppingBasket) -> Unit) -> Unit, loose: () -> Unit, drop: () -> Unit) {
     val status = LocalModel.current.basketStatus
     Page {
         if (status.waiting > 0) {
             item { if (status.offline) Notice(stringResource(R.string.no_connection_kept_on_this_phone_sent_later, status.waiting)) else Footnote(stringResource(R.string.sending, status.waiting)) }
+            gap()
+        }
+        if (status.toBuy.isNotEmpty()) {
+            item { SectionHeader(stringResource(R.string.to_buy)) }
+            rows(status.toBuy, null, another)
             gap()
         }
         item { SectionHeader(stringResource(R.string.in_the_basket, status.count)) }
@@ -290,6 +301,12 @@ private fun Basket(photograph: (BasketLine) -> Unit, run: (suspend (ShoppingBask
             }
         }
         if (status.lines.isNotEmpty()) gap()
+        // ticked: what is taken by mistake goes back to the list
+        if (status.ticked.isNotEmpty()) {
+            item { SectionHeader(stringResource(R.string.shopping_list)) }
+            rows(status.ticked, null, null)
+            gap()
+        }
         item {
             Tiles {
                 ActionRow(stringResource(R.string.loose_goods), Icons.Outlined.ShoppingBasket, onClick = loose)

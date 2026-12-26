@@ -246,6 +246,7 @@ private fun MatchRow(match: RecipeMatch, why: String? = null, covers: List<Recip
                 if (match.partly.isEmpty()) null else stringResource(R.string.partly_there, match.partly.joinToString(", ") { it.name }),
                 if (match.missing.isEmpty()) null else stringResource(R.string.missing, match.missing.joinToString(", ") { it.name }),
                 match.until?.let { stringResource(R.string.uses_ending, Days.medium(it)) },
+                match.reserved?.takeIf { it.isNotEmpty() }?.let { stringResource(R.string.planned_for, it.joinToString(", ")) },
             )
             lines.forEach { Text(it, style = MaterialTheme.typography.bodySmall, color = secondary) }
             covers.forEach { cover ->

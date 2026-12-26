@@ -879,4 +879,23 @@
     <string name="cooked_hint">What cooking it takes off the inventory. Change what is not so; what is missing never stands in the way.</string>
     <string name="need_is_it_this">%1$s – Is it your “%2$s”?</string>
     <string name="portion">Portion</string>
+    <string name="shopping_list">Shopping list</string>
+    <string name="plan_to_cook">Plan to cook</string>
+    <string name="to_cook">To cook</string>
+    <string name="some_day">some day</string>
+    <string name="to_buy">To buy</string>
+    <string name="in_basket">In the basket</string>
+    <string name="ran_out_or_low">Ran out or runs low</string>
+    <string name="food_or_words">Food or words</string>
+    <string name="which_in_basket">It is this one in the basket</string>
+    <string name="cancel_plan">Cancel the plan</string>
+    <string name="plan_hint">A recipe planned to cook counts nothing in the diary: what you will eat of it is planned or logged there. It reserves the food at home it needs, which you can still use for anything.</string>
+    <string name="missing_to_list">What is missing goes on the shopping list</string>
+    <string name="cooking_planned">Planned to cook.</string>
+    <string name="not_cooked_then">Its day is over: it reserves nothing until you move it</string>
+    <string name="cancel_plan_question">Cancel this plan? What it reserved is free again, and what it put on the shopping list goes from it.</string>
+    <string name="shopping_list_empty">Nothing to buy. Add a food or words, or plan a recipe to cook: what is missing for it comes here.</string>
+    <string name="not_food_hint">A tick puts nothing into the inventory</string>
+    <string name="planned_for">Planned for: %1$s</string>
+    <string name="remember_for_next_time">Remember: it stands for %1$s</string>
 </resources>

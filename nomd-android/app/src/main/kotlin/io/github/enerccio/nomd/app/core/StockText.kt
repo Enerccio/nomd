@@ -7,6 +7,7 @@ import io.github.enerccio.nomd.protocol.EntryStock
 import io.github.enerccio.nomd.protocol.FoodSummary
 import io.github.enerccio.nomd.protocol.Inventory
 import io.github.enerccio.nomd.protocol.ProductPhoto
+import io.github.enerccio.nomd.protocol.ShoppingItem
 import io.github.enerccio.nomd.protocol.StapleLevel
 import io.github.enerccio.nomd.protocol.StockDateKind
 import io.github.enerccio.nomd.protocol.StockItem
@@ -136,6 +137,10 @@ object StockText {
         StockMoveKind.COOKED -> R.string.cooked
         else -> R.string.corrected
     })
+
+    /** A row of the shopping list as a line of text: "Rice, 2 × 500 g (for Chicken and rice)". */
+    fun row(row: ShoppingItem): String =
+        listOfNotNull(row.name, row.amountText).joinToString(", ") + if (row.plans.isEmpty()) "" else row.why?.let { " ($it)" }.orEmpty()
 
     fun amount(line: BasketLine): String = if (line.byWeight) Format.grams(line.amount) else Format.number(line.amount)
 

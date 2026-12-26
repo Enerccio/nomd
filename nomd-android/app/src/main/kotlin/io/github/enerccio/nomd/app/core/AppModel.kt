@@ -215,7 +215,7 @@ class AppModel(
         waitingFoods = inventory.waiting.size
         onInventory(inventory)
         // a trip that goes on, begun on another device or before the login
-        if (inventory.trip != null && !basketStatus.open) basket?.let { scope.launch { it.refresh() } }
+        if (inventory.trip != null && !basketStatus.open || basketStatus.list == null) basket?.let { scope.launch { it.refresh() } }
     }
 
     /** Reads the inventory for its badge and its reminders. */

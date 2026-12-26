@@ -144,7 +144,76 @@ class ShoppingTest {
         assertFalse(basket.status.value.open)
         basket.send()
         assertEquals(0, basket.status.value.waiting)
-        assertEquals("done", fake.requests.last().last)
+        assertEquals(listOf("open", "list", "done"), fake.requests.map { it.last })
+    }
+
+    private val listPath = "/api/v1/shopping/list"
+
+    private fun row(id: String, name: String, ticked: Boolean = false, barcode: String? = null, notFood: Boolean = false) =
+        """{"id":"$id","name":"$name","unit":"package","amount":2,"origin":"hand","own":false,"notFood":$notFood,"ticked":$ticked,"plans":[],"barcodes":[${barcode?.let { "\"$it\"" }.orEmpty()}]}"""
+
+    private fun list(vararg rows: String) = """{"items":[${rows.joinToString(",")}],"offers":[],"plans":[]}"""
+
+    @Test fun rowsTickedWithoutAConnectionAreSentInTheirOrderAfterTheAppWasClosed() = runBlocking {
+        fake.on("GET", listPath, 200, list(row("r1", "Rice", barcode = "4006381333931"), row("r2", "Lemons"), row("r3", "Candles", notFood = true)))
+        val done = list(row("r1", "Rice", true), row("r2", "Lemons", true), row("r3", "Candles"))
+        fake.on("GET", listPath, 200, done)
+        var basket = basket()
+        basket.refresh()
+        assertEquals(listOf("Rice", "Lemons", "Candles"), basket.status.value.toBuy.map { it.name })
+        fake.down(ConnectionError.Kind.UNDELIVERED)
+        val before = fake.requests.size
+        val (_, lemons, candles) = basket.status.value.toBuy
+        basket.tick(candles)
+        assertFalse(basket.status.value.open)
+        basket.tick(lemons)
+        assertTrue(basket.status.value.open)
+        // a scan ticks its row at once too
+        basket.scan("4006381333931")
+        assertTrue(basket.status.value.toBuy.isEmpty())
+        basket.untick(candles)
+        basket.send()
+        assertEquals(4, basket.status.value.waiting)
+
+        basket = basket()
+        assertEquals(listOf("Rice", "Lemons"), basket.status.value.ticked.map { it.name })
+        fake.down(null)
+        // the first answer is lost: the tick is sent again with its key
+        fake.drop(ConnectionError.Kind.LOST)
+        fake.on("POST", "$listPath/r3/tick", 200, list(row("r1", "Rice"), row("r2", "Lemons"), row("r3", "Candles", true)))
+        fake.on("POST", "$listPath/r2/tick", 200, list(row("r1", "Rice", barcode = "4006381333931"), row("r2", "Lemons", true), row("r3", "Candles", true)))
+        fake.on("POST", scanPath, 200, answer("found", item("i1", "Rice", "4006381333931")))
+        fake.on("POST", "$listPath/r3/tick", 200, done)
+        fake.on("GET", "/api/v1/shopping/trips/open", 200, """{"id":"t1","open":true,"items":[${item("i1", "Rice", "4006381333931")},${item("i2", "Lemons")}]}""")
+        basket.send()
+        basket.send()
+        assertEquals(0, basket.status.value.waiting)
+        val sent = fake.requests.drop(before).filter { it.method == "POST" }
+        assertEquals(listOf("k1", "k1", "k2", "k3", "k4"), sent.map { it.key })
+        assertEquals("k1", sent.last().json.getValue("of").jsonPrimitive.content)
+        assertEquals("Lemons", sent[2].json.getValue("name").jsonPrimitive.content)
+        assertEquals(listOf("Candles"), basket.status.value.toBuy.map { it.name })
+        // the loose goods ticked are in the basket
+        assertEquals(setOf("Rice", "Lemons"), basket.status.value.lines.mapNotNull { it.name }.toSet())
+    }
+
+    @Test fun aRowIsAnotherBrandInTheBasketAndDoneTakesWhatIsTickedOffTheList() = runBlocking {
+        fake.on("GET", listPath, 200, list(row("r1", "Rice"), row("r2", "Oil")))
+        fake.on("POST", scanPath, 200, answer("found", item("i1", "Basmati rice", "4006381333931")))
+        fake.on("POST", "$listPath/r1/tick", 200, list(row("r1", "Rice", true), row("r2", "Oil")))
+        fake.on("POST", "/api/v1/shopping/trips/open/done", 200, """{"id":"t1","open":false,"items":[]}""")
+        val basket = basket()
+        basket.refresh()
+        val line = basket.scan("4006381333931")
+        basket.tick(basket.status.value.toBuy[0], line, remember = true)
+        assertEquals(listOf("Oil"), basket.status.value.toBuy.map { it.name })
+        basket.done()
+        assertEquals(listOf("Oil"), basket.status.value.list?.items?.map { it.name })
+        basket.send()
+        val tick = fake.requests.first { it.last == "tick" }.json
+        assertEquals(line.id, tick.getValue("scan").jsonPrimitive.content)
+        assertEquals("true", tick.getValue("remember").jsonPrimitive.content)
+        assertEquals(listOf("scan", "tick", "done"), fake.requests.filter { it.method == "POST" }.map { it.last })
     }
 
     @Test fun aRefusedCallDoesNotStopTheOthers() = runBlocking {

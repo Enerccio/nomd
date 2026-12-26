@@ -638,6 +638,31 @@ class NomdClient(
     /** Takes a cooking back: what it took is in the inventory again. */
     suspend fun undoCooking(id: String) = done("DELETE", "/cookings/" + escaped(id))
 
+    // ---- recipes planned to cook, and the shopping list (its ticks go through [ShoppingBasket])
+
+    /** The recipes to be cooked, by day, those without a day last. */
+    suspend fun plans(): List<PlannedRecipe> = get("/plans")
+
+    /** Plans one of the user's recipes; the same key again plans nothing. */
+    suspend fun plan(input: PlannedRecipeInput): PlannedRecipe = call("POST", "/plans", input)
+
+    suspend fun changePlan(id: String, change: PlannedRecipeChange): PlannedRecipe = call("PUT", "/plans/" + escaped(id), change)
+
+    suspend fun cancelPlan(id: String) = done("DELETE", "/plans/" + escaped(id))
+
+    /** The planned recipe was cooked today, as much as was planned; sent again it cooks nothing more. */
+    suspend fun cookPlan(id: String, key: String): Cooking = call("POST", "/plans/" + escaped(id) + "/cooked", PlannedRecipeCooked(key))
+
+    suspend fun shoppingList(): ShoppingList = get("/shopping/list")
+
+    /** Puts a food, or words, on the shopping list; the same key again adds nothing. */
+    suspend fun addToList(input: ShoppingItemInput): ShoppingList = call("POST", "/shopping/list", input)
+
+    /** Changes a row: it is the user's from now on. */
+    suspend fun changeOnList(id: String, change: ShoppingItemChange): ShoppingList = call("PUT", "/shopping/list/" + escaped(id), change)
+
+    suspend fun removeFromList(id: String): ShoppingList = call("DELETE", "/shopping/list/" + escaped(id), NONE)
+
     /** The foods at home that stand for a food recipes name. */
     suspend fun standIns(): List<StandIn> = get("/inventory/stand-ins")
 

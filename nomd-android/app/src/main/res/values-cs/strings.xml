@@ -878,4 +878,23 @@
     <string name="cooked_hint">Co vaření odebere ze zásob. Změňte, co není pravda; co chybí, nikdy nebrání.</string>
     <string name="need_is_it_this">%1$s – Je to vaše „%2$s“?</string>
     <string name="portion">Porce</string>
+    <string name="shopping_list">Nákupní seznam</string>
+    <string name="plan_to_cook">Naplánovat vaření</string>
+    <string name="to_cook">K uvaření</string>
+    <string name="some_day">někdy</string>
+    <string name="to_buy">Koupit</string>
+    <string name="in_basket">V košíku</string>
+    <string name="ran_out_or_low">Došlo nebo dochází</string>
+    <string name="food_or_words">Potravina nebo text</string>
+    <string name="which_in_basket">Je to tohle v košíku</string>
+    <string name="cancel_plan">Zrušit plán</string>
+    <string name="plan_hint">Recept naplánovaný k vaření se v deníku nepočítá: co z něj sníte, naplánujete nebo zapíšete tam. Rezervuje potraviny doma, které potřebuje; můžete je přesto použít na cokoli.</string>
+    <string name="missing_to_list">Co chybí, přijde na nákupní seznam</string>
+    <string name="cooking_planned">Vaření je naplánované.</string>
+    <string name="not_cooked_then">Den už je pryč: nic nerezervuje, dokud ho nepřesunete</string>
+    <string name="cancel_plan_question">Zrušit tento plán? Co rezervoval, je zase volné, a co dal na nákupní seznam, z něj zmizí.</string>
+    <string name="shopping_list_empty">Není co kupovat. Přidejte potravinu nebo text, nebo naplánujte recept: co pro něj chybí, přijde sem.</string>
+    <string name="not_food_hint">Odškrtnutí nedá nic do zásob</string>
+    <string name="planned_for">Naplánováno na: %1$s</string>
+    <string name="remember_for_next_time">Zapamatovat: zastupuje %1$s</string>
 </resources>

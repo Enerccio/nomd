@@ -9,6 +9,9 @@ import io.github.enerccio.nomd.protocol.ProductPhoto
 import io.github.enerccio.nomd.protocol.ScanAnswer
 import io.github.enerccio.nomd.protocol.ScanCount
 import io.github.enerccio.nomd.protocol.ScanInput
+import io.github.enerccio.nomd.protocol.ShoppingItem
+import io.github.enerccio.nomd.protocol.ShoppingList
+import io.github.enerccio.nomd.protocol.ShoppingTick
 import io.github.enerccio.nomd.protocol.ShoppingTrip
 import io.github.enerccio.nomd.protocol.StockItem
 import io.github.enerccio.nomd.protocol.StockUnit
@@ -69,15 +72,24 @@ data class BasketLine(
  * @param waiting calls not on the server yet (scans, counts, photos)
  * @param offline the server could not be reached at the last call
  * @param open a trip goes on (here or on the server)
+ * @param list the shopping list as the server had it last, with what was ticked here since; null before it was read
  */
-data class BasketStatus(val lines: List<BasketLine> = emptyList(), val waiting: Int = 0, val offline: Boolean = false, val open: Boolean = false) {
+data class BasketStatus(
+    val lines: List<BasketLine> = emptyList(), val waiting: Int = 0, val offline: Boolean = false, val open: Boolean = false, val list: ShoppingList? = null,
+) {
     /** How many things are in it: packages, a weighed thing counts one. */
     val count: Int get() = lines.sumOf { if (it.byWeight) 1 else Math.round(it.amount).toInt() }
+
+    /** The rows of the shopping list still to be bought. */
+    val toBuy: List<ShoppingItem> get() = list?.items.orEmpty().filter { !it.ticked }
+
+    /** The rows of the shopping list that are ticked. */
+    val ticked: List<ShoppingItem> get() = list?.items.orEmpty().filter { it.ticked }
 }
 
 /**
  * The shopping trip on the phone: every scan, count and photo is kept in a queue on the device first and sent in its order in the background,
- * so the shopping goes on without a connection and after the app was closed. Everything has a key of its own: a call sent again (its answer
+ * so the shopping goes on without a connection and after the app was closed. The rows ticked on the shopping list go the same way. Everything has a key of its own: a call sent again (its answer
  * was lost) changes nothing on the server. Its state is only touched on [confined], one thread at a time, as an actor's.
  */
 class ShoppingBasket(
@@ -99,9 +111,11 @@ class ShoppingBasket(
         val photo: ProductPhoto? = null,
         /** The photo's file in the folder. */
         val file: String? = null,
+        /** The tick of the shopping list's row [line], or its taking back. */
+        val tick: ShoppingTick? = null,
     ) {
         @Serializable
-        enum class Kind { SCAN, COUNT, PHOTO, DONE, DROP }
+        enum class Kind { SCAN, COUNT, PHOTO, TICK, DONE, DROP }
     }
 
     @Serializable
@@ -111,6 +125,8 @@ class ShoppingBasket(
         val open: Boolean = false,
         /** The names of the barcodes scanned before, to show one without a connection. */
         val names: Map<String, String> = emptyMap(),
+        /** The shopping list as the server had it last. */
+        val list: ShoppingList? = null,
     )
 
     private val file = File(folder, "basket.json")
@@ -134,7 +150,21 @@ class ShoppingBasket(
         status = statusFlow.asStateFlow()
     }
 
-    private fun now() = BasketStatus(kept.lines, kept.calls.size, offline, kept.open)
+    private fun now() = BasketStatus(kept.lines, kept.calls.size, offline, kept.open, kept.list?.let { list -> list.copy(items = ticked(list.items)) })
+
+    /** The rows with what waits here done to them, as the server will do it. */
+    private fun ticked(rows: List<ShoppingItem>): List<ShoppingItem> = kept.calls.fold(rows) { items, call ->
+        when (call.kind) {
+            Call.Kind.TICK -> items.map { if (it.id == call.line) it.copy(ticked = call.tick?.ticked != false) else it }
+            Call.Kind.SCAN -> {
+                val row = call.barcode?.let { code -> items.firstOrNull { !it.ticked && code in it.barcodes } }
+                if (row == null) items else items.map { if (it.id == row.id) it.copy(ticked = true) else it }
+            }
+            Call.Kind.DONE -> items.filterNot { it.ticked }
+            Call.Kind.DROP -> items.map { it.copy(ticked = false) }
+            else -> items
+        }
+    }
 
     // ---- what the user does
 
@@ -177,6 +207,30 @@ class ShoppingBasket(
         save(kept.copy(lines = kept.lines.map { if (it.id == id) changed else it }, calls = kept.calls + Call(Call.Kind.PHOTO, id, name, photo = kind, file = name)))
     }
 
+    /**
+     * Ticks a row of the shopping list: loose goods come into the basket by it. With [scanned] it is that line of the basket (another brand of
+     * it), which [remember] keeps for the next time.
+     */
+    suspend fun tick(row: ShoppingItem, scanned: BasketLine? = null, remember: Boolean = false) = withContext(confined) {
+        val key = newKey()
+        // with what the row says: it may be gone from the server when this arrives
+        val tick = ShoppingTick(
+            key, true, scan = scanned?.id, remember = true.takeIf { remember }, food = row.food?.id, name = row.name, unit = row.unit, amount = row.amount, size = row.size,
+            notFood = true.takeIf { row.notFood },
+        )
+        save(kept.copy(calls = kept.calls + Call(Call.Kind.TICK, row.id, key, tick = tick), open = kept.open || !row.notFood))
+    }
+
+    /** Takes the tick of a row back. */
+    suspend fun untick(row: ShoppingItem) = withContext(confined) {
+        val key = newKey()
+        val of = kept.calls.lastOrNull { it.kind == Call.Kind.TICK && it.line == row.id && it.tick?.ticked != false }?.key
+        save(kept.copy(calls = kept.calls + Call(Call.Kind.TICK, row.id, key, tick = ShoppingTick(key, false, of))))
+    }
+
+    /** The shopping list as the server answered a change of it. */
+    suspend fun listed(list: ShoppingList) = withContext(confined) { save(kept.copy(list = list)) }
+
     /** The shopping is done: what is in the basket waits to be put away once the server has it. */
     suspend fun done() = withContext(confined) {
         save(kept.copy(lines = emptyList(), calls = kept.calls + Call(Call.Kind.DONE, "", newKey()), open = false))
@@ -203,17 +257,23 @@ class ShoppingBasket(
     private suspend fun sendNow() {
         if (flushing) return
         flushing = true
+        // what was sent changed the list, a tick also the basket
+        var listChanged = false
+        var basketChanged = false
         try {
             while (true) {
-                val call = kept.calls.firstOrNull() ?: return
+                val call = kept.calls.firstOrNull() ?: break
                 try {
                     val answer = deliver(call)
                     offline = false
+                    listChanged = listChanged || call.kind != Call.Kind.TICK && call.kind != Call.Kind.PHOTO
+                    basketChanged = basketChanged || call.kind == Call.Kind.TICK
                     save(answered(sent(call), call, answer))
                 } catch (e: ServerError) {
                     if (e.status !in 400..499 || e.status == 401 || e.status == 429) return failed(e)
                     // refused (removed elsewhere, the trip ended): nothing to try again
                     offline = false
+                    listChanged = true
                     val left = sent(call)
                     save(if (call.kind != Call.Kind.SCAN) left else left.copy(lines = left.lines.map {
                         if (it.id == call.line && it.item == null) it.copy(state = BasketLine.State.UNREACHABLE) else it
@@ -222,6 +282,8 @@ class ShoppingBasket(
                     return failed(e)
                 }
             }
+            if (basketChanged) readTrip()
+            if (listChanged && kept.list != null) readList()
         } finally {
             flushing = false
         }
@@ -235,10 +297,28 @@ class ShoppingBasket(
     /** Shows the trip as the server has it, once nothing waits here (another device may have added to it). */
     suspend fun refresh() = withContext(confined) {
         sendNow()
-        if (kept.calls.isNotEmpty()) return@withContext
+        readTrip()
+        readList()
+    }
+
+    private suspend fun readList() {
+        if (kept.calls.isNotEmpty()) return
         try {
-            val trip = decode(ShoppingTrip.serializer(), client.deliver("GET", OPEN, null, 30)) ?: return@withContext
-            if (kept.calls.isNotEmpty()) return@withContext
+            val list = decode(ShoppingList.serializer(), client.deliver("GET", LIST, null, 30)) ?: return
+            // ticked meanwhile: what waits is shown over it, and it is read again after it
+            save(kept.copy(list = list))
+        } catch (e: ServerError) {
+            if (e.status != 404) failed(e)
+        } catch (e: ConnectionError) {
+            failed(e)
+        }
+    }
+
+    private suspend fun readTrip() {
+        if (kept.calls.isNotEmpty()) return
+        try {
+            val trip = decode(ShoppingTrip.serializer(), client.deliver("GET", OPEN, null, 30)) ?: return
+            if (kept.calls.isNotEmpty()) return
             offline = false
             val lines = trip.items.filter { it.left > 0 }.map { item ->
                 val line = shown(item, kept.lines.firstOrNull { it.item == item.id } ?: BasketLine(item.id, item.id, state = BasketLine.State.KNOWN), true)
@@ -252,8 +332,8 @@ class ShoppingBasket(
             val order = kept.lines.withIndex().associate { it.value.id to it.index }
             save(kept.copy(lines = lines.sortedBy { order[it.id] ?: Int.MAX_VALUE }, open = trip.open))
         } catch (e: ServerError) {
-            if (e.status != 404) return@withContext failed(e)
-            if (kept.calls.isNotEmpty()) return@withContext
+            if (e.status != 404) return failed(e)
+            if (kept.calls.isNotEmpty()) return
             offline = false
             save(kept.copy(lines = emptyList(), open = false))
         } catch (e: ConnectionError) {
@@ -273,6 +353,7 @@ class ShoppingBasket(
             val path = "/shopping/scans/${call.line}/photos/${(call.photo ?: ProductPhoto.FRONT).value}"
             client.deliver("PUT", path, encoded(PhotoInput.serializer(), PhotoInput(Bytes(data))), NomdClient.UPLOAD_TIMEOUT)
         }
+        Call.Kind.TICK -> client.deliver("POST", "$LIST/${call.line}/tick", encoded(ShoppingTick.serializer(), call.tick ?: ShoppingTick(call.key)), 60)
         Call.Kind.DONE -> client.deliver("POST", "$OPEN/done", "{}".encodeToByteArray(), 60)
         Call.Kind.DROP -> client.deliver("DELETE", OPEN, null, 30)
     }
@@ -289,6 +370,7 @@ class ShoppingBasket(
     }
 
     private fun answered(before: Kept, call: Call, data: ByteArray): Kept {
+        if (call.kind == Call.Kind.TICK) return decode(ShoppingList.serializer(), data)?.let { before.copy(list = it) } ?: before
         var line = before.lines.firstOrNull { it.id == call.line } ?: return before
         val item = when (call.kind) {
             Call.Kind.SCAN -> decode(ScanAnswer.serializer(), data)?.let { answer ->
@@ -350,6 +432,7 @@ class ShoppingBasket(
 
     private companion object {
         const val OPEN = "/shopping/trips/open"
+        const val LIST = "/shopping/list"
         const val NAMES_KEPT = 500
 
         /** The shop's own codes (weighed goods): each has its own weight, so the server says whether they are the same. */

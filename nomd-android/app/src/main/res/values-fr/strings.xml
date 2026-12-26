@@ -878,4 +878,23 @@
     <string name="cooked_hint">Ce que la préparation prend dans l\'inventaire. Corrigez ce qui ne va pas ; ce qui manque n\'empêche rien.</string>
     <string name="need_is_it_this">%1$s – Est-ce votre « %2$s » ?</string>
     <string name="portion">Portion</string>
+    <string name="shopping_list">Liste de courses</string>
+    <string name="plan_to_cook">Prévoir de cuisiner</string>
+    <string name="to_cook">À cuisiner</string>
+    <string name="some_day">un jour</string>
+    <string name="to_buy">À acheter</string>
+    <string name="in_basket">Dans le panier</string>
+    <string name="ran_out_or_low">Épuisé ou presque</string>
+    <string name="food_or_words">Aliment ou texte libre</string>
+    <string name="which_in_basket">C’est celui-ci dans le panier</string>
+    <string name="cancel_plan">Annuler le projet</string>
+    <string name="plan_hint">Une recette prévue à cuisiner ne compte rien dans le journal : ce que vous en mangerez s’y prévoit ou s’y note. Elle réserve les aliments à la maison dont elle a besoin, que vous pouvez quand même utiliser pour autre chose.</string>
+    <string name="missing_to_list">Ce qui manque va sur la liste de courses</string>
+    <string name="cooking_planned">Prévu à cuisiner.</string>
+    <string name="not_cooked_then">Le jour est passé : rien n’est réservé tant que vous ne la déplacez pas</string>
+    <string name="cancel_plan_question">Annuler ce projet ? Ce qu’il réservait est de nouveau libre, et ce qu’il avait mis sur la liste de courses en est retiré.</string>
+    <string name="shopping_list_empty">Rien à acheter. Ajoutez un aliment ou un texte, ou prévoyez une recette : ce qui manque vient ici.</string>
+    <string name="not_food_hint">La cocher ne met rien dans l’inventaire</string>
+    <string name="planned_for">Prévu pour : %1$s</string>
+    <string name="remember_for_next_time">Retenir : il remplace %1$s</string>
 </resources>

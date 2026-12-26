@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.Event
 import androidx.compose.material.icons.outlined.Kitchen
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
@@ -70,7 +71,7 @@ private fun IngredientRow(line: CookingLine) {
 
 /** How much of a recipe: a number of the whole of it, or of one of its portions; half, one and two at a tap. */
 @Composable
-private fun ShareRows(amount: Double?, portion: String?, portions: List<CookingPortion>, onChange: (Double?, String?) -> Unit) {
+internal fun ShareRows(amount: Double?, portion: String?, portions: List<CookingPortion>, onChange: (Double?, String?) -> Unit) {
     val whole = stringResource(R.string.whole_recipe)
     NumberRow(stringResource(R.string.how_much_cooked), amount) { onChange(it, portion) }
     PickerRow(stringResource(R.string.portion), listOf<Pair<String?, String>>(null to whole) + portions.map { it.key to it.name }, portion) { onChange(amount, it) }
@@ -102,6 +103,7 @@ fun RecipeAtHomeSection(recipe: Food, changed: suspend () -> Unit) {
     var amount by remember { mutableStateOf<Double?>(1.0) }
     var portion by remember { mutableStateOf<String?>(null) }
     var cooking by remember { mutableStateOf(false) }
+    var planning by remember { mutableStateOf(false) }
     var asked by remember { mutableStateOf<CookingLine?>(null) }
     var undoing by remember { mutableStateOf<Cooking?>(null) }
     val remembered = stringResource(R.string.stand_in_remembered)
@@ -130,6 +132,8 @@ fun RecipeAtHomeSection(recipe: Food, changed: suspend () -> Unit) {
             if (line.have != IngredientHave.HAVE && line.leftover == null) ActionRow(stringResource(R.string.it_is_at_home), Icons.Outlined.Kitchen) { asked = line }
         }
         ActionRow(stringResource(R.string.cooked), Icons.Outlined.CheckCircle, (amount ?: 0.0) > 0) { cooking = true }
+        ActionRow(stringResource(R.string.plan_to_cook), Icons.Outlined.Event, (amount ?: 0.0) > 0) { planning = true }
+        shown.plans.orEmpty().forEach { PlanRow(it, named = false, changed) }
         shown.cookings.forEach { one ->
             TileRow {
                 Text(StockText.cooking(one), Modifier.weight(1f), style = MaterialTheme.typography.bodySmall, color = secondary)
@@ -138,6 +142,7 @@ fun RecipeAtHomeSection(recipe: Food, changed: suspend () -> Unit) {
         }
     }
     if (cooking) Sheet({ cooking = false }) { CookedScreen(recipe, amount ?: 1.0, portion, changed) { cooking = false } }
+    if (planning) Sheet({ planning = false }) { PlanScreen(recipe.id, recipe.name, amount ?: 1.0, portion, null, {}) { planning = false } }
     asked?.let { line -> Sheet({ asked = null }) { AtHomeScreen(line.name, { asked = null }) { itIs(line, it) } } }
     undoing?.let { one ->
         Confirm(stringResource(R.string.undo_cooking), stringResource(R.string.undo), onClose = { undoing = null }) {

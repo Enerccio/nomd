@@ -562,6 +562,11 @@ private fun LazyListScope.overview(diary: Diary, day: DiaryDay) {
 }
 
 private fun LazyListScope.meals(diary: Diary, day: DiaryDay) {
+    val cooking = day.cooking.orEmpty()
+    if (cooking.isNotEmpty()) {
+        item("to-cook") { Section(stringResource(R.string.to_cook)) { cooking.forEach { PlanRow(it, named = true) { diary.load() } } } }
+        gap()
+    }
     val known = day.mealGroups.map { it.key }.toSet()
     val keys = day.mealGroups.map { it.key } + day.entries.filter { it.fromStack != true }.mapNotNull { it.mealGroup }.filter { it.isNotEmpty() && it !in known }.distinct() + ""
     keys.forEach { group ->
