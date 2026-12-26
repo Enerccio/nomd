@@ -12,7 +12,7 @@ a chat. Both are on the Diary page. Neither needs any setup beyond a model.
 !!!info The chat answers, it does not log
 The **Diary assistant** reads your diary and talks about it. It does not add, change or delete entries. To log food from words (a
 description such as "half a pizza margherita and a can of cola"), or from photos, use **Add from photos**: see
-[Logging from photos](photos.md). That window takes a description without any photo, shows the entries the model proposes, and
+[Logging from photos](photos.md). It can propose changes of your [inventory](../inventory.md#telling-the-assistant), which you confirm. That window takes a description without any photo, shows the entries the model proposes, and
 adds them only when you say so.
 !!!
 
@@ -52,7 +52,7 @@ It can also look things up while it answers: a food or a recipe by its id (its p
 its ingredients, which it can go down into), a search of your foods and the databases, any other day, a week (Monday to Sunday)
 or a range of days (up to 92 at a time) with each day's totals and the averages, the history of a measurement, which foods
 gave you the most of a nutrient in a range, a [search of the diary](index.md#searching-the-diary) (when you last ate
-something, how often, which meals had much of a nutrient), and the evaluations written with **Evaluate** and your notes of the days (the
+something, how often, which meals had much of a nutrient), your [inventory](../inventory.md) and which of your recipes it is enough for, and the evaluations written with **Evaluate** and your notes of the days (the
 day shown and any other), so you can ask about an evaluation or follow up on it. It can make up to 40 rounds of such lookups for one answer.
 
 The model is told never to invent a nutrient value: every number comes from your diary or from a lookup, and a value nobody knows
@@ -83,6 +83,11 @@ Examples of questions:
 - "I selected the lunch rows. Is that a lot of saturated fat?"
 - "How is my weight trending since I started?"
 - "Is this day fine for someone who wants to lose weight?"
+- "What do I have at home that ends this week?"
+- "I threw the salad away and we ran out of milk."
+
+For a meal from what is at home there is a button of its own above the chat, **What should I eat?**, see
+[Inventory](../inventory.md#what-should-i-eat).
 
 The question is always about **the day shown when you ask it**: you can switch days with the arrows or the calendar and ask about
 the next one in the same conversation. Selecting rows in the table changes what "this" means in the next question.

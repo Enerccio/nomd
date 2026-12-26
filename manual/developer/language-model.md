@@ -66,6 +66,8 @@ entry are the food's own for the amount.
 | **an unknown product** from its photos | by itself as they arrive (`StockScanService`), or a button | `readProduct` (`ProductTools` with `LabelTools`): a `ProductDraft` on the lot; the food is made when the user confirms it |
 | **dates of packages** from photos | `StockDatesDialog`; `/inventory/dates` | `readDates` (`DateTools`): which waiting lot, which date; nothing is changed |
 | **a shop's receipt** from photos or a PDF | in the background (`ReceiptReadingService`), added in `ReceiptsDialog` or by `POST /receipts` | `readReceipt` (`ReceiptTools`: `fill_receipt` transcribes it and answers with the remembered foods, what was scanned that day and foods that may be the others; `match_lines` says which they are; `search_foods`), `DiaryPrompts.RECEIPT`; `ReceiptPictures` cuts a long picture into overlapping pieces; a draft, the user confirms it |
+| **what to eat** from the food at home | `EatDialog` (diary, Inventory); `/assistant/eat` | `suggestMeals` (`MealTools`: `suggest_meals`, with `food`; `DiaryPrompts.MEALS`); the server checks each food (at home, not past its use by, enough of it) and computes the nutrients; `logProposal` puts one into the diary |
+| **what to cook** from the food at home | `CookDialog` (Inventory); `/assistant/cook` | `suggestCooking` (`CookTools`: `pick_recipes`; `DiaryPrompts.COOKING`) over `StockAdvisorService.cookable`; a cover is `same_kind` (a guess) or `replacement` |
 | **a blood test report** from a PDF or photos | `BloodworkFilesDialog` (the Bloodwork tab) | `labReportFromDocuments` (`LabTools`: `fill_report`; `DiaryPrompts.LAB_REPORT` with the list of markers after it); the report comes back unsaved, the user saves it |
 | **missing water, fiber and sugars** | `NutrientEstimateDialog` (the water bar's menu, the Foods section, a food's page) | `estimateNutrients` (`EstimateTools`: `search_foods`, `food`, `propose_value`; `DiaryPrompts.ESTIMATE`, at most `ESTIMATE_CHUNK` foods a request); stored by `NutrientEstimateService.save` |
 | **missing vitamins and minerals** | `MicroEstimateDialog` (the water bar's menu, the Foods section, a food's page), a conversation per food | `microTurn` (`MicroTools`: `search_foods`, `food`, `propose_references`; `DiaryPrompts.MICRO`); values by `NutrientEstimateService.referenceValues`, stored by `saveReferenced` |
@@ -76,6 +78,12 @@ what stays (the instructions, the containers), the recipe follows the user's wor
 with the recipe they had then, which `RecipeChatService.recipes` reads from the kept conversation. A page or an app sends the
 conversation without the recipes. A conversation that is not the one kept goes without the earlier ones. A photo is not kept, so a
 recipe opened again starts a new prefix.
+
+**The inventory in the chats.** The diary's chat, the recipe assistant and MCP have `InventoryTools` (`inventory`, `cookable_recipes`) and `InventoryChangeTools` (`inventory_add`, `inventory_take`,
+`inventory_move`), answered by `StockAdvisorService` in short lines. The stock is not in the system prompt, so the prefix stays the same for prompt caches. In a chat a change is a
+`StockProposal` in `ChatAnswer.changes` (and the recipe assistant's answer): the page or the app keeps the waiting ones, drops an earlier one that a new one `replaces`, and applies the ticked ones together
+(`StockAdvisorService.apply`, `POST /inventory/proposals`; all or none). Within one answer the later of *ran out* and another taking of the same food counts (`excludes`). Over MCP a change is done at once. The model names
+a lot by its number (`#12`), looked up only among the user's own lots. `StockAdvisorService.state` says when the inventory is empty, not used or only spoiled: *what to eat* and *what to cook* then answer without asking a model.
 
 PDFs go with the photos to logging, foods from photos and the recipe assistant (the web's upload takes `.pdf`, the API's
 message has `documents`, the iPhone picks them from Files). `domain.assistant.Documents` reads one with PDFBox: its text

@@ -199,10 +199,43 @@ const receipt = {
   },
 };
 
+/** The number of `pattern` in a line of the system prompt: "food" ([food 11]) or "item" (- #12 ...). */
+function atHome(ctx, name, what) {
+  const line = ctx.system.split('\n').find(l => new RegExp('^- #\\d+ ' + name).test(l) || (what === 'food' && l.includes(name + ' [food ')));
+  return (what === 'item' ? /#(\d+)/ : new RegExp(name + ' \\[food ([^\\]]+)\\]')).exec(line ?? '')?.[1];
+}
+
+// Inventory -> What should I eat?: the food of flows/03-seed.mjs
+const eat = {
+  name: 'what-to-eat',
+  when: ctx => ctx.system.includes('asks what to eat of what is at home'),
+  reply: ctx => {
+    if (called(ctx, 'suggest_meals').length) {
+      return 'The yogurt has to be eaten in the next two days, so it comes first. The chicken also ends this week.';
+    }
+    const food = (name, packages, grams) => ({ food: atHome(ctx, name, 'food'), packages, grams });
+    return { toolCalls: [{ name: 'suggest_meals', arguments: { meals: [
+      { title: 'Yogurt bowl with banana and oats', why: 'Uses the yogurt that ends first; stir it together, nothing to cook.', meal: 'Snacks',
+        foods: [food('Greek yogurt 2 %', 1), food('Banana', 1), food('Oat flakes', undefined, 40)] },
+      { title: 'Pan-fried chicken', why: 'Closes the gap in protein; ten minutes in the pan.', meal: 'Dinner', foods: [food('Chicken breast', undefined, 180)] }] } }] };
+  },
+};
+
+// Inventory -> What can I cook?
+const cook = {
+  name: 'what-to-cook',
+  when: ctx => (ctx.body.tools ?? []).some(t => (t.function ?? t).name === 'pick_recipes'),
+  reply: ctx => {
+    if (called(ctx, 'pick_recipes').length) return 'The banana pancakes work tonight: the yogurt that ends first takes the place of the milk.';
+    return { toolCalls: [{ name: 'pick_recipes', arguments: { recipes: [{ recipe: atHome(ctx, 'Banana pancakes', 'food'), why: 'Uses the opened oats and the bananas.', covers: [
+      { ingredient: atHome(ctx, 'Whole milk', 'food'), item: '#' + atHome(ctx, 'Greek yogurt 2 %', 'item'), kind: 'replacement', note: 'thinned with a little water' }] }] } }] };
+  },
+};
+
 const fallback = {
   name: 'default',
   when: () => true,
   reply: 'Noted.',
 };
 
-export default [diaryPhotos, recipe, cookware, receipt, foodPhotos, evaluation, review, protein, fallback];
+export default [diaryPhotos, recipe, cookware, receipt, eat, cook, foodPhotos, evaluation, review, protein, fallback];

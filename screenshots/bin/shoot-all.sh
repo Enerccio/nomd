@@ -23,4 +23,6 @@ on 06-users
 run shoot-llm.mjs
 on 06-users
 run shoot-receipts.mjs
+on 06-users
+run shoot-suggestions.mjs
 echo done

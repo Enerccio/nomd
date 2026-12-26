@@ -174,3 +174,7 @@ Weights come from the scale (when you send a photo of it), from your words or fr
 also say that the weight is in a pot of yours (or show the pot on the scale), and it takes the pot off; it does not assume a pot when
 neither the photo nor you mention one, even if you have only one saved. Every change is only a change in the editor: **you** save the
 recipe. Nothing is saved by the assistant except the foods it makes.
+
+It knows your [inventory](../inventory.md) too: ask it to use up what ends soon. A change of the inventory you tell it about is
+[proposed](../inventory.md#telling-the-assistant) for you to confirm. Which of your recipes you have the food for shows
+[What can I cook?](../inventory.md#what-can-i-cook).

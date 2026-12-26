@@ -159,6 +159,44 @@ inventory** when you ate it somewhere else.
 
 When logging takes the last of a food, nomd says so in passing (*Rolled oats: that was the last one.*). There is nothing to answer.
 
+## What should I eat?
+
+**What should I eat?** here and in the [diary](diary/index.md) asks your [language model](language-models.md) for a meal from what is at home. Say what you are after if
+you like (*something warm, 10 minutes*) and press **Suggest**. The model sees the food at home, what is left of the day's budget and
+macronutrients, the nutrients that ran low last week, what you planned and what you usually eat. Leftovers and what ends soonest come first.
+
+![Suggestions from the food at home](../images/inventory-eat.png)
+
+A suggestion names the foods with their amounts and dates. Its calories and macronutrients are computed from the foods, not by the
+model, and it says how much of the day's budget is left after it. Pick the meal, then **Plan it** puts it into the diary as
+[planned](diary/index.md#planned-food) and **Eaten** as eaten, which takes it off the inventory. **Something else** asks for other suggestions.
+
+- Food past its **Use by** is never suggested. Food past its **Best before** may be, and is marked.
+- On a day that is full, the model says so and suggests something small, or nothing.
+- With an empty inventory nomd says that there is nothing to suggest from, and no model is asked.
+
+## What can I cook?
+
+**What can I cook?** compares your [recipes](foods/recipes.md) with the food at home and lists those you have something for, the best first: how many
+ingredients are at home, what is **Missing**, of what there is **Not enough**, and the food in it that ends soon. This is computed and needs no model.
+A click opens the recipe.
+
+![Recipes against the food at home](../images/inventory-cook.png)
+
+**Let the model pick** chooses the ones worth cooking now, for your wish if you wrote one, and says what could stand in for something missing:
+
+- *replace it with*: another food you have, or doing without it;
+- *perhaps your ...*: food at home that the model takes for the ingredient, such as a shop's own brand. That is its guess, marked as one.
+
+An ingredient counts as being at home only when it is the same food as in the inventory. Food you added under a name alone matches nothing.
+Water is not counted. Cooking takes nothing off the inventory by itself.
+
+## Telling the assistant
+
+The [Diary assistant](diary/chat.md) and the [recipe assistant](foods/recipes.md#the-recipe-assistant) know the inventory too. Ask *what ends this week?*, or tell them what
+happened: *I threw the yogurt away and put the bread into the freezer*. They answer with **Proposed changes of the inventory**: untick what is wrong,
+then **Confirm** or **Discard**. Nothing changes before you confirm.
+
 ## Used up
 
 **Ran out** empties a food in one go, all its packages wherever they lie; a staple becomes **Out**. It is a correction, so it does not count as

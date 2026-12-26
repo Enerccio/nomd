@@ -103,6 +103,7 @@ Under them each feature can have a model of its own; an empty one shows the defa
 | **Frying oil** | the estimate of a deep-fried recipe's crumbs and lost oil |
 | **Storage of recipes** | **Gauge with AI**, how long a stored recipe keeps |
 | **Estimate missing values** | the estimates of water, fiber, sugars, vitamins and minerals |
+| **What to eat and cook** | [What should I eat?](inventory.md#what-should-i-eat) and [What can I cook?](inventory.md#what-can-i-cook) |
 | **Kitchenware** | pieces read from photos |
 | **Bloodwork** | blood test reports read from files |
 
@@ -168,6 +169,8 @@ shown grey in the field:
 | **Prompt of foods from photos** | for [foods from photos](foods/custom-foods.md#foods-from-photos) |
 | **System prompt of reviews** | describes you and the period to the model writing a [review](statistics.md#reviews) |
 | **Review request prompt** | what **Review** asks the model, with the period and your question |
+| **"What should I eat?" prompt** | the day and the food at home, for [suggestions of meals](inventory.md#what-should-i-eat) |
+| **"What can I cook?" prompt** | your recipes against the food at home, for [picking one](inventory.md#what-can-i-cook) |
 
 A prompt is a template with `{{variables}}` that are filled in from your day, for example `{{weight}}`, `{{water}}` or `{{dayOverview}}`. The hint of each field lists the variables and
 can write the built-in text into the field for you to change. `{{customInstructions}}` is your instructions: a prompt of your own

@@ -71,7 +71,7 @@ Packages under `com.github.enerccio.nomd` (`nomd-server/src/main/java/...`):
 | `domain.exercise` | `ActivityCatalog`, `CompendiumReader`, `Activity`: the Compendium of Physical Activities |
 | `domain.energy` | `EnergyCalculator`: BMR equations and the daily energy |
 | `domain.label` | nutrition label templates (`LabelTemplates`, `LabelTemplate`, `LabelRow`, `LabelStyle`), `NutritionCheck`, the hints under a label, and `Carbs`: a European label's carbohydrates (without fiber) against nomd's total |
-| `domain.assistant` | the language-model side: the prompts (`DiaryPrompts`, `TranslationPrompts`), the template variables (`DiaryTemplateData`), the tool interfaces (`DiaryTools`, `LabelTools`, `PhotoTools`, `RecipeTools`, `CookwareTools`, `ReceiptTools`) |
+| `domain.assistant` | the language-model side: the prompts (`DiaryPrompts`, `TranslationPrompts`), the template variables (`DiaryTemplateData`), the tool interfaces (`DiaryTools`, `LabelTools`, `PhotoTools`, `RecipeTools`, `CookwareTools`, `ReceiptTools`, `InventoryTools`, `InventoryChangeTools`, `MealTools`, `CookTools`) |
 | `domain.transfer` | `NomdFile`: the records of nomd's data file |
 | `loc` | `NM_L` (the keys), `NomdLocalizationBundle*` (EN, DE, FR, ES, IT, CZ, SK, JP, KO), `NomdLocalizationImpl`, `UserLanguage` |
 | `ui` | `NomdCssStyles` |
@@ -83,7 +83,7 @@ The services in `domain.service` (interface) and `domain.service.impl` (`...Impl
 `FoodDatabaseImportService`, `NameTranslationService`, `DiaryEntryService`, `DiaryDayService`, `DiaryAssistantService`,
 `BiometricService`, `ExerciseService`, `NutrientTargetService`, `SupplementStackService`, `CookwareService`, `BatchService`,
 `StockService`, `StockPlaceService`, `StockScanService`, `ShoppingTripService`, `OffProductService`, `StockTransferService`,
-`ReceiptService`, `ReceiptReadingService`, `StockLinkService`,
+`ReceiptService`, `ReceiptReadingService`, `StockLinkService`, `StockAdvisorService`,
 `EnergyProfileService`, `StatisticsService`, `DataTransferService`, `HealthSyncService`.
 
 Resources (`nomd-server/src/main/resources`):

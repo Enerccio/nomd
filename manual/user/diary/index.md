@@ -21,7 +21,8 @@ The page has two columns. On the left, from the top:
 4. the **nutrition label** and the other nutrients of what you selected in the table, or of the whole day;
 5. **Your data**, folded away: export and import of your diary, see [Your data](import-export.md).
 
-On the right, in view while the day scrolls: the **calendar** and the **Diary assistant**, a chat about your diary, see
+On the right, in view while the day scrolls: the **calendar**, **What should I eat?**
+([suggestions from the food at home](../inventory.md#what-should-i-eat)) and the **Diary assistant**, a chat about your diary, see
 [Chat and evaluation](chat.md).
 
 More about the parts of the day: [Measurements](biometrics.md), [Exercise](exercise.md), [Logging from photos and

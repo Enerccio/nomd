@@ -187,6 +187,8 @@ The app's today is the server's: before **Day starts at** (at night) it is the d
 | `foods-dock.png` | `shoot-foods` | 06-users | user/foods/index.md |
 | `foods-from-photos.png` | `shoot-llm` | a fresh 06-users, the fake model | user/foods/custom-foods.md |
 | `inventory.png` | `shoot-inventory` | 06-users | user/inventory.md |
+| `inventory-cook.png` | `shoot-suggestions` | a fresh 06-users, the fake model | user/inventory.md |
+| `inventory-eat.png` | `shoot-suggestions` | a fresh 06-users, the fake model | user/inventory.md |
 | `inventory-receipt.png` | `shoot-receipts` | a fresh 06-users, the fake model | user/inventory.md |
 | `ios-apple-health.png` | `by hand` | the iOS Simulator on step 06-users | user/phone/apple-health.md |
 | `ios-diary.png` | `by hand` | the iOS Simulator on step 06-users | user/phone/ios.md |

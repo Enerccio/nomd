@@ -117,6 +117,11 @@ there the view has a field for the code and takes photos from the library.
 try, another 4xx keeps it as refused with the server's message), `retry`, `remove`. It takes at most 12 files and 11 MB, under the server's limit of a request. `AppModel` sends when the app becomes active and when a network comes. The
 screens are in `ReceiptViews.swift`.
 
+### Suggestions
+
+`SuggestionViews.swift` has `EatView`, `CookView` and `ProposedChanges`, the card of the chat and the recipe assistant. `StockProposals.swift` in `NomdClient` keeps the waiting proposals (`adding`: a new one takes the place of
+the one it `replaces`, as `StockProposal.replaces` on the server) and turns them into what is sent back (`input`).
+
 ## Texts: String Catalogs
 
 The app's texts are English literals in SwiftUI (`Text("...")`, `LocalizedStringKey` titles of the helpers (for example the number field's `title:`), else `String(localized: "...")`), and the translations are in **`App/Localizable.xcstrings`** and **`App/InfoPlist.xcstrings`**

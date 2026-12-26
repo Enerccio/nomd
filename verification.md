@@ -9,7 +9,7 @@ under Written by is unverified too.
 
 Also unverified: child of `d234179` (the manual: its user and developer pages were written by `claude-sonnet-5-5` subagents).
 
-Also unverified: child of `68803c3`, child of `ca1a650`, child of `2cfd7b3`, child of `d4d4f77`, child of `06cb286`, child of `ea49a87`, child of `28ad467`, child of `bc9bc2c`, child of `418b6ab`, child of `9bd546a`, child of `fbd8db3`, child of `ceb108f` (written at a reasoning level not certain to be `medium`).
+Also unverified: child of `68803c3`, child of `ca1a650`, child of `2cfd7b3`, child of `d4d4f77`, child of `06cb286`, child of `ea49a87`, child of `28ad467`, child of `bc9bc2c`, child of `418b6ab`, child of `9bd546a`, child of `fbd8db3`, child of `ceb108f`, child of `3016df3` (written at a reasoning level not certain to be `medium`).
 
 **Verifier (top choice):** `claude-opus-5-5` or its successor `claude-opus-5-6`, at `medium` reasoning. Verify with it unless the user picks another. A
 commit it writes is verified as it is written (auto-verified).
@@ -230,3 +230,4 @@ is unverified, whatever wrote it.
 | `9bd546a` |  | `claude-opus-5-6` | no |
 | `fbd8db3` |  | `claude-opus-5-6` | no |
 | `ceb108f` |  | `claude-opus-5-6` | no |
+| `3016df3` |  | `claude-opus-5-6` | no |

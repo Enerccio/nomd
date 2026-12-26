@@ -110,6 +110,14 @@ future), an open trip finished, the texts remembered as `StockLink`s. It refuses
 A `StockLink` is found by the shop and the text in their normalized form (case, accents and spacing do not count). A lot without a food that is identified later teaches its link too. A price is per package, per 100 g or per
 piece, by the lot's `unit`.
 
+`StockLinkKind.STANDS_FOR` is a food at home that stands for another food of a recipe: `StockLinkService.standFor` keeps one (its `text` is the uuid of the recipe's food) and `standIns` reads them; `StockAdvisorService.cookable` counts
+them. No screen makes one, and the data file has only the receipts' links.
+
+### Recipes against the stock
+
+`StockAdvisorService.cookable` compares the user's recipes with the lots that are not past their use by: each ingredient is there, partly or missing (95 % counts as enough), matched by the food, its versions and its stand-ins, never by the name.
+Water is left out; a recipe in a recipe counts as its stored batch when there is one, else as its ingredients. The order is the share of ingredients and of weight at home, with a bonus for food that ends soon.
+
 Tests: `ReceiptTest` (matching, completing without doubling, the repeated receipt, remembered texts, ownership, the data file), `ReceiptCrudTest`, `StockLinkCrudTest`, `ReceiptDialogsTest`, `NomdApiTest`.
 
 ### Sharing
