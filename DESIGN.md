@@ -1741,6 +1741,8 @@ not grams, staples need no amount, a correction is one tap, and the diary never 
   0.004); only throwing the rest away closes a lot. It may be below zero inside, and shows as 0.
 - **One hook for the diary**: `StockService.follow`, called where an entry is saved (`DiaryEntryServiceImpl`), so the web, the API, MCP, copies, groups and the phones' queue behave
   alike. An entry takes only from lots bought by its day, so filling in last week does not eat today's shopping. An import takes nothing but what its file says. A size not known: nothing is taken.
+- **Ran out** empties all lots of a food as a correction, never as waste (a staple is *Out*), and can be undone as one. Foods with nothing left stay findable (*Used up*, the latest lot of
+  each, `GET /inventory/used-up`): what the shopping list of phase 5 will offer. Logging that takes the last of a food says so in passing (`lastOne` of the entry), never in a dialog.
 - **Recipes take nothing** in phase 1, neither cooked nor eaten; that is phase 4.
 - **Places**: *To put away* cannot be renamed or removed; Fridge, Freezer and Pantry are made at the first use. A removed place sends its food back to *To put away*.
 - **Trips**: one open trip per user, shared by their devices. What is in the basket is not in the stock until **Done**; an empty trip is dropped then; a scan that arrives after Done goes to *To put away*.
@@ -1809,7 +1811,8 @@ Each is useful alone and ends with web, API, iPhone, Android, every language, ma
 
 ### Risks
 
-- **Upkeep**: the first phase is used for some weeks before the next ones are built on it.
+- **Upkeep**: the stock drifts from what is really at home, and that is accepted: some logging is better than none, more than there is can always be logged, and an empty
+  shelf is seen anyway. So nothing asks, warns or reconciles to keep it exact; *Ran out* puts a food right in one tap. The first phase is used for some weeks before the next ones are built on it.
 - **Dates**: an estimate must not read as safety. It says it is one, and a printed use by is never lengthened, except by freezing, which the user
   says.
 - **Two devices at once**, one of them offline: moves add up in any order, so nothing is overwritten; an item can end below zero then,

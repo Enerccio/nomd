@@ -6,6 +6,7 @@ import com.github.enerccio.llm.commons.ui.dialogs.ConfirmDialog;
 import com.github.enerccio.llm.commons.utils.UIUtils;
 import com.github.enerccio.nomd.domain.collections.StapleLevel;
 import com.github.enerccio.nomd.domain.collections.StockDateKind;
+import com.github.enerccio.nomd.domain.collections.StockStatus;
 import com.github.enerccio.nomd.domain.collections.StockUnit;
 import com.github.enerccio.nomd.domain.model.impl.StockItem;
 import com.github.enerccio.nomd.domain.model.impl.StockMove;
@@ -29,6 +30,7 @@ import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.select.Select;
 import com.vaadin.flow.component.textfield.IntegerField;
 import com.vaadin.flow.component.textfield.TextField;
+import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Configurable;
 
@@ -99,7 +101,7 @@ public class StockItemDialog extends Dialog {
         try {
             lot = action.run();
             onChanged.run();
-            if (lot.isEmpty() || lot.item().getStatus() != com.github.enerccio.nomd.domain.collections.StockStatus.OPEN) {
+            if (lot.isEmpty() || lot.item().getStatus() != StockStatus.OPEN) {
                 close();
             } else {
                 show();
@@ -139,6 +141,10 @@ public class StockItemDialog extends Dialog {
         StockItem item = lot.item();
         Div buttons = new Div();
         buttons.addClassName(NomdCssStyles.KITCHENWARE_BUTTONS);
+        if (lot.isEmpty()) {
+            undo(buttons);
+            return buttons;
+        }
         if (item.getUnit() == StockUnit.PACKAGE) {
             if (item.getOpenedOn() == null) {
                 buttons.add(new Button(loc.getValue(NM_L.LABEL_OPEN_PACKAGE),
@@ -164,6 +170,10 @@ public class StockItemDialog extends Dialog {
                 UIUtils.internalServerError(loc, ex);
             }
         }).open()));
+        if (!item.isStaple()) {
+            buttons.add(new Button(loc.getValue(NM_L.LABEL_RAN_OUT),
+                    e -> run(() -> StockNotices.ranOut(loc, stockService, lot, onChanged))));
+        }
         Button away = new Button(loc.getValue(NM_L.LABEL_THROW_AWAY), e -> {
             if (lot.item().isStaple()) {
                 run(() -> stockService.throwAway(lot.item(), null));
@@ -175,6 +185,20 @@ public class StockItemDialog extends Dialog {
         away.addThemeVariants(ButtonVariant.LUMO_ERROR);
         buttons.add(away);
         return buttons;
+    }
+
+    /** Of food that is used up: what emptied it last is taken back when the user said it by hand. */
+    private void undo(Div buttons) {
+        try {
+            List<StockMove> moves = stockService.moves(lot.item());
+            boolean ranOut = !moves.isEmpty() && moves.getFirst().getRanOut() != null;
+            if (ranOut || lot.item().getStatus() == StockStatus.THROWN_AWAY) {
+                buttons.add(new Button(loc.getValue(NM_L.LABEL_UNDO), e -> run(() -> ranOut
+                        ? stockService.undoRanOut(lot.item()) : stockService.undoThrowAway(lot.item()))));
+            }
+        } catch (Exception e) {
+            UIUtils.internalServerError(loc, e);
+        }
     }
 
     private Div amounts() {
@@ -251,7 +275,8 @@ public class StockItemDialog extends Dialog {
         try {
             for (StockMove move : stockService.moves(lot.item())) {
                 String amount = StockTexts.amount(loc, lot.item(), Math.abs(move.getAmount()));
-                moves.add(new Span(StockTexts.day(loc, move.getDay()) + " · " + loc.getValue(move.getKind().getLabel())),
+                moves.add(new Span(StockTexts.day(loc, move.getDay()) + " · " + loc.getValue(move.getRanOut() != null ? NM_L.LABEL_RAN_OUT
+                                : move.getKind().getLabel())),
                         new Span((move.getAmount() < 0 ? "−" : "+") + amount));
             }
         } catch (Exception e) {

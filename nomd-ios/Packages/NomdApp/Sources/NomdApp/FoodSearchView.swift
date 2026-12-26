@@ -363,7 +363,7 @@ struct AddEntryView: View {
                         let input = EntryInput(food: food.id, amount: amount, portion: portion, mealGroup: group.isEmpty ? nil : group,
                                                time: time.isEmpty ? nil : time, planned: planned || Days.isAhead(day) ? true : nil,
                                                fromStock: fromStock ? nil : false)
-                        if await model.attempt({ _ = try await model.api.addEntry(day, input, food: food) }) {
+                        if await model.attempt({ model.logged([try await model.api.addEntry(day, input, food: food)]) }) {
                             model.diaryChanged()
                             model.inventoryChanged()
                             done()

@@ -256,7 +256,7 @@ fun AddEntryScreen(food: FoodSummary, day: String, startGroup: String, groups: L
             val at = time.ifEmpty { null }
             val logged = model.attempt {
                 if (byRemaining) model.api.logRemaining(day, EntryInput(food.id, scale!!, mealGroup = meal, time = at, withLid = withLid))
-                else model.api.addEntry(day, EntryInput(food.id, amount!!, portion, meal, at, true.takeIf { planned || Days.isAhead(day) }, fromStock = false.takeIf { !fromStock }), food)
+                else model.logged(model.api.addEntry(day, EntryInput(food.id, amount!!, portion, meal, at, true.takeIf { planned || Days.isAhead(day) }, fromStock = false.takeIf { !fromStock }), food))
             }
             if (logged) {
                 model.diaryChanged()

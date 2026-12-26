@@ -498,6 +498,8 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_UNDO, "실행 취소");
         setValue(NM_L.LABEL_CONFIRM_PRODUCT, "확정");
         setValue(NM_L.LABEL_PUT_ALL_AWAY, "장소가 있는 것 모두 정리");
+        setValue(NM_L.LABEL_RAN_OUT, "다 떨어짐");
+        setValue(NM_L.LABEL_USED_UP, "다 쓴 식품");
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "설치 제거됨");
         setValue(NM_L.ENUM_BUNDLE_STATE_INSTALLED, "설치됨");
         setValue(NM_L.ENUM_BUNDLE_STATE_RESOLVED, "해결됨");
@@ -1303,6 +1305,7 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_NAME_OR_BARCODE, "이름 또는 바코드");
         setValue(NM_L.MSG_PHOTOS_OF_PRODUCT_HINT, "어느 데이터베이스에도 없나요? 앞면, 영양성분표, 날짜 사진을 언어 모델이 읽고, 읽은 내용은 직접 확인합니다.");
         setValue(NM_L.MSG_STORED_RECIPE, "보관 중인 레시피");
+        setValue(NM_L.MSG_LAST_ONE, "%s: 마지막이었습니다.");
         setValue(NM_L.DESC_USERNAME, "사용자의 이름: 계정의 전체 이름이며, 없으면 로그인 이름.");
         setValue(NM_L.DESC_LANGUAGE, "인터페이스 언어이자 답변에 사용할 언어.");
         setValue(NM_L.DESC_TODAY, "오늘 날짜.");

@@ -12,11 +12,14 @@ public struct StockMove: Codable, Hashable, Sendable {
     public var day: String
     /// The id of the diary entry that took it.
     public var entry: String?
+    /// Whether the user said by it that the food ran out.
+    public var ranOut: Bool?
 
-    public init(kind: StockMoveKind, amount: Double, day: String, entry: String? = nil) {
+    public init(kind: StockMoveKind, amount: Double, day: String, entry: String? = nil, ranOut: Bool? = nil) {
         self.kind = kind
         self.amount = amount
         self.day = day
         self.entry = entry
+        self.ranOut = ranOut
     }
 }

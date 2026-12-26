@@ -497,6 +497,8 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_UNDO, "Undo");
         setValue(NM_L.LABEL_CONFIRM_PRODUCT, "Confirm");
         setValue(NM_L.LABEL_PUT_ALL_AWAY, "Put away all with a place");
+        setValue(NM_L.LABEL_RAN_OUT, "Ran out");
+        setValue(NM_L.LABEL_USED_UP, "Used up");
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Uninstalled");
         setValue(NM_L.ENUM_BUNDLE_STATE_INSTALLED, "Installed");
         setValue(NM_L.ENUM_BUNDLE_STATE_RESOLVED, "Resolved");
@@ -1302,6 +1304,7 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_NAME_OR_BARCODE, "Name or barcode");
         setValue(NM_L.MSG_PHOTOS_OF_PRODUCT_HINT, "Not in any database? Photos of its front, nutrition table and date are read by the language model; you confirm what it reads.");
         setValue(NM_L.MSG_STORED_RECIPE, "stored recipe");
+        setValue(NM_L.MSG_LAST_ONE, "%s: that was the last one.");
         setValue(NM_L.DESC_USERNAME, "Your name: the full name of your account, else the login.");
         setValue(NM_L.DESC_LANGUAGE, "The language of the interface, the one to answer in.");
         setValue(NM_L.DESC_TODAY, "Today's date.");

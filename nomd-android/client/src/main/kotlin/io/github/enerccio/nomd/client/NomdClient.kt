@@ -358,6 +358,9 @@ class NomdClient(
     /** A food in the inventory: its lots, the one taken first in front, and how it was kept the last time. */
     suspend fun foodStock(food: String): FoodStock = get("/foods/" + escaped(food) + "/stock")
 
+    /** The foods the user had and has no more, the latest lot of each. */
+    suspend fun usedUpStock(): List<StockItem> = get("/inventory/used-up")
+
     suspend fun addStock(input: StockInput): StockItem = call("POST", "/inventory/items", input)
 
     suspend fun stockItem(id: String): StockItem = get("/inventory/items/" + escaped(id))
@@ -371,7 +374,7 @@ class NomdClient(
     suspend fun stockMoves(id: String): List<StockMove> = get("/inventory/items/" + escaped(id) + "/moves")
 
     /** What can be done to a lot with an amount (none: all of it, or no amount is needed). */
-    enum class StockAction { CLOSE, TAKE, DISCARD, RESTORE, LOOKUP, READ, DROP }
+    enum class StockAction { CLOSE, TAKE, DISCARD, RANOUT, RESTORE, LOOKUP, READ, DROP }
 
     suspend fun stock(id: String, action: StockAction, amount: Double? = null): StockItem =
         call("POST", "/inventory/items/" + escaped(id) + "/" + action.name.lowercase(), StockAmount(amount))

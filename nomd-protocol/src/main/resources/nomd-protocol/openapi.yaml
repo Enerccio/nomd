@@ -444,6 +444,17 @@ paths:
           content:
             application/json: {schema: {type: array, items: {$ref: "#/components/schemas/FoodSummary"}}}
         default: {$ref: "#/components/responses/Error"}
+  /inventory/used-up:
+    get:
+      tags: [Inventory]
+      summary: "The foods the user had and has no more, the latest lot of each"
+      security: [{bearer: [read]}]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {type: array, items: {$ref: "#/components/schemas/StockItem"}}}
+        default: {$ref: "#/components/responses/Error"}
   /inventory/barcode/{barcode}:
     get:
       tags: [Inventory]
@@ -653,10 +664,32 @@ paths:
           content:
             application/json: {schema: {$ref: "#/components/schemas/StockItem"}}
         default: {$ref: "#/components/responses/Error"}
+  /inventory/items/{item}/ranout:
+    post:
+      tags: [Inventory]
+      summary: "The food ran out: every lot of it at home is emptied, as a correction, not thrown away"
+      security: [{bearer: [write]}]
+      parameters:
+        - name: item
+          in: path
+          required: true
+          schema: {type: string}
+          description: "The lot (its id)"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/StockAmount"}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/StockItem"}}
+        default: {$ref: "#/components/responses/Error"}
   /inventory/items/{item}/restore:
     post:
       tags: [Inventory]
-      summary: "Takes back the last throwing away"
+      summary: "Takes back the last throwing away, or that the food ran out"
       security: [{bearer: [write]}]
       parameters:
         - name: item

@@ -238,7 +238,7 @@ public class AssistantApi implements NomdApi.Area {
             group = MealGroup.resolve(settingService.getOrCreate(UserSetting.class).getMealGroups(), group);
         }
         List<DiaryEntry> entries = assistantService.logProposal(day, group, proposal(body));
-        return ApiJson.ok(ApiJson.array(diaryApi.reload(entries), views::entry));
+        return ApiJson.ok(diaryApi.logged(diaryApi.reload(entries)));
     }
 
     private ApiResponse foods(ApiCall call) throws Exception {

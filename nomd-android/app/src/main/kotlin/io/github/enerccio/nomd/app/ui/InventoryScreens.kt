@@ -36,6 +36,7 @@ import androidx.compose.material.icons.outlined.NotificationsNone
 import androidx.compose.material.icons.outlined.PhotoCamera
 import androidx.compose.material.icons.outlined.QrCodeScanner
 import androidx.compose.material.icons.outlined.RemoveCircleOutline
+import androidx.compose.material.icons.outlined.RemoveShoppingCart
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.ShoppingCart
 import androidx.compose.material.icons.outlined.Verified
@@ -73,6 +74,7 @@ import io.github.enerccio.nomd.app.core.Texts
 import io.github.enerccio.nomd.app.core.baseUnit
 import io.github.enerccio.nomd.app.core.partOf
 import io.github.enerccio.nomd.app.core.portion
+import io.github.enerccio.nomd.app.core.usedUp
 import io.github.enerccio.nomd.app.core.waiting
 import io.github.enerccio.nomd.app.core.warnDays
 import io.github.enerccio.nomd.client.NomdClient.StockAction
@@ -137,7 +139,7 @@ fun InventoryScreen() {
 }
 
 private enum class StockFilter(val title: Int) {
-    ALL(R.string.all_food), EXPIRING(R.string.ending_soon), OPENED(R.string.opened), STAPLES(R.string.staples)
+    ALL(R.string.all_food), EXPIRING(R.string.ending_soon), OPENED(R.string.opened), STAPLES(R.string.staples), USED_UP(R.string.used_up)
 }
 
 private enum class InventorySheet { ADD, PLACES, SETTINGS, SHOPPING }
@@ -145,18 +147,19 @@ private enum class InventorySheet { ADD, PLACES, SETTINGS, SHOPPING }
 private class StockGroup(val id: String, val title: String, val items: MutableList<StockItem> = mutableListOf(), val stored: MutableList<Storage> = mutableListOf())
 
 /** The food of the inventory in its groups: by place, or by how near its date is. */
-private fun groups(inventory: Inventory, query: String, filter: StockFilter, byDate: Boolean): List<StockGroup> {
+private fun groups(inventory: Inventory, usedUp: List<StockItem>, query: String, filter: StockFilter, byDate: Boolean): List<StockGroup> {
     val words = query.lowercase().split(' ').filter { it.isNotEmpty() }
     val soon = Days.adding(inventory.warnDays, inventory.today)
-    val items = inventory.items.filter { item ->
+    val items = (if (filter == StockFilter.USED_UP) usedUp else inventory.items).filter { item ->
         val text = listOfNotNull(StockText.name(item), item.food?.brand, item.barcode).joinToString(" ").lowercase()
-        !item.waiting && words.all { it in text } && when (filter) {
-            StockFilter.ALL -> true
+        (!item.waiting || filter == StockFilter.USED_UP) && words.all { it in text } && when (filter) {
+            StockFilter.ALL, StockFilter.USED_UP -> true
             StockFilter.EXPIRING -> item.expiring == true || item.past == true
             StockFilter.OPENED -> item.openedOn != null
             StockFilter.STAPLES -> item.unit == StockUnit.STAPLE
         }
     }
+    if (filter == StockFilter.USED_UP) return if (items.isEmpty()) emptyList() else listOf(StockGroup("used-up", Texts.get(R.string.used_up), items.toMutableList()))
     val stored = inventory.stored.filter { storage ->
         words.all { it in storage.name.lowercase() } && when (filter) {
             StockFilter.ALL -> true
@@ -194,6 +197,7 @@ private fun InventoryList() {
     val navigator = LocalNavigator.current
     val reminders = LocalReminders.current
     var inventory by remember { mutableStateOf<Inventory?>(null) }
+    var usedUp by remember { mutableStateOf(emptyList<StockItem>()) }
     var query by rememberSaveable { mutableStateOf("") }
     var filter by rememberSaveable { mutableStateOf(StockFilter.ALL) }
     var byDate by remember { mutableStateOf(model.settings["inventory.byDate"] == "true") }
@@ -204,8 +208,9 @@ private fun InventoryList() {
             inventory = it
             model.inventoryRead(it)
         }
+        if (filter == StockFilter.USED_UP) model.quiet { model.api.usedUpStock() }?.let { usedUp = it }
     }
-    LaunchedEffect(LocalShown.current, model.inventoryVersion) { if (model.signedIn) load() }
+    LaunchedEffect(LocalShown.current, model.inventoryVersion, filter) { if (model.signedIn) load() }
 
     fun group(date: Boolean) {
         byDate = date
@@ -214,6 +219,7 @@ private fun InventoryList() {
     val byPlaceText = stringResource(R.string.by_place)
     val byDateText = stringResource(R.string.by_date)
     val filters = StockFilter.entries.map { it to stringResource(it.title) }
+    val ranOut = stringResource(R.string.ran_out)
     val places = stringResource(R.string.places)
     val settings = stringResource(R.string.inventory_settings)
     Screen(stringResource(R.string.inventory), {
@@ -233,7 +239,7 @@ private fun InventoryList() {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             SearchField(query, stringResource(R.string.name_or_barcode)) { query = it }
             Box(Modifier.weight(1f)) {
-                val groups = groups(shown, query, filter, byDate)
+                val groups = groups(shown, usedUp, query, filter, byDate)
                 Page(::load) {
                     if (model.offline) {
                         item { Notice(stringResource(R.string.no_connection_this_is_how_it_was_the)) }
@@ -259,7 +265,19 @@ private fun InventoryList() {
                     groups.forEach { group ->
                         item(group.id) { SectionHeader(group.title) }
                         tiles(group.items + group.stored, { if (it is StockItem) it.id else "stored-" + (it as Storage).id }) { one ->
-                            if (one is StockItem) TileRow({ navigator.open(one.id) { StockItemScreen(one.id, shown.places) } }, marked = navigator.marks(one.id)) { StockParts(one) }
+                            if (one is StockItem) TileRow({ navigator.open(one.id) { StockItemScreen(one.id, shown.places) } }, marked = navigator.marks(one.id)) {
+                                StockParts(one)
+                                if (!one.usedUp && one.level != StapleLevel.OUT) MenuButton({
+                                    listOf(MenuItem(ranOut, Icons.Outlined.RemoveShoppingCart) {
+                                        model.scope.launch {
+                                            model.load { model.api.stock(one.id, StockAction.RANOUT) }?.let {
+                                                model.notice = StockText.name(one) + " · " + ranOut
+                                                model.inventoryChanged()
+                                            }
+                                        }
+                                    })
+                                }, stringResource(R.string.more))
+                            }
                             else if (one is Storage) TileRow({ navigator.open(one.id) { FoodDetailScreen(one.food) } }, marked = navigator.marks(one.id)) { StoredParts(one) }
                         }
                         gap()
@@ -334,12 +352,12 @@ fun RowScope.StockParts(item: StockItem, note: (@Composable () -> Unit)? = null)
     StockThumbnail(item)
     Column(Modifier.weight(1f), Arrangement.spacedBy(2.dp)) {
         Text(StockText.name(item), maxLines = 2, overflow = TextOverflow.Ellipsis)
-        StockDate(item)
-        item.openedOn?.let { Text(stringResource(R.string.opened_2, Days.medium(it)), style = MaterialTheme.typography.bodySmall, color = secondary) }
+        if (!item.usedUp) StockDate(item)
+        if (!item.usedUp) item.openedOn?.let { Text(stringResource(R.string.opened_2, Days.medium(it)), style = MaterialTheme.typography.bodySmall, color = secondary) }
         note?.invoke()
     }
     val low = item.level == StapleLevel.LOW || item.level == StapleLevel.OUT
-    Text(StockText.amount(item), style = LocalTextStyle.current.digits, color = if (low) LocalMeaning.current.warning else MaterialTheme.colorScheme.onSurface)
+    if (!item.usedUp) Text(StockText.amount(item), style = LocalTextStyle.current.digits, color = if (low) LocalMeaning.current.warning else MaterialTheme.colorScheme.onSurface)
 }
 
 /** The food's photo, or the front of the unknown product. */
@@ -552,7 +570,10 @@ fun StockItemScreen(id: String, places: List<StockPlace>) {
                 if (lot.barcode != null) AsyncRow(stringResource(R.string.look_up_again), Icons.Outlined.QrCodeScanner) { change { model.api.stock(id, StockAction.LOOKUP) } }
             }
             Section {
-                if (lot.thrownAway == true) AsyncRow(stringResource(R.string.undo), Icons.AutoMirrored.Outlined.Undo) { change { model.api.stock(id, StockAction.RESTORE) } } else {
+                if (lot.thrownAway == true || lot.usedUp && moves.firstOrNull()?.ranOut == true) AsyncRow(stringResource(R.string.undo), Icons.AutoMirrored.Outlined.Undo) { change { model.api.stock(id, StockAction.RESTORE) } }
+                if (lot.usedUp) {
+                    if (lot.thrownAway != true) ActionRow(stringResource(R.string.change), Icons.Outlined.Edit) { sheet = LotSheet.EDIT }
+                } else {
                     val staple = lot.unit == StockUnit.STAPLE
                     if (lot.unit == StockUnit.PACKAGE) {
                         if (lot.openedOn == null) AsyncRow(stringResource(R.string.open_a_package), Icons.Outlined.Inventory2) { change { model.api.openStock(id) } }
@@ -562,13 +583,14 @@ fun StockItemScreen(id: String, places: List<StockPlace>) {
                     ActionRow(stringResource(R.string.move), Icons.AutoMirrored.Outlined.DriveFileMove) { sheet = LotSheet.MOVE }
                     if (lot.food != null || lot.name != null) ActionRow(stringResource(R.string.estimate_with_ai), Icons.Outlined.AutoAwesome) { sheet = LotSheet.ESTIMATE }
                     ActionRow(stringResource(R.string.change), Icons.Outlined.Edit) { sheet = LotSheet.EDIT }
+                    if (!staple) AsyncRow(stringResource(R.string.ran_out), Icons.Outlined.RemoveShoppingCart) { change { model.api.stock(id, StockAction.RANOUT) } }
                     if (!staple) ActionRow(stringResource(R.string.throw_away), Icons.Outlined.Delete, destructive = true) { sheet = LotSheet.DISCARD }
                 }
             }
             if (moves.isNotEmpty()) Section(stringResource(R.string.what_happened_to_it)) {
                 moves.forEach { move ->
                     TileRow {
-                        TitleAndNote(StockText.move(move.kind), Days.medium(move.day))
+                        TitleAndNote(if (move.ranOut == true) stringResource(R.string.ran_out) else StockText.move(move.kind), Days.medium(move.day))
                         if (move.amount != 0.0) Text((if (move.amount > 0) "+" else "−") + StockText.count(abs(move.amount), lot.unit), style = LocalTextStyle.current.digits, color = secondary)
                     }
                 }

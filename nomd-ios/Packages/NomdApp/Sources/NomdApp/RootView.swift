@@ -136,11 +136,39 @@ struct NomdNavigation<Content: View>: View {
         NavigationStack { content() }
             .onAppear { model.errorHosts.append(id) }
             .onDisappear { model.errorHosts.removeAll { $0 == id } }
+            .overlay(alignment: .bottom) { if model.errorHosts.last == id { PassingNotice() } }
             .alert("nomd", isPresented: Binding(get: { model.error != nil && model.errorHosts.last == id },
                                                 set: { if !$0 { model.error = nil } })) {
                 Button("OK", role: .cancel) { model.error = nil }
             } message: {
                 Text(model.error ?? "")
             }
+    }
+}
+
+/// What is said in passing: it goes by itself, and nothing waits for it.
+private struct PassingNotice: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        ZStack {
+            if let text = model.notice {
+                Text(text)
+                    .font(.callout)
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 10)
+                    .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 14))
+                    .shadow(radius: 4, y: 1)
+                    .padding()
+                    .onTapGesture { model.notice = nil }
+                    .transition(.opacity)
+                    .task(id: text) {
+                        AccessibilityNotification.Announcement(text).post()
+                        try? await Task.sleep(for: .seconds(4))
+                        if !Task.isCancelled { model.notice = nil }
+                    }
+            }
+        }
+        .animation(.default, value: model.notice)
     }
 }

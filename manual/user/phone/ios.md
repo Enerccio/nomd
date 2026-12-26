@@ -110,7 +110,7 @@ scanner: point the camera at the code of a product and the food comes up. If no 
 or search by its name.*). Pick the food, then the **Amount** in grams or in one of its portions, the meal group and the time, and press **Log**.
 
 For a food in your [inventory](../inventory.md#eating) the packages are offered as amounts (**½ package**, **1 package**, **the rest**), and **Take from the
-inventory** takes what you log off it.
+inventory** takes what you log off it. When that was the last one, the app says so for a moment.
 
 A [stored recipe](../foods/recipes.md#storage) past its use-by day, eaten up or thrown away, is left out of the search; **Show
 expired and eaten-up recipes** under the results brings it back. A stored recipe shows where it is and what is left, in red when it is past its use-by
@@ -168,7 +168,8 @@ editor, **Back to the original** on that version, **Duplicate** (**Copy as my ow
 ## Inventory
 
 The tab **Inventory** is the [inventory](../inventory.md) of the web: your food by place or by date, **To put away** with the number of what waits, a page for each food with
-**Open a package**, **Take some**, **Move**, **Estimate with AI**, **Change** and **Throw away**. The funnel filters and sorts the list, **+** adds one thing, and the menu has your
+**Open a package**, **Take some**, **Move**, **Estimate with AI**, **Change**, **Ran out** and **Throw away**. The funnel filters and sorts the list (**Used up** is there too), a swipe to the left on a food also says
+**Ran out** (its menu on Android), **+** adds one thing, and the menu has your
 **Places** and the **Inventory settings**.
 
 ### Shopping

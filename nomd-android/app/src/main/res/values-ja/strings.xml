@@ -492,6 +492,7 @@
     <string name="protein">たんぱく質</string>
     <string name="put_away">片づける</string>
     <string name="put_away_all_with_a_place">場所が決まったものを全部片づける</string>
+    <string name="ran_out">なくなった</string>
     <string name="raw_weight">生の重量</string>
     <string name="read_a_report">報告書を読み取る</string>
     <string name="read_dates_from_photos">写真から日付を読み取る</string>
@@ -625,6 +626,7 @@
     <string name="text_private">非公開</string>
     <string name="text_when">日時</string>
     <string name="that_is_not_the_pairing_code_of_a_nomd_server">これは nomd サーバーのペアリングコードではありません。</string>
+    <string name="that_was_the_last_one">%1$s：これで最後です。</string>
     <string name="the_automatic_limit_needs_the_weight_the">自動の上限には、体重、目標体重、1週間あたりの変化量が必要です。</string>
     <string name="the_carbohydrates_are_a_european_labels">炭水化物は欧州表示のもの（食物繊維を含まない）で、食物繊維が不明なため、総量より食物繊維の分だけ少なくなっています。食物繊維を入力すると加算されます。</string>
     <string name="the_cheat_meal_of_is_within_7_days_of_this">%1$sのチートミールがこの日から7日以内にあります。一度に1つだけです。</string>
@@ -693,6 +695,7 @@
     <string name="use">使用</string>
     <string name="use_by">消費期限 %1$s</string>
     <string name="use_by_2">消費期限</string>
+    <string name="used_up">使い切ったもの</string>
     <string name="value">値</string>
     <string name="values">値</string>
     <string name="values_and_details">値と詳細</string>

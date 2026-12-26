@@ -63,7 +63,7 @@ fun EntryEditScreen(entry: DiaryEntry, groups: List<MealGroup>, today: String?, 
     }, actions = {
         BarButton(stringResource(R.string.save), (draft.amount ?: 0.0) > 0) {
             val change = EntryChange(draft.amount, draft.portion.orEmpty(), draft.time, draft.group, draft.planned)
-            if (model.attempt { model.api.changeEntry(entry.id, change) }) {
+            if (model.attempt { model.logged(model.api.changeEntry(entry.id, change)) }) {
                 if (fromStock == (entry.notFromStock == true)) model.attempt { model.api.setFromStock(entry.id, fromStock) }
                 model.inventoryChanged()
                 Drafts.remove(key)
@@ -126,7 +126,7 @@ private fun CopyToToday(title: String, entry: DiaryEntry, today: String, groups:
             (groups.filter { it.key.isNotEmpty() } + MealGroup("", other)).map { target ->
                 MenuItem(target.name) {
                     model.scope.launch {
-                        if (model.attempt { model.api.copyEntries(EntryCopy(listOf(entry.id), today, target.key, true.takeIf { planned })) }) close()
+                        if (model.attempt { model.logged(model.api.copyEntries(EntryCopy(listOf(entry.id), today, target.key, true.takeIf { planned }))) }) close()
                     }
                 }
             }
@@ -142,7 +142,7 @@ fun CopyEntriesScreen(entries: List<String>, day: String, group: String, groups:
     var meal by remember { mutableStateOf(group) }
     var planned by remember { mutableStateOf(false) }
     Screen(if (entries.size == 1) stringResource(R.string.copy_the_entry) else stringResource(R.string.copy_the_meal), {
-        BarButton(stringResource(R.string.copy)) { if (model.attempt { model.api.copyEntries(EntryCopy(entries, to, meal, true.takeIf { planned })) }) close() }
+        BarButton(stringResource(R.string.copy)) { if (model.attempt { model.logged(model.api.copyEntries(EntryCopy(entries, to, meal, true.takeIf { planned }))) }) close() }
     }) {
         Form {
             Section {

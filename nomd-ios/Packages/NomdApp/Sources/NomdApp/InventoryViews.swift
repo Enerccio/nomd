@@ -138,7 +138,7 @@ struct StockPortions: View {
 /// What is at home: the shopping, what waits to be put away, and the food by place or by date.
 struct InventoryView: View {
     enum Filter: String, CaseIterable, Hashable {
-        case all, expiring, opened, staples
+        case all, expiring, opened, staples, usedUp
 
         var title: LocalizedStringKey {
             switch self {
@@ -146,6 +146,7 @@ struct InventoryView: View {
             case .expiring: "Ending soon"
             case .opened: "Opened"
             case .staples: "Staples"
+            case .usedUp: "Used up"
             }
         }
     }
@@ -157,6 +158,7 @@ struct InventoryView: View {
 
     @Environment(AppModel.self) private var model
     @State private var inventory: Inventory?
+    @State private var usedUp: [StockItem] = []
     @State private var query = ""
     @State private var filter = Filter.all
     @AppStorage("inventory.byDate") private var byDate = false
@@ -199,6 +201,12 @@ struct InventoryView: View {
                         Section {
                             ForEach(group.items, id: \.id) { item in
                                 NavigationLink { StockItemView(id: item.id, places: inventory.places) } label: { StockRow(item: item) }
+                                    .swipeActions {
+                                        if !item.usedUp, item.level != .out {
+                                            Button { Task { await ranOut(item) } } label: { Label("Ran out", systemImage: "cart.badge.minus") }
+                                                .tint(.orange)
+                                        }
+                                    }
                             }
                             ForEach(group.stored, id: \.id) { storage in
                                 NavigationLink { FoodDetailView(id: storage.food) } label: { StoredRow(storage: storage) }
@@ -240,6 +248,7 @@ struct InventoryView: View {
             }
             .refreshable { await load() }
             .task(id: model.inventoryVersion) { await load() }
+            .onChange(of: filter) { Task { await load() } }
             .onAppear { Task { await load() } }
             .sheet(item: $sheet, onDismiss: { Task { await load() } }) { sheet in
                 switch sheet {
@@ -263,16 +272,19 @@ struct InventoryView: View {
 
     private func groups(_ inventory: Inventory) -> [Group] {
         let words = query.lowercased().split(separator: " ")
-        let items = inventory.items.filter { item in
-            guard !item.waiting else { return false }
+        let items = (filter == .usedUp ? usedUp : inventory.items).filter { item in
+            guard !item.waiting || filter == .usedUp else { return false }
             let text = (StockText.name(item) + " " + (item.food?.brand ?? "") + " " + (item.barcode ?? "")).lowercased()
             guard words.allSatisfy({ text.contains($0) }) else { return false }
             switch filter {
-            case .all: return true
+            case .all, .usedUp: return true
             case .expiring: return item.expiring == true || item.past == true
             case .opened: return item.openedOn != nil
             case .staples: return item.unit == .staple
             }
+        }
+        if filter == .usedUp {
+            return items.isEmpty ? [] : [Group(id: "used-up", title: String(localized: "Used up"), items: items)]
         }
         let stored = inventory.stored.filter { storage in
             guard words.allSatisfy({ storage.name.lowercased().contains($0) }) else { return false }
@@ -313,6 +325,13 @@ struct InventoryView: View {
         return groups.filter { !$0.items.isEmpty || !$0.stored.isEmpty }
     }
 
+    private func ranOut(_ item: StockItem) async {
+        if await model.attempt({ _ = try await model.api.stock(item.id, .ranout) }) {
+            model.notice = StockText.name(item) + " · " + String(localized: "Ran out")
+            model.inventoryChanged()
+        }
+    }
+
     private func warn(_ inventory: Inventory) -> Int { inventory.settings.warnDays ?? 3 }
 
     private func load() async {
@@ -320,10 +339,16 @@ struct InventoryView: View {
             let read = try await model.api.inventory()
             inventory = read
             model.inventoryRead(read)
+            if filter == .usedUp { usedUp = try await model.api.usedUpStock() }
         } catch {
             model.report(error)
         }
     }
+}
+
+extension StockItem {
+    /// Whether nothing is left of it.
+    var usedUp: Bool { unit != .staple && left <= 0 }
 }
 
 extension Inventory {
@@ -372,14 +397,16 @@ struct StockRow: View {
             StockThumbnail(item: item)
             VStack(alignment: .leading, spacing: 2) {
                 Text(StockText.name(item)).lineLimit(2)
-                StockDateTag(item: item)
-                if let opened = item.openedOn {
+                if !item.usedUp { StockDateTag(item: item) }
+                if let opened = item.openedOn, !item.usedUp {
                     Text("opened \(StockText.day(opened))").font(.caption).foregroundStyle(.secondary)
                 }
             }
             Spacer()
-            Text(StockText.amount(item)).font(.callout).monospacedDigit()
-                .foregroundStyle(item.level == .low || item.level == .out ? .orange : .primary)
+            if !item.usedUp {
+                Text(StockText.amount(item)).font(.callout).monospacedDigit()
+                    .foregroundStyle(item.level == .low || item.level == .out ? .orange : .primary)
+            }
         }
     }
 }
@@ -639,9 +666,14 @@ struct StockItemView: View {
                     if let food = item.food { NavigationLink("The food") { FoodDetailView(id: food.id) } }
                 }
                 if item.food == nil { unknown(item) }
-                if item.thrownAway == true {
+                if item.thrownAway == true || item.usedUp {
                     Section {
-                        AsyncButton("Undo") { await change { try await model.api.stock(id, .restore) } }
+                        if item.thrownAway == true || moves.first?.ranOut == true {
+                            AsyncButton("Undo") { await change { try await model.api.stock(id, .restore) } }
+                        }
+                        if item.usedUp, item.thrownAway != true {
+                            Button { editing = true } label: { Label("Change", systemImage: "pencil") }
+                        }
                     }
                 } else {
                     Section {
@@ -661,6 +693,7 @@ struct StockItemView: View {
                         }
                         Button { editing = true } label: { Label("Change", systemImage: "pencil") }
                         if item.unit != .staple {
+                            AsyncButton { await change { try await model.api.stock(id, .ranout) } } label: { Label("Ran out", systemImage: "cart.badge.minus") }
                             Button(role: .destructive) { action = .discard } label: { Label("Throw away", systemImage: "trash") }
                         }
                     }
@@ -671,7 +704,7 @@ struct StockItemView: View {
                             LabeledContent {
                                 if move.amount != 0 { Text((move.amount > 0 ? "+" : "−") + StockText.count(abs(move.amount), item.unit)).monospacedDigit() }
                             } label: {
-                                Text(Self.title(move.kind))
+                                Text(move.ranOut == true ? "Ran out" : Self.title(move.kind))
                                 Text(StockText.day(move.day))
                             }
                         }

@@ -9,6 +9,7 @@ order: 775
 The **Inventory** is the food you have at home: what it is, how many packages, where it lies and until when it is good. It is meant to
 cost little: you count packages, not grams, you scan while you shop, and what you log in the [diary](diary/index.md) comes off by itself.
 The diary never depends on it: food that is not in the inventory is logged as always, and more than there is only empties the package.
+It need not be exact: log what you like, and when you see that something is gone, press **Ran out**.
 
 The inventory is yours alone. Other users of the server do not see it.
 
@@ -17,11 +18,12 @@ The inventory is yours alone. Other users of the server do not see it.
 ## The tab
 
 The food is listed **By place** or **By date** (past their date, in the next days, later, without a date). The second list picks what is
-shown: **All food**, **Ending soon**, **Opened** or **Staples**; the search finds a name, a brand or a barcode. Your
+shown: **All food**, **Ending soon**, **Opened**, **Staples** or [**Used up**](#used-up); the search finds a name, a brand or a barcode. Your
 [stored recipes](foods/recipes.md#storage) are in the list too, since leftovers are food at home.
 
 A row says what there is (*2 × 200 g*, *½ package*) and its date: **Use by** (red once it is past: do not eat it), **Best before** (it may
-still be fine afterwards) or **Estimated until** (nobody printed it, see [Dates](#dates)). A click opens the food.
+still be fine afterwards) or **Estimated until** (nobody printed it, see [Dates](#dates)). A click opens the food,
+and **Ran out** says that there is none left.
 
 ## Adding food
 
@@ -73,12 +75,13 @@ A click on a food opens it:
 |---|---|
 | **Open a package** | marks a package as opened. It becomes a row of its own, because it keeps for fewer days once open; **Days it keeps once opened** sets how many |
 | **Take some** | takes food off without logging it: given away, eaten by a guest |
+| **Ran out** | the food is gone: empties it, see [Used up](#used-up) |
 | **How much is left** | corrects the amount |
 | **Move** | puts all or some of it to another place |
 | **Throw away** | throws away all or some; it counts in the [statistics](statistics.md#thrown-away) |
 | **Delete** | for what was added by mistake; it goes to the [trash](trash.md) |
 
-**What happened to it** lists every change: added, eaten, opened, moved, corrected, thrown away.
+**What happened to it** lists every change: added, eaten, opened, moved, corrected, ran out, thrown away.
 
 ### Dates
 
@@ -98,6 +101,16 @@ inventory** when you ate it somewhere else.
 - An entry on an earlier day takes only food you had bought by that day.
 - A recipe takes nothing: neither when you cook it nor when you eat it.
 - Food is matched exactly. Raw rice at home is not touched by *cooked rice* from a food database.
+
+When logging takes the last of a food, nomd says so in passing (*Rolled oats: that was the last one.*). There is nothing to answer.
+
+## Used up
+
+**Ran out** empties a food in one go, all its packages wherever they lie; a staple becomes **Out**. It is a correction, so it does not count as
+[thrown away](statistics.md#thrown-away). **Undo** in the notice, or later in the food's window, brings everything back.
+
+**Used up** in the second list shows the foods you had and have no more, each once, the latest first, whether you ate them, threw them away or they ran out.
+A click opens the food; **How much is left** corrects it when some turned up after all.
 
 ## Eat soon
 

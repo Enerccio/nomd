@@ -492,6 +492,7 @@
     <string name="protein">Bílkoviny</string>
     <string name="put_away">Uložit</string>
     <string name="put_away_all_with_a_place">Uložit vše, co má místo</string>
+    <string name="ran_out">Došlo</string>
     <string name="raw_weight">Hmotnost v syrovém stavu</string>
     <string name="read_a_report">Načíst zprávu</string>
     <string name="read_dates_from_photos">Přečíst data z fotek</string>
@@ -625,6 +626,7 @@
     <string name="text_private">Soukromá</string>
     <string name="text_when">Kdy</string>
     <string name="that_is_not_the_pairing_code_of_a_nomd_server">To není párovací kód serveru nomd.</string>
+    <string name="that_was_the_last_one">%1$s: to bylo poslední.</string>
     <string name="the_automatic_limit_needs_the_weight_the">Automatický limit vyžaduje hmotnost, cílovou hmotnost a týdenní změnu.</string>
     <string name="the_carbohydrates_are_a_european_labels">Sacharidy jsou z evropské etikety, bez vlákniny, a vláknina není známa, takže jim do celku chybí. Zadejte vlákninu: přičte se k nim.</string>
     <string name="the_cheat_meal_of_is_within_7_days_of_this">Cheat meal ze dne %1$s je do 7 dní od tohoto dne: jen jeden najednou.</string>
@@ -693,6 +695,7 @@
     <string name="use">Použít</string>
     <string name="use_by">spotřebovat do %1$s</string>
     <string name="use_by_2">Spotřebujte do</string>
+    <string name="used_up">Spotřebované</string>
     <string name="value">Hodnota</string>
     <string name="values">Hodnoty</string>
     <string name="values_and_details">Hodnoty a podrobnosti</string>

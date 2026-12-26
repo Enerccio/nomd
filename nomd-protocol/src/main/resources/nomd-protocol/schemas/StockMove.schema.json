@@ -24,6 +24,10 @@
     "entry": {
       "type": "string",
       "description": "The id of the diary entry that took it."
+    },
+    "ranOut": {
+      "type": "boolean",
+      "description": "Whether the user said by it that the food ran out."
     }
   }
 }

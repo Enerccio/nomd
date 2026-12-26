@@ -24,6 +24,7 @@ import com.github.enerccio.nomd.domain.model.impl.settings.UserSetting;
 import com.github.enerccio.nomd.domain.service.BiometricService;
 import com.github.enerccio.nomd.domain.service.DiaryDayService;
 import com.github.enerccio.nomd.domain.service.DiaryEntryService;
+import com.github.enerccio.nomd.domain.service.StockService;
 import com.github.enerccio.nomd.domain.service.WaterEstimateService;
 import com.github.enerccio.nomd.domain.service.EnergyProfileService;
 import com.github.enerccio.nomd.domain.service.ExerciseService;
@@ -49,6 +50,9 @@ import java.util.Set;
  * moving, copying and removing entries; exercise; measurements; ticking a supplement stack; finishing a day.
  */
 public class DiaryApi implements NomdApi.Area {
+
+    @Autowired
+    private StockService stockService;
 
     @Autowired
     private com.github.enerccio.nomd.domain.service.OwnNutrientService ownNutrientService;
@@ -422,7 +426,7 @@ public class DiaryApi implements NomdApi.Area {
                 portionKey(food, ApiJson.string(body, "portion")), group(body), time(ApiJson.string(body, "time")),
                 MatchMethod.MANUAL, Boolean.TRUE.equals(ApiJson.bool(body, "planned")),
                 !Boolean.FALSE.equals(ApiJson.bool(body, "fromStock")));
-        return ApiJson.ok(views.entry(entry));
+        return ApiJson.ok(logged(List.of(entry)).get(0));
     }
 
     private DiaryEntry entry(ApiCall call) throws Exception {
@@ -459,6 +463,7 @@ public class DiaryApi implements NomdApi.Area {
 
     private ApiResponse changeEntry(ApiCall call) throws Exception {
         DiaryEntry entry = entry(call);
+        boolean planned = entry.isPlanned();
         JsonObject body = ApiJson.body(call);
         Double amount = ApiJson.number(body, "amount");
         String portion = ApiJson.has(body, "amount") ? portionKey(entry.getFood(), ApiJson.string(body, "portion")) : entry.getPortion();
@@ -480,11 +485,23 @@ public class DiaryApi implements NomdApi.Area {
                 entry = reload(List.of(entry)).getFirst();
             }
         }
-        return ApiJson.ok(views.entry(entry));
+        return ApiJson.ok(planned && !entry.isPlanned() ? logged(List.of(entry)).get(0) : views.entry(entry));
+    }
+
+    /** Entries just logged; one that took the last there was of its food says so. */
+    JsonArray logged(List<DiaryEntry> entries) throws Exception {
+        List<Long> last = stockService.tookLast(entries).stream().map(DiaryEntry::getId).toList();
+        return ApiJson.array(entries, entry -> {
+            JsonObject json = views.entry(entry);
+            if (last.contains(entry.getId())) {
+                json.addProperty("lastOne", true);
+            }
+            return json;
+        });
     }
 
     private ApiResponse eatenEntry(ApiCall call) throws Exception {
-        return ApiJson.ok(views.entry(diaryService.eaten(entry(call))));
+        return ApiJson.ok(logged(List.of(diaryService.eaten(entry(call)))).get(0));
     }
 
     private ApiResponse removeEntry(ApiCall call) throws Exception {
@@ -503,7 +520,7 @@ public class DiaryApi implements NomdApi.Area {
         }
         List<DiaryEntry> copies = diaryService.copy(entries, ApiJson.day(ApiJson.requiredString(body, "day")), group(body),
                 Boolean.TRUE.equals(ApiJson.bool(body, "planned")));
-        return ApiJson.ok(ApiJson.array(reload(copies), views::entry));
+        return ApiJson.ok(logged(reload(copies)));
     }
 
     private ApiResponse replaceFood(ApiCall call) throws Exception {

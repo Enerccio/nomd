@@ -1,5 +1,6 @@
 package io.github.enerccio.nomd.app.ui
 
+import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -46,6 +47,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
@@ -66,6 +68,11 @@ fun Root(model: AppModel, health: HealthConnect, reminders: StockNotifications) 
                 model.error?.let { text ->
                     AlertDialog({ model.error = null }, { TextButton({ model.error = null }) { Text(stringResource(R.string.ok)) } }, title = { Text("nomd") }, text = { Text(text) })
                 }
+            }
+            val context = LocalContext.current
+            LaunchedEffect(model.notice) {
+                model.notice?.let { Toast.makeText(context, it, Toast.LENGTH_LONG).show() }
+                model.notice = null
             }
             // changes waiting: tried again every minute (the network may be there and the server not)
             val waits = model.pending.isNotEmpty()

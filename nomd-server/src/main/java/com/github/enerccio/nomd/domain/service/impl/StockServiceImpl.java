@@ -34,14 +34,17 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.UUID;
 
 public class StockServiceImpl extends ExtendableServiceImpl<StockItem, StockItemRepository> implements StockService {
 
@@ -686,6 +689,106 @@ public class StockServiceImpl extends ExtendableServiceImpl<StockItem, StockItem
             current.setStatus(StockStatus.THROWN_AWAY);
         }
         return lot(save(current));
+    }
+
+    @Override
+    @CommonTx
+    public Lot ranOut(StockItem item) throws Exception {
+        StockItem current = open(item);
+        if (current.isInBasket()) {
+            throw new IllegalArgumentException("It is not at home yet");
+        }
+        String all = UUID.randomUUID().toString();
+        for (Lot lot : current.getFood() == null ? List.of(lot(current)) : ofFood((Food) Hibernate.unproxy(current.getFood()))) {
+            StockItem one = open(lot.item());
+            if (lot.isEmpty() || one.isStaple() && one.getLevel() == StapleLevel.OUT) {
+                continue;
+            }
+            StockMove move;
+            if (one.isStaple()) {
+                move = move(one, StockMoveKind.CORRECTED, 0, today(), null, null, null, null);
+                move.setLevelBefore(one.getLevel());
+                one.setLevel(StapleLevel.OUT);
+                save(one);
+            } else {
+                touch(one);
+                move = move(one, StockMoveKind.CORRECTED, -sum(one), today(), null, null, null, null);
+            }
+            move.setRanOut(all);
+            moveRepository.save(move);
+        }
+        return lot(save(current));
+    }
+
+    @Override
+    @CommonTx
+    public Lot undoRanOut(StockItem item) throws Exception {
+        StockItem current = own(item);
+        String all = moveRepository.findByItem(current).reversed().stream().map(StockMove::getRanOut)
+                .filter(Objects::nonNull).findFirst().orElse(null);
+        if (all != null) {
+            for (StockItem one : current.getFood() == null ? List.of(current)
+                    : getRepository().findByFoods(currentUser, sameFood((Food) Hibernate.unproxy(current.getFood())))) {
+                for (StockMove move : moveRepository.findByItem(one)) {
+                    if (all.equals(move.getRanOut())) {
+                        if (one.isStaple() && one.getLevel() == StapleLevel.OUT && move.getLevelBefore() != null) {
+                            one.setLevel(move.getLevelBefore());
+                            save(one);
+                        }
+                        moveRepository.delete(move, true);
+                    }
+                }
+            }
+        }
+        return lot(own(item));
+    }
+
+    @Override
+    @CommonTxReadOnly
+    public List<Lot> usedUp(int limit) throws Exception {
+        Set<Object> seen = new HashSet<>();
+        for (Lot lot : stock()) {
+            if (!lot.item().isStaple() || lot.item().getLevel() != StapleLevel.OUT) {
+                seen.addAll(whatItIs(lot.item()));
+            }
+        }
+        List<Lot> used = new ArrayList<>();
+        for (Lot lot : lots(getRepository().findLatest(currentUser, LOOSE_WINDOW))) {
+            StockItem item = lot.item();
+            if (used.size() >= limit) {
+                break;
+            }
+            if (item.isInBasket() || item.getFood() != null && seen.contains(item.getFood().getId())) {
+                continue;
+            }
+            Set<?> what = whatItIs(item);
+            if (!what.isEmpty() && Collections.disjoint(seen, what)) {
+                seen.addAll(what);
+                used.add(lot);
+            }
+        }
+        return used;
+    }
+
+    /** What two lots of the same have in common: the ids of the food and its versions, else the name. */
+    private Set<?> whatItIs(StockItem item) throws Exception {
+        return item.getFood() != null ? sameFood((Food) Hibernate.unproxy(item.getFood()))
+                : item.getName() == null ? Set.of() : Set.of(item.getName().strip().toLowerCase(Locale.ROOT));
+    }
+
+    @Override
+    @CommonTxReadOnly
+    public List<DiaryEntry> tookLast(Collection<DiaryEntry> logged) throws Exception {
+        Map<Long, List<Taken>> taken = takenBy(logged);
+        List<DiaryEntry> last = new ArrayList<>();
+        Set<Long> told = new HashSet<>();
+        for (DiaryEntry entry : logged) {
+            if (taken.containsKey(entry.getId()) && ofFood((Food) Hibernate.unproxy(entry.getFood())).isEmpty()
+                    && told.add(entry.getFood().getId())) {
+                last.add(entry);
+            }
+        }
+        return last;
     }
 
     @Override

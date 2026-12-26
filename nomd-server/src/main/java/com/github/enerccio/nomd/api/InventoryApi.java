@@ -43,6 +43,7 @@ import java.util.TreeMap;
 public class InventoryApi implements NomdApi.Area {
 
     private static final int LOOSE = 60;
+    private static final int USED_UP = 100;
     private static final int MAX_WARN_DAYS = 60;
 
     @Autowired
@@ -119,7 +120,11 @@ public class InventoryApi implements NomdApi.Area {
                         this::take)
                 .post("/inventory/items/{item}/discard", "Throws some of a lot away, or all of it, which closes it",
                         this::discard)
-                .post("/inventory/items/{item}/restore", "Takes back the last throwing away",
+                .post("/inventory/items/{item}/ranout", "The food ran out: every lot of it is emptied, as a correction, not thrown away",
+                        this::ranOut)
+                .getList("/inventory/used-up", "The foods the user had and has no more, the latest lot of each",
+                        this::usedUp)
+                .post("/inventory/items/{item}/restore", "Takes back the last throwing away, or that the food ran out",
                         this::restore)
                 .post("/inventory/items/{item}/move", "Moves a lot, or a part of it, to another place",
                         this::move)
@@ -390,6 +395,9 @@ public class InventoryApi implements NomdApi.Area {
         json.addProperty("amount", ApiJson.round(move.getAmount()));
         InventoryViews.day(json, "day", move.getDay());
         ApiJson.put(json, "entry", move.getEntry() == null ? null : move.getEntry().getUuid());
+        if (move.getRanOut() != null) {
+            json.addProperty("ranOut", true);
+        }
         return json;
     }
 
@@ -413,7 +421,18 @@ public class InventoryApi implements NomdApi.Area {
     }
 
     private ApiResponse restore(ApiCall call) throws Exception {
-        return answer(stockService.undoThrowAway(lot(call)));
+        StockItem item = lot(call);
+        List<StockMove> moves = stockService.moves(item);
+        return answer(!moves.isEmpty() && moves.getFirst().getRanOut() != null ? stockService.undoRanOut(item)
+                : stockService.undoThrowAway(item));
+    }
+
+    private ApiResponse ranOut(ApiCall call) throws Exception {
+        return answer(stockService.ranOut(lot(call)));
+    }
+
+    private ApiResponse usedUp(ApiCall call) throws Exception {
+        return ApiJson.ok(stock.items(stockService.usedUp(USED_UP)));
     }
 
     private ApiResponse move(ApiCall call) throws Exception {

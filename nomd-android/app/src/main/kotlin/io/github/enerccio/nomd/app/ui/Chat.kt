@@ -250,7 +250,7 @@ fun AssistantLogScreen(day: String, group: String?, groups: List<MealGroup>, clo
                     }
                     GroupRow(groups, draft.group) { draft = draft.copy(group = it) }
                     AsyncRow(stringResource(R.string.log_on_the_diary, draft.proposal.size), Icons.Filled.CheckCircle) {
-                        if (model.attempt { model.api.acceptProposal(AcceptRequest(day, draft.group.ifEmpty { null }, inputs())) }) {
+                        if (model.attempt { model.logged(model.api.acceptProposal(AcceptRequest(day, draft.group.ifEmpty { null }, inputs()))) }) {
                             Drafts.remove(key)
                             model.diaryChanged()
                             close()

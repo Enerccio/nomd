@@ -6,6 +6,7 @@ import com.github.enerccio.llm.commons.loc.Localization;
 import com.github.enerccio.llm.commons.ui.widgets.Notification;
 import com.github.enerccio.llm.commons.utils.UIUtils;
 import com.github.enerccio.nomd.domain.collections.ProductReading;
+import com.github.enerccio.nomd.domain.collections.StapleLevel;
 import com.github.enerccio.nomd.domain.collections.StockDateKind;
 import com.github.enerccio.nomd.domain.collections.StockUnit;
 import com.github.enerccio.nomd.domain.collections.StoragePlace;
@@ -33,6 +34,7 @@ import com.github.enerccio.nomd.ui.workspace.inventory.ProductConfirmDialog;
 import com.github.enerccio.nomd.ui.workspace.inventory.StockAddDialog;
 import com.github.enerccio.nomd.ui.workspace.inventory.StockDatesDialog;
 import com.github.enerccio.nomd.ui.workspace.inventory.StockItemDialog;
+import com.github.enerccio.nomd.ui.workspace.inventory.StockNotices;
 import com.github.enerccio.nomd.ui.workspace.inventory.StockPhotos;
 import com.github.enerccio.nomd.ui.workspace.inventory.StockPlacesDialog;
 import com.github.enerccio.nomd.ui.workspace.inventory.StockSettingsDialog;
@@ -74,7 +76,9 @@ public class InventoryPart implements WorkspaceComponent {
     /** What the list shows. */
     enum Filter {
         ALL(NM_L.LABEL_ALL_FOOD), EXPIRING(NM_L.LABEL_EXPIRING), OPENED(NM_L.ENUM_STOCK_MOVE_OPENED),
-        STAPLES(NM_L.LABEL_STAPLES);
+        STAPLES(NM_L.LABEL_STAPLES),
+        /** What the user had and has no more. */
+        USED_UP(NM_L.LABEL_USED_UP);
 
         private final NM_L label;
 
@@ -93,6 +97,8 @@ public class InventoryPart implements WorkspaceComponent {
         /** Dates read from photos for further packages of it, taken one by one. */
         private final Deque<DateRead> more = new ArrayDeque<>();
     }
+
+    private static final int USED_UP = 100;
 
     @Autowired
     private Localization loc;
@@ -190,7 +196,8 @@ public class InventoryPart implements WorkspaceComponent {
         showTrip();
         showWaiting(stock.stream().filter(lot -> lot.item().isWaiting()).toList());
         List<Batch> stored = batchService.findOpen().stream().filter(batch -> !batch.getRecipe().isDeleted()).toList();
-        showList(stock.stream().filter(lot -> !lot.item().isWaiting()).toList(), stored, stock.isEmpty());
+        List<Lot> shown = filter.getValue() == Filter.USED_UP ? stockService.usedUp(USED_UP) : null;
+        showList(shown != null ? shown : stock.stream().filter(lot -> !lot.item().isWaiting()).toList(), stored, stock.isEmpty());
     }
 
     private void refreshQuietly() {
@@ -412,6 +419,7 @@ public class InventoryPart implements WorkspaceComponent {
             case EXPIRING -> item.getUntil() != null && !item.getUntil().isAfter(soon);
             case OPENED -> item.getOpenedOn() != null;
             case STAPLES -> item.isStaple();
+            case USED_UP -> true;
         };
         return kept && (matches(StockTexts.name(loc, item)) || item.getFood() != null && matches(item.getFood().getName())
                 || item.getFood() != null && matches(item.getFood().getBrand())
@@ -453,7 +461,8 @@ public class InventoryPart implements WorkspaceComponent {
         for (Lot lot : lots) {
             if (matches(lot, soon)) {
                 LocalDate until = lot.item().getUntil();
-                rows.add(new Dated(until, row(lot), byDate.getValue() ? group(until, today, warn)
+                rows.add(new Dated(until, row(lot), filter.getValue() == Filter.USED_UP
+                        ? loc.getValue(NM_L.LABEL_USED_UP) : byDate.getValue() ? group(until, today, warn)
                         : lot.item().getPlace().getUuid()));
             }
         }
@@ -462,7 +471,7 @@ public class InventoryPart implements WorkspaceComponent {
             boolean kept = switch (filter.getValue()) {
                 case ALL -> true;
                 case EXPIRING -> until != null && !until.isAfter(soon);
-                case OPENED, STAPLES -> false;
+                case OPENED, STAPLES, USED_UP -> false;
             };
             if (kept && matches(batch.getRecipe().displayName(loc.getCurrentLanguage().code()))) {
                 StoragePlace kind = batch.getPlace() == null ? StoragePlace.FRIDGE : batch.getPlace();
@@ -508,6 +517,12 @@ public class InventoryPart implements WorkspaceComponent {
 
     private Div row(Lot lot) throws Exception {
         Div row = new Div(about(lot));
+        if (!lot.isEmpty() && lot.item().getLevel() != StapleLevel.OUT) {
+            Button out = new Button(loc.getValue(NM_L.LABEL_RAN_OUT),
+                    e -> run(() -> StockNotices.ranOut(loc, stockService, lot, this::refreshQuietly)));
+            out.addThemeVariants(ButtonVariant.LUMO_TERTIARY, ButtonVariant.LUMO_SMALL);
+            row.add(out);
+        }
         row.addClassName(NomdCssStyles.STOCK_ROW);
         return row;
     }
@@ -535,6 +550,10 @@ public class InventoryPart implements WorkspaceComponent {
         }
         Button name = new Button(StockTexts.name(loc, item), e -> open(item.getUuid()));
         name.addThemeVariants(ButtonVariant.LUMO_TERTIARY_INLINE);
+        if (lot.isEmpty()) {
+            about.add(name);
+            return about;
+        }
         Span amount = new Span(StockTexts.amount(loc, lot));
         amount.addClassName(NomdCssStyles.STOCK_LEFT);
         about.add(name, amount);

@@ -501,9 +501,14 @@ public actor NomdClient {
         try await get("/inventory/items/" + escaped(id) + "/moves")
     }
 
+    /// The foods the user had and has no more, the latest lot of each.
+    public func usedUpStock() async throws -> [StockItem] {
+        try await get("/inventory/used-up")
+    }
+
     /// What can be done to a lot with an amount (none: all of it, or no amount is needed).
     public enum StockAction: String, Sendable {
-        case close, take, discard, restore, lookup, read, drop
+        case close, take, discard, ranout, restore, lookup, read, drop
     }
 
     public func stock(_ id: String, _ action: StockAction, amount: Double? = nil) async throws -> StockItem {

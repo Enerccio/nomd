@@ -27,6 +27,7 @@ import com.github.enerccio.nomd.domain.service.ExerciseService;
 import com.github.enerccio.nomd.domain.service.FoodService;
 import com.github.enerccio.nomd.domain.service.SupplementStackService;
 import com.github.enerccio.nomd.domain.service.StockService;
+import com.github.enerccio.nomd.ui.workspace.inventory.StockNotices;
 import com.github.enerccio.nomd.ui.workspace.inventory.StockTexts;
 import com.github.enerccio.nomd.loc.NM_L;
 import com.github.enerccio.nomd.ui.workspace.sharing.ShareDialog;
@@ -963,7 +964,8 @@ public class DiaryTable extends Div {
         down.setTooltipText(loc.getValue(L.LABEL_MOVE_DOWN));
         down.setEnabled(!completed && index < siblings.size() - 1);
         if (row.kind == Kind.ENTRY && row.entry.isPlanned() && !completed && !ahead) {
-            Button eaten = smallButton(VaadinIcon.CHECK, NM_L.LABEL_MARK_EATEN, () -> run(() -> diaryService.eaten(row.entry)));
+            Button eaten = smallButton(VaadinIcon.CHECK, NM_L.LABEL_MARK_EATEN, 
+                    () -> run(() -> StockNotices.last(loc, stockService, List.of(diaryService.eaten(row.entry)))));
             return new Div(eaten, up, down);
         }
         return new Div(up, down);
@@ -1231,9 +1233,11 @@ public class DiaryTable extends Div {
         edit.setEnabled(row != null && editable(row) && !completed);
         List<DiaryEntry> planned = entries.stream().filter(DiaryEntry::isPlanned).toList();
         GridMenuItem<Row> eaten = menu.addItem(loc.getValue(NM_L.LABEL_MARK_EATEN), e -> run(() -> {
+            List<DiaryEntry> done = new ArrayList<>();
             for (DiaryEntry entry : planned) {
-                diaryService.eaten(entry);
+                done.add(diaryService.eaten(entry));
             }
+            StockNotices.last(loc, stockService, done);
         }));
         eaten.setVisible(!planned.isEmpty());
         eaten.setEnabled(!completed && !ahead);
@@ -1443,7 +1447,7 @@ public class DiaryTable extends Div {
             parameters = {@APIParameter(name = "group", type = String.class),
                     @APIParameter(name = "planned", type = boolean.class)})
     private void paste(String group, boolean planned) {
-        run(() -> diaryService.copy(clipboard, day, group, planned));
+        run(() -> StockNotices.last(loc, stockService, diaryService.copy(clipboard, day, group, planned)));
     }
 
     /** Copy to today: the entries copied into a meal of the user's today; the day shown stays. */
@@ -1458,7 +1462,7 @@ public class DiaryTable extends Div {
             LocalDate today = settingService.getOrCreate(
                     com.github.enerccio.nomd.domain.model.impl.settings.UserSetting.class)
                     .dayOf(java.time.LocalDateTime.now());
-            diaryService.copy(entries, today, group, planned);
+            StockNotices.last(loc, stockService, diaryService.copy(entries, today, group, planned));
             Notification.success(String.format(loc.getLocale(), loc.getValue(planned ? NM_L.MSG_COPIED_TO_TODAY_PLANNED
                             : NM_L.MSG_COPIED_TO_TODAY),
                     entries.size(), name));

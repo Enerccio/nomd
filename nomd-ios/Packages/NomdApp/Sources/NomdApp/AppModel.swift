@@ -15,6 +15,8 @@ public final class AppModel {
     public private(set) var catalog: Catalog?
     /// An error for the user (an alert at the root).
     public var error: String?
+    /// Something said in passing, shown for a moment by the topmost screen.
+    var notice: String?
     /// The screens that can show an error, the topmost last (see `NomdNavigation`).
     var errorHosts: [UUID] = []
     /// A pairing link that arrived (the camera opened it, or it was scanned) whose server is not known: the login asks for one.
@@ -132,6 +134,14 @@ public final class AppModel {
             work.end()
             if await basket.status.waiting == 0 { inventoryChanged() }
         }
+    }
+
+    /// Entries just logged: one that took the last of its food is told in passing.
+    func logged(_ entries: [DiaryEntry]) {
+        inventoryChanged()
+        let last = entries.filter { $0.lastOne == true }
+        guard !last.isEmpty else { return }
+        notice = last.map { String(localized: "\($0.food.name): that was the last one.") }.joined(separator: "\n")
     }
 
     /// The inventory should load again.

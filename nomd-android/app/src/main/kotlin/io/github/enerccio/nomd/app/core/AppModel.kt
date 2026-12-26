@@ -60,6 +60,9 @@ class AppModel(
     /** An error for the user (a dialog over everything). */
     var error by mutableStateOf<String?>(null)
 
+    /** Something said in passing, shown for a moment. */
+    var notice by mutableStateOf<String?>(null)
+
     /** A pairing link that arrived whose server is not known: the login asks for one. */
     var pendingPairing by mutableStateOf<PairingLink?>(null)
 
@@ -162,6 +165,16 @@ class AppModel(
         if (done) inventoryChanged()
         return done
     }
+
+    /** Entries just logged: one that took the last of its food is told in passing. */
+    fun logged(entries: List<DiaryEntry>) {
+        inventoryChanged()
+        entries.filter { it.lastOne == true }.takeIf { it.isNotEmpty() }?.let { last ->
+            notice = last.joinToString("\n") { Texts.get(R.string.that_was_the_last_one, it.food.name) }
+        }
+    }
+
+    fun logged(entry: DiaryEntry) = logged(listOf(entry))
 
     /** The inventory should load again. */
     fun inventoryChanged() {

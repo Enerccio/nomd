@@ -492,6 +492,7 @@
     <string name="protein">Proteínas</string>
     <string name="put_away">Guardar</string>
     <string name="put_away_all_with_a_place">Guardar todo lo que tiene lugar</string>
+    <string name="ran_out">Se acabó</string>
     <string name="raw_weight">Peso en crudo</string>
     <string name="read_a_report">Leer un informe</string>
     <string name="read_dates_from_photos">Leer fechas de fotos</string>
@@ -625,6 +626,7 @@
     <string name="text_private">Privada</string>
     <string name="text_when">Cuándo</string>
     <string name="that_is_not_the_pairing_code_of_a_nomd_server">Ese no es el código de vinculación de un servidor nomd.</string>
+    <string name="that_was_the_last_one">%1$s: era lo último.</string>
     <string name="the_automatic_limit_needs_the_weight_the">El límite automático necesita el peso, el peso objetivo y un cambio semanal.</string>
     <string name="the_carbohydrates_are_a_european_labels">Los hidratos de carbono son los de una etiqueta europea, sin fibra, y la fibra es desconocida, así que les falta para el total. Introduce la fibra: se les suma.</string>
     <string name="the_cheat_meal_of_is_within_7_days_of_this">La comida libre del %1$s está a menos de 7 días de este día: solo una a la vez.</string>
@@ -693,6 +695,7 @@
     <string name="use">Usar</string>
     <string name="use_by">consumir antes del %1$s</string>
     <string name="use_by_2">Fecha de caducidad</string>
+    <string name="used_up">Agotados</string>
     <string name="value">Valor</string>
     <string name="values">Valores</string>
     <string name="values_and_details">Valores y detalles</string>

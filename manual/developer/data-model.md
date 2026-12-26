@@ -81,6 +81,8 @@ discriminator must be the simple class name.
 A `StockItem` is a **lot**: food bought together, with one date, in one place. How much of it there is, is not stored: it is the **sum of its moves**
 (`StockMove`), without the moves of a deleted diary entry. So changing, deleting and restoring an entry corrects the stock by itself, and two devices
 add up in any order. `StockService.Lot` is a lot with what is left, never below zero. Only throwing the rest away closes a lot; *used up* follows from the sum.
+`ranOut` empties every lot of a food with `CORRECTED` moves that share a key (`StockMove.ranOut`), so they are not waste and `undoRanOut` takes them back together; a staple gets the level `OUT`.
+`usedUp` lists the foods with nothing left, the latest lot of each. `tookLast` says which of the entries just logged took the last of their food: the API answers `lastOne` on such an entry, the web shows `StockNotices.last`.
 
 `StockService.follow(entry, eatenNow)` is called by `DiaryEntryServiceImpl` for every entry saved, so each way of logging (web, API, MCP, copying, groups, the phones'
 queue) takes from the stock alike: from the opened lot first, then by date, then by the day bought, and only from lots bought by the entry's day. Planned entries, recipes, entries of an import and

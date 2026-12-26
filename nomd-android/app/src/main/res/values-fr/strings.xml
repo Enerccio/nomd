@@ -492,6 +492,7 @@
     <string name="protein">Protéines</string>
     <string name="put_away">Ranger</string>
     <string name="put_away_all_with_a_place">Ranger tout ce qui a un lieu</string>
+    <string name="ran_out">Épuisé</string>
     <string name="raw_weight">Poids cru</string>
     <string name="read_a_report">Lire un compte rendu</string>
     <string name="read_dates_from_photos">Lire les dates sur des photos</string>
@@ -625,6 +626,7 @@
     <string name="text_private">Privée</string>
     <string name="text_when">Quand</string>
     <string name="that_is_not_the_pairing_code_of_a_nomd_server">Ce n\'est pas le code d\'appairage d\'un serveur nomd.</string>
+    <string name="that_was_the_last_one">%1$s : c’était le dernier.</string>
     <string name="the_automatic_limit_needs_the_weight_the">La limite automatique nécessite le poids, le poids cible et une variation hebdomadaire.</string>
     <string name="the_carbohydrates_are_a_european_labels">Les glucides sont ceux d\'une étiquette européenne, sans fibres, et les fibres sont inconnues : il leur manque donc les fibres pour faire le total. Saisissez les fibres : elles y sont ajoutées.</string>
     <string name="the_cheat_meal_of_is_within_7_days_of_this">Le repas plaisir du %1$s est à moins de 7 jours de cette journée : un seul à la fois.</string>
@@ -693,6 +695,7 @@
     <string name="use">Utiliser</string>
     <string name="use_by">à consommer avant le %1$s</string>
     <string name="use_by_2">À consommer jusqu’au</string>
+    <string name="used_up">Terminés</string>
     <string name="value">Valeur</string>
     <string name="values">Valeurs</string>
     <string name="values_and_details">Valeurs et détails</string>

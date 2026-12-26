@@ -498,6 +498,8 @@ public class NomdLocalizationBundleES extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_UNDO, "Deshacer");
         setValue(NM_L.LABEL_CONFIRM_PRODUCT, "Confirmar");
         setValue(NM_L.LABEL_PUT_ALL_AWAY, "Guardar todo lo que tiene lugar");
+        setValue(NM_L.LABEL_RAN_OUT, "Se acabó");
+        setValue(NM_L.LABEL_USED_UP, "Agotados");
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Desinstalado");
         setValue(NM_L.ENUM_BUNDLE_STATE_INSTALLED, "Instalado");
         setValue(NM_L.ENUM_BUNDLE_STATE_RESOLVED, "Resuelto");
@@ -1303,6 +1305,7 @@ public class NomdLocalizationBundleES extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_NAME_OR_BARCODE, "Nombre o código de barras");
         setValue(NM_L.MSG_PHOTOS_OF_PRODUCT_HINT, "¿No está en ninguna base? El modelo de lenguaje lee fotos del frente, la tabla nutricional y la fecha; tú confirmas lo leído.");
         setValue(NM_L.MSG_STORED_RECIPE, "receta guardada");
+        setValue(NM_L.MSG_LAST_ONE, "%s: era lo último.");
         setValue(NM_L.DESC_USERNAME, "Tu nombre: el nombre completo de tu cuenta o, si no, el nombre de usuario.");
         setValue(NM_L.DESC_LANGUAGE, "El idioma de la interfaz, el que se debe usar para responder.");
         setValue(NM_L.DESC_TODAY, "La fecha de hoy.");

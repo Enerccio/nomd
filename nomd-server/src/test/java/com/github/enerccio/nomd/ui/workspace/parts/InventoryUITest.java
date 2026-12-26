@@ -86,6 +86,16 @@ class InventoryUITest extends PlatformUITestBase {
         part.showForTest(false, InventoryPart.Filter.ALL, "nothing like it");
         assertThat(part.listForTest()).contains("Nothing matches.");
 
+        // used up it is out of the list, and found again
+        Lot oats = stockService.stock().stream().filter(lot -> "Rolled oats".equals(lot.item().getLabel())).findFirst()
+                .orElseThrow();
+        stockService.ranOut(oats.item());
+        part.showForTest(false, InventoryPart.Filter.ALL, "");
+        assertThat(part.listForTest()).doesNotContain("Rolled oats");
+        part.showForTest(false, InventoryPart.Filter.USED_UP, "");
+        assertThat(part.listForTest()).contains("Used up (1)", "Rolled oats").doesNotContain("Table salt");
+        part.showForTest(false, InventoryPart.Filter.ALL, "");
+
         // a trip that goes on is not at home
         scanService.addLoose(tripService.begin(), null, "Lemons", "k1");
         part.refresh();

@@ -4,6 +4,7 @@ import com.github.enerccio.llm.commons.domain.model.ExtendableEntity;
 import com.github.enerccio.llm.commons.domain.traits.CleanupReference;
 import com.github.enerccio.llm.commons.domain.traits.CleanupReference.Policy;
 import com.github.enerccio.llm.commons.domain.traits.ExtendedAttribute;
+import com.github.enerccio.nomd.domain.collections.StapleLevel;
 import com.github.enerccio.nomd.domain.collections.StockMoveKind;
 import com.github.enerccio.nomd.domain.live.UserDataChanges;
 import com.github.enerccio.nomd.domain.model.DayKeys;
@@ -71,6 +72,16 @@ public class StockMove extends ExtendableEntity {
     @ExtendedAttribute
     @Transient
     private String otherItem;
+
+    /** The same for all corrections made by saying once that the food ran out: they are taken back together. */
+    @ExtendedAttribute
+    @Transient
+    private String ranOut;
+
+    /** The staple's level before it ran out. */
+    @ExtendedAttribute
+    @Transient
+    private StapleLevel levelBefore;
 
     public StockItem getItem() {
         return item;
@@ -142,5 +153,21 @@ public class StockMove extends ExtendableEntity {
 
     public void setOtherItem(String otherItem) {
         this.otherItem = otherItem;
+    }
+
+    public String getRanOut() {
+        return ranOut;
+    }
+
+    public void setRanOut(String ranOut) {
+        this.ranOut = ranOut;
+    }
+
+    public StapleLevel getLevelBefore() {
+        return levelBefore;
+    }
+
+    public void setLevelBefore(StapleLevel levelBefore) {
+        this.levelBefore = levelBefore;
     }
 }

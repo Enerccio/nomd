@@ -287,7 +287,7 @@ struct AssistantLogView: View {
 
     private func accept() async {
         let request = AcceptRequest(day: day, mealGroup: group.isEmpty ? nil : group, proposal: inputs)
-        if await model.attempt({ _ = try await model.api.acceptProposal(request) }) {
+        if await model.attempt({ model.logged(try await model.api.acceptProposal(request)) }) {
             Drafts.remove(draftKey)
             model.diaryChanged()
             dismiss()

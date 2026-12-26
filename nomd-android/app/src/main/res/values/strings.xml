@@ -493,6 +493,7 @@
     <string name="protein">Protein</string>
     <string name="put_away">Put away</string>
     <string name="put_away_all_with_a_place">Put away all with a place</string>
+    <string name="ran_out">Ran out</string>
     <string name="raw_weight">Raw weight</string>
     <string name="read_a_report">Read a report</string>
     <string name="read_dates_from_photos">Read dates from photos</string>
@@ -626,6 +627,7 @@
     <string name="text_private">Private</string>
     <string name="text_when">When</string>
     <string name="that_is_not_the_pairing_code_of_a_nomd_server">That is not the pairing code of a nomd server.</string>
+    <string name="that_was_the_last_one">%1$s: that was the last one.</string>
     <string name="the_automatic_limit_needs_the_weight_the">The automatic limit needs the weight, the target weight and a weekly change.</string>
     <string name="the_carbohydrates_are_a_european_labels">The carbohydrates are a European label\'s, without fiber, and the fiber is unknown, so they fall short of the total by it. Enter the fiber: it is added to them.</string>
     <string name="the_cheat_meal_of_is_within_7_days_of_this">The cheat meal of %1$s is within 7 days of this day: only one at a time.</string>
@@ -694,6 +696,7 @@
     <string name="use">Use</string>
     <string name="use_by">use by %1$s</string>
     <string name="use_by_2">Use by</string>
+    <string name="used_up">Used up</string>
     <string name="value">Value</string>
     <string name="values">Values</string>
     <string name="values_and_details">Values and details</string>

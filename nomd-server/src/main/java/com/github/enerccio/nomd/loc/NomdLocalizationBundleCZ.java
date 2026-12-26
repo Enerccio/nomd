@@ -498,6 +498,8 @@ public class NomdLocalizationBundleCZ extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_UNDO, "Vrátit zpět");
         setValue(NM_L.LABEL_CONFIRM_PRODUCT, "Potvrdit");
         setValue(NM_L.LABEL_PUT_ALL_AWAY, "Uložit vše, co má místo");
+        setValue(NM_L.LABEL_RAN_OUT, "Došlo");
+        setValue(NM_L.LABEL_USED_UP, "Spotřebované");
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Odinstalováno");
         setValue(NM_L.ENUM_BUNDLE_STATE_INSTALLED, "Nainstalováno");
         setValue(NM_L.ENUM_BUNDLE_STATE_RESOLVED, "Vyřešeno");
@@ -1303,6 +1305,7 @@ public class NomdLocalizationBundleCZ extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_NAME_OR_BARCODE, "Název nebo čárový kód");
         setValue(NM_L.MSG_PHOTOS_OF_PRODUCT_HINT, "Není v žádné databázi? Fotky přední strany, výživové tabulky a data přečte jazykový model; přečtené potvrdíte.");
         setValue(NM_L.MSG_STORED_RECIPE, "uložený recept");
+        setValue(NM_L.MSG_LAST_ONE, "%s: to bylo poslední.");
         setValue(NM_L.DESC_USERNAME, "Vaše jméno: celé jméno účtu, jinak přihlašovací jméno.");
         setValue(NM_L.DESC_LANGUAGE, "Jazyk rozhraní, ve kterém se má odpovídat.");
         setValue(NM_L.DESC_TODAY, "Dnešní datum.");

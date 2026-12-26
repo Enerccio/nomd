@@ -486,6 +486,8 @@ public enum NM_L implements LocalizationKey {
     LABEL_UNDO,
     LABEL_CONFIRM_PRODUCT,
     LABEL_PUT_ALL_AWAY,
+    LABEL_RAN_OUT,
+    LABEL_USED_UP,
     // --- ENUM ---
     ENUM_BUNDLE_STATE_UNINSTALLED,
     ENUM_BUNDLE_STATE_INSTALLED,
@@ -1293,6 +1295,7 @@ public enum NM_L implements LocalizationKey {
     MSG_NAME_OR_BARCODE,
     MSG_PHOTOS_OF_PRODUCT_HINT,
     MSG_STORED_RECIPE,
+    MSG_LAST_ONE,
     // --- template variables ---
     DESC_USERNAME,
     DESC_LANGUAGE,

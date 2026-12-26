@@ -20,13 +20,16 @@ import com.github.enerccio.llm.commons.utils.UIUtils;
 import com.github.enerccio.nomd.domain.assistant.Documents;
 import com.github.enerccio.nomd.domain.collections.Nutrient;
 import com.github.enerccio.nomd.domain.model.MealGroup;
+import com.github.enerccio.nomd.domain.model.impl.DiaryEntry;
 import com.github.enerccio.nomd.domain.model.impl.Food;
 import com.github.enerccio.nomd.domain.model.impl.settings.UserSetting;
 import com.github.enerccio.nomd.domain.service.DiaryAssistantService;
 import com.github.enerccio.nomd.domain.service.FoodService;
+import com.github.enerccio.nomd.domain.service.StockService;
 import com.github.enerccio.nomd.loc.NM_L;
 import com.github.enerccio.nomd.ui.NomdCssStyles;
 import com.github.enerccio.nomd.ui.components.food.NutrientFormat;
+import com.github.enerccio.nomd.ui.workspace.inventory.StockNotices;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.UIDetachedException;
 import com.vaadin.flow.component.button.Button;
@@ -95,6 +98,9 @@ public class PhotoLogDialog extends Dialog {
     static final String NO_DESCRIPTION = "What did I eat? (no description)";
     /** The text that goes with the photos in the Foods section when the user wrote nothing. */
     static final String NO_FOODS_DESCRIPTION = "Find these foods and create the missing ones (no description)";
+
+    @Autowired
+    private StockService stockService;
 
     @Autowired
     private Localization loc;
@@ -756,12 +762,14 @@ public class PhotoLogDialog extends Dialog {
     /** Logs the proposal in the group picked and closes. */
     @PublicAPI(from = "0.1.0",
             returns = @APIReturn(type = void.class),
-            locals = {@APILocals(name = "e", type = Exception.class)})
+            locals = {@APILocals(name = "entries", type = List.class),
+                    @APILocals(name = "e", type = Exception.class)})
     private void acceptProposal() {
         try {
-            assistantService.logProposal(day, group.getValue() == null || group.getValue().isEmpty() ? null
-                    : group.getValue(), proposal);
+            List<DiaryEntry> entries = assistantService.logProposal(day, group.getValue() == null
+                    || group.getValue().isEmpty() ? null : group.getValue(), proposal);
             Notification.success(String.format(loc.getLocale(), loc.getValue(NM_L.MSG_ENTRIES_ADDED), proposal.size()));
+            StockNotices.last(loc, stockService, entries);
             cancelled = true;
             close();
             onSaved.run();

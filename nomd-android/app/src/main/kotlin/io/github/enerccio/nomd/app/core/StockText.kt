@@ -97,6 +97,9 @@ object StockText {
     }
 }
 
+/** Whether nothing is left of a lot. */
+val StockItem.usedUp: Boolean get() = unit != StockUnit.STAPLE && left <= 0
+
 /** What waits to be put away. */
 val Inventory.waiting: List<StockItem> get() = items.filter { it.waiting }
 

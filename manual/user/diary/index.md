@@ -135,7 +135,7 @@ there is none.
 #### Food at home
 
 For a food in your [inventory](../inventory.md) the window shows **At home** with what there is, and offers its packages as amounts: **½ package**,
-**1 package**, **the rest**. With **Take from the inventory** ticked, logging takes the food off; untick it when you ate it elsewhere. The entry gets a small
+**1 package**, **the rest**. With **Take from the inventory** ticked, logging takes the food off (and says when that was the last one); untick it when you ate it elsewhere. The entry gets a small
 mark, and opening it says what it took.
 
 #### Weighing what is left

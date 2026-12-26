@@ -1310,6 +1310,13 @@ class NomdApiTest extends NomdTestBase {
                 .formatted(yogurt)).object();
         assertThat(entry.has("stock")).isFalse();
 
+        String last = food(uniqueName("last"), 60, 4);
+        ok("POST", "/inventory/items", "{\"food\": \"%s\", \"amount\": 1, \"size\": 100}".formatted(last));
+        assertThat(ok("POST", "/days/" + today + "/entries", "{\"food\": \"%s\", \"amount\": 50}".formatted(last)).object()
+                .has("lastOne")).isFalse();
+        assertThat(ok("POST", "/days/" + today + "/entries", "{\"food\": \"%s\", \"amount\": 80}".formatted(last)).object()
+                .get("lastOne").getAsBoolean()).isTrue();
+
         JsonObject opened = ok("POST", "/inventory/items/" + id + "/open", "{}").object();
         assertThat(opened.get("left").getAsDouble()).isEqualTo(1);
         String openedId = opened.get("id").getAsString();
@@ -1330,6 +1337,14 @@ class NomdApiTest extends NomdTestBase {
         assertThat(changed.get("openDays").getAsInt()).isEqualTo(4);
         assertThat(ok("PUT", "/inventory/items/" + id, "{\"level\": \"low\"}").object().get("unit").getAsString())
                 .isEqualTo("staple");
+        // it ran out: every lot, and taken back
+        assertThat(ok("POST", "/inventory/items/" + openedId + "/ranout", "{}").object().get("left").getAsDouble()).isZero();
+        assertThat(ok("GET", "/inventory/used-up", null).array()).hasSize(2);
+        assertThat(ok("GET", "/inventory/items/" + openedId + "/moves", null).array().get(0).getAsJsonObject()
+                .get("ranOut").getAsBoolean()).isTrue();
+        assertThat(ok("POST", "/inventory/items/" + openedId + "/restore", "{}").object().get("left").getAsDouble())
+                .isEqualTo(0.75);
+        assertThat(ok("GET", "/inventory/used-up", null).array()).hasSize(1);
         ok("DELETE", "/inventory/items/" + id, null);
         assertThat(call("GET", "/inventory/items/" + id, null).status()).isEqualTo(404);
         ok("DELETE", "/inventory/places/" + shelf, null);

@@ -415,7 +415,7 @@ struct DiaryView: View {
             .swipeActions(edge: .leading) {
                 if !diary.completed {
                     if entry.planned == true && !Days.isAhead(diary.day) {
-                        Button { Task { await change { _ = try await model.api.eatEntry(entry.id) } } } label: {
+                        Button { Task { await change { model.logged([try await model.api.eatEntry(entry.id)]) } } } label: {
                             Label("Eaten", systemImage: "checkmark")
                         }
                         .tint(.green)
@@ -842,7 +842,7 @@ struct DiaryView: View {
     private func copy(_ ids: [String], day: String?, group: String, planned: Bool = false) async {
         guard let diary else { return }
         let copy = EntryCopy(entries: ids, day: day ?? diary.day, mealGroup: group, planned: planned ? true : nil)
-        await change { _ = try await model.api.copyEntries(copy) }
+        await change { model.logged(try await model.api.copyEntries(copy)) }
     }
 
     private func remove(_ entry: DiaryEntry) async {
@@ -1247,7 +1247,7 @@ struct CopyEntriesView: View {
                     AsyncButton("Copy") {
                         let copy = EntryCopy(entries: entries, day: Days.local(date), mealGroup: group,
                                              planned: planned ? true : nil)
-                        if await model.attempt({ _ = try await model.api.copyEntries(copy) }) {
+                        if await model.attempt({ model.logged(try await model.api.copyEntries(copy)) }) {
                             dismiss()
                             copied()
                         }
@@ -1650,7 +1650,7 @@ struct EntryEditView: View {
 
     private func copyToToday(_ today: String, group: String, planned: Bool = false) async {
         let copy = EntryCopy(entries: [entry.id], day: today, mealGroup: group, planned: planned ? true : nil)
-        if await model.attempt({ _ = try await model.api.copyEntries(copy) }) { dismiss() }
+        if await model.attempt({ model.logged(try await model.api.copyEntries(copy)) }) { dismiss() }
     }
 
     private func save() async {
@@ -1658,7 +1658,7 @@ struct EntryEditView: View {
         let change = EntryChange(amount: amount, portion: portion ?? "", time: time.isEmpty ? "" : time, mealGroup: group,
                                  planned: planned)
         let switched = fromStock == (entry.notFromStock == true)
-        if await model.attempt({ _ = try await model.api.changeEntry(entry.id, change) }) {
+        if await model.attempt({ model.logged([try await model.api.changeEntry(entry.id, change)]) }) {
             if switched { await model.attempt { _ = try await model.api.setFromStock(entry.id, fromStock) } }
             model.inventoryChanged()
             Drafts.remove(draftKey)

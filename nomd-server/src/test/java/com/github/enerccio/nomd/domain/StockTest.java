@@ -323,6 +323,51 @@ class StockTest extends NomdTestBase {
     }
 
     @Test
+    void ranOutEmptiesEveryLotAsACorrectionAndCanBeTakenBack() throws Exception {
+        login();
+        Food udon = udon();
+        Lot shelf = packages(udon, 2, today().plusDays(5));
+        Lot freezer = stockService.add(StockService.NewLot.of(udon, null, 3.0, 200.0).at(place(StoragePlace.FREEZER)));
+        assertThat(stockService.usedUp(10)).isEmpty();
+
+        assertThat(stockService.ranOut(shelf.item()).left()).isZero();
+        assertThat(stockService.ofFood(udon)).isEmpty();
+        assertThat(stockService.stock()).isEmpty();
+        assertThat(stockService.thrownAway(today(), today())).isEmpty();
+        // still there to be bought again, once
+        assertThat(stockService.usedUp(10)).singleElement()
+                .satisfies(lot -> assertThat(lot.item().getFood().getId()).isEqualTo(udon.getId()));
+
+        assertThat(stockService.undoRanOut(shelf.item()).left()).isEqualTo(2);
+        assertThat(left(freezer)).isEqualTo(3);
+        assertThat(stockService.usedUp(10)).isEmpty();
+    }
+
+    @Test
+    void aStapleThatRanOutIsOutAndGetsItsLevelBack() throws Exception {
+        login();
+        Food udon = udon();
+        Lot staple = stockService.add(StockService.NewLot.of(udon, StockUnit.STAPLE, null, null)
+                .at(place(StoragePlace.ROOM)));
+        stockService.setLevel(staple.item(), StapleLevel.LOW);
+        assertThat(stockService.ranOut(staple.item()).item().getLevel()).isEqualTo(StapleLevel.OUT);
+        assertThat(stockService.usedUp(10)).hasSize(1);
+        assertThat(stockService.undoRanOut(staple.item()).item().getLevel()).isEqualTo(StapleLevel.LOW);
+        assertThat(stockService.usedUp(10)).isEmpty();
+    }
+
+    @Test
+    void theLastOneIsTold() throws Exception {
+        login();
+        Food udon = udon();
+        packages(udon, 2, null);
+        assertThat(stockService.tookLast(List.of(diaryService.add(today(), udon, 200, null, null, null)))).isEmpty();
+        assertThat(stockService.tookLast(List.of(diaryService.add(today(), udon, 500, null, null, null)))).hasSize(1);
+        // nothing at home, nothing told
+        assertThat(stockService.tookLast(List.of(diaryService.add(today(), udon, 200, null, null, null)))).isEmpty();
+    }
+
+    @Test
     void datesFollowOpeningFreezingAndThePlace() throws Exception {
         login();
         Food udon = udon();

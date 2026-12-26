@@ -214,6 +214,23 @@ public interface StockService extends ExtendableService<StockItem, StockItemRepo
      */
     Lot throwAway(StockItem item, Double amount) throws Exception;
 
+    /**
+     * The user says the food ran out: every lot of it at home is emptied (a staple is out). A correction, not food thrown
+     * away. A lot without a food is emptied alone.
+     *
+     * @return the lot, empty now
+     */
+    Lot ranOut(StockItem item) throws Exception;
+
+    /** The food of the lot did not run out after all: takes back the last {@link #ranOut} of the lot, with its other lots. */
+    Lot undoRanOut(StockItem item) throws Exception;
+
+    /** The foods the user had and has no more, the latest lot of each, the latest bought first. */
+    List<Lot> usedUp(int limit) throws Exception;
+
+    /** Of entries just logged, those that took the last there was of their food. */
+    List<DiaryEntry> tookLast(Collection<DiaryEntry> logged) throws Exception;
+
     /** Takes back the last throwing away of the lot. */
     Lot undoThrowAway(StockItem item) throws Exception;
 

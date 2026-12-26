@@ -15,6 +15,7 @@ import com.github.enerccio.nomd.domain.collections.Nutrient;
 import com.github.enerccio.nomd.domain.model.Amounts;
 import com.github.enerccio.nomd.domain.model.Portion;
 import com.github.enerccio.nomd.domain.model.impl.DiaryEntry;
+import com.github.enerccio.nomd.ui.workspace.inventory.StockNotices;
 import java.util.Set;
 import com.github.enerccio.nomd.domain.service.BatchService;
 import com.github.enerccio.nomd.domain.model.impl.Cookware;
@@ -784,6 +785,7 @@ public class DiaryEntryDialog extends Dialog {
             locals = {@APILocals(name = "portion", type = String.class),
                     @APILocals(name = "timeText", type = String.class),
                     @APILocals(name = "e", type = IllegalArgumentException.class),
+                    @APILocals(name = "changed", type = DiaryEntry.class),
                     @APILocals(name = "e", type = DiaryEntryService.DayCompletedException.class),
                     @APILocals(name = "e", type = Exception.class)})
     private void save() {
@@ -808,12 +810,16 @@ public class DiaryEntryDialog extends Dialog {
                     return;
                 }
             } else if (entry == null) {
-                diaryService.add(day, food, amount.getValue(), portion, pickedGroup(), timeText, MatchMethod.MANUAL,
-                        planned.getValue(), fromStock.getValue());
+                StockNotices.last(loc, stockService, List.of(diaryService.add(day, food, amount.getValue(), portion,
+                        pickedGroup(), timeText, MatchMethod.MANUAL, planned.getValue(), fromStock.getValue())));
             } else {
-                diaryService.change(entry, amount.getValue(), portion, timeText, planned.getValue());
+                boolean eaten = entry.isPlanned() && !planned.getValue();
+                DiaryEntry changed = diaryService.change(entry, amount.getValue(), portion, timeText, planned.getValue());
                 if (fromStock.isVisible() && fromStock.getValue() == entry.isNotFromStock()) {
                     stockService.setFromStock(entry, fromStock.getValue());
+                }
+                if (eaten) {
+                    StockNotices.last(loc, stockService, List.of(changed));
                 }
             }
             close();

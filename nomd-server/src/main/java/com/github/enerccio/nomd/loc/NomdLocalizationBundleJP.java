@@ -498,6 +498,8 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_UNDO, "元に戻す");
         setValue(NM_L.LABEL_CONFIRM_PRODUCT, "確定");
         setValue(NM_L.LABEL_PUT_ALL_AWAY, "場所が決まったものを全部片づける");
+        setValue(NM_L.LABEL_RAN_OUT, "なくなった");
+        setValue(NM_L.LABEL_USED_UP, "使い切ったもの");
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "アンインストール済み");
         setValue(NM_L.ENUM_BUNDLE_STATE_INSTALLED, "インストール済み");
         setValue(NM_L.ENUM_BUNDLE_STATE_RESOLVED, "解決済み");
@@ -1303,6 +1305,7 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_NAME_OR_BARCODE, "名前またはバーコード");
         setValue(NM_L.MSG_PHOTOS_OF_PRODUCT_HINT, "どのデータベースにもない場合は、表面・栄養成分表・日付の写真を言語モデルが読み取ります。内容は確認して確定します。");
         setValue(NM_L.MSG_STORED_RECIPE, "保存中のレシピ");
+        setValue(NM_L.MSG_LAST_ONE, "%s：これで最後です。");
         setValue(NM_L.DESC_USERNAME, "あなたの名前：アカウントの氏名。ない場合はログイン名。");
         setValue(NM_L.DESC_LANGUAGE, "インターフェースの言語。回答に使う言語です。");
         setValue(NM_L.DESC_TODAY, "今日の日付。");

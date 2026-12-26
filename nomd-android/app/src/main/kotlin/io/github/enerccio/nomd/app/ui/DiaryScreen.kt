@@ -234,7 +234,7 @@ private class Diary(val model: AppModel, private val scope: CoroutineScope) {
 
     /** Copies entries into a group of a day (this one when none), at its end. */
     fun copy(ids: List<String>, day: String?, group: String, planned: Boolean = false) = shown?.let { shown ->
-        change { model.api.copyEntries(EntryCopy(ids, day ?: shown.day, group, true.takeIf { planned })) }
+        change { model.logged(model.api.copyEntries(EntryCopy(ids, day ?: shown.day, group, true.takeIf { planned }))) }
     }
 
     // ---- the meals
@@ -640,7 +640,7 @@ private fun EntryRow(diary: Diary, day: DiaryDay, entry: DiaryEntry, group: Stri
         MenuButton({
             buildList {
                 if (!day.completed) {
-                    if (entry.planned == true && !Days.isAhead(day.day)) add(MenuItem(eaten, Icons.Filled.Check) { diary.change { api.eatEntry(entry.id) } })
+                    if (entry.planned == true && !Days.isAhead(day.day)) add(MenuItem(eaten, Icons.Filled.Check) { diary.change { diary.model.logged(api.eatEntry(entry.id)) } })
                     add(MenuItem(copy, Icons.Outlined.ContentCopy) { diary.sheet = DiarySheet.Copy(listOf(entry.id), group) })
                     add(MenuItem(move, Icons.Outlined.SwapVert) { diary.moving = listOf(entry.id) to group })
                     if (inBundle) add(MenuItem(ungroup, Icons.Outlined.LayersClear) { diary.change { api.unbundleEntries(day.day, EntryUnbundle(listOf(entry.id))) } })

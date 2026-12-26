@@ -492,6 +492,7 @@
     <string name="protein">단백질</string>
     <string name="put_away">정리하기</string>
     <string name="put_away_all_with_a_place">장소가 있는 것 모두 정리</string>
+    <string name="ran_out">다 떨어짐</string>
     <string name="raw_weight">생 중량</string>
     <string name="read_a_report">보고서 읽기</string>
     <string name="read_dates_from_photos">사진에서 날짜 읽기</string>
@@ -625,6 +626,7 @@
     <string name="text_private">비공개</string>
     <string name="text_when">시점</string>
     <string name="that_is_not_the_pairing_code_of_a_nomd_server">nomd 서버의 페어링 코드가 아닙니다.</string>
+    <string name="that_was_the_last_one">%1$s: 마지막이었습니다.</string>
     <string name="the_automatic_limit_needs_the_weight_the">자동 한도를 계산하려면 체중, 목표 체중, 주간 변화량이 필요합니다.</string>
     <string name="the_carbohydrates_are_a_european_labels">탄수화물이 유럽식 표시(식이섬유 제외) 값이고 식이섬유를 모르므로 총량보다 식이섬유만큼 적습니다. 식이섬유를 입력하면 더해집니다.</string>
     <string name="the_cheat_meal_of_is_within_7_days_of_this">%1$s의 치팅밀이 이 날로부터 7일 이내에 있습니다. 한 번에 하나만 가능합니다.</string>
@@ -693,6 +695,7 @@
     <string name="use">사용</string>
     <string name="use_by">소비 기한 %1$s</string>
     <string name="use_by_2">소비기한</string>
+    <string name="used_up">다 쓴 식품</string>
     <string name="value">값</string>
     <string name="values">값</string>
     <string name="values_and_details">값과 세부 정보</string>

@@ -10,6 +10,7 @@ import kotlinx.serialization.Serializable
  * A change of a lot: what was added is above 0, what left it below.
  * @property amount In the lot's unit.
  * @property entry The id of the diary entry that took it.
+ * @property ranOut Whether the user said by it that the food ran out.
  */
 @Serializable
 public data class StockMove(
@@ -17,4 +18,5 @@ public data class StockMove(
     val amount: Double,
     val day: String,
     val entry: String? = null,
+    val ranOut: Boolean? = null,
 )
