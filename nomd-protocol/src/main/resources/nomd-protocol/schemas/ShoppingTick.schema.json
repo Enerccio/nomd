@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/ShoppingTick.schema.json",
+  "title": "ShoppingTick",
+  "description": "A row of the shopping list ticked, or the tick taken back. What the phone knows of the row goes with it, in case the list has the row no more.",
+  "type": "object",
+  "required": [
+    "key"
+  ],
+  "properties": {
+    "key": {
+      "type": "string",
+      "description": "The phone's key of it: the same key again does nothing."
+    },
+    "ticked": {
+      "type": "boolean",
+      "description": "false: the tick is taken back; none: ticked."
+    },
+    "of": {
+      "type": "string",
+      "description": "Of a tick taken back: the key of the tick, which does nothing should it come later."
+    },
+    "trip": {
+      "type": "string",
+      "description": "The trip's id; none: the one that goes on, begun when there is none."
+    },
+    "scan": {
+      "type": "string",
+      "description": "The key of a scan, or the id of a lot, in the basket that it is; none: loose goods, put into the basket by it."
+    },
+    "remember": {
+      "type": "boolean",
+      "description": "What was scanned stands for the row's food from now on."
+    },
+    "food": {
+      "type": "string",
+      "description": "The id of the row's food."
+    },
+    "name": {
+      "type": "string",
+      "description": "The row's words."
+    },
+    "unit": {
+      "$ref": "StockUnit.schema.json"
+    },
+    "amount": {
+      "type": "number"
+    },
+    "size": {
+      "type": "number"
+    },
+    "notFood": {
+      "type": "boolean"
+    }
+  }
+}

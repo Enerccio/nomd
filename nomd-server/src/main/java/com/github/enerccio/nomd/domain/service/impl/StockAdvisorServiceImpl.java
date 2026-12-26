@@ -16,7 +16,9 @@ import com.github.enerccio.nomd.domain.model.ShopTexts;
 import com.github.enerccio.nomd.domain.model.StockProposal;
 import com.github.enerccio.nomd.domain.model.impl.Batch;
 import com.github.enerccio.nomd.domain.model.impl.Food;
+import com.github.enerccio.nomd.domain.model.impl.PlannedRecipe;
 import com.github.enerccio.nomd.domain.model.impl.RecipeIngredient;
+import com.github.enerccio.nomd.domain.model.impl.ShoppingItem;
 import com.github.enerccio.nomd.domain.model.impl.StockItem;
 import com.github.enerccio.nomd.domain.model.impl.StockPlace;
 import com.github.enerccio.nomd.domain.model.Portion;
@@ -25,6 +27,10 @@ import com.github.enerccio.nomd.domain.service.CookingService;
 import com.github.enerccio.nomd.domain.service.DiaryAssistantService;
 import com.github.enerccio.nomd.domain.service.FoodDescriptionService;
 import com.github.enerccio.nomd.domain.service.FoodService;
+import com.github.enerccio.nomd.domain.service.RecipePlanService;
+import com.github.enerccio.nomd.domain.service.RecipePlanService.Held;
+import com.github.enerccio.nomd.domain.service.RecipePlanService.Reservation;
+import com.github.enerccio.nomd.domain.service.ShoppingListService;
 import com.github.enerccio.nomd.domain.service.StockAdvisorService;
 import com.github.enerccio.nomd.domain.service.StockLinkService;
 import com.github.enerccio.nomd.domain.service.StockPlaceService;
@@ -41,6 +47,7 @@ import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -80,6 +87,15 @@ public class StockAdvisorServiceImpl implements StockAdvisorService {
     @Autowired
     @Lazy
     private CookingService cookingService;
+
+    // the plans are reckoned with what a recipe takes, too
+    @Autowired
+    @Lazy
+    private RecipePlanService planService;
+
+    @Autowired
+    @Lazy
+    private ShoppingListService listService;
 
     @Autowired
     private FoodDescriptionService foodDescriptionService;
@@ -202,7 +218,18 @@ public class StockAdvisorServiceImpl implements StockAdvisorService {
         } + until;
     }
 
-    private String line(Lot lot, boolean values) throws Exception {
+    /** "Steaks (to cook, 2026-12-28)", "Yogurt (to eat, 2026-12-28)". */
+    private static String plannedFor(Held held) {
+        return held.food().getName() + (held.planned() != null ? " (to cook, " : " (to eat, ")
+                + (held.day() == null ? "some day" : held.day()) + ")";
+    }
+
+    private static String reserved(StockItem item, List<Reservation> reservations) {
+        return String.join(", ", reservations.stream().map(one -> amount(item, one.amount()) + " for "
+                + plannedFor(one.by())).toList());
+    }
+
+    private String line(Lot lot, boolean values, Map<String, List<Reservation>> reservations) throws Exception {
         StockItem item = lot.item();
         StringBuilder text = new StringBuilder("- #").append(item.getId()).append(' ').append(name(item)).append(": ")
                 .append(amount(item, lot.left())).append("; ").append(place(item.getPlace()));
@@ -215,6 +242,10 @@ public class StockAdvisorServiceImpl implements StockAdvisorService {
         }
         if (item.getFrozenOn() != null) {
             text.append("; frozen ").append(item.getFrozenOn());
+        }
+        List<Reservation> held = reservations.get(item.getUuid());
+        if (held != null) {
+            text.append("; planned: ").append(reserved(item, held));
         }
         if (values && item.getFood() != null) {
             text.append("; ").append(values(item.getFood()));
@@ -271,6 +302,7 @@ public class StockAdvisorServiceImpl implements StockAdvisorService {
         }
         LocalDate today = stockService.today();
         LocalDate soon = day.plusDays(stockService.warnDays());
+        Map<String, List<Reservation>> reservations = planService.reservations();
         StringBuilder spoiled = new StringBuilder();
         StringBuilder past = new StringBuilder();
         StringBuilder ends = new StringBuilder();
@@ -291,7 +323,8 @@ public class StockAdvisorServiceImpl implements StockAdvisorService {
             }
             shown++;
             (item.isSpoiled(day) ? spoiled : item.isStaple() ? staples : item.isPast(day) ? past
-                    : until != null && !until.isAfter(soon) ? ends : rest).append(line(lot, values && !item.isSpoiled(day)));
+                    : until != null && !until.isAfter(soon) ? ends : rest).append(line(lot, values && !item.isSpoiled(day),
+                            reservations));
         }
         StringBuilder leftovers = new StringBuilder();
         if (part != Part.WAITING) {
@@ -316,6 +349,10 @@ public class StockAdvisorServiceImpl implements StockAdvisorService {
             text.append(", as it will be on ").append(day);
         }
         text.append(". What ends soonest is first.\n");
+        if (!reservations.isEmpty()) {
+            text.append("Food marked as planned is spoken for by what the user wants to cook or eat: it can be used for "
+                    + "something else, but say that it is planned.\n");
+        }
         section(text, "Cooked recipes stored (leftovers)", leftovers);
         section(text, "Ends within " + stockService.warnDays() + " days", ends);
         section(text, "Past its best before: mostly still good, say so", past);
@@ -412,9 +449,18 @@ public class StockAdvisorServiceImpl implements StockAdvisorService {
     }
 
     private AtHome atHome(LocalDate day) throws Exception {
+        return atHome(day, Map.of());
+    }
+
+    private AtHome atHome(LocalDate day, Map<String, Double> held) throws Exception {
         AtHome home = new AtHome(new HashMap<>(), new ArrayList<>(), new HashMap<>());
-        for (Lot lot : stockService.stock().stream().sorted(StockService.TAKING).toList()) {
-            StockItem item = lot.item();
+        for (Lot whole : stockService.stock().stream().sorted(StockService.TAKING).toList()) {
+            StockItem item = whole.item();
+            Double gone = item.isStaple() ? null : held.get(item.getUuid());
+            Lot lot = gone == null ? whole : new Lot(item, Math.max(0, whole.left() - gone));
+            if (gone != null && lot.left() < StockService.NOTHING) {
+                continue;
+            }
             if (item.getBoughtOn() != null && item.getBoughtOn().isAfter(day)) {
                 continue;
             }
@@ -475,6 +521,7 @@ public class StockAdvisorServiceImpl implements StockAdvisorService {
         }
         Map<String, List<Food>> standIns = linkService.standIns();
         Map<Long, Stored> leftovers = leftoversByRecipe(day);
+        Map<String, List<Reservation>> reservations = planService.reservations();
         List<Food> recipes = foodService.searchOwn(new FoodService.OwnSearch(null, EnumSet.of(FoodKind.RECIPE), null, null,
                 null, null, null, null, false, false, false, Integer.MAX_VALUE));
         List<RecipeMatch> matches = new ArrayList<>();
@@ -490,7 +537,8 @@ public class StockAdvisorServiceImpl implements StockAdvisorService {
             for (Need need : needs.values()) {
                 ingredients.add(ingredient(need, home, standIns));
             }
-            RecipeMatch match = match(recipe, ingredients, leftovers.containsKey(recipe.getId()));
+            RecipeMatch match = match(recipe, ingredients, leftovers.containsKey(recipe.getId()), held(recipe, ingredients,
+                    reservations));
             if (match != null) {
                 matches.add(match);
             }
@@ -511,12 +559,21 @@ public class StockAdvisorServiceImpl implements StockAdvisorService {
     @Override
     @NoTx
     public List<Ingredient> ingredients(List<Share> recipes, LocalDate day) throws Exception {
+        return ingredients(recipes, day, Map.of());
+    }
+
+    @Override
+    @NoTx
+    public List<Ingredient> ingredients(List<Share> recipes, LocalDate day, Map<String, Double> held) throws Exception {
         Map<String, Need> needs = new LinkedHashMap<>();
         Map<Long, Stored> leftovers = leftoversByRecipe(day);
+        leftovers.replaceAll((recipe, one) -> one.left() == null ? one : new Stored(one.batch(),
+                Math.max(0, one.left() - held.getOrDefault(one.batch().getUuid(), 0.0))));
+        leftovers.values().removeIf(one -> one.left() != null && one.left() < 1);
         for (Share one : recipes) {
             collect(one.recipe(), one.share(), needs, leftovers, 0);
         }
-        AtHome home = atHome(day);
+        AtHome home = atHome(day, held);
         Map<String, List<Food>> standIns = linkService.standIns();
         List<Ingredient> ingredients = new ArrayList<>();
         for (Need need : needs.values()) {
@@ -633,8 +690,30 @@ public class StockAdvisorServiceImpl implements StockAdvisorService {
                 || food.getTranslatedNames().values().stream().anyMatch(other -> hasWords(other, ShopTexts.text(name)));
     }
 
+    /** The other plans that need the same food, where there is not enough for both. */
+    private static List<Held> held(Food recipe, List<Ingredient> ingredients, Map<String, List<Reservation>> reservations) {
+        Set<Held> held = new LinkedHashSet<>();
+        for (Ingredient one : ingredients) {
+            Set<Held> others = new LinkedHashSet<>();
+            double reserved = 0;
+            for (Lot lot : one.lots()) {
+                Double measure = StockService.measureOfOne(lot.item());
+                for (Reservation by : reservations.getOrDefault(lot.item().getUuid(), List.of())) {
+                    if (by.by().planned() == null || !by.by().food().getId().equals(recipe.getId())) {
+                        reserved += measure == null ? 0 : by.amount() * measure;
+                        others.add(by.by());
+                    }
+                }
+            }
+            if (one.needed() != null && one.available() != null && one.available() - reserved < one.needed() * ENOUGH) {
+                held.addAll(others);
+            }
+        }
+        return List.copyOf(held);
+    }
+
     /** The recipe with how much of it there is, {@code null} when nothing is. */
-    private static RecipeMatch match(Food recipe, List<Ingredient> ingredients, boolean stored) {
+    private static RecipeMatch match(Food recipe, List<Ingredient> ingredients, boolean stored, List<Held> held) {
         double count = 0;
         double weight = 0;
         double weighed = 0;
@@ -659,7 +738,7 @@ public class StockAdvisorServiceImpl implements StockAdvisorService {
         }
         double byCount = count / ingredients.size();
         return new RecipeMatch(recipe, List.copyOf(ingredients), weight <= 0 ? byCount : (byCount + weighed / weight) / 2,
-                until, stored);
+                until, stored, held);
     }
 
     private static LocalDate sooner(LocalDate one, LocalDate other) {
@@ -687,6 +766,10 @@ public class StockAdvisorServiceImpl implements StockAdvisorService {
                     .map(one -> one.standsFor().getName() + " for " + one.food().getName()).toList();
             if (!standIns.isEmpty()) {
                 text.append("; as the user said, ").append(String.join(", ", standIns));
+            }
+            if (!match.held().isEmpty()) {
+                text.append("; takes food that is planned for ").append(String.join(", ",
+                        match.held().stream().map(StockAdvisorServiceImpl::plannedFor).distinct().toList()));
             }
             append(text, "; partly: ", match, Have.PARTLY);
             append(text, "; missing: ", match, Have.MISSING);
@@ -845,24 +928,131 @@ public class StockAdvisorServiceImpl implements StockAdvisorService {
                 kindOf(day, dateKind), null, Boolean.TRUE.equals(frozen) && target.getKind() == StoragePlace.FREEZER);
     }
 
+    /** The key of the recipe's portion of the name or key, {@code null} for the whole recipe. */
+    private String portionOf(Food recipe, String portion) {
+        if (isBlank(portion)) {
+            return null;
+        }
+        List<Portion> portions = cookingService.portions(recipe);
+        return portions.stream().filter(one -> portion.strip().equals(one.key())
+                || portion.strip().equalsIgnoreCase(one.name())).map(Portion::key).findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("the recipe has no portion \"" + portion
+                        + "\" of a known size; it has: " + String.join(", ", portions.stream().map(Portion::name).toList())
+                        + ". Leave the portion out for the whole recipe"));
+    }
+
     @Override
     @NoTx
     public StockProposal proposeCooked(Food recipe, Double amount, String portion, Boolean store) throws Exception {
         if (recipe == null || !recipe.isRecipe() || recipe.isShared()) {
             throw new IllegalArgumentException("only the user's own recipes are cooked: give a recipe's food id");
         }
-        String key = null;
-        if (!isBlank(portion)) {
-            key = cookingService.portions(recipe).stream().filter(one -> portion.strip().equals(one.key())
-                    || portion.strip().equalsIgnoreCase(one.name())).map(Portion::key).findFirst().orElse(null);
-            if (key == null) {
-                throw new IllegalArgumentException("the recipe has no portion \"" + portion + "\" of a known size; it has: "
-                        + String.join(", ", cookingService.portions(recipe).stream().map(Portion::name).toList())
-                        + ". Leave the portion out for the whole recipe");
-            }
-        }
+        String key = portionOf(recipe, portion);
         double share = cookingService.share(recipe, amount, key);
         return StockProposal.cooked(recipe, share, Boolean.TRUE.equals(store), cookingService.plan(recipe, share, null));
+    }
+
+    @Override
+    @NoTx
+    public StockProposal proposeBuy(Food food, String name, Double amount, String unit, Double size) throws Exception {
+        if (food == null && isBlank(name)) {
+            throw new IllegalArgumentException("give the food's id, or a name when no food fits");
+        }
+        if (food != null && food.isRecipe()) {
+            throw new IllegalArgumentException("a recipe is not bought: plan it with plan_recipe, and what it lacks is on the "
+                    + "shopping list");
+        }
+        StockUnit counted = unitOf(unit);
+        if (counted == StockUnit.STAPLE) {
+            counted = null;
+        }
+        return StockProposal.buy(food, food == null ? name.strip() : null, counted, checked(amount), checked(size));
+    }
+
+    @Override
+    @NoTx
+    public StockProposal proposePlan(Food recipe, Double amount, String portion, String day, Boolean shopping)
+            throws Exception {
+        if (recipe == null || !recipe.isRecipe() || recipe.isShared()) {
+            throw new IllegalArgumentException("only the user's own recipes are planned: give a recipe's food id");
+        }
+        double share = cookingService.share(recipe, amount, portionOf(recipe, portion));
+        LocalDate on = null;
+        if (!isBlank(day)) {
+            try {
+                on = LocalDate.parse(day.strip());
+            } catch (DateTimeParseException e) {
+                throw new IllegalArgumentException("the day is YYYY-MM-DD, not " + day);
+            }
+            LocalDate today = stockService.today();
+            if (on.isBefore(today) || on.isAfter(today.plusDays(RecipePlanService.MAX_AHEAD))) {
+                throw new IllegalArgumentException(on + " is over or too far ahead: today is " + today);
+            }
+        }
+        Map<String, Double> held = new HashMap<>();
+        planService.reservations().forEach((lot, by) -> held.put(lot, by.stream().mapToDouble(Reservation::amount).sum()));
+        return StockProposal.planned(recipe, share, on, !Boolean.FALSE.equals(shopping),
+                cookingService.plan(recipe, share, on, held));
+    }
+
+    /** "2 × 500 g", "300 g", "6 pieces"; empty without an amount. */
+    private static String amount(Food food, StockUnit unit, Double amount, Double size) {
+        if (amount == null) {
+            return "";
+        }
+        StockItem item = new StockItem();
+        item.setFood(food);
+        item.setUnit(unit == null ? StockUnit.PACKAGE : unit);
+        item.setSize(size);
+        return amount(item, amount);
+    }
+
+    @Override
+    @NoTx
+    public String shoppingText() throws Exception {
+        StringBuilder toBuy = new StringBuilder();
+        StringBuilder ticked = new StringBuilder();
+        for (ShoppingListService.Row row : listService.rows()) {
+            ShoppingItem item = row.item();
+            String amount = amount(item.getFood(), item.getUnit(), item.getAmount(), item.getSize());
+            StringBuilder line = new StringBuilder("- ").append(item.getFood() == null ? item.getText() : name(item.getFood()));
+            if (!amount.isEmpty()) {
+                line.append(": ").append(amount);
+            }
+            if (!row.plans().isEmpty()) {
+                line.append("; for ").append(String.join(", ", row.plans().stream()
+                        .map(planned -> planned.getRecipe().getName()).toList()));
+            }
+            (row.isTicked() ? ticked : toBuy).append(line).append('\n');
+        }
+        StringBuilder planned = new StringBuilder();
+        LocalDate today = stockService.today();
+        for (Held one : planService.held()) {
+            if (one.planned() != null) {
+                planned.append(planned(one.planned())).append(planText(one.plan())).append('\n');
+            }
+        }
+        for (PlannedRecipe one : planService.open()) {
+            if (one.isPast(today)) {
+                planned.append(planned(one)).append("; its day is over and it was not marked as cooked: it reserves nothing\n");
+            }
+        }
+        StringBuilder offers = new StringBuilder();
+        for (ShoppingListService.Offer offer : listService.offers(USED_UP)) {
+            offers.append("- ").append(name(offer.item())).append(offer.low() ? "; running low\n" : "\n");
+        }
+        StringBuilder text = new StringBuilder(toBuy.isEmpty() ? "Nothing is to be bought: the shopping list is empty.\n"
+                : "The shopping list. What planned recipes lack is on it by itself.\n");
+        section(text, "To buy", toBuy);
+        section(text, "In the basket already", ticked);
+        section(text, "Recipes planned to cook", planned);
+        section(text, "Ran out or runs low, not on the list", offers);
+        return text.toString().strip();
+    }
+
+    private String planned(PlannedRecipe one) throws Exception {
+        return "- " + (one.getDay() == null ? "some day" : one.getDay()) + ": " + name(one.getRecipe()) + ", "
+                + num(planService.share(one)) + " × the whole recipe";
     }
 
     /** What cooking takes and lacks, for the model. */
@@ -884,14 +1074,14 @@ public class StockAdvisorServiceImpl implements StockAdvisorService {
             }
         }
         return "; takes " + (takes.isEmpty() ? "nothing" : String.join(", ", takes))
-                + (lacks.isEmpty() ? "" : "; was not there: " + String.join(", ", lacks));
+                + (lacks.isEmpty() ? "" : "; not there: " + String.join(", ", lacks));
     }
 
     @Override
     @NoTx
     public String proposalText(StockProposal proposal) throws Exception {
         StockItem item = proposal.item();
-        String date = proposal.until() == null ? "" : ", " + switch (proposal.dateKind()) {
+        String date = proposal.until() == null || proposal.dateKind() == null ? "" : ", " + switch (proposal.dateKind()) {
             case USE_BY -> "use by ";
             case BEST_BEFORE -> "best before ";
             case ESTIMATED -> "estimated good until ";
@@ -911,6 +1101,13 @@ public class StockAdvisorServiceImpl implements StockAdvisorService {
             case COOK -> "cooked " + name(proposal.food()) + ", " + num(proposal.amount()) + " × the whole recipe"
                     + (proposal.plan() == null ? "" : planText(proposal.plan()))
                     + (proposal.store() ? "; what was cooked is stored" : "");
+            case BUY -> "put on the shopping list: " + (proposal.food() == null ? proposal.name() : name(proposal.food()))
+                    + (proposal.amount() == null ? "" : ", " + amount(proposal.food(), proposal.unit(), proposal.amount(),
+                    proposal.size()));
+            case PLAN -> "plan to cook " + name(proposal.food()) + (proposal.until() == null ? " some day"
+                    : " on " + proposal.until()) + ", " + num(proposal.amount()) + " × the whole recipe"
+                    + (proposal.plan() == null ? "" : planText(proposal.plan()))
+                    + (proposal.store() ? "; what is missing goes on the shopping list" : "");
             case MOVE -> "move " + some + " of #" + item.getId() + " " + item.getLabel() + " to "
                     + proposal.place().getName() + (proposal.frozen() ? ", frozen now" : "") + date;
         };
@@ -928,6 +1125,15 @@ public class StockAdvisorServiceImpl implements StockAdvisorService {
                 }
                 continue;
             }
+            if (one.kind() == StockProposalKind.BUY) {
+                listService.add(new ShoppingListService.NewItem(one.food(), one.name(), one.unit(), one.amount(), one.size(),
+                        null, null, null));
+                continue;
+            }
+            if (one.kind() == StockProposalKind.PLAN) {
+                planService.plan(one.food(), new RecipePlanService.Wish(one.amount(), null, one.until(), one.store()), null);
+                continue;
+            }
             done.add(switch (one.kind()) {
                 case ADD -> stockService.add(new StockService.NewLot(one.food(), one.name(), null, one.unit(), one.amount(),
                         one.size(), null, one.place(), one.until(), one.dateKind(), null, null, null, null, null, null, null,
@@ -939,7 +1145,7 @@ public class StockAdvisorServiceImpl implements StockAdvisorService {
                             : stockService.lot(one.item().getUuid()).left());
                 };
                 case MOVE -> move(one);
-                case COOK -> throw new IllegalStateException();
+                case COOK, BUY, PLAN -> throw new IllegalStateException();
             });
         }
         return done;

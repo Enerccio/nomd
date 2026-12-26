@@ -533,6 +533,18 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_NOT_ENOUGH, "부족");
         setValue(NM_L.LABEL_REMEMBER, "기억하기");
         setValue(NM_L.LABEL_PROPOSED_CHANGES, "재고 변경 제안");
+        setValue(NM_L.LABEL_SHOPPING_LIST, "장보기 목록");
+        setValue(NM_L.LABEL_PLAN_COOKING, "요리 계획하기");
+        setValue(NM_L.LABEL_TO_COOK, "요리할 것");
+        setValue(NM_L.LABEL_SOME_DAY, "날짜 미정");
+        setValue(NM_L.LABEL_TO_BUY, "살 것");
+        setValue(NM_L.LABEL_IN_BASKET, "장바구니에 있음");
+        setValue(NM_L.LABEL_RAN_OUT_OR_LOW, "떨어졌거나 얼마 안 남음");
+        setValue(NM_L.LABEL_RUNS_LOW, "얼마 안 남음");
+        setValue(NM_L.LABEL_PRINT, "인쇄");
+        setValue(NM_L.LABEL_FOOD_OR_WORDS, "식품 또는 글");
+        setValue(NM_L.LABEL_WHICH_IN_BASKET, "장바구니의 이것임");
+        setValue(NM_L.LABEL_CANCEL_PLAN, "계획 취소");
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "설치 제거됨");
         setValue(NM_L.ENUM_BUNDLE_STATE_INSTALLED, "설치됨");
         setValue(NM_L.ENUM_BUNDLE_STATE_RESOLVED, "해결됨");
@@ -896,6 +908,8 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.ENUM_RECEIPT_EFFECT_ADDS_REST, "스캔이 적어 나머지를 추가");
         setValue(NM_L.ENUM_RECEIPT_EFFECT_FEWER, "결제보다 많이 스캔함");
         setValue(NM_L.ENUM_RECEIPT_EFFECT_NOTHING, "제외됨");
+        setValue(NM_L.ENUM_DOMAIN_PLANNED_RECIPE, "계획한 레시피");
+        setValue(NM_L.ENUM_DOMAIN_SHOPPING_ITEM, "장보기 목록 항목");
 
         // --- ERROR ---
         setValue(NM_L.ERROR_EXTENSION_INSTALL_FAILED, "확장 기능을 불러오지 못했습니다: %s");
@@ -1422,6 +1436,19 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_COOKING_STORED, "요리한 것은 보관됩니다");
         setValue(NM_L.MSG_PROPOSAL_COOKED, "요리: %1$s, %2$s");
         setValue(NM_L.MSG_COOKED_HINT, "요리로 재고에서 줄어드는 것입니다. 다른 부분은 고치세요. 없는 것이 있어도 괜찮습니다.");
+        setValue(NM_L.MSG_PLAN_HINT, "요리할 계획인 레시피는 일기에 아무것도 더하지 않습니다. 먹을 양은 일기에 계획하거나 기록하세요. 필요한 집의 식품을 맡아 두지만 다른 데에도 쓸 수 있습니다.");
+        setValue(NM_L.MSG_MISSING_TO_LIST, "부족한 것은 장보기 목록에 넣기");
+        setValue(NM_L.MSG_COOKING_PLANNED, "요리를 계획했습니다.");
+        setValue(NM_L.MSG_NOT_COOKED_THEN, "날짜가 지났습니다. 옮길 때까지 아무것도 맡아 두지 않습니다");
+        setValue(NM_L.MSG_CANCEL_PLAN, "이 계획을 취소할까요? 맡아 둔 식품은 풀리고, 장보기 목록에 넣은 것은 빠집니다.");
+        setValue(NM_L.MSG_PROPOSAL_PLAN, "요리 계획: %1$s, %2$s");
+        setValue(NM_L.MSG_PROPOSAL_BUY, "장보기 목록: %s");
+        setValue(NM_L.MSG_RESERVED_TO_COOK, "%2$s 요리에 %1$s");
+        setValue(NM_L.MSG_RESERVED_TO_EAT, "먹을 계획 %1$s: %2$s");
+        setValue(NM_L.MSG_PLANNED_FOR, "계획됨: %s");
+        setValue(NM_L.MSG_SHOPPING_FOR, "%s에 쓸 것");
+        setValue(NM_L.MSG_SHOPPING_LIST_EMPTY, "살 것이 없습니다. 식품이나 글을 추가하거나 레시피를 계획하세요. 부족한 것이 여기에 들어옵니다.");
+        setValue(NM_L.MSG_NOT_FOOD_HINT, "표시해도 재고에 들어가지 않습니다");
         setValue(NM_L.DESC_USERNAME, "사용자의 이름: 계정의 전체 이름이며, 없으면 로그인 이름.");
         setValue(NM_L.DESC_LANGUAGE, "인터페이스 언어이자 답변에 사용할 언어.");
         setValue(NM_L.DESC_TODAY, "오늘 날짜.");

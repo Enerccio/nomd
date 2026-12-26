@@ -4,12 +4,14 @@
 
 import Foundation
 
-/// What a proposed change of the inventory does.
+/// What a proposed change does: food added, taken, moved, a recipe cooked, something for the shopping list, a recipe planned to be cooked.
 public enum StockProposalKind: Hashable, Sendable, RawRepresentable, Codable {
     case add
     case take
     case move
     case cook
+    case buy
+    case plan
     /// A value this version does not know: a newer server may send one (minor versions only add things).
     case unknown(String)
 
@@ -19,6 +21,8 @@ public enum StockProposalKind: Hashable, Sendable, RawRepresentable, Codable {
         case "take": self = .take
         case "move": self = .move
         case "cook": self = .cook
+        case "buy": self = .buy
+        case "plan": self = .plan
         default: self = .unknown(rawValue)
         }
     }
@@ -29,12 +33,14 @@ public enum StockProposalKind: Hashable, Sendable, RawRepresentable, Codable {
         case .take: return "take"
         case .move: return "move"
         case .cook: return "cook"
+        case .buy: return "buy"
+        case .plan: return "plan"
         case .unknown(let value): return value
         }
     }
 
     /// The values of this version.
-    public static let known: [StockProposalKind] = [.add, .take, .move, .cook]
+    public static let known: [StockProposalKind] = [.add, .take, .move, .cook, .buy, .plan]
 
     public init(from decoder: Decoder) throws {
         self.init(rawValue: try decoder.singleValueContainer().decode(String.self))

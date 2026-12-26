@@ -1,24 +1,29 @@
 package com.github.enerccio.nomd.api;
 
 import com.github.enerccio.llm.commons.loc.Localization;
-import com.github.enerccio.nomd.domain.model.StockProposal;
-import com.github.enerccio.nomd.domain.service.DiaryAssistantService;
-import com.github.enerccio.nomd.domain.collections.StockProposalKind;
-import com.github.enerccio.nomd.domain.model.impl.Cooking;
-import com.github.enerccio.nomd.domain.service.CookingService;
-import com.github.enerccio.nomd.domain.service.StockAdvisorService.Have;
-import com.github.enerccio.nomd.domain.service.StockAdvisorService.Ingredient;
-import com.github.enerccio.nomd.domain.service.StockAdvisorService.RecipeMatch;
-import com.github.enerccio.nomd.ui.workspace.inventory.StockTexts;
 import com.github.enerccio.nomd.domain.collections.Nutrient;
 import com.github.enerccio.nomd.domain.collections.ProductPhoto;
+import com.github.enerccio.nomd.domain.collections.StockProposalKind;
 import com.github.enerccio.nomd.domain.model.ProductDraft;
+import com.github.enerccio.nomd.domain.model.StockProposal;
+import com.github.enerccio.nomd.domain.model.impl.Cooking;
 import com.github.enerccio.nomd.domain.model.impl.Food;
+import com.github.enerccio.nomd.domain.model.impl.PlannedRecipe;
+import com.github.enerccio.nomd.domain.model.impl.ShoppingItem;
 import com.github.enerccio.nomd.domain.model.impl.ShoppingTrip;
 import com.github.enerccio.nomd.domain.model.impl.StockItem;
 import com.github.enerccio.nomd.domain.model.impl.StockPlace;
-import com.github.enerccio.nomd.domain.service.StockService;
+import com.github.enerccio.nomd.domain.service.CookingService;
+import com.github.enerccio.nomd.domain.service.DiaryAssistantService;
+import com.github.enerccio.nomd.domain.service.RecipePlanService.Reservation;
+import com.github.enerccio.nomd.domain.service.RecipePlanService;
+import com.github.enerccio.nomd.domain.service.ShoppingListService;
+import com.github.enerccio.nomd.domain.service.StockAdvisorService.Have;
+import com.github.enerccio.nomd.domain.service.StockAdvisorService.Ingredient;
+import com.github.enerccio.nomd.domain.service.StockAdvisorService.RecipeMatch;
 import com.github.enerccio.nomd.domain.service.StockService.Lot;
+import com.github.enerccio.nomd.domain.service.StockService;
+import com.github.enerccio.nomd.ui.workspace.inventory.StockTexts;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -29,7 +34,11 @@ import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 /** How the API writes the inventory: places, lots, trips, drafts. */
 public class InventoryViews {
@@ -39,6 +48,9 @@ public class InventoryViews {
 
     @Autowired
     private StockService stockService;
+
+    @Autowired
+    private RecipePlanService planService;
 
     @Autowired
     private Localization loc;
@@ -57,16 +69,33 @@ public class InventoryViews {
     }
 
     public JsonArray items(List<Lot> lots) throws Exception {
+        return items(lots, lots.isEmpty() ? Map.of() : planService.reservations());
+    }
+
+    private JsonArray items(List<Lot> lots, Map<String, List<Reservation>> reservations) throws Exception {
         LocalDate today = stockService.today();
         int warn = stockService.warnDays();
-        return ApiJson.array(lots, lot -> item(lot, today, warn));
+        return ApiJson.array(lots, lot -> item(lot, today, warn, reservations));
     }
 
     public JsonObject item(Lot lot) throws Exception {
-        return item(lot, stockService.today(), stockService.warnDays());
+        return item(lot, stockService.today(), stockService.warnDays(), planService.reservations());
     }
 
-    private JsonObject item(Lot lot, LocalDate today, int warn) throws Exception {
+    /** What the food is planned for, and how much of it. */
+    private JsonObject reservation(StockItem item, Reservation one) {
+        JsonObject json = new JsonObject();
+        json.addProperty("name", one.by().food().displayName(views.language()));
+        day(json, "day", one.by().day());
+        json.addProperty("eat", one.by().planned() == null);
+        ApiJson.put(json, "plan", one.by().planned() == null ? null : one.by().planned().getUuid());
+        json.addProperty("amount", ApiJson.round(one.amount()));
+        json.addProperty("text", StockTexts.reservation(loc, item, one));
+        return json;
+    }
+
+    private JsonObject item(Lot lot, LocalDate today, int warn, Map<String, List<Reservation>> reservations)
+            throws Exception {
         StockItem item = lot.item();
         JsonObject json = new JsonObject();
         json.addProperty("id", item.getUuid());
@@ -141,6 +170,10 @@ public class InventoryViews {
         }
         if (item.getStatus() == com.github.enerccio.nomd.domain.collections.StockStatus.THROWN_AWAY) {
             json.addProperty("thrownAway", true);
+        }
+        List<Reservation> reserved = reservations.get(item.getUuid());
+        if (reserved != null) {
+            json.add("reserved", ApiJson.array(reserved, one -> reservation(item, one)));
         }
         return json;
     }
@@ -222,7 +255,7 @@ public class InventoryViews {
             json.addProperty("reason", ApiJson.enumName(proposal.reason()));
         }
         json.addProperty("frozen", proposal.frozen());
-        if (proposal.kind() == StockProposalKind.COOK) {
+        if (proposal.kind() == StockProposalKind.COOK || proposal.kind() == StockProposalKind.PLAN) {
             json.addProperty("store", proposal.store());
         }
         json.addProperty("text", StockTexts.proposal(loc, proposal));
@@ -235,11 +268,86 @@ public class InventoryViews {
         json.addProperty("recipe", ApiViews.foodId(plan.recipe()));
         json.addProperty("share", ApiJson.round(plan.share()));
         ApiJson.put(json, "weight", plan.weight());
-        json.add("lines", ApiJson.array(plan.lines(), this::line));
+        // what is planned for something else: the recipe's own plans are what is looked at
+        Map<String, List<Reservation>> others = new HashMap<>();
+        planService.reservations().forEach((lot, all) -> {
+            List<Reservation> other = all.stream().filter(one -> one.by().planned() == null
+                    || !one.by().food().getId().equals(plan.recipe().getId())).toList();
+            if (!other.isEmpty()) {
+                others.put(lot, other);
+            }
+        });
+        json.add("lines", ApiJson.array(plan.lines(), line -> line(line, others)));
         return json;
     }
 
-    private JsonObject line(CookingService.Line line) throws Exception {
+    /** A recipe to be cooked, with what is missing for it. */
+    public JsonObject planned(PlannedRecipe planned, List<Ingredient> missing) throws Exception {
+        JsonObject json = new JsonObject();
+        json.addProperty("id", planned.getUuid());
+        json.add("recipe", views.foodSummary(planned.getRecipe()));
+        day(json, "day", planned.getDay());
+        json.addProperty("amount", ApiJson.round(planned.getAmount() == null ? 1 : planned.getAmount()));
+        ApiJson.put(json, "portion", planned.getPortion());
+        json.addProperty("share", ApiJson.round(planService.share(planned)));
+        json.addProperty("shopping", planned.isShopping());
+        json.addProperty("past", planned.isPast(stockService.today()));
+        json.addProperty("text", StockTexts.share(loc, planned));
+        json.add("missing", ApiJson.array(missing, this::need));
+        return json;
+    }
+
+    /** The recipes to be cooked, each with what is missing for it after the others took theirs. */
+    public JsonArray planned(List<PlannedRecipe> plans) throws Exception {
+        Map<String, List<Ingredient>> missing = plans.isEmpty() ? Map.of() : planService.missing();
+        return ApiJson.array(plans, one -> planned(one, missing.getOrDefault(one.getUuid(), List.of())));
+    }
+
+    /** A row of the shopping list. */
+    public JsonObject shopping(ShoppingListService.Row row, Map<String, List<Food>> standIns) throws Exception {
+        ShoppingItem item = row.item();
+        Food food = item.getFood();
+        JsonObject json = new JsonObject();
+        json.addProperty("id", item.getUuid());
+        if (food != null) {
+            json.add("food", views.foodSummary(food));
+        }
+        json.addProperty("name", food != null ? food.displayName(views.language()) : item.getText());
+        if (item.getUnit() != null) {
+            json.addProperty("unit", ApiJson.enumName(item.getUnit()));
+        }
+        ApiJson.put(json, "amount", item.getAmount());
+        ApiJson.put(json, "size", item.getSize());
+        String amount = StockTexts.shoppingAmount(loc, item);
+        ApiJson.put(json, "amountText", amount.isEmpty() ? null : amount);
+        json.addProperty("origin", ApiJson.enumName(item.getOrigin()));
+        json.addProperty("own", item.isOwn());
+        json.addProperty("notFood", item.isNotFood());
+        json.addProperty("ticked", row.isTicked());
+        json.add("plans", ApiJson.array(row.plans(), planned -> {
+            JsonObject purpose = new JsonObject();
+            purpose.addProperty("plan", planned.getUuid());
+            purpose.addProperty("name", planned.getRecipe().displayName(views.language()));
+            day(purpose, "day", planned.getDay());
+            return purpose;
+        }));
+        String why = StockTexts.shoppingWhy(loc, row);
+        ApiJson.put(json, "why", why.isEmpty() ? null : why);
+        if (row.lot() != null) {
+            json.addProperty("item", row.lot().item().getUuid());
+            json.addProperty("bought", StockTexts.name(loc, row.lot().item()) + " " + StockTexts.amount(loc, row.lot()));
+        }
+        // a phone without a connection knows by them what it scanned
+        Set<String> barcodes = new LinkedHashSet<>();
+        if (food != null) {
+            barcodes.addAll(food.getBarcodes());
+            standIns.getOrDefault(food.sameUuid(), List.of()).forEach(other -> barcodes.addAll(other.getBarcodes()));
+        }
+        json.add("barcodes", ApiJson.strings(List.copyOf(barcodes), code -> code));
+        return json;
+    }
+
+    private JsonObject line(CookingService.Line line, Map<String, List<Reservation>> reservations) throws Exception {
         Ingredient one = line.ingredient();
         JsonObject json = need(one);
         json.addProperty("have", ApiJson.enumName(one.have()));
@@ -260,8 +368,8 @@ public class InventoryViews {
             ApiJson.put(leftover, "grams", line.leftover());
             json.add("leftover", leftover);
         }
-        json.add("lots", items(one.lots()));
-        json.add("spoiled", items(one.spoiled()));
+        json.add("lots", items(one.lots(), reservations));
+        json.add("spoiled", items(one.spoiled(), Map.of()));
         return json;
     }
 
@@ -308,6 +416,9 @@ public class InventoryViews {
         json.add("missing", needs(match, Have.MISSING));
         day(json, "until", match.until());
         json.addProperty("stored", match.stored());
+        if (!match.held().isEmpty()) {
+            json.add("reserved", ApiJson.strings(match.held(), held -> StockTexts.heldBy(loc, held)));
+        }
         return json;
     }
 
@@ -322,7 +433,7 @@ public class InventoryViews {
         ApiJson.put(json, "needed", one.needed());
         ApiJson.put(json, "available", one.available());
         json.addProperty("unit", StockTexts.measureUnit(loc, one.food()));
-        json.add("maybe", items(one.named()));
+        json.add("maybe", items(one.named(), Map.of()));
         return json;
     }
 

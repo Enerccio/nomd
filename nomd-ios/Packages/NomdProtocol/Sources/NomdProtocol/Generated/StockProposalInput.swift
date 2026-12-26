@@ -9,22 +9,23 @@ public struct StockProposalInput: Codable, Hashable, Sendable {
     public var kind: StockProposalKind
     /// The lot taken from or moved: its id.
     public var item: String?
-    /// The id of the food added, or the recipe cooked.
+    /// The id of the food added or to buy, or of the recipe cooked or planned.
     public var food: String?
     public var name: String?
     public var unit: StockUnit?
-    /// In the unit of the lot, or of the food added; none: one added, all taken or moved. Of a recipe cooked: how much of the whole recipe.
+    /// In the unit of the lot, or of the food added; none: one added, all taken or moved, no amount to buy. Of a recipe: how much of the whole recipe.
     public var amount: Double?
     /// Grams (units of a supplement) of one package added.
     public var size: Double?
     /// Where it goes: the place's id; none of food added: it waits to be put away.
     public var place: String?
+    /// Its date; of a recipe planned: the day, none: some day.
     public var until: String?
     public var dateKind: StockDateKind?
     public var reason: StockTakeReason?
     /// It is frozen now.
     public var frozen: Bool?
-    /// What was cooked goes into the recipe's storage.
+    /// What was cooked goes into the recipe's storage; of a recipe planned: what is missing goes on the shopping list.
     public var store: Bool?
 
     public init(kind: StockProposalKind, item: String? = nil, food: String? = nil, name: String? = nil, unit: StockUnit? = nil, amount: Double? = nil, size: Double? = nil, place: String? = nil, until: String? = nil, dateKind: StockDateKind? = nil, reason: StockTakeReason? = nil, frozen: Bool? = nil, store: Bool? = nil) {

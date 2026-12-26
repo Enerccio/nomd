@@ -533,6 +533,18 @@ public class NomdLocalizationBundleCZ extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_NOT_ENOUGH, "Málo");
         setValue(NM_L.LABEL_REMEMBER, "Zapamatovat");
         setValue(NM_L.LABEL_PROPOSED_CHANGES, "Navržené změny zásob");
+        setValue(NM_L.LABEL_SHOPPING_LIST, "Nákupní seznam");
+        setValue(NM_L.LABEL_PLAN_COOKING, "Naplánovat vaření");
+        setValue(NM_L.LABEL_TO_COOK, "K uvaření");
+        setValue(NM_L.LABEL_SOME_DAY, "někdy");
+        setValue(NM_L.LABEL_TO_BUY, "Koupit");
+        setValue(NM_L.LABEL_IN_BASKET, "V košíku");
+        setValue(NM_L.LABEL_RAN_OUT_OR_LOW, "Došlo nebo dochází");
+        setValue(NM_L.LABEL_RUNS_LOW, "Dochází");
+        setValue(NM_L.LABEL_PRINT, "Vytisknout");
+        setValue(NM_L.LABEL_FOOD_OR_WORDS, "Potravina nebo text");
+        setValue(NM_L.LABEL_WHICH_IN_BASKET, "Je to tohle v košíku");
+        setValue(NM_L.LABEL_CANCEL_PLAN, "Zrušit plán");
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Odinstalováno");
         setValue(NM_L.ENUM_BUNDLE_STATE_INSTALLED, "Nainstalováno");
         setValue(NM_L.ENUM_BUNDLE_STATE_RESOLVED, "Vyřešeno");
@@ -896,6 +908,8 @@ public class NomdLocalizationBundleCZ extends TextBundleBase<NM_L> {
         setValue(NM_L.ENUM_RECEIPT_EFFECT_ADDS_REST, "Naskenováno méně: zbytek se přidá");
         setValue(NM_L.ENUM_RECEIPT_EFFECT_FEWER, "Naskenováno víc, než je zaplaceno");
         setValue(NM_L.ENUM_RECEIPT_EFFECT_NOTHING, "Vynecháno");
+        setValue(NM_L.ENUM_DOMAIN_PLANNED_RECIPE, "Naplánovaný recept");
+        setValue(NM_L.ENUM_DOMAIN_SHOPPING_ITEM, "Položka nákupního seznamu");
 
         // --- ERROR ---
         setValue(NM_L.ERROR_EXTENSION_INSTALL_FAILED, "Rozšíření se nepodařilo načíst: %s");
@@ -1422,6 +1436,19 @@ public class NomdLocalizationBundleCZ extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_COOKING_STORED, "Uvařené se uloží");
         setValue(NM_L.MSG_PROPOSAL_COOKED, "Uvařeno: %1$s, %2$s");
         setValue(NM_L.MSG_COOKED_HINT, "Co vaření odebere ze zásob. Změňte, co není pravda; co chybí, nikdy nebrání.");
+        setValue(NM_L.MSG_PLAN_HINT, "Recept naplánovaný k vaření se v deníku nepočítá: co z něj sníte, naplánujete nebo zapíšete tam. Rezervuje potraviny doma, které potřebuje; můžete je přesto použít na cokoli.");
+        setValue(NM_L.MSG_MISSING_TO_LIST, "Co chybí, přijde na nákupní seznam");
+        setValue(NM_L.MSG_COOKING_PLANNED, "Vaření je naplánované.");
+        setValue(NM_L.MSG_NOT_COOKED_THEN, "Den už je pryč: nic nerezervuje, dokud ho nepřesunete");
+        setValue(NM_L.MSG_CANCEL_PLAN, "Zrušit tento plán? Co rezervoval, je zase volné, a co dal na nákupní seznam, z něj zmizí.");
+        setValue(NM_L.MSG_PROPOSAL_PLAN, "Naplánovat vaření: %1$s, %2$s");
+        setValue(NM_L.MSG_PROPOSAL_BUY, "Nákupní seznam: %s");
+        setValue(NM_L.MSG_RESERVED_TO_COOK, "%1$s na vaření: %2$s");
+        setValue(NM_L.MSG_RESERVED_TO_EAT, "%1$s naplánováno k jídlu: %2$s");
+        setValue(NM_L.MSG_PLANNED_FOR, "Naplánováno na: %s");
+        setValue(NM_L.MSG_SHOPPING_FOR, "na %s");
+        setValue(NM_L.MSG_SHOPPING_LIST_EMPTY, "Není co kupovat. Přidejte potravinu nebo text, nebo naplánujte recept: co pro něj chybí, přijde sem.");
+        setValue(NM_L.MSG_NOT_FOOD_HINT, "Odškrtnutí nedá nic do zásob");
         setValue(NM_L.DESC_USERNAME, "Vaše jméno: celé jméno účtu, jinak přihlašovací jméno.");
         setValue(NM_L.DESC_LANGUAGE, "Jazyk rozhraní, ve kterém se má odpovídat.");
         setValue(NM_L.DESC_TODAY, "Dnešní datum.");

@@ -7,10 +7,12 @@ package io.github.enerccio.nomd.protocol
 import kotlinx.serialization.Serializable
 
 /**
- * The days logged and finished in a range.
+ * The days logged, finished and with a recipe to be cooked in a range.
+ * @property cooking The days a recipe is to be cooked on; none: nothing is planned.
  */
 @Serializable
 public data class DiaryCalendar(
     val logged: List<String>,
     val completed: List<String>,
+    val cooking: List<String>? = null,
 )

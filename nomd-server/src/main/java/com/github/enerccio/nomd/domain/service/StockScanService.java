@@ -27,8 +27,11 @@ public interface StockScanService {
     record Found(Lookup lookup, Food food) {
     }
 
-    /** A code scanned into the basket: its lot, and whether it counted one more of what is there already. */
-    record Scanned(StockService.Lot lot, Lookup lookup, boolean more) {
+    /**
+     * A code scanned into the basket: its lot, whether it counted one more of what is there already, and the uuid of the row
+     * of the shopping list it ticked, {@code null} for none.
+     */
+    record Scanned(StockService.Lot lot, Lookup lookup, boolean more, String ticked) {
     }
 
     /** Looks a barcode up; what Open Food Facts gives is stored. */

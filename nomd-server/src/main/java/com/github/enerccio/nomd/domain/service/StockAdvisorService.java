@@ -7,6 +7,7 @@ import com.github.enerccio.nomd.domain.model.impl.Food;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 
 /**
  * What the food at home is good for: the inventory as the language model reads it, the user's recipes against it, and the
@@ -97,6 +98,13 @@ public interface StockAdvisorService {
     List<Ingredient> ingredients(List<Share> recipes, LocalDate day) throws Exception;
 
     /**
+     * As {@link #ingredients(List, LocalDate)}, of what others leave.
+     *
+     * @param held the uuids of lots (and of stored recipes) to how much of each is not there, in the lot's unit (grams)
+     */
+    List<Ingredient> ingredients(List<Share> recipes, LocalDate day, Map<String, Double> held) throws Exception;
+
+    /**
      * What is missing for so much of the recipes, in full or in part, with how much ({@link Ingredient#lacking()}): what a
      * shopping list needs.
      */
@@ -108,8 +116,10 @@ public interface StockAdvisorService {
      * @param score  0 to 1, how much of it is at home, by the count of the ingredients and by their weight
      * @param until  the soonest day anything of it ends, {@code null} when nothing it takes has a date
      * @param stored whether some of it is at home cooked
+     * @param held   what else is planned with the food it takes, so that there is not enough for both
      */
-    record RecipeMatch(Food recipe, List<Ingredient> ingredients, double score, LocalDate until, boolean stored) {
+    record RecipeMatch(Food recipe, List<Ingredient> ingredients, double score, LocalDate until, boolean stored,
+                       List<RecipePlanService.Held> held) {
 
         public long count(Have have) {
             return ingredients.stream().filter(one -> one.have() == have).count();
@@ -164,6 +174,28 @@ public interface StockAdvisorService {
      * @param store   what was cooked goes into the recipe's storage
      */
     StockProposal proposeCooked(Food recipe, Double amount, String portion, Boolean store) throws Exception;
+
+    /**
+     * Something the model puts on the shopping list, checked.
+     *
+     * @param food   {@code null} for words
+     * @param unit   package, piece or gram; {@code null}: packages, when there is an amount
+     * @param amount {@code null}: no amount
+     */
+    StockProposal proposeBuy(Food food, String name, Double amount, String unit, Double size) throws Exception;
+
+    /**
+     * A recipe the model says the user wants to cook, checked, with what that takes and lacks.
+     *
+     * @param recipe   one of the user's own
+     * @param amount   as in {@link #proposeCooked}
+     * @param day      an ISO date, {@code null}: some day
+     * @param shopping what it lacks goes on the shopping list; {@code null}: yes
+     */
+    StockProposal proposePlan(Food recipe, Double amount, String portion, String day, Boolean shopping) throws Exception;
+
+    /** The shopping list, the planned recipes with what each lacks, and what ran out, as the model reads them. */
+    String shoppingText() throws Exception;
 
     /** The change in a line for the model. */
     String proposalText(StockProposal proposal) throws Exception;

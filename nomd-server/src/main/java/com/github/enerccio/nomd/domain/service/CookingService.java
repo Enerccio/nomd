@@ -66,9 +66,16 @@ public interface CookingService extends ExtendableService<Cooking, CookingReposi
      * @param leftovers the uuids of stored recipes to the grams taken of them; {@code null}: as {@link #plan} says
      * @param standIns  what to remember
      * @param store     what was cooked goes into the recipe's storage
+     * @param planned   the uuid of the {@code PlannedRecipe} it was; {@code null}: the recipe's plan for the day, for some
+     *                  day, or for one just over, when there is one
      */
     record Request(String key, Double amount, String portion, LocalDate day, Map<String, Double> takes,
-                   Map<String, Double> leftovers, List<StandIn> standIns, boolean store) {
+                   Map<String, Double> leftovers, List<StandIn> standIns, boolean store, String planned) {
+
+        public Request(String key, Double amount, String portion, LocalDate day, Map<String, Double> takes,
+                       Map<String, Double> leftovers, List<StandIn> standIns, boolean store) {
+            this(key, amount, portion, day, takes, leftovers, standIns, store, null);
+        }
 
         /** So much of the whole recipe today, as the plan says. */
         public static Request of(double share, boolean store) {
@@ -99,6 +106,14 @@ public interface CookingService extends ExtendableService<Cooking, CookingReposi
 
     /** What cooking so much of the user's recipe on the day ({@code null}: today) would take; nothing is changed. */
     Plan plan(Food recipe, double share, LocalDate day) throws Exception;
+
+    /**
+     * As {@link #plan(Food, double, LocalDate)}, of what others leave.
+     *
+     * @param held the uuids of lots (and of stored recipes) to how much of each is not there for it, in the lot's unit
+     *             (grams)
+     */
+    Plan plan(Food recipe, double share, LocalDate day, Map<String, Double> held) throws Exception;
 
     /**
      * Cooks the user's recipe: takes the food off, remembers what stands for what, and stores what was cooked. More than

@@ -586,6 +586,20 @@
             "$ref": "#/$defs/cooking"
           },
           "description": "The recipes cooked, with what they took; one with the id of a cooking of the user replaces it on import."
+        },
+        "planned": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/plannedRecipe"
+          },
+          "description": "The recipes to be cooked, and those cooked from a plan."
+        },
+        "shopping": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/shoppingItem"
+          },
+          "description": "The shopping list."
         }
       },
       "additionalProperties": false
@@ -975,6 +989,113 @@
           "description": "What it took from the lots."
         }
       }
+    },
+    "plannedRecipe": {
+      "type": "object",
+      "description": "A recipe to be cooked.",
+      "required": [
+        "id",
+        "recipe"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "recipe": {
+          "$ref": "#/$defs/foodRef"
+        },
+        "day": {
+          "type": "string",
+          "format": "date",
+          "description": "None: some day."
+        },
+        "share": {
+          "type": "number",
+          "description": "How much of the whole recipe."
+        },
+        "amount": {
+          "type": "number",
+          "description": "So many of the portion, or of the whole recipe without one."
+        },
+        "portion": {
+          "type": "string",
+          "description": "The key of the recipe's portion."
+        },
+        "shopping": {
+          "type": "boolean",
+          "description": "What is missing goes on the shopping list; missing: true."
+        },
+        "cooking": {
+          "type": "string",
+          "description": "The id of the cooking when it was cooked."
+        }
+      },
+      "additionalProperties": false
+    },
+    "shoppingItem": {
+      "type": "object",
+      "description": "Something to buy: a food or words. What is in a basket is with the food at home.",
+      "required": [
+        "id"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "food": {
+          "$ref": "#/$defs/foodRef"
+        },
+        "text": {
+          "type": "string",
+          "description": "The words, without a food."
+        },
+        "unit": {
+          "enum": [
+            "package",
+            "grams",
+            "piece",
+            "staple"
+          ]
+        },
+        "amount": {
+          "type": "number"
+        },
+        "size": {
+          "type": "number",
+          "description": "Grams (units of a supplement) of one package."
+        },
+        "origin": {
+          "enum": [
+            "hand",
+            "ran_out",
+            "plan"
+          ]
+        },
+        "own": {
+          "type": "boolean",
+          "description": "The user changed what planned recipes had put there."
+        },
+        "notFood": {
+          "type": "boolean",
+          "description": "Nothing to eat."
+        },
+        "dismissed": {
+          "type": "boolean",
+          "description": "The user took it off the list for these plans."
+        },
+        "plans": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "The ids of the planned recipes it is for."
+        },
+        "need": {
+          "$ref": "#/$defs/foodRef",
+          "description": "The food the planned recipes lack, when another one is to be bought."
+        }
+      },
+      "additionalProperties": false
     }
   }
 }

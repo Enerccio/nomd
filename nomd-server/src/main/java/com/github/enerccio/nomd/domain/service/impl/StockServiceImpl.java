@@ -19,6 +19,8 @@ import com.github.enerccio.nomd.domain.model.ShopTexts;
 import com.github.enerccio.nomd.domain.model.impl.Cooking;
 import com.github.enerccio.nomd.domain.model.impl.DiaryEntry;
 import com.github.enerccio.nomd.domain.model.impl.Food;
+import com.github.enerccio.nomd.domain.model.impl.PlannedRecipe;
+import com.github.enerccio.nomd.domain.model.impl.ShoppingItem;
 import com.github.enerccio.nomd.domain.model.impl.ShoppingTrip;
 import com.github.enerccio.nomd.domain.model.impl.StockItem;
 import com.github.enerccio.nomd.domain.model.impl.StockLink;
@@ -26,6 +28,8 @@ import com.github.enerccio.nomd.domain.model.impl.StockMove;
 import com.github.enerccio.nomd.domain.model.impl.StockPlace;
 import com.github.enerccio.nomd.domain.model.impl.settings.UserSetting;
 import com.github.enerccio.nomd.domain.repository.DiaryEntryRepository;
+import com.github.enerccio.nomd.domain.repository.PlannedRecipeRepository;
+import com.github.enerccio.nomd.domain.repository.ShoppingItemRepository;
 import com.github.enerccio.nomd.domain.repository.StockItemRepository;
 import com.github.enerccio.nomd.domain.repository.StockLinkRepository;
 import com.github.enerccio.nomd.domain.repository.StockMoveRepository;
@@ -68,6 +72,12 @@ public class StockServiceImpl extends ExtendableServiceImpl<StockItem, StockItem
 
     @Autowired
     private StockLinkRepository linkRepository;
+
+    @Autowired
+    private ShoppingItemRepository shoppingRepository;
+
+    @Autowired
+    private PlannedRecipeRepository planRepository;
 
     @Autowired
     private StockPlaceService placeService;
@@ -1093,6 +1103,18 @@ public class StockServiceImpl extends ExtendableServiceImpl<StockItem, StockItem
         for (StockLink link : linkRepository.findByFood(currentUser, from)) {
             link.setFood(to);
             linkRepository.save(link);
+        }
+        for (ShoppingItem row : shoppingRepository.findByFood(currentUser, from)) {
+            row.setFood(to);
+            row.setText(to.getName());
+            if (from.sameUuid().equals(row.getNeed())) {
+                row.setNeed(to.sameUuid());
+            }
+            shoppingRepository.save(row);
+        }
+        for (PlannedRecipe planned : to.isRecipe() ? planRepository.findByRecipe(currentUser, from) : List.<PlannedRecipe>of()) {
+            planned.setRecipe(to);
+            planRepository.save(planned);
         }
         // what stood for the one food in the recipes stands for the other now
         Set<String> said = new HashSet<>();

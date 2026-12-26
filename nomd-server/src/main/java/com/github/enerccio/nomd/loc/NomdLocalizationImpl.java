@@ -16,7 +16,9 @@ import com.github.enerccio.nomd.domain.model.impl.NutrientTarget;
 import com.github.enerccio.nomd.domain.model.impl.StockPlace;
 import com.github.enerccio.nomd.domain.model.impl.StockItem;
 import com.github.enerccio.nomd.domain.model.impl.StockMove;
+import com.github.enerccio.nomd.domain.model.impl.ShoppingItem;
 import com.github.enerccio.nomd.domain.model.impl.ShoppingTrip;
+import com.github.enerccio.nomd.domain.model.impl.PlannedRecipe;
 import com.github.enerccio.nomd.domain.model.impl.Receipt;
 import com.github.enerccio.nomd.domain.model.impl.StockLink;
 import com.github.enerccio.nomd.domain.model.impl.Biometric;
@@ -49,5 +51,7 @@ public class NomdLocalizationImpl extends LocalizationImpl {
         putDomainObject(ShoppingTrip.class, NM_L.ENUM_DOMAIN_SHOPPING_TRIP);
         putDomainObject(Receipt.class, NM_L.ENUM_DOMAIN_RECEIPT);
         putDomainObject(StockLink.class, NM_L.ENUM_DOMAIN_STOCK_LINK);
+        putDomainObject(PlannedRecipe.class, NM_L.ENUM_DOMAIN_PLANNED_RECIPE);
+        putDomainObject(ShoppingItem.class, NM_L.ENUM_DOMAIN_SHOPPING_ITEM);
     }
 }

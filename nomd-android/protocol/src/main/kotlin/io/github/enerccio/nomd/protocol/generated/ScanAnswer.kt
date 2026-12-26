@@ -9,10 +9,12 @@ import kotlinx.serialization.Serializable
 /**
  * What a scan put into the basket.
  * @property more Whether it counted one more of what was there.
+ * @property ticked The id of the row of the shopping list it ticked.
  */
 @Serializable
 public data class ScanAnswer(
     val lookup: BarcodeLookup,
     val more: Boolean,
     val item: StockItem,
+    val ticked: String? = null,
 )

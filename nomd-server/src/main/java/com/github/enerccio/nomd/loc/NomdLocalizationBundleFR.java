@@ -533,6 +533,18 @@ public class NomdLocalizationBundleFR extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_NOT_ENOUGH, "Pas assez");
         setValue(NM_L.LABEL_REMEMBER, "Mémoriser");
         setValue(NM_L.LABEL_PROPOSED_CHANGES, "Modifications proposées de l'inventaire");
+        setValue(NM_L.LABEL_SHOPPING_LIST, "Liste de courses");
+        setValue(NM_L.LABEL_PLAN_COOKING, "Prévoir de cuisiner");
+        setValue(NM_L.LABEL_TO_COOK, "À cuisiner");
+        setValue(NM_L.LABEL_SOME_DAY, "un jour");
+        setValue(NM_L.LABEL_TO_BUY, "À acheter");
+        setValue(NM_L.LABEL_IN_BASKET, "Dans le panier");
+        setValue(NM_L.LABEL_RAN_OUT_OR_LOW, "Épuisé ou presque");
+        setValue(NM_L.LABEL_RUNS_LOW, "Bientôt épuisé");
+        setValue(NM_L.LABEL_PRINT, "Imprimer");
+        setValue(NM_L.LABEL_FOOD_OR_WORDS, "Aliment ou texte libre");
+        setValue(NM_L.LABEL_WHICH_IN_BASKET, "C’est celui-ci dans le panier");
+        setValue(NM_L.LABEL_CANCEL_PLAN, "Annuler le projet");
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Désinstallé");
         setValue(NM_L.ENUM_BUNDLE_STATE_INSTALLED, "Installé");
         setValue(NM_L.ENUM_BUNDLE_STATE_RESOLVED, "Résolu");
@@ -896,6 +908,8 @@ public class NomdLocalizationBundleFR extends TextBundleBase<NM_L> {
         setValue(NM_L.ENUM_RECEIPT_EFFECT_ADDS_REST, "Moins ont été scannés : le reste est ajouté");
         setValue(NM_L.ENUM_RECEIPT_EFFECT_FEWER, "Plus ont été scannés que payés");
         setValue(NM_L.ENUM_RECEIPT_EFFECT_NOTHING, "Laissé de côté");
+        setValue(NM_L.ENUM_DOMAIN_PLANNED_RECIPE, "Recette prévue");
+        setValue(NM_L.ENUM_DOMAIN_SHOPPING_ITEM, "Article de la liste de courses");
 
         // --- ERROR ---
         setValue(NM_L.ERROR_EXTENSION_INSTALL_FAILED, "Échec du chargement de l'extension : %s");
@@ -1422,6 +1436,19 @@ public class NomdLocalizationBundleFR extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_COOKING_STORED, "Ce qui est cuisiné est conservé");
         setValue(NM_L.MSG_PROPOSAL_COOKED, "Cuisiné : %1$s, %2$s");
         setValue(NM_L.MSG_COOKED_HINT, "Ce que la préparation prend dans l'inventaire. Corrigez ce qui ne va pas ; ce qui manque n'empêche rien.");
+        setValue(NM_L.MSG_PLAN_HINT, "Une recette prévue à cuisiner ne compte rien dans le journal : ce que vous en mangerez s’y prévoit ou s’y note. Elle réserve les aliments à la maison dont elle a besoin, que vous pouvez quand même utiliser pour autre chose.");
+        setValue(NM_L.MSG_MISSING_TO_LIST, "Ce qui manque va sur la liste de courses");
+        setValue(NM_L.MSG_COOKING_PLANNED, "Prévu à cuisiner.");
+        setValue(NM_L.MSG_NOT_COOKED_THEN, "Le jour est passé : rien n’est réservé tant que vous ne la déplacez pas");
+        setValue(NM_L.MSG_CANCEL_PLAN, "Annuler ce projet ? Ce qu’il réservait est de nouveau libre, et ce qu’il avait mis sur la liste de courses en est retiré.");
+        setValue(NM_L.MSG_PROPOSAL_PLAN, "Prévoir de cuisiner : %1$s, %2$s");
+        setValue(NM_L.MSG_PROPOSAL_BUY, "Liste de courses : %s");
+        setValue(NM_L.MSG_RESERVED_TO_COOK, "%1$s pour cuisiner : %2$s");
+        setValue(NM_L.MSG_RESERVED_TO_EAT, "%1$s à manger, prévu : %2$s");
+        setValue(NM_L.MSG_PLANNED_FOR, "Prévu pour : %s");
+        setValue(NM_L.MSG_SHOPPING_FOR, "pour %s");
+        setValue(NM_L.MSG_SHOPPING_LIST_EMPTY, "Rien à acheter. Ajoutez un aliment ou un texte, ou prévoyez une recette : ce qui manque vient ici.");
+        setValue(NM_L.MSG_NOT_FOOD_HINT, "La cocher ne met rien dans l’inventaire");
         setValue(NM_L.DESC_USERNAME, "Votre nom : le nom complet de votre compte, sinon l'identifiant.");
         setValue(NM_L.DESC_LANGUAGE, "La langue de l'interface, celle dans laquelle répondre.");
         setValue(NM_L.DESC_TODAY, "La date d'aujourd'hui.");

@@ -7,6 +7,7 @@ import com.github.enerccio.nomd.domain.collections.TripStatus;
 import com.github.enerccio.nomd.domain.model.impl.ShoppingTrip;
 import com.github.enerccio.nomd.domain.model.impl.StockItem;
 import com.github.enerccio.nomd.domain.repository.ShoppingTripRepository;
+import com.github.enerccio.nomd.domain.service.ShoppingListService;
 import com.github.enerccio.nomd.domain.service.ShoppingTripService;
 import com.github.enerccio.nomd.domain.service.StockService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -22,6 +23,9 @@ public class ShoppingTripServiceImpl extends ExtendableServiceImpl<ShoppingTrip,
 
     @Autowired
     private StockService stockService;
+
+    @Autowired
+    private ShoppingListService listService;
 
     @Override
     @CommonTxReadOnly
@@ -81,6 +85,7 @@ public class ShoppingTripServiceImpl extends ExtendableServiceImpl<ShoppingTrip,
                 stockService.delete(item, false);
             }
         }
+        listService.done(current);
         current.setStatus(TripStatus.DONE);
         current.setDoneAt(System.currentTimeMillis());
         current = save(current);
@@ -97,6 +102,7 @@ public class ShoppingTripServiceImpl extends ExtendableServiceImpl<ShoppingTrip,
         for (StockItem item : stockService.itemsOf(current)) {
             stockService.delete(item, false);
         }
+        listService.dropped(current);
         // not open any more, should it come back from the trash
         current.setStatus(TripStatus.DONE);
         delete(save(current), false);

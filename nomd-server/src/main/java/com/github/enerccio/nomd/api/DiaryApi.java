@@ -19,11 +19,13 @@ import com.github.enerccio.nomd.domain.model.impl.Batch;
 import com.github.enerccio.nomd.domain.model.impl.DiaryEntry;
 import com.github.enerccio.nomd.domain.model.impl.Exercise;
 import com.github.enerccio.nomd.domain.model.impl.Food;
+import com.github.enerccio.nomd.domain.model.impl.PlannedRecipe;
 import com.github.enerccio.nomd.domain.model.impl.SupplementStack;
 import com.github.enerccio.nomd.domain.model.impl.settings.UserSetting;
 import com.github.enerccio.nomd.domain.service.BiometricService;
 import com.github.enerccio.nomd.domain.service.DiaryDayService;
 import com.github.enerccio.nomd.domain.service.DiaryEntryService;
+import com.github.enerccio.nomd.domain.service.RecipePlanService;
 import com.github.enerccio.nomd.domain.service.StockService;
 import com.github.enerccio.nomd.domain.service.WaterEstimateService;
 import com.github.enerccio.nomd.domain.service.EnergyProfileService;
@@ -53,6 +55,12 @@ public class DiaryApi implements NomdApi.Area {
 
     @Autowired
     private StockService stockService;
+
+    @Autowired
+    private RecipePlanService planService;
+
+    @Autowired
+    private InventoryViews stock;
 
     @Autowired
     private com.github.enerccio.nomd.domain.service.OwnNutrientService ownNutrientService;
@@ -168,6 +176,10 @@ public class DiaryApi implements NomdApi.Area {
         ApiJson.put(json, "opinion", row == null ? null : row.getOpinion());
         ApiJson.put(json, "aiNote", row == null ? null : row.getAiNote());
         json.add("entries", ApiJson.array(entries, views::entry));
+        List<PlannedRecipe> toCook = planService.ofDays(day, day);
+        if (!toCook.isEmpty()) {
+            json.add("cooking", stock.planned(toCook));
+        }
         json.add("exercises", ApiJson.array(exercises, ApiViews::exercise));
         json.add("biometrics", ApiJson.array(biometricService.findDay(day), ApiViews::biometric));
         JsonArray stacks = new JsonArray();
@@ -348,6 +360,8 @@ public class DiaryApi implements NomdApi.Area {
             JsonObject json = new JsonObject();
             json.add("logged", ApiJson.strings(diaryService.findLoggedDays(from, to), LocalDate::toString));
             json.add("completed", ApiJson.strings(dayService.findCompletedDays(from, to), LocalDate::toString));
+            json.add("cooking", ApiJson.strings(planService.ofDays(from, to).stream().map(PlannedRecipe::getDay)
+                    .distinct().sorted().toList(), LocalDate::toString));
             return ApiJson.ok(json);
         });
     }

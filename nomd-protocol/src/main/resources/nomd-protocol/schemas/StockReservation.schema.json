@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/StockReservation.schema.json",
+  "title": "StockReservation",
+  "description": "What of a lot is planned for something. It can be eaten all the same.",
+  "type": "object",
+  "required": [
+    "name",
+    "eat",
+    "amount",
+    "text"
+  ],
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "What it is planned for: the recipe, or the food of a planned entry."
+    },
+    "day": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+      "description": "None: some day."
+    },
+    "eat": {
+      "type": "boolean",
+      "description": "It is planned to be eaten (an entry of the diary), not to be cooked."
+    },
+    "plan": {
+      "type": "string",
+      "description": "The id of the planned recipe."
+    },
+    "amount": {
+      "type": "number",
+      "description": "In the lot's unit."
+    },
+    "text": {
+      "type": "string",
+      "description": "In a line, in the user's language."
+    }
+  }
+}

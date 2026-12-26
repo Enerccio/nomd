@@ -28,6 +28,7 @@ import kotlinx.serialization.Serializable
  * @property coldPlace Of a waiting lot: it belongs into the fridge or the freezer soon; none: not known to.
  * @property proposedPlace Of a waiting lot: the id of the place the food was put on the last time.
  * @property photos The photos it has.
+ * @property reserved What of it is planned for something; none: nothing.
  */
 @Serializable
 public data class StockItem(
@@ -66,4 +67,5 @@ public data class StockItem(
     val readingError: String? = null,
     val draft: ProductDraft? = null,
     val thrownAway: Boolean? = null,
+    val reserved: List<StockReservation>? = null,
 )

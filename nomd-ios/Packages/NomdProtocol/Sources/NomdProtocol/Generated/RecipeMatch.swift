@@ -18,8 +18,10 @@ public struct RecipeMatch: Codable, Hashable, Sendable {
     public var until: String?
     /// Some of it is at home cooked.
     public var stored: Bool
+    /// What the food it lacks is planned for.
+    public var reserved: [String]?
 
-    public init(recipe: FoodSummary, have: Int, total: Int, partly: [RecipeNeed], missing: [RecipeNeed], until: String? = nil, stored: Bool) {
+    public init(recipe: FoodSummary, have: Int, total: Int, partly: [RecipeNeed], missing: [RecipeNeed], until: String? = nil, stored: Bool, reserved: [String]? = nil) {
         self.recipe = recipe
         self.have = have
         self.total = total
@@ -27,5 +29,6 @@ public struct RecipeMatch: Codable, Hashable, Sendable {
         self.missing = missing
         self.until = until
         self.stored = stored
+        self.reserved = reserved
     }
 }

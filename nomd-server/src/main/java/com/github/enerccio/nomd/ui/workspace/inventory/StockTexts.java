@@ -2,21 +2,27 @@ package com.github.enerccio.nomd.ui.workspace.inventory;
 
 import com.github.enerccio.llm.commons.loc.Localization;
 import com.github.enerccio.nomd.domain.collections.ReceiptStatus;
+import com.github.enerccio.nomd.domain.collections.ShoppingItemOrigin;
+import com.github.enerccio.nomd.domain.collections.StockProposalKind;
 import com.github.enerccio.nomd.domain.collections.StockState;
 import com.github.enerccio.nomd.domain.collections.StockUnit;
 import com.github.enerccio.nomd.domain.model.PackageSizes;
+import com.github.enerccio.nomd.domain.model.Portion;
 import com.github.enerccio.nomd.domain.model.StockProposal;
 import com.github.enerccio.nomd.domain.model.impl.Cooking;
 import com.github.enerccio.nomd.domain.model.impl.Food;
+import com.github.enerccio.nomd.domain.model.impl.PlannedRecipe;
 import com.github.enerccio.nomd.domain.model.impl.Receipt;
+import com.github.enerccio.nomd.domain.model.impl.ShoppingItem;
 import com.github.enerccio.nomd.domain.model.impl.StockItem;
 import com.github.enerccio.nomd.domain.model.impl.StockPlace;
-import com.github.enerccio.nomd.domain.service.DiaryAssistantService;
-import com.github.enerccio.nomd.domain.collections.StockProposalKind;
 import com.github.enerccio.nomd.domain.service.CookingService;
+import com.github.enerccio.nomd.domain.service.DiaryAssistantService;
+import com.github.enerccio.nomd.domain.service.RecipePlanService;
+import com.github.enerccio.nomd.domain.service.ShoppingListService;
 import com.github.enerccio.nomd.domain.service.StockAdvisorService;
-import com.github.enerccio.nomd.domain.service.StockService;
 import com.github.enerccio.nomd.domain.service.StockService.Lot;
+import com.github.enerccio.nomd.domain.service.StockService;
 import com.github.enerccio.nomd.loc.NM_L;
 import com.github.enerccio.nomd.ui.NomdCssStyles;
 import com.github.enerccio.nomd.ui.components.food.NutrientFormat;
@@ -27,6 +33,7 @@ import java.text.NumberFormat;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.FormatStyle;
+import java.time.format.TextStyle;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -139,8 +146,15 @@ public final class StockTexts {
 
     /** A change the model proposes: "Throw away: Milk, 1 × 500 g (Fridge)". */
     public static String proposal(Localization loc, StockProposal proposal) {
-        if (proposal.kind() == StockProposalKind.COOK) {
+        if (proposal.kind() == StockProposalKind.COOK || proposal.kind() == StockProposalKind.PLAN) {
             return cooked(loc, proposal);
+        }
+        if (proposal.kind() == StockProposalKind.BUY) {
+            String name = proposal.food() == null ? proposal.name()
+                    : proposal.food().displayName(loc.getCurrentLanguage().code());
+            return loc.getValue(NM_L.MSG_PROPOSAL_BUY).formatted(proposal.amount() == null ? name : name + ", "
+                    + amount(loc, proposal.food(), proposal.unit() == null ? StockUnit.PACKAGE : proposal.unit(),
+                    proposal.amount(), proposal.size() != null ? proposal.size() : PackageSizes.of(proposal.food())));
         }
         StockItem item = proposal.item();
         List<String> parts = new ArrayList<>();
@@ -182,8 +196,12 @@ public final class StockTexts {
 
     /** "Cooked: Chili, half of the recipe. Taken: Beans 200 g, ... Not at home: Cream". */
     private static String cooked(Localization loc, StockProposal proposal) {
-        String text = loc.getValue(NM_L.MSG_PROPOSAL_COOKED).formatted(
+        boolean ahead = proposal.kind() == StockProposalKind.PLAN;
+        String text = loc.getValue(ahead ? NM_L.MSG_PROPOSAL_PLAN : NM_L.MSG_PROPOSAL_COOKED).formatted(
                 proposal.food().displayName(loc.getCurrentLanguage().code()), share(loc, proposal.amount(), null));
+        if (ahead) {
+            text += ", " + (proposal.until() == null ? loc.getValue(NM_L.LABEL_SOME_DAY) : weekday(loc, proposal.until()));
+        }
         if (proposal.plan() != null) {
             List<String> takes = new ArrayList<>();
             List<String> lacks = new ArrayList<>();
@@ -201,17 +219,85 @@ public final class StockTexts {
                             : " " + measure(loc, food, line.ingredient().lacking())));
                 }
             }
-            text += ". " + (takes.isEmpty() ? loc.getValue(NM_L.MSG_COOKING_TAKES_NOTHING)
+            text += ahead && takes.isEmpty() ? "" : ". " + (takes.isEmpty() ? loc.getValue(NM_L.MSG_COOKING_TAKES_NOTHING)
                     : loc.getValue(NM_L.MSG_COOKING_TAKES).formatted(String.join(", ", takes)));
             text += lacks.isEmpty() ? "" : ". " + loc.getValue(NM_L.MSG_COOKING_LACKS).formatted(String.join(", ", lacks));
         }
-        return proposal.store() ? text + ". " + loc.getValue(NM_L.MSG_COOKING_STORED) : text;
+        return proposal.store() ? text + ". " + loc.getValue(ahead ? NM_L.MSG_MISSING_TO_LIST : NM_L.MSG_COOKING_STORED)
+                : text;
     }
 
     /** How much of a recipe: "the whole recipe", "0.5 × the whole recipe", "3 × 1 bowl". */
     public static String share(Localization loc, Double amount, String portion) {
         String of = portion == null ? loc.getValue(NM_L.LABEL_WHOLE_RECIPE) : portion;
         return amount == null || amount == 1 ? of : NutrientFormat.format(amount, loc.getLocale()) + " × " + of;
+    }
+
+    /** How much of its recipe is planned. */
+    public static String share(Localization loc, PlannedRecipe planned) {
+        Portion portion = planned.getPortion() == null ? null : planned.getRecipe().getPortion(planned.getPortion());
+        return portion == null && planned.getPortion() != null ? share(loc, planned.getShare(), null)
+                : share(loc, planned.getAmount(), portion == null ? null : portion.name());
+    }
+
+    /** What holds food: "Steaks (Mon, 28 Dec)". */
+    public static String heldBy(Localization loc, RecipePlanService.Held held) {
+        return purpose(loc, held.food(), held.day());
+    }
+
+    private static String purpose(Localization loc, Food food, LocalDate day) {
+        String name = food.displayName(loc.getCurrentLanguage().code());
+        return day == null ? name : name + " (" + weekday(loc, day) + ")";
+    }
+
+    /** "Mon, 28 Dec". */
+    public static String weekday(Localization loc, LocalDate day) {
+        return day.getDayOfWeek().getDisplayName(TextStyle.SHORT, loc.getLocale()) + ", " + day(loc, day);
+    }
+
+    /** What of a lot is spoken for: "Planned: 200 g for Steaks (28 Dec 2026)". */
+    public static String reservation(Localization loc, StockItem item, RecipePlanService.Reservation one) {
+        return loc.getValue(one.by().planned() != null ? NM_L.MSG_RESERVED_TO_COOK : NM_L.MSG_RESERVED_TO_EAT)
+                .formatted(weighed(loc, item, one.amount()), heldBy(loc, one.by()));
+    }
+
+    /** So much of a lot by its weight where that is known. */
+    private static String weighed(Localization loc, StockItem item, double amount) {
+        Double one = StockService.measureOfOne(item);
+        return one == null ? amount(loc, item, amount) : measure(loc, item.getFood(), amount * one);
+    }
+
+    /** How much of a row of the shopping list is to be bought, empty when it does not say. */
+    public static String shoppingAmount(Localization loc, ShoppingItem item) {
+        return item.getAmount() == null || item.getUnit() == null ? ""
+                : amount(loc, item.getFood(), item.getUnit(), item.getAmount(), item.getSize());
+    }
+
+    public static String shoppingName(Localization loc, ShoppingItem item) {
+        return item.getFood() == null ? item.getText() : item.getFood().displayName(loc.getCurrentLanguage().code());
+    }
+
+    /** Why it is on the shopping list: "for Steaks (28 Dec 2026)", "Ran out"; empty for what the user typed. */
+    public static String shoppingWhy(Localization loc, ShoppingListService.Row row) {
+        if (!row.plans().isEmpty()) {
+            return loc.getValue(NM_L.MSG_SHOPPING_FOR).formatted(String.join(", ", row.plans().stream()
+                    .map(planned -> purpose(loc, planned.getRecipe(), planned.getDay())).toList()));
+        }
+        return row.item().getOrigin() == ShoppingItemOrigin.RAN_OUT ? loc.getValue(NM_L.LABEL_RAN_OUT) : "";
+    }
+
+    /** The rows still to be bought as text, a line each, to send or to print. */
+    public static String shoppingText(Localization loc, List<ShoppingListService.Row> rows) {
+        StringBuilder text = new StringBuilder();
+        for (ShoppingListService.Row row : rows) {
+            if (!row.isTicked()) {
+                String amount = shoppingAmount(loc, row.item());
+                String why = row.plans().isEmpty() ? "" : shoppingWhy(loc, row);
+                text.append("- ").append(shoppingName(loc, row.item())).append(amount.isEmpty() ? "" : ", " + amount)
+                        .append(why.isEmpty() ? "" : " (" + why + ")").append('\n');
+            }
+        }
+        return text.toString();
     }
 
     /** "Rice 200 g": an ingredient with what so much of the recipe takes. */

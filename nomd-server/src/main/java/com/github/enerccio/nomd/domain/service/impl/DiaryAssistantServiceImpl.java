@@ -515,6 +515,11 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
         }
 
         @Override
+        public void shoppingList(FunctionContinuation continuation) {
+            lookups.run(continuation, "shopping_list", stockAdvisorService::shoppingText);
+        }
+
+        @Override
         public void cookableRecipes(FunctionContinuation continuation, Integer limit) {
             lookups.run(continuation, "cookable_recipes", () -> {
                 LocalDate today = stockService.today();
@@ -578,6 +583,25 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
                                  Boolean store) {
             change(continuation, "recipe_cooked", () -> stockAdvisorService.proposeCooked(lookUp(recipe), amount, portion,
                     store));
+        }
+
+        @Override
+        public void shoppingAdd(FunctionContinuation continuation, String food, String name, Double amount, String unit,
+                                Double packageGrams) {
+            change(continuation, "shopping_add", () -> {
+                Food found = StringUtils.isBlank(food) ? null : lookUp(food);
+                if (found == null && !StringUtils.isBlank(food)) {
+                    throw new IllegalArgumentException("there is no food " + food);
+                }
+                return stockAdvisorService.proposeBuy(found, name, amount, unit, packageGrams);
+            });
+        }
+
+        @Override
+        public void planRecipe(FunctionContinuation continuation, String recipe, String day, Double amount, String portion,
+                               Boolean shopping) {
+            change(continuation, "plan_recipe", () -> stockAdvisorService.proposePlan(lookUp(recipe), amount, portion, day,
+                    shopping));
         }
 
         @Override

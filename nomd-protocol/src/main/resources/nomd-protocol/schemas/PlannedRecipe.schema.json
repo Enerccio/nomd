@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/PlannedRecipe.schema.json",
+  "title": "PlannedRecipe",
+  "description": "A recipe of the user's to be cooked. It counts nothing in the diary; it reserves the food at home it needs.",
+  "type": "object",
+  "required": [
+    "id",
+    "recipe",
+    "amount",
+    "share",
+    "shopping",
+    "past",
+    "text",
+    "missing"
+  ],
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "recipe": {
+      "$ref": "FoodSummary.schema.json"
+    },
+    "day": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+      "description": "None: some day."
+    },
+    "amount": {
+      "type": "number",
+      "description": "So many of the portion, or of the whole recipe without one."
+    },
+    "portion": {
+      "type": "string",
+      "description": "The key of the recipe's portion."
+    },
+    "share": {
+      "type": "number",
+      "description": "How much of the whole recipe."
+    },
+    "shopping": {
+      "type": "boolean",
+      "description": "What is missing for it goes on the shopping list."
+    },
+    "past": {
+      "type": "boolean",
+      "description": "Its day is over and it was not cooked: it reserves nothing until it gets another day."
+    },
+    "text": {
+      "type": "string",
+      "description": "How much, in the user's language."
+    },
+    "missing": {
+      "type": "array",
+      "items": {
+        "$ref": "RecipeNeed.schema.json"
+      },
+      "description": "What there is not enough of, after what the plans before it reserve."
+    }
+  }
+}

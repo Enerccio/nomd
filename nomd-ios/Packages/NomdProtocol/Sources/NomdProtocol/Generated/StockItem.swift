@@ -61,8 +61,10 @@ public struct StockItem: Codable, Hashable, Sendable {
     public var readingError: String?
     public var draft: ProductDraft?
     public var thrownAway: Bool?
+    /// What of it is planned for something; none: nothing.
+    public var reserved: [StockReservation]?
 
-    public init(id: String, food: FoodSummary? = nil, name: String? = nil, barcode: String? = nil, place: String? = nil, waiting: Bool, unit: StockUnit, left: Double, size: Double? = nil, measure: Double? = nil, level: StapleLevel? = nil, until: String? = nil, dateKind: StockDateKind? = nil, printed: String? = nil, printedKind: StockDateKind? = nil, past: Bool? = nil, spoiled: Bool? = nil, expiring: Bool? = nil, openedOn: String? = nil, openDays: Int? = nil, boughtOn: String? = nil, frozenOn: String? = nil, estimateNote: String? = nil, note: String? = nil, price: Double? = nil, currency: String? = nil, trip: String? = nil, addedAt: String? = nil, coldPlace: StoragePlace? = nil, proposedPlace: String? = nil, photos: [ProductPhoto]? = nil, reading: ProductReading? = nil, readingError: String? = nil, draft: ProductDraft? = nil, thrownAway: Bool? = nil) {
+    public init(id: String, food: FoodSummary? = nil, name: String? = nil, barcode: String? = nil, place: String? = nil, waiting: Bool, unit: StockUnit, left: Double, size: Double? = nil, measure: Double? = nil, level: StapleLevel? = nil, until: String? = nil, dateKind: StockDateKind? = nil, printed: String? = nil, printedKind: StockDateKind? = nil, past: Bool? = nil, spoiled: Bool? = nil, expiring: Bool? = nil, openedOn: String? = nil, openDays: Int? = nil, boughtOn: String? = nil, frozenOn: String? = nil, estimateNote: String? = nil, note: String? = nil, price: Double? = nil, currency: String? = nil, trip: String? = nil, addedAt: String? = nil, coldPlace: StoragePlace? = nil, proposedPlace: String? = nil, photos: [ProductPhoto]? = nil, reading: ProductReading? = nil, readingError: String? = nil, draft: ProductDraft? = nil, thrownAway: Bool? = nil, reserved: [StockReservation]? = nil) {
         self.id = id
         self.food = food
         self.name = name
@@ -98,5 +100,6 @@ public struct StockItem: Codable, Hashable, Sendable {
         self.readingError = readingError
         self.draft = draft
         self.thrownAway = thrownAway
+        self.reserved = reserved
     }
 }

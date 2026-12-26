@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/ShoppingItem.schema.json",
+  "title": "ShoppingItem",
+  "description": "A row of the shopping list: a food or words.",
+  "type": "object",
+  "required": [
+    "id",
+    "name",
+    "origin",
+    "own",
+    "notFood",
+    "ticked",
+    "plans",
+    "barcodes"
+  ],
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "food": {
+      "$ref": "FoodSummary.schema.json"
+    },
+    "name": {
+      "type": "string",
+      "description": "The food's name, else the words."
+    },
+    "unit": {
+      "$ref": "StockUnit.schema.json"
+    },
+    "amount": {
+      "type": "number",
+      "description": "In the unit; none: the row does not say how much."
+    },
+    "size": {
+      "type": "number",
+      "description": "Grams (units of a supplement) of one package."
+    },
+    "amountText": {
+      "type": "string",
+      "description": "The amount in the user's language."
+    },
+    "origin": {
+      "$ref": "ShoppingOrigin.schema.json"
+    },
+    "own": {
+      "type": "boolean",
+      "description": "The user typed or changed it: planned recipes do not change it."
+    },
+    "notFood": {
+      "type": "boolean",
+      "description": "Nothing to eat: a tick puts nothing into the basket."
+    },
+    "ticked": {
+      "type": "boolean"
+    },
+    "plans": {
+      "type": "array",
+      "items": {
+        "$ref": "ShoppingPurpose.schema.json"
+      },
+      "description": "The planned recipes it is for."
+    },
+    "why": {
+      "type": "string",
+      "description": "Why it is there, in the user's language; none: the user put it there."
+    },
+    "item": {
+      "type": "string",
+      "description": "What is in the basket for it: the id of the lot."
+    },
+    "bought": {
+      "type": "string",
+      "description": "What is in the basket for it, in a line."
+    },
+    "barcodes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "The barcodes that tick it: those of the food and of what stands for it."
+    }
+  }
+}

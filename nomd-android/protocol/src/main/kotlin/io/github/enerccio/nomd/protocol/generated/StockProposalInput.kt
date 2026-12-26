@@ -9,12 +9,13 @@ import kotlinx.serialization.Serializable
 /**
  * A proposed change of the inventory the user confirmed.
  * @property item The lot taken from or moved: its id.
- * @property food The id of the food added, or the recipe cooked.
- * @property amount In the unit of the lot, or of the food added; none: one added, all taken or moved. Of a recipe cooked: how much of the whole recipe.
+ * @property food The id of the food added or to buy, or of the recipe cooked or planned.
+ * @property amount In the unit of the lot, or of the food added; none: one added, all taken or moved, no amount to buy. Of a recipe: how much of the whole recipe.
  * @property size Grams (units of a supplement) of one package added.
  * @property place Where it goes: the place's id; none of food added: it waits to be put away.
+ * @property until Its date; of a recipe planned: the day, none: some day.
  * @property frozen It is frozen now.
- * @property store What was cooked goes into the recipe's storage.
+ * @property store What was cooked goes into the recipe's storage; of a recipe planned: what is missing goes on the shopping list.
  */
 @Serializable
 public data class StockProposalInput(

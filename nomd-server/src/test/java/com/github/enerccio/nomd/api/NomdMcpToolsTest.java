@@ -177,11 +177,33 @@ class NomdMcpToolsTest extends NomdTestBase {
         http(write, "POST", "/inventory/items", "{\"food\": \"%s\", \"amount\": 1, \"size\": 500}".formatted(food));
         String recipe = call(read, "search_foods", "{\"query\":\"" + dish + "\"}").replaceAll("(?s).*\\[food ([^\\]]+)].*", "$1");
         assertThat(call(write, "recipe_cooked", "{\"recipe\": \"" + recipe + "\", \"amount\": 2}"))
-                .startsWith("Done: ").contains(dish).contains("was not there");
+                .startsWith("Done: ").contains(dish).contains("not there");
         assertThat(call(read, "inventory", "{\"words\": \"" + name + "\"}")).doesNotContain("500 g");
         assertThat(call(write, "recipe_cooked", "{\"recipe\": \"" + recipe + "\", \"portion\": \"bucket\"}"))
                 .startsWith("Nothing was changed: ");
         assertThat(rpc(read, "tools/call", JsonParser.parseString("{\"name\":\"recipe_cooked\",\"arguments\":{\"recipe\":\""
                 + recipe + "\"}}").getAsJsonObject()).has("error")).isTrue();
+    }
+
+    @Test
+    void anAgentPlansARecipeAndReadsAndFillsTheShoppingList() {
+        String food = JsonParser.parseString(http(write, "POST", "/foods", """
+                {"name": "%s", "kind": "food", "nutrients": [{"code": "energy", "value": 350}]}"""
+                .formatted(uniqueName("semolina"))).bodyText()).getAsJsonObject().get("id").getAsString();
+        String dish = uniqueName("semolina dish");
+        http(write, "POST", "/recipes", """
+                {"name": "%s", "ingredients": [{"food": "%s", "amount": 300}]}""".formatted(dish, food));
+        String recipe = call(read, "search_foods", "{\"query\":\"" + dish + "\"}").replaceAll("(?s).*\\[food ([^\\]]+)].*", "$1");
+        assertThat(call(write, "plan_recipe", "{\"recipe\": \"" + recipe + "\", \"amount\": 2}"))
+                .startsWith("Done: ").contains(dish).contains("not there");
+        String words = uniqueName("candles");
+        assertThat(call(write, "shopping_add", "{\"name\": \"" + words + "\"}")).startsWith("Done: ").contains(words);
+        assertThat(call(read, "shopping_list", "{}")).contains(words).contains("600 g").contains(dish);
+        assertThat(call(write, "plan_recipe", "{\"recipe\": \"" + recipe + "\", \"day\": \"2001-01-01\"}"))
+                .startsWith("Nothing was changed: ");
+        for (String tool : java.util.List.of("shopping_add", "plan_recipe")) {
+            assertThat(rpc(read, "tools/call", JsonParser.parseString("{\"name\":\"" + tool
+                    + "\",\"arguments\":{\"name\":\"x\",\"recipe\":\"" + recipe + "\"}}").getAsJsonObject()).has("error")).isTrue();
+        }
     }
 }

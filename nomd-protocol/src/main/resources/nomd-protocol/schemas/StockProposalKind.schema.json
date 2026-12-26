@@ -2,12 +2,14 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://enerccio.github.io/nomd/protocol/StockProposalKind.schema.json",
   "title": "StockProposalKind",
-  "description": "What a proposed change of the inventory does.",
+  "description": "What a proposed change does: food added, taken, moved, a recipe cooked, something for the shopping list, a recipe planned to be cooked.",
   "type": "string",
   "enum": [
     "add",
     "take",
     "move",
-    "cook"
+    "cook",
+    "buy",
+    "plan"
   ]
 }

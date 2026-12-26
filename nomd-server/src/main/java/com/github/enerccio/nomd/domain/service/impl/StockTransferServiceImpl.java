@@ -3,31 +3,39 @@ package com.github.enerccio.nomd.domain.service.impl;
 import com.github.enerccio.llm.commons.domain.security.model.User;
 import com.github.enerccio.llm.commons.domain.traits.CommonTx;
 import com.github.enerccio.llm.commons.domain.traits.CommonTxReadOnly;
+import com.github.enerccio.nomd.domain.collections.ReceiptLineKind;
+import com.github.enerccio.nomd.domain.collections.ReceiptStatus;
+import com.github.enerccio.nomd.domain.collections.ShoppingItemOrigin;
+import com.github.enerccio.nomd.domain.collections.ShoppingItemStatus;
 import com.github.enerccio.nomd.domain.collections.StapleLevel;
 import com.github.enerccio.nomd.domain.collections.StockDateKind;
 import com.github.enerccio.nomd.domain.collections.StockMoveKind;
 import com.github.enerccio.nomd.domain.collections.StockStatus;
 import com.github.enerccio.nomd.domain.collections.StockUnit;
 import com.github.enerccio.nomd.domain.collections.StoragePlace;
-import com.github.enerccio.nomd.domain.collections.ReceiptLineKind;
-import com.github.enerccio.nomd.domain.collections.ReceiptStatus;
 import com.github.enerccio.nomd.domain.model.ReceiptLine;
 import com.github.enerccio.nomd.domain.model.impl.Cooking;
 import com.github.enerccio.nomd.domain.model.impl.DiaryEntry;
-import com.github.enerccio.nomd.domain.model.impl.Receipt;
-import com.github.enerccio.nomd.domain.model.impl.StockLink;
 import com.github.enerccio.nomd.domain.model.impl.Food;
+import com.github.enerccio.nomd.domain.model.impl.PlannedRecipe;
+import com.github.enerccio.nomd.domain.model.impl.Receipt;
+import com.github.enerccio.nomd.domain.model.impl.ShoppingItem;
 import com.github.enerccio.nomd.domain.model.impl.StockItem;
+import com.github.enerccio.nomd.domain.model.impl.StockLink;
 import com.github.enerccio.nomd.domain.model.impl.StockMove;
 import com.github.enerccio.nomd.domain.model.impl.StockPlace;
 import com.github.enerccio.nomd.domain.repository.CookingRepository;
 import com.github.enerccio.nomd.domain.repository.DiaryEntryRepository;
+import com.github.enerccio.nomd.domain.repository.PlannedRecipeRepository;
+import com.github.enerccio.nomd.domain.repository.ReceiptRepository;
+import com.github.enerccio.nomd.domain.repository.ShoppingItemRepository;
 import com.github.enerccio.nomd.domain.repository.StockItemRepository;
 import com.github.enerccio.nomd.domain.repository.StockMoveRepository;
-import com.github.enerccio.nomd.domain.repository.ReceiptRepository;
 import com.github.enerccio.nomd.domain.service.CookingService;
 import com.github.enerccio.nomd.domain.service.FoodService;
 import com.github.enerccio.nomd.domain.service.ReceiptService;
+import com.github.enerccio.nomd.domain.service.RecipePlanService;
+import com.github.enerccio.nomd.domain.service.ShoppingListService;
 import com.github.enerccio.nomd.domain.service.StockLinkService;
 import com.github.enerccio.nomd.domain.service.StockPlaceService;
 import com.github.enerccio.nomd.domain.service.StockService;
@@ -44,6 +52,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.function.Consumer;
 import java.util.function.Function;
 
@@ -85,6 +94,18 @@ public class StockTransferServiceImpl implements StockTransferService {
     @Autowired
     private CookingService cookingService;
 
+    @Autowired
+    private PlannedRecipeRepository planRepository;
+
+    @Autowired
+    private RecipePlanService planService;
+
+    @Autowired
+    private ShoppingItemRepository shoppingRepository;
+
+    @Autowired
+    private ShoppingListService listService;
+
     @Override
     @CommonTxReadOnly
     public NomdFile.Inventory export(Function<Food, NomdFile.FoodRef> ref) throws Exception {
@@ -109,7 +130,27 @@ public class StockTransferServiceImpl implements StockTransferService {
                     : ref.apply(recipe), cooking.getName(), text(cooking.getDay()), cooking.getShare(), cooking.getAmount(),
                     cooking.getPortion(), taken(moveRepository.findByCooking(cooking))));
         }
-        if (items.isEmpty() && receipts.isEmpty() && texts.isEmpty() && standIns.isEmpty() && cookings.isEmpty()) {
+        List<NomdFile.PlannedEntry> planned = new ArrayList<>();
+        for (PlannedRecipe plan : planRepository.findAll(currentUser)) {
+            Food recipe = foodService.find(plan.getRecipe().getId());
+            if (!recipe.isDeleted()) {
+                planned.add(new NomdFile.PlannedEntry(plan.getUuid(), ref.apply(recipe), text(plan.getDay()), plan.getShare(),
+                        plan.getAmount(), plan.getPortion(), plan.isShopping() ? true : null,
+                        plan.isOpen() ? null : plan.getCooking().getUuid()));
+            }
+        }
+        List<NomdFile.ShoppingEntry> shopping = new ArrayList<>();
+        for (ShoppingItem row : shoppingRepository.findByStatus(currentUser, List.of(ShoppingItemStatus.OPEN,
+                ShoppingItemStatus.DISMISSED))) {
+            Food food = row.getFood() == null ? null : foodService.find(row.getFood().getId());
+            Food need = row.getNeed() == null ? null : foodService.findVisible(row.getNeed());
+            shopping.add(new NomdFile.ShoppingEntry(row.getUuid(), food == null ? null : ref.apply(food), row.getText(),
+                    lower(row.getUnit()), row.getAmount(), row.getSize(), lower(row.getOrigin()), row.isOwn() ? true : null,
+                    row.isNotFood() ? true : null, row.getStatus() == ShoppingItemStatus.DISMISSED ? true : null,
+                    row.getPlans().isEmpty() ? null : row.getPlans(), need == null ? null : ref.apply(need)));
+        }
+        if (items.isEmpty() && receipts.isEmpty() && texts.isEmpty() && standIns.isEmpty() && cookings.isEmpty()
+                && planned.isEmpty() && shopping.isEmpty()) {
             return null;
         }
         List<NomdFile.PlaceEntry> places = new ArrayList<>();
@@ -140,7 +181,8 @@ public class StockTransferServiceImpl implements StockTransferService {
                     item.getReceipt(), item.getReceiptLine()));
         }
         return new NomdFile.Inventory(places, entries, receipts.isEmpty() ? null : receipts,
-                texts.isEmpty() ? null : texts, standIns.isEmpty() ? null : standIns, cookings.isEmpty() ? null : cookings);
+                texts.isEmpty() ? null : texts, standIns.isEmpty() ? null : standIns, cookings.isEmpty() ? null : cookings,
+                planned.isEmpty() ? null : planned, shopping.isEmpty() ? null : shopping);
     }
 
     /** Whether the move is what a diary entry or a cooking took. */
@@ -323,7 +365,77 @@ public class StockTransferServiceImpl implements StockTransferService {
             }
         }
         loadCookings(inventory.cookings(), foods, loaded, warn);
+        loadShopping(inventory.shopping(), foods, loadPlanned(inventory.planned(), foods, warn), warn);
         return loaded;
+    }
+
+    /** The planned recipes of the file, by their id there. */
+    private Map<String, String> loadPlanned(List<NomdFile.PlannedEntry> entries, FoodOf foods, Consumer<String> warn)
+            throws Exception {
+        Map<String, String> loaded = new HashMap<>();
+        for (NomdFile.PlannedEntry entry : entries == null ? List.<NomdFile.PlannedEntry>of() : entries) {
+            Food recipe = entry == null || blank(entry.id()) || entry.recipe() == null ? null
+                    : foods.find("Planned recipe", entry.recipe());
+            if (recipe == null || !recipe.isRecipe()) {
+                warn.accept("A planned recipe without an id or its recipe was left out");
+                continue;
+            }
+            PlannedRecipe planned = planRepository.findByUuid(entry.id(), currentUser);
+            if (planned == null) {
+                planned = new PlannedRecipe();
+                if (!planRepository.isTaken(entry.id())) {
+                    planned.setUuid(entry.id());
+                }
+            }
+            planned.setRecipe(recipe);
+            planned.setName(recipe.getName());
+            planned.setDay(date(warn, "Planned recipe \"" + recipe.getName() + "\"", entry.day()));
+            planned.setShare(entry.share());
+            planned.setAmount(entry.amount());
+            planned.setPortion(trim(entry.portion()));
+            planned.setShopping(Boolean.TRUE.equals(entry.shopping()));
+            planned.setCooking(blank(entry.cooking()) ? null : cookingRepository.findByUuid(entry.cooking(), currentUser));
+            loaded.put(entry.id(), planService.save(planned).getUuid());
+        }
+        return loaded;
+    }
+
+    private void loadShopping(List<NomdFile.ShoppingEntry> entries, FoodOf foods, Map<String, String> plans,
+                              Consumer<String> warn) throws Exception {
+        for (NomdFile.ShoppingEntry entry : entries == null ? List.<NomdFile.ShoppingEntry>of() : entries) {
+            String what = "Shopping list" + (entry == null || blank(entry.text()) ? "" : ", \"" + entry.text() + "\"");
+            Food food = entry == null || entry.food() == null ? null : foods.find(what, entry.food());
+            if (entry == null || blank(entry.id()) || food == null && blank(entry.text())) {
+                warn.accept(what + ": a row without an id, a food or words was left out");
+                continue;
+            }
+            ShoppingItem row = shoppingRepository.findByUuid(entry.id(), currentUser);
+            if (row == null) {
+                row = new ShoppingItem();
+                if (!shoppingRepository.isTaken(entry.id())) {
+                    row.setUuid(entry.id());
+                }
+            }
+            row.open();
+            if (Boolean.TRUE.equals(entry.dismissed())) {
+                row.setStatus(ShoppingItemStatus.DISMISSED);
+            }
+            row.setFood(food);
+            row.setText(food == null ? trim(entry.text()) : food.getName());
+            StockUnit unit = parse(warn, what, entry.unit(), StockUnit.class);
+            row.setAmount(finite(entry.amount()) && entry.amount() > 0 ? entry.amount() : null);
+            row.setUnit(row.getAmount() == null ? null : unit == null ? StockUnit.PACKAGE : unit);
+            row.setSize(finite(entry.size()) && entry.size() > 0 ? entry.size() : null);
+            ShoppingItemOrigin origin = parse(warn, what, entry.origin(), ShoppingItemOrigin.class);
+            row.setOrigin(origin == null ? ShoppingItemOrigin.HAND : origin);
+            row.setOwn(Boolean.TRUE.equals(entry.own()));
+            row.setNotFood(Boolean.TRUE.equals(entry.notFood()));
+            row.setPlans(entry.plans() == null ? List.of()
+                    : entry.plans().stream().map(plans::get).filter(Objects::nonNull).toList());
+            Food need = entry.need() == null ? null : foods.find(what, entry.need());
+            row.setNeed(need == null ? null : need.sameUuid());
+            listService.save(row);
+        }
     }
 
     private void loadCookings(List<NomdFile.CookingEntry> entries, FoodOf foods, Map<String, StockItem> items,

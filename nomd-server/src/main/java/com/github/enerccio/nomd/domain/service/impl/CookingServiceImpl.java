@@ -9,7 +9,9 @@ import com.github.enerccio.nomd.domain.model.Portion;
 import com.github.enerccio.nomd.domain.model.impl.Batch;
 import com.github.enerccio.nomd.domain.model.impl.Cooking;
 import com.github.enerccio.nomd.domain.model.impl.Food;
+import com.github.enerccio.nomd.domain.model.impl.PlannedRecipe;
 import com.github.enerccio.nomd.domain.repository.CookingRepository;
+import com.github.enerccio.nomd.domain.repository.PlannedRecipeRepository;
 import com.github.enerccio.nomd.domain.service.BatchService;
 import com.github.enerccio.nomd.domain.service.CookingService;
 import com.github.enerccio.nomd.domain.service.FoodService;
@@ -31,6 +33,12 @@ import java.util.Map;
 import java.util.Set;
 
 public class CookingServiceImpl extends ExtendableServiceImpl<Cooking, CookingRepository> implements CookingService {
+
+    /** How many days after its day a plan is still the one that is cooked. */
+    private static final int OVERDUE = 7;
+
+    @Autowired
+    private PlannedRecipeRepository planRepository;
 
     @Autowired
     private StockService stockService;
@@ -99,12 +107,18 @@ public class CookingServiceImpl extends ExtendableServiceImpl<Cooking, CookingRe
     @Override
     @CommonTxReadOnly
     public Plan plan(Food recipe, double share, LocalDate day) throws Exception {
+        return plan(recipe, share, day, Map.of());
+    }
+
+    @Override
+    @CommonTxReadOnly
+    public Plan plan(Food recipe, double share, LocalDate day, Map<String, Double> held) throws Exception {
         Food current = own(recipe);
         List<Line> lines = new ArrayList<>();
         // two ingredients may take of the same lot: what stands for one of them
         Map<String, Double> left = new HashMap<>();
         for (Ingredient ingredient : advisorService.ingredients(List.of(new StockAdvisorService.Share(current, share)),
-                day == null ? stockService.today() : day)) {
+                day == null ? stockService.today() : day, held)) {
             lines.add(line(ingredient, left));
         }
         Double weight = current.getFinalWeight();
@@ -175,7 +189,40 @@ public class CookingServiceImpl extends ExtendableServiceImpl<Cooking, CookingRe
         for (StandIn standIn : request.standIns() == null ? List.<StandIn>of() : request.standIns()) {
             linkService.standFor(standIn.named(), standIn.atHome());
         }
+        PlannedRecipe planned = planned(current, request.planned(), day);
+        if (planned != null) {
+            planned.setCooking(cooking);
+            planRepository.save(planned);
+        }
         return of(cooking);
+    }
+
+    /** The plan of the recipe that this cooking is, {@code null} when it was not planned for about now. */
+    private PlannedRecipe planned(Food recipe, String uuid, LocalDate day) throws Exception {
+        if (uuid != null) {
+            PlannedRecipe planned = planRepository.findByUuid(uuid, currentUser);
+            if (planned == null || !planned.isOpen() || !planned.getRecipe().getId().equals(recipe.getId())) {
+                throw new IllegalArgumentException("Not a planned recipe of the user to be cooked");
+            }
+            return planned;
+        }
+        PlannedRecipe someDay = null;
+        PlannedRecipe over = null;
+        for (PlannedRecipe planned : planRepository.findByRecipe(currentUser, recipe)) {
+            if (!planned.isOpen()) {
+                continue;
+            }
+            LocalDate on = planned.getDay();
+            if (day.equals(on)) {
+                return planned;
+            }
+            if (on == null) {
+                someDay = someDay == null ? planned : someDay;
+            } else if (on.isBefore(day) && !on.isBefore(day.minusDays(OVERDUE)) && (over == null || on.isAfter(over.getDay()))) {
+                over = planned;
+            }
+        }
+        return over != null ? over : someDay;
     }
 
     private static Map<String, Double> takes(Plan plan) {

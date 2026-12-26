@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/ShoppingItemInput.schema.json",
+  "title": "ShoppingItemInput",
+  "description": "Something for the shopping list: a food or words.",
+  "type": "object",
+  "properties": {
+    "food": {
+      "type": "string",
+      "description": "The food's id."
+    },
+    "name": {
+      "type": "string",
+      "description": "The words, without a food."
+    },
+    "unit": {
+      "$ref": "StockUnit.schema.json",
+      "description": "None: packages."
+    },
+    "amount": {
+      "type": "number"
+    },
+    "size": {
+      "type": "number",
+      "description": "Grams (units of a supplement) of one package; none: as it was bought the last time."
+    },
+    "notFood": {
+      "type": "boolean",
+      "description": "Nothing to eat; none: as the last time."
+    },
+    "ranOut": {
+      "type": "boolean",
+      "description": "It is one of the offers."
+    },
+    "key": {
+      "type": "string",
+      "description": "The phone's key of it: the same key again adds nothing."
+    }
+  }
+}

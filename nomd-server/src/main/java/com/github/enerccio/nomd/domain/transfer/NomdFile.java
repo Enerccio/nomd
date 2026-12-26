@@ -27,7 +27,25 @@ public final class NomdFile {
      */
     public record Inventory(List<PlaceEntry> places, List<StockEntry> items, List<ReceiptEntry> receipts,
                             List<ReceiptTextEntry> receiptTexts, List<StandInEntry> standIns,
-                            List<CookingEntry> cookings) {
+                            List<CookingEntry> cookings, List<PlannedEntry> planned, List<ShoppingEntry> shopping) {
+    }
+
+    /**
+     * A recipe to be cooked: so many ({@code amount}) of the portion, or of the whole recipe; without a {@code day}: some day.
+     * {@code shopping}: what it lacks is on the shopping list. A cooked one has the id of its {@code cooking}.
+     */
+    public record PlannedEntry(String id, FoodRef recipe, String day, Double share, Double amount, String portion,
+                               Boolean shopping, String cooking) {
+    }
+
+    /**
+     * Something to buy: a food or words; {@code origin}: hand, ran_out or plan. {@code own}: the user changed what planned
+     * recipes had put there; {@code dismissed}: they took it off for these {@code plans} (ids in {@code planned}). What is in
+     * a basket is written with the food at home, not here.
+     */
+    public record ShoppingEntry(String id, FoodRef food, String text, String unit, Double amount, Double size,
+                                String origin, Boolean own, Boolean notFood, Boolean dismissed, List<String> plans,
+                                FoodRef need) {
     }
 
     /** The food at home that stands for the food recipes name. */

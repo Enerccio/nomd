@@ -143,6 +143,13 @@
     },
     "thrownAway": {
       "type": "boolean"
+    },
+    "reserved": {
+      "type": "array",
+      "items": {
+        "$ref": "StockReservation.schema.json"
+      },
+      "description": "What of it is planned for something; none: nothing."
     }
   }
 }

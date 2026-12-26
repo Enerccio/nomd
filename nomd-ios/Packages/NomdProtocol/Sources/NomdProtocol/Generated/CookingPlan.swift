@@ -20,8 +20,10 @@ public struct CookingPlan: Codable, Hashable, Sendable {
     public var storage: Storage?
     /// The latest cookings of it, the latest first.
     public var cookings: [Cooking]
+    /// When it is planned to be cooked; none: nothing is planned.
+    public var plans: [PlannedRecipe]?
 
-    public init(recipe: String, share: Double, weight: Double? = nil, lines: [CookingLine], state: StockState, portions: [CookingPortion], storage: Storage? = nil, cookings: [Cooking]) {
+    public init(recipe: String, share: Double, weight: Double? = nil, lines: [CookingLine], state: StockState, portions: [CookingPortion], storage: Storage? = nil, cookings: [Cooking], plans: [PlannedRecipe]? = nil) {
         self.recipe = recipe
         self.share = share
         self.weight = weight
@@ -30,5 +32,6 @@ public struct CookingPlan: Codable, Hashable, Sendable {
         self.portions = portions
         self.storage = storage
         self.cookings = cookings
+        self.plans = plans
     }
 }

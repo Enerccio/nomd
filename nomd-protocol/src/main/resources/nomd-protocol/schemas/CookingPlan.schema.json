@@ -51,6 +51,13 @@
         "$ref": "Cooking.schema.json"
       },
       "description": "The latest cookings of it, the latest first."
+    },
+    "plans": {
+      "type": "array",
+      "items": {
+        "$ref": "PlannedRecipe.schema.json"
+      },
+      "description": "When it is planned to be cooked; none: nothing is planned."
     }
   }
 }

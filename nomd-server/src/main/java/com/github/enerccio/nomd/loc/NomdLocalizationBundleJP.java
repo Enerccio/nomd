@@ -533,6 +533,18 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_NOT_ENOUGH, "不足");
         setValue(NM_L.LABEL_REMEMBER, "覚える");
         setValue(NM_L.LABEL_PROPOSED_CHANGES, "在庫の変更案");
+        setValue(NM_L.LABEL_SHOPPING_LIST, "買い物リスト");
+        setValue(NM_L.LABEL_PLAN_COOKING, "料理を予定する");
+        setValue(NM_L.LABEL_TO_COOK, "料理する予定");
+        setValue(NM_L.LABEL_SOME_DAY, "日付未定");
+        setValue(NM_L.LABEL_TO_BUY, "買うもの");
+        setValue(NM_L.LABEL_IN_BASKET, "かごの中");
+        setValue(NM_L.LABEL_RAN_OUT_OR_LOW, "なくなった・少ない");
+        setValue(NM_L.LABEL_RUNS_LOW, "残り少ない");
+        setValue(NM_L.LABEL_PRINT, "印刷");
+        setValue(NM_L.LABEL_FOOD_OR_WORDS, "食品または言葉");
+        setValue(NM_L.LABEL_WHICH_IN_BASKET, "かごの中のこれ");
+        setValue(NM_L.LABEL_CANCEL_PLAN, "予定を取り消す");
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "アンインストール済み");
         setValue(NM_L.ENUM_BUNDLE_STATE_INSTALLED, "インストール済み");
         setValue(NM_L.ENUM_BUNDLE_STATE_RESOLVED, "解決済み");
@@ -896,6 +908,8 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.ENUM_RECEIPT_EFFECT_ADDS_REST, "スキャンが少ない分を追加");
         setValue(NM_L.ENUM_RECEIPT_EFFECT_FEWER, "支払いよりスキャンが多い");
         setValue(NM_L.ENUM_RECEIPT_EFFECT_NOTHING, "対象外");
+        setValue(NM_L.ENUM_DOMAIN_PLANNED_RECIPE, "予定したレシピ");
+        setValue(NM_L.ENUM_DOMAIN_SHOPPING_ITEM, "買い物リストの項目");
 
         // --- ERROR ---
         setValue(NM_L.ERROR_EXTENSION_INSTALL_FAILED, "拡張機能の読み込みに失敗しました：%s");
@@ -1422,6 +1436,19 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_COOKING_STORED, "作ったものは保存されます");
         setValue(NM_L.MSG_PROPOSAL_COOKED, "調理：%1$s、%2$s");
         setValue(NM_L.MSG_COOKED_HINT, "調理で在庫から減るものです。違うところは直してください。足りないものがあっても続けられます。");
+        setValue(NM_L.MSG_PLAN_HINT, "料理する予定のレシピは日記には何も加算されません。食べる分は日記で予定または記録します。必要な家の食品を取り置きますが、ほかのことにも使えます。");
+        setValue(NM_L.MSG_MISSING_TO_LIST, "足りないものは買い物リストに入れる");
+        setValue(NM_L.MSG_COOKING_PLANNED, "料理を予定しました。");
+        setValue(NM_L.MSG_NOT_COOKED_THEN, "予定日を過ぎました。日を移すまで何も取り置きません");
+        setValue(NM_L.MSG_CANCEL_PLAN, "この予定を取り消しますか？取り置いた食品は空き、買い物リストに入れたものは消えます。");
+        setValue(NM_L.MSG_PROPOSAL_PLAN, "料理を予定: %1$s、%2$s");
+        setValue(NM_L.MSG_PROPOSAL_BUY, "買い物リスト: %s");
+        setValue(NM_L.MSG_RESERVED_TO_COOK, "%2$sを作るのに%1$s");
+        setValue(NM_L.MSG_RESERVED_TO_EAT, "食べる予定 %1$s: %2$s");
+        setValue(NM_L.MSG_PLANNED_FOR, "予定あり: %s");
+        setValue(NM_L.MSG_SHOPPING_FOR, "%s用");
+        setValue(NM_L.MSG_SHOPPING_LIST_EMPTY, "買うものはありません。食品や言葉を足すか、レシピを予定してください。足りないものがここに入ります。");
+        setValue(NM_L.MSG_NOT_FOOD_HINT, "チェックしても在庫には入りません");
         setValue(NM_L.DESC_USERNAME, "あなたの名前：アカウントの氏名。ない場合はログイン名。");
         setValue(NM_L.DESC_LANGUAGE, "インターフェースの言語。回答に使う言語です。");
         setValue(NM_L.DESC_TODAY, "今日の日付。");

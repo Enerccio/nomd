@@ -17,6 +17,7 @@ import com.github.enerccio.nomd.domain.collections.StockUnit;
 import com.github.enerccio.nomd.domain.model.ProductDraft;
 import com.github.enerccio.nomd.domain.model.ShopCode;
 import com.github.enerccio.nomd.domain.model.impl.Food;
+import com.github.enerccio.nomd.domain.model.impl.ShoppingItem;
 import com.github.enerccio.nomd.domain.model.impl.ShoppingTrip;
 import com.github.enerccio.nomd.domain.model.impl.StockItem;
 import com.github.enerccio.nomd.domain.model.impl.settings.UserSetting;
@@ -25,6 +26,7 @@ import com.github.enerccio.nomd.domain.service.DiaryAssistantService;
 import com.github.enerccio.nomd.domain.service.FoodService;
 import com.github.enerccio.nomd.domain.service.OffProductService;
 import com.github.enerccio.nomd.domain.service.ReceiptService;
+import com.github.enerccio.nomd.domain.service.ShoppingListService;
 import com.github.enerccio.nomd.domain.service.ShoppingTripService;
 import com.github.enerccio.nomd.domain.service.StockScanService;
 import com.github.enerccio.nomd.domain.service.StockService;
@@ -68,6 +70,9 @@ public class StockScanServiceImpl implements StockScanService {
 
     @Autowired
     private ShoppingTripService tripService;
+
+    @Autowired
+    private ShoppingListService shoppingListService;
 
     @Autowired
     private ReceiptService receiptService;
@@ -152,7 +157,7 @@ public class StockScanServiceImpl implements StockScanService {
     public Scanned scan(ShoppingTrip trip, String barcode, String key) throws Exception {
         StockService.Lot before = stockService.byKey(key);
         if (before != null) {
-            return new Scanned(before, lookupOf(before), false);
+            return new Scanned(before, lookupOf(before), false, null);
         }
         ShopCode code = ShopCode.of(barcode);
         Scanned more = more(trip, code, key);
@@ -170,8 +175,14 @@ public class StockScanServiceImpl implements StockScanService {
             StockService.Lot lot = stockService.add(new StockService.NewLot(found.food(), null, code.code(),
                     code.grams() != null ? StockUnit.GRAMS : null, code.grams(), null, null, null, null, null, null, null,
                     null, null, null, null, basket, key));
-            return new Scanned(lot, found.lookup(), false);
+            return new Scanned(lot, found.lookup(), false, ticks(lot));
         }
+    }
+
+    /** Ticks what the lot is on the shopping list; the uuid of the row, {@code null} for none. */
+    private String ticks(StockService.Lot lot) throws Exception {
+        ShoppingItem row = shoppingListService.scanned(lot.item());
+        return row == null ? null : row.getUuid();
     }
 
     private static Lookup lookupOf(StockService.Lot lot) {
@@ -187,7 +198,7 @@ public class StockScanServiceImpl implements StockScanService {
                 if (code.code().equals(item.getBarcode()) && item.isInBasket() | item.isWaiting()
                         && (item.getUnit() == StockUnit.GRAMS) == (code.grams() != null)) {
                     StockService.Lot now = stockService.addMore(item, code.grams() == null ? 1 : code.grams(), key);
-                    return new Scanned(now, lookupOf(now), true);
+                    return new Scanned(now, lookupOf(now), true, ticks(now));
                 }
             }
             return null;
@@ -199,11 +210,12 @@ public class StockScanServiceImpl implements StockScanService {
         synchronized (lock()) {
             StockService.Lot before = stockService.byKey(key);
             if (before != null) {
-                return new Scanned(before, Lookup.FOUND, false);
+                return new Scanned(before, Lookup.FOUND, false, null);
             }
             ShoppingTrip basket = trip == null ? tripService.begin() : tripService.trip(trip.getUuid());
-            return new Scanned(stockService.add(new StockService.NewLot(food, name, null, StockUnit.PACKAGE, 1.0, null, null,
-                    null, null, null, null, null, null, null, null, null, basket, key)), Lookup.FOUND, false);
+            StockService.Lot lot = stockService.add(new StockService.NewLot(food, name, null, StockUnit.PACKAGE, 1.0, null,
+                    null, null, null, null, null, null, null, null, null, null, basket, key));
+            return new Scanned(lot, Lookup.FOUND, false, ticks(lot));
         }
     }
 
@@ -450,6 +462,8 @@ public class StockScanServiceImpl implements StockScanService {
                 }
             }
         }
+        // known only now: it may be on the shopping list
+        shoppingListService.scanned(current);
         return stockService.lot(current.getUuid());
     }
 

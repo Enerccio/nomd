@@ -10,10 +10,13 @@ public struct ScanAnswer: Codable, Hashable, Sendable {
     /// Whether it counted one more of what was there.
     public var more: Bool
     public var item: StockItem
+    /// The id of the row of the shopping list it ticked.
+    public var ticked: String?
 
-    public init(lookup: BarcodeLookup, more: Bool, item: StockItem) {
+    public init(lookup: BarcodeLookup, more: Bool, item: StockItem, ticked: String? = nil) {
         self.lookup = lookup
         self.more = more
         self.item = item
+        self.ticked = ticked
     }
 }

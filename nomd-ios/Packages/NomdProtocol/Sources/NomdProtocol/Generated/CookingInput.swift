@@ -22,8 +22,10 @@ public struct CookingInput: Codable, Hashable, Sendable {
     public var standIns: [StandInInput]?
     /// What was cooked goes into the recipe's storage.
     public var store: Bool?
+    /// The id of the planned recipe that was cooked; none: the one planned for that day.
+    public var plan: String?
 
-    public init(key: String? = nil, amount: Double? = nil, portion: String? = nil, day: String? = nil, takes: [CookingTakeInput]? = nil, leftovers: [CookingLeftoverInput]? = nil, standIns: [StandInInput]? = nil, store: Bool? = nil) {
+    public init(key: String? = nil, amount: Double? = nil, portion: String? = nil, day: String? = nil, takes: [CookingTakeInput]? = nil, leftovers: [CookingLeftoverInput]? = nil, standIns: [StandInInput]? = nil, store: Bool? = nil, plan: String? = nil) {
         self.key = key
         self.amount = amount
         self.portion = portion
@@ -32,5 +34,6 @@ public struct CookingInput: Codable, Hashable, Sendable {
         self.leftovers = leftovers
         self.standIns = standIns
         self.store = store
+        self.plan = plan
     }
 }

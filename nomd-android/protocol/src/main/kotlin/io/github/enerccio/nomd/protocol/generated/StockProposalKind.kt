@@ -7,7 +7,7 @@ package io.github.enerccio.nomd.protocol
 import kotlinx.serialization.Serializable
 
 /**
- * What a proposed change of the inventory does.
+ * What a proposed change does: food added, taken, moved, a recipe cooked, something for the shopping list, a recipe planned to be cooked.
  *
  * A value of a newer server that this version does not know is kept as it is (minor versions only add things): see `isKnown`.
  */
@@ -23,8 +23,10 @@ public value class StockProposalKind(public val value: String) {
         public val TAKE: StockProposalKind = StockProposalKind("take")
         public val MOVE: StockProposalKind = StockProposalKind("move")
         public val COOK: StockProposalKind = StockProposalKind("cook")
+        public val BUY: StockProposalKind = StockProposalKind("buy")
+        public val PLAN: StockProposalKind = StockProposalKind("plan")
 
         /** The values of this version. */
-        public val known: List<StockProposalKind> = listOf(ADD, TAKE, MOVE, COOK)
+        public val known: List<StockProposalKind> = listOf(ADD, TAKE, MOVE, COOK, BUY, PLAN)
     }
 }

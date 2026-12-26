@@ -107,6 +107,13 @@
       "items": {
         "$ref": "MealSkip.schema.json"
       }
+    },
+    "cooking": {
+      "type": "array",
+      "items": {
+        "$ref": "PlannedRecipe.schema.json"
+      },
+      "description": "The recipes to be cooked on the day; they count nothing; none: nothing is planned."
     }
   }
 }

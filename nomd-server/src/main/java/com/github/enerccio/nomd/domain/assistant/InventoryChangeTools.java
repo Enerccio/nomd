@@ -54,6 +54,32 @@ public interface InventoryChangeTools {
                       @LLMParam(description = "true when some of it is kept for later: it is stored with the user's cooked "
                               + "recipes", required = false) Boolean store);
 
+    @LLMFunction(name = "shopping_add", description = "Puts something on the user's shopping list. Only what the user asks "
+            + "for; what a planned recipe lacks is on the list by itself (plan_recipe): do not add it too. One call for each "
+            + "thing. The answer says whether it is done, or proposed to the user to confirm.")
+    void shoppingAdd(FunctionContinuation continuation,
+                     @LLMParam(description = "The food's id from search_foods, food or inventory", required = false) String food,
+                     @LLMParam(description = "What it is in the user's words, when no food fits or it is nothing to eat",
+                             required = false) String name,
+                     @LLMParam(description = "How many of the unit; left out: no amount", required = false) Double amount,
+                     @LLMParam(description = "package (default), piece or gram", required = false) String unit,
+                     @LLMParam(description = "Grams of ONE package, only when the user says it", required = false)
+                     Double packageGrams);
+
+    @LLMFunction(name = "plan_recipe", description = "Plans one of the user's own recipes to be cooked: it reserves the food "
+            + "at home it needs, and what is missing goes on the shopping list. It is not logged and counts no calories: food "
+            + "planned to be eaten is logged as planned instead. Only when the user says they want to cook it. The answer says "
+            + "what it takes and what is not there, and whether it is done, or proposed to the user to confirm.")
+    void planRecipe(FunctionContinuation continuation,
+                    @LLMParam(description = "The recipe's food id") String recipe,
+                    @LLMParam(description = "The day, YYYY-MM-DD; left out: some day", required = false) String day,
+                    @LLMParam(description = "How much: of the whole recipe (default 1; 0.5 is half of it, 2 twice), or how many "
+                            + "of the portion", required = false) Double amount,
+                    @LLMParam(description = "One of the recipe's portions, by its name as food lists them; left out: the "
+                            + "whole recipe", required = false) String portion,
+                    @LLMParam(description = "false when what is missing should not go on the shopping list", required = false)
+                    Boolean shopping);
+
     @LLMFunction(name = "inventory_move", description = "Puts food of the inventory into another place, or puts away what "
             + "waits for it. The answer says whether it is done, or proposed to the user to confirm.")
     void inventoryMove(FunctionContinuation continuation,

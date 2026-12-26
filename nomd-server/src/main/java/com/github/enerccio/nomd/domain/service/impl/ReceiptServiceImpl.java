@@ -25,6 +25,7 @@ import com.github.enerccio.nomd.domain.model.impl.settings.UserSetting;
 import com.github.enerccio.nomd.domain.repository.ReceiptRepository;
 import com.github.enerccio.nomd.domain.service.FoodService;
 import com.github.enerccio.nomd.domain.service.ReceiptService;
+import com.github.enerccio.nomd.domain.service.ShoppingListService;
 import com.github.enerccio.nomd.domain.service.ShoppingTripService;
 import com.github.enerccio.nomd.domain.service.StockLinkService;
 import com.github.enerccio.nomd.domain.service.StockService;
@@ -73,6 +74,9 @@ public class ReceiptServiceImpl extends ExtendableServiceImpl<Receipt, ReceiptRe
 
     @Autowired
     private ShoppingTripService tripService;
+
+    @Autowired
+    private ShoppingListService listService;
 
     @Autowired
     private FoodService foodService;
@@ -594,6 +598,8 @@ public class ReceiptServiceImpl extends ExtendableServiceImpl<Receipt, ReceiptRe
             prices.put(one.getKey(), complete(current, one.getKey(), one.getValue()));
         }
         LocalDate day = userDay(current.getDay(), current.getTime());
+        // what was not scanned: the rest ticked the shopping list when it was
+        List<StockItem> bought = new ArrayList<>();
         for (Planned planned : plan.lines()) {
             ReceiptLine line = planned.line();
             if (line.out()) {
@@ -608,6 +614,7 @@ public class ReceiptServiceImpl extends ExtendableServiceImpl<Receipt, ReceiptRe
                         food == null ? Objects.requireNonNullElse(line.label(), loc.getValue(NM_L.LABEL_UNKNOWN_PRODUCT)) : null,
                         null, line.unit(), planned.adds(), size, null, null, null, null, null, null, day, null, null, null,
                         plan.trip(), "receipt:" + current.getUuid().replace("-", "") + ":" + line.number()));
+                bought.add(lot.item());
                 stockService.paid(lot.item(), price == null ? null : Math.max(0, price), current.getCurrency(),
                         current.getUuid(), line.number(), null);
             }
@@ -622,6 +629,7 @@ public class ReceiptServiceImpl extends ExtendableServiceImpl<Receipt, ReceiptRe
                 tripService.finish(plan.trip());
             }
         }
+        listService.bought(bought);
         // the foods as they were confirmed
         List<ReceiptLine> lines = new ArrayList<>();
         for (Planned planned : plan.lines()) {

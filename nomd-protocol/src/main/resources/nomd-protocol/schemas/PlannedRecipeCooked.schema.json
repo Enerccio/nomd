@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/PlannedRecipeCooked.schema.json",
+  "title": "PlannedRecipeCooked",
+  "description": "A planned recipe was cooked, as much as was planned.",
+  "type": "object",
+  "properties": {
+    "key": {
+      "type": "string",
+      "description": "The phone's key of it: the same key again cooks nothing."
+    },
+    "store": {
+      "type": "boolean",
+      "description": "What was cooked goes into the recipe's storage; none: as when it was cooked the last time."
+    }
+  }
+}

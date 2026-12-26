@@ -7,11 +7,13 @@ import com.github.enerccio.llm.commons.api.ApiRoute;
 import com.github.enerccio.nomd.domain.model.impl.Batch;
 import com.github.enerccio.nomd.domain.model.impl.Cooking;
 import com.github.enerccio.nomd.domain.model.impl.Food;
+import com.github.enerccio.nomd.domain.model.impl.PlannedRecipe;
 import com.github.enerccio.nomd.domain.model.impl.StockLink;
 import com.github.enerccio.nomd.domain.service.BatchService;
 import com.github.enerccio.nomd.domain.service.CookingService;
 import com.github.enerccio.nomd.domain.service.CookingService.Cooked;
 import com.github.enerccio.nomd.domain.service.CookingService.Plan;
+import com.github.enerccio.nomd.domain.service.RecipePlanService;
 import com.github.enerccio.nomd.domain.service.StockAdvisorService;
 import com.github.enerccio.nomd.domain.service.StockLinkService;
 import com.github.enerccio.nomd.domain.service.StockService;
@@ -52,6 +54,9 @@ public class CookingApi implements NomdApi.Area {
 
     @Autowired
     private BatchService batchService;
+
+    @Autowired
+    private RecipePlanService planService;
 
     @Override
     public List<ApiRoute> routes() {
@@ -97,6 +102,11 @@ public class CookingApi implements NomdApi.Area {
             one.addProperty("share", ApiJson.round(cookingService.share(recipe, 1.0, portion.key())));
             return one;
         }));
+        List<PlannedRecipe> planned = planService.open().stream()
+                .filter(one -> one.getRecipe().getId().equals(recipe.getId())).toList();
+        if (!planned.isEmpty()) {
+            json.add("plans", stock.planned(planned));
+        }
         Batch storage = batchService.storage(recipe);
         if (storage != null) {
             json.add("storage", views.storage(storage));
@@ -132,11 +142,11 @@ public class CookingApi implements NomdApi.Area {
         Cooked cooked = cookingService.cook(recipe, new CookingService.Request(ApiJson.string(body, "key"),
                 ApiJson.number(body, "amount"), ApiJson.string(body, "portion"), ApiJson.dayOrNull(body, "day"),
                 amounts(body, "takes", "item", "amount"), amounts(body, "leftovers", "storage", "grams"), standIns,
-                Boolean.TRUE.equals(ApiJson.bool(body, "store"))));
+                Boolean.TRUE.equals(ApiJson.bool(body, "store")), ApiJson.string(body, "plan")));
         return answer(cooked);
     }
 
-    private ApiResponse answer(Cooked cooked) throws Exception {
+    ApiResponse answer(Cooked cooked) throws Exception {
         JsonObject json = stock.cooking(cooked);
         if (cooked.storage() != null) {
             json.add("storage", views.storage(cooked.storage()));

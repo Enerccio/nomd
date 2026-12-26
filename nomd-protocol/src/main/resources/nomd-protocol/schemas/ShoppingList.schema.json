@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/ShoppingList.schema.json",
+  "title": "ShoppingList",
+  "description": "The shopping list.",
+  "type": "object",
+  "required": [
+    "items",
+    "offers",
+    "plans"
+  ],
+  "properties": {
+    "items": {
+      "type": "array",
+      "items": {
+        "$ref": "ShoppingItem.schema.json"
+      },
+      "description": "What is to be bought, then what is ticked."
+    },
+    "offers": {
+      "type": "array",
+      "items": {
+        "$ref": "ShoppingOffer.schema.json"
+      },
+      "description": "What ran out or runs low and is not on the list."
+    },
+    "plans": {
+      "type": "array",
+      "items": {
+        "$ref": "PlannedRecipe.schema.json"
+      },
+      "description": "The recipes to be cooked."
+    },
+    "trip": {
+      "type": "string",
+      "description": "The id of the shopping trip that goes on."
+    }
+  }
+}

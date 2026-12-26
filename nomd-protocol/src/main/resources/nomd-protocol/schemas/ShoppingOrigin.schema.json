@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/ShoppingOrigin.schema.json",
+  "title": "ShoppingOrigin",
+  "description": "Why something is on the shopping list: the user put it there, it ran out, or planned recipes lack it.",
+  "type": "string",
+  "enum": [
+    "hand",
+    "ran_out",
+    "plan"
+  ]
+}

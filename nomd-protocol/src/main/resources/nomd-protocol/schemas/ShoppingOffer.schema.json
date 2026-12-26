@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/ShoppingOffer.schema.json",
+  "title": "ShoppingOffer",
+  "description": "Something that ran out or runs low, for the shopping list.",
+  "type": "object",
+  "required": [
+    "name",
+    "low"
+  ],
+  "properties": {
+    "food": {
+      "$ref": "FoodSummary.schema.json"
+    },
+    "name": {
+      "type": "string"
+    },
+    "low": {
+      "type": "boolean",
+      "description": "A staple running low, not out."
+    }
+  }
+}

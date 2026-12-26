@@ -17,7 +17,7 @@
     },
     "food": {
       "type": "string",
-      "description": "The id of the food added, or the recipe cooked."
+      "description": "The id of the food added or to buy, or of the recipe cooked or planned."
     },
     "name": {
       "type": "string"
@@ -27,7 +27,7 @@
     },
     "amount": {
       "type": "number",
-      "description": "In the unit of the lot, or of the food added; none: one added, all taken or moved. Of a recipe cooked: how much of the whole recipe."
+      "description": "In the unit of the lot, or of the food added; none: one added, all taken or moved, no amount to buy. Of a recipe: how much of the whole recipe."
     },
     "size": {
       "type": "number",
@@ -39,7 +39,8 @@
     },
     "until": {
       "type": "string",
-      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+      "description": "Its date; of a recipe planned: the day, none: some day."
     },
     "dateKind": {
       "$ref": "StockDateKind.schema.json"
@@ -53,7 +54,7 @@
     },
     "store": {
       "type": "boolean",
-      "description": "What was cooked goes into the recipe's storage."
+      "description": "What was cooked goes into the recipe's storage; of a recipe planned: what is missing goes on the shopping list."
     }
   }
 }

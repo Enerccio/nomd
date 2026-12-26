@@ -4,13 +4,16 @@
 
 import Foundation
 
-/// The days logged and finished in a range.
+/// The days logged, finished and with a recipe to be cooked in a range.
 public struct DiaryCalendar: Codable, Hashable, Sendable {
     public var logged: [String]
     public var completed: [String]
+    /// The days a recipe is to be cooked on; none: nothing is planned.
+    public var cooking: [String]?
 
-    public init(logged: [String], completed: [String]) {
+    public init(logged: [String], completed: [String], cooking: [String]? = nil) {
         self.logged = logged
         self.completed = completed
+        self.cooking = cooking
     }
 }

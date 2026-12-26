@@ -14,6 +14,7 @@ import kotlinx.serialization.Serializable
  * @property country The country the user spent the day in when not the one they live in, ISO 3166-1 alpha-2; left out: where they live.
  * @property opinion What the user tells the evaluator about the day; every evaluation of the day reads it.
  * @property skippedMeals The meals skipped or planned to be, in the order of the groups; a meal with food logged is not skipped.
+ * @property cooking The recipes to be cooked on the day; they count nothing; none: nothing is planned.
  */
 @Serializable
 public data class DiaryDay(
@@ -37,4 +38,5 @@ public data class DiaryDay(
     val saving: DaySaving? = null,
     val mealGroups: List<MealGroup>,
     val skippedMeals: List<MealSkip>? = null,
+    val cooking: List<PlannedRecipe>? = null,
 )

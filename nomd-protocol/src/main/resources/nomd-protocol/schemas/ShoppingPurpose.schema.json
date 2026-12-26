@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/ShoppingPurpose.schema.json",
+  "title": "ShoppingPurpose",
+  "description": "A planned recipe something is to be bought for.",
+  "type": "object",
+  "required": [
+    "plan",
+    "name"
+  ],
+  "properties": {
+    "plan": {
+      "type": "string",
+      "description": "The planned recipe's id."
+    },
+    "name": {
+      "type": "string",
+      "description": "The recipe's name."
+    },
+    "day": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    }
+  }
+}

@@ -135,6 +135,15 @@ class NomdApiTest extends NomdTestBase {
             return method.equals("DELETE") ? "Done" : method.equals("POST") || path.startsWith("/cookings") ? "Cooking"
                     : "CookingPlan";
         }
+        if (path.startsWith("/plans")) {
+            return method.equals("DELETE") ? "Done" : path.endsWith("/cooked") ? "Cooking" : "PlannedRecipe";
+        }
+        if (path.startsWith("/shopping/list")) {
+            return "ShoppingList";
+        }
+        if (path.equals("/calendar")) {
+            return "DiaryCalendar";
+        }
         if (path.startsWith("/inventory/stand-ins")) {
             return method.equals("DELETE") ? "Done" : "StandIn";
         }
@@ -1270,6 +1279,9 @@ class NomdApiTest extends NomdTestBase {
     @Autowired
     private CookingApi cookingApi;
 
+    @Autowired
+    private ShoppingApi shoppingApi;
+
     /** A user with nothing at home. */
     private void loginAnother() throws Exception {
         login();
@@ -1357,13 +1369,13 @@ class NomdApiTest extends NomdTestBase {
                 path = line.strip().replaceAll(":$", "");
             } else if (path != null && line.matches("    (get|post|put|delete):") && (path.startsWith("/inventory")
                     || path.startsWith("/shopping") || path.startsWith("/receipts") || path.equals("/foods/{food}/stock")
-                    || path.equals("/foods/{food}/cooking") || path.startsWith("/cookings")
+                    || path.equals("/foods/{food}/cooking") || path.startsWith("/cookings") || path.startsWith("/plans")
                     || path.equals("/entries/{entry}/stock") || path.equals("/statistics/wasted"))) {
                 documented.add(line.strip().replace(":", "").toUpperCase(java.util.Locale.ROOT) + " " + path);
             }
         }
         java.util.Set<String> routes = new java.util.TreeSet<>();
-        for (NomdApi.Area area : List.of(inventoryApi, receiptsApi, cookingApi)) {
+        for (NomdApi.Area area : List.of(inventoryApi, receiptsApi, cookingApi, shoppingApi)) {
             area.routes().forEach(route -> routes.add(route.route().method() + " " + route.route().path()));
         }
         assertThat(routes).isEqualTo(documented);
@@ -1679,6 +1691,99 @@ class NomdApiTest extends NomdTestBase {
                 {"proposals": [{"kind": "cook", "food": "%s", "amount": 0.5, "store": true}]}""".formatted(risotto)).array())
                 .isNotEmpty();
         assertThat(left(rice)).isEqualTo(0.8);
+    }
+
+    @Test
+    void aRecipeIsPlannedItsShoppingTickedOfflineAndItIsCooked() throws Exception {
+        loginAnother();
+        String rice = food(uniqueName("rice"), 350, 7);
+        String broth = food(uniqueName("broth"), 10, 1);
+        String risotto = ok("POST", "/recipes", """
+                {"name": "%s", "ingredients": [{"food": "%s", "amount": 200}, {"food": "%s", "amount": 100}]}
+                """.formatted(uniqueName("risotto"), rice, broth)).object().get("id").getAsString();
+        String lot = ok("POST", "/inventory/items", "{\"food\": \"%s\", \"amount\": 1, \"size\": 500}".formatted(rice)).object()
+                .get("id").getAsString();
+        String day = LocalDate.parse(ok("GET", "/inventory", null).object().get("today").getAsString()).plusDays(1).toString();
+
+        String wish = "{\"recipe\": \"%s\", \"day\": \"%s\", \"key\": \"p1\"}".formatted(risotto, day);
+        JsonObject planned = ok("POST", "/plans", wish).object();
+        String plan = planned.get("id").getAsString();
+        assertThat(ok("POST", "/plans", wish).object().get("id").getAsString()).isEqualTo(plan);
+        assertThat(planned.getAsJsonArray("missing")).hasSize(1);
+        assertThat(planned.get("shopping").getAsBoolean()).isTrue();
+        assertThat(ok("GET", "/plans", null).array()).hasSize(1);
+        assertThat(ok("GET", "/days/" + day, null).object().getAsJsonArray("cooking")).hasSize(1);
+        assertThat(ok("GET", "/days/" + day, null).object().getAsJsonArray("entries")).as("counts nothing").isEmpty();
+        assertThat(check("DiaryCalendar", call("GET", "/calendar", Map.of("from", day, "to", day), null).json())
+                .getAsJsonObject().getAsJsonArray("cooking").get(0).getAsString()).isEqualTo(day);
+        assertThat(ok("GET", "/foods/" + risotto + "/cooking", null).object().getAsJsonArray("plans")).hasSize(1);
+        JsonObject reserved = ok("GET", "/inventory/items/" + lot, null).object().getAsJsonArray("reserved").get(0)
+                .getAsJsonObject();
+        assertThat(reserved.get("plan").getAsString()).isEqualTo(plan);
+        assertThat(reserved.get("amount").getAsDouble()).isEqualTo(0.4);
+
+        JsonObject list = ok("GET", "/shopping/list", null).object();
+        JsonObject row = list.getAsJsonArray("items").get(0).getAsJsonObject();
+        String brothRow = row.get("id").getAsString();
+        assertThat(row.getAsJsonObject("food").get("id").getAsString()).isEqualTo(broth);
+        assertThat(row.getAsJsonArray("plans").get(0).getAsJsonObject().get("plan").getAsString()).isEqualTo(plan);
+        assertThat(row.get("origin").getAsString()).isEqualTo("plan");
+        ok("PUT", "/shopping/list/" + brothRow, "{\"unit\": \"package\", \"amount\": 2, \"size\": 500}");
+        list = ok("POST", "/shopping/list", "{\"name\": \"Soap\", \"notFood\": true, \"key\": \"a1\"}").object();
+        assertThat(ok("POST", "/shopping/list", "{\"name\": \"Soap\", \"notFood\": true, \"key\": \"a1\"}").object()
+                .getAsJsonArray("items")).hasSize(2);
+        assertThat(call("POST", "/shopping/list", "{}").status()).isEqualTo(400);
+
+        // the phone ticked without a connection: once each, whatever comes twice
+        String trip = ok("POST", "/shopping/trips", "{}").object().get("id").getAsString();
+        String tick = "{\"key\": \"t1\", \"trip\": \"%s\", \"food\": \"%s\", \"unit\": \"package\", \"amount\": 2}"
+                .formatted(trip, broth);
+        ok("POST", "/shopping/list/" + brothRow + "/tick", tick);
+        row = ok("POST", "/shopping/list/" + brothRow + "/tick", tick).object().getAsJsonArray("items").get(1).getAsJsonObject();
+        assertThat(row.get("ticked").getAsBoolean()).isTrue();
+        assertThat(row.has("item")).isTrue();
+        assertThat(ok("GET", "/shopping/trips/" + trip, null).object().getAsJsonArray("items")).singleElement()
+                .satisfies(one -> assertThat(one.getAsJsonObject().get("left").getAsDouble()).isEqualTo(2));
+        ok("POST", "/shopping/list/" + brothRow + "/tick", "{\"key\": \"u1\", \"ticked\": false, \"of\": \"t1\"}");
+        assertThat(ok("GET", "/shopping/trips/" + trip, null).object().getAsJsonArray("items")).isEmpty();
+        ok("POST", "/shopping/list/" + brothRow + "/tick", tick.replace("t1", "t2"));
+        // a row that is gone is no error for the phone: what was bought is bought
+        ok("POST", "/shopping/list/gone/tick", "{\"key\": \"t3\", \"trip\": \"%s\", \"name\": \"Bread\", \"food\": \"gone\"}"
+                .formatted(trip));
+        assertThat(ok("POST", "/shopping/trips/" + trip + "/done", "{}").status()).isEqualTo(200);
+        list = ok("GET", "/shopping/list", null).object();
+        assertThat(list.getAsJsonArray("items")).hasSize(1);
+        ok("DELETE", "/shopping/list/" + list.getAsJsonArray("items").get(0).getAsJsonObject().get("id").getAsString(), null);
+        assertThat(call("PUT", "/shopping/list/gone", "{}").status()).isEqualTo(404);
+
+        ok("PUT", "/plans/" + plan, "{\"someDay\": true}");
+        planned = ok("PUT", "/plans/" + plan, "{\"amount\": 0.5}").object();
+        assertThat(planned.has("day")).isFalse();
+        assertThat(planned.getAsJsonArray("missing")).isEmpty();
+        String writing = token;
+        token = apiKeyService.create(uniqueName("key"), Set.of(ApiScope.READ), null).token();
+        ok("GET", "/shopping/list", null);
+        assertThat(call("POST", "/plans/" + plan + "/cooked", "{}").status()).isEqualTo(403);
+        assertThat(call("POST", "/shopping/list", "{\"name\": \"x\"}").status()).isEqualTo(403);
+        loginAnother();
+        assertThat(call("PUT", "/plans/" + plan, "{}").status()).isEqualTo(404);
+        assertThat(call("DELETE", "/plans/" + plan, null).status()).isEqualTo(404);
+        token = writing;
+        String id = ok("POST", "/plans/" + plan + "/cooked", "{\"key\": \"c1\"}").object().get("id").getAsString();
+        assertThat(ok("POST", "/plans/" + plan + "/cooked", "{\"key\": \"c1\"}").object().get("id").getAsString()).isEqualTo(id);
+        assertThat(left(rice)).isEqualTo(0.8);
+        assertThat(ok("GET", "/plans", null).array()).isEmpty();
+        ok("DELETE", "/cookings/" + id, null);
+        assertThat(ok("GET", "/plans", null).array()).hasSize(1);
+        ok("DELETE", "/plans/" + plan, null);
+
+        ok("POST", "/inventory/proposals", """
+                {"proposals": [{"kind": "buy", "name": "Candles"}, {"kind": "plan", "food": "%s", "amount": 5, "store": true}]}
+                """.formatted(risotto));
+        list = ok("GET", "/shopping/list", null).object();
+        assertThat(list.toString()).contains("Candles");
+        assertThat(list.getAsJsonArray("items")).hasSize(2);
+        assertThat(list.getAsJsonArray("plans")).hasSize(1);
     }
 
     private double left(String food) {

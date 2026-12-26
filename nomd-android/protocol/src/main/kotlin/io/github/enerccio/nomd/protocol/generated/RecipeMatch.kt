@@ -13,6 +13,7 @@ import kotlinx.serialization.Serializable
  * @property partly Those there is some of.
  * @property until The soonest day any of the food it uses ends.
  * @property stored Some of it is at home cooked.
+ * @property reserved What the food it lacks is planned for.
  */
 @Serializable
 public data class RecipeMatch(
@@ -23,4 +24,5 @@ public data class RecipeMatch(
     val missing: List<RecipeNeed>,
     val until: String? = null,
     val stored: Boolean,
+    val reserved: List<String>? = null,
 )

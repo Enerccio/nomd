@@ -584,6 +584,178 @@ paths:
           content:
             application/json: {schema: {$ref: "#/components/schemas/Done"}}
         default: {$ref: "#/components/responses/Error"}
+  /plans:
+    get:
+      tags: [Inventory]
+      summary: "The recipes to be cooked, by day, those without a day last; each reserves the food at home it needs, and counts nothing in the diary"
+      security: [{bearer: [read]}]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {type: array, items: {$ref: "#/components/schemas/PlannedRecipe"}}}
+        default: {$ref: "#/components/responses/Error"}
+    post:
+      tags: [Inventory]
+      summary: "Plans one of the user's recipes; the same key again plans nothing"
+      security: [{bearer: [write]}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/PlannedRecipeInput"}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/PlannedRecipe"}}
+        default: {$ref: "#/components/responses/Error"}
+  /plans/{plan}:
+    put:
+      tags: [Inventory]
+      summary: "Changes how much is planned, for when, and whether what is missing is on the shopping list (a field left out keeps its value)"
+      security: [{bearer: [write]}]
+      parameters:
+        - name: plan
+          in: path
+          required: true
+          schema: {type: string}
+          description: "The planned recipe (its id)"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/PlannedRecipeChange"}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/PlannedRecipe"}}
+        default: {$ref: "#/components/responses/Error"}
+    delete:
+      tags: [Inventory]
+      summary: "Cancels a planned recipe: what it reserved is free, what it put on the shopping list is not on it any more"
+      security: [{bearer: [write]}]
+      parameters:
+        - name: plan
+          in: path
+          required: true
+          schema: {type: string}
+          description: "The planned recipe (its id)"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/Done"}}
+        default: {$ref: "#/components/responses/Error"}
+  /plans/{plan}/cooked:
+    post:
+      tags: [Inventory]
+      summary: "The planned recipe was cooked today, as much as was planned; sent again it cooks nothing more"
+      security: [{bearer: [write]}]
+      parameters:
+        - name: plan
+          in: path
+          required: true
+          schema: {type: string}
+          description: "The planned recipe (its id)"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/PlannedRecipeCooked"}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/Cooking"}}
+        default: {$ref: "#/components/responses/Error"}
+  /shopping/list:
+    get:
+      tags: [Inventory]
+      summary: "The shopping list, with what ran out as offers and the planned recipes"
+      security: [{bearer: [read]}]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/ShoppingList"}}
+        default: {$ref: "#/components/responses/Error"}
+    post:
+      tags: [Inventory]
+      summary: "Puts a food, or words, on the shopping list; the same key again adds nothing. The answer is the list"
+      security: [{bearer: [write]}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/ShoppingItemInput"}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/ShoppingList"}}
+        default: {$ref: "#/components/responses/Error"}
+  /shopping/list/{item}:
+    put:
+      tags: [Inventory]
+      summary: "Changes a row, which is the user's from now on: planned recipes change it no more (a field left out keeps its value). The answer is the list"
+      security: [{bearer: [write]}]
+      parameters:
+        - name: item
+          in: path
+          required: true
+          schema: {type: string}
+          description: "The row (its id)"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/ShoppingItemChange"}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/ShoppingList"}}
+        default: {$ref: "#/components/responses/Error"}
+    delete:
+      tags: [Inventory]
+      summary: "Takes a row off the shopping list; planned recipes do not bring it back. The answer is the list"
+      security: [{bearer: [write]}]
+      parameters:
+        - name: item
+          in: path
+          required: true
+          schema: {type: string}
+          description: "The row (its id)"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/ShoppingList"}}
+        default: {$ref: "#/components/responses/Error"}
+  /shopping/list/{item}/tick:
+    post:
+      tags: [Inventory]
+      summary: "Ticks a row, or takes the tick back; the same key again does nothing. Loose goods come into the basket of the trip by it. The answer is the list"
+      security: [{bearer: [write]}]
+      parameters:
+        - name: item
+          in: path
+          required: true
+          schema: {type: string}
+          description: "The row (its id)"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/ShoppingTick"}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/ShoppingList"}}
+        default: {$ref: "#/components/responses/Error"}
   /inventory/stand-ins:
     get:
       tags: [Inventory]
@@ -3624,6 +3796,14 @@ components:
       $ref: "schemas/NutrientValue.schema.json"
     PhotoInput:
       $ref: "schemas/PhotoInput.schema.json"
+    PlannedRecipe:
+      $ref: "schemas/PlannedRecipe.schema.json"
+    PlannedRecipeChange:
+      $ref: "schemas/PlannedRecipeChange.schema.json"
+    PlannedRecipeCooked:
+      $ref: "schemas/PlannedRecipeCooked.schema.json"
+    PlannedRecipeInput:
+      $ref: "schemas/PlannedRecipeInput.schema.json"
     Point:
       $ref: "schemas/Point.schema.json"
     Portion:
@@ -3726,6 +3906,22 @@ components:
       $ref: "schemas/SharePerson.schema.json"
     Shares:
       $ref: "schemas/Shares.schema.json"
+    ShoppingItem:
+      $ref: "schemas/ShoppingItem.schema.json"
+    ShoppingItemChange:
+      $ref: "schemas/ShoppingItemChange.schema.json"
+    ShoppingItemInput:
+      $ref: "schemas/ShoppingItemInput.schema.json"
+    ShoppingList:
+      $ref: "schemas/ShoppingList.schema.json"
+    ShoppingOffer:
+      $ref: "schemas/ShoppingOffer.schema.json"
+    ShoppingOrigin:
+      $ref: "schemas/ShoppingOrigin.schema.json"
+    ShoppingPurpose:
+      $ref: "schemas/ShoppingPurpose.schema.json"
+    ShoppingTick:
+      $ref: "schemas/ShoppingTick.schema.json"
     ShoppingTrip:
       $ref: "schemas/ShoppingTrip.schema.json"
     ShoppingTripInput:
@@ -3782,6 +3978,8 @@ components:
       $ref: "schemas/StockProposals.schema.json"
     StockPut:
       $ref: "schemas/StockPut.schema.json"
+    StockReservation:
+      $ref: "schemas/StockReservation.schema.json"
     StockSettings:
       $ref: "schemas/StockSettings.schema.json"
     StockState:

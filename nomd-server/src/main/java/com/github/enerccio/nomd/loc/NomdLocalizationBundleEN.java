@@ -532,6 +532,18 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_NOT_ENOUGH, "Not enough");
         setValue(NM_L.LABEL_REMEMBER, "Remember it");
         setValue(NM_L.LABEL_PROPOSED_CHANGES, "Proposed changes of the inventory");
+        setValue(NM_L.LABEL_SHOPPING_LIST, "Shopping list");
+        setValue(NM_L.LABEL_PLAN_COOKING, "Plan to cook");
+        setValue(NM_L.LABEL_TO_COOK, "To cook");
+        setValue(NM_L.LABEL_SOME_DAY, "some day");
+        setValue(NM_L.LABEL_TO_BUY, "To buy");
+        setValue(NM_L.LABEL_IN_BASKET, "In the basket");
+        setValue(NM_L.LABEL_RAN_OUT_OR_LOW, "Ran out or runs low");
+        setValue(NM_L.LABEL_RUNS_LOW, "Runs low");
+        setValue(NM_L.LABEL_PRINT, "Print");
+        setValue(NM_L.LABEL_FOOD_OR_WORDS, "Food or words");
+        setValue(NM_L.LABEL_WHICH_IN_BASKET, "It is this one in the basket");
+        setValue(NM_L.LABEL_CANCEL_PLAN, "Cancel the plan");
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Uninstalled");
         setValue(NM_L.ENUM_BUNDLE_STATE_INSTALLED, "Installed");
         setValue(NM_L.ENUM_BUNDLE_STATE_RESOLVED, "Resolved");
@@ -895,6 +907,8 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.ENUM_RECEIPT_EFFECT_ADDS_REST, "Fewer were scanned: the rest is added");
         setValue(NM_L.ENUM_RECEIPT_EFFECT_FEWER, "More were scanned than paid for");
         setValue(NM_L.ENUM_RECEIPT_EFFECT_NOTHING, "Left out");
+        setValue(NM_L.ENUM_DOMAIN_PLANNED_RECIPE, "Planned recipe");
+        setValue(NM_L.ENUM_DOMAIN_SHOPPING_ITEM, "Item of the shopping list");
 
         // --- ERROR ---
         setValue(NM_L.ERROR_EXTENSION_INSTALL_FAILED, "Failed to load extension: %s");
@@ -1421,6 +1435,19 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_COOKING_STORED, "What is cooked is stored");
         setValue(NM_L.MSG_PROPOSAL_COOKED, "Cooked: %1$s, %2$s");
         setValue(NM_L.MSG_COOKED_HINT, "What cooking it takes off the inventory. Change what is not so; what is missing never stands in the way.");
+        setValue(NM_L.MSG_PLAN_HINT, "A recipe planned to cook counts nothing in the diary: what you will eat of it is planned or logged there. It reserves the food at home it needs, which you can still use for anything.");
+        setValue(NM_L.MSG_MISSING_TO_LIST, "What is missing goes on the shopping list");
+        setValue(NM_L.MSG_COOKING_PLANNED, "Planned to cook.");
+        setValue(NM_L.MSG_NOT_COOKED_THEN, "Its day is over: it reserves nothing until you move it");
+        setValue(NM_L.MSG_CANCEL_PLAN, "Cancel this plan? What it reserved is free again, and what it put on the shopping list goes from it.");
+        setValue(NM_L.MSG_PROPOSAL_PLAN, "Plan to cook: %1$s, %2$s");
+        setValue(NM_L.MSG_PROPOSAL_BUY, "Shopping list: %s");
+        setValue(NM_L.MSG_RESERVED_TO_COOK, "%1$s for cooking %2$s");
+        setValue(NM_L.MSG_RESERVED_TO_EAT, "%1$s planned to eat: %2$s");
+        setValue(NM_L.MSG_PLANNED_FOR, "Planned for: %s");
+        setValue(NM_L.MSG_SHOPPING_FOR, "for %s");
+        setValue(NM_L.MSG_SHOPPING_LIST_EMPTY, "Nothing to buy. Add a food or words, or plan a recipe to cook: what is missing for it comes here.");
+        setValue(NM_L.MSG_NOT_FOOD_HINT, "A tick puts nothing into the inventory");
         setValue(NM_L.DESC_USERNAME, "Your name: the full name of your account, else the login.");
         setValue(NM_L.DESC_LANGUAGE, "The language of the interface, the one to answer in.");
         setValue(NM_L.DESC_TODAY, "Today's date.");

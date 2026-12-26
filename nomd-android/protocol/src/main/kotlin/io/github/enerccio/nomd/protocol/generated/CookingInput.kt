@@ -16,6 +16,7 @@ import kotlinx.serialization.Serializable
  * @property leftovers What is taken of stored recipes; left out: as the plan says.
  * @property standIns What to remember for the next time.
  * @property store What was cooked goes into the recipe's storage.
+ * @property plan The id of the planned recipe that was cooked; none: the one planned for that day.
  */
 @Serializable
 public data class CookingInput(
@@ -27,4 +28,5 @@ public data class CookingInput(
     val leftovers: List<CookingLeftoverInput>? = null,
     val standIns: List<StandInInput>? = null,
     val store: Boolean? = null,
+    val plan: String? = null,
 )

@@ -45,6 +45,13 @@
     "stored": {
       "type": "boolean",
       "description": "Some of it is at home cooked."
+    },
+    "reserved": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "What the food it lacks is planned for."
     }
   }
 }

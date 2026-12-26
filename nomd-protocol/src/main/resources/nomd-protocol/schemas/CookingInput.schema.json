@@ -46,6 +46,10 @@
     "store": {
       "type": "boolean",
       "description": "What was cooked goes into the recipe's storage."
+    },
+    "plan": {
+      "type": "string",
+      "description": "The id of the planned recipe that was cooked; none: the one planned for that day."
     }
   }
 }

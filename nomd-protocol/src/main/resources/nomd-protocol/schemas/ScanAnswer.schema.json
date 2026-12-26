@@ -19,6 +19,10 @@
     },
     "item": {
       "$ref": "StockItem.schema.json"
+    },
+    "ticked": {
+      "type": "string",
+      "description": "The id of the row of the shopping list it ticked."
     }
   }
 }

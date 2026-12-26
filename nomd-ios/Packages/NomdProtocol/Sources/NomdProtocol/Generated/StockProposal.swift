@@ -9,17 +9,18 @@ public struct StockProposal: Codable, Hashable, Sendable {
     public var kind: StockProposalKind
     /// The lot taken from or moved: its id.
     public var item: String?
-    /// The food added, or the recipe cooked.
+    /// The food added or to buy, or the recipe cooked or planned.
     public var food: FoodSummary?
     /// What food nobody knows is called.
     public var name: String?
     public var unit: StockUnit?
-    /// In the unit of the lot, or of the food added; none: one added, all taken or moved. Of a recipe cooked: how much of the whole recipe.
+    /// In the unit of the lot, or of the food added; none: one added, all taken or moved, no amount to buy. Of a recipe: how much of the whole recipe.
     public var amount: Double?
     /// Grams (units of a supplement) of one package added.
     public var size: Double?
     /// Where it goes: the place's id; none of food added: it waits to be put away.
     public var place: String?
+    /// Its date; of a recipe planned: the day, none: some day.
     public var until: String?
     public var dateKind: StockDateKind?
     public var reason: StockTakeReason?
@@ -27,7 +28,7 @@ public struct StockProposal: Codable, Hashable, Sendable {
     public var frozen: Bool
     /// The change in a line, in the user's language.
     public var text: String
-    /// What was cooked goes into the recipe's storage.
+    /// What was cooked goes into the recipe's storage; of a recipe planned: what is missing goes on the shopping list.
     public var store: Bool?
 
     public init(kind: StockProposalKind, item: String? = nil, food: FoodSummary? = nil, name: String? = nil, unit: StockUnit? = nil, amount: Double? = nil, size: Double? = nil, place: String? = nil, until: String? = nil, dateKind: StockDateKind? = nil, reason: StockTakeReason? = nil, frozen: Bool, text: String, store: Bool? = nil) {

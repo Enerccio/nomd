@@ -10,5 +10,9 @@ public enum StockProposalKind {
     /** Food is put somewhere else, or away when it waits for that. */
     MOVE,
     /** A recipe was cooked: its ingredients are taken. */
-    COOK
+    COOK,
+    /** Put on the shopping list. */
+    BUY,
+    /** A recipe to be cooked, on a day or some day. */
+    PLAN
 }

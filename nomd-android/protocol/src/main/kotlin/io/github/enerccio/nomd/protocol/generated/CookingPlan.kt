@@ -14,6 +14,7 @@ import kotlinx.serialization.Serializable
  * @property portions What the recipe can be cooked by, besides the whole of it.
  * @property storage The recipe's storage: what is cooked is added to it.
  * @property cookings The latest cookings of it, the latest first.
+ * @property plans When it is planned to be cooked; none: nothing is planned.
  */
 @Serializable
 public data class CookingPlan(
@@ -25,4 +26,5 @@ public data class CookingPlan(
     val portions: List<CookingPortion>,
     val storage: Storage? = null,
     val cookings: List<Cooking>,
+    val plans: List<PlannedRecipe>? = null,
 )
