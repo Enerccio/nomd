@@ -169,7 +169,7 @@ struct InventoryView: View {
     }
 
     enum Sheet: String, Identifiable {
-        case add, places, settings
+        case add, places, settings, eat, cook
         var id: String { rawValue }
     }
 
@@ -210,6 +210,11 @@ struct InventoryView: View {
                         .badge(inventory.waiting.count)
                     }
                 }
+                Section {
+                    Button { sheet = .eat } label: { Label("What should I eat?", systemImage: "fork.knife.circle") }
+                    Button { sheet = .cook } label: { Label("What can I cook?", systemImage: "frying.pan") }
+                }
+                .disabled(inventory == nil)
                 if let inventory {
                     if model.reminders.offer(inventory) { ReminderOffer() }
                     let groups = groups(inventory)
@@ -276,6 +281,8 @@ struct InventoryView: View {
                 case .add: StockAddView(places: inventory?.places ?? [])
                 case .places: StockPlacesView()
                 case .settings: StockSettingsView()
+                case .eat: EatView(day: inventory?.today ?? Days.local(Date()), today: inventory?.today, groups: nil)
+                case .cook: CookView()
                 }
             }
             #if os(iOS)

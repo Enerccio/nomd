@@ -888,8 +888,28 @@ public actor NomdClient {
     }
 
     /// A question about the diary of a day.
-    public func assistantChat(_ request: ChatRequest) async throws -> TextAnswer {
+    public func assistantChat(_ request: ChatRequest) async throws -> ChatAnswer {
         try await turn("/assistant/chat", body: request)
+    }
+
+    /// What should I eat? The model's suggestions of the food at home (nothing is logged).
+    public func eat(_ request: EatRequest) async throws -> EatAnswer {
+        try await turn("/assistant/eat", body: request)
+    }
+
+    /// What can I cook? The user's recipes the model picks for the food at home.
+    public func cook(_ wish: String?) async throws -> CookAnswer {
+        try await turn("/assistant/cook", body: CookRequest(wish: wish))
+    }
+
+    /// The user's recipes that use food at home, the best match first; no model is asked.
+    public func cookable() async throws -> RecipeMatches {
+        try await get("/inventory/cookable")
+    }
+
+    /// Does the changes of the inventory the user confirmed, all of them or none.
+    public func confirm(_ proposals: [StockProposal]) async throws -> [StockItem] {
+        try await turn("/inventory/proposals", body: StockProposals(proposals: proposals.map(\.input)))
     }
 
     /// The model's evaluation of a day (kept as the day's note).

@@ -7,6 +7,8 @@ import SwiftUI
 /// The messages of a conversation with the assistant, as the API takes them (the whole conversation each turn).
 struct Conversation: Codable, Equatable {
     var messages: [ChatMessage] = []
+    /// The changes of the inventory the assistant proposed that wait for the user.
+    var changes: [StockProposal]?
 
     mutating func user(_ text: String, _ photos: [Data], _ documents: [DocumentInput] = []) {
         messages.append(ChatMessage(role: "user", text: text.isEmpty ? nil : text, images: photos.isEmpty ? nil : photos,
@@ -15,6 +17,11 @@ struct Conversation: Codable, Equatable {
 
     mutating func assistant(_ text: String) {
         messages.append(ChatMessage(role: "assistant", text: text))
+    }
+
+    mutating func propose(_ more: [StockProposal]?) {
+        guard let more, !more.isEmpty else { return }
+        changes = (changes ?? []).adding(more)
     }
 }
 
@@ -380,6 +387,7 @@ struct DayChatView: View {
                     Text("Ask anything about your diary: what you ate this week, which nutrients are low, what to eat tonight.")
                         .font(.callout).foregroundStyle(.secondary)
                 }
+                ProposedChanges(conversation: $conversation)
             }
             .navigationTitle("Ask")
             .navigationBarTitleDisplayMode(.inline)
@@ -393,6 +401,7 @@ struct DayChatView: View {
         do {
             let answer = try await model.api.assistantChat(ChatRequest(day: day, messages: conversation.messages))
             conversation.assistant(answer.text)
+            conversation.propose(answer.changes)
         } catch {
             conversation.messages.removeLast()
             model.report(error)

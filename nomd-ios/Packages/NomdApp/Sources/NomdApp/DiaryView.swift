@@ -42,6 +42,7 @@ struct DiaryView: View {
         /// What the user tells the evaluator about the day.
         case opinion
         case chat
+        case eat
         case search
         case copy(entries: [String], group: String)
         case share(entries: [String], name: String)
@@ -58,6 +59,7 @@ struct DiaryView: View {
             case .note: "note"
             case .opinion: "opinion"
             case .chat: "chat"
+            case .eat: "eat"
             case .search: "search"
             case .copy(let entries, _): "copy-" + entries.joined(separator: ",")
             case .share(let entries, _): "share-" + entries.joined(separator: ",")
@@ -318,6 +320,7 @@ struct DiaryView: View {
             }
             .disabled(evaluating)
             Button { sheet = .chat } label: { Label("Ask about the diary", systemImage: "bubble.left.and.bubble.right") }
+            Button { sheet = .eat } label: { Label("What should I eat?", systemImage: "fork.knife.circle") }
         } header: {
             Text("Notes")
         }
@@ -694,6 +697,8 @@ struct DiaryView: View {
             }
         case .chat:
             DayChatView(day: day)
+        case .eat:
+            EatView(day: day, today: diary?.today, groups: groups)
         case .search:
             DiarySearchView(groups: diary.map { self.groups($0) } ?? []) { found in self.day = found }
         case .copy(let entries, let group):

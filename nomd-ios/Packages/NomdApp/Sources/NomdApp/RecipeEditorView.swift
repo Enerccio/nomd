@@ -178,6 +178,7 @@ struct RecipeEditorView: View {
                             Text("A PDF (a restaurant's nutrition table, say) goes to the model as its text: say which items you want.")
                                 .font(.callout).foregroundStyle(.secondary)
                         }
+                        ProposedChanges(conversation: $conversation)
                     }
                     .navigationTitle("Recipe assistant")
                     .navigationBarTitleDisplayMode(.inline)
@@ -294,6 +295,7 @@ struct RecipeEditorView: View {
         do {
             let answer = try await model.api.assistantRecipe(RecipeRequest(recipe: recipe?.id, draft: draft, messages: conversation.messages))
             conversation.assistant(answer.text)
+            conversation.propose(answer.changes)
             let changed = answer.draft
             if let newName = changed.name, !newName.isEmpty { name = newName }
             ingredients = changed.ingredients.map {
