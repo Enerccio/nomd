@@ -81,6 +81,8 @@ kept answers and the queue of changes offline, assistant turns sent again with t
 `SeenCodes` counts a code read twice, once until it was out of sight. `StockNotifications.kt` has the reminders (inexact alarms, planned again after a restart of the device) and `BasketJob`, a `JobService` that sends what waits
 when there is a network, also when the app is closed.
 
+`ReceiptQueue.kt` is the port of the [iPhone's](ios-app.md#receipts); `BasketJob` sends its receipts too. The screens are in `ReceiptScreens.kt`.
+
 To try the scanner, start an emulator with a picture as its camera: `emulator -avd <name> -camera-back imagefile:<picture.png>`; it reads the picture again whenever the camera opens.
 
 ## Texts

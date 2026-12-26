@@ -167,10 +167,42 @@ const cookware = {
   },
 };
 
+// Inventory -> Receipts: the receipt of the made-up shop (assets/receipt.png)
+const receipt = {
+  name: 'receipt',
+  when: ctx => ctx.system.includes('You read the receipts of shops'),
+  reply: ctx => {
+    const filled = called(ctx, 'fill_receipt');
+    if (!filled.length) {
+      const now = new Date(Date.now() - 5 * 3600e3);   // as in dataset/pictures.mjs
+      const two = n => String(n).padStart(2, '0');
+      const line = (text, name, kind, amount, unit, packageGrams, price, discount) => ({ text, name, kind, amount, unit, packageGrams, price, discount, search: name });
+      return { toolCalls: [{ name: 'fill_receipt', arguments: {
+        shop: 'Greenfield Market', date: `${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())}`, time: '09:42', total: 17.89, currency: 'GBP',
+        lines: [line('WHOLE MILK 1L', 'Whole milk', 'food', 1, 'package', 1000, 1.45),
+          line('GRK YOG 2% 500G', 'Greek yogurt 2 %', 'food', 2, 'package', 500, 3.6, 0.6),
+          line('BANANAS LOOSE', 'Banana', 'food', 812, 'gram', undefined, 0.89),
+          line('BSMTI RICE 1KG', 'Basmati rice', 'food', 1, 'package', 1000, 3.2),
+          line('CHKN BRST FLT 500G', 'Chicken breast', 'food', 1, 'package', 500, 4.75),
+          line('TINNED TOMS 400G', 'Canned tomatoes', 'food', 3, 'package', 400, 1.95),
+          line('BOTTLE DEPOSIT', 'Bottle deposit', 'deposit', 1, 'piece', undefined, 0.25),
+          line('DISH SOAP 500ML', 'Dish soap', 'not_food', 1, 'package', undefined, 1.8)] } }] };
+    }
+    if (!called(ctx, 'match_lines').length) {
+      const foods = ['Whole milk', 'Greek yogurt 2 %', 'Banana', 'Basmati rice', 'Chicken breast', 'Canned tomatoes'];
+      const scanned = name => Number(new RegExp('^(\\d+)\\. ' + name, 'm').exec(filled[0].result)?.[1]) || undefined;
+      const matches = foods.map((name, i) => scanned(name) ? { line: i + 1, scanned: scanned(name) }
+        : { line: i + 1, food: idOf(filled, new RegExp("the user's own: " + name + ' \\[')) }).filter(m => m.food || m.scanned);
+      return { toolCalls: [{ name: 'match_lines', arguments: { matches } }] };
+    }
+    return 'Everything could be read.';
+  },
+};
+
 const fallback = {
   name: 'default',
   when: () => true,
   reply: 'Noted.',
 };
 
-export default [diaryPhotos, recipe, cookware, foodPhotos, evaluation, review, protein, fallback];
+export default [diaryPhotos, recipe, cookware, receipt, foodPhotos, evaluation, review, protein, fallback];

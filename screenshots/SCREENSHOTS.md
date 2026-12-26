@@ -77,9 +77,9 @@ The chain (`bin/chain.txt`, each line a flow and the snapshot taken after it):
 rule whose `when(ctx)` is true. nomd's features run a tool loop, so a rule plays it by stage: what it calls next depends on
 which tools have answered so far (`toolResults(ctx)`), and it reads the ids of foods from the results (`[food <id>]`). The
 rules know the prompts by their words (*food logging assistant*, *recipe assistant of nomd*, *kitchen assistant of nomd*,
-*nutrition assistant of nomd*, *Evaluate my day*). It never looks at a photo: what it says about one is written in the rule,
+*nutrition assistant of nomd*, *Evaluate my day*, *You read the receipts of shops*). It never looks at a photo: what it says about one is written in the rule,
 for the drawn pictures of `dataset/pictures.mjs` (a plate of chicken, rice and broccoli; two packages with a nutrition label;
-a pot on a kitchen scale).
+a pot on a kitchen scale; the receipt of a shop that does not exist, with the day it is drawn on).
 
 Control endpoints: `POST /_queue {"reply": "...", "toolCalls": [...]}` (a one-shot answer that wins over the rules),
 `GET /_log` (the last requests, all of them in `.run/llm-requests.jsonl`), `POST /_reset`. When a new kind of request shows up,
@@ -108,7 +108,7 @@ a running server is not consistent. `restore.sh 00-empty` gives an empty data fo
 Every flow starts a fresh browser (1920x932, light), logs in and works through the real UI. Pictures are written to
 `out/<name>.png`; names starting with `_` are scratch files (`_fail-<name>.png` is the page at a failure). The text of the
 build under the login button, tooltips and toasts are hidden. `shoot-llm` changes data (it keeps an evaluation and creates
-foods), so `shoot-all.sh` runs it on a fresh copy of `06-users`; a second run on the same state shows *No food created*.
+foods), so `shoot-all.sh` runs it on a fresh copy of `06-users`, and `shoot-receipts` (a trip and a draft) on another; a second run on the same state shows *No food created*.
 
 ## The iPhone app
 
@@ -187,6 +187,7 @@ The app's today is the server's: before **Day starts at** (at night) it is the d
 | `foods-dock.png` | `shoot-foods` | 06-users | user/foods/index.md |
 | `foods-from-photos.png` | `shoot-llm` | a fresh 06-users, the fake model | user/foods/custom-foods.md |
 | `inventory.png` | `shoot-inventory` | 06-users | user/inventory.md |
+| `inventory-receipt.png` | `shoot-receipts` | a fresh 06-users, the fake model | user/inventory.md |
 | `ios-apple-health.png` | `by hand` | the iOS Simulator on step 06-users | user/phone/apple-health.md |
 | `ios-diary.png` | `by hand` | the iOS Simulator on step 06-users | user/phone/ios.md |
 | `ios-foods.png` | `by hand` | the iOS Simulator on step 06-users | user/phone/ios.md |

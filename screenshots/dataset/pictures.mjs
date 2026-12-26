@@ -1,5 +1,5 @@
 // Made-up photos for the photo features (drawn, so they are nobody's): a plate of chicken and rice, two packages with a nutrition
-// label, and an empty pot on a kitchen scale. Rendered by headless Chrome into assets/*.png (not in Git: made again by this script).
+// label, and an empty pot on a kitchen scale, and the receipt of a shop that does not exist. Rendered by headless Chrome into assets/*.png (not in Git: made again by this script).
 //
 //   node dataset/pictures.mjs
 import fs from 'node:fs';
@@ -25,7 +25,19 @@ const label = (title, brand, rows, color) => `
       <text x="364" y="${232 + i * 38}" font-size="20" text-anchor="end" font-family="Helvetica">${v}</text>`).join('')}
   </g>`;
 
+// today as a receipt prints it (at night still the day before, as nomd counts): it is matched with what was scanned that day
+const today = new Date(Date.now() - 5 * 3600e3).toLocaleDateString('en-GB');
+const receipt = [['GREENFIELD MARKET', ''], ['1 Example Street', ''], ['', ''], ['WHOLE MILK 1L', '1.45'], ['GRK YOG 2% 500G', ''],
+  ['  2 x 2.10', '4.20'], ['  MULTIBUY', '-0.60'], ['BANANAS LOOSE', ''], ['  0.812 kg x 1.10/kg', '0.89'], ['BSMTI RICE 1KG', '3.20'],
+  ['CHKN BRST FLT 500G', '4.75'], ['TINNED TOMS 400G', ''], ['  3 x 0.65', '1.95'], ['BOTTLE DEPOSIT', '0.25'], ['DISH SOAP 500ML', '1.80'],
+  ['', ''], ['TOTAL GBP', '17.89'], ['CARD', '17.89'], ['', ''], [today + ' 09:42', 'Till 3']];
+
 const PICTURES = {
+  receipt: `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="810">${table(1080, 810)}
+    <g transform="translate(290,20) rotate(1)"><rect width="500" height="770" fill="#fdfdfb" stroke="#0002" stroke-width="2"/>
+    ${receipt.map(([text, price], i) => `<text x="30" y="${52 + i * 36}" font-size="25" xml:space="preserve" font-family="Courier New">${text}</text>
+      <text x="470" y="${52 + i * 36}" font-size="25" text-anchor="end" font-family="Courier New">${price}</text>`).join('')}</g>
+  </svg>`,
   plate: `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="810">${table(1080, 810)}
     <ellipse cx="540" cy="420" rx="380" ry="300" fill="#f4f4f2" stroke="#ddd" stroke-width="6"/>
     <ellipse cx="540" cy="420" rx="300" ry="232" fill="#fbfbfa"/>

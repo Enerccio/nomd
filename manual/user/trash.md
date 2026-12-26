@@ -7,7 +7,7 @@ order: 720
 # Trash
 
 Almost nothing in nomd is deleted at once. What you delete (a diary entry, a measurement, an exercise, a supplement stack, a piece of
-kitchenware, food of the [inventory](inventory.md) and its places, a model, a food or a recipe) goes to the **Trash** tab, and stays there until an administrator runs the
+kitchenware, food of the [inventory](inventory.md), its places and receipts, a model, a food or a recipe) goes to the **Trash** tab, and stays there until an administrator runs the
 [cleanup](administration/index.md#cleanup). Until then you can bring it back.
 
 ![The Trash tab](../images/trash.png)

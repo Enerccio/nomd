@@ -111,6 +111,12 @@ with a key of its own, so it may be sent again until it is answered. A call that
 `ShoppingView` shows `LiveScanner` (`Capture.swift`: `DataScannerViewController`, which also takes the photos with `capturePhoto`). A code counts once while it stays in sight. The Simulator has no scanner:
 there the view has a field for the code and takes photos from the library.
 
+### Receipts
+
+`ReceiptQueue.swift` keeps a new receipt (its files and a key, in Application Support, a folder per server) until the server has it: `add`, `send` (one after another; no connection, 401, 408, 429 or a 5xx leaves it for the next
+try, another 4xx keeps it as refused with the server's message), `retry`, `remove`. It takes at most 12 files and 11 MB, under the server's limit of a request. `AppModel` sends when the app becomes active and when a network comes. The
+screens are in `ReceiptViews.swift`.
+
 ## Texts: String Catalogs
 
 The app's texts are English literals in SwiftUI (`Text("...")`, `LocalizedStringKey` titles of the helpers (for example the number field's `title:`), else `String(localized: "...")`), and the translations are in **`App/Localizable.xcstrings`** and **`App/InfoPlist.xcstrings`**

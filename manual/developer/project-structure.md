@@ -59,9 +59,9 @@ Packages under `com.github.enerccio.nomd` (`nomd-server/src/main/java/...`):
 | Package | What is in it |
 |---|---|
 | (root) | `NomdConfiguration` (the platform's `Configuration` plus two development aids), `NomdDatabase` (the Flyway location and the core tables that the startup checks) |
-| `api` | the HTTP API: `NomdApi` registers the areas `DiaryApi`, `FoodsApi`, `SupplementsApi`, `ProfileApi`, `AssistantApi`, `InventoryApi`, `HealthApi`; `Routes` is the small DSL they are written in; `ApiViews`, `ApiJson`, `Photos` are helpers |
+| `api` | the HTTP API: `NomdApi` registers the areas `DiaryApi`, `FoodsApi`, `SupplementsApi`, `ProfileApi`, `AssistantApi`, `InventoryApi`, `ReceiptsApi`, `HealthApi`; `Routes` is the small DSL they are written in; `ApiViews`, `ApiJson`, `Photos` are helpers |
 | `domain.model` | value classes that are not entities: `Portion`, `MealGroup`, `NutrientWarning`, `DayKeys`, `Amounts`, `DiaryOrder`, `JsonLists`, `ImageAttachment` |
-| `domain.model.impl` | the entities: `Food`, `FoodNutrient`, `RecipeIngredient`, `Cookware`, `Batch`, `SupplementStack`, `DiaryEntry`, `DiaryDay`, `NutrientTarget`, `Biometric`, `Exercise`, `StockPlace`, `StockItem`, `StockMove`, `ShoppingTrip` |
+| `domain.model.impl` | the entities: `Food`, `FoodNutrient`, `RecipeIngredient`, `Cookware`, `Batch`, `SupplementStack`, `DiaryEntry`, `DiaryDay`, `NutrientTarget`, `Biometric`, `Exercise`, `StockPlace`, `StockItem`, `StockMove`, `ShoppingTrip`, `Receipt`, `StockLink` |
 | `domain.model.impl.settings` | `UserSetting` (per user) and `NomdAppSettings` (per installation), both extended attributes only |
 | `domain.collections` | enums and catalogs: `Nutrient` (the catalog), `NutrientUnit`, `FoodKind`, `FoodState`, `Provenance`, `MatchMethod`, `BatchStatus`, `FoodDatabase`, `FoodSources`, `Sex`, `ActivityLevel`, `BmrFormula`, `WeightUnit`, `HeightUnit` |
 | `domain.repository`, `.impl` | one repository interface and one `Jpa...Repository` per entity; `FoodTextQuery` builds the full-text search |
@@ -71,7 +71,7 @@ Packages under `com.github.enerccio.nomd` (`nomd-server/src/main/java/...`):
 | `domain.exercise` | `ActivityCatalog`, `CompendiumReader`, `Activity`: the Compendium of Physical Activities |
 | `domain.energy` | `EnergyCalculator`: BMR equations and the daily energy |
 | `domain.label` | nutrition label templates (`LabelTemplates`, `LabelTemplate`, `LabelRow`, `LabelStyle`), `NutritionCheck`, the hints under a label, and `Carbs`: a European label's carbohydrates (without fiber) against nomd's total |
-| `domain.assistant` | the language-model side: the prompts (`DiaryPrompts`, `TranslationPrompts`), the template variables (`DiaryTemplateData`), the tool interfaces (`DiaryTools`, `LabelTools`, `PhotoTools`, `RecipeTools`, `CookwareTools`) |
+| `domain.assistant` | the language-model side: the prompts (`DiaryPrompts`, `TranslationPrompts`), the template variables (`DiaryTemplateData`), the tool interfaces (`DiaryTools`, `LabelTools`, `PhotoTools`, `RecipeTools`, `CookwareTools`, `ReceiptTools`) |
 | `domain.transfer` | `NomdFile`: the records of nomd's data file |
 | `loc` | `NM_L` (the keys), `NomdLocalizationBundle*` (EN, DE, FR, ES, IT, CZ, SK, JP, KO), `NomdLocalizationImpl`, `UserLanguage` |
 | `ui` | `NomdCssStyles` |
@@ -83,6 +83,7 @@ The services in `domain.service` (interface) and `domain.service.impl` (`...Impl
 `FoodDatabaseImportService`, `NameTranslationService`, `DiaryEntryService`, `DiaryDayService`, `DiaryAssistantService`,
 `BiometricService`, `ExerciseService`, `NutrientTargetService`, `SupplementStackService`, `CookwareService`, `BatchService`,
 `StockService`, `StockPlaceService`, `StockScanService`, `ShoppingTripService`, `OffProductService`, `StockTransferService`,
+`ReceiptService`, `ReceiptReadingService`, `StockLinkService`,
 `EnergyProfileService`, `StatisticsService`, `DataTransferService`, `HealthSyncService`.
 
 Resources (`nomd-server/src/main/resources`):

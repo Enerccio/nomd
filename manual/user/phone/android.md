@@ -56,7 +56,7 @@ Everything else opens as a window in the middle. Held upright the tablet shows o
 
 ![Shopping on a phone](../../images/android-shopping.png)
 
-The [shopping mode](ios.md#shopping) and the [reminders](ios.md#reminders) work as on the iPhone. Android sends what waits as soon as there is a connection, also when nomd is closed.
+The [shopping mode](ios.md#shopping), the [receipts](ios.md#receipts) and the [reminders](ios.md#reminders) work as on the iPhone. Android sends what waits as soon as there is a connection, also when nomd is closed.
 A reminder may come up to an hour after its time, because Android saves the battery that way.
 
 ## In place of the iPhone's swipes

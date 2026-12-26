@@ -38,7 +38,7 @@ next time they are filled in. Without a place the food goes to [To put away](#to
 | **Pieces** | eggs, tablets |
 | **Staple, without an amount** | salt, oil, spices, flour: only **Have it**, **Running low** or **Out**. Logging takes nothing off a staple |
 
-While you shop, the phone apps scan one product after another: see [Shopping](phone/ios.md#shopping).
+While you shop, the phone apps scan one product after another: see [Shopping](phone/ios.md#shopping). Or add the [receipt](#receipts) of the whole shopping.
 
 ### A product nobody knows
 
@@ -53,6 +53,61 @@ the barcode for the next time. Food without a known food cannot be logged.
 
 A code that starts with **2** is the shop's own, for goods it weighs or packs. It is never asked for on the internet. nomd knows the goods again by
 the code's first digits once you said what they are, and reads the weight from codes that start with 28.
+
+## Receipts
+
+**Receipts** turns the receipt of a shop into food at home. **Add photos or PDF** takes the photos of one receipt, a long one in parts from top to
+bottom, or its PDF; **Read the receipt** sends it off. The [language model](language-models.md) reads it on the server, which takes from half a minute to a few minutes: you
+can close the window, and even nomd. What was read then waits above the inventory until you **Check and confirm** it, on any of your devices.
+Nothing is added before that.
+
+![A receipt to check](../images/inventory-receipt.png)
+
+At the top are the shop, the day, the time and the total, to correct when something was misread. When the lines do not add up to the total, nomd says so: something may be missing or misread.
+
+Each line has the shop's own text, the food nomd takes it for, the amount and what was paid, with the line's discount already taken off. What it is comes from,
+in this order:
+
+1. **Scanned**: something you scanned or added that day.
+2. **Remembered**: what you confirmed for the same text of that shop before.
+3. **Proposed**: a food the language model picked among yours and those of the food databases.
+
+A click on a line changes it: pick another food, or **No food, only a name**, the amount, the size of one package and the price. Untick a line to leave it out. A
+line without a food is added under its name; you can say later what it is. An **Unreadable** line is shown with what could be read of it and is left out until you
+fill it in. Deposits and what is not food are under **Left out**; tick one to add it all the same.
+
+**Add to the inventory** puts the food into [To put away](#to-put-away), bought on the receipt's day.
+
+### When you scanned while shopping
+
+The receipt then completes the shopping and adds nothing twice. Each line says what it does:
+
+| | |
+|---|---|
+| **Gets its price** | it was scanned as it is on the receipt. These lines are folded under **As scanned** |
+| **Gets its weight and price** | loose goods whose weight was not known yet |
+| **Fewer were scanned: the rest is added** | you paid for more than you scanned |
+| **More were scanned than paid for** | what you scanned stays as it is; correct it if the receipt is right |
+| **Will be added** | nobody scanned it |
+
+What you scanned and the receipt does not have is listed under **Scanned, not on the receipt**; it stays. A package of clearly another size than the scanned one counts as
+another product.
+
+### The same receipt twice
+
+nomd notices a receipt you added before, by its shop, day, time and total. It says so, and adds nothing unless you press **Add it again**.
+
+### Prices
+
+The price is kept with the food: its window shows what a package or 100 g cost, and [Thrown away](statistics.md#thrown-away) adds up the money. nomd never asks for a price.
+
+### Remembered texts
+
+The tab **Remembered texts** lists what the shops' short texts mean, as you confirmed them. Remove one when it is wrong, and the next receipt asks again.
+
+### Photos and receipts you no longer need
+
+The photos stay with the receipt until you **Remove the photos** or delete it. A deleted receipt goes to the [trash](trash.md); the food it brought stays.
 
 ## To put away
 

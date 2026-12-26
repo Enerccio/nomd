@@ -67,6 +67,8 @@ Every entity is an `ExtendableEntity`: owner (`userId`), `uuid`, `creation`, `mo
 | `StockItem` (`stock_items`, V10) | `food_id`, `place_id`, `trip_id`, `unit` (`StockUnit`), `status` (`StockStatus`), `barcode`, `untilDay`, `dateKind` (`StockDateKind`) | name, size of one, opened on, days it keeps opened, bought on, frozen on, price and currency, note, the staple's level, the photos (`ProductPhoto` → resource) and what was read from them (`ProductDraft`) |
 | `StockMove` (`stock_moves`, V10) | `item_id`, `entry_id`, `kind` (`StockMoveKind`), `amount` (signed), `day`, `clientKey` (unique per user) | |
 | `ShoppingTrip` (`shopping_trips`, V10) | `status` (`TripStatus`: open, done) | shop, when it was done |
+| `Receipt` (`receipts`, V11) | `trip_id`, `status` (`ReceiptStatus`: waiting, running, failed, draft, done), `day`, `clientKey` (unique per user) | shop, time, total, discount, currency, the lines (`ReceiptLine`, JSON), what the model said, the error, the files (resources) |
+| `StockLink` (`stock_links`, V11) | `food_id`, `kind` (`RECEIPT`), `shop` and `text` (normalized) | the text as printed, the size of one package; see [Receipts](#receipts) |
 | `Webhook` (`webhooks`, the platform's) | name, `enabled`, `secret` (encrypted, `EncryptedStringConverter`) | URL, events (codes of `WebhookEvent`), `hours` (the hour of `targets.short` and `diary.nothing_logged` the user set, by code), the day each scheduled event was last sent for |
 | `WebhookDelivery` (`webhook_deliveries`, the platform's) | `webhook_id`, `eventId`, `type`, `status` (`WebhookDeliveryStatus`), `attempts`, `nextAttempt` (epoch ms) | the body as signed, the last status code, error and attempt time; see [HTTP API](api.md#webhooks) |
 
@@ -93,6 +95,22 @@ is called. `StockScanService` looks barcodes up (the user's own answers, the dat
 background (`resume` goes on after a restart). `ShopCode` knows the shops' own codes. `StockTransferService` is the inventory in the data file.
 
 Tests: `StockTest` (the ledger, the order of taking, entries changed, deleted and restored, ownership, the data file), `StockScanTest`, the CRUD tests of the four entities, `InventoryUITest`, `NomdApiTest`.
+
+### Receipts
+
+`ReceiptReadingService.add` stores the files and queues the receipt; one worker (a virtual thread) per user reads them one after another and `resume` goes on after a restart. The reading
+(`DiaryAssistantService.readReceipt`, see [language model](language-model.md)) leaves a **draft**: `ReceiptLine`s with their kind (`ReceiptLineKind`), amount, price, food and where the food comes from (`ReceiptMatch`: scanned
+before remembered before proposed; chosen is the user's own).
+
+`ReceiptService.plan` compares a draft with what was bought that day (scanned or added by hand) each time it is shown, and nothing of it is stored: a `ReceiptEffect` per line, what was scanned and is not on the receipt, the
+difference between the lines' sum and the total, and the receipt it repeats (the same day and total, a shop and a time that do not contradict). A package whose size differs by more than a quarter (`SAME_SIZE`) from the scanned
+one is other goods, unless they are the same goods packed otherwise (`packed`: six cans scanned as one package). `confirm` does what the plan says: prices and weights onto the scanned lots, new lots in *To put away* bought on the receipt's day (never in the
+future), an open trip finished, the texts remembered as `StockLink`s. It refuses a repeated receipt unless told `again`.
+
+A `StockLink` is found by the shop and the text in their normalized form (case, accents and spacing do not count). A lot without a food that is identified later teaches its link too. A price is per package, per 100 g or per
+piece, by the lot's `unit`.
+
+Tests: `ReceiptTest` (matching, completing without doubling, the repeated receipt, remembered texts, ownership, the data file), `ReceiptCrudTest`, `StockLinkCrudTest`, `ReceiptDialogsTest`, `NomdApiTest`.
 
 ### Sharing
 

@@ -191,6 +191,15 @@ A phone without a camera scanner has a field for the barcode instead.
 **To put away** lists what waits, chilled and frozen food first. Pick the **Place**, set the **Date** if there is one, and tap **Put away**; or **Read dates from photos** and check
 them. **Check and confirm** shows what was read of an unknown product.
 
+### Receipts
+
+**Receipts** in the Inventory tab is what [Receipts](../inventory.md#receipts) is in the web; the number beside it says how many wait to be checked. **Add a receipt** takes photos with the camera or from
+your photos, a long receipt part by part, or a PDF from your files. The arrows put the parts in order, from top to bottom. **Send**, and go on: the server reads it, also when the app is closed.
+
+- **No connection?** The receipt is kept under **Only on this phone** and sent by itself when the server can be reached. If the server refuses it, the reason is there, and you can try again or delete it.
+- Tap a receipt to check it: tap a line to change it, the circle before it to leave it out, then **Add to the inventory**.
+- The menu at the top reads it again, removes its photos or deletes it. **Remembered texts** is in the list of receipts.
+
 ### Reminders
 
 **Remind me** (offered once, later under **Inventory settings → Reminders on this phone**) lets the app send notifications: in the morning when the date of a food comes near, and
@@ -284,7 +293,7 @@ soon as the server answers again: when the network comes back, when you open the
 **Try again**. Then the diary loads the day from the server, with all its nutrients. If the server refuses a change (the day was finished
 on another device meanwhile, the entry was removed there), the app tells you why and drops that change.
 
-The **Inventory** shows the food as it was last loaded, and [Shopping](#shopping) works without a connection; other changes of the inventory need it.
+The **Inventory** shows the food as it was last loaded, and [Shopping](#shopping) works without a connection, and a new [receipt](#receipts) waits on the phone; other changes of the inventory need it.
 
 **Add food** finds only the foods logged before while there is no connection: searching the databases, the barcode scanner and the
 assistant need the server. Foods, recipes, statistics and the other screens show what was loaded last where they can; changing them

@@ -6,7 +6,7 @@
 . "$(dirname "$0")/env.sh"
 cd "$SHOT_ROOT"
 "$SHOT_ROOT/bin/start-llm.sh" >/dev/null
-[ -f assets/plate.png ] || node dataset/pictures.mjs
+node dataset/pictures.mjs   # drawn again each time: the receipt has today's date
 run() { echo "=== $*"; node "flows/$@" 2>&1 | grep -v "^  saved\|dismissed"; }
 on() { "$SHOT_ROOT/bin/restore.sh" "$1" >/dev/null; curl -s -X POST "localhost:$SHOT_LLM_PORT/v1/_reset" >/dev/null; }
 
@@ -21,4 +21,6 @@ run shoot-phone.mjs
 # the language model's features (the fake model): they keep an evaluation and create foods, so on a fresh copy
 on 06-users
 run shoot-llm.mjs
+on 06-users
+run shoot-receipts.mjs
 echo done

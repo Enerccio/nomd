@@ -129,7 +129,7 @@ The iPhone app has the gaps under **Statistics → Nutrient gaps**, and the [age
 ## Thrown away
 
 The last card of **Graphs**, **Thrown away**, lists the food of the [inventory](inventory.md) you threw away in the picked days, with its amount and all of it
-**Together** in grams, and its price where one is known.
+**Together** in grams, and its price where a [receipt](inventory.md#receipts) gave one, a sum for each currency.
 
 ## Reviews
 
