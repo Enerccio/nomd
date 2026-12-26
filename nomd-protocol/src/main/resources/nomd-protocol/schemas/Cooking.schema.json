@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/Cooking.schema.json",
+  "title": "Cooking",
+  "description": "A recipe cooked, with what it took off the inventory.",
+  "type": "object",
+  "required": [
+    "id",
+    "day",
+    "taken",
+    "leftovers",
+    "last",
+    "stored",
+    "undone"
+  ],
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "recipe": {
+      "type": "string",
+      "description": "The recipe's id; none: it is gone."
+    },
+    "name": {
+      "type": "string",
+      "description": "The recipe's name then."
+    },
+    "day": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "share": {
+      "type": "number",
+      "description": "How much of the whole recipe."
+    },
+    "amount": {
+      "type": "number",
+      "description": "So many of the portion, or of the whole recipe without one."
+    },
+    "portion": {
+      "type": "string",
+      "description": "The portion's name."
+    },
+    "taken": {
+      "type": "array",
+      "items": {
+        "$ref": "CookingTaken.schema.json"
+      }
+    },
+    "leftovers": {
+      "type": "array",
+      "items": {
+        "$ref": "CookedLeftover.schema.json"
+      }
+    },
+    "last": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "The names of the foods it took the last of."
+    },
+    "stored": {
+      "type": "boolean",
+      "description": "What was cooked is in the recipe's storage."
+    },
+    "storage": {
+      "$ref": "Storage.schema.json",
+      "description": "The recipe's storage after it (in the answer to cooking)."
+    },
+    "undone": {
+      "type": "boolean",
+      "description": "It was taken back (a request sent again after that)."
+    }
+  }
+}

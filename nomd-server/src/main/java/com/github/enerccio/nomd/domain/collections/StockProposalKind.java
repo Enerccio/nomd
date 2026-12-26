@@ -8,5 +8,7 @@ public enum StockProposalKind {
     /** Food is gone: {@link StockTakeReason} says how. */
     TAKE,
     /** Food is put somewhere else, or away when it waits for that. */
-    MOVE
+    MOVE,
+    /** A recipe was cooked: its ingredients are taken. */
+    COOK
 }

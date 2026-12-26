@@ -93,11 +93,12 @@ class NomdMcpToolsTest extends NomdTestBase {
         assertThat(all).contains("search_foods", "food", "day", "week", "days", "biometrics", "top_foods", "day_entries",
                 "calendar", "find_barcode", "targets", "weight_trend", "catalog", "find_activity", "log_food",
                 "change_entry", "remove_entry", "log_exercise", "record_measurement", "take_supplements", "finish_day",
-                "inventory", "cookable_recipes", "inventory_add", "inventory_take", "inventory_move");
+                "inventory", "cookable_recipes", "inventory_add", "inventory_take", "inventory_move", "recipe_cooked");
         assertThat(all).doesNotContain("selected_items").noneMatch(name -> name.contains("create"));
         List<String> reading = tools(read);
         assertThat(reading).contains("search_foods", "day_entries", "targets", "inventory", "cookable_recipes")
-                .doesNotContain("log_food", "remove_entry", "inventory_add", "inventory_take", "inventory_move");
+                .doesNotContain("log_food", "remove_entry", "inventory_add", "inventory_take", "inventory_move",
+                        "recipe_cooked");
         assertThat(init.get("instructions").getAsString()).contains("cookable_recipes");
     }
 
@@ -162,5 +163,25 @@ class NomdMcpToolsTest extends NomdTestBase {
         JsonObject missing = callResult(write, "log_food", "{\"food\":\"1\",\"amount\":100}");
         assertThat(missing.get("isError").getAsBoolean()).isTrue();
         assertThat(missing.toString()).contains("day is missing");
+    }
+
+    @Test
+    void anAgentCooksARecipeAtOnce() {
+        String name = uniqueName("polenta");
+        String food = JsonParser.parseString(http(write, "POST", "/foods", """
+                {"name": "%s", "kind": "food", "nutrients": [{"code": "energy", "value": 350}]}""".formatted(name)).bodyText())
+                .getAsJsonObject().get("id").getAsString();
+        String dish = uniqueName("polenta dish");
+        http(write, "POST", "/recipes", """
+                {"name": "%s", "ingredients": [{"food": "%s", "amount": 300}]}""".formatted(dish, food));
+        http(write, "POST", "/inventory/items", "{\"food\": \"%s\", \"amount\": 1, \"size\": 500}".formatted(food));
+        String recipe = call(read, "search_foods", "{\"query\":\"" + dish + "\"}").replaceAll("(?s).*\\[food ([^\\]]+)].*", "$1");
+        assertThat(call(write, "recipe_cooked", "{\"recipe\": \"" + recipe + "\", \"amount\": 2}"))
+                .startsWith("Done: ").contains(dish).contains("was not there");
+        assertThat(call(read, "inventory", "{\"words\": \"" + name + "\"}")).doesNotContain("500 g");
+        assertThat(call(write, "recipe_cooked", "{\"recipe\": \"" + recipe + "\", \"portion\": \"bucket\"}"))
+                .startsWith("Nothing was changed: ");
+        assertThat(rpc(read, "tools/call", JsonParser.parseString("{\"name\":\"recipe_cooked\",\"arguments\":{\"recipe\":\""
+                + recipe + "\"}}").getAsJsonObject()).has("error")).isTrue();
     }
 }

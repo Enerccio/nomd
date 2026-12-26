@@ -22,11 +22,24 @@ public final class NomdFile {
     }
 
     /**
-     * What is at home: the places and the lots of food; the confirmed receipts, and the foods remembered for the texts
-     * shops print on them.
+     * What is at home: the places and the lots of food; the confirmed receipts, the foods remembered for the texts
+     * shops print on them and for the foods recipes name, and what was cooked.
      */
     public record Inventory(List<PlaceEntry> places, List<StockEntry> items, List<ReceiptEntry> receipts,
-                            List<ReceiptTextEntry> receiptTexts) {
+                            List<ReceiptTextEntry> receiptTexts, List<StandInEntry> standIns,
+                            List<CookingEntry> cookings) {
+    }
+
+    /** The food at home that stands for the food recipes name. */
+    public record StandInEntry(FoodRef food, FoodRef atHome) {
+    }
+
+    /**
+     * A recipe cooked: so many ({@code amount}) of the portion, or of the whole recipe ({@code share} of it in all), and what
+     * it took from the lots. Without the storages of cooked food, which are not in the file.
+     */
+    public record CookingEntry(String id, FoodRef recipe, String name, String day, Double share, Double amount,
+                               String portion, List<StockTaken> taken) {
     }
 
     /** A confirmed receipt, without its photos; {@code day} as printed, {@code time} "HH:mm". */
@@ -48,7 +61,7 @@ public final class NomdFile {
     }
 
     /**
-     * A lot; what is left is the sum of the amounts of its moves and of what diary entries took ({@link StockTaken}).
+     * A lot; what is left is the sum of the amounts of its moves and of what diary entries and cookings took ({@link StockTaken}).
      * Without a food it is a product nobody knew: a name or a barcode.
      */
     public record StockEntry(String id, FoodRef food, String name, String barcode, String place, String unit, Double size,
@@ -62,7 +75,7 @@ public final class NomdFile {
     public record StockMoveEntry(String kind, Double amount, String day, Double grams) {
     }
 
-    /** What a diary entry took from a lot (its id in the file), in the lot's unit, and in grams. */
+    /** What a diary entry or a cooking took from a lot (its id in the file), in the lot's unit, and in grams. */
     public record StockTaken(String item, Double amount, Double grams) {
     }
 

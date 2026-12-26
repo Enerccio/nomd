@@ -421,6 +421,10 @@ public class InventoryApi implements NomdApi.Area {
         json.addProperty("amount", ApiJson.round(move.getAmount()));
         InventoryViews.day(json, "day", move.getDay());
         ApiJson.put(json, "entry", move.getEntry() == null ? null : move.getEntry().getUuid());
+        if (move.getCooking() != null) {
+            json.addProperty("cooking", move.getCooking().getUuid());
+            ApiJson.put(json, "recipe", move.getCooking().getName());
+        }
         if (move.getRanOut() != null) {
             json.addProperty("ranOut", true);
         }
@@ -504,6 +508,11 @@ public class InventoryApi implements NomdApi.Area {
         StockTakeReason reason = ApiJson.enumOf(StockTakeReason.class, ApiJson.string(body, "reason"));
         StockPlace place = ApiJson.string(body, "place") == null ? null
                 : placeService.place(ApiJson.string(body, "place"));
+        if (kind == StockProposalKind.COOK) {
+            return StockProposal.cooked(views.ownFood(ApiJson.requiredString(body, "food")),
+                    java.util.Objects.requireNonNullElse(ApiJson.number(body, "amount"), 1.0),
+                    Boolean.TRUE.equals(ApiJson.bool(body, "store")), null);
+        }
         if (kind != StockProposalKind.ADD && item == null) {
             throw new IllegalArgumentException("item is missing");
         }

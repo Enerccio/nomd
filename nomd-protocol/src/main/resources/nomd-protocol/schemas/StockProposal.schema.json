@@ -19,7 +19,7 @@
     },
     "food": {
       "$ref": "FoodSummary.schema.json",
-      "description": "The food added."
+      "description": "The food added, or the recipe cooked."
     },
     "name": {
       "type": "string",
@@ -30,7 +30,7 @@
     },
     "amount": {
       "type": "number",
-      "description": "In the unit of the lot, or of the food added; none: one added, all taken or moved."
+      "description": "In the unit of the lot, or of the food added; none: one added, all taken or moved. Of a recipe cooked: how much of the whole recipe."
     },
     "size": {
       "type": "number",
@@ -57,6 +57,10 @@
     "text": {
       "type": "string",
       "description": "The change in a line, in the user's language."
+    },
+    "store": {
+      "type": "boolean",
+      "description": "What was cooked goes into the recipe's storage."
     }
   }
 }

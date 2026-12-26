@@ -8,11 +8,13 @@ import com.github.enerccio.nomd.domain.collections.BatchStatus;
 import com.github.enerccio.nomd.domain.collections.MatchMethod;
 import com.github.enerccio.nomd.domain.collections.StoragePlace;
 import com.github.enerccio.nomd.domain.model.impl.Batch;
+import com.github.enerccio.nomd.domain.model.impl.Cooking;
 import com.github.enerccio.nomd.domain.model.impl.Cookware;
 import com.github.enerccio.nomd.domain.model.impl.DiaryEntry;
 import com.github.enerccio.nomd.domain.model.impl.Food;
 import com.github.enerccio.nomd.domain.model.impl.settings.UserSetting;
 import com.github.enerccio.nomd.domain.repository.BatchRepository;
+import com.github.enerccio.nomd.domain.repository.CookingRepository;
 import com.github.enerccio.nomd.domain.repository.DiaryEntryRepository;
 import com.github.enerccio.nomd.domain.service.BatchService;
 import com.github.enerccio.nomd.domain.service.CookwareService;
@@ -44,6 +46,9 @@ public class BatchServiceImpl extends ExtendableServiceImpl<Batch, BatchReposito
 
     @Autowired
     private DiaryEntryRepository entryRepository;
+
+    @Autowired
+    private CookingRepository cookingRepository;
 
     @Autowired
     private SettingService settingService;
@@ -118,6 +123,60 @@ public class BatchServiceImpl extends ExtendableServiceImpl<Batch, BatchReposito
 
     @Override
     @CommonTx
+    public Batch storeCooked(Cooking cooking, Food recipe, Double weight) throws Exception {
+        Batch open = storage(recipe);
+        Double left = open == null ? null : remaining(open);
+        boolean empty = left != null && left < 1;
+        if (open != null && (empty || open.isExpired(cooking.getDay()))) {
+            close(open, empty ? BatchStatus.FINISHED : BatchStatus.DISCARDED, cooking.getDay());
+            cooking.setClosedBatch(open.getUuid());
+            open = null;
+        }
+        if (open == null) {
+            open = new Batch();
+            open.setRecipe(foodService.find(recipe.getId()));
+            open.setPlace(StoragePlace.FRIDGE);
+            open.setCookedOn(cooking.getDay());
+            open.setFromCooking(true);
+            // the cooking's own weight counts on top
+            open.setRemaining(weight == null ? null : 0.0);
+            open.setWeighedAfter(getRepository().lastEntryId());
+            open.setWeighedAfterCooking(cooking.getId() - 1);
+            open = save(open);
+            for (DiaryEntry entry : entryRepository.findByFood(currentUser, recipe)) {
+                if (cooking.getDay().equals(entry.getDay()) && !entry.isPlanned()
+                        && (entry.getBatch() == null || entry.getBatch().isDeleted())) {
+                    entry.setBatch(open);
+                    entryRepository.save(entry);
+                    open.setWeighedAfter(Math.min(open.getWeighedAfter(), entry.getId() - 1));
+                }
+            }
+            open = save(open);
+        }
+        cooking.setBatch(open);
+        cooking.setStored(weight);
+        return loaded(open);
+    }
+
+    @Override
+    @CommonTx
+    public void takeBack(Cooking cooking) throws Exception {
+        Batch batch = cooking.getBatch() == null ? null : find(cooking.getBatch().getId());
+        if (batch != null && !batch.isDeleted() && batch.getStatus() == BatchStatus.OPEN
+                && cookingRepository.findByBatch(currentUser, batch).isEmpty() && batch.isFromCooking()) {
+            delete(batch, false);
+        }
+        Batch closed = cooking.getClosedBatch() == null ? null : findForUser(cooking.getClosedBatch());
+        if (closed != null && !closed.isDeleted() && closed.getStatus() != BatchStatus.OPEN
+                && storage(closed.getRecipe()) == null) {
+            closed.setStatus(BatchStatus.OPEN);
+            closed.setClosedOn(null);
+            save(closed);
+        }
+    }
+
+    @Override
+    @CommonTx
     public Batch change(Batch batch, Cookware container, StoragePlace place, LocalDate madeOn, Integer keepForDays)
             throws Exception {
         Batch current = open(batch);
@@ -169,6 +228,16 @@ public class BatchServiceImpl extends ExtendableServiceImpl<Batch, BatchReposito
                 taken += entry.getGrams();
             }
         }
+        for (Cooking cooking : cookingRepository.findAfter(current.getOwner(), current.getWeighedAfterCooking() == null
+                ? Long.MIN_VALUE : current.getWeighedAfterCooking())) {
+            if (cooking.getBatch() != null && current.getId().equals(cooking.getBatch().getId())
+                    && cooking.getStored() != null) {
+                taken -= cooking.getStored();
+            }
+            for (Cooking.Leftover leftover : cooking.getLeftovers()) {
+                taken += current.getUuid().equals(leftover.batch()) ? leftover.grams() : 0;
+            }
+        }
         return Math.max(0, current.getRemaining() - taken);
     }
 
@@ -190,6 +259,7 @@ public class BatchServiceImpl extends ExtendableServiceImpl<Batch, BatchReposito
         }
         current.setRemaining(net(current, scale, withLid));
         current.setWeighedAfter(getRepository().lastEntryId());
+        current.setWeighedAfterCooking(cookingRepository.lastId());
         return loaded(save(current));
     }
 
@@ -211,6 +281,7 @@ public class BatchServiceImpl extends ExtendableServiceImpl<Batch, BatchReposito
                 time, MatchMethod.MANUAL, false);
         current.setRemaining(left);
         current.setWeighedAfter(getRepository().lastEntryId());
+        current.setWeighedAfterCooking(cookingRepository.lastId());
         save(current);
         return entry;
     }

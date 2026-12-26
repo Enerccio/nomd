@@ -503,6 +503,130 @@ paths:
           content:
             application/json: {schema: {$ref: "#/components/schemas/RecipeMatches"}}
         default: {$ref: "#/components/responses/Error"}
+  /foods/{food}/cooking:
+    get:
+      tags: [Inventory]
+      summary: "What cooking the user's recipe takes off the inventory, ingredient by ingredient, and what is missing; nothing is changed"
+      security: [{bearer: [read]}]
+      parameters:
+        - name: food
+          in: path
+          required: true
+          schema: {type: string}
+          description: "The recipe (its id)"
+        - name: amount
+          in: query
+          required: false
+          schema: {type: number}
+          description: "How many of the portion, or of the whole recipe (default 1; 0.5: half of it)"
+        - name: portion
+          in: query
+          required: false
+          schema: {type: string}
+          description: "The key of one of the recipe's portions"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/CookingPlan"}}
+        default: {$ref: "#/components/responses/Error"}
+    post:
+      tags: [Inventory]
+      summary: "The recipe was cooked: takes the food off the inventory, and stores what was cooked when asked; the same key again cooks nothing"
+      security: [{bearer: [write]}]
+      parameters:
+        - name: food
+          in: path
+          required: true
+          schema: {type: string}
+          description: "The recipe (its id)"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/CookingInput"}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/Cooking"}}
+        default: {$ref: "#/components/responses/Error"}
+  /cookings/{cooking}:
+    get:
+      tags: [Inventory]
+      summary: "A cooking with what it took"
+      security: [{bearer: [read]}]
+      parameters:
+        - name: cooking
+          in: path
+          required: true
+          schema: {type: string}
+          description: "The cooking (its id)"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/Cooking"}}
+        default: {$ref: "#/components/responses/Error"}
+    delete:
+      tags: [Inventory]
+      summary: "Takes a cooking back: what it took is in the inventory again, what it stored is not"
+      security: [{bearer: [write]}]
+      parameters:
+        - name: cooking
+          in: path
+          required: true
+          schema: {type: string}
+          description: "The cooking (its id)"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/Done"}}
+        default: {$ref: "#/components/responses/Error"}
+  /inventory/stand-ins:
+    get:
+      tags: [Inventory]
+      summary: "The foods at home that stand for a food recipes name"
+      security: [{bearer: [read]}]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {type: array, items: {$ref: "#/components/schemas/StandIn"}}}
+        default: {$ref: "#/components/responses/Error"}
+    post:
+      tags: [Inventory]
+      summary: "Remembers that a food at home stands for a food recipes name"
+      security: [{bearer: [write]}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/StandInInput"}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/StandIn"}}
+        default: {$ref: "#/components/responses/Error"}
+  /inventory/stand-ins/{link}:
+    delete:
+      tags: [Inventory]
+      summary: "Forgets that a food stands for another one"
+      security: [{bearer: [write]}]
+      parameters:
+        - name: link
+          in: path
+          required: true
+          schema: {type: string}
+          description: "The link's id"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/Done"}}
+        default: {$ref: "#/components/responses/Error"}
   /inventory/used-up:
     get:
       tags: [Inventory]
@@ -3308,6 +3432,28 @@ components:
       $ref: "schemas/CookIdea.schema.json"
     CookRequest:
       $ref: "schemas/CookRequest.schema.json"
+    CookedLeftover:
+      $ref: "schemas/CookedLeftover.schema.json"
+    Cooking:
+      $ref: "schemas/Cooking.schema.json"
+    CookingInput:
+      $ref: "schemas/CookingInput.schema.json"
+    CookingLeftover:
+      $ref: "schemas/CookingLeftover.schema.json"
+    CookingLeftoverInput:
+      $ref: "schemas/CookingLeftoverInput.schema.json"
+    CookingLine:
+      $ref: "schemas/CookingLine.schema.json"
+    CookingPlan:
+      $ref: "schemas/CookingPlan.schema.json"
+    CookingPortion:
+      $ref: "schemas/CookingPortion.schema.json"
+    CookingTake:
+      $ref: "schemas/CookingTake.schema.json"
+    CookingTakeInput:
+      $ref: "schemas/CookingTakeInput.schema.json"
+    CookingTaken:
+      $ref: "schemas/CookingTaken.schema.json"
     Cookware:
       $ref: "schemas/Cookware.schema.json"
     CookwareAnswer:
@@ -3416,6 +3562,8 @@ components:
       $ref: "schemas/HealthWorkout.schema.json"
     Ingredient:
       $ref: "schemas/Ingredient.schema.json"
+    IngredientHave:
+      $ref: "schemas/IngredientHave.schema.json"
     IngredientInput:
       $ref: "schemas/IngredientInput.schema.json"
     InputUnit:
@@ -3594,6 +3742,10 @@ components:
       $ref: "schemas/StackOnDay.schema.json"
     StackTake:
       $ref: "schemas/StackTake.schema.json"
+    StandIn:
+      $ref: "schemas/StandIn.schema.json"
+    StandInInput:
+      $ref: "schemas/StandInInput.schema.json"
     StapleLevel:
       $ref: "schemas/StapleLevel.schema.json"
     StockAmount:

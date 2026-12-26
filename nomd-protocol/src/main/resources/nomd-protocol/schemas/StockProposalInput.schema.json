@@ -17,7 +17,7 @@
     },
     "food": {
       "type": "string",
-      "description": "The id of the food added."
+      "description": "The id of the food added, or the recipe cooked."
     },
     "name": {
       "type": "string"
@@ -27,7 +27,7 @@
     },
     "amount": {
       "type": "number",
-      "description": "In the unit of the lot, or of the food added; none: one added, all taken or moved."
+      "description": "In the unit of the lot, or of the food added; none: one added, all taken or moved. Of a recipe cooked: how much of the whole recipe."
     },
     "size": {
       "type": "number",
@@ -50,6 +50,10 @@
     "frozen": {
       "type": "boolean",
       "description": "It is frozen now."
+    },
+    "store": {
+      "type": "boolean",
+      "description": "What was cooked goes into the recipe's storage."
     }
   }
 }

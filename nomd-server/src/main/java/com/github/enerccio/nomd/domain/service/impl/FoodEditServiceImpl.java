@@ -407,6 +407,7 @@ public class FoodEditServiceImpl implements FoodEditService {
         if (original == null) {
             throw new IllegalArgumentException("Not a version of a shared food");
         }
+        stockService.replaceFood(stored, original);
         moveEntries(stored, original);
         foodService.moveIngredients(stored, original);
         foodService.delete(stored, false);

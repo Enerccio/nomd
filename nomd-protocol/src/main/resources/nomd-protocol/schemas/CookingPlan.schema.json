@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/CookingPlan.schema.json",
+  "title": "CookingPlan",
+  "description": "What cooking so much of a recipe takes off the inventory, and what is missing.",
+  "type": "object",
+  "required": [
+    "recipe",
+    "share",
+    "lines",
+    "state",
+    "portions",
+    "cookings"
+  ],
+  "properties": {
+    "recipe": {
+      "type": "string",
+      "description": "The recipe's id."
+    },
+    "share": {
+      "type": "number",
+      "description": "How much of the whole recipe."
+    },
+    "weight": {
+      "type": "number",
+      "description": "Grams of the cooked food."
+    },
+    "lines": {
+      "type": "array",
+      "items": {
+        "$ref": "CookingLine.schema.json"
+      }
+    },
+    "state": {
+      "$ref": "StockState.schema.json"
+    },
+    "portions": {
+      "type": "array",
+      "items": {
+        "$ref": "CookingPortion.schema.json"
+      },
+      "description": "What the recipe can be cooked by, besides the whole of it."
+    },
+    "storage": {
+      "$ref": "Storage.schema.json",
+      "description": "The recipe's storage: what is cooked is added to it."
+    },
+    "cookings": {
+      "type": "array",
+      "items": {
+        "$ref": "Cooking.schema.json"
+      },
+      "description": "The latest cookings of it, the latest first."
+    }
+  }
+}

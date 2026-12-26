@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/CookingPortion.schema.json",
+  "title": "CookingPortion",
+  "description": "A portion of a recipe it can be cooked by.",
+  "type": "object",
+  "required": [
+    "key",
+    "name",
+    "share"
+  ],
+  "properties": {
+    "key": {
+      "type": "string"
+    },
+    "name": {
+      "type": "string"
+    },
+    "grams": {
+      "type": "number"
+    },
+    "servings": {
+      "type": "number",
+      "description": "Into how many such portions the recipe is divided."
+    },
+    "share": {
+      "type": "number",
+      "description": "Which part of the whole recipe one of it is."
+    }
+  }
+}

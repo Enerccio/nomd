@@ -32,6 +32,10 @@
     },
     "note": {
       "type": "string"
+    },
+    "itemFood": {
+      "type": "string",
+      "description": "The food of that lot, none when it is only a name."
     }
   }
 }

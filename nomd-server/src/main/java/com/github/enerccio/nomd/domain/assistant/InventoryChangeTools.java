@@ -40,6 +40,20 @@ public interface InventoryChangeTools {
                        @LLMParam(description = "How much, in what the item counts (packages, 0.5 is half of one; pieces; or "
                                + "grams); left out: all of it", required = false) Double amount);
 
+    @LLMFunction(name = "recipe_cooked", description = "The user cooked one of their own recipes: takes its ingredients off the "
+            + "inventory (the opened package first, then what ends soonest), as far as they are there; what is missing never "
+            + "stands in the way. Only when the user says they cooked it; do not take the ingredients with inventory_take too. "
+            + "What is eaten of the recipe is logged in the diary as before and takes nothing more. The answer says what it "
+            + "takes and what was not there, and whether it is done, or proposed to the user to confirm.")
+    void recipeCooked(FunctionContinuation continuation,
+                      @LLMParam(description = "The recipe's food id") String recipe,
+                      @LLMParam(description = "How much was cooked: of the whole recipe (default 1; 0.5 is half of it, 2 twice), or "
+                              + "how many of the portion", required = false) Double amount,
+                      @LLMParam(description = "One of the recipe's portions, by its name as food lists them; left out: the "
+                              + "whole recipe", required = false) String portion,
+                      @LLMParam(description = "true when some of it is kept for later: it is stored with the user's cooked "
+                              + "recipes", required = false) Boolean store);
+
     @LLMFunction(name = "inventory_move", description = "Puts food of the inventory into another place, or puts away what "
             + "waits for it. The answer says whether it is done, or proposed to the user to confirm.")
     void inventoryMove(FunctionContinuation continuation,

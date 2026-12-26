@@ -15,12 +15,15 @@ public struct RecipeNeed: Codable, Hashable, Sendable {
     public var available: Double?
     /// g, or a supplement's unit.
     public var unit: String
+    /// Food at home that is only a name and may be it.
+    public var maybe: [StockItem]?
 
-    public init(food: String, name: String, needed: Double? = nil, available: Double? = nil, unit: String) {
+    public init(food: String, name: String, needed: Double? = nil, available: Double? = nil, unit: String, maybe: [StockItem]? = nil) {
         self.food = food
         self.name = name
         self.needed = needed
         self.available = available
         self.unit = unit
+        self.maybe = maybe
     }
 }

@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/CookingLeftoverInput.schema.json",
+  "title": "CookingLeftoverInput",
+  "description": "So much of a stored recipe the user takes.",
+  "type": "object",
+  "required": [
+    "storage",
+    "grams"
+  ],
+  "properties": {
+    "storage": {
+      "type": "string",
+      "description": "The storage's id."
+    },
+    "grams": {
+      "type": "number"
+    }
+  }
+}

@@ -231,3 +231,4 @@ is unverified, whatever wrote it.
 | `fbd8db3` |  | `claude-opus-5-6` | no |
 | `ceb108f` |  | `claude-opus-5-6` | no |
 | `3016df3` |  | `claude-opus-5-6` | no |
+| `7fc74ec` |  | `claude-opus-5-6` | yes (auto) |

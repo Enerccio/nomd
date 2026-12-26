@@ -4,6 +4,7 @@ import com.github.enerccio.llm.commons.domain.repository.ExtendableRepository;
 import com.github.enerccio.llm.commons.domain.security.model.User;
 import com.github.enerccio.nomd.domain.model.impl.StockMove;
 import com.github.enerccio.nomd.domain.collections.StockMoveKind;
+import com.github.enerccio.nomd.domain.model.impl.Cooking;
 import com.github.enerccio.nomd.domain.model.impl.DiaryEntry;
 import com.github.enerccio.nomd.domain.model.impl.StockItem;
 
@@ -15,7 +16,7 @@ import java.util.Map;
 public interface StockMoveRepository extends ExtendableRepository<StockMove> {
 
     /**
-     * What is left of each of the lots, by their ids: the sum of its moves without those of deleted diary entries. It
+     * What is left of each of the lots, by their ids: the sum of its moves without those of deleted diary entries and cookings. It
      * can be below zero (two devices took the same food); a lot without moves is not in it.
      */
     Map<Long, Double> sums(Collection<Long> items) throws Exception;
@@ -25,6 +26,9 @@ public interface StockMoveRepository extends ExtendableRepository<StockMove> {
 
     /** The moves the diary entry made, of an entry in the trash too, oldest first. */
     List<StockMove> findByEntry(DiaryEntry entry) throws Exception;
+
+    /** The moves of the cooking, of one taken back too, oldest first. */
+    List<StockMove> findByCooking(Cooking cooking) throws Exception;
 
     /** The moves of the diary entries (their ids) that took something, oldest first. */
     List<StockMove> findTaken(Collection<Long> entries) throws Exception;

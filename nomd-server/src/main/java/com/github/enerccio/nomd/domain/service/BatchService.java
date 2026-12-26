@@ -4,6 +4,7 @@ import com.github.enerccio.llm.commons.domain.service.ExtendableService;
 import com.github.enerccio.nomd.domain.collections.BatchStatus;
 import com.github.enerccio.nomd.domain.collections.StoragePlace;
 import com.github.enerccio.nomd.domain.model.impl.Batch;
+import com.github.enerccio.nomd.domain.model.impl.Cooking;
 import com.github.enerccio.nomd.domain.model.impl.Cookware;
 import com.github.enerccio.nomd.domain.model.impl.DiaryEntry;
 import com.github.enerccio.nomd.domain.model.impl.Food;
@@ -35,6 +36,22 @@ public interface BatchService extends ExtendableService<Batch, BatchRepository> 
     Batch store(Food recipe, LocalDate madeOn) throws Exception;
 
     /**
+     * Puts what a cooking made into the recipe's storage: added to what is left there, else a new one made on the
+     * cooking's day in the fridge. An empty storage is closed as
+     * eaten up first, one past its use-by day as thrown away. What the diary has of the
+     * recipe on that day without a storage was eaten of it. The cooking is told what was done (not saved here).
+     *
+     * @param weight grams, {@code null} when not known
+     */
+    Batch storeCooked(Cooking cooking, Food recipe, Double weight) throws Exception;
+
+    /**
+     * Takes back what {@link #storeCooked} did, of a cooking that no longer counts: a storage made by cooking goes when no
+     * other cooking put something into it, and one closed for it is open again.
+     */
+    void takeBack(Cooking cooking) throws Exception;
+
+    /**
      * Changes the storage: the container ({@code null}: none), the place, the day it was made and the days it keeps
      * ({@code null}: unknown, it never expires).
      */
@@ -45,7 +62,8 @@ public interface BatchService extends ExtendableService<Batch, BatchRepository> 
     Batch keepFor(Batch batch, int days, StoragePlace place, String note) throws Exception;
 
     /**
-     * Grams left: as last weighed, less the diary's entries (eaten, not planned) taken from it since; {@code null} when
+     * Grams left: as last weighed, less the diary's entries (eaten, not planned) taken from it since, with what cookings put
+     * into it and less what they took for other recipes since; {@code null} when
      * it was never weighed and the recipe has no weight.
      */
     Double remaining(Batch batch) throws Exception;

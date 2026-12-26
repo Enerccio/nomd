@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/CookingLeftover.schema.json",
+  "title": "CookingLeftover",
+  "description": "What is taken of a stored recipe that is an ingredient.",
+  "type": "object",
+  "required": [
+    "storage"
+  ],
+  "properties": {
+    "storage": {
+      "type": "string",
+      "description": "The id of its storage."
+    },
+    "grams": {
+      "type": "number",
+      "description": "None: how much is not known."
+    }
+  }
+}

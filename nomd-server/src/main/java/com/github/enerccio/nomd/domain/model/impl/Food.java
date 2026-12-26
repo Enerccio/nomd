@@ -623,6 +623,11 @@ public class Food extends ExtendableEntity {
         this.cookedOn = DayKeys.of(cookedOn);
     }
 
+    /** One uuid for a database's food and the user's versions of it: the database's food's. */
+    public String sameUuid() {
+        return basedOn != null ? basedOn : getUuid();
+    }
+
     public String getBasedOn() {
         return basedOn;
     }

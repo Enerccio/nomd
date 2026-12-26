@@ -12,6 +12,7 @@ import kotlinx.serialization.Serializable
  * @property needed What the whole recipe takes, in the unit.
  * @property available What there is of it.
  * @property unit g, or a supplement's unit.
+ * @property maybe Food at home that is only a name and may be it.
  */
 @Serializable
 public data class RecipeNeed(
@@ -20,4 +21,5 @@ public data class RecipeNeed(
     val needed: Double? = null,
     val available: Double? = null,
     val unit: String,
+    val maybe: List<StockItem>? = null,
 )

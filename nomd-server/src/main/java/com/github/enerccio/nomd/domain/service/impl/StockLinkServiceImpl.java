@@ -13,6 +13,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.hibernate.Hibernate;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -71,10 +72,6 @@ public class StockLinkServiceImpl extends ExtendableServiceImpl<StockLink, Stock
         save(link);
     }
 
-    private static String same(Food food) {
-        return food.getBasedOn() != null ? food.getBasedOn() : food.getUuid();
-    }
-
     @Override
     @CommonTxReadOnly
     public Map<String, List<Food>> standIns() throws Exception {
@@ -91,33 +88,45 @@ public class StockLinkServiceImpl extends ExtendableServiceImpl<StockLink, Stock
 
     @Override
     @CommonTx
-    public void standFor(Food named, Food atHome) throws Exception {
+    public StockLink standFor(Food named, Food atHome) throws Exception {
         if (named == null || named.getUuid() == null || atHome == null || atHome.getId() == null
-                || same(named).equals(same(atHome))) {
+                || named.sameUuid().equals(atHome.sameUuid())) {
             throw new IllegalArgumentException("A food stands for another one");
         }
         StockLink link = null;
         for (StockLink known : getRepository().findByShop(currentUser, StockLinkKind.STANDS_FOR, "")) {
-            if (known.getText().equals(same(named)) && known.getFood().getId().equals(atHome.getId())) {
+            if (known.getText().equals(named.sameUuid()) && known.getFood().getId().equals(atHome.getId())) {
                 link = known;
             }
         }
         if (link == null) {
             link = new StockLink();
             link.setKind(StockLinkKind.STANDS_FOR);
-            link.setText(same(named));
+            link.setText(named.sameUuid());
         }
         link.setFood(atHome);
         // what the trash calls it
         link.setPrinted(StringUtils.abbreviate(named.getName(), ShopTexts.MAX_TEXT));
-        save(link);
+        return loaded(save(link));
     }
 
     @Override
     @CommonTxReadOnly
     public List<StockLink> links() throws Exception {
-        List<StockLink> links = getRepository().findByKind(currentUser, StockLinkKind.RECEIPT);
+        return links(StockLinkKind.RECEIPT);
+    }
+
+    private List<StockLink> links(StockLinkKind kind) throws Exception {
+        List<StockLink> links = getRepository().findByKind(currentUser, kind);
         links.forEach(StockLinkServiceImpl::loaded);
+        return links;
+    }
+
+    @Override
+    @CommonTxReadOnly
+    public List<StockLink> standInLinks() throws Exception {
+        List<StockLink> links = new ArrayList<>(links(StockLinkKind.STANDS_FOR));
+        links.sort(Comparator.comparing(StockLink::getName, Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER)));
         return links;
     }
 

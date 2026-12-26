@@ -13,6 +13,7 @@ import kotlinx.serialization.Serializable
  * @property item The lot at home: its id; none: do without the ingredient.
  * @property name What that lot is.
  * @property guess The model takes it for the same kind of food (its guess); else it is a replacement.
+ * @property itemFood The food of that lot, none when it is only a name.
  */
 @Serializable
 public data class RecipeCover(
@@ -22,4 +23,5 @@ public data class RecipeCover(
     val name: String? = null,
     val guess: Boolean,
     val note: String? = null,
+    val itemFood: String? = null,
 )

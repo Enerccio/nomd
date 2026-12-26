@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/CookingTakeInput.schema.json",
+  "title": "CookingTakeInput",
+  "description": "So much of a lot the user takes.",
+  "type": "object",
+  "required": [
+    "item",
+    "amount"
+  ],
+  "properties": {
+    "item": {
+      "type": "string",
+      "description": "The lot's id."
+    },
+    "amount": {
+      "type": "number",
+      "description": "In the lot's unit; more than there is takes all of it."
+    }
+  }
+}

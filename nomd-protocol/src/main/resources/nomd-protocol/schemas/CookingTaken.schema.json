@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/CookingTaken.schema.json",
+  "title": "CookingTaken",
+  "description": "What a cooking took from a lot.",
+  "type": "object",
+  "required": [
+    "item",
+    "name",
+    "amount",
+    "unit",
+    "text"
+  ],
+  "properties": {
+    "item": {
+      "type": "string",
+      "description": "The lot's id."
+    },
+    "name": {
+      "type": "string"
+    },
+    "amount": {
+      "type": "number",
+      "description": "In the unit."
+    },
+    "unit": {
+      "$ref": "StockUnit.schema.json"
+    },
+    "grams": {
+      "type": "number"
+    },
+    "text": {
+      "type": "string",
+      "description": "The amount and the place, in the user's language."
+    }
+  }
+}

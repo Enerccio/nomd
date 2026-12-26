@@ -24,7 +24,7 @@ import java.time.LocalDate;
 /**
  * A change of a lot's amount, in the lot's unit: what is left of the lot is the sum of its moves. A move of a diary entry
  * counts only while the entry is not deleted, so deleting and restoring an entry (also from the trash) puts the food back
- * and takes it again, and it goes for good with either of them.
+ * and takes it again, and it goes for good with either of them. The same goes for a cooking and its moves.
  */
 @Entity
 @EntityListeners(UserDataChanges.class)
@@ -41,6 +41,12 @@ public class StockMove extends ExtendableEntity {
     @JoinColumn(name = "entry_id")
     @CleanupReference(Policy.OWNED_BY)
     private DiaryEntry entry;
+
+    /** The cooking that took it, or opened the package for it, {@code null} for any other change. */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "cooking_id")
+    @CleanupReference(Policy.OWNED_BY)
+    private Cooking cooking;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 16)
@@ -97,6 +103,14 @@ public class StockMove extends ExtendableEntity {
 
     public void setEntry(DiaryEntry entry) {
         this.entry = entry;
+    }
+
+    public Cooking getCooking() {
+        return cooking;
+    }
+
+    public void setCooking(Cooking cooking) {
+        this.cooking = cooking;
     }
 
     public StockMoveKind getKind() {

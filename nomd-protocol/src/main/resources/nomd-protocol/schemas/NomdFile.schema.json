@@ -572,6 +572,20 @@
             "$ref": "#/$defs/receiptText"
           },
           "description": "The foods remembered for the texts of the shops' receipts."
+        },
+        "standIns": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/standIn"
+          },
+          "description": "The foods at home that stand for a food recipes name."
+        },
+        "cookings": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/cooking"
+          },
+          "description": "The recipes cooked, with what they took; one with the id of a cooking of the user replaces it on import."
         }
       },
       "additionalProperties": false
@@ -741,6 +755,7 @@
           "enum": [
             "bought",
             "eaten",
+            "cooked",
             "thrown_away",
             "opened",
             "moved",
@@ -899,6 +914,65 @@
         "size": {
           "type": "number",
           "description": "Grams of one package."
+        }
+      }
+    },
+    "standIn": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "food",
+        "atHome"
+      ],
+      "properties": {
+        "food": {
+          "$ref": "#/$defs/foodRef",
+          "description": "The food recipes name."
+        },
+        "atHome": {
+          "$ref": "#/$defs/foodRef"
+        }
+      }
+    },
+    "cooking": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "recipe": {
+          "$ref": "#/$defs/foodRef"
+        },
+        "name": {
+          "type": "string",
+          "description": "The recipe's name then."
+        },
+        "day": {
+          "type": "string",
+          "format": "date"
+        },
+        "share": {
+          "type": "number",
+          "description": "How much of the whole recipe."
+        },
+        "amount": {
+          "type": "number",
+          "description": "So many of the portion, or of the whole recipe without one."
+        },
+        "portion": {
+          "type": "string",
+          "description": "The portion's name."
+        },
+        "taken": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/stockTaken"
+          },
+          "description": "What it took from the lots."
         }
       }
     }

@@ -21,12 +21,13 @@ public value class StockMoveKind(public val value: String) {
     public companion object {
         public val BOUGHT: StockMoveKind = StockMoveKind("bought")
         public val EATEN: StockMoveKind = StockMoveKind("eaten")
+        public val COOKED: StockMoveKind = StockMoveKind("cooked")
         public val THROWN_AWAY: StockMoveKind = StockMoveKind("thrown_away")
         public val OPENED: StockMoveKind = StockMoveKind("opened")
         public val MOVED: StockMoveKind = StockMoveKind("moved")
         public val CORRECTED: StockMoveKind = StockMoveKind("corrected")
 
         /** The values of this version. */
-        public val known: List<StockMoveKind> = listOf(BOUGHT, EATEN, THROWN_AWAY, OPENED, MOVED, CORRECTED)
+        public val known: List<StockMoveKind> = listOf(BOUGHT, EATEN, COOKED, THROWN_AWAY, OPENED, MOVED, CORRECTED)
     }
 }

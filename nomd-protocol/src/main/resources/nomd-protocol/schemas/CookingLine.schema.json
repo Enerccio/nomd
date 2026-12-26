@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/CookingLine.schema.json",
+  "title": "CookingLine",
+  "description": "An ingredient of a recipe with what cooking takes for it.",
+  "type": "object",
+  "required": [
+    "food",
+    "name",
+    "unit",
+    "have",
+    "staple",
+    "last",
+    "takes",
+    "lots",
+    "maybe",
+    "spoiled"
+  ],
+  "properties": {
+    "food": {
+      "type": "string",
+      "description": "The food's id."
+    },
+    "name": {
+      "type": "string"
+    },
+    "needed": {
+      "type": "number",
+      "description": "What so much of the recipe takes, in the unit; none: the recipe does not say."
+    },
+    "available": {
+      "type": "number",
+      "description": "What there is of it; none: not known (a staple, a package of an unknown size)."
+    },
+    "unit": {
+      "type": "string",
+      "description": "g, or a supplement's unit."
+    },
+    "have": {
+      "$ref": "IngredientHave.schema.json"
+    },
+    "lacking": {
+      "type": "number",
+      "description": "How much there is too little, in the unit."
+    },
+    "staple": {
+      "type": "boolean",
+      "description": "It is kept without an amount: nothing is taken."
+    },
+    "last": {
+      "type": "boolean",
+      "description": "The takes empty all there is of it."
+    },
+    "takes": {
+      "type": "array",
+      "items": {
+        "$ref": "CookingTake.schema.json"
+      },
+      "description": "What is taken, the opened package first, then what ends soonest."
+    },
+    "leftover": {
+      "$ref": "CookingLeftover.schema.json",
+      "description": "It is a recipe, taken from its storage."
+    },
+    "lots": {
+      "type": "array",
+      "items": {
+        "$ref": "StockItem.schema.json"
+      },
+      "description": "All there is of it, in the order it is taken."
+    },
+    "maybe": {
+      "type": "array",
+      "items": {
+        "$ref": "StockItem.schema.json"
+      },
+      "description": "Food at home that is only a name and may be it."
+    },
+    "spoiled": {
+      "type": "array",
+      "items": {
+        "$ref": "StockItem.schema.json"
+      },
+      "description": "What there is past its use by: never taken by itself."
+    }
+  }
+}

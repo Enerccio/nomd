@@ -59,6 +59,7 @@
     <bean class="com.github.enerccio.nomd.api.InventoryViews" />
     <bean class="com.github.enerccio.nomd.api.InventoryApi" />
     <bean class="com.github.enerccio.nomd.api.ReceiptsApi" />
+    <bean class="com.github.enerccio.nomd.api.CookingApi" />
     <bean class="com.github.enerccio.nomd.api.ProfileApi" />
     <bean class="com.github.enerccio.nomd.api.AssistantApi" />
     <bean class="com.github.enerccio.nomd.api.ReviewsApi" />
@@ -258,6 +259,10 @@
         <property name="entityManager" ref="em"/>
     </bean>
 
+    <bean id="cookingRepository" class="com.github.enerccio.nomd.domain.repository.impl.JpaCookingRepository">
+        <property name="entityManager" ref="em"/>
+    </bean>
+
     <bean id="stockMoveRepository" class="com.github.enerccio.nomd.domain.repository.impl.JpaStockMoveRepository">
         <property name="entityManager" ref="em"/>
     </bean>
@@ -372,6 +377,10 @@
     </bean>
 
     <bean class="com.github.enerccio.nomd.domain.service.impl.StockAdvisorServiceImpl" />
+
+    <bean class="com.github.enerccio.nomd.domain.service.impl.CookingServiceImpl">
+        <property name="repository" ref="cookingRepository" />
+    </bean>
 
     <bean class="com.github.enerccio.nomd.domain.service.impl.ReceiptServiceImpl">
         <property name="repository" ref="receiptRepository" />

@@ -9,6 +9,7 @@ public enum StockProposalKind: Hashable, Sendable, RawRepresentable, Codable {
     case add
     case take
     case move
+    case cook
     /// A value this version does not know: a newer server may send one (minor versions only add things).
     case unknown(String)
 
@@ -17,6 +18,7 @@ public enum StockProposalKind: Hashable, Sendable, RawRepresentable, Codable {
         case "add": self = .add
         case "take": self = .take
         case "move": self = .move
+        case "cook": self = .cook
         default: self = .unknown(rawValue)
         }
     }
@@ -26,12 +28,13 @@ public enum StockProposalKind: Hashable, Sendable, RawRepresentable, Codable {
         case .add: return "add"
         case .take: return "take"
         case .move: return "move"
+        case .cook: return "cook"
         case .unknown(let value): return value
         }
     }
 
     /// The values of this version.
-    public static let known: [StockProposalKind] = [.add, .take, .move]
+    public static let known: [StockProposalKind] = [.add, .take, .move, .cook]
 
     public init(from decoder: Decoder) throws {
         self.init(rawValue: try decoder.singleValueContainer().decode(String.self))

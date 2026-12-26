@@ -8,6 +8,8 @@ public enum StockMoveKind {
     BOUGHT(NM_L.ENUM_STOCK_MOVE_BOUGHT),
     /** Taken off by a diary entry, or by hand. */
     EATEN(NM_L.ENUM_STOCK_MOVE_EATEN),
+    /** Taken off by a recipe that was cooked. */
+    COOKED(NM_L.ENUM_STOCK_MOVE_COOKED),
     THROWN_AWAY(NM_L.ENUM_STOCK_MOVE_THROWN_AWAY),
     /** A package opened: it leaves its lot and is a lot of its own. */
     OPENED(NM_L.ENUM_STOCK_MOVE_OPENED),

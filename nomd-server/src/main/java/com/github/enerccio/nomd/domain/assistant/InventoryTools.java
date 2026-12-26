@@ -23,7 +23,7 @@ public interface InventoryTools {
 
     @LLMFunction(name = "cookable_recipes", description = "The user's own recipes against the food at home, the best match "
             + "first: how many of the ingredients there are, and which are there only partly or missing, with their food "
-            + "ids. Only the same food matches: something alike at home (another cut, another brand) is yours to notice "
+            + "ids. Only the same food matches, and what the user said stands for it: something alike at home (another cut, another brand) is yours to notice "
             + "with `inventory`, and to call a guess.")
     void cookableRecipes(FunctionContinuation continuation,
                          @LLMParam(description = "How many recipes (default 10, at most 40)", required = false)

@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/CookingTake.schema.json",
+  "title": "CookingTake",
+  "description": "So much of a lot taken for an ingredient.",
+  "type": "object",
+  "required": [
+    "item",
+    "amount",
+    "standIn"
+  ],
+  "properties": {
+    "item": {
+      "type": "string",
+      "description": "The lot: one of the line's lots."
+    },
+    "amount": {
+      "type": "number",
+      "description": "In the lot's unit."
+    },
+    "measure": {
+      "type": "number",
+      "description": "The same in the ingredient's unit (g, or a supplement's units)."
+    },
+    "standIn": {
+      "type": "boolean",
+      "description": "The lot is another food that stands for the ingredient."
+    }
+  }
+}

@@ -58,7 +58,8 @@ public class NomdMcpTools implements McpToolProvider {
                 + "cook or buy; suggest leftovers and what ends soonest first, and never what is spoiled. When it says the "
                 + "inventory is empty or not used, say so and do not invent what is at home. log_food with planned true puts "
                 + "a suggestion into the diary, and logged food is taken off the inventory by itself. inventory_add, "
-                + "inventory_take and inventory_move change the inventory at once: only what the user told you.";
+                + "inventory_take, inventory_move and recipe_cooked (a recipe of the user's was cooked: its ingredients are "
+                + "taken) change the inventory at once: only what the user told you.";
     }
 
     @Override

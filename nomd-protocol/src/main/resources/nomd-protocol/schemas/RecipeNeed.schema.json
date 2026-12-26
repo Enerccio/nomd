@@ -28,6 +28,13 @@
     "unit": {
       "type": "string",
       "description": "g, or a supplement's unit."
+    },
+    "maybe": {
+      "type": "array",
+      "items": {
+        "$ref": "StockItem.schema.json"
+      },
+      "description": "Food at home that is only a name and may be it."
     }
   }
 }

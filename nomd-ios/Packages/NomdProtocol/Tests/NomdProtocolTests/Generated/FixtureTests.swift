@@ -72,7 +72,7 @@ import Testing
 
     @Test func chatAnswer() throws {
         let json = #"""
-{"text":"text","changes":[{"kind":"add","item":"text","food":{"id":"text","name":"text","brand":"text","kind":"food","own":true,"perUnit":true,"unitName":"text","unitGrams":1.5,"source":"text","energy":1.5,"protein":1.5,"carbs":1.5,"fat":1.5,"portions":[{"name":"text"}],"defaultPortion":"text","lastAmount":1.5,"lastPortion":"text","hasPhoto":true,"photoSource":"text","category":"text","notes":"text","created":"2026-12-04T08:15:00+01:00","modified":"2026-12-04T08:15:00+01:00","storage":{"id":"text","food":"text","name":"text","hasPhoto":true,"status":"open","place":"fridge","expired":true}},"name":"text","unit":"package","amount":1.5,"size":1.5,"place":"text","until":"2026-12-04","dateKind":"use_by","reason":"thrown_away","frozen":true,"text":"text"}]}
+{"text":"text","changes":[{"kind":"add","item":"text","food":{"id":"text","name":"text","brand":"text","kind":"food","own":true,"perUnit":true,"unitName":"text","unitGrams":1.5,"source":"text","energy":1.5,"protein":1.5,"carbs":1.5,"fat":1.5,"portions":[{"name":"text"}],"defaultPortion":"text","lastAmount":1.5,"lastPortion":"text","hasPhoto":true,"photoSource":"text","category":"text","notes":"text","created":"2026-12-04T08:15:00+01:00","modified":"2026-12-04T08:15:00+01:00","storage":{"id":"text","food":"text","name":"text","hasPhoto":true,"status":"open","place":"fridge","expired":true}},"name":"text","unit":"package","amount":1.5,"size":1.5,"place":"text","until":"2026-12-04","dateKind":"use_by","reason":"thrown_away","frozen":true,"text":"text","store":true}]}
 """#
         try roundTrip(ChatAnswer.self, json)
     }
@@ -100,14 +100,14 @@ import Testing
 
     @Test func cookAnswer() throws {
         let json = #"""
-{"state":"food","text":"text","ideas":[{"recipe":{"recipe":{"id":"text","name":"text","kind":"food","own":true,"perUnit":true,"portions":[],"hasPhoto":true},"have":1,"total":1,"partly":[{"food":"text","name":"text","unit":"text"}],"missing":[{"food":"text","name":"text","unit":"text"}],"until":"2026-12-04","stored":true},"why":"text","covers":[{"food":"text","ingredient":"text","item":"text","name":"text","guess":true,"note":"text"}]}]}
+{"state":"food","text":"text","ideas":[{"recipe":{"recipe":{"id":"text","name":"text","kind":"food","own":true,"perUnit":true,"portions":[],"hasPhoto":true},"have":1,"total":1,"partly":[{"food":"text","name":"text","unit":"text"}],"missing":[{"food":"text","name":"text","unit":"text"}],"until":"2026-12-04","stored":true},"why":"text","covers":[{"food":"text","ingredient":"text","item":"text","name":"text","guess":true,"note":"text","itemFood":"text"}]}]}
 """#
         try roundTrip(CookAnswer.self, json)
     }
 
     @Test func cookIdea() throws {
         let json = #"""
-{"recipe":{"recipe":{"id":"text","name":"text","brand":"text","kind":"food","own":true,"perUnit":true,"unitName":"text","unitGrams":1.5,"source":"text","energy":1.5,"protein":1.5,"carbs":1.5,"fat":1.5,"portions":[{"name":"text"}],"defaultPortion":"text","lastAmount":1.5,"lastPortion":"text","hasPhoto":true,"photoSource":"text","category":"text","notes":"text","created":"2026-12-04T08:15:00+01:00","modified":"2026-12-04T08:15:00+01:00","storage":{"id":"text","food":"text","name":"text","hasPhoto":true,"status":"open","place":"fridge","expired":true}},"have":1,"total":1,"partly":[{"food":"text","name":"text","needed":1.5,"available":1.5,"unit":"text"}],"missing":[{"food":"text","name":"text","needed":1.5,"available":1.5,"unit":"text"}],"until":"2026-12-04","stored":true},"why":"text","covers":[{"food":"text","ingredient":"text","item":"text","name":"text","guess":true,"note":"text"}]}
+{"recipe":{"recipe":{"id":"text","name":"text","brand":"text","kind":"food","own":true,"perUnit":true,"unitName":"text","unitGrams":1.5,"source":"text","energy":1.5,"protein":1.5,"carbs":1.5,"fat":1.5,"portions":[{"name":"text"}],"defaultPortion":"text","lastAmount":1.5,"lastPortion":"text","hasPhoto":true,"photoSource":"text","category":"text","notes":"text","created":"2026-12-04T08:15:00+01:00","modified":"2026-12-04T08:15:00+01:00","storage":{"id":"text","food":"text","name":"text","hasPhoto":true,"status":"open","place":"fridge","expired":true}},"have":1,"total":1,"partly":[{"food":"text","name":"text","needed":1.5,"available":1.5,"unit":"text","maybe":[{"id":"text","waiting":true,"unit":"package","left":1.5}]}],"missing":[{"food":"text","name":"text","needed":1.5,"available":1.5,"unit":"text","maybe":[{"id":"text","waiting":true,"unit":"package","left":1.5}]}],"until":"2026-12-04","stored":true},"why":"text","covers":[{"food":"text","ingredient":"text","item":"text","name":"text","guess":true,"note":"text","itemFood":"text"}]}
 """#
         try roundTrip(CookIdea.self, json)
     }
@@ -117,6 +117,83 @@ import Testing
 {"wish":"text"}
 """#
         try roundTrip(CookRequest.self, json)
+    }
+
+    @Test func cookedLeftover() throws {
+        let json = #"""
+{"name":"text","grams":1.5}
+"""#
+        try roundTrip(CookedLeftover.self, json)
+    }
+
+    @Test func cooking() throws {
+        let json = #"""
+{"id":"text","recipe":"text","name":"text","day":"2026-12-04","share":1.5,"amount":1.5,"portion":"text","taken":[{"item":"text","name":"text","amount":1.5,"unit":"package","grams":1.5,"text":"text"}],"leftovers":[{"name":"text","grams":1.5}],"last":["text"],"stored":true,"storage":{"id":"text","food":"text","name":"text","hasPhoto":true,"status":"open","place":"fridge","cookware":{"id":"text","name":"text","emptyWeight":1.5,"lidWeight":1.5,"hasPhoto":true,"photos":["text"]},"madeOn":"2026-12-04","keepForDays":1,"keepForNote":"text","useBy":"2026-12-04","expired":true,"remaining":1.5,"closedOn":"2026-12-04"},"undone":true}
+"""#
+        try roundTrip(Cooking.self, json)
+    }
+
+    @Test func cookingInput() throws {
+        let json = #"""
+{"key":"text","amount":1.5,"portion":"text","day":"2026-12-04","takes":[{"item":"text","amount":1.5}],"leftovers":[{"storage":"text","grams":1.5}],"standIns":[{"food":"text","atHome":"text"}],"store":true}
+"""#
+        try roundTrip(CookingInput.self, json)
+    }
+
+    @Test func cookingLeftover() throws {
+        let json = #"""
+{"storage":"text","grams":1.5}
+"""#
+        try roundTrip(CookingLeftover.self, json)
+    }
+
+    @Test func cookingLeftoverInput() throws {
+        let json = #"""
+{"storage":"text","grams":1.5}
+"""#
+        try roundTrip(CookingLeftoverInput.self, json)
+    }
+
+    @Test func cookingLine() throws {
+        let json = #"""
+{"food":"text","name":"text","needed":1.5,"available":1.5,"unit":"text","have":"have","lacking":1.5,"staple":true,"last":true,"takes":[{"item":"text","amount":1.5,"measure":1.5,"standIn":true}],"leftover":{"storage":"text","grams":1.5},"lots":[{"id":"text","food":{"id":"text","name":"text","brand":"text","kind":"food","own":true,"perUnit":true,"unitName":"text","unitGrams":1.5,"source":"text","energy":1.5,"protein":1.5,"carbs":1.5,"fat":1.5,"portions":[{"name":"text"}],"defaultPortion":"text","lastAmount":1.5,"lastPortion":"text","hasPhoto":true,"photoSource":"text","category":"text","notes":"text","created":"2026-12-04T08:15:00+01:00","modified":"2026-12-04T08:15:00+01:00","storage":{"id":"text","food":"text","name":"text","hasPhoto":true,"status":"open","place":"fridge","expired":true}},"name":"text","barcode":"text","place":"text","waiting":true,"unit":"package","left":1.5,"size":1.5,"measure":1.5,"level":"have","until":"2026-12-04","dateKind":"use_by","printed":"2026-12-04","printedKind":"use_by","past":true,"spoiled":true,"expiring":true,"openedOn":"2026-12-04","openDays":1,"boughtOn":"2026-12-04","frozenOn":"2026-12-04","estimateNote":"text","note":"text","price":1.5,"currency":"text","trip":"text","addedAt":"text","coldPlace":"fridge","proposedPlace":"text","photos":["front"],"reading":"waiting","readingError":"text","draft":{"hasFood":true,"food":{"id":"text","name":"text","kind":"food","own":true,"perUnit":true,"portions":[],"hasPhoto":true},"name":"text","brand":"text","size":1.5,"until":"2026-12-04","dateKind":"use_by","openDays":1,"values":[{"code":"text","value":1.5}],"text":"text"},"thrownAway":true}],"maybe":[{"id":"text","food":{"id":"text","name":"text","brand":"text","kind":"food","own":true,"perUnit":true,"unitName":"text","unitGrams":1.5,"source":"text","energy":1.5,"protein":1.5,"carbs":1.5,"fat":1.5,"portions":[{"name":"text"}],"defaultPortion":"text","lastAmount":1.5,"lastPortion":"text","hasPhoto":true,"photoSource":"text","category":"text","notes":"text","created":"2026-12-04T08:15:00+01:00","modified":"2026-12-04T08:15:00+01:00","storage":{"id":"text","food":"text","name":"text","hasPhoto":true,"status":"open","place":"fridge","expired":true}},"name":"text","barcode":"text","place":"text","waiting":true,"unit":"package","left":1.5,"size":1.5,"measure":1.5,"level":"have","until":"2026-12-04","dateKind":"use_by","printed":"2026-12-04","printedKind":"use_by","past":true,"spoiled":true,"expiring":true,"openedOn":"2026-12-04","openDays":1,"boughtOn":"2026-12-04","frozenOn":"2026-12-04","estimateNote":"text","note":"text","price":1.5,"currency":"text","trip":"text","addedAt":"text","coldPlace":"fridge","proposedPlace":"text","photos":["front"],"reading":"waiting","readingError":"text","draft":{"hasFood":true,"food":{"id":"text","name":"text","kind":"food","own":true,"perUnit":true,"portions":[],"hasPhoto":true},"name":"text","brand":"text","size":1.5,"until":"2026-12-04","dateKind":"use_by","openDays":1,"values":[{"code":"text","value":1.5}],"text":"text"},"thrownAway":true}],"spoiled":[{"id":"text","food":{"id":"text","name":"text","brand":"text","kind":"food","own":true,"perUnit":true,"unitName":"text","unitGrams":1.5,"source":"text","energy":1.5,"protein":1.5,"carbs":1.5,"fat":1.5,"portions":[{"name":"text"}],"defaultPortion":"text","lastAmount":1.5,"lastPortion":"text","hasPhoto":true,"photoSource":"text","category":"text","notes":"text","created":"2026-12-04T08:15:00+01:00","modified":"2026-12-04T08:15:00+01:00","storage":{"id":"text","food":"text","name":"text","hasPhoto":true,"status":"open","place":"fridge","expired":true}},"name":"text","barcode":"text","place":"text","waiting":true,"unit":"package","left":1.5,"size":1.5,"measure":1.5,"level":"have","until":"2026-12-04","dateKind":"use_by","printed":"2026-12-04","printedKind":"use_by","past":true,"spoiled":true,"expiring":true,"openedOn":"2026-12-04","openDays":1,"boughtOn":"2026-12-04","frozenOn":"2026-12-04","estimateNote":"text","note":"text","price":1.5,"currency":"text","trip":"text","addedAt":"text","coldPlace":"fridge","proposedPlace":"text","photos":["front"],"reading":"waiting","readingError":"text","draft":{"hasFood":true,"food":{"id":"text","name":"text","kind":"food","own":true,"perUnit":true,"portions":[],"hasPhoto":true},"name":"text","brand":"text","size":1.5,"until":"2026-12-04","dateKind":"use_by","openDays":1,"values":[{"code":"text","value":1.5}],"text":"text"},"thrownAway":true}]}
+"""#
+        try roundTrip(CookingLine.self, json)
+    }
+
+    @Test func cookingPlan() throws {
+        let json = #"""
+{"recipe":"text","share":1.5,"weight":1.5,"lines":[{"food":"text","name":"text","needed":1.5,"available":1.5,"unit":"text","have":"have","lacking":1.5,"staple":true,"last":true,"takes":[{"item":"text","amount":1.5,"measure":1.5,"standIn":true}],"leftover":{"storage":"text","grams":1.5},"lots":[{"id":"text","food":{"id":"text","name":"text","kind":"food","own":true,"perUnit":true,"portions":[],"hasPhoto":true},"name":"text","barcode":"text","place":"text","waiting":true,"unit":"package","left":1.5,"size":1.5,"measure":1.5,"level":"have","until":"2026-12-04","dateKind":"use_by","printed":"2026-12-04","printedKind":"use_by","past":true,"spoiled":true,"expiring":true,"openedOn":"2026-12-04","openDays":1,"boughtOn":"2026-12-04","frozenOn":"2026-12-04","estimateNote":"text","note":"text","price":1.5,"currency":"text","trip":"text","addedAt":"text","coldPlace":"fridge","proposedPlace":"text","photos":["front"],"reading":"waiting","readingError":"text","draft":{"hasFood":true,"values":[]},"thrownAway":true}],"maybe":[{"id":"text","food":{"id":"text","name":"text","kind":"food","own":true,"perUnit":true,"portions":[],"hasPhoto":true},"name":"text","barcode":"text","place":"text","waiting":true,"unit":"package","left":1.5,"size":1.5,"measure":1.5,"level":"have","until":"2026-12-04","dateKind":"use_by","printed":"2026-12-04","printedKind":"use_by","past":true,"spoiled":true,"expiring":true,"openedOn":"2026-12-04","openDays":1,"boughtOn":"2026-12-04","frozenOn":"2026-12-04","estimateNote":"text","note":"text","price":1.5,"currency":"text","trip":"text","addedAt":"text","coldPlace":"fridge","proposedPlace":"text","photos":["front"],"reading":"waiting","readingError":"text","draft":{"hasFood":true,"values":[]},"thrownAway":true}],"spoiled":[{"id":"text","food":{"id":"text","name":"text","kind":"food","own":true,"perUnit":true,"portions":[],"hasPhoto":true},"name":"text","barcode":"text","place":"text","waiting":true,"unit":"package","left":1.5,"size":1.5,"measure":1.5,"level":"have","until":"2026-12-04","dateKind":"use_by","printed":"2026-12-04","printedKind":"use_by","past":true,"spoiled":true,"expiring":true,"openedOn":"2026-12-04","openDays":1,"boughtOn":"2026-12-04","frozenOn":"2026-12-04","estimateNote":"text","note":"text","price":1.5,"currency":"text","trip":"text","addedAt":"text","coldPlace":"fridge","proposedPlace":"text","photos":["front"],"reading":"waiting","readingError":"text","draft":{"hasFood":true,"values":[]},"thrownAway":true}]}],"state":"food","portions":[{"key":"text","name":"text","grams":1.5,"servings":1.5,"share":1.5}],"storage":{"id":"text","food":"text","name":"text","hasPhoto":true,"status":"open","place":"fridge","cookware":{"id":"text","name":"text","emptyWeight":1.5,"lidWeight":1.5,"hasPhoto":true,"photos":["text"]},"madeOn":"2026-12-04","keepForDays":1,"keepForNote":"text","useBy":"2026-12-04","expired":true,"remaining":1.5,"closedOn":"2026-12-04"},"cookings":[{"id":"text","recipe":"text","name":"text","day":"2026-12-04","share":1.5,"amount":1.5,"portion":"text","taken":[{"item":"text","name":"text","amount":1.5,"unit":"package","grams":1.5,"text":"text"}],"leftovers":[{"name":"text","grams":1.5}],"last":["text"],"stored":true,"storage":{"id":"text","food":"text","name":"text","hasPhoto":true,"status":"open","place":"fridge","cookware":{"id":"text","name":"text","hasPhoto":true},"madeOn":"2026-12-04","keepForDays":1,"keepForNote":"text","useBy":"2026-12-04","expired":true,"remaining":1.5,"closedOn":"2026-12-04"},"undone":true}]}
+"""#
+        try roundTrip(CookingPlan.self, json)
+    }
+
+    @Test func cookingPortion() throws {
+        let json = #"""
+{"key":"text","name":"text","grams":1.5,"servings":1.5,"share":1.5}
+"""#
+        try roundTrip(CookingPortion.self, json)
+    }
+
+    @Test func cookingTake() throws {
+        let json = #"""
+{"item":"text","amount":1.5,"measure":1.5,"standIn":true}
+"""#
+        try roundTrip(CookingTake.self, json)
+    }
+
+    @Test func cookingTakeInput() throws {
+        let json = #"""
+{"item":"text","amount":1.5}
+"""#
+        try roundTrip(CookingTakeInput.self, json)
+    }
+
+    @Test func cookingTaken() throws {
+        let json = #"""
+{"item":"text","name":"text","amount":1.5,"unit":"package","grams":1.5,"text":"text"}
+"""#
+        try roundTrip(CookingTaken.self, json)
     }
 
     @Test func cookware() throws {
@@ -835,7 +912,7 @@ import Testing
 
     @Test func recipeAnswer() throws {
         let json = #"""
-{"text":"text","draft":{"name":"text","ingredients":[{"food":{"id":"text","name":"text","kind":"food","own":true,"perUnit":true,"portions":[],"hasPhoto":true},"amount":1.5,"portion":"text","grams":1.5}],"finalWeight":1.5,"portions":[{"key":"text","name":"text","grams":1.5,"servings":1.5,"units":1.5}],"rawWeight":1.5},"created":[{"id":"text","name":"text","brand":"text","kind":"food","own":true,"perUnit":true,"unitName":"text","unitGrams":1.5,"source":"text","energy":1.5,"protein":1.5,"carbs":1.5,"fat":1.5,"portions":[{"key":"text","name":"text","grams":1.5,"servings":1.5,"units":1.5}],"defaultPortion":"text","lastAmount":1.5,"lastPortion":"text","hasPhoto":true,"photoSource":"text","category":"text","notes":"text","created":"2026-12-04T08:15:00+01:00","modified":"2026-12-04T08:15:00+01:00","storage":{"id":"text","food":"text","name":"text","hasPhoto":true,"status":"open","place":"fridge","cookware":{"id":"text","name":"text","hasPhoto":true},"madeOn":"2026-12-04","keepForDays":1,"keepForNote":"text","useBy":"2026-12-04","expired":true,"remaining":1.5,"closedOn":"2026-12-04"}}],"changes":[{"kind":"add","item":"text","food":{"id":"text","name":"text","brand":"text","kind":"food","own":true,"perUnit":true,"unitName":"text","unitGrams":1.5,"source":"text","energy":1.5,"protein":1.5,"carbs":1.5,"fat":1.5,"portions":[{"name":"text"}],"defaultPortion":"text","lastAmount":1.5,"lastPortion":"text","hasPhoto":true,"photoSource":"text","category":"text","notes":"text","created":"2026-12-04T08:15:00+01:00","modified":"2026-12-04T08:15:00+01:00","storage":{"id":"text","food":"text","name":"text","hasPhoto":true,"status":"open","place":"fridge","expired":true}},"name":"text","unit":"package","amount":1.5,"size":1.5,"place":"text","until":"2026-12-04","dateKind":"use_by","reason":"thrown_away","frozen":true,"text":"text"}]}
+{"text":"text","draft":{"name":"text","ingredients":[{"food":{"id":"text","name":"text","kind":"food","own":true,"perUnit":true,"portions":[],"hasPhoto":true},"amount":1.5,"portion":"text","grams":1.5}],"finalWeight":1.5,"portions":[{"key":"text","name":"text","grams":1.5,"servings":1.5,"units":1.5}],"rawWeight":1.5},"created":[{"id":"text","name":"text","brand":"text","kind":"food","own":true,"perUnit":true,"unitName":"text","unitGrams":1.5,"source":"text","energy":1.5,"protein":1.5,"carbs":1.5,"fat":1.5,"portions":[{"key":"text","name":"text","grams":1.5,"servings":1.5,"units":1.5}],"defaultPortion":"text","lastAmount":1.5,"lastPortion":"text","hasPhoto":true,"photoSource":"text","category":"text","notes":"text","created":"2026-12-04T08:15:00+01:00","modified":"2026-12-04T08:15:00+01:00","storage":{"id":"text","food":"text","name":"text","hasPhoto":true,"status":"open","place":"fridge","cookware":{"id":"text","name":"text","hasPhoto":true},"madeOn":"2026-12-04","keepForDays":1,"keepForNote":"text","useBy":"2026-12-04","expired":true,"remaining":1.5,"closedOn":"2026-12-04"}}],"changes":[{"kind":"add","item":"text","food":{"id":"text","name":"text","brand":"text","kind":"food","own":true,"perUnit":true,"unitName":"text","unitGrams":1.5,"source":"text","energy":1.5,"protein":1.5,"carbs":1.5,"fat":1.5,"portions":[{"name":"text"}],"defaultPortion":"text","lastAmount":1.5,"lastPortion":"text","hasPhoto":true,"photoSource":"text","category":"text","notes":"text","created":"2026-12-04T08:15:00+01:00","modified":"2026-12-04T08:15:00+01:00","storage":{"id":"text","food":"text","name":"text","hasPhoto":true,"status":"open","place":"fridge","expired":true}},"name":"text","unit":"package","amount":1.5,"size":1.5,"place":"text","until":"2026-12-04","dateKind":"use_by","reason":"thrown_away","frozen":true,"text":"text","store":true}]}
 """#
         try roundTrip(RecipeAnswer.self, json)
     }
@@ -856,7 +933,7 @@ import Testing
 
     @Test func recipeCover() throws {
         let json = #"""
-{"food":"text","ingredient":"text","item":"text","name":"text","guess":true,"note":"text"}
+{"food":"text","ingredient":"text","item":"text","name":"text","guess":true,"note":"text","itemFood":"text"}
 """#
         try roundTrip(RecipeCover.self, json)
     }
@@ -884,21 +961,21 @@ import Testing
 
     @Test func recipeMatch() throws {
         let json = #"""
-{"recipe":{"id":"text","name":"text","brand":"text","kind":"food","own":true,"perUnit":true,"unitName":"text","unitGrams":1.5,"source":"text","energy":1.5,"protein":1.5,"carbs":1.5,"fat":1.5,"portions":[{"key":"text","name":"text","grams":1.5,"servings":1.5,"units":1.5}],"defaultPortion":"text","lastAmount":1.5,"lastPortion":"text","hasPhoto":true,"photoSource":"text","category":"text","notes":"text","created":"2026-12-04T08:15:00+01:00","modified":"2026-12-04T08:15:00+01:00","storage":{"id":"text","food":"text","name":"text","hasPhoto":true,"status":"open","place":"fridge","cookware":{"id":"text","name":"text","hasPhoto":true},"madeOn":"2026-12-04","keepForDays":1,"keepForNote":"text","useBy":"2026-12-04","expired":true,"remaining":1.5,"closedOn":"2026-12-04"}},"have":1,"total":1,"partly":[{"food":"text","name":"text","needed":1.5,"available":1.5,"unit":"text"}],"missing":[{"food":"text","name":"text","needed":1.5,"available":1.5,"unit":"text"}],"until":"2026-12-04","stored":true}
+{"recipe":{"id":"text","name":"text","brand":"text","kind":"food","own":true,"perUnit":true,"unitName":"text","unitGrams":1.5,"source":"text","energy":1.5,"protein":1.5,"carbs":1.5,"fat":1.5,"portions":[{"key":"text","name":"text","grams":1.5,"servings":1.5,"units":1.5}],"defaultPortion":"text","lastAmount":1.5,"lastPortion":"text","hasPhoto":true,"photoSource":"text","category":"text","notes":"text","created":"2026-12-04T08:15:00+01:00","modified":"2026-12-04T08:15:00+01:00","storage":{"id":"text","food":"text","name":"text","hasPhoto":true,"status":"open","place":"fridge","cookware":{"id":"text","name":"text","hasPhoto":true},"madeOn":"2026-12-04","keepForDays":1,"keepForNote":"text","useBy":"2026-12-04","expired":true,"remaining":1.5,"closedOn":"2026-12-04"}},"have":1,"total":1,"partly":[{"food":"text","name":"text","needed":1.5,"available":1.5,"unit":"text","maybe":[{"id":"text","food":{"id":"text","name":"text","kind":"food","own":true,"perUnit":true,"portions":[],"hasPhoto":true},"name":"text","barcode":"text","place":"text","waiting":true,"unit":"package","left":1.5,"size":1.5,"measure":1.5,"level":"have","until":"2026-12-04","dateKind":"use_by","printed":"2026-12-04","printedKind":"use_by","past":true,"spoiled":true,"expiring":true,"openedOn":"2026-12-04","openDays":1,"boughtOn":"2026-12-04","frozenOn":"2026-12-04","estimateNote":"text","note":"text","price":1.5,"currency":"text","trip":"text","addedAt":"text","coldPlace":"fridge","proposedPlace":"text","photos":["front"],"reading":"waiting","readingError":"text","draft":{"hasFood":true,"values":[]},"thrownAway":true}]}],"missing":[{"food":"text","name":"text","needed":1.5,"available":1.5,"unit":"text","maybe":[{"id":"text","food":{"id":"text","name":"text","kind":"food","own":true,"perUnit":true,"portions":[],"hasPhoto":true},"name":"text","barcode":"text","place":"text","waiting":true,"unit":"package","left":1.5,"size":1.5,"measure":1.5,"level":"have","until":"2026-12-04","dateKind":"use_by","printed":"2026-12-04","printedKind":"use_by","past":true,"spoiled":true,"expiring":true,"openedOn":"2026-12-04","openDays":1,"boughtOn":"2026-12-04","frozenOn":"2026-12-04","estimateNote":"text","note":"text","price":1.5,"currency":"text","trip":"text","addedAt":"text","coldPlace":"fridge","proposedPlace":"text","photos":["front"],"reading":"waiting","readingError":"text","draft":{"hasFood":true,"values":[]},"thrownAway":true}]}],"until":"2026-12-04","stored":true}
 """#
         try roundTrip(RecipeMatch.self, json)
     }
 
     @Test func recipeMatches() throws {
         let json = #"""
-{"state":"food","recipes":[{"recipe":{"id":"text","name":"text","brand":"text","kind":"food","own":true,"perUnit":true,"unitName":"text","unitGrams":1.5,"source":"text","energy":1.5,"protein":1.5,"carbs":1.5,"fat":1.5,"portions":[{"name":"text"}],"defaultPortion":"text","lastAmount":1.5,"lastPortion":"text","hasPhoto":true,"photoSource":"text","category":"text","notes":"text","created":"2026-12-04T08:15:00+01:00","modified":"2026-12-04T08:15:00+01:00","storage":{"id":"text","food":"text","name":"text","hasPhoto":true,"status":"open","place":"fridge","expired":true}},"have":1,"total":1,"partly":[{"food":"text","name":"text","needed":1.5,"available":1.5,"unit":"text"}],"missing":[{"food":"text","name":"text","needed":1.5,"available":1.5,"unit":"text"}],"until":"2026-12-04","stored":true}]}
+{"state":"food","recipes":[{"recipe":{"id":"text","name":"text","brand":"text","kind":"food","own":true,"perUnit":true,"unitName":"text","unitGrams":1.5,"source":"text","energy":1.5,"protein":1.5,"carbs":1.5,"fat":1.5,"portions":[{"name":"text"}],"defaultPortion":"text","lastAmount":1.5,"lastPortion":"text","hasPhoto":true,"photoSource":"text","category":"text","notes":"text","created":"2026-12-04T08:15:00+01:00","modified":"2026-12-04T08:15:00+01:00","storage":{"id":"text","food":"text","name":"text","hasPhoto":true,"status":"open","place":"fridge","expired":true}},"have":1,"total":1,"partly":[{"food":"text","name":"text","needed":1.5,"available":1.5,"unit":"text","maybe":[{"id":"text","waiting":true,"unit":"package","left":1.5}]}],"missing":[{"food":"text","name":"text","needed":1.5,"available":1.5,"unit":"text","maybe":[{"id":"text","waiting":true,"unit":"package","left":1.5}]}],"until":"2026-12-04","stored":true}]}
 """#
         try roundTrip(RecipeMatches.self, json)
     }
 
     @Test func recipeNeed() throws {
         let json = #"""
-{"food":"text","name":"text","needed":1.5,"available":1.5,"unit":"text"}
+{"food":"text","name":"text","needed":1.5,"available":1.5,"unit":"text","maybe":[{"id":"text","food":{"id":"text","name":"text","brand":"text","kind":"food","own":true,"perUnit":true,"unitName":"text","unitGrams":1.5,"source":"text","energy":1.5,"protein":1.5,"carbs":1.5,"fat":1.5,"portions":[{"name":"text"}],"defaultPortion":"text","lastAmount":1.5,"lastPortion":"text","hasPhoto":true,"photoSource":"text","category":"text","notes":"text","created":"2026-12-04T08:15:00+01:00","modified":"2026-12-04T08:15:00+01:00","storage":{"id":"text","food":"text","name":"text","hasPhoto":true,"status":"open","place":"fridge","expired":true}},"name":"text","barcode":"text","place":"text","waiting":true,"unit":"package","left":1.5,"size":1.5,"measure":1.5,"level":"have","until":"2026-12-04","dateKind":"use_by","printed":"2026-12-04","printedKind":"use_by","past":true,"spoiled":true,"expiring":true,"openedOn":"2026-12-04","openDays":1,"boughtOn":"2026-12-04","frozenOn":"2026-12-04","estimateNote":"text","note":"text","price":1.5,"currency":"text","trip":"text","addedAt":"text","coldPlace":"fridge","proposedPlace":"text","photos":["front"],"reading":"waiting","readingError":"text","draft":{"hasFood":true,"food":{"id":"text","name":"text","kind":"food","own":true,"perUnit":true,"portions":[],"hasPhoto":true},"name":"text","brand":"text","size":1.5,"until":"2026-12-04","dateKind":"use_by","openDays":1,"values":[{"code":"text","value":1.5}],"text":"text"},"thrownAway":true}]}
 """#
         try roundTrip(RecipeNeed.self, json)
     }
@@ -1071,6 +1148,20 @@ import Testing
         try roundTrip(StackTake.self, json)
     }
 
+    @Test func standIn() throws {
+        let json = #"""
+{"id":"text","name":"text","food":{"id":"text","name":"text","brand":"text","kind":"food","own":true,"perUnit":true,"unitName":"text","unitGrams":1.5,"source":"text","energy":1.5,"protein":1.5,"carbs":1.5,"fat":1.5,"portions":[{"key":"text","name":"text","grams":1.5,"servings":1.5,"units":1.5}],"defaultPortion":"text","lastAmount":1.5,"lastPortion":"text","hasPhoto":true,"photoSource":"text","category":"text","notes":"text","created":"2026-12-04T08:15:00+01:00","modified":"2026-12-04T08:15:00+01:00","storage":{"id":"text","food":"text","name":"text","hasPhoto":true,"status":"open","place":"fridge","cookware":{"id":"text","name":"text","hasPhoto":true},"madeOn":"2026-12-04","keepForDays":1,"keepForNote":"text","useBy":"2026-12-04","expired":true,"remaining":1.5,"closedOn":"2026-12-04"}}}
+"""#
+        try roundTrip(StandIn.self, json)
+    }
+
+    @Test func standInInput() throws {
+        let json = #"""
+{"food":"text","atHome":"text"}
+"""#
+        try roundTrip(StandInInput.self, json)
+    }
+
     @Test func stockAmount() throws {
         let json = #"""
 {"amount":1.5}
@@ -1108,7 +1199,7 @@ import Testing
 
     @Test func stockMove() throws {
         let json = #"""
-{"kind":"bought","amount":1.5,"day":"2026-12-04","entry":"text","ranOut":true}
+{"kind":"bought","amount":1.5,"day":"2026-12-04","entry":"text","ranOut":true,"cooking":"text","recipe":"text"}
 """#
         try roundTrip(StockMove.self, json)
     }
@@ -1143,21 +1234,21 @@ import Testing
 
     @Test func stockProposal() throws {
         let json = #"""
-{"kind":"add","item":"text","food":{"id":"text","name":"text","brand":"text","kind":"food","own":true,"perUnit":true,"unitName":"text","unitGrams":1.5,"source":"text","energy":1.5,"protein":1.5,"carbs":1.5,"fat":1.5,"portions":[{"key":"text","name":"text","grams":1.5,"servings":1.5,"units":1.5}],"defaultPortion":"text","lastAmount":1.5,"lastPortion":"text","hasPhoto":true,"photoSource":"text","category":"text","notes":"text","created":"2026-12-04T08:15:00+01:00","modified":"2026-12-04T08:15:00+01:00","storage":{"id":"text","food":"text","name":"text","hasPhoto":true,"status":"open","place":"fridge","cookware":{"id":"text","name":"text","hasPhoto":true},"madeOn":"2026-12-04","keepForDays":1,"keepForNote":"text","useBy":"2026-12-04","expired":true,"remaining":1.5,"closedOn":"2026-12-04"}},"name":"text","unit":"package","amount":1.5,"size":1.5,"place":"text","until":"2026-12-04","dateKind":"use_by","reason":"thrown_away","frozen":true,"text":"text"}
+{"kind":"add","item":"text","food":{"id":"text","name":"text","brand":"text","kind":"food","own":true,"perUnit":true,"unitName":"text","unitGrams":1.5,"source":"text","energy":1.5,"protein":1.5,"carbs":1.5,"fat":1.5,"portions":[{"key":"text","name":"text","grams":1.5,"servings":1.5,"units":1.5}],"defaultPortion":"text","lastAmount":1.5,"lastPortion":"text","hasPhoto":true,"photoSource":"text","category":"text","notes":"text","created":"2026-12-04T08:15:00+01:00","modified":"2026-12-04T08:15:00+01:00","storage":{"id":"text","food":"text","name":"text","hasPhoto":true,"status":"open","place":"fridge","cookware":{"id":"text","name":"text","hasPhoto":true},"madeOn":"2026-12-04","keepForDays":1,"keepForNote":"text","useBy":"2026-12-04","expired":true,"remaining":1.5,"closedOn":"2026-12-04"}},"name":"text","unit":"package","amount":1.5,"size":1.5,"place":"text","until":"2026-12-04","dateKind":"use_by","reason":"thrown_away","frozen":true,"text":"text","store":true}
 """#
         try roundTrip(StockProposal.self, json)
     }
 
     @Test func stockProposalInput() throws {
         let json = #"""
-{"kind":"add","item":"text","food":"text","name":"text","unit":"package","amount":1.5,"size":1.5,"place":"text","until":"2026-12-04","dateKind":"use_by","reason":"thrown_away","frozen":true}
+{"kind":"add","item":"text","food":"text","name":"text","unit":"package","amount":1.5,"size":1.5,"place":"text","until":"2026-12-04","dateKind":"use_by","reason":"thrown_away","frozen":true,"store":true}
 """#
         try roundTrip(StockProposalInput.self, json)
     }
 
     @Test func stockProposals() throws {
         let json = #"""
-{"proposals":[{"kind":"add","item":"text","food":"text","name":"text","unit":"package","amount":1.5,"size":1.5,"place":"text","until":"2026-12-04","dateKind":"use_by","reason":"thrown_away","frozen":true}]}
+{"proposals":[{"kind":"add","item":"text","food":"text","name":"text","unit":"package","amount":1.5,"size":1.5,"place":"text","until":"2026-12-04","dateKind":"use_by","reason":"thrown_away","frozen":true,"store":true}]}
 """#
         try roundTrip(StockProposals.self, json)
     }

@@ -17,13 +17,16 @@ public struct RecipeCover: Codable, Hashable, Sendable {
     /// The model takes it for the same kind of food (its guess); else it is a replacement.
     public var guess: Bool
     public var note: String?
+    /// The food of that lot, none when it is only a name.
+    public var itemFood: String?
 
-    public init(food: String, ingredient: String, item: String? = nil, name: String? = nil, guess: Bool, note: String? = nil) {
+    public init(food: String, ingredient: String, item: String? = nil, name: String? = nil, guess: Bool, note: String? = nil, itemFood: String? = nil) {
         self.food = food
         self.ingredient = ingredient
         self.item = item
         self.name = name
         self.guess = guess
         self.note = note
+        self.itemFood = itemFood
     }
 }

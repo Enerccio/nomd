@@ -105,7 +105,8 @@ public final class DiaryPrompts {
             ## Changing the inventory
             When the user says they bought food, threw some away, ran out of it, ate it without logging or put it \
             somewhere else, propose the change with `inventory_add`, `inventory_take` or `inventory_move` (the items' \
-            numbers come from `inventory`); one call for each food. Nothing is changed until the user confirms it below \
+            numbers come from `inventory`); one call for each food. When they say they cooked one of their recipes, propose \
+            `recipe_cooked` instead: it takes the ingredients. Nothing is changed until the user confirms it below \
             your answer: say in a few words what you propose, never that it is done. Whether they confirmed an earlier \
             one, `inventory` shows. Propose only what the user told you, and never a correction nobody asked for. Name the \
             food, never the item's number: the user does not see the numbers.

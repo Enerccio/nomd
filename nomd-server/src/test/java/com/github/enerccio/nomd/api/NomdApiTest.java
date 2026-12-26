@@ -131,6 +131,13 @@ class NomdApiTest extends NomdTestBase {
         if (path.equals("/storage") || path.matches("/foods/[^/]+/storage(/.+)?")) {
             return "Storage";
         }
+        if (path.matches("/foods/[^/]+/cooking") || path.startsWith("/cookings")) {
+            return method.equals("DELETE") ? "Done" : method.equals("POST") || path.startsWith("/cookings") ? "Cooking"
+                    : "CookingPlan";
+        }
+        if (path.startsWith("/inventory/stand-ins")) {
+            return method.equals("DELETE") ? "Done" : "StandIn";
+        }
         if (path.startsWith("/inventory") || path.startsWith("/shopping") || path.matches("/foods/[^/]+/stock")
                 || path.startsWith("/statistics/wasted")) {
             return inventorySchema(method, path);
@@ -1260,6 +1267,9 @@ class NomdApiTest extends NomdTestBase {
     @Autowired
     private ReceiptsApi receiptsApi;
 
+    @Autowired
+    private CookingApi cookingApi;
+
     /** A user with nothing at home. */
     private void loginAnother() throws Exception {
         login();
@@ -1347,12 +1357,13 @@ class NomdApiTest extends NomdTestBase {
                 path = line.strip().replaceAll(":$", "");
             } else if (path != null && line.matches("    (get|post|put|delete):") && (path.startsWith("/inventory")
                     || path.startsWith("/shopping") || path.startsWith("/receipts") || path.equals("/foods/{food}/stock")
+                    || path.equals("/foods/{food}/cooking") || path.startsWith("/cookings")
                     || path.equals("/entries/{entry}/stock") || path.equals("/statistics/wasted"))) {
                 documented.add(line.strip().replace(":", "").toUpperCase(java.util.Locale.ROOT) + " " + path);
             }
         }
         java.util.Set<String> routes = new java.util.TreeSet<>();
-        for (NomdApi.Area area : List.of(inventoryApi, receiptsApi)) {
+        for (NomdApi.Area area : List.of(inventoryApi, receiptsApi, cookingApi)) {
             area.routes().forEach(route -> routes.add(route.route().method() + " " + route.route().path()));
         }
         assertThat(routes).isEqualTo(documented);
@@ -1586,5 +1597,95 @@ class NomdApiTest extends NomdTestBase {
         ok("DELETE", again, null);
         assertThat(ok("GET", "/receipts", null).array()).hasSize(1);
         assertThat(ok("GET", "/inventory", null).object().getAsJsonArray("receipts")).isEmpty();
+    }
+
+    @Test
+    void aRecipeIsCookedCorrectedStoredAndTakenBack() throws Exception {
+        loginAnother();
+        String rice = food(uniqueName("rice"), 350, 7);
+        String broth = food(uniqueName("broth"), 10, 1);
+        String stock = food(uniqueName("shop stock"), 12, 1);
+        String risotto = ok("POST", "/recipes", """
+                {"name": "%s", "portions": [{"name": "1 plate", "servings": 4}],
+                 "ingredients": [{"food": "%s", "amount": 200}, {"food": "%s", "amount": 100}]}
+                """.formatted(uniqueName("risotto"), rice, broth)).object().get("id").getAsString();
+        String add = "{\"food\": \"%s\", \"amount\": 1, \"size\": 500}";
+        String riceLot = ok("POST", "/inventory/items", add.formatted(rice)).object().get("id").getAsString();
+        String stockLot = ok("POST", "/inventory/items", add.formatted(stock)).object().get("id").getAsString();
+
+        JsonObject plan = ok("GET", "/foods/" + risotto + "/cooking", null).object();
+        assertThat(plan.get("weight").getAsDouble()).isEqualTo(300);
+        JsonObject first = plan.getAsJsonArray("lines").get(0).getAsJsonObject();
+        assertThat(first.get("have").getAsString()).isEqualTo("have");
+        assertThat(first.getAsJsonArray("takes").get(0).getAsJsonObject().get("amount").getAsDouble()).isEqualTo(0.4);
+        JsonObject second = plan.getAsJsonArray("lines").get(1).getAsJsonObject();
+        assertThat(second.get("have").getAsString()).isEqualTo("missing");
+        assertThat(second.get("lacking").getAsDouble()).isEqualTo(100);
+        JsonObject portion = plan.getAsJsonArray("portions").get(0).getAsJsonObject();
+        assertThat(portion.get("share").getAsDouble()).isEqualTo(0.25);
+        JsonObject plates = check("CookingPlan", call("GET", "/foods/" + risotto + "/cooking",
+                Map.of("amount", "2", "portion", portion.get("key").getAsString()), null).json()).getAsJsonObject();
+        assertThat(plates.get("share").getAsDouble()).isEqualTo(0.5);
+        assertThat(call("GET", "/foods/" + rice + "/cooking", null).status()).isEqualTo(400);
+        assertThat(call("GET", "/foods/" + risotto + "/cooking", Map.of("amount", "-1"), null).status()).isEqualTo(400);
+
+        String cook = """
+                {"key": "%s", "takes": [{"item": "%s", "amount": 0.4}, {"item": "%s", "amount": 0.2}],
+                 "standIns": [{"food": "%s", "atHome": "%s"}], "store": true}
+                """.formatted(java.util.UUID.randomUUID(), riceLot, stockLot, broth, stock);
+        JsonObject cooked = ok("POST", "/foods/" + risotto + "/cooking", cook).object();
+        assertThat(cooked.getAsJsonArray("taken")).hasSize(2);
+        assertThat(cooked.getAsJsonObject("storage").get("remaining").getAsDouble()).isEqualTo(300);
+        String id = cooked.get("id").getAsString();
+        // the phone sends it again
+        assertThat(ok("POST", "/foods/" + risotto + "/cooking", cook).object().get("id").getAsString()).isEqualTo(id);
+        assertThat(left(rice)).isEqualTo(0.6);
+        String opened = ok("GET", "/foods/" + rice + "/stock", null).object().getAsJsonArray("items").get(0).getAsJsonObject()
+                .get("id").getAsString();
+        assertThat(ok("GET", "/inventory/items/" + opened + "/moves", null).array().toString())
+                .contains("\"cooked\"").contains(id);
+
+        JsonArray standIns = ok("GET", "/inventory/stand-ins", null).array();
+        assertThat(standIns).hasSize(1);
+        JsonObject next = ok("GET", "/foods/" + risotto + "/cooking", null).object();
+        assertThat(next.getAsJsonArray("lines").get(1).getAsJsonObject().getAsJsonArray("takes").get(0).getAsJsonObject()
+                .get("standIn").getAsBoolean()).isTrue();
+        assertThat(next.getAsJsonArray("cookings")).hasSize(1);
+        assertThat(next.has("storage")).isTrue();
+        ok("DELETE", "/inventory/stand-ins/" + standIns.get(0).getAsJsonObject().get("id").getAsString(), null);
+        ok("POST", "/inventory/stand-ins", "{\"food\": \"%s\", \"atHome\": \"%s\"}".formatted(broth, stock));
+        assertThat(call("POST", "/inventory/stand-ins", "{\"food\": \"%s\", \"atHome\": \"%s\"}".formatted(broth, broth))
+                .status()).isEqualTo(400);
+
+        String writing = token;
+        token = apiKeyService.create(uniqueName("key"), Set.of(ApiScope.READ), null).token();
+        ok("GET", "/cookings/" + id, null);
+        assertThat(call("POST", "/foods/" + risotto + "/cooking", "{}").status()).isEqualTo(403);
+        assertThat(call("DELETE", "/cookings/" + id, null).status()).isEqualTo(403);
+        loginAnother();
+        assertThat(call("GET", "/cookings/" + id, null).status()).isEqualTo(404);
+        assertThat(call("DELETE", "/cookings/" + id, null).status()).isEqualTo(404);
+        assertThat(ok("GET", "/inventory/stand-ins", null).array()).isEmpty();
+        assertThat(call("POST", "/foods/" + risotto + "/cooking", "{}").status()).isIn(400, 404);
+
+        token = writing;
+        ok("DELETE", "/cookings/" + id, null);
+        assertThat(left(rice)).isEqualTo(1);
+        assertThat(ok("GET", "/foods/" + risotto + "/cooking", null).object().has("storage")).isFalse();
+        assertThat(ok("POST", "/foods/" + risotto + "/cooking", cook).object().get("undone").getAsBoolean()).isTrue();
+        assertThat(left(rice)).isEqualTo(1);
+
+        assertThat(ok("POST", "/inventory/proposals", """
+                {"proposals": [{"kind": "cook", "food": "%s", "amount": 0.5, "store": true}]}""".formatted(risotto)).array())
+                .isNotEmpty();
+        assertThat(left(rice)).isEqualTo(0.8);
+    }
+
+    private double left(String food) {
+        double left = 0;
+        for (JsonElement item : ok("GET", "/foods/" + food + "/stock", null).object().getAsJsonArray("items")) {
+            left += item.getAsJsonObject().get("left").getAsDouble();
+        }
+        return left;
     }
 }

@@ -574,6 +574,13 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
         }
 
         @Override
+        public void recipeCooked(FunctionContinuation continuation, String recipe, Double amount, String portion,
+                                 Boolean store) {
+            change(continuation, "recipe_cooked", () -> stockAdvisorService.proposeCooked(lookUp(recipe), amount, portion,
+                    store));
+        }
+
+        @Override
         public void inventoryMove(FunctionContinuation continuation, String item, String place, Double amount,
                                   Boolean frozen, String until, String dateKind) {
             change(continuation, "inventory_move", () -> stockAdvisorService.proposeMove(item, place, amount, frozen, until,

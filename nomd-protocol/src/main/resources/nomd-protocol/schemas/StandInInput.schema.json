@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/StandInInput.schema.json",
+  "title": "StandInInput",
+  "description": "A food at home stands for the food recipes name.",
+  "type": "object",
+  "required": [
+    "food",
+    "atHome"
+  ],
+  "properties": {
+    "food": {
+      "type": "string",
+      "description": "The id of the food recipes name."
+    },
+    "atHome": {
+      "type": "string",
+      "description": "The id of the food at home."
+    }
+  }
+}

@@ -5,6 +5,7 @@ import com.github.enerccio.nomd.domain.collections.StapleLevel;
 import com.github.enerccio.nomd.domain.collections.StockDateKind;
 import com.github.enerccio.nomd.domain.collections.StockUnit;
 import com.github.enerccio.nomd.domain.collections.StoragePlace;
+import com.github.enerccio.nomd.domain.model.impl.Cooking;
 import com.github.enerccio.nomd.domain.model.impl.DiaryEntry;
 import com.github.enerccio.nomd.domain.model.impl.Food;
 import com.github.enerccio.nomd.domain.model.impl.ShoppingTrip;
@@ -15,6 +16,7 @@ import com.github.enerccio.nomd.domain.repository.StockItemRepository;
 
 import java.time.LocalDate;
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 
@@ -30,6 +32,13 @@ public interface StockService extends ExtendableService<StockItem, StockItemRepo
 
     /** What is less than this (of a package, a piece or a gram) is nothing left. */
     double NOTHING = 0.004;
+
+    /** What is taken first: what is open, then what ends soonest (without a date last), then what is oldest. */
+    Comparator<Lot> TAKING = Comparator
+            .comparing((Lot lot) -> lot.item().getOpenedOn() == null)
+            .thenComparing(lot -> lot.item().getUntil(), Comparator.nullsLast(Comparator.naturalOrder()))
+            .thenComparing(lot -> lot.item().getBoughtOn(), Comparator.nullsLast(Comparator.naturalOrder()))
+            .thenComparing(lot -> lot.item().getId());
 
     /**
      * A lot with what is left of it, in its unit, never below zero (0 for a staple).
@@ -100,7 +109,7 @@ public interface StockService extends ExtendableService<StockItem, StockItemRepo
         }
     }
 
-    /** What the diary entry took from a lot, in the lot's unit (above zero). */
+    /** What the diary entry (or the cooking) took from a lot, in the lot's unit (above zero). */
     record Taken(StockItem item, double amount, Double grams) {
     }
 
@@ -261,6 +270,18 @@ public interface StockService extends ExtendableService<StockItem, StockItemRepo
     void follow(DiaryEntry entry, boolean eatenNow) throws Exception;
 
     /**
+     * Takes food off for a cooking: so much of each lot, in its unit, at most what is left of it. A part of a closed
+     * package opens one. Staples, lots in a basket and lots thrown away since give nothing.
+     *
+     * @param takes the lots' uuids to the amounts
+     * @throws IllegalArgumentException when a lot is not the user's or gone
+     */
+    List<Taken> cook(Cooking cooking, Map<String, Double> takes) throws Exception;
+
+    /** What the cooking took off, also of one taken back. */
+    List<Taken> takenBy(Cooking cooking) throws Exception;
+
+    /**
      * What the lot cost, as a receipt says, also of one used up or thrown away since.
      *
      * @param price  what one unit of its amount cost; {@code null}: the receipt does not say, the price stays
@@ -276,7 +297,10 @@ public interface StockService extends ExtendableService<StockItem, StockItemRepo
     /** The lots bought on the user's day, in a basket, at home, used up or thrown away, the oldest first. */
     List<Bought> bought(LocalDate day) throws Exception;
 
-    /** The lots of one food of the user's become lots of the other, into which it is merged; so do the texts of receipts that mean it. */
+    /**
+     * The lots of one food of the user's become lots of the other, which takes its place; so do
+     * the texts of receipts that mean it, and what stands for the one stands for the other.
+     */
     void replaceFood(Food from, Food to) throws Exception;
 
     /** The user's switch on an entry: it is taken off the stock, or not (what it took is put back). */

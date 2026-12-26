@@ -6,6 +6,7 @@ import com.github.enerccio.nomd.domain.model.impl.StockMove;
 import com.github.enerccio.nomd.domain.repository.StockMoveRepository;
 import com.github.enerccio.nomd.domain.collections.StockMoveKind;
 import com.github.enerccio.nomd.domain.model.DayKeys;
+import com.github.enerccio.nomd.domain.model.impl.Cooking;
 import com.github.enerccio.nomd.domain.model.impl.DiaryEntry;
 import com.github.enerccio.nomd.domain.model.impl.StockItem;
 
@@ -26,9 +27,9 @@ public class JpaStockMoveRepository extends JpaExtendableRepository<StockMove> i
     /** SQLite takes a limited number of values in one statement. */
     private static final int CHUNK = 500;
 
-    /** The moves that count: not those of an entry in the trash. */
-    private static final String COUNTED = " FROM StockMove m LEFT JOIN m.entry d WHERE m.deleted = false"
-            + " AND (d.id IS NULL OR d.deleted = false)";
+    /** The moves that count: not those of an entry in the trash, or of a cooking taken back. */
+    private static final String COUNTED = " FROM StockMove m LEFT JOIN m.entry d LEFT JOIN m.cooking c"
+            + " WHERE m.deleted = false AND (d.id IS NULL OR d.deleted = false) AND (c.id IS NULL OR c.deleted = false)";
 
     @Override
     public Map<Long, Double> sums(Collection<Long> items) throws Exception {
@@ -58,6 +59,14 @@ public class JpaStockMoveRepository extends JpaExtendableRepository<StockMove> i
         return hydrated(entityManager.createQuery("SELECT m FROM StockMove m WHERE m.deleted = false"
                         + " AND m.entry.id = :entry ORDER BY m.id", StockMove.class)
                 .setParameter("entry", entry.getId())
+                .getResultList());
+    }
+
+    @Override
+    public List<StockMove> findByCooking(Cooking cooking) throws Exception {
+        return hydrated(entityManager.createQuery("SELECT m FROM StockMove m WHERE m.deleted = false"
+                        + " AND m.cooking.id = :cooking ORDER BY m.id", StockMove.class)
+                .setParameter("cooking", cooking.getId())
                 .getResultList());
     }
 

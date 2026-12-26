@@ -11,6 +11,9 @@ import com.github.enerccio.nomd.domain.model.impl.Receipt;
 import com.github.enerccio.nomd.domain.model.impl.StockItem;
 import com.github.enerccio.nomd.domain.model.impl.StockPlace;
 import com.github.enerccio.nomd.domain.service.DiaryAssistantService;
+import com.github.enerccio.nomd.domain.collections.StockProposalKind;
+import com.github.enerccio.nomd.domain.service.CookingService;
+import com.github.enerccio.nomd.domain.service.StockAdvisorService;
 import com.github.enerccio.nomd.domain.service.StockService;
 import com.github.enerccio.nomd.domain.service.StockService.Lot;
 import com.github.enerccio.nomd.loc.NM_L;
@@ -129,6 +132,9 @@ public final class StockTexts {
 
     /** A change the model proposes: "Throw away: Milk, 1 × 500 g (Fridge)". */
     public static String proposal(Localization loc, StockProposal proposal) {
+        if (proposal.kind() == StockProposalKind.COOK) {
+            return cooked(loc, proposal);
+        }
         StockItem item = proposal.item();
         List<String> parts = new ArrayList<>();
         NM_L what;
@@ -165,6 +171,40 @@ public final class StockTexts {
             parts.add(loc.getValue(proposal.dateKind().getLabel()) + " " + day(loc, proposal.until()));
         }
         return loc.getValue(what).formatted(String.join(", ", parts));
+    }
+
+    /** "Cooked: Chili, half of the recipe. Taken: Beans 200 g, ... Not at home: Cream". */
+    private static String cooked(Localization loc, StockProposal proposal) {
+        String text = loc.getValue(NM_L.MSG_PROPOSAL_COOKED).formatted(
+                proposal.food().displayName(loc.getCurrentLanguage().code()), share(loc, proposal.amount(), null));
+        if (proposal.plan() != null) {
+            List<String> takes = new ArrayList<>();
+            List<String> lacks = new ArrayList<>();
+            for (CookingService.Line line : proposal.plan().lines()) {
+                Food food = line.ingredient().food();
+                for (CookingService.Take take : line.takes()) {
+                    takes.add(name(loc, take.lot().item()) + " " + (take.measure() == null
+                            ? amount(loc, take.lot().item(), take.amount()) : measure(loc, food, take.measure())));
+                }
+                if (line.leftover() != null) {
+                    takes.add(food.displayName(loc.getCurrentLanguage().code()) + " " + measure(loc, food, line.leftover()));
+                }
+                if (line.ingredient().have() != StockAdvisorService.Have.HAVE) {
+                    lacks.add(food.displayName(loc.getCurrentLanguage().code()) + (line.ingredient().lacking() == null ? ""
+                            : " " + measure(loc, food, line.ingredient().lacking())));
+                }
+            }
+            text += ". " + (takes.isEmpty() ? loc.getValue(NM_L.MSG_COOKING_TAKES_NOTHING)
+                    : loc.getValue(NM_L.MSG_COOKING_TAKES).formatted(String.join(", ", takes)));
+            text += lacks.isEmpty() ? "" : ". " + loc.getValue(NM_L.MSG_COOKING_LACKS).formatted(String.join(", ", lacks));
+        }
+        return proposal.store() ? text + ". " + loc.getValue(NM_L.MSG_COOKING_STORED) : text;
+    }
+
+    /** How much of a recipe: "the whole recipe", "0.5 × the whole recipe", "3 × 1 bowl". */
+    public static String share(Localization loc, Double amount, String portion) {
+        String of = portion == null ? loc.getValue(NM_L.LABEL_WHOLE_RECIPE) : portion;
+        return amount == null || amount == 1 ? of : NutrientFormat.format(amount, loc.getLocale()) + " × " + of;
     }
 
     /** Why there is nothing to suggest from; {@code null} when there is food. */

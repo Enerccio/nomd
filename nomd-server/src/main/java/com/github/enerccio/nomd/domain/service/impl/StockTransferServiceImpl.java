@@ -12,6 +12,7 @@ import com.github.enerccio.nomd.domain.collections.StoragePlace;
 import com.github.enerccio.nomd.domain.collections.ReceiptLineKind;
 import com.github.enerccio.nomd.domain.collections.ReceiptStatus;
 import com.github.enerccio.nomd.domain.model.ReceiptLine;
+import com.github.enerccio.nomd.domain.model.impl.Cooking;
 import com.github.enerccio.nomd.domain.model.impl.DiaryEntry;
 import com.github.enerccio.nomd.domain.model.impl.Receipt;
 import com.github.enerccio.nomd.domain.model.impl.StockLink;
@@ -19,10 +20,12 @@ import com.github.enerccio.nomd.domain.model.impl.Food;
 import com.github.enerccio.nomd.domain.model.impl.StockItem;
 import com.github.enerccio.nomd.domain.model.impl.StockMove;
 import com.github.enerccio.nomd.domain.model.impl.StockPlace;
+import com.github.enerccio.nomd.domain.repository.CookingRepository;
 import com.github.enerccio.nomd.domain.repository.DiaryEntryRepository;
 import com.github.enerccio.nomd.domain.repository.StockItemRepository;
 import com.github.enerccio.nomd.domain.repository.StockMoveRepository;
 import com.github.enerccio.nomd.domain.repository.ReceiptRepository;
+import com.github.enerccio.nomd.domain.service.CookingService;
 import com.github.enerccio.nomd.domain.service.FoodService;
 import com.github.enerccio.nomd.domain.service.ReceiptService;
 import com.github.enerccio.nomd.domain.service.StockLinkService;
@@ -62,6 +65,9 @@ public class StockTransferServiceImpl implements StockTransferService {
     private StockMoveRepository moveRepository;
 
     @Autowired
+    private CookingRepository cookingRepository;
+
+    @Autowired
     private DiaryEntryRepository entryRepository;
 
     @Autowired
@@ -76,6 +82,9 @@ public class StockTransferServiceImpl implements StockTransferService {
     @Autowired
     private FoodService foodService;
 
+    @Autowired
+    private CookingService cookingService;
+
     @Override
     @CommonTxReadOnly
     public NomdFile.Inventory export(Function<Food, NomdFile.FoodRef> ref) throws Exception {
@@ -86,7 +95,21 @@ public class StockTransferServiceImpl implements StockTransferService {
             texts.add(new NomdFile.ReceiptTextEntry(link.getShopName(), link.getPrinted(), ref.apply(link.getFood()),
                     link.getSize()));
         }
-        if (items.isEmpty() && receipts.isEmpty() && texts.isEmpty()) {
+        List<NomdFile.StandInEntry> standIns = new ArrayList<>();
+        for (StockLink link : linkService.standInLinks()) {
+            Food named = foodService.findVisible(link.getText());
+            if (named != null && !named.isDeleted()) {
+                standIns.add(new NomdFile.StandInEntry(ref.apply(named), ref.apply(link.getFood())));
+            }
+        }
+        List<NomdFile.CookingEntry> cookings = new ArrayList<>();
+        for (Cooking cooking : cookingRepository.findMine(currentUser)) {
+            Food recipe = cooking.getRecipe() == null ? null : foodService.find(cooking.getRecipe().getId());
+            cookings.add(new NomdFile.CookingEntry(cooking.getUuid(), recipe == null || recipe.isDeleted() ? null
+                    : ref.apply(recipe), cooking.getName(), text(cooking.getDay()), cooking.getShare(), cooking.getAmount(),
+                    cooking.getPortion(), taken(moveRepository.findByCooking(cooking))));
+        }
+        if (items.isEmpty() && receipts.isEmpty() && texts.isEmpty() && standIns.isEmpty() && cookings.isEmpty()) {
             return null;
         }
         List<NomdFile.PlaceEntry> places = new ArrayList<>();
@@ -100,8 +123,8 @@ public class StockTransferServiceImpl implements StockTransferService {
         for (StockItem item : items) {
             List<NomdFile.StockMoveEntry> moves = new ArrayList<>();
             for (StockMove move : moveRepository.findByItem(item)) {
-                // what an entry ate is written with it
-                if (move.getEntry() == null || move.getKind() != StockMoveKind.EATEN) {
+                // what an entry ate or a cooking took is written with it
+                if (!isTaking(move)) {
                     moves.add(new NomdFile.StockMoveEntry(lower(move.getKind()), move.getAmount(), text(move.getDay()),
                             move.getGrams()));
                 }
@@ -117,7 +140,13 @@ public class StockTransferServiceImpl implements StockTransferService {
                     item.getReceipt(), item.getReceiptLine()));
         }
         return new NomdFile.Inventory(places, entries, receipts.isEmpty() ? null : receipts,
-                texts.isEmpty() ? null : texts);
+                texts.isEmpty() ? null : texts, standIns.isEmpty() ? null : standIns, cookings.isEmpty() ? null : cookings);
+    }
+
+    /** Whether the move is what a diary entry or a cooking took. */
+    private static boolean isTaking(StockMove move) {
+        return move.getKind() == StockMoveKind.EATEN && move.getEntry() != null
+                || move.getKind() == StockMoveKind.COOKED && move.getCooking() != null;
     }
 
     /** The confirmed receipts, the oldest first. */
@@ -190,9 +219,13 @@ public class StockTransferServiceImpl implements StockTransferService {
     @Override
     @CommonTxReadOnly
     public List<NomdFile.StockTaken> taken(DiaryEntry entry) throws Exception {
+        return taken(moveRepository.findByEntry(entry));
+    }
+
+    private static List<NomdFile.StockTaken> taken(List<StockMove> moves) {
         List<NomdFile.StockTaken> taken = new ArrayList<>();
-        for (StockMove move : moveRepository.findByEntry(entry)) {
-            if (move.getKind() == StockMoveKind.EATEN && !move.getItem().isDeleted()) {
+        for (StockMove move : moves) {
+            if (isTaking(move) && !move.getItem().isDeleted()) {
                 taken.add(new NomdFile.StockTaken(move.getItem().getUuid(), -move.getAmount(), move.getGrams()));
             }
         }
@@ -256,6 +289,7 @@ public class StockTransferServiceImpl implements StockTransferService {
             item.setStatus(Boolean.TRUE.equals(entry.thrownAway()) ? StockStatus.THROWN_AWAY : StockStatus.OPEN);
             item = stockService.save(item);
             for (StockMove old : moveRepository.findByItem(item)) {
+                // what cookings took is written again with them
                 if (old.getEntry() == null || old.getKind() != StockMoveKind.EATEN) {
                     moveRepository.delete(old, true);
                 }
@@ -266,7 +300,7 @@ public class StockTransferServiceImpl implements StockTransferService {
                     warn.accept(what + ": a move without a kind or an amount was left out");
                     continue;
                 }
-                save(item, done, move.amount(), date(warn, what, move.day()), null, move.grams(), null);
+                save(item, done, move.amount(), date(warn, what, move.day()), null, move.grams(), null, null);
             }
             loaded.put(entry.id(), item);
         }
@@ -279,7 +313,55 @@ public class StockTransferServiceImpl implements StockTransferService {
                 linkService.learn(text.shop(), text.text(), food, text.size());
             }
         }
+        for (NomdFile.StandInEntry entry : inventory.standIns() == null ? List.<NomdFile.StandInEntry>of()
+                : inventory.standIns()) {
+            Food named = entry == null || entry.food() == null ? null : foods.find("What stands for a food", entry.food());
+            Food atHome = named == null || entry.atHome() == null ? null
+                    : foods.find("What stands for \"" + named.getName() + "\"", entry.atHome());
+            if (atHome != null && !named.sameUuid().equals(atHome.sameUuid())) {
+                linkService.standFor(named, atHome);
+            }
+        }
+        loadCookings(inventory.cookings(), foods, loaded, warn);
         return loaded;
+    }
+
+    private void loadCookings(List<NomdFile.CookingEntry> entries, FoodOf foods, Map<String, StockItem> items,
+                              Consumer<String> warn) throws Exception {
+        for (NomdFile.CookingEntry entry : entries == null ? List.<NomdFile.CookingEntry>of() : entries) {
+            if (entry == null || blank(entry.id())) {
+                warn.accept("A cooking without an id was left out");
+                continue;
+            }
+            String what = "Cooking" + (blank(entry.name()) ? " " + entry.id() : " \"" + entry.name() + "\"");
+            Cooking cooking = cookingRepository.findByUuid(entry.id(), currentUser);
+            if (cooking == null) {
+                cooking = new Cooking();
+                if (!cookingRepository.isTaken(entry.id())) {
+                    cooking.setUuid(entry.id());
+                }
+            }
+            LocalDate day = date(warn, what, entry.day());
+            cooking.setDay(day == null ? stockService.today() : day);
+            cooking.setRecipe(entry.recipe() == null ? null : foods.find(what, entry.recipe()));
+            cooking.setName(trim(entry.name()));
+            cooking.setShare(entry.share());
+            cooking.setAmount(entry.amount());
+            cooking.setPortion(trim(entry.portion()));
+            cooking = cookingService.save(cooking);
+            for (StockMove old : moveRepository.findByCooking(cooking)) {
+                if (old.getKind() == StockMoveKind.COOKED) {
+                    moveRepository.delete(old, true);
+                }
+            }
+            for (NomdFile.StockTaken part : entry.taken() == null ? List.<NomdFile.StockTaken>of() : entry.taken()) {
+                StockItem item = part == null || part.item() == null ? null : items.get(part.item());
+                if (item != null && finite(part.amount())) {
+                    save(itemRepository.find(item.getId()), StockMoveKind.COOKED, -part.amount(), cooking.getDay(), null,
+                            part.grams(), null, cooking);
+                }
+            }
+        }
     }
 
     /** The places of the file: by their id, else those of the same name and kind, else new ones. */
@@ -319,14 +401,15 @@ public class StockTransferServiceImpl implements StockTransferService {
             StockItem item = part == null || part.item() == null ? null : items.get(part.item());
             if (item != null && finite(part.amount())) {
                 save(itemRepository.find(item.getId()), StockMoveKind.EATEN, -part.amount(), current.getDay(), current,
-                        part.grams(), wanted);
+                        part.grams(), wanted, null);
             }
         }
     }
 
     private void save(StockItem item, StockMoveKind kind, double amount, LocalDate day, DiaryEntry entry, Double grams,
-                      Double wanted) throws Exception {
+                      Double wanted, Cooking cooking) throws Exception {
         StockMove move = new StockMove();
+        move.setCooking(cooking);
         move.setOwner(item.getOwner());
         move.setItem(item);
         move.setKind(kind);

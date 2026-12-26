@@ -7,6 +7,7 @@ import com.github.enerccio.llm.commons.domain.traits.CommonTxReadOnly;
 import com.github.enerccio.nomd.domain.collections.MatchMethod;
 import com.github.enerccio.nomd.domain.collections.StapleLevel;
 import com.github.enerccio.nomd.domain.collections.StockDateKind;
+import com.github.enerccio.nomd.domain.collections.StockLinkKind;
 import com.github.enerccio.nomd.domain.collections.StockMoveKind;
 import com.github.enerccio.nomd.domain.collections.StockStatus;
 import com.github.enerccio.nomd.domain.collections.StockUnit;
@@ -14,6 +15,8 @@ import com.github.enerccio.nomd.domain.collections.StoragePlace;
 import com.github.enerccio.nomd.domain.model.ColdFoods;
 import com.github.enerccio.nomd.domain.model.PackageSizes;
 import com.github.enerccio.nomd.domain.model.ProductDraft;
+import com.github.enerccio.nomd.domain.model.ShopTexts;
+import com.github.enerccio.nomd.domain.model.impl.Cooking;
 import com.github.enerccio.nomd.domain.model.impl.DiaryEntry;
 import com.github.enerccio.nomd.domain.model.impl.Food;
 import com.github.enerccio.nomd.domain.model.impl.ShoppingTrip;
@@ -29,6 +32,7 @@ import com.github.enerccio.nomd.domain.repository.StockMoveRepository;
 import com.github.enerccio.nomd.domain.service.FoodService;
 import com.github.enerccio.nomd.domain.service.StockPlaceService;
 import com.github.enerccio.nomd.domain.service.StockService;
+import org.apache.commons.lang3.StringUtils;
 import org.hibernate.Hibernate;
 import org.springframework.beans.factory.annotation.Autowired;
 
@@ -55,13 +59,6 @@ public class StockServiceImpl extends ExtendableServiceImpl<StockItem, StockItem
     private static final double MAX_AMOUNT = 1_000_000;
     /** How many of the latest lots are looked at for those bought on a day. */
     private static final int BOUGHT_WINDOW = 1000;
-
-    /** What an entry takes first: what is open, then what ends soonest (without a date last), then what is oldest. */
-    private static final Comparator<Lot> TAKING = Comparator
-            .comparing((Lot lot) -> lot.item().getOpenedOn() == null)
-            .thenComparing(lot -> lot.item().getUntil(), Comparator.nullsLast(Comparator.naturalOrder()))
-            .thenComparing(lot -> lot.item().getBoughtOn(), Comparator.nullsLast(Comparator.naturalOrder()))
-            .thenComparing(lot -> lot.item().getId());
 
     @Autowired
     private StockMoveRepository moveRepository;
@@ -215,7 +212,10 @@ public class StockServiceImpl extends ExtendableServiceImpl<StockItem, StockItem
     @CommonTxReadOnly
     public List<StockMove> moves(StockItem item) throws Exception {
         List<StockMove> moves = new ArrayList<>(moveRepository.findByItem(own(item)));
-        moves.forEach(move -> Hibernate.initialize(move.getEntry()));
+        moves.forEach(move -> {
+            Hibernate.initialize(move.getEntry());
+            Hibernate.initialize(move.getCooking());
+        });
         return moves.reversed();
     }
 
@@ -412,20 +412,23 @@ public class StockServiceImpl extends ExtendableServiceImpl<StockItem, StockItem
     }
 
     /**
-     * Something else happens to the lot: when a diary entry opened it, the opening stays from now on, whatever becomes of
-     * the entry.
+     * Something else happens to the lot: when a diary entry or a cooking opened it, the opening stays from now on, whatever
+     * becomes of the entry or the cooking.
      *
-     * @param opened only when the entry's opening made this lot, not when it was taken from it
+     * @param opened only when the opening made this lot, not when it was taken from it
      */
     private void touch(StockItem item, boolean opened) throws Exception {
         for (StockMove move : moveRepository.findByItem(item)) {
-            if (move.getKind() != StockMoveKind.OPENED || move.getEntry() == null || opened && move.getAmount() < 0) {
+            if (move.getKind() != StockMoveKind.OPENED || move.getEntry() == null && move.getCooking() == null
+                    || opened && move.getAmount() < 0) {
                 continue;
             }
-            for (StockMove other : moveRepository.findByEntry(move.getEntry())) {
+            for (StockMove other : move.getEntry() != null ? moveRepository.findByEntry(move.getEntry())
+                    : moveRepository.findByCooking(move.getCooking())) {
                 if (other.getKind() == StockMoveKind.OPENED
                         && (other.getId().equals(move.getId()) || item.getUuid().equals(other.getOtherItem()))) {
                     other.setEntry(null);
+                    other.setCooking(null);
                     moveRepository.save(other);
                 }
             }
@@ -509,7 +512,8 @@ public class StockServiceImpl extends ExtendableServiceImpl<StockItem, StockItem
             return;
         }
         for (StockMove move : moveRepository.findByItem(item)) {
-            if (move.getKind() == StockMoveKind.EATEN && move.getGrams() != null) {
+            if ((move.getKind() == StockMoveKind.EATEN || move.getKind() == StockMoveKind.COOKED)
+                    && move.getGrams() != null) {
                 move.setAmount(-move.getGrams() / one);
                 moveRepository.save(move);
             }
@@ -649,7 +653,7 @@ public class StockServiceImpl extends ExtendableServiceImpl<StockItem, StockItem
             current.setOpenedOn(opened);
             return lot(save(current));
         }
-        return lot(split(current, 1, StockMoveKind.OPENED, opened, null));
+        return lot(split(current, 1, StockMoveKind.OPENED, opened, null, null));
     }
 
     @Override
@@ -664,10 +668,11 @@ public class StockServiceImpl extends ExtendableServiceImpl<StockItem, StockItem
     /**
      * Makes so much of the lot a lot of its own, alike but for what the caller changes; opened when it is an opening.
      *
-     * @param entry the diary entry that does it, {@code null} for the user's hand
+     * @param entry   the diary entry that does it, {@code null} for the user's hand
+     * @param cooking the cooking that does it
      */
-    private StockItem split(StockItem from, double amount, StockMoveKind kind, LocalDate day, DiaryEntry entry)
-            throws Exception {
+    private StockItem split(StockItem from, double amount, StockMoveKind kind, LocalDate day, DiaryEntry entry,
+                            Cooking cooking) throws Exception {
         StockItem part = new StockItem();
         part.setOwner(from.getOwner());
         part.setFood(from.getFood());
@@ -692,8 +697,13 @@ public class StockServiceImpl extends ExtendableServiceImpl<StockItem, StockItem
         part.setReceiptLine(from.getReceiptLine());
         part.setNote(from.getNote());
         part = save(part);
-        move(from, kind, -amount, day, entry, null, null, part.getUuid());
-        move(part, kind, amount, day, entry, null, null, from.getUuid());
+        for (StockMove move : List.of(move(from, kind, -amount, day, entry, null, null, part.getUuid()),
+                move(part, kind, amount, day, entry, null, null, from.getUuid()))) {
+            if (cooking != null) {
+                move.setCooking(cooking);
+                moveRepository.save(move);
+            }
+        }
         return part;
     }
 
@@ -893,7 +903,7 @@ public class StockServiceImpl extends ExtendableServiceImpl<StockItem, StockItem
         if (checkedAmount(amount) < NOTHING) {
             throw new IllegalArgumentException("The amount must be more than 0");
         }
-        return split(item, amount, StockMoveKind.MOVED, today(), null);
+        return split(item, amount, StockMoveKind.MOVED, today(), null, null);
     }
 
     @Override
@@ -1003,30 +1013,73 @@ public class StockServiceImpl extends ExtendableServiceImpl<StockItem, StockItem
                 continue;
             }
             double grams = Math.min(need, lot.left() * one);
-            double amount = grams / one;
             need -= grams;
-            touch(item, true);
-            double whole = Math.floor(amount + NOTHING);
-            double part = amount - whole;
-            if (item.getUnit() != StockUnit.PACKAGE || item.getOpenedOn() != null || part < NOTHING
-                    || lot.left() - amount < NOTHING) {
-                eat(item, amount, grams, day, taking, wanted);
-                continue;
-            }
-            // whole packages from the lot, the rest from one that is opened for it
-            if (whole > 0) {
-                eat(item, whole, whole * one, day, taking, wanted);
-            }
-            StockItem opened = split(item, Math.min(1, lot.left() - whole), StockMoveKind.OPENED, day, taking);
-            eat(opened, part, part * one, day, taking, wanted);
+            takeOff(lot, grams / one, day, taking, wanted, null);
         }
     }
 
-    private void eat(StockItem item, double amount, double grams, LocalDate day, DiaryEntry entry, double wanted)
+    /** Takes so much of the lot, in its unit, for a diary entry or a cooking. */
+    private void takeOff(Lot lot, double amount, LocalDate day, DiaryEntry entry, Double wanted, Cooking cooking)
             throws Exception {
-        StockMove move = move(item, StockMoveKind.EATEN, -amount, day, entry, null, grams, null);
+        StockItem item = lot.item();
+        touch(item, true);
+        double whole = Math.floor(amount + NOTHING);
+        double part = amount - whole;
+        if (item.getUnit() != StockUnit.PACKAGE || item.getOpenedOn() != null || part < NOTHING
+                || lot.left() - amount < NOTHING) {
+            use(item, amount, day, entry, wanted, cooking);
+            return;
+        }
+        // whole packages from the lot, the rest from one that is opened for it
+        if (whole > 0) {
+            use(item, whole, day, entry, wanted, cooking);
+        }
+        StockItem opened = split(item, Math.min(1, lot.left() - whole), StockMoveKind.OPENED, day, entry, cooking);
+        use(opened, part, day, entry, wanted, cooking);
+    }
+
+    private void use(StockItem item, double amount, LocalDate day, DiaryEntry entry, Double wanted, Cooking cooking)
+            throws Exception {
+        Double one = StockService.measureOfOne(item);
+        StockMove move = move(item, cooking == null ? StockMoveKind.EATEN : StockMoveKind.COOKED, -amount, day, entry, null,
+                one == null ? null : Double.valueOf(amount * one), null);
         move.setWanted(wanted);
+        move.setCooking(cooking);
         moveRepository.save(move);
+    }
+
+    // --- cooking ---
+
+    @Override
+    @CommonTx
+    public List<Taken> cook(Cooking cooking, Map<String, Double> takes) throws Exception {
+        if (cooking == null || cooking.getId() == null || cooking.getOwner() == null
+                || !cooking.getOwner().getId().equals(currentUser.getId())) {
+            throw new IllegalArgumentException("Not a cooking of the user");
+        }
+        for (Map.Entry<String, Double> take : takes.entrySet()) {
+            Lot lot = lot(take.getKey());
+            double amount = Math.min(checkedAmount(take.getValue()), lot.left());
+            if (!lot.item().isStaple() && !lot.item().isInBasket() && lot.item().getStatus() == StockStatus.OPEN
+                    && amount >= NOTHING) {
+                takeOff(lot, amount, cooking.getDay(), null, null, cooking);
+            }
+        }
+        return takenBy(cooking);
+    }
+
+    @Override
+    @CommonTxReadOnly
+    public List<Taken> takenBy(Cooking cooking) throws Exception {
+        List<Taken> taken = new ArrayList<>();
+        for (StockMove move : cooking == null || cooking.getId() == null ? List.<StockMove>of()
+                : moveRepository.findByCooking(cooking)) {
+            if (move.getKind() == StockMoveKind.COOKED) {
+                taken.add(new Taken(loaded((StockItem) Hibernate.unproxy(find(move.getItem().getId()))), -move.getAmount(),
+                        move.getGrams()));
+            }
+        }
+        return taken;
     }
 
     @Override
@@ -1040,6 +1093,21 @@ public class StockServiceImpl extends ExtendableServiceImpl<StockItem, StockItem
         for (StockLink link : linkRepository.findByFood(currentUser, from)) {
             link.setFood(to);
             linkRepository.save(link);
+        }
+        // what stood for the one food in the recipes stands for the other now
+        Set<String> said = new HashSet<>();
+        for (StockLink link : linkRepository.findByShop(currentUser, StockLinkKind.STANDS_FOR, "")) {
+            boolean moved = link.getText().equals(from.sameUuid());
+            if (moved) {
+                link.setText(to.sameUuid());
+                link.setPrinted(StringUtils.abbreviate(to.getName(), ShopTexts.MAX_TEXT));
+            }
+            if (link.getText().equals(link.getFood().sameUuid()) || !said.add(link.getText() + " " + link.getFood().getId())) {
+                // it stands for itself, or was said already
+                linkRepository.delete(link, true);
+            } else if (moved) {
+                linkRepository.save(link);
+            }
         }
     }
 

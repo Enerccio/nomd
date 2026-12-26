@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/IngredientHave.schema.json",
+  "title": "IngredientHave",
+  "description": "How much of an ingredient is at home: enough, some, or none.",
+  "type": "string",
+  "enum": [
+    "have",
+    "partly",
+    "missing"
+  ]
+}

@@ -22,8 +22,9 @@ public value class StockProposalKind(public val value: String) {
         public val ADD: StockProposalKind = StockProposalKind("add")
         public val TAKE: StockProposalKind = StockProposalKind("take")
         public val MOVE: StockProposalKind = StockProposalKind("move")
+        public val COOK: StockProposalKind = StockProposalKind("cook")
 
         /** The values of this version. */
-        public val known: List<StockProposalKind> = listOf(ADD, TAKE, MOVE)
+        public val known: List<StockProposalKind> = listOf(ADD, TAKE, MOVE, COOK)
     }
 }

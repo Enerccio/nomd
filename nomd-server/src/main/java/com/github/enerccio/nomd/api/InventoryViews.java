@@ -3,7 +3,11 @@ package com.github.enerccio.nomd.api;
 import com.github.enerccio.llm.commons.loc.Localization;
 import com.github.enerccio.nomd.domain.model.StockProposal;
 import com.github.enerccio.nomd.domain.service.DiaryAssistantService;
+import com.github.enerccio.nomd.domain.collections.StockProposalKind;
+import com.github.enerccio.nomd.domain.model.impl.Cooking;
+import com.github.enerccio.nomd.domain.service.CookingService;
 import com.github.enerccio.nomd.domain.service.StockAdvisorService.Have;
+import com.github.enerccio.nomd.domain.service.StockAdvisorService.Ingredient;
 import com.github.enerccio.nomd.domain.service.StockAdvisorService.RecipeMatch;
 import com.github.enerccio.nomd.ui.workspace.inventory.StockTexts;
 import com.github.enerccio.nomd.domain.collections.Nutrient;
@@ -218,7 +222,79 @@ public class InventoryViews {
             json.addProperty("reason", ApiJson.enumName(proposal.reason()));
         }
         json.addProperty("frozen", proposal.frozen());
+        if (proposal.kind() == StockProposalKind.COOK) {
+            json.addProperty("store", proposal.store());
+        }
         json.addProperty("text", StockTexts.proposal(loc, proposal));
+        return json;
+    }
+
+    /** What cooking so much of a recipe takes. */
+    public JsonObject plan(CookingService.Plan plan) throws Exception {
+        JsonObject json = new JsonObject();
+        json.addProperty("recipe", ApiViews.foodId(plan.recipe()));
+        json.addProperty("share", ApiJson.round(plan.share()));
+        ApiJson.put(json, "weight", plan.weight());
+        json.add("lines", ApiJson.array(plan.lines(), this::line));
+        return json;
+    }
+
+    private JsonObject line(CookingService.Line line) throws Exception {
+        Ingredient one = line.ingredient();
+        JsonObject json = need(one);
+        json.addProperty("have", ApiJson.enumName(one.have()));
+        ApiJson.put(json, "lacking", one.lacking());
+        json.addProperty("staple", one.isStaple());
+        json.addProperty("last", line.last());
+        json.add("takes", ApiJson.array(line.takes(), take -> {
+            JsonObject taken = new JsonObject();
+            taken.addProperty("item", take.lot().item().getUuid());
+            taken.addProperty("amount", ApiJson.round(take.amount()));
+            ApiJson.put(taken, "measure", take.measure());
+            taken.addProperty("standIn", !take.lot().item().getFood().sameUuid().equals(one.food().sameUuid()));
+            return taken;
+        }));
+        if (one.stored() != null) {
+            JsonObject leftover = new JsonObject();
+            leftover.addProperty("storage", one.stored().getUuid());
+            ApiJson.put(leftover, "grams", line.leftover());
+            json.add("leftover", leftover);
+        }
+        json.add("lots", items(one.lots()));
+        json.add("spoiled", items(one.spoiled()));
+        return json;
+    }
+
+    /** A recipe cooked, with what it took. */
+    public JsonObject cooking(CookingService.Cooked cooked) throws Exception {
+        Cooking cooking = cooked.cooking();
+        JsonObject json = new JsonObject();
+        json.addProperty("id", cooking.getUuid());
+        ApiJson.put(json, "recipe", cooking.getRecipe() == null ? null : cooking.getRecipe().getUuid());
+        ApiJson.put(json, "name", cooking.getName());
+        day(json, "day", cooking.getDay());
+        ApiJson.put(json, "share", cooking.getShare());
+        ApiJson.put(json, "amount", cooking.getAmount());
+        ApiJson.put(json, "portion", cooking.getPortion());
+        json.add("taken", ApiJson.array(cooked.taken(), one -> {
+            JsonObject taken = new JsonObject();
+            taken.addProperty("item", one.item().getUuid());
+            taken.addProperty("name", StockTexts.name(loc, one.item()));
+            taken.addProperty("amount", ApiJson.round(one.amount()));
+            taken.addProperty("unit", ApiJson.enumName(one.item().getUnit()));
+            ApiJson.put(taken, "grams", one.grams());
+            taken.addProperty("text", StockTexts.taken(loc, List.of(one)));
+            return taken;
+        }));
+        json.add("leftovers", ApiJson.array(cooking.getLeftovers(), one -> {
+            JsonObject leftover = new JsonObject();
+            leftover.addProperty("name", one.name());
+            leftover.addProperty("grams", ApiJson.round(one.grams()));
+            return leftover;
+        }));
+        json.add("last", ApiJson.strings(cooked.last(), food -> food.displayName(views.language())));
+        json.addProperty("stored", cooked.storage() != null);
+        json.addProperty("undone", cooking.isDeleted());
         return json;
     }
 
@@ -236,15 +312,18 @@ public class InventoryViews {
     }
 
     private JsonArray needs(RecipeMatch match, Have have) throws Exception {
-        return ApiJson.array(match.ingredients().stream().filter(one -> one.have() == have).toList(), one -> {
-            JsonObject json = new JsonObject();
-            json.addProperty("food", ApiViews.foodId(one.food()));
-            json.addProperty("name", one.food().displayName(views.language()));
-            ApiJson.put(json, "needed", one.needed());
-            ApiJson.put(json, "available", one.available());
-            json.addProperty("unit", StockTexts.measureUnit(loc, one.food()));
-            return json;
-        });
+        return ApiJson.array(match.ingredients().stream().filter(one -> one.have() == have).toList(), this::need);
+    }
+
+    private JsonObject need(Ingredient one) throws Exception {
+        JsonObject json = new JsonObject();
+        json.addProperty("food", ApiViews.foodId(one.food()));
+        json.addProperty("name", one.food().displayName(views.language()));
+        ApiJson.put(json, "needed", one.needed());
+        ApiJson.put(json, "available", one.available());
+        json.addProperty("unit", StockTexts.measureUnit(loc, one.food()));
+        json.add("maybe", items(one.named()));
+        return json;
     }
 
     /** What covers an ingredient a recipe lacks. */
@@ -255,6 +334,8 @@ public class InventoryViews {
         if (cover.item() != null) {
             json.addProperty("item", cover.item().item().getUuid());
             json.addProperty("name", StockTexts.name(loc, cover.item().item()));
+            Food atHome = cover.item().item().getFood();
+            ApiJson.put(json, "itemFood", atHome == null ? null : ApiViews.foodId(atHome));
         }
         json.addProperty("guess", cover.guess());
         ApiJson.put(json, "note", cover.note());

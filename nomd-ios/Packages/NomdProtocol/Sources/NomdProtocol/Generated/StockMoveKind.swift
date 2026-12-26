@@ -8,6 +8,7 @@ import Foundation
 public enum StockMoveKind: Hashable, Sendable, RawRepresentable, Codable {
     case bought
     case eaten
+    case cooked
     case thrownAway
     case opened
     case moved
@@ -19,6 +20,7 @@ public enum StockMoveKind: Hashable, Sendable, RawRepresentable, Codable {
         switch rawValue {
         case "bought": self = .bought
         case "eaten": self = .eaten
+        case "cooked": self = .cooked
         case "thrown_away": self = .thrownAway
         case "opened": self = .opened
         case "moved": self = .moved
@@ -31,6 +33,7 @@ public enum StockMoveKind: Hashable, Sendable, RawRepresentable, Codable {
         switch self {
         case .bought: return "bought"
         case .eaten: return "eaten"
+        case .cooked: return "cooked"
         case .thrownAway: return "thrown_away"
         case .opened: return "opened"
         case .moved: return "moved"
@@ -40,7 +43,7 @@ public enum StockMoveKind: Hashable, Sendable, RawRepresentable, Codable {
     }
 
     /// The values of this version.
-    public static let known: [StockMoveKind] = [.bought, .eaten, .thrownAway, .opened, .moved, .corrected]
+    public static let known: [StockMoveKind] = [.bought, .eaten, .cooked, .thrownAway, .opened, .moved, .corrected]
 
     public init(from decoder: Decoder) throws {
         self.init(rawValue: try decoder.singleValueContainer().decode(String.self))

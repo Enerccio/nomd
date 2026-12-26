@@ -15,7 +15,7 @@ import java.time.LocalDate;
  * Cooked food that is still somewhere: a recipe in storage (the fridge, the freezer), in a piece of cookware or none,
  * with how much is left and how long it keeps. A recipe has one open batch at a time (its storage). What is left is
  * the net weight when it was last weighed ({@link #getRemaining()}, with {@link #getWeighedAfter()}) less the diary's
- * entries taken from it since; eating it up or throwing it away closes it.
+ * entries taken from it since, and with what {@link Cooking}s put into it or took for another recipe; eating it up or throwing it away closes it.
  */
 @Entity
 @Table(name = "batches")
@@ -44,6 +44,16 @@ public class Batch extends ExtendableEntity {
     @ExtendedAttribute
     @Transient
     private Long weighedAfter;
+
+    /** The last cooking's id when it was weighed: what the cookings after it put in or took out counts. */
+    @ExtendedAttribute
+    @Transient
+    private Long weighedAfterCooking;
+
+    /** Whether a cooking made it: it goes when that is taken back. */
+    @ExtendedAttribute
+    @Transient
+    private Boolean fromCooking;
 
     @ExtendedAttribute
     @Transient
@@ -104,6 +114,22 @@ public class Batch extends ExtendableEntity {
 
     public void setWeighedAfter(Long weighedAfter) {
         this.weighedAfter = weighedAfter;
+    }
+
+    public Long getWeighedAfterCooking() {
+        return weighedAfterCooking;
+    }
+
+    public void setWeighedAfterCooking(Long weighedAfterCooking) {
+        this.weighedAfterCooking = weighedAfterCooking;
+    }
+
+    public boolean isFromCooking() {
+        return Boolean.TRUE.equals(fromCooking);
+    }
+
+    public void setFromCooking(boolean fromCooking) {
+        this.fromCooking = fromCooking ? true : null;
     }
 
     public StoragePlace getPlace() {

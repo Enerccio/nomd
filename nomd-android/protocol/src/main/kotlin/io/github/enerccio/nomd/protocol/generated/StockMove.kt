@@ -11,6 +11,8 @@ import kotlinx.serialization.Serializable
  * @property amount In the lot's unit.
  * @property entry The id of the diary entry that took it.
  * @property ranOut Whether the user said by it that the food ran out.
+ * @property cooking The id of the cooking that took it.
+ * @property recipe The name of the recipe that was cooked.
  */
 @Serializable
 public data class StockMove(
@@ -19,4 +21,6 @@ public data class StockMove(
     val day: String,
     val entry: String? = null,
     val ranOut: Boolean? = null,
+    val cooking: String? = null,
+    val recipe: String? = null,
 )

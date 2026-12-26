@@ -390,4 +390,32 @@ class StockAdvisorTest extends NomdTestBase {
                 .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("there is no item");
         assertThatThrownBy(() -> advisorService.apply(List.of(one))).isInstanceOf(Exception.class);
     }
+
+    @Test
+    void theChatProposesThatARecipeWasCooked() throws Exception {
+        login();
+        AI ai = createAI();
+        Food rice = food("rice", 350, 7);
+        Lot lot = packages(rice, 2, null, null);
+        Food pudding = recipe("pudding", rice, 100, food("cream", 300, 2), 50);
+        String cooked = "{\"recipe\": \"" + pudding.getId() + "\", \"amount\": %s, \"store\": true}";
+        llm.enqueue(MockLLMResponse.toolCall("recipe_cooked", "{\"recipe\": \"" + rice.getId() + "\"}"),
+                MockLLMResponse.toolCall("recipe_cooked", cooked.formatted("1")),
+                MockLLMResponse.toolCall("recipe_cooked", cooked.formatted("2")),
+                MockLLMResponse.text("Confirm it."));
+        ChatAnswer answer = chat(ai, "I made the pudding, twice as much.");
+        List<MockLLMRequest> requests = llm.getCompletionRequests();
+        assertThat(requests.get(1).getMessages("tool").getLast()).startsWith("Nothing was proposed: ");
+        assertThat(requests.get(2).getMessages("tool").getLast()).startsWith("Proposed, not done yet").contains("cream");
+        // said again, the recipe is cooked once, as it was said last
+        assertThat(answer.changes()).singleElement().satisfies(change -> {
+            assertThat(change.kind()).isEqualTo(StockProposalKind.COOK);
+            assertThat(change.amount()).isEqualTo(2);
+            assertThat(change.store()).isTrue();
+        });
+        assertThat(left(lot)).isEqualTo(2);
+        advisorService.apply(answer.changes());
+        assertThat(left(lot)).isEqualTo(1);
+        assertThat(batchService.remaining(batchService.storage(pudding))).isEqualTo(300);
+    }
 }

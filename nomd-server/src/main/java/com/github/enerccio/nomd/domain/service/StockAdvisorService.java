@@ -61,14 +61,46 @@ public interface StockAdvisorService {
     /**
      * An ingredient of a recipe against the stock.
      *
-     * @param needed    grams (units of a supplement) the whole recipe takes, {@code null} when the recipe does not say
+     * @param needed    grams (units of a supplement) so much of the recipe takes, {@code null} when it does not say
      * @param available what there is of it, at most what is known; {@code null} when the size of a package is not known,
      *                  or for a staple
-     * @param lots      where it is, what ends soonest first
-     * @param standsFor the food at home the user said stands for it, {@code null} when it is the food itself
+     * @param lots      where it is, in the order it is taken: of the food itself, then of what stands for it
+     * @param standsFor the food at home the user said stands for it, {@code null} when it is the food itself only
+     * @param stored    the storage of the recipe that it is, {@code null} when it is a food, or not cooked at home
+     * @param named     when there is not enough: the lots that are only a name and may be it, by the words of the name
+     * @param spoiled   the lots of it that are past their use by, never counted
      */
-    record Ingredient(Food food, Double needed, Double available, Have have, List<StockService.Lot> lots, Food standsFor) {
+    record Ingredient(Food food, Double needed, Double available, Have have, List<StockService.Lot> lots, Food standsFor,
+                      Batch stored, List<StockService.Lot> named, List<StockService.Lot> spoiled) {
+
+        /** How much there is too little of, {@code null} when that is not known; 0 when there is enough. */
+        public Double lacking() {
+            return have == Have.HAVE ? Double.valueOf(0) : needed == null ? null
+                    : Double.valueOf(Math.max(0, needed - (available == null ? 0 : available)));
+        }
+
+        /** Whether it is kept as a staple only, without an amount. */
+        public boolean isStaple() {
+            return !lots.isEmpty() && lots.stream().allMatch(lot -> lot.item().isStaple());
+        }
     }
+
+    /** So much of a recipe: 1 is the whole of it, 0.5 half. */
+    record Share(Food recipe, double share) {
+    }
+
+    /**
+     * What so much of the recipes takes together, against the stock on the day: ingredients of the same food are added up, a
+     * recipe in a recipe is its stored rest when there is enough of it, else its own ingredients; water is always there and
+     * left out. Not counted: food bought after the day, and what is past its use by then.
+     */
+    List<Ingredient> ingredients(List<Share> recipes, LocalDate day) throws Exception;
+
+    /**
+     * What is missing for so much of the recipes, in full or in part, with how much ({@link Ingredient#lacking()}): what a
+     * shopping list needs.
+     */
+    List<Ingredient> missing(List<Share> recipes, LocalDate day) throws Exception;
 
     /**
      * A recipe of the user's against the stock.
@@ -122,6 +154,16 @@ public interface StockAdvisorService {
     /** Food the model says is put elsewhere, or away, checked. */
     StockProposal proposeMove(String item, String place, Double amount, Boolean frozen, String until, String dateKind)
             throws Exception;
+
+    /**
+     * A recipe the model says was cooked, checked, with what that takes.
+     *
+     * @param recipe  one of the user's own
+     * @param amount  so many of the portion, or of the whole recipe; {@code null}: one
+     * @param portion the name or key of one of the recipe's portions, {@code null}: the whole recipe
+     * @param store   what was cooked goes into the recipe's storage
+     */
+    StockProposal proposeCooked(Food recipe, Double amount, String portion, Boolean store) throws Exception;
 
     /** The change in a line for the model. */
     String proposalText(StockProposal proposal) throws Exception;

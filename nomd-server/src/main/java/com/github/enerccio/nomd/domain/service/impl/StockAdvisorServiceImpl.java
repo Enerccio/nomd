@@ -19,7 +19,9 @@ import com.github.enerccio.nomd.domain.model.impl.Food;
 import com.github.enerccio.nomd.domain.model.impl.RecipeIngredient;
 import com.github.enerccio.nomd.domain.model.impl.StockItem;
 import com.github.enerccio.nomd.domain.model.impl.StockPlace;
+import com.github.enerccio.nomd.domain.model.Portion;
 import com.github.enerccio.nomd.domain.service.BatchService;
+import com.github.enerccio.nomd.domain.service.CookingService;
 import com.github.enerccio.nomd.domain.service.DiaryAssistantService;
 import com.github.enerccio.nomd.domain.service.FoodDescriptionService;
 import com.github.enerccio.nomd.domain.service.FoodService;
@@ -29,11 +31,11 @@ import com.github.enerccio.nomd.domain.service.StockPlaceService;
 import com.github.enerccio.nomd.domain.service.StockService;
 import com.github.enerccio.nomd.domain.service.StockService.Lot;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Lazy;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.HashMap;
@@ -73,6 +75,11 @@ public class StockAdvisorServiceImpl implements StockAdvisorService {
 
     @Autowired
     private FoodService foodService;
+
+    // cooking reads what a recipe takes from here
+    @Autowired
+    @Lazy
+    private CookingService cookingService;
 
     @Autowired
     private FoodDescriptionService foodDescriptionService;
@@ -390,26 +397,44 @@ public class StockAdvisorServiceImpl implements StockAdvisorService {
 
     // --- the stock by food ---
 
-    /** One key for a database's food and the user's version of it. */
-    private static String same(Food food) {
-        return food.getBasedOn() != null ? food.getBasedOn() : food.getUuid();
+    /**
+     * The stock on a day.
+     *
+     * @param foods   what there is to eat, by food, in the order it is taken
+     * @param named   what there is to eat that is only a name
+     * @param spoiled what is past its use by, by food
+     */
+    private record AtHome(Map<String, List<Lot>> foods, List<Lot> named, Map<String, List<Lot>> spoiled) {
+
+        List<Lot> of(Food food) {
+            return foods.getOrDefault(food.sameUuid(), List.of());
+        }
     }
 
-    /** What there is to eat, by food. */
-    private Map<String, List<Lot>> byFood(LocalDate day) throws Exception {
-        Map<String, List<Lot>> lots = new HashMap<>();
-        for (Lot lot : stockService.stock()) {
-            if (lot.item().getFood() != null && isEdible(lot, day)) {
-                lots.computeIfAbsent(same(lot.item().getFood()), key -> new ArrayList<>()).add(lot);
+    private AtHome atHome(LocalDate day) throws Exception {
+        AtHome home = new AtHome(new HashMap<>(), new ArrayList<>(), new HashMap<>());
+        for (Lot lot : stockService.stock().stream().sorted(StockService.TAKING).toList()) {
+            StockItem item = lot.item();
+            if (item.getBoughtOn() != null && item.getBoughtOn().isAfter(day)) {
+                continue;
+            }
+            if (isEdible(lot, day)) {
+                if (item.getFood() != null) {
+                    home.foods().computeIfAbsent(item.getFood().sameUuid(), key -> new ArrayList<>()).add(lot);
+                } else if (!isBlank(item.getName())) {
+                    home.named().add(lot);
+                }
+            } else if (item.getFood() != null && !lot.isEmpty() && item.isSpoiled(day)) {
+                home.spoiled().computeIfAbsent(item.getFood().sameUuid(), key -> new ArrayList<>()).add(lot);
             }
         }
-        return lots;
+        return home;
     }
 
     @Override
     @NoTx
     public List<Lot> edible(Food food, LocalDate day) throws Exception {
-        return food == null ? List.of() : byFood(day).getOrDefault(same(food), List.of());
+        return food == null ? List.of() : atHome(day).of(food);
     }
 
     @Override
@@ -430,8 +455,7 @@ public class StockAdvisorServiceImpl implements StockAdvisorService {
         private final Food food;
         private Double amount = 0.0;
         /** It is there already: the stored rest of a recipe. */
-        private Double stored;
-        private LocalDate until;
+        private Stored stored;
 
         private Need(Food food) {
             this.food = food;
@@ -445,13 +469,12 @@ public class StockAdvisorServiceImpl implements StockAdvisorService {
     @Override
     @NoTx
     public List<RecipeMatch> cookable(LocalDate day) throws Exception {
-        Map<String, List<Lot>> stock = byFood(day);
-        if (stock.isEmpty()) {
+        AtHome home = atHome(day);
+        if (home.foods().isEmpty()) {
             return List.of();
         }
         Map<String, List<Food>> standIns = linkService.standIns();
-        Map<Long, Stored> leftovers = new HashMap<>();
-        leftovers(day).forEach(one -> leftovers.put(one.batch().getRecipe().getId(), one));
+        Map<Long, Stored> leftovers = leftoversByRecipe(day);
         List<Food> recipes = foodService.searchOwn(new FoodService.OwnSearch(null, EnumSet.of(FoodKind.RECIPE), null, null,
                 null, null, null, null, false, false, false, Integer.MAX_VALUE));
         List<RecipeMatch> matches = new ArrayList<>();
@@ -465,9 +488,9 @@ public class StockAdvisorServiceImpl implements StockAdvisorService {
             collect(recipe, 1, needs, leftovers, 0);
             List<Ingredient> ingredients = new ArrayList<>();
             for (Need need : needs.values()) {
-                ingredients.add(ingredient(need, stock, standIns));
+                ingredients.add(ingredient(need, home, standIns));
             }
-            RecipeMatch match = match(recipe, ingredients, needs.values(), leftovers.containsKey(recipe.getId()));
+            RecipeMatch match = match(recipe, ingredients, leftovers.containsKey(recipe.getId()));
             if (match != null) {
                 matches.add(match);
             }
@@ -477,6 +500,35 @@ public class StockAdvisorServiceImpl implements StockAdvisorService {
                 - (match.until() != null && !match.until().isAfter(soon) ? 0.1 : 0))
                 .thenComparing(match -> match.recipe().getName(), String.CASE_INSENSITIVE_ORDER));
         return matches;
+    }
+
+    private Map<Long, Stored> leftoversByRecipe(LocalDate day) throws Exception {
+        Map<Long, Stored> leftovers = new HashMap<>();
+        leftovers(day).forEach(one -> leftovers.put(one.batch().getRecipe().getId(), one));
+        return leftovers;
+    }
+
+    @Override
+    @NoTx
+    public List<Ingredient> ingredients(List<Share> recipes, LocalDate day) throws Exception {
+        Map<String, Need> needs = new LinkedHashMap<>();
+        Map<Long, Stored> leftovers = leftoversByRecipe(day);
+        for (Share one : recipes) {
+            collect(one.recipe(), one.share(), needs, leftovers, 0);
+        }
+        AtHome home = atHome(day);
+        Map<String, List<Food>> standIns = linkService.standIns();
+        List<Ingredient> ingredients = new ArrayList<>();
+        for (Need need : needs.values()) {
+            ingredients.add(ingredient(need, home, standIns));
+        }
+        return ingredients;
+    }
+
+    @Override
+    @NoTx
+    public List<Ingredient> missing(List<Share> recipes, LocalDate day) throws Exception {
+        return ingredients(recipes, day).stream().filter(one -> one.have() != Have.HAVE).toList();
     }
 
     /** Adds what so much of the recipe takes; a recipe in it that is not at home cooked adds its own ingredients. */
@@ -493,14 +545,13 @@ public class StockAdvisorServiceImpl implements StockAdvisorService {
             boolean enough = left != null && (left.left() == null || amount == null || left.left() >= amount * ENOUGH);
             if (food.isRecipe() && !enough && depth < MAX_DEPTH) {
                 Double whole = food.getFinalWeight() != null ? food.getFinalWeight() : food.getRawWeight();
-                collect(food, amount == null || whole == null || whole <= 0 ? 1 : amount / whole, needs, leftovers, depth + 1);
+                collect(food, amount == null || whole == null || whole <= 0 ? part : amount / whole, needs, leftovers, depth + 1);
                 continue;
             }
-            Need need = needs.computeIfAbsent(same(food), key -> new Need(food));
+            Need need = needs.computeIfAbsent(food.sameUuid(), key -> new Need(food));
             need.add(amount);
             if (enough) {
-                need.stored = left.left() == null ? 0.0 : left.left();
-                need.until = left.batch().getUseBy();
+                need.stored = left;
             }
         }
     }
@@ -528,39 +579,62 @@ public class StockAdvisorServiceImpl implements StockAdvisorService {
         return values.getOrDefault(Nutrient.WATER, 0.0) >= 99 && values.getOrDefault(Nutrient.ENERGY, 0.0) < 1;
     }
 
-    private static Ingredient ingredient(Need need, Map<String, List<Lot>> stock, Map<String, List<Food>> standIns) {
+    private static Ingredient ingredient(Need need, AtHome home, Map<String, List<Food>> standIns) {
         if (need.stored != null) {
-            return new Ingredient(need.food, need.amount, need.stored > 0 ? need.stored : null, Have.HAVE, List.of(), null);
+            return new Ingredient(need.food, need.amount, need.stored.left(), Have.HAVE, List.of(), null, need.stored.batch(),
+                    List.of(), List.of());
         }
-        List<Lot> lots = stock.getOrDefault(same(need.food), List.of());
+        List<Lot> lots = new ArrayList<>(home.of(need.food));
         Food standsFor = null;
-        if (lots.isEmpty()) {
-            for (Food other : standIns.getOrDefault(same(need.food), List.of())) {
-                lots = stock.getOrDefault(same(other), List.of());
-                if (!lots.isEmpty()) {
-                    standsFor = lots.getFirst().item().getFood();
-                    break;
-                }
+        for (Food other : standIns.getOrDefault(need.food.sameUuid(), List.of())) {
+            if (isEnough(lots, need.amount)) {
+                break;
+            }
+            List<Lot> more = home.of(other);
+            if (!more.isEmpty() && !lots.contains(more.getFirst())) {
+                standsFor = standsFor == null ? more.getFirst().item().getFood() : standsFor;
+                lots.addAll(more);
             }
         }
-        if (lots.isEmpty()) {
-            return new Ingredient(need.food, need.amount, 0.0, Have.MISSING, List.of(), null);
-        }
+        List<Lot> spoiled = home.spoiled().getOrDefault(need.food.sameUuid(), List.of());
+        Have have = isEnough(lots, need.amount) ? Have.HAVE : lots.isEmpty() ? Have.MISSING : Have.PARTLY;
+        List<Lot> named = have == Have.HAVE ? List.of() : home.named().stream().filter(lot -> isNamed(lot, need.food)).toList();
+        return new Ingredient(need.food, need.amount, lots.isEmpty() ? Double.valueOf(0) : available(lots), have,
+                List.copyOf(lots), standsFor, null, named, spoiled);
+    }
+
+    /** What the lots weigh together, {@code null} when that of one is not known (a staple, a package of an unknown size). */
+    private static Double available(List<Lot> lots) {
         double available = 0;
-        boolean unknown = false;
         for (Lot lot : lots) {
             Double measure = lot.measure();
-            unknown |= measure == null;
-            available += measure == null ? 0 : measure;
+            if (measure == null) {
+                return null;
+            }
+            available += measure;
         }
-        // there is some, how much is not known: what is not known is not called missing
-        boolean enough = unknown || need.amount == null || available >= need.amount * ENOUGH;
-        return new Ingredient(need.food, need.amount, unknown ? null : Double.valueOf(available),
-                enough ? Have.HAVE : Have.PARTLY, List.copyOf(lots), standsFor);
+        return available;
+    }
+
+    /** There is some and how much is not known counts as enough: what is not known is not called missing. */
+    private static boolean isEnough(List<Lot> lots, Double needed) {
+        Double available = available(lots);
+        return !lots.isEmpty() && (available == null || needed == null || available >= needed * ENOUGH);
+    }
+
+    /** Whether a lot that is only a name may be the food: every word of the one is in the other. */
+    private static boolean isNamed(Lot lot, Food food) {
+        String name = lot.item().getName();
+        if (ShopTexts.text(name).length() < 3) {
+            return false;
+        }
+        String searched = searched(food) + " " + ShopTexts.text(String.join(" ", food.getAliases()));
+        return hasWords(name, searched) || hasWords(food.getName(), ShopTexts.text(name))
+                || food.getTranslatedNames().values().stream().anyMatch(other -> hasWords(other, ShopTexts.text(name)));
     }
 
     /** The recipe with how much of it there is, {@code null} when nothing is. */
-    private static RecipeMatch match(Food recipe, List<Ingredient> ingredients, Collection<Need> needs, boolean stored) {
+    private static RecipeMatch match(Food recipe, List<Ingredient> ingredients, boolean stored) {
         double count = 0;
         double weight = 0;
         double weighed = 0;
@@ -578,9 +652,7 @@ public class StockAdvisorServiceImpl implements StockAdvisorService {
             for (Lot lot : one.lots()) {
                 until = sooner(until, lot.item().getUntil());
             }
-        }
-        for (Need need : needs) {
-            until = sooner(until, need.until);
+            until = one.stored() == null ? until : sooner(until, one.stored().getUseBy());
         }
         if (count <= 0) {
             return null;
@@ -601,7 +673,7 @@ public class StockAdvisorServiceImpl implements StockAdvisorService {
             return "None of the user's recipes uses anything that is at home (or they have no recipes).";
         }
         StringBuilder text = new StringBuilder("The user's recipes against the inventory, the best match first. Ingredients "
-                + "are matched by the same food only; water is always there.\n");
+                + "are matched by the same food, or what the user said stands for it; water is always there.\n");
         for (RecipeMatch match : matches.subList(0, Math.min(limit, matches.size()))) {
             text.append("- ").append(name(match.recipe())).append(": has ").append(match.count(Have.HAVE)).append(" of ")
                     .append(match.ingredients().size());
@@ -610,6 +682,11 @@ public class StockAdvisorServiceImpl implements StockAdvisorService {
             }
             if (match.stored()) {
                 text.append("; some of it is stored cooked");
+            }
+            List<String> standIns = match.ingredients().stream().filter(one -> one.standsFor() != null)
+                    .map(one -> one.standsFor().getName() + " for " + one.food().getName()).toList();
+            if (!standIns.isEmpty()) {
+                text.append("; as the user said, ").append(String.join(", ", standIns));
             }
             append(text, "; partly: ", match, Have.PARTLY);
             append(text, "; missing: ", match, Have.MISSING);
@@ -770,6 +847,48 @@ public class StockAdvisorServiceImpl implements StockAdvisorService {
 
     @Override
     @NoTx
+    public StockProposal proposeCooked(Food recipe, Double amount, String portion, Boolean store) throws Exception {
+        if (recipe == null || !recipe.isRecipe() || recipe.isShared()) {
+            throw new IllegalArgumentException("only the user's own recipes are cooked: give a recipe's food id");
+        }
+        String key = null;
+        if (!isBlank(portion)) {
+            key = cookingService.portions(recipe).stream().filter(one -> portion.strip().equals(one.key())
+                    || portion.strip().equalsIgnoreCase(one.name())).map(Portion::key).findFirst().orElse(null);
+            if (key == null) {
+                throw new IllegalArgumentException("the recipe has no portion \"" + portion + "\" of a known size; it has: "
+                        + String.join(", ", cookingService.portions(recipe).stream().map(Portion::name).toList())
+                        + ". Leave the portion out for the whole recipe");
+            }
+        }
+        double share = cookingService.share(recipe, amount, key);
+        return StockProposal.cooked(recipe, share, Boolean.TRUE.equals(store), cookingService.plan(recipe, share, null));
+    }
+
+    /** What cooking takes and lacks, for the model. */
+    private static String planText(CookingService.Plan plan) {
+        List<String> takes = new ArrayList<>();
+        List<String> lacks = new ArrayList<>();
+        for (CookingService.Line line : plan.lines()) {
+            Ingredient one = line.ingredient();
+            String unit = " " + measureUnit(one.food());
+            for (CookingService.Take take : line.takes()) {
+                takes.add(take.lot().item().getLabel() + " " + (take.measure() == null ? amount(take.lot().item(), take.amount())
+                        : num(take.measure()) + unit));
+            }
+            if (line.leftover() != null) {
+                takes.add(one.food().getName() + " " + num(line.leftover()) + " g (cooked before)");
+            }
+            if (one.have() != Have.HAVE) {
+                lacks.add(one.food().getName() + (one.lacking() == null ? "" : " " + num(one.lacking()) + unit));
+            }
+        }
+        return "; takes " + (takes.isEmpty() ? "nothing" : String.join(", ", takes))
+                + (lacks.isEmpty() ? "" : "; was not there: " + String.join(", ", lacks));
+    }
+
+    @Override
+    @NoTx
     public String proposalText(StockProposal proposal) throws Exception {
         StockItem item = proposal.item();
         String date = proposal.until() == null ? "" : ", " + switch (proposal.dateKind()) {
@@ -789,6 +908,9 @@ public class StockAdvisorServiceImpl implements StockAdvisorService {
                 case RAN_OUT -> item.getLabel() + " ran out: every item of it is emptied";
                 case EATEN -> some + " of #" + item.getId() + " " + item.getLabel() + " eaten without logging it";
             };
+            case COOK -> "cooked " + name(proposal.food()) + ", " + num(proposal.amount()) + " × the whole recipe"
+                    + (proposal.plan() == null ? "" : planText(proposal.plan()))
+                    + (proposal.store() ? "; what was cooked is stored" : "");
             case MOVE -> "move " + some + " of #" + item.getId() + " " + item.getLabel() + " to "
                     + proposal.place().getName() + (proposal.frozen() ? ", frozen now" : "") + date;
         };
@@ -799,6 +921,13 @@ public class StockAdvisorServiceImpl implements StockAdvisorService {
     public List<Lot> apply(List<StockProposal> proposals) throws Exception {
         List<Lot> done = new ArrayList<>();
         for (StockProposal one : proposals) {
+            if (one.kind() == StockProposalKind.COOK) {
+                for (StockService.Taken taken : cookingService.cook(one.food(),
+                        CookingService.Request.of(one.amount() == null ? 1 : one.amount(), one.store())).taken()) {
+                    done.add(stockService.lot(taken.item().getUuid()));
+                }
+                continue;
+            }
             done.add(switch (one.kind()) {
                 case ADD -> stockService.add(new StockService.NewLot(one.food(), one.name(), null, one.unit(), one.amount(),
                         one.size(), null, one.place(), one.until(), one.dateKind(), null, null, null, null, null, null, null,
@@ -810,6 +939,7 @@ public class StockAdvisorServiceImpl implements StockAdvisorService {
                             : stockService.lot(one.item().getUuid()).left());
                 };
                 case MOVE -> move(one);
+                case COOK -> throw new IllegalStateException();
             });
         }
         return done;
