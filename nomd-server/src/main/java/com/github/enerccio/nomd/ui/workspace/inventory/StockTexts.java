@@ -1,7 +1,10 @@
 package com.github.enerccio.nomd.ui.workspace.inventory;
 
 import com.github.enerccio.llm.commons.loc.Localization;
+import com.github.enerccio.nomd.domain.collections.ReceiptStatus;
+import com.github.enerccio.nomd.domain.collections.StockUnit;
 import com.github.enerccio.nomd.domain.model.impl.Food;
+import com.github.enerccio.nomd.domain.model.impl.Receipt;
 import com.github.enerccio.nomd.domain.model.impl.StockItem;
 import com.github.enerccio.nomd.domain.model.impl.StockPlace;
 import com.github.enerccio.nomd.domain.service.StockService;
@@ -9,6 +12,7 @@ import com.github.enerccio.nomd.domain.service.StockService.Lot;
 import com.github.enerccio.nomd.loc.NM_L;
 import com.github.enerccio.nomd.ui.components.food.NutrientFormat;
 
+import java.text.NumberFormat;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.FormatStyle;
@@ -50,6 +54,48 @@ public final class StockTexts {
     public static String amount(Localization loc, Lot lot) {
         StockItem item = lot.item();
         return item.isStaple() ? loc.getValue(item.getLevel().getLabel()) : amount(loc, item, lot.left());
+    }
+
+    /** So much of a food in the unit: "2 × 500 g", "750 g", "4 pcs". */
+    public static String amount(Localization loc, Food food, StockUnit unit, double amount, Double size) {
+        StockItem item = new StockItem();
+        item.setFood(food);
+        item.setUnit(unit);
+        item.setSize(size);
+        return amount(loc, item, amount);
+    }
+
+    /** "1,234.50 CZK"; a whole number without decimals. */
+    public static String money(Localization loc, double value, String currency) {
+        NumberFormat format = NumberFormat.getNumberInstance(loc.getLocale());
+        double rounded = Math.round(value * 100) / 100.0;
+        format.setMinimumFractionDigits(rounded == Math.rint(rounded) ? 0 : 2);
+        format.setMaximumFractionDigits(2);
+        return format.format(rounded) + (currency == null || currency.isBlank() ? "" : " " + currency);
+    }
+
+    /** What the lot cost ("29.90 CZK a package", "20 CZK per 100 g"), {@code null} when no receipt said it. */
+    public static String price(Localization loc, StockItem item) {
+        if (item.getPrice() == null || item.isStaple()) {
+            return null;
+        }
+        return switch (item.getUnit()) {
+            case GRAMS -> loc.getValue(NM_L.MSG_PRICE_WEIGHT).formatted(money(loc, item.getPrice() * 100, item.getCurrency()));
+            case PIECE -> loc.getValue(NM_L.MSG_PRICE_PIECE).formatted(money(loc, item.getPrice(), item.getCurrency()));
+            default -> loc.getValue(NM_L.MSG_PRICE_PACKAGE).formatted(money(loc, item.getPrice(), item.getCurrency()));
+        };
+    }
+
+    /** What to call a receipt: its shop and day, or only that it is one. */
+    public static String receipt(Localization loc, Receipt receipt) {
+        String shop = receipt.getShop() == null ? loc.getValue(NM_L.ENUM_DOMAIN_RECEIPT) : receipt.getShop();
+        return receipt.getDay() == null ? shop : shop + " · " + day(loc, receipt.getDay());
+    }
+
+    /** How far a receipt that is not confirmed is. */
+    public static String state(Localization loc, Receipt receipt) {
+        return loc.getValue(receipt.getStatus().isReading() ? NM_L.MSG_RECEIPT_READING
+                : receipt.getStatus() == ReceiptStatus.FAILED ? NM_L.ERROR_RECEIPT_NOT_READ : NM_L.MSG_RECEIPT_WAITS);
     }
 
     /** So much of the lot: "2 × 500 g", "250 / 500 g" of a package begun, "750 g", "4 pcs". */

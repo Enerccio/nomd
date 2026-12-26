@@ -2716,6 +2716,66 @@
     font-size: var(--lumo-font-size-s);
 }
 
+/* receipts: the photos to read, what the receipt says of itself, its lines */
+.receipt-tabs {
+    width: 100%;
+}
+
+.receipt-adding {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--lumo-space-s);
+    padding-bottom: var(--lumo-space-m);
+    margin-bottom: var(--lumo-space-s);
+    border-bottom: 1px solid var(--lumo-contrast-10pct);
+}
+
+.receipt-adding > vaadin-upload,
+.receipt-adding > .stock-rows {
+    align-self: stretch;
+}
+
+.receipt-warning {
+    padding: var(--lumo-space-s) var(--lumo-space-m);
+    border-radius: var(--lumo-border-radius-m);
+    background: var(--lumo-warning-color-10pct, var(--lumo-contrast-10pct));
+    color: var(--lumo-warning-text-color, var(--lumo-body-text-color));
+}
+
+.receipt-head {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(7em, 1fr));
+    gap: 0 var(--lumo-space-s);
+}
+
+.receipt-head > * {
+    width: 100%;
+    min-width: 0;
+}
+
+.receipt-lines > .stock-row {
+    flex-wrap: nowrap;
+}
+
+.receipt-lines > .stock-row:not(:last-child) {
+    border-bottom: 1px solid var(--lumo-contrast-10pct);
+}
+
+/* as the shop printed it */
+.receipt-text {
+    font-family: var(--lumo-font-family-monospace, ui-monospace, monospace);
+    font-size: var(--lumo-font-size-xs);
+    color: var(--lumo-secondary-text-color);
+}
+
+.receipt-files {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--lumo-space-xs) var(--lumo-space-m);
+}
+
 /* an entry taken from the inventory */
 .diary-stock-badge {
     flex: none;

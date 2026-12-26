@@ -2,21 +2,26 @@ package com.github.enerccio.nomd.ui.workspace.parts;
 
 import com.github.enerccio.llm.commons.CssStyles;
 import com.github.enerccio.llm.commons.domain.security.model.User;
+import com.github.enerccio.llm.commons.loc.L;
 import com.github.enerccio.llm.commons.loc.Localization;
 import com.github.enerccio.llm.commons.ui.widgets.Notification;
 import com.github.enerccio.llm.commons.utils.UIUtils;
 import com.github.enerccio.nomd.domain.collections.ProductReading;
+import com.github.enerccio.nomd.domain.collections.ReceiptStatus;
 import com.github.enerccio.nomd.domain.collections.StapleLevel;
 import com.github.enerccio.nomd.domain.collections.StockDateKind;
 import com.github.enerccio.nomd.domain.collections.StockUnit;
 import com.github.enerccio.nomd.domain.collections.StoragePlace;
 import com.github.enerccio.nomd.domain.model.impl.Batch;
+import com.github.enerccio.nomd.domain.model.impl.Receipt;
 import com.github.enerccio.nomd.domain.model.impl.ShoppingTrip;
 import com.github.enerccio.nomd.domain.model.impl.StockItem;
 import com.github.enerccio.nomd.domain.model.impl.StockPlace;
 import com.github.enerccio.nomd.domain.service.BatchService;
 import com.github.enerccio.nomd.domain.service.DiaryAssistantService.DateRead;
 import com.github.enerccio.nomd.domain.service.OffPhotoService;
+import com.github.enerccio.nomd.domain.service.ReceiptReadingService;
+import com.github.enerccio.nomd.domain.service.ReceiptService;
 import com.github.enerccio.nomd.domain.service.ShoppingTripService;
 import com.github.enerccio.nomd.domain.service.StockPlaceService;
 import com.github.enerccio.nomd.domain.service.StockScanService;
@@ -31,6 +36,8 @@ import com.github.enerccio.nomd.ui.components.food.OffPhotos;
 import com.github.enerccio.nomd.ui.workspace.Workspace;
 import com.github.enerccio.nomd.ui.workspace.WorkspaceComponent;
 import com.github.enerccio.nomd.ui.workspace.inventory.ProductConfirmDialog;
+import com.github.enerccio.nomd.ui.workspace.inventory.ReceiptDialog;
+import com.github.enerccio.nomd.ui.workspace.inventory.ReceiptsDialog;
 import com.github.enerccio.nomd.ui.workspace.inventory.StockAddDialog;
 import com.github.enerccio.nomd.ui.workspace.inventory.StockDatesDialog;
 import com.github.enerccio.nomd.ui.workspace.inventory.StockItemDialog;
@@ -119,6 +126,12 @@ public class InventoryPart implements WorkspaceComponent {
     private ShoppingTripService tripService;
 
     @Autowired
+    private ReceiptService receiptService;
+
+    @Autowired
+    private ReceiptReadingService readingService;
+
+    @Autowired
     private BatchService batchService;
 
     @Autowired
@@ -126,6 +139,7 @@ public class InventoryPart implements WorkspaceComponent {
 
     private final Workspace workspace;
     private final Div trip = new Div();
+    private final Div receipts = new Div();
     private final Div waiting = new Div();
     private final Div list = new Div();
     private final Select<Boolean> byDate = new Select<>();
@@ -146,6 +160,8 @@ public class InventoryPart implements WorkspaceComponent {
         add.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
         Button edit = new Button(loc.getValue(NM_L.LABEL_PLACES), VaadinIcon.STORAGE.create(),
                 e -> new StockPlacesDialog(this::refreshQuietly).open());
+        Button bought = new Button(loc.getValue(NM_L.LABEL_RECEIPTS), VaadinIcon.INVOICE.create(),
+                e -> new ReceiptsDialog(this::refreshQuietly).open());
         Button settings = new Button(VaadinIcon.COG.create(), e -> new StockSettingsDialog(this::refreshQuietly).open());
         settings.setTooltipText(loc.getValue(NM_L.LABEL_INVENTORY_SETTINGS));
         settings.setAriaLabel(loc.getValue(NM_L.LABEL_INVENTORY_SETTINGS));
@@ -165,12 +181,13 @@ public class InventoryPart implements WorkspaceComponent {
         search.setClearButtonVisible(true);
         search.setValueChangeMode(ValueChangeMode.LAZY);
         search.addValueChangeListener(e -> refreshQuietly());
-        Div tools = new Div(add, edit, settings, byDate, filter, search);
+        Div tools = new Div(add, bought, edit, settings, byDate, filter, search);
         tools.addClassName(NomdCssStyles.STOCK_TOOLS);
         trip.addClassName(NomdCssStyles.STOCK_ROW);
+        receipts.addClassName(NomdCssStyles.STOCK_ROWS);
         waiting.addClassNames(NomdCssStyles.STOCK_GROUP, NomdCssStyles.STOCK_WAITING);
         list.addClassName(NomdCssStyles.STOCK_LIST);
-        Div layout = new Div(tools, trip, waiting, list);
+        Div layout = new Div(tools, trip, receipts, waiting, list);
         layout.addClassNames(NomdCssStyles.STOCK_PART, CssStyles.OVERFLOW_AUTO);
         layout.addAttachListener(e -> {
             stopListening();
@@ -194,6 +211,7 @@ public class InventoryPart implements WorkspaceComponent {
         places = placeService.places();
         List<Lot> stock = stockService.stock();
         showTrip();
+        showReceipts();
         showWaiting(stock.stream().filter(lot -> lot.item().isWaiting()).toList());
         List<Batch> stored = batchService.findOpen().stream().filter(batch -> !batch.getRecipe().isDeleted()).toList();
         List<Lot> shown = filter.getValue() == Filter.USED_UP ? stockService.usedUp(USED_UP) : null;
@@ -211,6 +229,7 @@ public class InventoryPart implements WorkspaceComponent {
     @Override
     public void onTabSwitched() throws Exception {
         scanService.resume();
+        readingService.resume();
         refresh();
     }
 
@@ -246,6 +265,27 @@ public class InventoryPart implements WorkspaceComponent {
         trip.add(new Span((current.getShop() == null ? "" : current.getShop() + ": ")
                         + loc.getValue(NM_L.MSG_TRIP_OPEN).formatted(count)),
                 new Button(loc.getValue(NM_L.LABEL_SHOPPING_DONE), e -> run(() -> tripService.finish(current))));
+    }
+
+    // --- the receipts not confirmed yet ---
+
+    private void showReceipts() throws Exception {
+        receipts.removeAll();
+        List<Receipt> open = receiptService.open();
+        receipts.setVisible(!open.isEmpty());
+        for (Receipt receipt : open) {
+            boolean reading = receipt.getStatus().isReading();
+            Button look = new Button(loc.getValue(reading ? L.LABEL_OPEN : NM_L.LABEL_CHECK_AND_CONFIRM),
+                    e -> new ReceiptDialog(receipt, this::refreshQuietly).open());
+            if (receipt.getStatus() == ReceiptStatus.DRAFT) {
+                look.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
+            }
+            boolean named = receipt.getShop() != null || receipt.getDay() != null;
+            Div row = new Div(new Span(StockTexts.state(loc, receipt)
+                    + (named ? ": " + StockTexts.receipt(loc, receipt) : "")), look);
+            row.addClassName(NomdCssStyles.STOCK_ROW);
+            receipts.add(row);
+        }
     }
 
     // --- to put away ---

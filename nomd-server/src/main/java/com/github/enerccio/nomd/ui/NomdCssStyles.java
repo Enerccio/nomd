@@ -419,6 +419,13 @@ public final class NomdCssStyles {
     public static final String STOCK_TAG_SPOILED = "stock-tag-spoiled";
     public static final String STOCK_TAG_COLD = "stock-tag-cold";
     public static final String STOCK_VALUES = "stock-values";
+    public static final String RECEIPT_TABS = "receipt-tabs";
+    public static final String RECEIPT_ADDING = "receipt-adding";
+    public static final String RECEIPT_WARNING = "receipt-warning";
+    public static final String RECEIPT_HEAD = "receipt-head";
+    public static final String RECEIPT_LINES = "receipt-lines";
+    public static final String RECEIPT_TEXT = "receipt-text";
+    public static final String RECEIPT_FILES = "receipt-files";
     public static final String DIARY_STOCK_BADGE = "diary-stock-badge";
     public static final String DIARY_DIALOG_PORTIONS = "diary-dialog-portions";
 }

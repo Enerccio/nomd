@@ -121,7 +121,8 @@ public class StockItemDialog extends Dialog {
                 + (item.getOpenedOn() == null ? "" : " · " + loc.getValue(NM_L.MSG_OPENED_ON)
                         .formatted(StockTexts.day(loc, item.getOpenedOn())))
                 + (item.getFrozenOn() == null ? "" : " · " + loc.getValue(NM_L.MSG_FROZEN_ON)
-                        .formatted(StockTexts.day(loc, item.getFrozenOn()))));
+                        .formatted(StockTexts.day(loc, item.getFrozenOn())))
+                + (StockTexts.price(loc, item) == null ? "" : " · " + StockTexts.price(loc, item)));
         state.addClassName(NomdCssStyles.DASHBOARD_HINT);
         content.add(state, new StockPhotos(item));
         food = null;
