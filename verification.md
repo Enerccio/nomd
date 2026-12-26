@@ -250,3 +250,4 @@ is unverified, whatever wrote it.
 | `d302883` |  | `claude-opus-5-6` | yes (auto) |
 | `410491e` |  | `claude-opus-5-6` | yes (auto) |
 | `9f0890c` |  | `claude-opus-5-6` | yes (auto) |
+| `ac7a6b9` |  | `claude-opus-5-6` | yes (auto) |
