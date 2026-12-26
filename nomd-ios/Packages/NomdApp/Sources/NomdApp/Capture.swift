@@ -14,6 +14,8 @@ struct PhotoButton<Label: View>: View {
     var multiple = true
     let add: ([Data]) -> Void
     var addDocuments: (([DocumentInput]) -> Void)? = nil
+    /// Makes a photo ready to send.
+    var prepare: (UIImage) -> Data? = { Photos.prepared($0) }
     @ViewBuilder let label: () -> Label
     @State private var camera = false
     @State private var library = false
@@ -40,7 +42,7 @@ struct PhotoButton<Label: View>: View {
             Task {
                 var photos: [Data] = []
                 for item in items {
-                    if let data = try? await item.loadTransferable(type: Data.self), let photo = Photos.prepared(data) {
+                    if let data = try? await item.loadTransferable(type: Data.self), let photo = UIImage(data: data).flatMap(prepare) {
                         photos.append(photo)
                     }
                 }
@@ -50,7 +52,7 @@ struct PhotoButton<Label: View>: View {
         .fullScreenCover(isPresented: $camera) {
             CameraView { image in
                 camera = false
-                if let image, let photo = Photos.prepared(image) { add([photo]) }
+                if let image, let photo = prepare(image) { add([photo]) }
             }
             .ignoresSafeArea()
         }
@@ -68,7 +70,7 @@ struct PhotoButton<Label: View>: View {
                         ?? (documents.isEmpty ? "pasted.pdf" : "pasted-\(documents.count + 1).pdf")
                     documents.append(DocumentInput(name: name, data: data))
                 }
-            } else if let data = await Self.load(provider, .image), let photo = Photos.prepared(data) {
+            } else if let data = await Self.load(provider, .image), let photo = UIImage(data: data).flatMap(prepare) {
                 photos.append(photo)
             }
         }

@@ -73,6 +73,23 @@ enum StockText {
         }.joined(separator: ", ")
     }
 
+    /// "1,234.50 CZK"; a whole number without decimals.
+    static func money(_ value: Double, _ currency: String?) -> String {
+        let rounded = (value * 100).rounded() / 100
+        let digits = rounded == rounded.rounded() ? 0 : 2
+        return [rounded.formatted(.number.precision(.fractionLength(digits))), currency].compactMap { $0 }.joined(separator: " ")
+    }
+
+    /// What it cost, as a receipt said it; nil without a price.
+    static func price(_ item: StockItem) -> String? {
+        guard let price = item.price, item.unit != .staple else { return nil }
+        switch item.unit {
+        case .grams: return String(localized: "\(money(price * 100, item.currency)) per 100 g")
+        case .piece: return String(localized: "\(money(price, item.currency)) a piece")
+        default: return String(localized: "\(money(price, item.currency)) a package")
+        }
+    }
+
     /// A place's name; the one of new food has none of its own.
     static func place(_ place: StockPlace?) -> String {
         guard let place, !place.waiting else { return String(localized: "To put away") }
@@ -182,6 +199,10 @@ struct InventoryView: View {
                             }
                         }
                     }
+                    NavigationLink { ReceiptsView() } label: {
+                        Label("Receipts", systemImage: "receipt")
+                    }
+                    .badge(inventory?.receipts?.filter { !$0.reading }.count ?? 0)
                     if let inventory, !inventory.waiting.isEmpty {
                         NavigationLink { PutAwayView() } label: {
                             Label("To put away", systemImage: "tray.and.arrow.down")
@@ -651,6 +672,7 @@ struct StockItemView: View {
                             Text(StockText.amount(item) + " · " + StockText.place(places.first { $0.id == item.place })).font(.callout)
                             StockDateTag(item: item)
                             if let opened = item.openedOn { Text("opened \(StockText.day(opened))").font(.caption).foregroundStyle(.secondary) }
+                            if let price = StockText.price(item) { Text(price).font(.caption).foregroundStyle(.secondary) }
                             if let frozen = item.frozenOn { Text("frozen \(StockText.day(frozen))").font(.caption).foregroundStyle(.secondary) }
                         }
                     }

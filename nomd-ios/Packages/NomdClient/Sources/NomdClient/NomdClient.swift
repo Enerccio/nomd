@@ -713,6 +713,63 @@ public actor NomdClient {
         let _: Done = try await call("DELETE", "/shares/" + escaped(id), body: EmptyBody?.none)
     }
 
+    // MARK: receipts
+
+    /// The receipts, the latest first (without their lines).
+    public func receipts() async throws -> [Receipt] {
+        try await get("/receipts")
+    }
+
+    /// A receipt with its lines and what confirming it does.
+    public func receipt(_ id: String) async throws -> Receipt {
+        try await get("/receipts/" + escaped(id))
+    }
+
+    /// Corrects what a draft says of the shop and the purchase.
+    public func changeReceipt(_ id: String, _ change: ReceiptChange) async throws -> Receipt {
+        try await call("PUT", "/receipts/" + escaped(id), body: change)
+    }
+
+    /// Corrects a line of a draft.
+    public func changeReceipt(_ id: String, line: Int, _ change: ReceiptLineChange) async throws -> Receipt {
+        try await call("PUT", "/receipts/" + escaped(id) + "/lines/\(line)", body: change)
+    }
+
+    /// Has a receipt read again; its corrections are lost.
+    public func readReceipt(_ id: String) async throws -> Receipt {
+        try await call("POST", "/receipts/" + escaped(id) + "/read", body: ReceiptConfirm())
+    }
+
+    /// Confirms a draft; `again`: also when it was confirmed before.
+    public func confirmReceipt(_ id: String, again: Bool) async throws -> Receipt {
+        try await call("POST", "/receipts/" + escaped(id) + "/confirm", body: ReceiptConfirm(again: again))
+    }
+
+    /// Removes a receipt with its files; the food it brought stays.
+    public func removeReceipt(_ id: String) async throws {
+        let _: Done = try await call("DELETE", "/receipts/" + escaped(id), body: EmptyBody?.none)
+    }
+
+    /// A photo of a receipt or its PDF, nil when it is gone.
+    public func receiptFile(_ id: String, file: String) async throws -> Data? {
+        try await image("/receipts/" + escaped(id) + "/files/" + escaped(file))
+    }
+
+    /// Removes the photos or the PDF of a receipt; what was read stays.
+    public func removeReceiptFiles(_ id: String) async throws -> Receipt {
+        try await call("DELETE", "/receipts/" + escaped(id) + "/files", body: EmptyBody?.none)
+    }
+
+    /// The foods remembered for the texts of the shops' receipts.
+    public func receiptTexts() async throws -> [ReceiptText] {
+        try await get("/receipts/links")
+    }
+
+    /// Forgets the food of a shop's text.
+    public func forgetReceiptText(_ id: String) async throws {
+        let _: Done = try await call("DELETE", "/receipts/links/" + escaped(id), body: EmptyBody?.none)
+    }
+
     // MARK: bloodwork
 
     /// The markers a result can have: the catalog's and the user's own, by category.

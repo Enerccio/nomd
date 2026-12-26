@@ -39,6 +39,9 @@ public final class AppModel {
     /// The basket of the shopping trip on this phone (see `ShoppingBasket`), and what it holds.
     public private(set) var basket: ShoppingBasket?
     public private(set) var basketStatus = BasketStatus()
+    /// The receipts photographed on this phone that the server does not have yet.
+    public private(set) var receipts: ReceiptQueue?
+    public private(set) var receiptStatus = ReceiptQueueStatus()
     /// Bumped when the inventory should load again (an entry took from it, a trip ended).
     public private(set) var inventoryVersion = 0
     /// How many foods wait to be put away (the badge of Inventory).
@@ -72,6 +75,7 @@ public final class AppModel {
             Task { @MainActor in
                 await self?.sendWaiting()
                 self?.sendBasket()
+                self?.sendReceipts()
             }
         }
         network.start(queue: DispatchQueue(label: "nomd.network"))
@@ -101,11 +105,20 @@ public final class AppModel {
                 }
             }
         }
+        receiptStatus = ReceiptQueueStatus()
+        receipts = Self.folder("receipts", url).map { ReceiptQueue(client: client, folder: $0) }
+        if let receipts {
+            Task { [weak self] in
+                await receipts.onStatus { status in
+                    Task { @MainActor in self?.show(status, of: receipts) }
+                }
+            }
+        }
         return client
     }
 
     /// A folder of the app's for a server: `offline` for its copy for working offline (the days and foods read, the changes
-    /// waiting), `basket` for the shopping.
+    /// waiting), `basket` for the shopping, `receipts` for the receipts to send.
     private static func folder(_ what: String, _ url: URL) -> URL? {
         guard let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first else { return nil }
         let name = (url.host() ?? "server") + "-" + String(url.port ?? 0) + url.path().replacingOccurrences(of: "/", with: "_")
@@ -121,6 +134,23 @@ public final class AppModel {
     private func show(_ status: BasketStatus, of basket: ShoppingBasket) {
         guard basket === self.basket else { return }
         basketStatus = status
+    }
+
+    private func show(_ status: ReceiptQueueStatus, of queue: ReceiptQueue) {
+        guard queue === receipts else { return }
+        receiptStatus = status
+    }
+
+    /// Sends the receipts that wait on this phone, also for a while after the app is left.
+    public func sendReceipts() {
+        guard let receipts, signedIn else { return }
+        Task {
+            guard await receipts.status.waiting else { return }
+            let work = BackgroundWork("receipts")
+            await receipts.send()
+            work.end()
+            inventoryChanged()
+        }
     }
 
     /// Sends the scans, counts and photos of the shopping that wait on this phone, also for a while after the app is left.
@@ -263,6 +293,7 @@ public final class AppModel {
             Task { await client.signOut() }
         }
         if let basket { Task { await basket.clear() } }
+        if let receipts { Task { await receipts.clear() } }
         reminders.clear()
         waitingFoods = 0
         signedIn = false

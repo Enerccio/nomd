@@ -235,6 +235,13 @@ enum Photos {
         return scaled.jpegData(compressionQuality: 0.85)
     }
 
+    /// The photo of a receipt or of a part of it: a long one keeps its width, so that its text can be read.
+    static func receipt(_ image: UIImage) -> Data? {
+        let shorter = max(1, min(image.size.width, image.size.height))
+        let longer = max(image.size.width, image.size.height)
+        return prepared(image, maxSide: min(17_000, longer * min(1, 1176 / shorter)))
+    }
+
     static func prepared(_ data: Data) -> Data? {
         UIImage(data: data).flatMap { prepared($0) }
     }

@@ -33,6 +33,7 @@ public struct RootView: View {
             while model.basketStatus.waiting > 0 && !Task.isCancelled {
                 try? await Task.sleep(for: .seconds(30))
                 model.sendBasket()
+                model.sendReceipts()
             }
         }
         .task(id: model.signedIn) {
@@ -42,6 +43,7 @@ public struct RootView: View {
             if model.signedIn {
                 await model.countOffers()
                 model.sendBasket()
+                model.sendReceipts()
                 await model.lookAtInventory()
                 model.health.startObserving()
                 await model.health.syncIfDue()
@@ -52,6 +54,7 @@ public struct RootView: View {
                 Task {
                     await model.sendWaiting()
                     model.sendBasket()
+                    model.sendReceipts()
                     await model.lookAtInventory()
                     await model.countOffers()
                     await model.health.syncIfDue()
