@@ -111,17 +111,17 @@ class OffPhotoTest extends NomdTestBase {
         loginAdmin();
         Path file = Files.writeString(dir.resolve("export.csv"), String.join("\n",
                 "code\tproduct_name\tenergy-kcal_100g\timage_url\timage_nutrition_url",
-                "0099000000017\tTest muesli\t400\t" + URL + "front_en.12.400.jpg\t" + URL + "nutrition_en.14.400.jpg",
-                "0099000000024\tTest lager\t43\t" + URL + "front_en.3.400.jpg\t",
-                "0099000000031\tTest bread\t250\thttps://example.com/x.jpg\t") + "\n");
+                "0099000000079\tPhoto muesli\t400\t" + URL + "front_en.12.400.jpg\t" + URL + "nutrition_en.14.400.jpg",
+                "0099000000086\tPhoto lager\t43\t" + URL + "front_en.3.400.jpg\t",
+                "0099000000093\tPhoto bread\t250\thttps://example.com/x.jpg\t") + "\n");
         importService.importFile(FoodDatabase.OPEN_FOOD_FACTS, file, null);
 
         login();
-        Food muesli = foodService.findReference(FoodSources.OPEN_FOOD_FACTS, "0099000000017");
+        Food muesli = foodService.findReference(FoodSources.OPEN_FOOD_FACTS, "0099000000079");
         assertThat(photos.find(muesli)).isEqualTo(new ReferenceStore.Photos(FOLDER + "front_en.12", FOLDER + "nutrition_en.14"));
-        assertThat(photos.find(foodService.findReference(FoodSources.OPEN_FOOD_FACTS, "0099000000024")))
+        assertThat(photos.find(foodService.findReference(FoodSources.OPEN_FOOD_FACTS, "0099000000086")))
                 .isEqualTo(new ReferenceStore.Photos(FOLDER + "front_en.3", null));
-        assertThat(photos.find(foodService.findReference(FoodSources.OPEN_FOOD_FACTS, "0099000000031"))).isNull();
+        assertThat(photos.find(foodService.findReference(FoodSources.OPEN_FOOD_FACTS, "0099000000093"))).isNull();
 
         Food copy = foodEditService.duplicate(muesli, uniqueName("muesli"));
         assertThat(copy.getSource()).isEqualTo(FoodSources.CUSTOM);
