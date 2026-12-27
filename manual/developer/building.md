@@ -16,6 +16,7 @@ covers:
   - rebuild.sh
   - tools/retype_build.sh
   - .github/workflows/manual.yml
+  - .github/workflows/build.yml
   - verification.md
 verified: d234179
 ---
@@ -148,6 +149,14 @@ mvn -Pkotlin,android verify -pl nomd-android -am      # the Kotlin protocol, the
 ```
 
 Needs the Android SDK and a JDK 21 for Gradle. See [Android app](android-app.md).
+
+## Continuous integration
+
+The workflow `.github/workflows/build.yml` runs on pushes to `master`, on `v*` tags, on pull requests and by hand. It checks
+the repository out with its submodules, installs the platform without its tests (`mvn -DskipTests install -pl
+llm-vaadin-commons/protocol,llm-vaadin-commons`) and runs `mvn verify -pl nomd-protocol,nomd-server`: the tests of the protocol
+and the server, and the WAR with the production frontend. The test reports are uploaded when a test fails. The phone apps are
+not built there.
 
 ## The manual
 

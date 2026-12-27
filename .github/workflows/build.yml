@@ -1,0 +1,56 @@
+# Builds nomd from a fresh clone and runs its tests: the protocol and the server (the WAR with the production frontend).
+#
+# The platform (the submodule llm-vaadin-commons) is installed first without its tests, which its own repository runs.
+# The phone apps (the profiles ios and android) are not built here.
+
+name: Build
+
+on:
+  push:
+    branches: [master]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  JAVA_VERSION: '25'
+  MAVEN_ARGS: '-B -ntp'
+
+jobs:
+  build:
+    name: Tests and WAR
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # the build reads the commit
+          fetch-depth: 0
+          # the platform and the extensions are submodules
+          submodules: recursive
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: ${{ env.JAVA_VERSION }}
+          cache: maven
+
+      - name: Install the platform
+        run: mvn -DskipTests install -pl llm-vaadin-commons/protocol,llm-vaadin-commons
+
+      - name: Test and package
+        run: mvn verify -pl nomd-protocol,nomd-server
+
+      - name: Upload test reports
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-reports
+          path: '*/target/surefire-reports/'
+          retention-days: 7
