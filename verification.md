@@ -9,7 +9,7 @@ under Written by is unverified too.
 
 Also unverified: child of `d234179` (the manual: its user and developer pages were written by `claude-sonnet-5-5` subagents).
 
-Also unverified: child of `68803c3`, child of `ca1a650`, child of `2cfd7b3`, child of `d4d4f77`, child of `06cb286`, child of `ea49a87`, child of `28ad467`, child of `bc9bc2c`, child of `418b6ab`, child of `9bd546a`, child of `fbd8db3`, child of `ceb108f`, child of `3016df3` (written at a reasoning level not certain to be `medium`)., child of `3ad4c2a`, child of `96e2a6a`, child of `3b1bf3e`
+Also unverified: child of `68803c3`, child of `ca1a650`, child of `2cfd7b3`, child of `d4d4f77`, child of `06cb286`, child of `ea49a87`, child of `28ad467`, child of `bc9bc2c`, child of `418b6ab`, child of `9bd546a`, child of `fbd8db3`, child of `ceb108f`, child of `3016df3` (written at a reasoning level not certain to be `medium`)., child of `3ad4c2a`, child of `96e2a6a`, child of `3b1bf3e`, child of `e064e4c`
 
 **Verifier (top choice):** `claude-opus-5-5` or its successor `claude-opus-5-6`, at `medium` reasoning. Verify with it unless the user picks another. A
 commit it writes is verified as it is written (auto-verified).
@@ -254,3 +254,4 @@ is unverified, whatever wrote it.
 | `3ad4c2a` |  | `claude-fable-5-2` | no |
 | `96e2a6a` |  | `claude-fable-5-2` | no |
 | `3b1bf3e` |  | `claude-fable-5-2` | no |
+| `e064e4c` |  | `claude-fable-5-2` | no |

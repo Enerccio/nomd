@@ -23,6 +23,8 @@ class WebSearchPanelTest extends PlatformUITestBase {
         loginAdmin();
         WebSearchPanel panel = new WebSearchPanel();
         UI.getCurrent().add(panel.create());
+        // the settings are the application's: another test may have left its sources there
+        panel.getSources().clear();
         panel.getSources().add(new SearchSource("dd", "DuckDuckGo", SearchSourceType.DDGS, true, false, null, null,
                 List.of(), null));
         panel.getMaxSearches().setValue(4);
