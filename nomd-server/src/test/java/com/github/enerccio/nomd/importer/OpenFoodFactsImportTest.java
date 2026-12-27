@@ -40,7 +40,7 @@ class OpenFoodFactsImportTest extends NomdTestBase {
 
     private static final String EXPORT = String.join("\n", HEADER,
             // a full product: the serving and the package, sodium given, vitamin D in grams
-            row("0099000000017", "x", "Test muesli \"crunchy\"", "Oat muesli", "500 g", "Test Mills,Other Brand",
+            row("0099000000017", "x", "Test muesli \"crunchy\"", "Oat muesli", "500 g", "Zorvex Mills,Other Brand",
                     "Breakfasts,Cereals,Mueslis", "en:mueslis", "45 g", "45", "500",
                     "1700", "406", "12", "2", "60", "18", "8", "10", "0.1", "0.04", "", "0.0000025", "0.12"),
             // energy in kJ only, salt and no sodium, alcohol in % vol, a value that cannot be
@@ -79,7 +79,7 @@ class OpenFoodFactsImportTest extends NomdTestBase {
         assertThat(muesli.getSource()).isEqualTo(FoodSources.OPEN_FOOD_FACTS);
         assertThat(muesli.getName()).isEqualTo("Test muesli \"crunchy\"");
         assertThat(muesli.getAliases()).containsExactly("Oat muesli");
-        assertThat(muesli.getBrand()).isEqualTo("Test Mills");
+        assertThat(muesli.getBrand()).isEqualTo("Zorvex Mills");
         assertThat(muesli.getCategory()).isEqualTo("Mueslis");
         assertThat(muesli.getSourceUrl()).isEqualTo("https://world.openfoodfacts.org/product/0099000000017");
         assertThat(muesli.getPortions()).extracting(p -> p.key() + " " + p.name() + "=" + p.grams())
@@ -100,7 +100,7 @@ class OpenFoodFactsImportTest extends NomdTestBase {
         assertThat(lager.getPortions()).extracting(p -> p.name()).containsExactly("1 package (500 ml)");
 
         assertThat(foodService.search("test muesli", 10)).extracting(Food::getSourceId).containsExactly("0099000000017");
-        assertThat(foodService.search("test mills", 10)).extracting(Food::getSourceId).containsExactly("0099000000017");
+        assertThat(foodService.search("zorvex mills", 10)).extracting(Food::getSourceId).containsExactly("0099000000017");
     }
 
     @Test

@@ -46,7 +46,7 @@ class FoodDatabaseSyncTest extends NomdTestBase {
 
     private static final String EXPORT = String.join("\n",
             String.join("\t", "code", "product_name", "brands", "energy-kcal_100g", "proteins_100g"),
-            String.join("\t", "0099000000116", "Test sync oats", "Sync Mills", "380", "13"),
+            String.join("\t", "0099000000116", "Test sync oats", "Sync Granary", "380", "13"),
             String.join("\t", "0099000000123", "Test sync milk", "Test Dairy", "64", "3.3")) + "\n";
 
     @Autowired
