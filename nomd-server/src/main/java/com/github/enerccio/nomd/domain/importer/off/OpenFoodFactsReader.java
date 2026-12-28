@@ -42,9 +42,9 @@ public class OpenFoodFactsReader implements FoodDatabaseReader {
     private static final Pattern PHOTO_URL = Pattern.compile(
             "https?://(?:images|static)\\.openfoodfacts\\.org/images/products/([0-9/]+/[a-z0-9_-]+\\.\\d+)\\.\\w+\\.jpg");
     /** Grams of ethanol in 1 ml. */
-    private static final double ETHANOL_DENSITY = 0.789;
+    static final double ETHANOL_DENSITY = 0.789;
     /** A food has at most this much energy per 100 g (fat: about 900 kcal). */
-    private static final double MAX_KCAL = 950;
+    static final double MAX_KCAL = 950;
 
     /** The columns of the values per 100 g (in grams) and the catalog's nutrients. */
     static final Map<String, Nutrient> GRAMS = new LinkedHashMap<>();

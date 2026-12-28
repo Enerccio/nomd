@@ -66,6 +66,48 @@
     max-width: 100%;
 }
 
+/* sending a product to Open Food Facts: the texts, the values beside theirs, the photos */
+.off-send-texts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(14em, 1fr));
+    column-gap: var(--lumo-space-m);
+}
+
+.off-send-values {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    align-items: center;
+    column-gap: var(--lumo-space-l);
+    margin: var(--lumo-space-m) 0;
+}
+
+.off-send-values > span:nth-child(-n + 3) {
+    font-weight: 600;
+}
+
+.off-send-values > :not(:nth-child(3n + 1)) {
+    text-align: end;
+}
+
+.off-send-photos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--lumo-space-m);
+    margin: var(--lumo-space-s) 0;
+}
+
+.off-send-photos > div {
+    display: flex;
+    flex-direction: column;
+    width: 12em;
+}
+
+.off-send-photos img {
+    width: 100%;
+    height: 9em;
+    object-fit: contain;
+}
+
 /* the model and the language the names are translated with (Admin -> Food databases) */
 .food-database-translation {
     display: flex;

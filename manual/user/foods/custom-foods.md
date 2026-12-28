@@ -224,3 +224,21 @@ The model takes an item's row as the table prints it. When the table gives value
 serving's weight in the table, and the serving becomes a portion; an item whose table gives no weight is not made (the model
 says so). A long PDF is cut off after 80,000 characters of text.
 
+## Sending a product to Open Food Facts
+
+**Send to Open Food Facts…** at the top of a food offers its product to [Open Food Facts](https://world.openfoodfacts.org), the free database that volunteers fill. The
+button is there when an administrator has [set an account](../administration/food-databases.md#sending-products-to-open-food-facts), and the
+food is your own or a product of Open Food Facts, with the barcode of a product (a shop's own code, starting with 2, is none). Products go to their
+**test server**: nothing appears in the public database.
+
+The dialog first asks what they have of the product, then shows it beside yours:
+
+- **Language of the package**: the language the name and the photos are in.
+- **Name**, **Brand**, **Package size**: filled in when they have none. An empty field is not sent; type into it to replace what they have.
+- **Values per 100 g**: the ones they lack are ticked. Tick one that differs to replace theirs. Only values from the package are there: one that was
+  estimated, copied from another food or imported is never sent. When their values are per serving, yours are not offered.
+- **Photos**: the food's own and any you add. Each stays here until you say what it shows (**Front**, **Nutrition table**, **Ingredients**); one
+  smaller than 640 × 160 pixels is left out. The place and time a phone writes into a photo are removed.
+
+**Send** works once you confirm that it is all from the package, that the photos are yours, and that it may be public. Your notes, portions and diary
+are never sent. At the end there is a link to the product's page, and the photos they did not take are named with the reason.

@@ -70,6 +70,16 @@ public class NomdAppSettings extends Setting {
     @ExtendedAttribute
     private Boolean offLookupOff;
 
+    /** The user name of the account at Open Food Facts that products are sent with; {@code null}: nothing is sent. */
+    @Transient
+    @ExtendedAttribute
+    private String offSendUser;
+
+    /** The password of {@link #offSendUser}, encrypted with the installation key. */
+    @Transient
+    @ExtendedAttribute
+    private String offSendPassword;
+
     /**
      * The web search of the language models ({@code WebSearchService}): the sources and limits, the JSON of a
      * {@code WebSearchConfig}; {@code null}: none set up.
@@ -90,6 +100,22 @@ public class NomdAppSettings extends Setting {
     @Transient
     @ExtendedAttribute
     private String webSecrets;
+
+    public String getOffSendUser() {
+        return offSendUser;
+    }
+
+    public void setOffSendUser(String offSendUser) {
+        this.offSendUser = offSendUser;
+    }
+
+    public String getOffSendPassword() {
+        return offSendPassword;
+    }
+
+    public void setOffSendPassword(String offSendPassword) {
+        this.offSendPassword = offSendPassword;
+    }
 
     public Boolean getOffLookupOff() {
         return offLookupOff;

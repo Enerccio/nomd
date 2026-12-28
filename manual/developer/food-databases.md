@@ -146,6 +146,22 @@ at a time for a code, a `User-Agent` that names only the program, and a code the
 shared food of the source `off`. `IOException` means they could not be asked: the scan says `unreachable` and can be looked up again. An administrator turns it off apart from the photos
 (`NomdAppSettings.offLookupOff`).
 
+### Sending a product
+
+`OffSendService` sends a product to Open Food Facts' test server (`https://world.openfoodfacts.net`, the constant `OffSendServiceImpl.SERVER`; its gate
+is the same `off`/`off` for everybody) with one account of the installation (`NomdAppSettings.offSendUser`, `offSendPassword`, encrypted):
+
+- `barcode(food)`: the code it can be sent with, `null` when the button is not shown.
+- `values(food, withoutFiber)`: the values that may go. Those are the user's own (`FoodNutrient.valueSource` empty or `label`) of a food of the source
+  `custom` that is no estimate, import or web page's (`Provenance`). A European label's carbohydrates are without fiber (`Carbs.available`).
+- `ask(food)`: what they have (`/api/v2/product/<code>`).
+- `send(food, shipment)`: `POST /cgi/product_jqm2.pl` with the texts and values, then `/cgi/product_image_upload.pl` for each photo. The names and units
+  come from `OpenFoodFactsValues`, the reverse of the import's columns. The values are taken from the food again, so a page cannot send others.
+  A photo with EXIF data is not taken. `app_uuid` is a random id of the user (`UserSetting.offContributor`).
+
+`RefusedException` means they answered and did not take it (`isLogin()`: because of the account). `OffSendDialog` is the page's part; `OffSendTest` runs both
+against a local HTTP server.
+
 ### Adding a database
 
 1. Add the source code to `FoodSources` and a constant to `FoodDatabase` (with a `Format`, the download URL and `NM_L` texts

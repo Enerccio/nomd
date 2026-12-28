@@ -57,6 +57,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Configurable;
 import org.springframework.web.context.request.RequestAttributes;
 
+import com.github.enerccio.nomd.domain.service.OffSendService;
+import com.vaadin.flow.component.textfield.PasswordField;
+import com.vaadin.flow.component.textfield.Autocomplete;
+import java.util.Objects;
 import java.io.File;
 import java.util.EnumMap;
 import java.util.Map;
@@ -84,6 +88,9 @@ public class FoodDatabasePanel {
 
     @Autowired
     private FoodDatabaseImportService importService;
+
+    @Autowired
+    private OffSendService offSend;
 
     /** The parts of a database's card that change; {@code translation} and {@code translate} are null for a database whose names are not translated. */
     private record Card(Span count, Span status, UnorderedList warnings, Span translation, Button translate) {
@@ -619,8 +626,45 @@ public class FoodDatabasePanel {
         });
         Paragraph lookupHint = new Paragraph(loc.getValue(NM_L.MSG_OFF_LOOKUP_HINT));
         lookupHint.addClassName(CssStyles.TEXT_SECONDARY);
-        box.add(photos, hint, kept, lookup, lookupHint);
+        box.add(photos, hint, kept, lookup, lookupHint, sendSettings());
         return box;
+    }
+
+    /** The account that products are sent to Open Food Facts with. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = Component.class),
+            locals = {@APILocals(name = "hint", type = Paragraph.class),
+                    @APILocals(name = "user", type = TextField.class),
+                    @APILocals(name = "password", type = PasswordField.class),
+                    @APILocals(name = "e", type = Exception.class),
+                    @APILocals(name = "save", type = Button.class),
+                    @APILocals(name = "fields", type = Div.class)})
+    protected Component sendSettings() {
+        Paragraph hint = new Paragraph(loc.getValue(NM_L.MSG_OFF_ACCOUNT_HINT));
+        hint.addClassName(CssStyles.TEXT_SECONDARY);
+        TextField user = new TextField(loc.getValue(NM_L.LABEL_OFF_SEND_USER));
+        user.setAutocomplete(Autocomplete.OFF);
+        PasswordField password = new PasswordField(loc.getValue(L.LABEL_PASSWORD));
+        password.setAutocomplete(Autocomplete.NEW_PASSWORD);
+        try {
+            user.setValue(Objects.requireNonNullElse(offSend.getUser(), ""));
+        } catch (Exception e) {
+            UIUtils.internalServerError(loc, e);
+        }
+        password.setPlaceholder(offSend.isEnabled() ? loc.getValue(NM_L.MSG_OFF_PASSWORD_KEPT) : "");
+        Button save = new Button(loc.getValue(L.LABEL_SAVE), Solid.SAVE.create(), event -> {
+            try {
+                offSend.setAccount(user.getValue(), password.getValue());
+                password.clear();
+                password.setPlaceholder(offSend.isEnabled() ? loc.getValue(NM_L.MSG_OFF_PASSWORD_KEPT) : "");
+                Notification.success(loc.getValue(NM_L.MSG_OFF_ACCOUNT_SAVED));
+            } catch (Exception ex) {
+                UIUtils.internalServerError(loc, ex);
+            }
+        });
+        Div fields = new Div(user, password, save);
+        fields.addClassName(NomdCssStyles.FOOD_DATABASE_ACTIONS);
+        return new Div(hint, fields);
     }
 
     @PublicAPI(from = "0.1.0",

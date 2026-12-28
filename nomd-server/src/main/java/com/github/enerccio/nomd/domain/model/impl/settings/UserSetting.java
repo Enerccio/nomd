@@ -40,6 +40,15 @@ import java.util.List;
 @DiscriminatorValue("UserSetting")
 public class UserSetting extends BaseUserSetting {
 
+    /**
+     * The random id Open Food Facts gets with a product the user sends (they may block a user, not the whole server); it
+     * says nothing about who the user is. {@code null} until something is sent.
+     */
+    @Transient
+    @ExtendedAttribute
+    private String offContributor;
+
+
     /** When the user's day starts, if none is set: a snack at 01:30 still belongs to the evening before. */
     public static final LocalTime DEFAULT_DAY_START = LocalTime.of(4, 0);
 
@@ -801,5 +810,13 @@ public class UserSetting extends BaseUserSetting {
 
     public void setStockPhotosRead(boolean read) {
         this.stockPhotosByHand = read ? null : true;
+    }
+
+    public String getOffContributor() {
+        return offContributor;
+    }
+
+    public void setOffContributor(String offContributor) {
+        this.offContributor = offContributor;
     }
 }

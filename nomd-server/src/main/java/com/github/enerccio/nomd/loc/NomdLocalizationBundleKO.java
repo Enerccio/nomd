@@ -557,6 +557,14 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_OPEN_RECIPE, "레시피 열기");
         setValue(NM_L.LABEL_STEPS, "조리 순서");
         setValue(NM_L.LABEL_SHOP_COUNTRY, "어디에서 장을 보나요?");
+        setValue(NM_L.LABEL_SEND_TO_OFF, "Open Food Facts에 보내기…");
+        setValue(NM_L.LABEL_OFF_SEND_USER, "Open Food Facts 사용자 이름(테스트 서버)");
+        setValue(NM_L.LABEL_PACKAGE_LANGUAGE, "포장의 언어");
+        setValue(NM_L.LABEL_PACKAGE_SIZE, "포장 용량");
+        setValue(NM_L.LABEL_OFF_HAS_VALUE, "Open Food Facts의 값");
+        setValue(NM_L.LABEL_YOUR_VALUE, "내 값");
+        setValue(NM_L.LABEL_NOT_SENT, "보내지 않음");
+        setValue(NM_L.LABEL_OFF_CONFIRM, "이름과 값은 포장에 적힌 것이고 사진은 내가 찍은 것이며, 모두 공개되어도 됩니다. 데이터는 ODbL, 사진은 CC BY-SA로 누구나 쓸 수 있습니다.");
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "설치 제거됨");
         setValue(NM_L.ENUM_BUNDLE_STATE_INSTALLED, "설치됨");
         setValue(NM_L.ENUM_BUNDLE_STATE_RESOLVED, "해결됨");
@@ -988,6 +996,9 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.ERROR_RECEIPT_NOT_READ, "영수증을 읽을 수 없었습니다.");
         setValue(NM_L.ERROR_PLANNER_WORKING, "플래너가 아직 답하는 중입니다.");
         setValue(NM_L.ERROR_NOTHING_TO_CONFIRM, "변경 없는 본인의 레시피입니다. 저장할 것은 없고 계획만 할 수 있습니다.");
+        setValue(NM_L.ERROR_OFF_LOGIN, "Open Food Facts가 계정을 받아들이지 않았습니다. 관리자가 관리 화면의 식품 데이터베이스에서 설정합니다.");
+        setValue(NM_L.ERROR_OFF_SEND, "아무것도 보내지 못했습니다: %s");
+        setValue(NM_L.ERROR_PHOTO_TOO_SMALL, "%s이(가) 너무 작습니다. 사진은 최소 640 × 160픽셀이어야 합니다.");
 
         // --- MSG ---
         setValue(NM_L.MSG_EXTENSION_INSTALLED_SUCCESS, "확장 기능을 불러왔습니다.");
@@ -1482,6 +1493,19 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_OVER_DAY, "하루 예산을 %s 초과");
         setValue(NM_L.MSG_DISH_CONFIRMED, "내 레시피에 저장했습니다.");
         setValue(NM_L.MSG_DELETE_CONVERSATION, "이 대화를 삭제할까요? 확인한 내용은 남습니다.");
+        setValue(NM_L.MSG_OFF_ACCOUNT_HINT, "Open Food Facts 계정이 있으면 사용자가 식품 페이지에서 제품을 보낼 수 있습니다. 별도의 계정을 쓰는 테스트 서버(world.openfoodfacts.net)로 보내집니다. 사용자 이름이 없으면 아무것도 보내지 않습니다.");
+        setValue(NM_L.MSG_OFF_PASSWORD_KEPT, "비워 두면 저장된 비밀번호를 유지합니다");
+        setValue(NM_L.MSG_OFF_ACCOUNT_SAVED, "계정을 저장했습니다.");
+        setValue(NM_L.MSG_OFF_SEND_ASKING, "Open Food Facts에 있는 내용을 확인하는 중…");
+        setValue(NM_L.MSG_OFF_SEND_NEW, "Open Food Facts 테스트 서버에 %s이(가) 아직 없습니다. 이것으로 추가됩니다.");
+        setValue(NM_L.MSG_OFF_SEND_KNOWN, "Open Food Facts 테스트 서버에 %s이(가) 있습니다. 그곳에 없는 것만 채워 두었고, 다른 값은 선택해야 보냅니다.");
+        setValue(NM_L.MSG_OFF_THEY_HAVE, "등록된 내용: %s");
+        setValue(NM_L.MSG_OFF_PER_SERVING, "등록된 값이 1회 제공량 기준이라 100 g 기준 값을 더할 수 없습니다.");
+        setValue(NM_L.MSG_OFF_NO_VALUES, "이 식품에는 포장에서 온 값이 없습니다. 추정하거나 복사하거나 가져온 값은 보내지 않습니다.");
+        setValue(NM_L.MSG_OFF_PHOTOS_SEND_HINT, "사진은 무엇이 찍혔는지 고른 것만 보냅니다. 손, 영수증, 부엌이 찍히지 않았는지 먼저 확인하세요.");
+        setValue(NM_L.MSG_OFF_SENDING, "보내는 중…");
+        setValue(NM_L.MSG_OFF_SENT, "Open Food Facts 테스트 서버로 보냈습니다. 감사합니다!");
+        setValue(NM_L.MSG_OFF_PHOTOS_REFUSED, "받아들이지 않은 사진: %s");
         setValue(NM_L.DESC_USERNAME, "사용자의 이름: 계정의 전체 이름이며, 없으면 로그인 이름.");
         setValue(NM_L.DESC_LANGUAGE, "인터페이스 언어이자 답변에 사용할 언어.");
         setValue(NM_L.DESC_TODAY, "오늘 날짜.");

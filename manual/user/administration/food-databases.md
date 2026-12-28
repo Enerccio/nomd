@@ -105,6 +105,17 @@ scans it. The product found is stored as a shared food, like an imported one tha
 not have is not asked for again for a day. Untick **Ask Open Food Facts about unknown barcodes** on the Open Food Facts card to never ask. The server needs to
 reach `world.openfoodfacts.org`.
 
+## Sending products to Open Food Facts
+
+Users can send a product they have entered, or photos of one, to Open Food Facts; see
+[Sending a product to Open Food Facts](../foods/custom-foods.md#sending-a-product-to-open-food-facts). It needs an account there, one for the
+whole server: type its **User name** and **Password** on the Open Food Facts card and press **Save**. The password is stored encrypted and never
+shown again; an empty password keeps the saved one. Without a user name nobody can send anything, and the button is not shown.
+
+Products go to Open Food Facts' **test server** (`world.openfoodfacts.net`), not to the public database. It has accounts of its own: make one there.
+What is sent is made under your account. Beside it goes a random number for each user, so that Open Food Facts could block one user and not the whole
+server; it says nothing about who the user is. The server needs to reach `world.openfoodfacts.net`.
+
 ## Translated names
 
 The databases are in their own languages, mostly English. nomd's interface speaks English, German, French, Spanish, Italian, Czech, Slovak, Japanese and

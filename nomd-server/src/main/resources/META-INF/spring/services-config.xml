@@ -323,6 +323,7 @@
     <bean id="offPhotoCache" class="com.github.enerccio.nomd.domain.reference.OffPhotoCache" />
     <bean class="com.github.enerccio.nomd.domain.service.impl.OffPhotoServiceImpl" />
     <bean class="com.github.enerccio.nomd.domain.service.impl.OffProductServiceImpl" />
+    <bean class="com.github.enerccio.nomd.domain.service.impl.OffSendServiceImpl" />
     <bean id="activityCatalog" class="com.github.enerccio.nomd.domain.exercise.ActivityCatalog" />
     <bean class="com.github.enerccio.nomd.loc.UserLanguage" />
 

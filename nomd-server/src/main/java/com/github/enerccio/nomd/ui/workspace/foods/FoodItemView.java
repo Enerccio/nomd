@@ -26,6 +26,7 @@ import com.github.enerccio.nomd.domain.model.Portion;
 import com.github.enerccio.nomd.domain.model.impl.Food;
 import com.github.enerccio.nomd.domain.model.impl.settings.UserSetting;
 import com.github.enerccio.nomd.domain.service.FoodEditService;
+import com.github.enerccio.nomd.domain.service.OffSendService;
 import com.github.enerccio.nomd.domain.service.OwnNutrientService;
 import com.github.enerccio.nomd.domain.service.RecipeChatService;
 import com.github.enerccio.nomd.domain.service.NutrientEstimateService;
@@ -102,6 +103,9 @@ public class FoodItemView {
     private FoodEditService foodEditService;
 
     @Autowired
+    private OffSendService offSendService;
+
+    @Autowired
     private OwnNutrientService ownNutrientService;
 
     @Autowired
@@ -142,6 +146,8 @@ public class FoodItemView {
     private TextField unitField;
     private FormulaField unitGramsField;
     private Button saveButton;
+    /** Shown while the food as saved has a product's barcode. */
+    private Button sendOffButton;
     private BarcodeView barcodes;
     private PortionTable portions;
     private Select<String> defaultPortion;
@@ -274,6 +280,10 @@ public class FoodItemView {
                     e -> leave(() -> new ShareDialog(food).open()));
             header.add(share);
         }
+        sendOffButton = new Button(loc.getValue(NM_L.LABEL_SEND_TO_OFF), VaadinIcon.UPLOAD.create(),
+                e -> leave(() -> new OffSendDialog(food).open()));
+        sendOffButton.setVisible(offSendService.barcode(food) != null);
+        header.add(sendOffButton);
         if (!food.isDeleted() && (food.getId() != null || food.isTransient())) {
             // to the day the diary is on (today, or the day it was left on)
             Button log = new Button(loc.getValue(NM_L.LABEL_LOG_FOOD), VaadinIcon.PLUS.create(), e -> leave(this::logFood));
@@ -623,6 +633,7 @@ public class FoodItemView {
             title.setText(food.displayName(loc.getCurrentLanguage().code()));
             photoView.show(food);
             duplicateButton.setEnabled(food.getId() != null || food.isTransient());
+            sendOffButton.setVisible(offSendService.barcode(food) != null);
             if (ingredients != null) {
                 ingredients.show(food, savedIngredients(false), food.getCookedWeight(), setting.isPortionsFirst());
                 List<RecipeIngredient> oil = savedIngredients(true);

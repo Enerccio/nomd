@@ -16,6 +16,10 @@ public final class NomdCssStyles {
     public static final String FOOD_DATABASE_COUNT = "food-database-count";
     public static final String FOOD_DATABASE_ACTIONS = "food-database-actions";
     public static final String FOOD_DATABASE_SYNC = "food-database-sync";
+    public static final String OFF_SEND = "off-send";
+    public static final String OFF_SEND_TEXTS = "off-send-texts";
+    public static final String OFF_SEND_VALUES = "off-send-values";
+    public static final String OFF_SEND_PHOTOS = "off-send-photos";
     public static final String FOOD_DATABASE_TRANSLATION = "food-database-translation";
     public static final String FOOD_SECTIONS = "food-sections";
     public static final String FOOD_SECTION_TAB = "food-section-tab";

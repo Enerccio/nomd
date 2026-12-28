@@ -557,6 +557,14 @@ public class NomdLocalizationBundleFR extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_OPEN_RECIPE, "Ouvrir la recette");
         setValue(NM_L.LABEL_STEPS, "Étapes");
         setValue(NM_L.LABEL_SHOP_COUNTRY, "Où faites-vous vos courses ?");
+        setValue(NM_L.LABEL_SEND_TO_OFF, "Envoyer à Open Food Facts…");
+        setValue(NM_L.LABEL_OFF_SEND_USER, "Nom d'utilisateur chez Open Food Facts (serveur de test)");
+        setValue(NM_L.LABEL_PACKAGE_LANGUAGE, "Langue de l'emballage");
+        setValue(NM_L.LABEL_PACKAGE_SIZE, "Taille de l'emballage");
+        setValue(NM_L.LABEL_OFF_HAS_VALUE, "Chez Open Food Facts");
+        setValue(NM_L.LABEL_YOUR_VALUE, "Le vôtre");
+        setValue(NM_L.LABEL_NOT_SENT, "Ne pas envoyer");
+        setValue(NM_L.LABEL_OFF_CONFIRM, "Le nom et les valeurs viennent de l'emballage, les photos sont de moi et tout peut être public : les données sous ODbL, les photos sous CC BY-SA, utilisables par tous.");
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Désinstallé");
         setValue(NM_L.ENUM_BUNDLE_STATE_INSTALLED, "Installé");
         setValue(NM_L.ENUM_BUNDLE_STATE_RESOLVED, "Résolu");
@@ -988,6 +996,9 @@ public class NomdLocalizationBundleFR extends TextBundleBase<NM_L> {
         setValue(NM_L.ERROR_RECEIPT_NOT_READ, "Aucun ticket n’a pu y être lu.");
         setValue(NM_L.ERROR_PLANNER_WORKING, "Le planificateur répond encore.");
         setValue(NM_L.ERROR_NOTHING_TO_CONFIRM, "C'est votre propre recette telle quelle : il n'y a rien à enregistrer, seulement à planifier.");
+        setValue(NM_L.ERROR_OFF_LOGIN, "Open Food Facts n'a pas accepté le compte. Un administrateur le définit dans l'administration, aux bases d'aliments.");
+        setValue(NM_L.ERROR_OFF_SEND, "Rien n'a été envoyé : %s");
+        setValue(NM_L.ERROR_PHOTO_TOO_SMALL, "%s est trop petite : une photo doit faire au moins 640 × 160 pixels.");
 
         // --- MSG ---
         setValue(NM_L.MSG_EXTENSION_INSTALLED_SUCCESS, "Extension chargée.");
@@ -1482,6 +1493,19 @@ public class NomdLocalizationBundleFR extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_OVER_DAY, "%s au-delà du budget du jour");
         setValue(NM_L.MSG_DISH_CONFIRMED, "Enregistrée dans vos recettes.");
         setValue(NM_L.MSG_DELETE_CONVERSATION, "Supprimer cette conversation ? Ce que vous y avez confirmé reste.");
+        setValue(NM_L.MSG_OFF_ACCOUNT_HINT, "Avec un compte chez Open Food Facts, les utilisateurs peuvent leur envoyer des produits depuis la page de l'aliment. Ils vont à leur serveur de test (world.openfoodfacts.net), qui a ses propres comptes. Sans nom d'utilisateur, rien n'est envoyé.");
+        setValue(NM_L.MSG_OFF_PASSWORD_KEPT, "Vide : le mot de passe enregistré reste");
+        setValue(NM_L.MSG_OFF_ACCOUNT_SAVED, "Le compte est enregistré.");
+        setValue(NM_L.MSG_OFF_SEND_ASKING, "Demande à Open Food Facts de ce qu'ils ont…");
+        setValue(NM_L.MSG_OFF_SEND_NEW, "Le serveur de test d'Open Food Facts n'a pas encore %s : ceci l'ajoute.");
+        setValue(NM_L.MSG_OFF_SEND_KNOWN, "Le serveur de test d'Open Food Facts a %s. Ce qui y manque est rempli ; ce qui diffère n'est envoyé que si vous le choisissez.");
+        setValue(NM_L.MSG_OFF_THEY_HAVE, "Ils ont : %s");
+        setValue(NM_L.MSG_OFF_PER_SERVING, "Leurs valeurs sont par portion : les vôtres pour 100 g ne peuvent pas y être ajoutées.");
+        setValue(NM_L.MSG_OFF_NO_VALUES, "Cet aliment n'a pas de valeurs d'un emballage. Celles estimées, copiées ou importées ne sont pas envoyées.");
+        setValue(NM_L.MSG_OFF_PHOTOS_SEND_HINT, "Une photo n'est envoyée que si vous dites ce qu'elle montre. Vérifiez d'abord qu'on n'y voit ni mains, ni tickets, ni votre cuisine.");
+        setValue(NM_L.MSG_OFF_SENDING, "Envoi…");
+        setValue(NM_L.MSG_OFF_SENT, "Envoyé au serveur de test d'Open Food Facts. Merci !");
+        setValue(NM_L.MSG_OFF_PHOTOS_REFUSED, "Photos non acceptées : %s");
         setValue(NM_L.DESC_USERNAME, "Votre nom : le nom complet de votre compte, sinon l'identifiant.");
         setValue(NM_L.DESC_LANGUAGE, "La langue de l'interface, celle dans laquelle répondre.");
         setValue(NM_L.DESC_TODAY, "La date d'aujourd'hui.");

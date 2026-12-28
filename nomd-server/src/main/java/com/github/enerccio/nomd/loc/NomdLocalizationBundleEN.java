@@ -556,6 +556,14 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_OPEN_RECIPE, "Open the recipe");
         setValue(NM_L.LABEL_STEPS, "Steps");
         setValue(NM_L.LABEL_SHOP_COUNTRY, "Where do you shop?");
+        setValue(NM_L.LABEL_SEND_TO_OFF, "Send to Open Food Facts…");
+        setValue(NM_L.LABEL_OFF_SEND_USER, "User name at Open Food Facts (test server)");
+        setValue(NM_L.LABEL_PACKAGE_LANGUAGE, "Language of the package");
+        setValue(NM_L.LABEL_PACKAGE_SIZE, "Package size");
+        setValue(NM_L.LABEL_OFF_HAS_VALUE, "At Open Food Facts");
+        setValue(NM_L.LABEL_YOUR_VALUE, "Yours");
+        setValue(NM_L.LABEL_NOT_SENT, "Don't send");
+        setValue(NM_L.LABEL_OFF_CONFIRM, "The name and values are from the package, the photos are mine, and all of it may be public: the data under ODbL, the photos under CC BY-SA, for anyone to use.");
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Uninstalled");
         setValue(NM_L.ENUM_BUNDLE_STATE_INSTALLED, "Installed");
         setValue(NM_L.ENUM_BUNDLE_STATE_RESOLVED, "Resolved");
@@ -987,6 +995,9 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.ERROR_RECEIPT_NOT_READ, "No receipt could be read from it.");
         setValue(NM_L.ERROR_PLANNER_WORKING, "The planner is still answering.");
         setValue(NM_L.ERROR_NOTHING_TO_CONFIRM, "This is your own recipe as it is: there is nothing to save, only to plan.");
+        setValue(NM_L.ERROR_OFF_LOGIN, "Open Food Facts did not accept the account. An administrator sets it in Admin → Food databases.");
+        setValue(NM_L.ERROR_OFF_SEND, "Nothing was sent: %s");
+        setValue(NM_L.ERROR_PHOTO_TOO_SMALL, "%s is too small: a photo needs at least 640 × 160 pixels.");
 
         // --- MSG ---
         setValue(NM_L.MSG_EXTENSION_INSTALLED_SUCCESS, "Extension loaded successfully.");
@@ -1481,6 +1492,19 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_OVER_DAY, "%s over the day's budget");
         setValue(NM_L.MSG_DISH_CONFIRMED, "Saved in your recipes.");
         setValue(NM_L.MSG_DELETE_CONVERSATION, "Delete this conversation? What you confirmed in it stays.");
+        setValue(NM_L.MSG_OFF_ACCOUNT_HINT, "With an account at Open Food Facts, users can send them products from the food's page. It goes to their test server (world.openfoodfacts.net), which has accounts of its own. Without a user name nothing is sent.");
+        setValue(NM_L.MSG_OFF_PASSWORD_KEPT, "Empty: the saved password stays");
+        setValue(NM_L.MSG_OFF_ACCOUNT_SAVED, "The account is saved.");
+        setValue(NM_L.MSG_OFF_SEND_ASKING, "Asking Open Food Facts what they have…");
+        setValue(NM_L.MSG_OFF_SEND_NEW, "Open Food Facts' test server does not have %s yet: this adds it.");
+        setValue(NM_L.MSG_OFF_SEND_KNOWN, "Open Food Facts' test server has %s. What is missing there is filled in; what differs is sent only when you pick it.");
+        setValue(NM_L.MSG_OFF_THEY_HAVE, "They have: %s");
+        setValue(NM_L.MSG_OFF_PER_SERVING, "Their values are per serving, so yours per 100 g cannot be added to them.");
+        setValue(NM_L.MSG_OFF_NO_VALUES, "This food has no values from a package. Estimated, copied and imported ones are not sent.");
+        setValue(NM_L.MSG_OFF_PHOTOS_SEND_HINT, "A photo goes only when you say what it shows. Look for hands, receipts and your kitchen in it first.");
+        setValue(NM_L.MSG_OFF_SENDING, "Sending…");
+        setValue(NM_L.MSG_OFF_SENT, "Sent to Open Food Facts' test server. Thank you!");
+        setValue(NM_L.MSG_OFF_PHOTOS_REFUSED, "The photos they did not take: %s");
         setValue(NM_L.DESC_USERNAME, "Your name: the full name of your account, else the login.");
         setValue(NM_L.DESC_LANGUAGE, "The language of the interface, the one to answer in.");
         setValue(NM_L.DESC_TODAY, "Today's date.");

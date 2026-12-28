@@ -1751,6 +1751,9 @@ not grams, staples need no amount, a correction is one tap, and the diary never 
   count a package. The user says once what the goods are.
 - **Open Food Facts online** has its own switch (Admin → Food databases, on at first), apart from the photos': a scanned code says what somebody buys, a photo only what is looked at, so an administrator may want one without the other. One request per code, a code
   they do not have is not asked again for a day (in memory), the `User-Agent` names only the program.
+- **Sending to Open Food Facts** (web only so far; the phone apps do not have it) goes to their **test server**: moving to the public database needs their API usage form filled in, an account there and another
+  address. One account serves the installation, with a random id per user, so nobody needs an account of their own. Only values from the package may go (no estimate, no copy of a database: wrong, or not ours to share), what they
+  have is replaced only when the user picks it, and the user confirms the licences each time.
 - **Photos of unknown products** go with the models' task *Foods from labels*, the estimates with *Storage*. A draft is never a food: **Confirm** makes it, and a photo without a nutrition table
   gives a food without values.
 - **Memory** (place, size, unit, days once opened, an estimate per kind of place) is read from the food's latest lots, not kept apart.

@@ -557,6 +557,14 @@ public class NomdLocalizationBundleSK extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_OPEN_RECIPE, "Otvoriť recept");
         setValue(NM_L.LABEL_STEPS, "Postup");
         setValue(NM_L.LABEL_SHOP_COUNTRY, "Kde nakupujete?");
+        setValue(NM_L.LABEL_SEND_TO_OFF, "Poslať do Open Food Facts…");
+        setValue(NM_L.LABEL_OFF_SEND_USER, "Používateľské meno v Open Food Facts (testovací server)");
+        setValue(NM_L.LABEL_PACKAGE_LANGUAGE, "Jazyk obalu");
+        setValue(NM_L.LABEL_PACKAGE_SIZE, "Veľkosť balenia");
+        setValue(NM_L.LABEL_OFF_HAS_VALUE, "V Open Food Facts");
+        setValue(NM_L.LABEL_YOUR_VALUE, "Vaše");
+        setValue(NM_L.LABEL_NOT_SENT, "Neposielať");
+        setValue(NM_L.LABEL_OFF_CONFIRM, "Názov a hodnoty sú z obalu, fotky sú moje a všetko smie byť verejné: dáta pod ODbL, fotky pod CC BY-SA, na použitie pre kohokoľvek.");
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Odinštalované");
         setValue(NM_L.ENUM_BUNDLE_STATE_INSTALLED, "Nainštalované");
         setValue(NM_L.ENUM_BUNDLE_STATE_RESOLVED, "Vyriešené");
@@ -988,6 +996,9 @@ public class NomdLocalizationBundleSK extends TextBundleBase<NM_L> {
         setValue(NM_L.ERROR_RECEIPT_NOT_READ, "Žiadny bloček sa z toho prečítať nepodarilo.");
         setValue(NM_L.ERROR_PLANNER_WORKING, "Plánovač ešte odpovedá.");
         setValue(NM_L.ERROR_NOTHING_TO_CONFIRM, "Toto je váš vlastný recept bez zmeny: nie je čo uložiť, dá sa len naplánovať.");
+        setValue(NM_L.ERROR_OFF_LOGIN, "Open Food Facts účet neprijalo. Nastavuje ho správca v Administrácii pri databázach potravín.");
+        setValue(NM_L.ERROR_OFF_SEND, "Nič sa neodoslalo: %s");
+        setValue(NM_L.ERROR_PHOTO_TOO_SMALL, "%s je príliš malá: fotka musí mať aspoň 640 × 160 pixelov.");
 
         // --- MSG ---
         setValue(NM_L.MSG_EXTENSION_INSTALLED_SUCCESS, "Rozšírenie bolo úspešne načítané.");
@@ -1482,6 +1493,19 @@ public class NomdLocalizationBundleSK extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_OVER_DAY, "%s nad denný limit");
         setValue(NM_L.MSG_DISH_CONFIRMED, "Uložené vo vašich receptoch.");
         setValue(NM_L.MSG_DELETE_CONVERSATION, "Zmazať tento rozhovor? Čo ste v ňom potvrdili, zostane.");
+        setValue(NM_L.MSG_OFF_ACCOUNT_HINT, "S účtom v Open Food Facts im používatelia môžu posielať výrobky zo stránky potraviny. Posiela sa na ich testovací server (world.openfoodfacts.net), ktorý má vlastné účty. Bez používateľského mena sa nič neposiela.");
+        setValue(NM_L.MSG_OFF_PASSWORD_KEPT, "Prázdne: uložené heslo zostane");
+        setValue(NM_L.MSG_OFF_ACCOUNT_SAVED, "Účet je uložený.");
+        setValue(NM_L.MSG_OFF_SEND_ASKING, "Pýtam sa Open Food Facts, čo majú…");
+        setValue(NM_L.MSG_OFF_SEND_NEW, "Testovací server Open Food Facts %s ešte nemá: týmto ho pridáte.");
+        setValue(NM_L.MSG_OFF_SEND_KNOWN, "Testovací server Open Food Facts %s má. Vyplnené je, čo tam chýba; čo sa líši, sa pošle, len keď to vyberiete.");
+        setValue(NM_L.MSG_OFF_THEY_HAVE, "Majú: %s");
+        setValue(NM_L.MSG_OFF_PER_SERVING, "Ich hodnoty sú na porciu, vaše na 100 g sa k nim preto pridať nedajú.");
+        setValue(NM_L.MSG_OFF_NO_VALUES, "Táto potravina nemá hodnoty z obalu. Odhadnuté, skopírované a importované sa neposielajú.");
+        setValue(NM_L.MSG_OFF_PHOTOS_SEND_HINT, "Fotka sa pošle, len keď poviete, čo na nej je. Najprv sa pozrite, či na nej nie sú ruky, bločky alebo vaša kuchyňa.");
+        setValue(NM_L.MSG_OFF_SENDING, "Odosielam…");
+        setValue(NM_L.MSG_OFF_SENT, "Odoslané na testovací server Open Food Facts. Ďakujeme!");
+        setValue(NM_L.MSG_OFF_PHOTOS_REFUSED, "Fotky, ktoré neprijali: %s");
         setValue(NM_L.DESC_USERNAME, "Vaše meno: celé meno vášho účtu, inak prihlasovacie meno.");
         setValue(NM_L.DESC_LANGUAGE, "Jazyk rozhrania, v ktorom sa má odpovedať.");
         setValue(NM_L.DESC_TODAY, "Dnešný dátum.");

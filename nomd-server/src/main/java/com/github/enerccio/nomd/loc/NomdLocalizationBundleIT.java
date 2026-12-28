@@ -557,6 +557,14 @@ public class NomdLocalizationBundleIT extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_OPEN_RECIPE, "Apri la ricetta");
         setValue(NM_L.LABEL_STEPS, "Procedimento");
         setValue(NM_L.LABEL_SHOP_COUNTRY, "Dove fai la spesa?");
+        setValue(NM_L.LABEL_SEND_TO_OFF, "Invia a Open Food Facts…");
+        setValue(NM_L.LABEL_OFF_SEND_USER, "Nome utente su Open Food Facts (server di prova)");
+        setValue(NM_L.LABEL_PACKAGE_LANGUAGE, "Lingua della confezione");
+        setValue(NM_L.LABEL_PACKAGE_SIZE, "Formato della confezione");
+        setValue(NM_L.LABEL_OFF_HAS_VALUE, "Su Open Food Facts");
+        setValue(NM_L.LABEL_YOUR_VALUE, "Il tuo");
+        setValue(NM_L.LABEL_NOT_SENT, "Non inviare");
+        setValue(NM_L.LABEL_OFF_CONFIRM, "Il nome e i valori vengono dalla confezione, le foto sono mie e tutto può essere pubblico: i dati con ODbL, le foto con CC BY-SA, utilizzabili da chiunque.");
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "Disinstallato");
         setValue(NM_L.ENUM_BUNDLE_STATE_INSTALLED, "Installato");
         setValue(NM_L.ENUM_BUNDLE_STATE_RESOLVED, "Risolto");
@@ -988,6 +996,9 @@ public class NomdLocalizationBundleIT extends TextBundleBase<NM_L> {
         setValue(NM_L.ERROR_RECEIPT_NOT_READ, "Non è stato possibile leggere uno scontrino.");
         setValue(NM_L.ERROR_PLANNER_WORKING, "Il pianificatore sta ancora rispondendo.");
         setValue(NM_L.ERROR_NOTHING_TO_CONFIRM, "È la tua ricetta così com'è: non c'è nulla da salvare, solo da pianificare.");
+        setValue(NM_L.ERROR_OFF_LOGIN, "Open Food Facts non ha accettato l'account. Un amministratore lo imposta nell'amministrazione, nei database degli alimenti.");
+        setValue(NM_L.ERROR_OFF_SEND, "Non è stato inviato nulla: %s");
+        setValue(NM_L.ERROR_PHOTO_TOO_SMALL, "%s è troppo piccola: una foto deve avere almeno 640 × 160 pixel.");
 
         // --- MSG ---
         setValue(NM_L.MSG_EXTENSION_INSTALLED_SUCCESS, "Estensione caricata con successo.");
@@ -1482,6 +1493,19 @@ public class NomdLocalizationBundleIT extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_OVER_DAY, "%s oltre il budget del giorno");
         setValue(NM_L.MSG_DISH_CONFIRMED, "Salvata nelle tue ricette.");
         setValue(NM_L.MSG_DELETE_CONVERSATION, "Eliminare questa conversazione? Ciò che hai confermato resta.");
+        setValue(NM_L.MSG_OFF_ACCOUNT_HINT, "Con un account su Open Food Facts, gli utenti possono inviare prodotti dalla pagina dell'alimento. Vanno al loro server di prova (world.openfoodfacts.net), che ha account propri. Senza nome utente non si invia nulla.");
+        setValue(NM_L.MSG_OFF_PASSWORD_KEPT, "Vuoto: resta la password salvata");
+        setValue(NM_L.MSG_OFF_ACCOUNT_SAVED, "L'account è salvato.");
+        setValue(NM_L.MSG_OFF_SEND_ASKING, "Chiedo a Open Food Facts che cosa hanno…");
+        setValue(NM_L.MSG_OFF_SEND_NEW, "Il server di prova di Open Food Facts non ha ancora %s: così lo aggiungi.");
+        setValue(NM_L.MSG_OFF_SEND_KNOWN, "Il server di prova di Open Food Facts ha %s. È compilato ciò che lì manca; ciò che è diverso si invia solo se lo scegli.");
+        setValue(NM_L.MSG_OFF_THEY_HAVE, "Hanno: %s");
+        setValue(NM_L.MSG_OFF_PER_SERVING, "I loro valori sono per porzione, quindi i tuoi per 100 g non si possono aggiungere.");
+        setValue(NM_L.MSG_OFF_NO_VALUES, "Questo alimento non ha valori da una confezione. Quelli stimati, copiati e importati non si inviano.");
+        setValue(NM_L.MSG_OFF_PHOTOS_SEND_HINT, "Una foto parte solo se indichi che cosa mostra. Controlla prima che non si vedano mani, scontrini o la tua cucina.");
+        setValue(NM_L.MSG_OFF_SENDING, "Invio…");
+        setValue(NM_L.MSG_OFF_SENT, "Inviato al server di prova di Open Food Facts. Grazie!");
+        setValue(NM_L.MSG_OFF_PHOTOS_REFUSED, "Foto non accettate: %s");
         setValue(NM_L.DESC_USERNAME, "Il tuo nome: il nome completo del tuo account, altrimenti il nome di accesso.");
         setValue(NM_L.DESC_LANGUAGE, "La lingua dell'interfaccia, quella in cui rispondere.");
         setValue(NM_L.DESC_TODAY, "La data di oggi.");

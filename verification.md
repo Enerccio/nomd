@@ -257,3 +257,4 @@ is unverified, whatever wrote it.
 | `e064e4c` |  | `claude-fable-5-2` | no |
 | `3edb677` |  | `claude-fable-5-2` | no |
 | `c7c83cc` |  | `claude-fable-5-2` | no |
+| `b1deec7` |  | `claude-opus-5-6` | yes (auto) |

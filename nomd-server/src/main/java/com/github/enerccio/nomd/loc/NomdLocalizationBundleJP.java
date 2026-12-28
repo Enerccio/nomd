@@ -557,6 +557,14 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_OPEN_RECIPE, "レシピを開く");
         setValue(NM_L.LABEL_STEPS, "作り方");
         setValue(NM_L.LABEL_SHOP_COUNTRY, "どこで買い物をしますか?");
+        setValue(NM_L.LABEL_SEND_TO_OFF, "Open Food Factsに送信…");
+        setValue(NM_L.LABEL_OFF_SEND_USER, "Open Food Factsのユーザー名（テストサーバー）");
+        setValue(NM_L.LABEL_PACKAGE_LANGUAGE, "パッケージの言語");
+        setValue(NM_L.LABEL_PACKAGE_SIZE, "内容量");
+        setValue(NM_L.LABEL_OFF_HAS_VALUE, "Open Food Factsの値");
+        setValue(NM_L.LABEL_YOUR_VALUE, "あなたの値");
+        setValue(NM_L.LABEL_NOT_SENT, "送信しない");
+        setValue(NM_L.LABEL_OFF_CONFIRM, "名前と値はパッケージのもので、写真は自分で撮ったものです。すべて公開されてかまいません（データはODbL、写真はCC BY-SAで、誰でも利用できます）。");
         setValue(NM_L.ENUM_BUNDLE_STATE_UNINSTALLED, "アンインストール済み");
         setValue(NM_L.ENUM_BUNDLE_STATE_INSTALLED, "インストール済み");
         setValue(NM_L.ENUM_BUNDLE_STATE_RESOLVED, "解決済み");
@@ -988,6 +996,9 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.ERROR_RECEIPT_NOT_READ, "レシートを読み取れませんでした。");
         setValue(NM_L.ERROR_PLANNER_WORKING, "プランナーはまだ回答中です。");
         setValue(NM_L.ERROR_NOTHING_TO_CONFIRM, "これは変更のないご自身のレシピです。保存するものはなく、予定に入れることだけできます。");
+        setValue(NM_L.ERROR_OFF_LOGIN, "Open Food Factsがアカウントを受け付けませんでした。管理者が管理画面の食品データベースで設定します。");
+        setValue(NM_L.ERROR_OFF_SEND, "何も送信されませんでした：%s");
+        setValue(NM_L.ERROR_PHOTO_TOO_SMALL, "%sは小さすぎます。写真は640×160ピクセル以上必要です。");
 
         // --- MSG ---
         setValue(NM_L.MSG_EXTENSION_INSTALLED_SUCCESS, "拡張機能を読み込みました。");
@@ -1482,6 +1493,19 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_OVER_DAY, "一日の予算を%s超過");
         setValue(NM_L.MSG_DISH_CONFIRMED, "レシピに保存しました。");
         setValue(NM_L.MSG_DELETE_CONVERSATION, "この会話を削除しますか?確認した内容は残ります。");
+        setValue(NM_L.MSG_OFF_ACCOUNT_HINT, "Open Food Factsのアカウントがあれば、利用者は食品のページから商品を送信できます。送信先は専用のアカウントを持つテストサーバー（world.openfoodfacts.net）です。ユーザー名がなければ何も送信されません。");
+        setValue(NM_L.MSG_OFF_PASSWORD_KEPT, "空欄：保存済みのパスワードのまま");
+        setValue(NM_L.MSG_OFF_ACCOUNT_SAVED, "アカウントを保存しました。");
+        setValue(NM_L.MSG_OFF_SEND_ASKING, "Open Food Factsの内容を確認しています…");
+        setValue(NM_L.MSG_OFF_SEND_NEW, "Open Food Factsのテストサーバーに%sはまだありません。これで追加されます。");
+        setValue(NM_L.MSG_OFF_SEND_KNOWN, "Open Food Factsのテストサーバーに%sがあります。不足している項目だけ入力済みです。異なる値は選んだ場合だけ送信されます。");
+        setValue(NM_L.MSG_OFF_THEY_HAVE, "登録内容：%s");
+        setValue(NM_L.MSG_OFF_PER_SERVING, "登録されている値は1食分あたりのため、100 gあたりの値は追加できません。");
+        setValue(NM_L.MSG_OFF_NO_VALUES, "この食品にはパッケージの値がありません。推定、コピー、取り込みの値は送信されません。");
+        setValue(NM_L.MSG_OFF_PHOTOS_SEND_HINT, "写真は、何が写っているかを選んだものだけ送信されます。手、レシート、台所が写っていないか先に確認してください。");
+        setValue(NM_L.MSG_OFF_SENDING, "送信しています…");
+        setValue(NM_L.MSG_OFF_SENT, "Open Food Factsのテストサーバーに送信しました。ありがとうございます！");
+        setValue(NM_L.MSG_OFF_PHOTOS_REFUSED, "受け付けられなかった写真：%s");
         setValue(NM_L.DESC_USERNAME, "あなたの名前：アカウントの氏名。ない場合はログイン名。");
         setValue(NM_L.DESC_LANGUAGE, "インターフェースの言語。回答に使う言語です。");
         setValue(NM_L.DESC_TODAY, "今日の日付。");
