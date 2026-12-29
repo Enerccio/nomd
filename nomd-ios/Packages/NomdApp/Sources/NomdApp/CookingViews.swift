@@ -51,7 +51,7 @@ private struct IngredientLine: View {
 
     @ViewBuilder private var have: some View {
         switch line.have {
-        case .have: Label("At home", systemImage: "checkmark.circle").foregroundStyle(.secondary)
+        case .have: Text("At home").foregroundStyle(.secondary)
         case .partly:
             if let available = line.available, let needed = line.needed {
                 Text("\(StockText.measure(available, unit: line.unit)) of \(StockText.measure(needed, unit: line.unit)) at home")
@@ -86,6 +86,8 @@ struct ShareFields: View {
                 .accessibilityLabel(Text(verbatim: StockText.share(value, portion: nil)))
             }
         }
+        // the separator under the whole row, not from the first button's text on
+        .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
     }
 }
 
@@ -127,7 +129,7 @@ struct RecipeAtHomeSection: View {
                 ForEach(plan.cookings, id: \.id) { cooking in
                     VStack(alignment: .leading, spacing: 4) {
                         Text(cooking.line).font(.caption).foregroundStyle(.secondary)
-                        Button("Undo") { undoing = cooking }.font(.caption).buttonStyle(.borderless)
+                        Button("Undo") { undoing = cooking }.font(.callout).buttonStyle(.borderless).padding(.top, 4)
                     }
                 }
             }
@@ -360,6 +362,7 @@ struct CookedView: View {
                     Toggle(isOn: Binding(get: { draft.remembers(row) }, set: { self.draft?.remember(row, $0) })) {
                         Text("Remember: \(StockText.name(lot)) stands for \(line.name)").font(.callout)
                     }
+                    .padding(.top, 6)
                 }
             }
         }
