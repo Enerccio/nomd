@@ -333,7 +333,7 @@ private struct MatchRow: View {
     var why: String?
     var covers: [RecipeCover] = []
 
-    var body: some View {
+    @ViewBuilder var body: some View {
         NavigationLink { FoodDetailView(id: match.recipe.id) } label: {
             HStack(alignment: .top) {
                 if match.recipe.hasPhoto { ServerPhoto(source: .foodSmall(match.recipe.id), size: 40) }
@@ -347,19 +347,22 @@ private struct MatchRow: View {
                         if !match.missing.isEmpty { Text("Missing: \(names(match.missing))") }
                         ForEach(covers, id: \.self) { cover in
                             cover.line
-                            if cover.guess, let item = cover.item {
-                                remember("Remember it", cover.food, item, atHome: cover.itemFood)
-                            }
-                        }
-                        ForEach((match.missing + match.partly).filter { !($0.maybe ?? []).isEmpty }, id: \.food) { need in
-                            ForEach(need.maybe ?? []) { lot in
-                                remember("\(need.name) – Is it your “\(StockText.name(lot))”?", need.food, lot.id, atHome: nil)
-                            }
                         }
                         if let until = match.until { Text("Uses food that ends \(StockText.day(until))") }
                     }
                     .font(.caption).foregroundStyle(.secondary)
                 }
+            }
+        }
+        // rows of their own: a button inside the link's label is out of VoiceOver's reach
+        ForEach(covers.filter(\.guess), id: \.self) { cover in
+            if let item = cover.item, let name = cover.name {
+                remember("Remember: \(name) stands for \(cover.ingredient)", cover.food, item, atHome: cover.itemFood)
+            }
+        }
+        ForEach((match.missing + match.partly).filter { !($0.maybe ?? []).isEmpty }, id: \.food) { need in
+            ForEach(need.maybe ?? []) { lot in
+                remember("\(need.name) – Is it your “\(StockText.name(lot))”?", need.food, lot.id, atHome: nil)
             }
         }
     }
@@ -382,7 +385,7 @@ private struct MatchRow: View {
                 }
             }
         }
-        .buttonStyle(.bordered).controlSize(.small).disabled(said.contains(food + item))
+        .font(.callout).disabled(said.contains(food + item))
     }
 
     private func names(_ needs: [RecipeNeed]) -> String { needs.map(\.name).joined(separator: ", ") }
