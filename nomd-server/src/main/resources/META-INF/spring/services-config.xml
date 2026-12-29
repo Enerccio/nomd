@@ -340,6 +340,8 @@
     <bean class="com.github.enerccio.nomd.domain.service.impl.RecipeChatServiceImpl">
         <property name="repository" ref="recipeChatRepository" />
     </bean>
+    <!-- the photos of the conversations go to the trash after a month -->
+    <bean class="com.github.enerccio.nomd.domain.service.impl.ChatPhotoExpiry" />
 
     <bean class="com.github.enerccio.nomd.domain.service.impl.FoodDescriptionServiceImpl">
         <property name="repository" ref="foodDescriptionRepository" />

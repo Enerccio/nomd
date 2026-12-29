@@ -159,8 +159,10 @@ again, and the ones that use them in turn.
 **Assistant** (in the header of a recipe of yours) opens a chat beside the recipe. It does not block the page, so you see the recipe
 change while you talk; drag it by its title and resize it where it suits you. It needs a [language model](../language-models.md).
 Each recipe has its own conversation, and it is kept: close the page (or the app on the iPhone) and open the recipe again, and the
-conversation is there to go on with. **Clear** starts it over. Saving the recipe does not end it. Only the words are kept, the photos
-only as a count and a PDF only by its name. A PDF (a restaurant's nutrition table) goes with **Add photos or PDF**: the
+conversation is there to go on with. **Clear** starts it over. Saving the recipe does not end it. The photos you sent
+are kept for 30 days and are shown with the conversation in the web, small, and the assistant sees them again, so you can still ask it to add one to a food. Then they go
+to the [trash](../trash.md), and the conversation keeps only how many there were. Until then the **Resources** tab has them in full, also after
+**Clear**. Of a PDF only the name is kept. A PDF (a restaurant's nutrition table) goes with **Add photos or PDF**: the
 assistant reads its text and makes the item you name, see [Foods from a PDF](custom-foods.md#foods-from-a-pdf). What the assistant changed in the editor is not kept until you save the recipe.
 
 ![The recipe assistant beside a recipe](../../images/recipe-assistant.png)

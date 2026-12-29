@@ -5,6 +5,7 @@ import com.github.enerccio.llm.commons.domain.security.model.User;
 import com.github.enerccio.nomd.domain.model.impl.RecipeChat;
 import com.github.enerccio.nomd.domain.repository.RecipeChatRepository;
 
+import java.util.Date;
 import java.util.List;
 
 public class JpaRecipeChatRepository extends JpaExtendableRepository<RecipeChat> implements RecipeChatRepository {
@@ -41,5 +42,16 @@ public class JpaRecipeChatRepository extends JpaExtendableRepository<RecipeChat>
             hydrate(row);
         }
         return rows;
+    }
+
+    @Override
+    public int trashPhotos(Date before) throws Exception {
+        // the time of the delete, as a delete of the user's sets it; one restored from the trash starts a new period
+        return entityManager.createQuery("UPDATE Resource r SET r.deleted = true, r.modification = :now"
+                        + " WHERE r.deleted = false AND r.clazz = :clazz AND r.modification < :before")
+                .setParameter("now", new Date())
+                .setParameter("clazz", RecipeChat.class.getName())
+                .setParameter("before", before)
+                .executeUpdate();
     }
 }

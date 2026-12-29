@@ -2820,14 +2820,14 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
         if (ai == null) {
             throw new IllegalArgumentException("The recipe assistant needs a model");
         }
-        List<LLMChatMessage> turns = turns(conversation);
+        String key = RecipeChatService.keyOf(recipe);
+        List<LLMChatMessage> turns = withKeptPhotos(ai, key, turns(conversation));
         RecipeToolsImpl tools = new RecipeToolsImpl(recipe, draft, images(turns));
         List<LLMChatMessage> payload = new ArrayList<>();
         payload.add(LLMChatMessage.of(LLMRole.SYSTEM, render(DiaryPrompts.RECIPE, data(setting().dayOf(LocalDateTime.now()), List.of()))
                 + "\n\n" + containersText() + "\n" + DiaryPrompts.INVENTORY_CHANGES));
         // the recipe changes with every turn: it goes with the user's message, and the messages before keep the recipe
         // they were sent with, so that each request starts with the one before and a prompt cache reads it
-        String key = RecipeChatService.keyOf(recipe);
         List<String> recipes = recipesBefore(key, turns);
         recipes.set(turns.size() - 1, tools.recipeText("## The recipe with this message (added by nomd)"));
         List<LLMChatMessage> told = numbered(turns);
@@ -2844,6 +2844,19 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
             log.warn("The recipe assistant's conversation was not kept", e);
         }
         return new RecipeAnswer(text, tools.draft(), tools.photos.created, List.copyOf(changes.proposed));
+    }
+
+    /** The conversation with the photos kept with it, when the model takes images; as it is when they can't be read. */
+    private List<LLMChatMessage> withKeptPhotos(AI ai, String key, List<LLMChatMessage> turns) {
+        if (!ai.isMultimodal()) {
+            return turns;
+        }
+        try {
+            return recipeChatService.withPhotos(key, turns);
+        } catch (Exception e) {
+            log.warn("The photos of the conversation before were not read", e);
+            return turns;
+        }
     }
 
     /** The recipes the messages were sent with before, to change; none when what is kept can't be read. */

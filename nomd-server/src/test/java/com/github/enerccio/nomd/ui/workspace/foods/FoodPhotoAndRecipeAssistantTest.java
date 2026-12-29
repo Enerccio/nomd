@@ -53,6 +53,15 @@ class FoodPhotoAndRecipeAssistantTest extends PlatformUITestBase {
     @Autowired
     private RecipeChatService recipeChatService;
 
+    @Autowired
+    private org.springframework.transaction.PlatformTransactionManager transactions;
+
+    @jakarta.persistence.PersistenceContext
+    private jakarta.persistence.EntityManager entityManager;
+
+    @Autowired
+    private com.github.enerccio.llm.commons.domain.service.ResourceService resourceService;
+
     private static byte[] png() throws Exception {
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         ImageIO.write(new BufferedImage(60, 40, BufferedImage.TYPE_INT_RGB), "png", out);
@@ -323,7 +332,7 @@ class FoodPhotoAndRecipeAssistantTest extends PlatformUITestBase {
         assistant.sendForTest(Map.of("scale.png", png()), "Add this cabbage");
         waitFor(assistant::isWorking);
 
-        // the page is gone, the recipe is opened again: its conversation is there, the photos only as a count
+        // the page is gone, the recipe is opened again: its conversation is there
         FoodItemView again = new FoodItemView(foodService.find(recipe.getId()), () -> { }, f -> { });
         UI.getCurrent().add(again.create());
         RecipeAssistantDialog reopened = again.assistantForTest();
@@ -343,6 +352,75 @@ class FoodPhotoAndRecipeAssistantTest extends PlatformUITestBase {
 
         recipeChatService.clear(recipe.getUuid());
         assertThat(recipeChatService.load(recipe.getUuid())).isEmpty();
+    }
+
+    /** The photos of a conversation come back with it, from the page or a phone, until they go to the trash. */
+    @Test
+    void thePhotosOfAConversationAreKeptAndGoToTheTrashAfterAWhile() throws Exception {
+        login();
+        AI ai = createAI();
+        ai.setMultimodal(true);
+        aiService.save(ai);
+        Food made = new Food();
+        made.setKind(FoodKind.RECIPE);
+        made.setSource(com.github.enerccio.nomd.domain.collections.FoodSources.RECIPE);
+        made.setName(uniqueName("chili"));
+        Food recipe = foodService.save(made);
+        DiaryAssistantService.RecipeDraft draft = new DiaryAssistantService.RecipeDraft(recipe.getName(), List.of(), null,
+                List.of());
+        llm.enqueue(MockLLMResponse.text("Nice beans."), MockLLMResponse.text("Yes."), MockLLMResponse.text("Still."),
+                MockLLMResponse.text("Gone."));
+        LLMChatMessage first = LLMChatMessage.of(LLMRole.USER, "These beans");
+        first.addAttachment(LLMAttachment.of(LLMAttachment.Kind.IMAGE, "image/png", "beans.png", png()));
+        assistantService.recipeTurn(ai, recipe, draft, List.of(first), (n, a) -> { }, () -> false);
+        List<String> images = recipeChatService.load(recipe.getUuid()).getFirst().images();
+        assertThat(images).hasSize(1);
+        assertThat(resourceService.findImage(images.getFirst())).isNotNull();
+
+        // a phone that opens the recipe again sends the words with a note; the photo goes to the model all the same
+        List<LLMChatMessage> again = new java.util.ArrayList<>(List.of(
+                LLMChatMessage.of(LLMRole.USER, "These beans\n\n(photos sent earlier)"),
+                LLMChatMessage.of(LLMRole.ASSISTANT, "Nice beans."), LLMChatMessage.of(LLMRole.USER, "Do you see them?")));
+        assistantService.recipeTurn(ai, recipe, draft, again, (n, a) -> { }, () -> false);
+        assertThat(llm.getCompletionRequests().get(1).getBody().toString()).contains("image_url")
+                .contains("the photo of this message is photo 1.").doesNotContain("sent earlier");
+        assertThat(recipeChatService.load(recipe.getUuid()).getFirst()).satisfies(kept -> {
+            assertThat(kept.images()).isEqualTo(images);
+            assertThat(kept.text()).isEqualTo("These beans");
+            assertThat(kept.photos()).isEqualTo(1);
+        });
+
+        // too young
+        recipeChatService.trashPhotos(java.time.Instant.now().minus(java.time.Duration.ofDays(1)));
+        assertThat(resourceService.findImage(images.getFirst())).isNotNull();
+        assertThat(recipeChatService.trashPhotos(java.time.Instant.now().plusSeconds(60))).isPositive();
+        assertThat(resourceService.findImage(images.getFirst())).isNull();
+        again.add(LLMChatMessage.of(LLMRole.ASSISTANT, "Yes."));
+        again.add(LLMChatMessage.of(LLMRole.USER, "And now?"));
+        assistantService.recipeTurn(ai, recipe, draft, again, (n, a) -> { }, () -> false);
+        assertThat(llm.getCompletionRequests().get(2).getBody().toString()).doesNotContain("image_url");
+        assertThat(recipeChatService.load(recipe.getUuid())).hasSize(6);
+    }
+
+    @Test
+    void anOldConversationAboutAnUnsavedRecipeIsNotTheNextOnes() throws Exception {
+        login();
+        String unsaved = com.github.enerccio.nomd.domain.model.impl.RecipeChat.NEW;
+        recipeChatService.store(unsaved, List.of(LLMChatMessage.of(LLMRole.USER, "An old cake")), "Yes.");
+        Long owner = foodService.save(foodService.find(food("flour", 340).getId())).getOwner().getId();
+        new org.springframework.transaction.support.TransactionTemplate(transactions).executeWithoutResult(status ->
+                entityManager.createQuery("UPDATE RecipeChat c SET c.modification = :old WHERE c.recipeKey = :key"
+                                + " AND c.owner.id = :owner")
+                        .setParameter("old", java.util.Date.from(java.time.Instant.now().minus(java.time.Duration.ofHours(30))))
+                        .setParameter("key", unsaved).setParameter("owner", owner).executeUpdate());
+        Food made = new Food();
+        made.setKind(FoodKind.RECIPE);
+        made.setSource(com.github.enerccio.nomd.domain.collections.FoodSources.RECIPE);
+        made.setName(uniqueName("bread"));
+        Food recipe = foodService.save(made);
+        recipeChatService.adopt(recipe.getUuid());
+        assertThat(recipeChatService.load(recipe.getUuid())).isEmpty();
+        assertThat(recipeChatService.load(unsaved)).isEmpty();
     }
 
     @Test

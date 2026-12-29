@@ -5,6 +5,8 @@ import com.github.enerccio.llm.commons.bound.ThreadCopyRequestAttributes;
 import com.github.enerccio.llm.commons.domain.model.impl.AI;
 import com.github.enerccio.llm.commons.domain.security.model.User;
 import com.github.enerccio.llm.commons.domain.service.InferenceErrors;
+import com.github.enerccio.llm.commons.domain.model.impl.Resource;
+import com.github.enerccio.llm.commons.domain.service.ResourceService;
 import com.github.enerccio.llm.commons.domain.service.inference.LLMAttachment;
 import com.github.enerccio.llm.commons.domain.service.inference.LLMChatMessage;
 import com.github.enerccio.llm.commons.domain.service.inference.LLMRole;
@@ -77,6 +79,8 @@ public class RecipeAssistantDialog extends Dialog {
 
     @Autowired
     private RecipeChatService recipeChatService;
+    @Autowired
+    private ResourceService resourceService;
 
     @Autowired
     private User currentUser;
@@ -167,6 +171,7 @@ public class RecipeAssistantDialog extends Dialog {
                             + "*" + String.format(loc.getLocale(), loc.getValue(NM_L.MSG_RECIPE_PHOTOS_SENT),
                             kept.photos()) + "*"));
                     item.setTime(at);
+                    item.setAttachments(keptPhotos(kept));
                     items.add(item);
                 } else {
                     conversation.add(LLMChatMessage.of(LLMRole.ASSISTANT, said));
@@ -179,6 +184,27 @@ public class RecipeAssistantDialog extends Dialog {
         } catch (Exception e) {
             log.warn("The recipe assistant's conversation was not read", e);
         }
+    }
+
+    /** The photos of a kept message, small; those in the trash are left out. */
+    private List<MessageListItem.Attachment> keptPhotos(RecipeChat.Message kept) throws Exception {
+        List<MessageListItem.Attachment> shown = new ArrayList<>();
+        for (String uuid : kept.images() == null ? List.<String>of() : kept.images()) {
+            Resource image = resourceService.findImage(uuid);
+            if (image != null) {
+                try {
+                    shown.add(thumbnail(image.getOriginalName(), resourceService.getResourceData(image)));
+                } catch (IOException e) {
+                    log.debug("No thumbnail of {}", image.getOriginalName(), e);
+                }
+            }
+        }
+        return shown;
+    }
+
+    private static MessageListItem.Attachment thumbnail(String name, byte[] data) throws IOException {
+        return new MessageListItem.Attachment(name, "data:image/jpeg;base64," + Base64.getEncoder().encodeToString(
+                PhotoLogDialog.scaled(data, THUMBNAIL_SIDE)), "image/jpeg");
     }
 
     private static Instant parse(String at) {
@@ -264,13 +290,23 @@ public class RecipeAssistantDialog extends Dialog {
         for (Documents.Document document : documents.values()) {
             shown.append(shown.isEmpty() ? "" : "\n\n").append('*').append(document.name()).append('*');
         }
+        List<MessageListItem.Attachment> pictures = new ArrayList<>();
+        for (LLMAttachment photo : photos.values()) {
+            try {
+                pictures.add(thumbnail(photo.getName(), photo.getData()));
+            } catch (IOException e) {
+                log.debug("No thumbnail of {}", photo.getName(), e);
+            }
+        }
         photos.clear();
         documents.clear();
         upload.clearFileList();
         showThumbnails();
         conversation.add(message);
         List<MessageListItem> items = new ArrayList<>(messages.getItems());
-        items.add(userItem(shown.toString()));
+        MessageListItem question = userItem(shown.toString());
+        question.setAttachments(pictures);
+        items.add(question);
         MessageListItem answer = assistantItem("*" + loc.getValue(NM_L.MSG_RECIPE_ASSISTANT_WORKING) + "*");
         answer.addClassNames(NomdCssStyles.DIARY_CHAT_PENDING);
         items.add(answer);

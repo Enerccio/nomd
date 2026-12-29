@@ -34,6 +34,8 @@ one too and try again.
 
 - After the administrator's **Cleanup** the objects that no longer have a use are gone for good, with the data that belonged only to
   them, and cannot be restored. Deleted objects that are still used somewhere (a food that a diary entry points at) are kept.
+- Photos sent to the [recipe assistant](foods/recipes.md#the-recipe-assistant) go to the trash by themselves after 30 days. One you restore stays for
+  another 30 days.
 - A supplement stack you un-tick in the diary sends its entries to the trash, and the stack remembers that you skipped it that day, so a stack that
   logs itself does not log again.
 - Foods and recipes can be deleted in the [iPhone app](phone/ios.md#foods) or through the API, not in the web. They are restored here.

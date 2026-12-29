@@ -1082,7 +1082,9 @@ diary (matched as `LLM`) or discards them. Nothing is logged before that.
   The user saves the recipe; nothing is saved by the assistant except the foods it creates.
 - **The conversation is kept** (`RecipeChat`, table `recipe_chats` from V2, `RecipeChatService`): `recipeTurn` stores the
   conversation with the answer under the recipe's uuid (`new` for a recipe not saved yet, one per user, forgotten after 24
-  hours), so closing the page or the app does not lose it. Text only (a photo only as a count), at most 200 messages. The
+  hours), so closing the page or the app does not lose it. At most 200 messages. The photos are kept as resources linked to the
+  conversation for 30 days, then they go to the trash (a daily task), also when the conversation was cleared: a food that got the wrong photo can still be given the right one. The server puts them back into a conversation
+  opened again, so the phones need not send them. The
   web dialog and the iPhone editor show it again when the recipe is opened (`GET /assistant/recipe/chat/{recipe}`) and
   clear it with Clear (`DELETE`); saving a new recipe gives it the conversation held for `new` (the web, `POST /recipes?chat=adopt`
   from the phone). Saving the recipe does not end the conversation. The recipe in the editor is not kept: an unsaved

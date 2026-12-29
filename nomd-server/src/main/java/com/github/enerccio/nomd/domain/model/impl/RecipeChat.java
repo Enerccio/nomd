@@ -15,8 +15,8 @@ import java.util.List;
 /**
  * A conversation about cooking: with the recipe assistant about one recipe, or with the cooking planner, whose key starts
  * with {@link #PLANNER} and which also keeps the dishes it proposed. It is kept
- * so that it survives the page or the app being closed. Text only: the photos are not kept, only how many there were. A
- * recipe that is not saved yet has the key {@link #NEW}.
+ * so that it survives the page or the app being closed. The photos are resources of the user linked to this class, which go to
+ * the trash after a while; the messages have their uuids. A recipe that is not saved yet has the key {@link #NEW}.
  */
 @Entity
 @Table(name = "recipe_chats")
@@ -34,8 +34,13 @@ public class RecipeChat extends ExtendableEntity {
      * @param recipe the recipe (the planner: the day and the dishes) as the model was told it with this message of the user,
      *               {@code null} when it was not: the next turn sends the message with the same text again, so that a model's
      *               prompt cache still holds the conversation; with an answer of the planner the questions it asked
+     * @param images the uuids of the photos' resources in their order (those in the trash too), {@code null} for none
      */
-    public record Message(String role, String text, int photos, String at, String recipe) {
+    public record Message(String role, String text, int photos, String at, String recipe, List<String> images) {
+
+        public Message(String role, String text, int photos, String at, String recipe) {
+            this(role, text, photos, at, recipe, null);
+        }
 
         public Message(String role, String text, int photos, String at) {
             this(role, text, photos, at, null);

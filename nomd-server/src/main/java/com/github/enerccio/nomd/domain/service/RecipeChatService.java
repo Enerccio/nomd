@@ -6,11 +6,12 @@ import com.github.enerccio.nomd.domain.model.impl.Food;
 import com.github.enerccio.nomd.domain.model.impl.RecipeChat;
 import com.github.enerccio.nomd.domain.repository.RecipeChatRepository;
 
+import java.time.Instant;
 import java.util.List;
 
 /**
  * The user's conversations with the recipe assistant, kept per recipe so that closing the page or the app does not lose
- * them. Only text is kept (the photos only as a count), at most {@link #MAX_MESSAGES} messages of a conversation. The
+ * them. The photos are kept for {@link #PHOTO_DAYS} days, then they go to the trash; at most {@link #MAX_MESSAGES} messages of a conversation. The
  * conversation about a recipe that is not saved yet is kept under {@link RecipeChat#NEW} and is forgotten after
  * {@link #NEW_HOURS} hours, so another new recipe does not start in it.
  */
@@ -20,6 +21,12 @@ public interface RecipeChatService extends ExtendableService<RecipeChat, RecipeC
 
     /** How long the conversation about an unsaved recipe is kept. */
     int NEW_HOURS = 24;
+
+    /** How long the photos of a conversation are kept before they go to the trash. */
+    int PHOTO_DAYS = 30;
+
+    /** The most photos {@link #withPhotos} makes a conversation have, as many as the apps may send. */
+    int MAX_PHOTOS = 32;
 
     /** The key of the conversation about the recipe: its uuid, or {@link RecipeChat#NEW} while it has none. */
     static String keyOf(Food recipe) {
@@ -45,7 +52,16 @@ public interface RecipeChatService extends ExtendableService<RecipeChat, RecipeC
      */
     List<String> recipes(String key, List<LLMChatMessage> conversation) throws Exception;
 
-    /** Forgets the conversation about the recipe. */
+    /**
+     * The conversation with the kept photos in the messages that were sent without them (a conversation opened again), the
+     * newest messages first while there are at most {@link #MAX_PHOTOS}. The messages given stay as they are.
+     */
+    List<LLMChatMessage> withPhotos(String key, List<LLMChatMessage> conversation) throws Exception;
+
+    /** Moves the photos of all users' conversations that were kept before the time to the trash; returns how many. */
+    int trashPhotos(Instant before) throws Exception;
+
+    /** Forgets the conversation about the recipe; its photos stay until their time is over. */
     void clear(String key) throws Exception;
 
     /** The user's conversation with the cooking planner. @throws IllegalArgumentException when it is not theirs or gone */

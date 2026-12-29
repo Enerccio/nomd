@@ -77,8 +77,10 @@ entry are the food's own for the amount.
 The recipe assistant's requests are append-only, for prompt caches (Anthropic's, a local server's): the system prompt holds only
 what stays (the instructions, the containers), the recipe follows the user's words (`withRecipe`), and earlier messages are sent
 with the recipe they had then, which `RecipeChatService.recipes` reads from the kept conversation. A page or an app sends the
-conversation without the recipes. A conversation that is not the one kept goes without the earlier ones. A photo is not kept, so a
-recipe opened again starts a new prefix.
+conversation without the recipes. A conversation that is not the one kept goes without the earlier ones. Photos are
+resources linked to `RecipeChat` (`Message.images`): `RecipeChatService.withPhotos` puts them back into the messages of a conversation opened again
+(at most `MAX_PHOTOS`, the newest messages first), whether or not the page or the app sends them, and `ChatPhotoExpiry` moves them to the trash after `PHOTO_DAYS`. `numbered` tells each message
+the numbers of its photos, counted over the whole conversation, which `create_food` and `correct_food` take.
 
 **The inventory in the chats.** The diary's chat, the recipe assistant and MCP have `InventoryTools` (`inventory`, `cookable_recipes`, `shopping_list`) and `InventoryChangeTools` (`inventory_add`, `inventory_take`,
 `inventory_move`, `recipe_cooked`, `shopping_add`, `plan_recipe`), answered by `StockAdvisorService` in short lines. The stock is not in the system prompt, so the prefix stays the same for prompt caches. In a chat a change is a
