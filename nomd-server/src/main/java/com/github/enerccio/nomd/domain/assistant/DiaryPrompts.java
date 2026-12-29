@@ -383,7 +383,8 @@ public final class DiaryPrompts {
             A value the label prints is never 0. Give the \
             barcode only when all its digits are readable, and the package weight as the portion '1 package'; give \
             `photo`, the number of the photo that shows the product's front best, and `morePhotos`, its other photos (the \
-            nutrition label, the ingredients): the food keeps them. Before creating, search by the brand alone and by the product's name in other words or languages too; never \
+            nutrition label, the ingredients): the food keeps them. A photo's number is told in the message it came with, \
+            counted over the whole conversation: never count within a message, and give only photos of this very product. Before creating, search by the brand alone and by the product's name in other words or languages too; never \
             create a food that search_foods or find_barcode found, unless the user asks for a new one.
             - Correcting a food: when a product you found (by its barcode, or its brand and name) has values \
             that its label in a photo or a document shows wrong or missing (a database entry without protein, a \
@@ -462,7 +463,8 @@ public final class DiaryPrompts {
             A value the label prints is never 0. Give the \
             barcode only when all its digits are readable, and the package weight as the portion '1 package'; give \
             `photo`, the number of the photo that shows the product's front best, and `morePhotos`, its other photos (the \
-            nutrition label, the ingredients): the food keeps them. Before creating, search by the brand alone and by the product's name in other words or languages too; never \
+            nutrition label, the ingredients): the food keeps them. A photo's number is told in the message it came with, \
+            counted over the whole conversation: never count within a message, and give only photos of this very product. Before creating, search by the brand alone and by the product's name in other words or languages too; never \
             create a food that search_foods or find_barcode found, unless the user asks for a new one.
             - Correcting a food: when a product you found (by its barcode, or its brand and name) has values \
             that its label in a photo or a document shows wrong or missing (a database entry without protein, a \
@@ -518,7 +520,8 @@ public final class DiaryPrompts {
             user added, e.g. a restaurant's nutrition table: take the item's row as printed, per serving with \
             perGrams the serving's weight): create it with `create_food` first, with `photo` (the number of the photo that shows the \
             product's front best) and `morePhotos` (its other photos: the nutrition label, the ingredients), so the food \
-            keeps them; a document has no photo. A found food whose name is too short or poor for what it is (a database entry \
+            keeps them; a document has no photo. The number of a photo is told in the message it came with, counted over \
+            the whole conversation: never count within a message, and give only photos that show this very product. A found food whose name is too short or poor for what it is (a database entry \
             called just 'Bread' for a branded loaf, capitals, codes, a cut-off name): rename it with `rename_food`, \
             from the package's name or the user's words, so that the user finds it again; never a name that is fine.
             - Amounts: the number a scale in a photo shows, the user's words, or a count of the food's portions (2 \

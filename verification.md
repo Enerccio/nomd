@@ -259,3 +259,4 @@ is unverified, whatever wrote it.
 | `c7c83cc` |  | `claude-fable-5-2` | no |
 | `b1deec7` |  | `claude-opus-5-6` | yes (auto) |
 | `1cd4408` |  | `claude-opus-5-6` | yes (auto) |
+| `a649755` |  | `claude-opus-5-6` | yes (auto) |

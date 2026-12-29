@@ -63,10 +63,11 @@ public interface LabelTools extends FoodLookupTools {
                     + "serving', 2 capsules) and the package ('1 package', its count), never the package's net "
                     + "weight as one unit") List<PortionRequest> portions,
             @JsonPropertyDescription("Which photo shows the product best (its front or package), kept as the food's "
-                    + "photo: 1 for the first photo the user sent, 2 for the second; leave it out when none does")
+                    + "photo: its number, which the message with the photo tells (they are counted over the whole "
+                    + "conversation); leave it out when none does")
             Integer photo,
             @JsonPropertyDescription("The other photos of this same product, kept with the food: its nutrition "
-                    + "label, the ingredients, the back of the package (2 for the second photo the user sent...); "
+                    + "label, the ingredients, the back of the package, by their numbers; "
                     + "never a photo of another product") List<Integer> morePhotos,
             @JsonPropertyDescription("True only when the user explicitly asked to create this food although a food "
                     + "like it exists or the label lacks energy or macronutrients: it is created anyway (with only "
@@ -89,8 +90,7 @@ public interface LabelTools extends FoodLookupTools {
             @JsonPropertyDescription("The barcode digits when the photo shows all of them and the food lacks it")
             String barcode,
             @JsonPropertyDescription("The photos of this product the user sent (its label, the ingredients), kept "
-                    + "with the corrected food: 1 for the first photo, 2 for the second; leave it out when none shows "
-                    + "it") List<Integer> photos) {
+                    + "with the corrected food, by the numbers their messages tell; leave it out when none shows it") List<Integer> photos) {
     }
 
     @LLMFunction(name = "correct_food", description = "Corrects a food that search_foods or find_barcode found "

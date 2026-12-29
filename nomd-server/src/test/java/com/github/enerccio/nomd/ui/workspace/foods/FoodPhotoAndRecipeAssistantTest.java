@@ -120,6 +120,45 @@ class FoodPhotoAndRecipeAssistantTest extends PlatformUITestBase {
         });
     }
 
+    /** Photos are counted over the conversation, so each message tells the numbers of its own. */
+    @Test
+    void aLaterMessagesPhotosAreToldByTheirNumbersAndGoToTheRightFood() throws Exception {
+        login();
+        AI ai = createAI();
+        ai.setMultimodal(true);
+        aiService.save(ai);
+        String name = uniqueName("red beans");
+        Food recipe = new Food();
+        recipe.setKind(FoodKind.RECIPE);
+        FoodItemView view = new FoodItemView(recipe, () -> { }, f -> { });
+        UI.getCurrent().add(view.create());
+        llm.enqueue(MockLLMResponse.text("Nice onions."),
+                MockLLMResponse.toolCall("create_food", "{\"food\": {\"name\": \"" + name + "\", \"photo\": 3, "
+                        + "\"morePhotos\": [2, 9], \"values\": [{\"nutrient\": \"energy\", \"value\": 100}, "
+                        + "{\"nutrient\": \"fat\", \"value\": 1}, {\"nutrient\": \"carbs\", \"value\": 15}, "
+                        + "{\"nutrient\": \"protein\", \"value\": 7}]}}"),
+                MockLLMResponse.text("Created."));
+        RecipeAssistantDialog assistant = view.assistantForTest();
+        assistant.sendForTest(Map.of("onions.png", png()), "Onions first");
+        waitFor(assistant::isWorking);
+        Map<String, byte[]> beans = new java.util.LinkedHashMap<>();
+        beans.put("label.png", png());
+        beans.put("front.png", png());
+        assistant.sendForTest(beans, "Now these beans");
+        waitFor(assistant::isWorking);
+
+        String asked = llm.getCompletionRequests().get(1).getBody().getAsJsonArray("messages").toString();
+        assertThat(asked).contains("the photo of this message is photo 1.")
+                .contains("the photos of this message are, in their order, photos 2 to 3.");
+        assertThat(llm.getCompletionRequests().get(2).getLastMessage().content())
+                .contains("there is no photo 9 in this conversation");
+        Food made = foodService.findAllForUser().stream().filter(food -> name.equals(food.getName())).findFirst()
+                .orElseThrow();
+        assertThat(foodService.photo(made).getOriginalName()).contains("front");
+        // what is kept of the conversation is what the user wrote
+        assertThat(assistant.conversationForTest().getFirst().getContent()).isEqualTo("Onions first");
+    }
+
     @Test
     void theRecipeAssistantChangesTheRecipeInTheEditor() throws Exception {
         login();

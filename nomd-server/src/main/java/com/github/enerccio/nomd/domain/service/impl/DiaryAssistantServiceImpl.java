@@ -1492,7 +1492,7 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
         }
         List<LLMChatMessage> payload = new ArrayList<>();
         payload.add(LLMChatMessage.of(LLMRole.SYSTEM, system));
-        payload.addAll(turns);
+        payload.addAll(numbered(turns));
         PhotoToolsImpl tools = new PhotoToolsImpl(proposal, images(turns));
         String text = converse(ai, payload, inferenceServices.getFunctionRegistry().bind(PhotoTools.class, tools),
                 progress, cancelled);
@@ -1509,7 +1509,7 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
         List<LLMChatMessage> payload = new ArrayList<>();
         payload.add(LLMChatMessage.of(LLMRole.SYSTEM, render(foodPhotoPromptSource(), data(setting().dayOf(LocalDateTime.now()), List.of()))));
         List<LLMChatMessage> turns = turns(conversation);
-        payload.addAll(turns);
+        payload.addAll(numbered(turns));
         PhotoToolsImpl tools = new PhotoToolsImpl(List.of(), images(turns));
         String text = converse(ai, payload, inferenceServices.getFunctionRegistry().bind(LabelTools.class, tools),
                 progress, cancelled);
@@ -2571,6 +2571,31 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
         return images;
     }
 
+    /**
+     * The conversation with the numbers of its photos told in the messages that have them: they are counted over the
+     * whole conversation ({@link #images}), and a model that has to count itself starts again with each message. A
+     * message's numbers never change later, so a prompt cache still reads it. The messages themselves stay as they are.
+     */
+    private static List<LLMChatMessage> numbered(List<LLMChatMessage> conversation) {
+        List<LLMChatMessage> told = new ArrayList<>();
+        int before = 0;
+        for (LLMChatMessage message : conversation) {
+            int count = images(List.of(message)).size();
+            if (count == 0) {
+                told.add(message);
+                continue;
+            }
+            LLMChatMessage copy = message.copy();
+            copy.setContent((message.getContent() == null ? "" : message.getContent()) + "\n\n" + (count == 1
+                    ? "(Added by nomd: the photo of this message is photo " + (before + 1) + ".)"
+                    : "(Added by nomd: the photos of this message are, in their order, photos " + (before + 1) + " to "
+                            + (before + count) + ".)"));
+            told.add(copy);
+            before += count;
+        }
+        return told;
+    }
+
     // --- the missing values of foods ---
 
     @Override
@@ -2805,8 +2830,9 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
         String key = RecipeChatService.keyOf(recipe);
         List<String> recipes = recipesBefore(key, turns);
         recipes.set(turns.size() - 1, tools.recipeText("## The recipe with this message (added by nomd)"));
-        for (int i = 0; i < turns.size(); i++) {
-            payload.add(withRecipe(turns.get(i), recipes.get(i)));
+        List<LLMChatMessage> told = numbered(turns);
+        for (int i = 0; i < told.size(); i++) {
+            payload.add(withRecipe(told.get(i), recipes.get(i)));
         }
         InventoryChanges changes = new InventoryChanges(false);
         String text = converse(ai, payload, inferenceServices.getFunctionRegistry().bind(RecipeTools.class, tools)
@@ -3764,7 +3790,9 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
                 Food saved = createFromLabel(food);
                 saved = withPhotos(saved, food.photo(), food.morePhotos(), images);
                 created.add(saved);
-                continuation.complete(createdText(saved));
+                List<Integer> named = new ArrayList<>(food.morePhotos() == null ? List.of() : food.morePhotos());
+                named.addFirst(food.photo());
+                continuation.complete(createdText(saved) + missingPhotos(named, images));
             } catch (IllegalArgumentException e) {
                 continuation.complete("Nothing was created: " + e.getMessage());
             } catch (Exception e) {
@@ -3784,7 +3812,8 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
                     created.removeIf(food -> Objects.equals(food.getId(), done.food().getId()));
                     created.add(done.food());
                 }
-                continuation.complete(done.text());
+                continuation.complete(done.text() + (kept == null || kept.isShared() ? ""
+                        : missingPhotos(correction.photos(), images)));
             } catch (IllegalArgumentException e) {
                 continuation.complete("Nothing was changed: " + e.getMessage());
             } catch (Exception e) {
@@ -3864,6 +3893,15 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
             }
         }
         return food;
+    }
+
+    /** What the model is told about the numbers it gave that are no photo of the conversation; empty when all are. */
+    private static String missingPhotos(List<Integer> numbers, List<LLMAttachment> images) {
+        List<String> missing = numbers == null ? List.of() : numbers.stream()
+                .filter(number -> number != null && (number < 1 || number > images.size()))
+                .distinct().map(String::valueOf).toList();
+        return missing.isEmpty() ? "" : "\nNot kept, there is no photo " + String.join(", ", missing)
+                + " in this conversation.";
     }
 
     /** What get_photo answers: the food's photo goes into the pending ones of the round, the text says so. */
