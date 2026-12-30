@@ -6,7 +6,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.outlined.AutoAwesome
-import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Kitchen
 import androidx.compose.material.icons.outlined.Scale
@@ -60,7 +59,7 @@ fun storageStatus(storage: Storage): String {
 
 /**
  * The storage of the user's recipe on its page: store it, or where it is, since when, how long it keeps and what is left; weigh what is
- * left, gauge the days with the assistant, eaten up or thrown away. Each change is saved at once.
+ * left, gauge the days with the assistant, thrown away (Eaten up is on the recipe's page). Each change is saved at once.
  */
 @Composable
 fun StorageSection(recipe: String, storage: Storage?, onChange: (Storage?) -> Unit) {
@@ -103,7 +102,6 @@ fun StorageSection(recipe: String, storage: Storage?, onChange: (Storage?) -> Un
         storage.keepForNote?.let { TextLine(it, secondary, MaterialTheme.typography.bodySmall) }
         ActionRow(stringResource(R.string.gauge_with_ai), Icons.Outlined.AutoAwesome) { gauging = true }
         ActionRow(stringResource(R.string.weigh_what_is_left), Icons.Outlined.Scale) { weighing = true }
-        AsyncRow(stringResource(R.string.eaten_up), Icons.Outlined.CheckCircle) { close("finished") }
         ActionRow(stringResource(R.string.thrown_away), Icons.Outlined.Delete, destructive = true) { throwing = true }
     }
     if (typing) NumberDialog(stringResource(R.string.keeps_for), stringResource(R.string.days_from_the_day_it_was_made), stringResource(R.string.days), storage.keepForDays?.toDouble(), stringResource(R.string.save), { typing = false }) { days -> change { it.copy(keepForDays = days.roundToInt().coerceIn(0, 730)) } }

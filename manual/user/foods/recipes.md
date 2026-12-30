@@ -19,9 +19,8 @@ description, see [Searching your foods](index.md#searching-your-foods). A click 
 
 **Mass changes** changes many recipes at once. **Eaten up…** opens the fields of Advanced search: search, and the list
 shows the recipes found with whether each is **Eaten up** (*Yes*, *No*, or *Not stored* for a recipe never stored). Check
-it, then **Mark all eaten up** or **Mark all not eaten up**, and confirm. It works as **Eaten up** on a recipe's
-[storage](#storage) does: marking it closes the storage (a recipe never stored gets one, made on its day and closed; a
-thrown-away one counts as eaten up), and unmarking opens the last storage again.
+it, then **Mark all eaten up** or **Mark all not eaten up**, and confirm. It works as the checkbox
+[Eaten up](#eaten-up) on a recipe's page does.
 
 ## A recipe's view
 
@@ -118,6 +117,13 @@ The **Portions** table has the columns **Name**, **Share** and **Grams**. A reci
 Click a row to see the label per that portion. **Default portion** works as for a food: use **Grams** for a recipe that is mostly
 an ingredient of other recipes, and a portion for a dish you eat in portions.
 
+### Eaten up
+
+Tick **Eaten up** at the top of a saved recipe of yours when nothing of it is left. It is saved at once, and the recipe need not be
+stored first. The diary's search then leaves the recipe out like an expired one, and its [storage](#storage), if it has one, is
+closed. Untick it and the recipe is found again and its last storage is open again; a recipe that was never stored is just not stored.
+Storing a recipe again takes the mark off.
+
 ### Storage
 
 A saved recipe of yours has **Storage** under its ingredients: the pot of chili in the fridge, the soup in the freezer. **Store**
@@ -141,7 +147,8 @@ Each time you log the recipe in the diary, what you logged comes off what is lef
   Its answer is guidance from food safety rules for home cooking: food that smells or looks off goes out whatever the date.
 - **Weigh what is left** puts the container on the scale: type what the scale shows (tick **With lid** when the lid is on it), and
   that becomes what is left. Use it when what is left no longer matches what you logged.
-- **Eaten up** and **Thrown away** end the storage. The recipe is then left out of the diary's search like an expired one.
+- **Thrown away** ends the storage, as [Eaten up](#eaten-up) at the top of the page does. The recipe is then left out of the diary's
+  search like an expired one.
 
 You can [log it by weighing what is left](../diary/index.md#weighing-what-is-left) instead of what you took.
 

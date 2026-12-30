@@ -164,6 +164,10 @@
       "$ref": "Storage.schema.json",
       "description": "The user's recipe in storage, when it is stored."
     },
+    "eatenUp": {
+      "type": "boolean",
+      "description": "The user's own recipe: whether it is marked eaten up (the diary's search leaves it out)."
+    },
     "frying": {
       "$ref": "Frying.schema.json",
       "description": "A deep-fried recipe's oil (not among the ingredients)."

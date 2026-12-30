@@ -23,6 +23,7 @@ import kotlinx.serialization.Serializable
  * @property rawWeight A recipe's ingredients together, g.
  * @property finalWeight What a recipe weighs cooked, g.
  * @property storage The user's recipe in storage, when it is stored.
+ * @property eatenUp The user's own recipe: whether it is marked eaten up (the diary's search leaves it out).
  * @property frying A deep-fried recipe's oil (not among the ingredients).
  */
 @Serializable
@@ -65,5 +66,6 @@ public data class Food(
     val rawWeight: Double? = null,
     val finalWeight: Double? = null,
     val storage: Storage? = null,
+    val eatenUp: Boolean? = null,
     val frying: Frying? = null,
 )

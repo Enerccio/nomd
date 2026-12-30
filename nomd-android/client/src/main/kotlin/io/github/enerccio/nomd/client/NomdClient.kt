@@ -475,6 +475,9 @@ class NomdClient(
     /** Eaten up (`finished`) or thrown away (`discarded`). */
     suspend fun closeStorage(recipe: String, status: String): Storage = call("POST", "/foods/" + escaped(recipe) + "/storage/close", StorageClose(status))
 
+    /** Marks the user's recipe eaten up or not, stored or never stored; answers with the recipe. */
+    suspend fun setEatenUp(recipe: String, eaten: Boolean): Food = call("PUT", "/foods/" + escaped(recipe) + "/eaten", EatenInput(eaten))
+
     // ---------------------------------------------------------------- profile, targets, statistics
 
     suspend fun profile(): Profile = get("/profile")

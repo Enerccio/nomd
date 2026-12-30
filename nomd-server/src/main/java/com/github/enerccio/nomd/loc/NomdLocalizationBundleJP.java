@@ -1335,7 +1335,8 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_WEB_TEST_RESULTS, "%d 件 (%d ms)。最初: %s");
         setValue(NM_L.MSG_WEB_TEST_PAGE_OK, "%d 文字 (%d ms): %s");
         setValue(NM_L.MSG_WEB_TEST_FAILED, "失敗: %s");
-        setValue(NM_L.MSG_MASS_EATEN_HINT, "レシピを検索し、一覧を確認してから、すべてを食べ切った・食べ切っていないにします。食べ切ったはレシピの保存と同じ働きです。オンで保存を閉じ (保存したことのないレシピには閉じた保存を作ります)、オフで最後の保存を再び開きます。");
+        setValue(NM_L.MSG_MASS_EATEN_HINT, "レシピを検索し、一覧を確認してから、すべてを食べ切った・食べ切っていないにします。レシピのページの「食べ切った」と同じ働きです。オンで保存を閉じ、オフで最後の保存を再び開きます。");
+        setValue(NM_L.MSG_EATEN_UP_HINT, "すべて食べ切りました。日記の検索にこのレシピは出なくなり、保存は閉じられます。保存したことのないレシピにも付けられます。");
         setValue(NM_L.MSG_CONFIRM_MASS_EATEN, "見つかった %d 件のレシピを食べ切ったにしますか?");
         setValue(NM_L.MSG_CONFIRM_MASS_NOT_EATEN, "見つかった %d 件のレシピを食べ切っていないにしますか?");
         setValue(NM_L.MSG_MASS_CHANGED, "%d 件のレシピを変更しました。");

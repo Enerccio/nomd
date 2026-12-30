@@ -248,6 +248,20 @@ struct FoodDetailView: View {
     @State private var confirmRevert = false
     @State private var confirmDelete = false
 
+    /// Marks the recipe eaten up or not at once; its storage follows.
+    private func mark(_ eaten: Bool) {
+        let before = food?.eatenUp
+        food?.eatenUp = eaten
+        Task {
+            do {
+                food = try await model.api.setEatenUp(food?.id ?? id, eaten)
+            } catch {
+                food?.eatenUp = before
+                model.report(error)
+            }
+        }
+    }
+
     /// What is written about the food, a recipe's steps, and the page a recipe was read from.
     @ViewBuilder private func notes(_ food: Food) -> some View {
         if let notes = food.notes, !notes.isEmpty {
@@ -296,6 +310,9 @@ struct FoodDetailView: View {
                     }
                     MacroLine(energy: food.energy, protein: food.protein, carbs: food.carbs, fat: food.fat)
                     Text(food.perUnit ? "Values per \(food.unitName ?? String(localized: "unit"))" : "Values per 100 g").font(.caption).foregroundStyle(.secondary)
+                    if food.kind == .recipe, food.own, let eaten = food.eatenUp {
+                        Toggle("Eaten up", isOn: Binding(get: { eaten }, set: { mark($0) }))
+                    }
                 }
                 if let ingredients = food.ingredients, !ingredients.isEmpty {
                     Section {
@@ -337,7 +354,11 @@ struct FoodDetailView: View {
                 if food.kind == .recipe && food.own {
                     RecipeAtHomeSection(recipe: food) { await load() }
                     StorageSection(recipe: food.id, storage: Binding(get: { self.food?.storage },
-                                                                      set: { self.food?.storage = $0 }))
+                                                                      set: { stored in
+                        self.food?.storage = stored
+                        // a recipe that is stored is not eaten up
+                        if stored != nil { self.food?.eatenUp = false }
+                    }))
                 }
                 if !food.portions.isEmpty {
                     Section("Portions") {

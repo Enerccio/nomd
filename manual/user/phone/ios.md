@@ -162,8 +162,8 @@ editor, **Back to the original** on that version, **Duplicate** (**Copy as my ow
   and **Change the ingredients** under them opens the recipe's editor.
 - **A recipe's page** (your own) also has **Storage**, as [in the web](../foods/recipes.md#storage): **Store**, then what is left and the
   use-by day, the **Container**, **Kept in**, **Made on** and **Keeps for** (saved as you change them), **Gauge with AI** (the chat
-  opens asking how long it keeps; tell it how it was cooked or that it went into the freezer), **Weigh what is left**, **Eaten up**
-  and **Thrown away**.
+  opens asking how long it keeps; tell it how it was cooked or that it went into the freezer), **Weigh what is left**
+  and **Thrown away**. The switch **Eaten up** at the top of the page marks the recipe [eaten up](../foods/recipes.md#eaten-up), stored or not.
 
 ## Inventory
 

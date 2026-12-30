@@ -1335,7 +1335,8 @@ public class NomdLocalizationBundleES extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_WEB_TEST_RESULTS, "%d resultados en %d ms. Primero: %s");
         setValue(NM_L.MSG_WEB_TEST_PAGE_OK, "%d caracteres en %d ms: %s");
         setValue(NM_L.MSG_WEB_TEST_FAILED, "Error: %s");
-        setValue(NM_L.MSG_MASS_EATEN_HINT, "Busque las recetas, revise la lista y márquelas todas como terminadas o no. Terminado actúa como en la conservación de una receta: sí cierra la conservación (una receta nunca guardada recibe una, cerrada); no vuelve a abrir la última.");
+        setValue(NM_L.MSG_MASS_EATEN_HINT, "Busque las recetas, revise la lista y márquelas todas como terminadas o no, como Terminado en la página de una receta: sí cierra la conservación, no vuelve a abrir la última.");
+        setValue(NM_L.MSG_EATEN_UP_HINT, "Se ha comido todo: la búsqueda del diario omite la receta y su conservación se cierra. También se puede marcar una receta nunca guardada.");
         setValue(NM_L.MSG_CONFIRM_MASS_EATEN, "¿Marcar las %d recetas encontradas como terminadas?");
         setValue(NM_L.MSG_CONFIRM_MASS_NOT_EATEN, "¿Marcar las %d recetas encontradas como no terminadas?");
         setValue(NM_L.MSG_MASS_CHANGED, "%d recetas cambiadas.");

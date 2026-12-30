@@ -31,7 +31,7 @@ extension Storage {
 }
 
 /// The storage of the user's recipe on its page: store it, or where it is, since when, how long it keeps and what is
-/// left; weigh what is left, gauge the days with the assistant, eaten up or thrown away. Each change is saved at once.
+/// left; weigh what is left, gauge the days with the assistant, thrown away (Eaten up is on the recipe's page). Each change is saved at once.
 struct StorageSection: View {
     @Environment(AppModel.self) private var model
     let recipe: String
@@ -72,7 +72,6 @@ struct StorageSection: View {
                 if let note = storage.keepForNote { Text(note).font(.footnote).foregroundStyle(.secondary) }
                 Button { gauging = true } label: { Label("Gauge with AI", systemImage: "sparkles") }
                 Button { weighing = true } label: { Label("Weigh what is left", systemImage: "scalemass") }
-                AsyncButton { await close("finished") } label: { Label("Eaten up", systemImage: "checkmark.circle") }
                 Button(role: .destructive) { confirmThrow = true } label: { Label("Thrown away", systemImage: "trash") }
             } else {
                 AsyncButton {

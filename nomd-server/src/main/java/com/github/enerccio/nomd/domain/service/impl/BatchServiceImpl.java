@@ -422,15 +422,21 @@ public class BatchServiceImpl extends ExtendableServiceImpl<Batch, BatchReposito
                             : current.getCreation() == null ? today
                             : current.getCreation().toInstant().atZone(java.time.ZoneId.systemDefault()).toLocalDate();
                     last = store(current, made.isAfter(today) ? today : made);
+                    last.setOnlyMarked(true);
+                    last = save(last);
                 }
                 close(last, BatchStatus.FINISHED, last.getClosedOn() != null ? last.getClosedOn() : today);
                 changed++;
             } else if (last != null && last.getStatus() == BatchStatus.FINISHED) {
                 Batch reopened = find(last);
+                changed++;
+                if (reopened.isOnlyMarked()) {
+                    delete(reopened, true);
+                    continue;
+                }
                 reopened.setStatus(BatchStatus.OPEN);
                 reopened.setClosedOn(null);
                 save(reopened);
-                changed++;
             }
         }
         return changed;

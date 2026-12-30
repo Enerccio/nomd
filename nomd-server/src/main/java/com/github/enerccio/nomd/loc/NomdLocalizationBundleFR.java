@@ -1335,7 +1335,8 @@ public class NomdLocalizationBundleFR extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_WEB_TEST_RESULTS, "%d résultats en %d ms. Premier : %s");
         setValue(NM_L.MSG_WEB_TEST_PAGE_OK, "%d caractères en %d ms : %s");
         setValue(NM_L.MSG_WEB_TEST_FAILED, "Échec : %s");
-        setValue(NM_L.MSG_MASS_EATEN_HINT, "Cherchez les recettes, vérifiez la liste, puis marquez-les toutes comme mangées ou non. Tout mangé agit comme sur la conservation d'une recette : oui clôt la conservation (une recette jamais conservée en reçoit une, close) ; non rouvre la dernière.");
+        setValue(NM_L.MSG_MASS_EATEN_HINT, "Cherchez les recettes, vérifiez la liste, puis marquez-les toutes comme mangées ou non, comme Tout mangé sur la page d'une recette : oui clôt la conservation, non rouvre la dernière.");
+        setValue(NM_L.MSG_EATEN_UP_HINT, "Tout est mangé : la recherche du journal laisse la recette de côté et sa conservation est close. Une recette jamais conservée peut aussi être marquée.");
         setValue(NM_L.MSG_CONFIRM_MASS_EATEN, "Marquer les %d recettes trouvées comme mangées ?");
         setValue(NM_L.MSG_CONFIRM_MASS_NOT_EATEN, "Marquer les %d recettes trouvées comme non mangées ?");
         setValue(NM_L.MSG_MASS_CHANGED, "%d recettes modifiées.");

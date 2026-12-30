@@ -1488,7 +1488,9 @@ A batch knows when it was cooked, which piece of cookware it is in and how much 
 640 g, 4 days old". Each batch gets a keep-for (default per kind of dish, editable) and a warning before it runs out;
 finishing or throwing away a batch closes it (thrown away is recorded, not logged as eaten). Recipes → Mass changes →
 Eaten up marks many recipes at once, found with the advanced search and previewed first (`BatchService.setEatenUp`: a
-recipe never stored gets a batch closed as eaten up; unmarking opens the last batch again).
+recipe never stored gets a batch closed as eaten up, `Batch.onlyMarked`; unmarking opens the last batch again, and deletes
+one that was only marked). The checkbox **Eaten up** on a recipe's page (web and phone apps, `PUT /foods/{food}/eaten`) does
+the same for one recipe, without storing it first.
 
 ### Nutrient gaps from the user's own food
 

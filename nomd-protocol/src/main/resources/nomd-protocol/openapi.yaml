@@ -2990,6 +2990,28 @@ paths:
           content:
             application/json: {schema: {$ref: "#/components/schemas/Storage"}}
         default: {$ref: "#/components/responses/Error"}
+  /foods/{food}/eaten:
+    put:
+      tags: [Kitchenware]
+      summary: "Marks a recipe of the user's eaten up or not, stored or never stored: on closes its storage, off opens the last one again"
+      security: [{bearer: [write]}]
+      parameters:
+        - name: food
+          in: path
+          required: true
+          schema: {type: string}
+          description: "The recipe (its id)"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/EatenInput"}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: {schema: {$ref: "#/components/schemas/Food"}}
+        default: {$ref: "#/components/responses/Error"}
   /recipes:
     post:
       tags: [Foods]
@@ -4180,6 +4202,8 @@ components:
       $ref: "schemas/StorageAnswer.schema.json"
     StorageClose:
       $ref: "schemas/StorageClose.schema.json"
+    EatenInput:
+      $ref: "schemas/EatenInput.schema.json"
     StorageInput:
       $ref: "schemas/StorageInput.schema.json"
     StoragePlace:

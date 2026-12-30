@@ -18,6 +18,7 @@ import com.github.enerccio.nomd.domain.service.FoodService;
 import com.github.enerccio.nomd.ui.workspace.diary.DiaryEntryDialog;
 import com.github.enerccio.nomd.ui.workspace.parts.KitchenwarePart;
 import com.github.enerccio.nomd.ui.workspace.parts.WeighingDialog;
+import com.github.enerccio.nomd.ui.workspace.foods.FoodItemView;
 import com.vaadin.flow.component.UI;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -106,6 +107,34 @@ class RecipeStorageUITest extends PlatformUITestBase {
         assertThat(logged.getGrams()).isCloseTo(500.0, within(1e-9));
         storage.reload();
         assertThat(storage.statusForTest()).contains("1,000 g left");
+    }
+
+    /** The checkbox on the recipe's page: without storing it first, and what is stored follows it. */
+    @Test
+    void aRecipeIsMarkedEatenUpOnItsPage() throws Exception {
+        login();
+        Food soup = recipe("soup");
+        FoodItemView view = new FoodItemView(soup, () -> { }, f -> { });
+        UI.getCurrent().add(view.create());
+        assertThat(view.eatenUpForTest().getValue()).isFalse();
+        com.github.mvysny.kaributesting.v10.LocatorJ._setValue(view.eatenUpForTest(), true);
+        assertThat(batchService.eatenUpRecipes()).contains(soup.getId());
+        assertThat(view.storageForTest().storageForTest()).isNull();
+        com.github.mvysny.kaributesting.v10.LocatorJ._setValue(view.eatenUpForTest(), false);
+        assertThat(batchService.eatenUpRecipes()).doesNotContain(soup.getId());
+        assertThat(batchService.findByRecipe(soup)).isEmpty();
+
+        // stored: marking closes it, taking the mark off opens it again, storing it anew takes the mark off
+        view.storageForTest().storeForTest();
+        Long stored = view.storageForTest().storageForTest().getId();
+        com.github.mvysny.kaributesting.v10.LocatorJ._setValue(view.eatenUpForTest(), true);
+        assertThat(view.storageForTest().storageForTest()).isNull();
+        com.github.mvysny.kaributesting.v10.LocatorJ._setValue(view.eatenUpForTest(), false);
+        assertThat(view.storageForTest().storageForTest().getId()).isEqualTo(stored);
+        com.github.mvysny.kaributesting.v10.LocatorJ._setValue(view.eatenUpForTest(), true);
+        view.storageForTest().storeForTest();
+        assertThat(view.eatenUpForTest().getValue()).isFalse();
+        assertThat(view.isDirty()).isFalse();
     }
 
     @Test

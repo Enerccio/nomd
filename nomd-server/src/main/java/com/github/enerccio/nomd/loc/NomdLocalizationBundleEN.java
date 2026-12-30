@@ -1334,7 +1334,8 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_WEB_TEST_RESULTS, "%d results in %d ms. First: %s");
         setValue(NM_L.MSG_WEB_TEST_PAGE_OK, "%d characters in %d ms: %s");
         setValue(NM_L.MSG_WEB_TEST_FAILED, "Failed: %s");
-        setValue(NM_L.MSG_MASS_EATEN_HINT, "Search for the recipes, check the list, then mark all of them eaten up or not. Eaten up works as on a recipe's storage: on closes the storage (a recipe never stored gets one, closed); off opens the last one again.");
+        setValue(NM_L.MSG_MASS_EATEN_HINT, "Search for the recipes, check the list, then mark all of them eaten up or not, as Eaten up on a recipe's page does: on closes its storage, off opens the last one again.");
+        setValue(NM_L.MSG_EATEN_UP_HINT, "All of it is eaten: the diary's search leaves the recipe out, and its storage is closed. A recipe that was never stored can be marked too.");
         setValue(NM_L.MSG_CONFIRM_MASS_EATEN, "Mark the %d recipes found eaten up?");
         setValue(NM_L.MSG_CONFIRM_MASS_NOT_EATEN, "Mark the %d recipes found not eaten up?");
         setValue(NM_L.MSG_MASS_CHANGED, "%d recipes changed.");

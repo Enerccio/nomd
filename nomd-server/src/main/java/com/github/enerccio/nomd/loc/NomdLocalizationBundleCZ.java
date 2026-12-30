@@ -1335,7 +1335,8 @@ public class NomdLocalizationBundleCZ extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_WEB_TEST_RESULTS, "%d výsledků za %d ms. První: %s");
         setValue(NM_L.MSG_WEB_TEST_PAGE_OK, "%d znaků za %d ms: %s");
         setValue(NM_L.MSG_WEB_TEST_FAILED, "Selhalo: %s");
-        setValue(NM_L.MSG_MASS_EATEN_HINT, "Vyhledejte recepty, zkontrolujte seznam a pak je všechny označte jako snědené, nebo ne. Snědeno funguje jako u uložení receptu: zapnuto uložení uzavře (recept, který nikdy nebyl uložen, dostane uzavřené); vypnuto znovu otevře poslední.");
+        setValue(NM_L.MSG_MASS_EATEN_HINT, "Vyhledejte recepty, zkontrolujte seznam a pak je všechny označte jako snědené, nebo ne, stejně jako Snědeno na stránce receptu: zapnuto uzavře uložení, vypnuto znovu otevře poslední.");
+        setValue(NM_L.MSG_EATEN_UP_HINT, "Všechno je snědené: hledání v deníku recept vynechá a jeho uložení se uzavře. Označit lze i recept, který nikdy nebyl uložen.");
         setValue(NM_L.MSG_CONFIRM_MASS_EATEN, "Označit %d nalezených receptů jako snědené?");
         setValue(NM_L.MSG_CONFIRM_MASS_NOT_EATEN, "Označit %d nalezených receptů jako nesnědené?");
         setValue(NM_L.MSG_MASS_CHANGED, "Změněno receptů: %d.");

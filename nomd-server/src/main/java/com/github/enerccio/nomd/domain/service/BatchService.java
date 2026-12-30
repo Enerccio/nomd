@@ -111,10 +111,10 @@ public interface BatchService extends ExtendableService<Batch, BatchRepository> 
     java.util.Map<Long, Boolean> eatenUp(java.util.Collection<Food> recipes) throws Exception;
 
     /**
-     * Marks the recipes eaten up or not, as the storage's Eaten up does. On: an open storage is closed as eaten up
+     * Marks the recipes eaten up or not. On: an open storage is closed as eaten up
      * today, a thrown-away one counts as eaten up instead, and a recipe never stored gets a storage made on its day,
-     * closed as eaten up. Off: an eaten-up recipe's last storage is opened again; one never stored or thrown away is
-     * left. Only the user's own recipes.
+     * closed as eaten up. Off: an eaten-up recipe's last storage is opened again, one that was only marked is not stored
+     * again; one never stored or thrown away is left. Only the user's own recipes.
      *
      * @return how many recipes changed
      */

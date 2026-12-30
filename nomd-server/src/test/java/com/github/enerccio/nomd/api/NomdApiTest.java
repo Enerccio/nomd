@@ -796,6 +796,14 @@ class NomdApiTest extends NomdTestBase {
         JsonObject closed = ok("POST", "/foods/" + id + "/storage/close", "{\"status\": \"discarded\"}").object();
         assertThat(closed.get("status").getAsString()).isEqualTo("discarded");
         assertThat(call("POST", "/foods/" + id + "/storage/weigh", "{\"scale\": 900}").status()).isEqualTo(404);
+
+        // eaten up, whether stored or not
+        assertThat(ok("GET", "/foods/" + id, null).object().get("eatenUp").getAsBoolean()).isFalse();
+        JsonObject eaten = ok("PUT", "/foods/" + id + "/eaten", "{\"eaten\": true}").object();
+        assertThat(eaten.get("eatenUp").getAsBoolean()).isTrue();
+        assertThat(eaten.has("storage")).isFalse();
+        assertThat(ok("PUT", "/foods/" + id + "/eaten", "{\"eaten\": false}").object().has("storage")).isTrue();
+        assertThat(call("PUT", "/foods/" + id + "/eaten", "{}").status()).isEqualTo(400);
     }
 
     @Test

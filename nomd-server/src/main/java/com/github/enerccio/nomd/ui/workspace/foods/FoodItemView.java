@@ -25,6 +25,7 @@ import com.github.enerccio.nomd.domain.label.NutritionCheck;
 import com.github.enerccio.nomd.domain.model.Portion;
 import com.github.enerccio.nomd.domain.model.impl.Food;
 import com.github.enerccio.nomd.domain.model.impl.settings.UserSetting;
+import com.github.enerccio.nomd.domain.service.BatchService;
 import com.github.enerccio.nomd.domain.service.FoodEditService;
 import com.github.enerccio.nomd.domain.service.OffSendService;
 import com.github.enerccio.nomd.domain.service.OwnNutrientService;
@@ -50,6 +51,7 @@ import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.contextmenu.ContextMenu;
 import com.vaadin.flow.component.button.ButtonVariant;
+import com.vaadin.flow.component.checkbox.Checkbox;
 import com.vaadin.flow.component.combobox.ComboBox;
 import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.html.Div;
@@ -90,6 +92,8 @@ public class FoodItemView {
     /** The default portion's item that follows the user's setting. */
     static final String DEFAULT = "";
 
+    @Autowired
+    private BatchService batchService;
     @Autowired
     private Localization loc;
 
@@ -148,6 +152,8 @@ public class FoodItemView {
     private Button saveButton;
     /** Shown while the food as saved has a product's barcode. */
     private Button sendOffButton;
+    /** A saved recipe of the user's: whether it is eaten up, saved at once. */
+    private Checkbox eatenUp;
     private BarcodeView barcodes;
     private PortionTable portions;
     private Select<String> defaultPortion;
@@ -240,6 +246,7 @@ public class FoodItemView {
             if (editable && food.getId() != null) {
                 // where the cooked recipe is kept, what is left and how long it keeps
                 storage = new RecipeStorage(food).create();
+                storage.setOnChange(this::showEatenUp);
                 atHome = new RecipeAtHome(food, this::leave, storage::reload);
                 root.add(atHome, storage);
             }
@@ -290,6 +297,17 @@ public class FoodItemView {
             log.setTooltipText(loc.getValue(NM_L.MSG_LOG_FOOD_HINT));
             header.add(log);
         }
+        if (editable && food.isRecipe() && food.getId() != null) {
+            eatenUp = new Checkbox(loc.getValue(NM_L.LABEL_EATEN_UP));
+            eatenUp.setTooltipText(loc.getValue(NM_L.MSG_EATEN_UP_HINT));
+            eatenUp.addValueChangeListener(e -> {
+                if (e.isFromClient()) {
+                    markEatenUp(e.getValue());
+                }
+            });
+            header.add(eatenUp);
+            showEatenUp();
+        }
         if (editable && food.isRecipe()) {
             Button assistant = new Button(loc.getValue(NM_L.LABEL_ASSISTANT), VaadinIcon.MAGIC.create(),
                     e -> openAssistant());
@@ -324,6 +342,39 @@ public class FoodItemView {
         }
         addRemoveButtons(header);
         return header;
+    }
+
+    /** Shows whether the recipe is eaten up. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            locals = {@APILocals(name = "e", type = Exception.class)})
+    private void showEatenUp() {
+        try {
+            eatenUp.setValue(Boolean.TRUE.equals(batchService.eatenUp(List.of(food)).get(food.getId())));
+        } catch (Exception e) {
+            UIUtils.internalServerError(loc, e);
+        }
+    }
+
+    /** Marks the recipe eaten up or not; its storage follows. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "eaten", type = boolean.class)},
+            locals = {@APILocals(name = "e", type = Exception.class)})
+    private void markEatenUp(boolean eaten) {
+        try {
+            batchService.setEatenUp(List.of(food), eaten);
+            storage.reload();
+        } catch (Exception e) {
+            UIUtils.internalServerError(loc, e);
+        }
+    }
+
+    /** For tests: the checkbox Eaten up, {@code null} for none. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = Checkbox.class))
+    public Checkbox eatenUpForTest() {
+        return eatenUp;
     }
 
     /** The user's own food gets Merge into… (not a recipe) and Delete. */
@@ -1186,6 +1237,7 @@ public class FoodItemView {
         header = fresh;
         if (ingredients != null && editable && storage == null) {
             storage = new RecipeStorage(food).create();
+            storage.setOnChange(this::showEatenUp);
             atHome = new RecipeAtHome(food, this::leave, storage::reload);
             root.addComponentAtIndex(root.indexOf(ingredients) + 1, atHome);
             root.addComponentAtIndex(root.indexOf(atHome) + 1, storage);

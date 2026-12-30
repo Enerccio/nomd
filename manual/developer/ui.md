@@ -66,7 +66,8 @@ rings (`MacroRings`, built on `RingChart`), the nutrition label (`NutritionLabel
 fields (`LabelEntry`; on a European label the carbohydrates are shown and typed without fiber, `Carbs`), hints from `NutritionCheck`, a note and the other nutrients (`NutrientDetails`). A recipe adds
 `RecipeIngredients`, a tree table whose rows can be opened into the ingredients' own ingredients, and, for a saved recipe
 of the user's, `RecipeStorage` (store it, its container, place, made-on day and keep-for days saved at once, what is left,
-weighing it, Eaten up and Thrown away; `StorageGaugeDialog` gauges the days with the language model). The values of a recipe are read
+weighing it, Thrown away; `StorageGaugeDialog` gauges the days with the language model). The header's checkbox Eaten up goes
+through `BatchService.setEatenUp`, and the storage follows it. The values of a recipe are read
 only and computed as it is edited (`FoodService.computeValues`). Saving goes through `FoodEditService`; before it the user is told
 how many diary entries change. Leaving with unsaved changes asks.
 

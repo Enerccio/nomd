@@ -194,6 +194,10 @@ public class ApiViews {
             json.add("ingredients", ingredients);
             ApiJson.put(json, "rawWeight", food.getRawWeight());
             ApiJson.put(json, "finalWeight", food.getCookedWeight());
+            if (!food.isShared() && food.getId() != null) {
+                json.addProperty("eatenUp",
+                        Boolean.TRUE.equals(batchService.eatenUp(java.util.List.of(food)).get(food.getId())));
+            }
         }
         return json;
     }

@@ -1335,7 +1335,8 @@ public class NomdLocalizationBundleDE extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_WEB_TEST_RESULTS, "%d Ergebnisse in %d ms. Erstes: %s");
         setValue(NM_L.MSG_WEB_TEST_PAGE_OK, "%d Zeichen in %d ms: %s");
         setValue(NM_L.MSG_WEB_TEST_FAILED, "Fehlgeschlagen: %s");
-        setValue(NM_L.MSG_MASS_EATEN_HINT, "Suchen Sie die Rezepte, prüfen Sie die Liste und markieren Sie dann alle als aufgegessen oder nicht. Aufgegessen wirkt wie bei der Lagerung eines Rezepts: an schließt die Lagerung (ein nie gelagertes Rezept bekommt eine, geschlossen); aus öffnet die letzte wieder.");
+        setValue(NM_L.MSG_MASS_EATEN_HINT, "Suchen Sie die Rezepte, prüfen Sie die Liste und markieren Sie dann alle als aufgegessen oder nicht, wie Aufgegessen auf der Seite eines Rezepts: an schließt die Lagerung, aus öffnet die letzte wieder.");
+        setValue(NM_L.MSG_EATEN_UP_HINT, "Alles ist aufgegessen: Die Suche des Tagebuchs lässt das Rezept aus, und seine Lagerung wird geschlossen. Auch ein nie gelagertes Rezept lässt sich markieren.");
         setValue(NM_L.MSG_CONFIRM_MASS_EATEN, "Die %d gefundenen Rezepte als aufgegessen markieren?");
         setValue(NM_L.MSG_CONFIRM_MASS_NOT_EATEN, "Die %d gefundenen Rezepte als nicht aufgegessen markieren?");
         setValue(NM_L.MSG_MASS_CHANGED, "%d Rezepte geändert.");

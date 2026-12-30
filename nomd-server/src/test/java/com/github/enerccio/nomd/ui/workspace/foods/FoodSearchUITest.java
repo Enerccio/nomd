@@ -98,7 +98,10 @@ class FoodSearchUITest extends PlatformUITestBase {
         assertThat(batchService.storage(other)).isNotNull();
 
         dialog.changeForTest(false);
-        for (Food recipe : List.of(never, stored, eaten)) {
+        // the one that was only marked is not stored again
+        assertThat(dialog.eatenUpForTest(never)).isNull();
+        assertThat(batchService.storage(never)).isNull();
+        for (Food recipe : List.of(stored, eaten)) {
             assertThat(dialog.eatenUpForTest(recipe)).isFalse();
             assertThat(batchService.storage(recipe)).isNotNull();
         }

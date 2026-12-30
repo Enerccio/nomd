@@ -55,6 +55,11 @@ public class Batch extends ExtendableEntity {
     @Transient
     private Boolean fromCooking;
 
+    /** Whether the recipe was never stored, only marked eaten up: it goes when the mark is taken off. */
+    @ExtendedAttribute
+    @Transient
+    private Boolean onlyMarked;
+
     @ExtendedAttribute
     @Transient
     private StoragePlace place;
@@ -130,6 +135,14 @@ public class Batch extends ExtendableEntity {
 
     public void setFromCooking(boolean fromCooking) {
         this.fromCooking = fromCooking ? true : null;
+    }
+
+    public boolean isOnlyMarked() {
+        return Boolean.TRUE.equals(onlyMarked);
+    }
+
+    public void setOnlyMarked(boolean onlyMarked) {
+        this.onlyMarked = onlyMarked ? true : null;
     }
 
     public StoragePlace getPlace() {

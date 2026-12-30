@@ -54,6 +54,8 @@ public class StorageApi implements NomdApi.Area {
                         + "the piece moveTo it was moved into); nothing is logged", this::weigh)
                 .post("/foods/{food}/storage/close", "A stored recipe eaten up (finished) or thrown away (discarded)",
                         this::close)
+                .put("/foods/{food}/eaten", "Marks a recipe of the user's eaten up or not, stored or never stored: on closes "
+                        + "its storage, off opens the last one again", this::eaten)
                 .list());
         routes.addAll(new Routes("Assistant")
                 .post("/assistant/storage", "A turn of gauging how long a stored recipe keeps: the model's answer and "
@@ -133,6 +135,16 @@ public class StorageApi implements NomdApi.Area {
             throw new IllegalArgumentException("status is finished or discarded");
         }
         return ApiJson.ok(views.storage(batchService.close(batch, status, null)));
+    }
+
+    private ApiResponse eaten(ApiCall call) throws Exception {
+        Food recipe = recipe(call);
+        Boolean eaten = ApiJson.bool(ApiJson.body(call), "eaten");
+        if (eaten == null) {
+            throw new IllegalArgumentException("eaten is missing");
+        }
+        batchService.setEatenUp(List.of(recipe), eaten);
+        return ApiJson.ok(views.food(recipe));
     }
 
     private ApiResponse gauge(ApiCall call) throws Exception {

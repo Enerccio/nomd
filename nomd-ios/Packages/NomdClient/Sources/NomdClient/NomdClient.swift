@@ -606,6 +606,11 @@ public actor NomdClient {
         try await call("POST", "/foods/" + escaped(recipe) + "/storage/close", body: StorageClose(status: status))
     }
 
+    /// Marks the user's recipe eaten up or not, stored or never stored; answers with the recipe.
+    public func setEatenUp(_ recipe: String, _ eaten: Bool) async throws -> Food {
+        try await call("PUT", "/foods/" + escaped(recipe) + "/eaten", body: EatenInput(eaten: eaten))
+    }
+
     // MARK: profile, targets, statistics
 
     public func profile() async throws -> Profile {

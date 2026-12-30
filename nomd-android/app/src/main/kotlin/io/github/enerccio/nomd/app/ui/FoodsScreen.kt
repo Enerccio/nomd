@@ -341,6 +341,15 @@ fun FoodDetailScreen(id: String) {
                 val photos = shown.photos.orEmpty().drop(1)
                 if (photos.isNotEmpty()) PhotoStrip(emptyList(), photos.map { PhotoSource.FoodPhoto(shown.id, it) }) {}
             }
+            // eaten up or not, saved at once; its storage follows
+            if (shown.kind == FoodKind.RECIPE && shown.own) shown.eatenUp?.let { eaten ->
+                Tiles {
+                    ToggleRow(stringResource(R.string.eaten_up), eaten) { on ->
+                        food = shown.copy(eatenUp = on)
+                        model.scope.launch { food = model.load { model.api.setEatenUp(shown.id, on) } ?: shown }
+                    }
+                }
+            }
             val ingredients = shown.ingredients.orEmpty()
             if (ingredients.isNotEmpty()) {
                 Section(stringResource(R.string.ingredients), if (shown.own) stringResource(R.string.a_tap_on_an_ingredient_opens_its_food_change) else null) {
@@ -353,7 +362,7 @@ fun FoodDetailScreen(id: String) {
             }
             if (shown.kind == FoodKind.RECIPE) Notes(shown)   // the steps, where one cooks from them
             if (shown.kind == FoodKind.RECIPE && shown.own) RecipeAtHomeSection(shown, ::load)
-            if (shown.kind == FoodKind.RECIPE && shown.own) StorageSection(shown.id, shown.storage) { food = food?.copy(storage = it) }
+            if (shown.kind == FoodKind.RECIPE && shown.own) StorageSection(shown.id, shown.storage) { food = food?.copy(storage = it, eatenUp = if (it != null) false else food?.eatenUp) }
             if (shown.portions.isNotEmpty()) Section(stringResource(R.string.portions)) {
                 shown.portions.forEach { portion ->
                     val unit = shown.unitName ?: stringResource(R.string.unit)

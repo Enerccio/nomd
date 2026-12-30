@@ -45,7 +45,7 @@ import java.util.Objects;
  * The storage of a saved recipe of the user's, on its page: not stored (a button stores it), or where it is (a
  * container, the fridge or the freezer), the day it was made, how many days it keeps and its use-by day (a warning once
  * it has passed), what is left; weighing what is left, gauging the days with the language model
- * ({@link StorageGaugeDialog}), eaten up or thrown away. Each change is saved at once.
+ * ({@link StorageGaugeDialog}), thrown away (Eaten up is on the recipe's page). Each change is saved at once.
  */
 @Configurable(preConstruction = true)
 @Extendable
@@ -72,9 +72,18 @@ public class RecipeStorage extends Div {
     private final Button store = new Button();
     private Batch storage;
     private boolean loading;
+    private Runnable onChange = () -> { };
 
     public RecipeStorage(Food recipe) {
         this.recipe = recipe;
+    }
+
+    /** Called when the storage was read again: after each change of it. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            parameters = {@APIParameter(name = "onChange", type = Runnable.class)})
+    public void setOnChange(Runnable onChange) {
+        this.onChange = onChange;
     }
 
     @PublicAPI(from = "0.1.0",
@@ -82,7 +91,6 @@ public class RecipeStorage extends Div {
             locals = {@APILocals(name = "title", type = Span.class),
                     @APILocals(name = "gauge", type = Button.class),
                     @APILocals(name = "weigh", type = Button.class),
-                    @APILocals(name = "eaten", type = Button.class),
                     @APILocals(name = "thrown", type = Button.class),
                     @APILocals(name = "header", type = Div.class)})
     public RecipeStorage create() {
@@ -121,11 +129,9 @@ public class RecipeStorage extends Div {
                 e -> new StorageGaugeDialog(recipe, this::reload).open());
         gauge.setTooltipText(loc.getValue(NM_L.MSG_GAUGE_HINT));
         Button weigh = new Button(loc.getValue(NM_L.LABEL_WEIGH_LEFT), VaadinIcon.SCALE.create(), e -> openWeigh());
-        Button eaten = new Button(loc.getValue(NM_L.LABEL_EATEN_UP), e -> close(BatchStatus.FINISHED));
-        eaten.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
         Button thrown = new Button(loc.getValue(NM_L.LABEL_THROWN_AWAY), e -> close(BatchStatus.DISCARDED));
         thrown.addThemeVariants(ButtonVariant.LUMO_TERTIARY, ButtonVariant.LUMO_ERROR);
-        buttons.add(gauge, weigh, eaten, thrown);
+        buttons.add(gauge, weigh, thrown);
         buttons.addClassName(NomdCssStyles.RECIPE_STORAGE_BUTTONS);
 
         Div header = new Div(title, status, store);
@@ -148,6 +154,7 @@ public class RecipeStorage extends Div {
             } finally {
                 loading = false;
             }
+            onChange.run();
         } catch (Exception e) {
             UIUtils.internalServerError(loc, e);
         }

@@ -1335,7 +1335,8 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_WEB_TEST_RESULTS, "결과 %d개, %d ms. 첫 번째: %s");
         setValue(NM_L.MSG_WEB_TEST_PAGE_OK, "%d자, %d ms: %s");
         setValue(NM_L.MSG_WEB_TEST_FAILED, "실패: %s");
-        setValue(NM_L.MSG_MASS_EATEN_HINT, "레시피를 검색하고 목록을 확인한 뒤 모두 다 먹음 또는 아님으로 표시하세요. 다 먹음은 레시피 보관과 같이 동작합니다. 켜면 보관을 닫고 (보관한 적 없는 레시피는 닫힌 보관이 생깁니다), 끄면 마지막 보관을 다시 엽니다.");
+        setValue(NM_L.MSG_MASS_EATEN_HINT, "레시피를 검색하고 목록을 확인한 뒤 모두 다 먹음 또는 아님으로 표시하세요. 레시피 페이지의 다 먹음과 같습니다. 켜면 보관을 닫고, 끄면 마지막 보관을 다시 엽니다.");
+        setValue(NM_L.MSG_EATEN_UP_HINT, "모두 다 먹었습니다. 일기 검색에서 이 레시피가 빠지고 보관이 닫힙니다. 보관한 적 없는 레시피에도 표시할 수 있습니다.");
         setValue(NM_L.MSG_CONFIRM_MASS_EATEN, "찾은 레시피 %d개를 다 먹음으로 표시할까요?");
         setValue(NM_L.MSG_CONFIRM_MASS_NOT_EATEN, "찾은 레시피 %d개를 다 먹지 않음으로 표시할까요?");
         setValue(NM_L.MSG_MASS_CHANGED, "레시피 %d개를 변경했습니다.");
