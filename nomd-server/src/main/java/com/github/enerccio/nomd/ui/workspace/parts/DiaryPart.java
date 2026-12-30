@@ -190,6 +190,10 @@ public class DiaryPart implements WorkspaceComponent {
     private LocalDate cheatBlockedBy;
     /** The cheat meal that concerns the day, {@code null} when none. */
     private DiaryDayService.Cheat dayCheat;
+    /** Marks the day as a holiday, or takes it back. */
+    private Button holidayButton;
+    /** The day's limit, and whether it is a holiday. */
+    private DiaryDayService.DayLimit dayLimit = new DiaryDayService.DayLimit(null, false, false, null);
     /** Moves what the finished day left of its budget to the next day. */
     private Button savingButton;
     /** The calories saved around the day. */
@@ -334,6 +338,8 @@ public class DiaryPart implements WorkspaceComponent {
         countryButton.setAriaLabel(loc.getValue(NM_L.LABEL_DAY_COUNTRY));
         cheatButton = new Button(loc.getValue(NM_L.LABEL_CHEAT_MEAL), VaadinIcon.GIFT.create(), e -> toggleCheat());
         cheatButton.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
+        holidayButton = new Button(loc.getValue(NM_L.LABEL_HOLIDAY), VaadinIcon.SUN_O.create(), e -> toggleHoliday());
+        holidayButton.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
         repayButton = new Button(loc.getValue(NM_L.LABEL_CHEAT_REPAY), VaadinIcon.COIN_PILES.create(),
                 e -> new CheatRepayDialog(day, dayCheat, this::reload).open());
         repayButton.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
@@ -347,7 +353,7 @@ public class DiaryPart implements WorkspaceComponent {
         search.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
         search.setTooltipText(loc.getValue(NM_L.LABEL_SEARCH_DIARY));
         search.setAriaLabel(loc.getValue(NM_L.LABEL_SEARCH_DIARY));
-        Div header = new Div(previous, dayTitle, next, todayButton, spacer, search, cheatButton, repayButton, savingButton, countryButton,
+        Div header = new Div(previous, dayTitle, next, todayButton, spacer, search, holidayButton, cheatButton, repayButton, savingButton, countryButton,
                 finishedBadge,
                 finishButton);
         header.addClassName(NomdCssStyles.DIARY_HEADER);
@@ -567,7 +573,8 @@ public class DiaryPart implements WorkspaceComponent {
         }
         List<DiaryInfoPanel.Share> byCategory = categories.entrySet().stream()
                 .map(c -> new DiaryInfoPanel.Share(c.getKey(), c.getValue())).toList();
-        info.show(new DiaryInfoPanel.DayInfo(burned, profile.limit(), profile.exerciseAddsToBudget(), dayTotals,
+        dayLimit = diaryDayService.limitOn(day, burned, profile);
+        info.show(DiaryInfoPanel.DayInfo.of(burned, dayLimit, dayTotals,
                 byGroup, byCategory, entries.size(), completed, setting, diaryDayService.water(day),
                 waterEstimateService.missingWater(entries), profile.dailyEnergy(), day, dayCheat, saving));
         info.showPlanned(entries);
@@ -622,6 +629,11 @@ public class DiaryPart implements WorkspaceComponent {
         if (!completed) {
             finishButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
         }
+        // a holiday raises the limit to what the user burns: off when it would not
+        holidayButton.setEnabled(!completed && (dayLimit.holiday() || dayLimit.holidayRaises()));
+        holidayButton.setClassName(NomdCssStyles.DIARY_SAVING_ON, dayLimit.holiday());
+        holidayButton.setTooltipText(loc.getValue(dayLimit.holiday() ? NM_L.MSG_HOLIDAY_ON_HINT
+                : dayLimit.holidayRaises() ? NM_L.MSG_HOLIDAY_HINT : NM_L.MSG_HOLIDAY_NO_RAISE));
         // one cheat meal within its days: another near this day keeps it from having one
         cheatButton.setEnabled(!completed && (cheatOn || cheatBlockedBy == null));
         cheatButton.setClassName(NomdCssStyles.DIARY_CHEAT_ON, cheatOn);
@@ -641,6 +653,22 @@ public class DiaryPart implements WorkspaceComponent {
                         cheatBlockedBy.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)
                                 .withLocale(loc.getLocale())))
                 : loc.getValue(NM_L.MSG_CHEAT_HINT));
+    }
+
+    /** Marks the day as a holiday, or takes it back. */
+    @PublicAPI(from = "0.1.0",
+            returns = @APIReturn(type = void.class),
+            locals = {@APILocals(name = "e", type = DiaryEntryService.DayCompletedException.class),
+                    @APILocals(name = "e", type = Exception.class)})
+    private void toggleHoliday() {
+        try {
+            diaryDayService.setHoliday(day, !dayLimit.holiday());
+            load();
+        } catch (DiaryEntryService.DayCompletedException e) {
+            Notification.warning(e.getMessage());
+        } catch (Exception e) {
+            UIUtils.internalServerError(loc, e);
+        }
     }
 
     /** Marks the day as a cheat meal, or takes it back. */

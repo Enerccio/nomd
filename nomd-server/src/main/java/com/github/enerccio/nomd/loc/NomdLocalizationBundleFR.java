@@ -457,6 +457,7 @@ public class NomdLocalizationBundleFR extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_SAVE_AND_EVALUATE, "Enregistrer et évaluer");
         setValue(NM_L.LABEL_SAVE_CALORIES, "Mettre des calories de côté");
         setValue(NM_L.LABEL_SAVE_CALORIES_AMOUNT, "kcal à reporter");
+        setValue(NM_L.LABEL_HOLIDAY, "Vacances");
         setValue(NM_L.LABEL_PANTRY, "Garde-manger");
         setValue(NM_L.LABEL_INVENTORY, "Inventaire");
         setValue(NM_L.LABEL_TO_PUT_AWAY, "À ranger");
@@ -1366,6 +1367,10 @@ public class NomdLocalizationBundleFR extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_SAVE_CALORIES_DIALOG, "Il reste %s kcal du budget. Ce que vous reportez s'ajoute au budget du %s, et ce jour-là ne pourra pas mettre de calories de côté à son tour. 0 annule le report.");
         setValue(NM_L.MSG_CALORIES_SAVED, "%s kcal mises de côté pour le %s.");
         setValue(NM_L.MSG_CALORIES_RECEIVED, "%s kcal mises de côté le %s s'ajoutent au budget de ce jour.");
+        setValue(NM_L.MSG_HOLIDAY_HINT, "Marquer le jour comme vacances : sa limite de calories monte à ce que vous dépensez par jour (TDEE), pour maintenir votre poids.");
+        setValue(NM_L.MSG_HOLIDAY_ON_HINT, "Ce jour est un jour de vacances. Cliquez pour l'annuler.");
+        setValue(NM_L.MSG_HOLIDAY_NO_RAISE, "Les vacances portent la limite de calories à ce que vous dépensez par jour. La vôtre n'est pas en dessous, ou votre dépense n'est pas connue (Paramètres, profil).");
+        setValue(NM_L.MSG_HOLIDAY, "Vacances : %s kcal ajoutées au budget, jusqu'à ce que vous dépensez.");
         setValue(NM_L.MSG_OPENED_ON, "ouvert le %s");
         setValue(NM_L.MSG_FROZEN_ON, "congelé le %s");
         setValue(NM_L.MSG_STOCK_PACKAGES, "%s paq.");

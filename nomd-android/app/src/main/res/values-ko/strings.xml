@@ -8,6 +8,8 @@
     <string name="a_day_on_average_the_minimum_is">하루 평균 %1$s %2$s, 최소치는 %3$s %4$s</string>
     <string name="a_finished_day_cant_be_changed_until_it_is">완료된 하루는 다시 열기 전에는 변경할 수 없습니다.</string>
     <string name="a_group_needs_two_foods_of_the_meal">그룹에는 이 식사의 음식이 두 개 필요합니다.</string>
+    <string name="a_holiday_needs_a_calorie_limit_below">휴가에는 하루 소모량보다 낮은 칼로리 한도가 필요합니다.</string>
+    <string name="a_holiday_the_budget_rises_to_what_you_burn">휴가: 예산이 하루 소모량까지 올라가 체중을 유지합니다.</string>
     <string name="a_key_made_in_the_web_settings_api_keys">웹에서 만든 키: 설정 → API 키.</string>
     <string name="a_newer_version_of_what_you_accepted">수락한 항목의 새 버전</string>
     <string name="a_note_of_the_day">하루 메모</string>
@@ -262,6 +264,9 @@
     <string name="high">상한</string>
     <string name="highest_first">높은 순</string>
     <string name="hiking">하이킹</string>
+    <string name="holiday">휴가</string>
+    <string name="holiday_added_to_the_budget">휴가: 소모량까지 예산에 %1$s를 더했습니다.</string>
+    <string name="holiday_the_budget_stays">휴가: 한도가 소모량보다 낮지 않아 예산은 그대로입니다.</string>
     <string name="how_it_was_cooked_and_kept">조리하고 보관한 방법</string>
     <string name="how_long_does_it_keep">얼마나 보관할 수 있나요?</string>
     <string name="how_long_it_keeps_is_not_set">보관 기간이 설정되지 않음</string>
@@ -608,6 +613,7 @@
     <string name="sync_with_health_connect">헬스 커넥트와 동기화</string>
     <string name="take_a_photo">사진 촬영</string>
     <string name="take_back_the_cheat_meal">치팅밀 취소</string>
+    <string name="take_back_the_holiday">휴가 취소</string>
     <string name="take_from_the_inventory">재고에서 빼기</string>
     <string name="take_off_a_glass">한 잔 빼기</string>
     <string name="take_some">덜어내기</string>

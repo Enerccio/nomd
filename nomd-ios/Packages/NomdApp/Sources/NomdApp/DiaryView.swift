@@ -328,6 +328,15 @@ struct DiaryView: View {
             Text("Notes")
         }
         Section {
+            if !diary.completed, let holiday = diary.holiday {
+                // it raises the limit to what the user burns: off when it would not
+                AsyncButton {
+                    await change { _ = try await model.api.changeDay(diary.day, DayChange(holiday: !holiday.on)) }
+                } label: {
+                    Label(holiday.on ? "Take back the holiday" : "Holiday", systemImage: "beach.umbrella")
+                }
+                .disabled(!holiday.on && (holiday.raise ?? 0) < 0.5)
+            }
             if !diary.completed, let cheat = diary.cheat {
                 // one cheat meal within 7 days: another near this day keeps it from having one
                 AsyncButton {
@@ -396,10 +405,21 @@ struct DiaryView: View {
                 Text("Calories can't be saved two days in a row.")
             } else if diary.completed {
                 Text("A finished day can't be changed until it is reopened.")
-            } else if let cheat = diary.cheat, !cheat.on, let other = cheat.blockedBy {
-                Text("The cheat meal of \(Days.title(other, today: diary.today)) is within 7 days of this day: only one at a time.")
-            } else if diary.cheat?.on == false {
-                Text("A cheat meal: what the day eats over its budget comes off the budgets of the next 7 days.")
+            } else {
+                VStack(alignment: .leading, spacing: 4) {
+                    if let holiday = diary.holiday, !holiday.on {
+                        if (holiday.raise ?? 0) >= 0.5 {
+                            Text("A holiday: the budget rises to what you burn in a day, so you keep your weight.")
+                        } else {
+                            Text("A holiday needs a calorie limit below what you burn in a day.")
+                        }
+                    }
+                    if let cheat = diary.cheat, !cheat.on, let other = cheat.blockedBy {
+                        Text("The cheat meal of \(Days.title(other, today: diary.today)) is within 7 days of this day: only one at a time.")
+                    } else if diary.cheat?.on == false {
+                        Text("A cheat meal: what the day eats over its budget comes off the budgets of the next 7 days.")
+                    }
+                }
             }
         }
     }
@@ -1301,7 +1321,16 @@ struct BudgetView: View {
                 macro("Fat", "fat")
                 macro("Fiber", "fiber")
             }
-            if budget.limit != nil, let cheat = diary.cheat, let day = cheat.day, let until = cheat.until {
+            if let holiday = diary.holiday, holiday.on {
+                Label((holiday.raise ?? 0) >= 0.5
+                      ? "Holiday: \(Format.kcal(holiday.raise)) added to the budget, up to what you burn."
+                      : "Holiday: the limit is not below what you burn, so the budget stays.", systemImage: "beach.umbrella")
+                    .font(.caption).foregroundStyle(.green)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            // on a holiday nothing is paid of the debt that is left
+            if budget.limit != nil, let cheat = diary.cheat, let day = cheat.day, let until = cheat.until,
+               day == diary.day || (cheat.deficit ?? 0) >= 0.5 || (cheat.remaining ?? 0) < 0.5 {
                 VStack(alignment: .leading, spacing: 2) {
                     if day == diary.day {
                         Label("Cheat meal: \(Format.kcal(cheat.over)) over the budget, \(Format.kcal(cheat.perDay)) a day off the next 7 days (until \(Days.title(until, today: diary.today))).",

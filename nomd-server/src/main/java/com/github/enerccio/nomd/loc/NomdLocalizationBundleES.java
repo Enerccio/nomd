@@ -457,6 +457,7 @@ public class NomdLocalizationBundleES extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_SAVE_AND_EVALUATE, "Guardar y evaluar");
         setValue(NM_L.LABEL_SAVE_CALORIES, "Guardar calorías");
         setValue(NM_L.LABEL_SAVE_CALORIES_AMOUNT, "kcal para pasar");
+        setValue(NM_L.LABEL_HOLIDAY, "Vacaciones");
         setValue(NM_L.LABEL_PANTRY, "Despensa");
         setValue(NM_L.LABEL_INVENTORY, "Inventario");
         setValue(NM_L.LABEL_TO_PUT_AWAY, "Por guardar");
@@ -1366,6 +1367,10 @@ public class NomdLocalizationBundleES extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_SAVE_CALORIES_DIALOG, "Quedan %s kcal del presupuesto. Lo que pases se suma al presupuesto del %s, y ese día no podrá guardar calorías. 0 lo deshace.");
         setValue(NM_L.MSG_CALORIES_SAVED, "%s kcal guardadas para el %s.");
         setValue(NM_L.MSG_CALORIES_RECEIVED, "%s kcal guardadas el %s se suman al presupuesto de este día.");
+        setValue(NM_L.MSG_HOLIDAY_HINT, "Marcar el día como vacaciones: su límite de calorías sube a lo que gasta al día (TDEE), para mantener su peso.");
+        setValue(NM_L.MSG_HOLIDAY_ON_HINT, "Este día es de vacaciones. Haga clic para quitarlo.");
+        setValue(NM_L.MSG_HOLIDAY_NO_RAISE, "Las vacaciones suben el límite de calorías a lo que gasta al día. El suyo no está por debajo, o no se sabe cuánto gasta (Ajustes, perfil).");
+        setValue(NM_L.MSG_HOLIDAY, "Vacaciones: %s kcal añadidas al presupuesto, hasta lo que gasta.");
         setValue(NM_L.MSG_OPENED_ON, "abierto el %s");
         setValue(NM_L.MSG_FROZEN_ON, "congelado el %s");
         setValue(NM_L.MSG_STOCK_PACKAGES, "%s paq.");

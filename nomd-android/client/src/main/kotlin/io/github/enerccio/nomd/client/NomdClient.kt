@@ -95,14 +95,14 @@ class NomdClient(
     }
 
     /** A day nothing is known of, in the frame of another: its meals, water goal and budget. */
-    private fun empty(frame: DiaryDay, day: String): DiaryDay = frame.copy(
+    private fun empty(other: DiaryDay, day: String): DiaryDay = other.markHoliday(false).let { frame -> frame.copy(
         day = day, completed = false, note = null, country = null, aiNote = null, opinion = null, entries = emptyList(),
         // left out by a server that does not know of skipping
         skippedMeals = frame.skippedMeals?.let { emptyList() },
         exercises = emptyList(), biometrics = emptyList(), stacks = emptyList(), totals = emptyList(),
         budget = frame.budget.copy(eaten = 0.0, burned = 0.0, left = frame.budget.limit, budget = frame.budget.limit),
         water = frame.water.copy(amount = 0.0, food = null, estimated = null),
-    )
+    ) }
 
     /** Finishes or reopens a day, sets its note or its water. Kept to be sent later without a connection. */
     suspend fun changeDay(day: String, change: DayChange): DiaryDay =

@@ -215,12 +215,16 @@ public class DiaryDayServiceImpl extends ExtendableServiceImpl<DiaryDay, DiaryDa
     /** The cheat meal of the day, with what the user repays on the days after it. */
     private Cheat cheat(LocalDate day) throws Exception {
         java.util.Map<LocalDate, Double> repay = new java.util.HashMap<>();
+        Set<LocalDate> holidays = new HashSet<>();
         for (DiaryDay after : findRows(day.plusDays(1), day.plusDays(Cheat.DAYS))) {
             if (after.getCheatRepay() > 0) {
                 repay.put(after.getDay(), after.getCheatRepay());
             }
+            if (after.isHoliday()) {
+                holidays.add(after.getDay());
+            }
         }
-        return Cheat.of(day, over(day), repay);
+        return Cheat.of(day, over(day), repay, holidays);
     }
 
     @Override
@@ -245,7 +249,7 @@ public class DiaryDayServiceImpl extends ExtendableServiceImpl<DiaryDay, DiaryDa
     @Override
     @CommonTxReadOnly
     public Double budget(LocalDate day, double burned, EnergyProfileService.Profile profile) throws Exception {
-        Double limit = baseBudget(burned, profile);
+        Double limit = limitOn(day, burned, profile).withExercise(burned);
         return limit == null ? null : limit - cheatDeficit(day) + received(day);
     }
 
@@ -341,13 +345,37 @@ public class DiaryDayServiceImpl extends ExtendableServiceImpl<DiaryDay, DiaryDa
     private double over(LocalDate day) throws Exception {
         double eaten = diaryEntryService.totals(day, day).getOrDefault(Nutrient.ENERGY, 0.0);
         double burned = exerciseService.findDays(day, day).stream().mapToDouble(Exercise::getEnergy).sum();
-        Double budget = baseBudget(burned, energyProfileService.profile());
+        Double budget = limitOn(day, burned, energyProfileService.profile()).withExercise(burned);
         return budget == null ? 0 : Math.max(0, eaten - budget - received(day));
     }
 
-    /** The daily limit, plus the exercise when it adds; {@code null} without a limit. */
-    private static Double baseBudget(double burned, EnergyProfileService.Profile profile) {
-        return profile.limit() == null ? null : profile.limit() + (profile.exerciseAddsToBudget() ? burned : 0);
+    @Override
+    @CommonTxReadOnly
+    public DayLimit limitOn(LocalDate day, double burned, EnergyProfileService.Profile profile) throws Exception {
+        DiaryDay row = findDay(day);
+        boolean holiday = row != null && row.isHoliday();
+        DayLimit usual = new DayLimit(profile.limit(), profile.exerciseAddsToBudget(), holiday, null);
+        if (profile.limit() == null || profile.tdee() == null) {
+            return usual;
+        }
+        DayLimit raised = new DayLimit(profile.tdee(), profile.exerciseAddsToTdee(), holiday, null);
+        double raise = Math.max(0, raised.withExercise(burned) - usual.withExercise(burned));
+        DayLimit limit = holiday && raise > 0 ? raised : usual;
+        return new DayLimit(limit.limit(), limit.exerciseAdds(), holiday, raise);
+    }
+
+    @Override
+    @CommonTx
+    public DiaryDay setHoliday(LocalDate day, boolean holiday) throws Exception {
+        DiaryDay row = dayRow(day);
+        if (row.isHoliday() == holiday) {
+            return row;
+        }
+        if (row.isCompleted()) {
+            throw new DiaryEntryService.DayCompletedException(day);
+        }
+        row.setHoliday(holiday);
+        return save(row);
     }
 
     @Override

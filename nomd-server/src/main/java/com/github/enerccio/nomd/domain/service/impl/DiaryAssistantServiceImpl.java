@@ -404,7 +404,8 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
         data.setEaten(!anyPlanned ? kcal(withPlan) : kcal(withPlan - plannedEnergy) + "; planned on top of it, not eaten yet: "
                 + kcal(plannedEnergy) + " (" + kcal(withPlan) + " with the plan)");
         data.setBurned(kcal(burned));
-        data.setBudget(budget == null ? "no limit set" : kcal(budget) + savingText(day));
+        data.setBudget(budget == null ? "no limit set" : kcal(budget) + holidayText(diaryDayService.limitOn(day, burned, profile))
+                + savingText(day));
         data.setLeft(budget == null ? UNKNOWN : !anyPlanned ? kcal(budget - withPlan)
                 : kcal(budget - withPlan) + " after the plan (" + kcal(budget - withPlan + plannedEnergy)
                 + " before it)");
@@ -4394,6 +4395,10 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
             return "no; there is a cheat meal on " + cheat.day() + ", but with no daily limit set it lowers no budget";
         }
         double deficit = cheat.deficit(day);
+        if (deficit < 0.5 && cheat.remaining(day) > 0) {
+            return "no; the cheat meal of " + cheat.day() + " went " + kcal(cheat.over()) + " over its budget, but this "
+                    + "day is a holiday and pays nothing of it";
+        }
         if (deficit < 0.5) {
             return "no; the cheat meal of " + cheat.day() + " (" + kcal(cheat.over()) + " over its budget) is paid off "
                     + "before this day, so this day's budget is not lowered";
@@ -4405,6 +4410,16 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
                 + "day's budget is " + kcal(deficit) + " lower to make up for it" + repaid + " (the budget above counts "
                 + "it already; " + (left < 0.5 ? "this day pays it off" : kcal(left) + " left to pay after this day, "
                 + "until " + cheat.until()) + ")";
+    }
+
+    /** That the day is a holiday, after its budget in the prompts, and what that adds to it; empty when it is none. */
+    private static String holidayText(DiaryDayService.DayLimit limit) {
+        if (!limit.holiday()) {
+            return "";
+        }
+        return limit.holidayRaises() ? " (holiday: the user raised this day's limit by " + kcal(limit.raise())
+                + " to what they burn, their TDEE, to maintain their weight on it)"
+                : " (holiday: the user means to maintain their weight on this day; its limit is not raised)";
     }
 
     /**
@@ -4558,6 +4573,11 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
                 if (deficit > 0) {
                     text.append("; budget ").append(kcal(deficit)).append(" lower for the cheat meal before");
                 }
+            }
+            DiaryDayService.DayLimit limit = diaryDayService.limitOn(day, burned.getOrDefault(day, 0.0), profile);
+            if (limit.holiday()) {
+                text.append("; holiday (maintaining, not losing, is meant").append(limit.holidayRaises()
+                        ? "; budget " + kcal(limit.raise()) + " higher, up to the TDEE)" : ")");
             }
             DiaryDayService.Saving saving = diaryDayService.savingFor(day);
             if (saving.received() >= 0.5) {

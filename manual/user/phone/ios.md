@@ -95,6 +95,8 @@ The diary of a day, as a list. The arrows at the top move a day back and forward
 When the day starts (**Day starts at** in the web's [settings](../settings.md#general)), a diary on today moves on to the new day,
 also when you come back to the app after the night.
 - **Notes**: **Write a note** for the day, **Evaluate the day** (and **Evaluate again**) for the language model's evaluation, **My opinion for the evaluator** to tell it how you see the day (**Save**, or **Save and evaluate**; see [The evaluation](../diary/chat.md#the-evaluation)), **Ask about the diary**, a chat about your diary, and **What should I eat?**, [suggestions from the food at home](../inventory.md#what-should-i-eat). What the chat [proposes to change in the inventory](../inventory.md#telling-the-assistant) stands under its answer, with a switch for each change.
+- **Holiday** (and **Take back the holiday**) marks the day as a [holiday](../diary/index.md#a-holiday): its budget rises to what
+  you burn in a day, and the first block says by how much. It is off when your limit is not below that.
 - **Cheat meal** (and **Take back the cheat meal**) above it marks the day as a [cheat meal](../diary/index.md#a-cheat-meal):
   what it eats over its budget comes off the next 7 days. It is off while another cheat meal is in the way; the line under it
   names that one. On a day that pays for a cheat meal, **Repay early** takes more kcal off the day, as on the

@@ -48388,6 +48388,318 @@
           }
         }
       }
+    },
+    "Take back the holiday" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zrušit dovolenou"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Urlaub zurücknehmen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitar las vacaciones"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annuler les vacances"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annulla la vacanza"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "休暇を取り消す"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "휴가 취소"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zrušiť dovolenku"
+          }
+        }
+      }
+    },
+    "Holiday" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dovolená"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Urlaub"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vacaciones"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vacances"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vacanza"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "休暇"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "휴가"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dovolenka"
+          }
+        }
+      }
+    },
+    "A holiday: the budget rises to what you burn in a day, so you keep your weight." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dovolená: rozpočet se zvýší na to, co za den spálíte, takže si váhu udržíte."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Urlaub: Das Budget steigt auf deinen Tagesverbrauch, sodass du dein Gewicht hältst."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vacaciones: el presupuesto sube a lo que gastas al día, para mantener tu peso."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vacances : le budget monte à ce que vous dépensez par jour, pour garder votre poids."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vacanza: il budget sale a quanto consumi in un giorno, così mantieni il peso."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "休暇: 予算が1日の消費量まで上がり、体重を維持できます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "휴가: 예산이 하루 소모량까지 올라가 체중을 유지합니다."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dovolenka: rozpočet sa zvýši na to, čo za deň spálite, takže si váhu udržíte."
+          }
+        }
+      }
+    },
+    "A holiday needs a calorie limit below what you burn in a day." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dovolená potřebuje kalorický limit nižší, než kolik za den spálíte."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Urlaub braucht ein Kalorienlimit unter deinem Tagesverbrauch."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las vacaciones necesitan un límite de calorías por debajo de lo que gastas al día."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les vacances demandent une limite de calories inférieure à ce que vous dépensez par jour."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una vacanza richiede un limite di calorie inferiore a quanto consumi in un giorno."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "休暇には、1日の消費量より低いカロリー上限が必要です。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "휴가에는 하루 소모량보다 낮은 칼로리 한도가 필요합니다."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dovolenka potrebuje kalorický limit nižší, než koľko za deň spálite."
+          }
+        }
+      }
+    },
+    "Holiday: %@ added to the budget, up to what you burn." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dovolená: k rozpočtu přidáno %@, až do toho, co spálíte."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Urlaub: %@ mehr Budget, bis zu deinem Tagesverbrauch."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vacaciones: %@ añadidas al presupuesto, hasta lo que gastas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vacances : %@ ajoutées au budget, jusqu'à ce que vous dépensez."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vacanza: %@ aggiunte al budget, fino a quanto consumi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "休暇: 消費量まで予算を %@ 増やしました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "휴가: 소모량까지 예산에 %@를 더했습니다."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dovolenka: k rozpočtu pridané %@, až do toho, čo spálite."
+          }
+        }
+      }
+    },
+    "Holiday: the limit is not below what you burn, so the budget stays." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dovolená: limit není nižší, než kolik spálíte, rozpočet se tedy nemění."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Urlaub: Das Limit liegt nicht unter deinem Verbrauch, das Budget bleibt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vacaciones: el límite no está por debajo de lo que gastas, así que el presupuesto no cambia."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vacances : la limite n'est pas inférieure à ce que vous dépensez, le budget ne change pas."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vacanza: il limite non è inferiore a quanto consumi, quindi il budget non cambia."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "休暇: 上限が消費量を下回っていないため、予算は変わりません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "휴가: 한도가 소모량보다 낮지 않아 예산은 그대로입니다."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dovolenka: limit nie je nižší, než koľko spálite, rozpočet sa teda nemení."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

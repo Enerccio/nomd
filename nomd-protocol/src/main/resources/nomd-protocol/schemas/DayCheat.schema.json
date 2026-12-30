@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://enerccio.github.io/nomd/protocol/DayCheat.schema.json",
   "title": "DayCheat",
-  "description": "A day's cheat meal: what the day eats over its budget is its debt, taken off the budgets of the 7 days after it: each pays what is left shared among it and the days still to come, plus what the user repays early on it. Only one cheat meal at a time: a new one waits until the one before is paid off.",
+  "description": "A day's cheat meal: what the day eats over its budget is its debt, taken off the budgets of the 7 days after it: each pays what is left shared among it and the days still to come, plus what the user repays early on it; a holiday among them has no share. Only one cheat meal at a time: a new one waits until the one before is paid off.",
   "type": "object",
   "required": [
     "on"
@@ -28,7 +28,7 @@
     },
     "perDay": {
       "type": "number",
-      "description": "What it takes off each of the 7 days after it when nothing is repaid early, kcal."
+      "description": "What it takes off each of the 7 days after it (but the holidays) when nothing is repaid early, kcal."
     },
     "until": {
       "type": "string",

@@ -95,6 +95,9 @@
     "saving": {
       "$ref": "DaySaving.schema.json"
     },
+    "holiday": {
+      "$ref": "DayHoliday.schema.json"
+    },
     "mealGroups": {
       "type": "array",
       "items": {

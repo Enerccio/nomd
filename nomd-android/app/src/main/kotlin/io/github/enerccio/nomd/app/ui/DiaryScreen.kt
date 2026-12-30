@@ -41,6 +41,7 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Block
 import androidx.compose.material.icons.outlined.CalendarMonth
+import androidx.compose.material.icons.outlined.BeachAccess
 import androidx.compose.material.icons.outlined.CardGiftcard
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.Delete
@@ -792,7 +793,14 @@ private fun DayActions(diary: Diary, day: DiaryDay) {
     val saving = day.saving
     var savingOpen by remember { mutableStateOf(false) }
     val blockedBy = cheat?.blockedBy
-    val footer = when {
+    val holiday = day.holiday
+    val holidayRaises = (holiday?.raise ?: 0.0) >= 0.5
+    val holidayHint = when {
+        day.completed || holiday == null || holiday.on -> null
+        holidayRaises -> stringResource(R.string.a_holiday_the_budget_rises_to_what_you_burn)
+        else -> stringResource(R.string.a_holiday_needs_a_calorie_limit_below)
+    }
+    val hint = when {
         day.beforeStart == true -> stringResource(R.string.before_the_start_of_the_tracking_settings)
         day.completed && saving?.blockedBy != null -> stringResource(R.string.calories_cant_be_saved_two_days_in_a_row)
         day.completed -> stringResource(R.string.a_finished_day_cant_be_changed_until_it_is)
@@ -800,7 +808,12 @@ private fun DayActions(diary: Diary, day: DiaryDay) {
         cheat?.on == false -> stringResource(R.string.a_cheat_meal_what_the_day_eats_over_its)
         else -> null
     }
+    val footer = listOfNotNull(holidayHint, hint).joinToString("\n").ifEmpty { null }
     Section(footer = footer) {
+        // it raises the limit to what the user burns: off when it would not
+        if (!day.completed && holiday != null) AsyncRow(stringResource(if (holiday.on) R.string.take_back_the_holiday else R.string.holiday), Icons.Outlined.BeachAccess, holiday.on || holidayRaises) {
+            diary.changed { api.changeDay(day.day, DayChange(holiday = !holiday.on)) }
+        }
         // one cheat meal within 7 days: another near this day keeps it from having one
         if (!day.completed && cheat != null) AsyncRow(if (cheat.on) stringResource(R.string.take_back_the_cheat_meal) else stringResource(R.string.cheat_meal), Icons.Outlined.CardGiftcard, cheat.on || blockedBy == null) {
             diary.changed { api.changeDay(day.day, DayChange(cheat = !cheat.on)) }

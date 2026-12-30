@@ -1996,7 +1996,7 @@ paths:
         default: {$ref: "#/components/responses/Error"}
     put:
       tags: [Diary]
-      summary: "Finishes or reopens a day, sets its note, its water, its cheat meal, the calories saved for the next day and the meals skipped"
+      summary: "Finishes or reopens a day, sets its note, its water, its cheat meal, whether it is a holiday, the calories saved for the next day and the meals skipped"
       security: [{bearer: [write]}]
       parameters:
         - name: day
@@ -3828,6 +3828,8 @@ components:
       $ref: "schemas/DayChange.schema.json"
     DayCheat:
       $ref: "schemas/DayCheat.schema.json"
+    DayHoliday:
+      $ref: "schemas/DayHoliday.schema.json"
     DaySaving:
       $ref: "schemas/DaySaving.schema.json"
     DayWater:

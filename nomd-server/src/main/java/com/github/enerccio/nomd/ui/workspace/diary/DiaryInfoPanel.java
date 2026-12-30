@@ -75,15 +75,39 @@ public class DiaryInfoPanel extends Div {
      * @param day          the day shown
      * @param cheat        the cheat meal that concerns the day ({@code DiaryDayService.cheatFor}), {@code null} when none
      * @param saving       the calories saved around the day ({@code DiaryDayService.savingFor}), {@code null}: none
+     * @param holiday      what the day's holiday adds to its limit, kcal (the limit counts it), {@code null}: no holiday
      */
     public record DayInfo(double burned, Double limit, boolean exerciseAdds, Map<Nutrient, Double> totals,
                           List<Share> byGroup, List<Share> byCategory, int foods, boolean completed,
                           UserSetting setting, DiaryDayService.Water water, double waterEstimated,
                           Double dailyEnergy, LocalDate day, DiaryDayService.Cheat cheat,
-                          DiaryDayService.Saving saving) {
+                          DiaryDayService.Saving saving, Double holiday) {
 
         public DayInfo {
             saving = saving == null ? DiaryDayService.Saving.NONE : saving;
+        }
+
+        /** A day that is no holiday. */
+        public DayInfo(double burned, Double limit, boolean exerciseAdds, Map<Nutrient, Double> totals,
+                       List<Share> byGroup, List<Share> byCategory, int foods, boolean completed,
+                       UserSetting setting, DiaryDayService.Water water, double waterEstimated,
+                       Double dailyEnergy, LocalDate day, DiaryDayService.Cheat cheat,
+                       DiaryDayService.Saving saving) {
+            this(burned, limit, exerciseAdds, totals, byGroup, byCategory, foods, completed, setting, water,
+                    waterEstimated, dailyEnergy, day, cheat, saving, null);
+        }
+
+        /** The day with its limit, a holiday's too. */
+        public static DayInfo of(double burned, DiaryDayService.DayLimit limit, Map<Nutrient, Double> totals,
+                                 List<Share> byGroup, List<Share> byCategory, int foods, boolean completed,
+                                 UserSetting setting, DiaryDayService.Water water, double waterEstimated,
+                                 Double dailyEnergy, LocalDate day, DiaryDayService.Cheat cheat,
+                                 DiaryDayService.Saving saving) {
+            // a balance against the basal rate would call a holiday's budget a surplus
+            Double energy = limit.holiday() && !setting.isComputeTdee() ? null : dailyEnergy;
+            return new DayInfo(burned, limit.limit(), limit.exerciseAdds(), totals, byGroup, byCategory, foods, completed,
+                    setting, water, waterEstimated, energy, day, cheat, saving,
+                    !limit.holiday() ? null : limit.raise() == null ? 0 : limit.raise());
         }
 
         public double eaten() {
@@ -737,6 +761,7 @@ public class DiaryInfoPanel extends Div {
             locals = {@APILocals(name = "locale", type = Locale.class),
                     @APILocals(name = "heading", type = Span.class),
                     @APILocals(name = "budget", type = Double.class),
+                    @APILocals(name = "holiday", type = Paragraph.class),
                     @APILocals(name = "cheat", type = Paragraph.class)})
     private void showSummary(DayInfo info) {
         Locale locale = loc.getLocale();
@@ -757,6 +782,13 @@ public class DiaryInfoPanel extends Div {
                     NutrientFormat.format((double) Math.round(info.eaten()), locale),
                     NutrientFormat.format((double) Math.round(budget), locale),
                     Math.round(info.eaten() * 100 / budget))));
+        }
+        if (info.holiday() != null) {
+            Paragraph holiday = new Paragraph(info.holiday() < 0.5 ? loc.getValue(NM_L.MSG_HOLIDAY_NO_RAISE)
+                    : String.format(locale, loc.getValue(NM_L.MSG_HOLIDAY),
+                    NutrientFormat.format((double) Math.round(info.holiday()), locale)));
+            holiday.addClassName(NomdCssStyles.DIARY_SAVING_NOTE);
+            summary.add(holiday);
         }
         Paragraph cheat = cheatNote(info);
         if (cheat != null) {
@@ -788,6 +820,9 @@ public class DiaryInfoPanel extends Div {
         DiaryDayService.Cheat cheat = info.cheat();
         if (cheat == null || info.limit() == null) {
             return null;
+        }
+        if (!cheat.day().equals(info.day()) && cheat.deficit(info.day()) < 0.5 && cheat.remaining(info.day()) > 0) {
+            return null;   // a holiday: it pays nothing of the debt that is left
         }
         Locale locale = loc.getLocale();
         DateTimeFormatter dates = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale);

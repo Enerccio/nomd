@@ -14,7 +14,7 @@ the day's totals against your budget.
 
 The page has two columns. On the left, from the top:
 
-1. the **header**: the day, the arrows to the days around it, **Today**, **Cheat meal**, **Save calories** (on a finished day that may), the globe of the day's country and **Finish the day**;
+1. the **header**: the day, the arrows to the days around it, **Today**, **Holiday**, **Cheat meal**, **Save calories** (on a finished day that may), the globe of the day's country and **Finish the day**;
 2. the **table** of the day: measurements, exercise and your meal groups with what you ate;
 3. the **information panel**: energy eaten, burned, the budget and what is left, bars of the energy, the macronutrients and the water, a
    summary, the language model's evaluation, and rings of where the energy came from;
@@ -334,6 +334,22 @@ The summary of the [information panel](#the-information-panel) says it on both d
 [diary assistant](chat.md) and the [reviews](../statistics.md#reviews) are told that you raised it, so they judge the day by it.
 A [cheat meal](#a-cheat-meal) on the raised day takes off the next days only what it eats over the raised budget.
 
+## A holiday
+
+**Holiday** in the header marks the day as one on which you mean to keep your weight instead of losing: its calorie limit rises to
+what you burn in a day (the **TDEE** of your [profile](../settings.md)). With a limit of 1,600 kcal and a TDEE of 2,100 kcal, the
+day has a budget of 2,100 kcal; the targets that come from the budget rise with it. Mark each day of the holiday, also days to come.
+Click the button again to take it back.
+
+- Logged exercise adds to it only when your activity level does not count it already (sedentary or below) and you eat exercise back.
+- A holiday never lowers a budget. When your limit is not below what you burn, or what you burn or your limit is not known, the
+  button is off and its hint says so.
+- A holiday pays nothing for a [cheat meal](#a-cheat-meal) before it: the other days of the seven pay its share.
+- A [finished](#finishing-a-day) day cannot be marked or unmarked.
+
+The summary of the [information panel](#the-information-panel) says how much it adds, and the [diary assistant](chat.md) and the
+[reviews](../statistics.md#reviews) are told, so they judge the day by the raised budget and ask for no deficit on it.
+
 ## Finishing a day
 
 **Finish the day** marks the day as complete: you are saying that everything you ate is in. The header shows a **Finished**
@@ -368,7 +384,7 @@ which are not all of them.
 |---|---|
 | **Eaten** | the energy of all the entries of the day |
 | **Burned** | the energy of the day's exercise |
-| **Budget** | the day's allowance: your daily calorie limit, plus the exercise when your profile says exercise is eaten back, less what a [cheat meal](#a-cheat-meal) of the 7 days before takes off, plus the calories the day before [saved](#saving-calories-for-the-next-day). `–` (hover: **no daily limit**) when you have set no limit |
+| **Budget** | the day's allowance: your daily calorie limit (on a [holiday](#a-holiday) what you burn in a day), plus the exercise when your profile says exercise is eaten back, less what a [cheat meal](#a-cheat-meal) of the 7 days before takes off, plus the calories the day before [saved](#saving-calories-for-the-next-day). `–` (hover: **no daily limit**) when you have set no limit |
 | **Left** | the budget minus what you ate; negative and in a warning colour when you are over |
 | **Deficit** or **Surplus** | only when exercise does not add to your budget: about how much less (or more) you ate than you spent, marked `≈`. What you spent is your daily energy (BMR, or TDEE when it is computed) plus the logged exercise, unless the TDEE's activity level (above *Sedentary*) already counts it. About 7,700 kcal is a kilogram of body fat. Until the day is over it counts the whole day's energy |
 

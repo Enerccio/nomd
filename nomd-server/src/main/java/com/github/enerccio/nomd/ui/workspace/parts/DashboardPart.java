@@ -276,7 +276,7 @@ public class DashboardPart implements WorkspaceComponent {
         }
         EnergyProfileService.Profile profile = energyProfileService.profile();
         List<DiaryEntry> entries = diaryService.findDay(today);
-        info.show(new DiaryInfoPanel.DayInfo(burned, profile.limit(), profile.exerciseAddsToBudget(), totals, List.of(),
+        info.show(DiaryInfoPanel.DayInfo.of(burned, diaryDayService.limitOn(today, burned, profile), totals, List.of(),
                 List.of(), entries.size(), completed, setting, diaryDayService.water(today),
                 waterEstimateService.missingWater(entries), profile.dailyEnergy(), today,
                 diaryDayService.cheatFor(today), diaryDayService.savingFor(today)));

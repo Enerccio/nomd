@@ -213,7 +213,8 @@ object OfflineOverlay {
         }
     }
 
-    private fun apply(day: DiaryDay, edit: DayChange): DiaryDay {
+    private fun apply(before: DiaryDay, edit: DayChange): DiaryDay {
+        val day = edit.holiday?.let(before::markHoliday) ?: before
         var water = day.water
         edit.water?.let { water = water.copy(amount = maxOf(0.0, it)) }
         edit.waterAdd?.let { water = water.copy(amount = maxOf(0.0, water.amount + it)) }
@@ -301,4 +302,14 @@ object OfflineOverlay {
     } catch (_: SerializationException) {
         null
     }
+}
+
+/** Marks the day as a holiday or not, and raises or lowers its budget by what the holiday adds. */
+internal fun DiaryDay.markHoliday(on: Boolean): DiaryDay {
+    val marked = holiday?.takeIf { it.on != on } ?: return this
+    val change = (if (on) 1 else -1) * (marked.raise ?: 0.0)
+    return copy(
+        holiday = marked.copy(on = on),
+        budget = budget.copy(limit = budget.limit?.plus(change), budget = budget.budget?.plus(change), left = budget.left?.plus(change)),
+    )
 }

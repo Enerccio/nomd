@@ -457,6 +457,7 @@ public class NomdLocalizationBundleSK extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_SAVE_AND_EVALUATE, "Uložiť a vyhodnotiť");
         setValue(NM_L.LABEL_SAVE_CALORIES, "Ušetriť kalórie");
         setValue(NM_L.LABEL_SAVE_CALORIES_AMOUNT, "kcal na presunutie");
+        setValue(NM_L.LABEL_HOLIDAY, "Dovolenka");
         setValue(NM_L.LABEL_PANTRY, "Špajza");
         setValue(NM_L.LABEL_INVENTORY, "Zásoby");
         setValue(NM_L.LABEL_TO_PUT_AWAY, "Na uloženie");
@@ -1366,6 +1367,10 @@ public class NomdLocalizationBundleSK extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_SAVE_CALORIES_DIALOG, "Z rozpočtu zostáva %s kcal. Čo presuniete, pripočíta sa k rozpočtu dňa %s a ten deň potom sám nemôže kalórie ušetriť. 0 presun zruší.");
         setValue(NM_L.MSG_CALORIES_SAVED, "%s kcal ušetrených na deň %s.");
         setValue(NM_L.MSG_CALORIES_RECEIVED, "%s kcal ušetrených dňa %s sa pripočítava k rozpočtu tohto dňa.");
+        setValue(NM_L.MSG_HOLIDAY_HINT, "Označiť deň ako dovolenku: jeho kalorický limit sa zvýši na to, čo za deň spálite (TDEE), takže si váhu udržíte.");
+        setValue(NM_L.MSG_HOLIDAY_ON_HINT, "Tento deň je dovolenka. Kliknutím ju zrušíte.");
+        setValue(NM_L.MSG_HOLIDAY_NO_RAISE, "Dovolenka zvyšuje kalorický limit na to, čo za deň spálite. Váš limit nie je nižší, alebo nie je známe, koľko spálite (Nastavenia, profil).");
+        setValue(NM_L.MSG_HOLIDAY, "Dovolenka: k rozpočtu pridané %s kcal, až do toho, čo spálite.");
         setValue(NM_L.MSG_OPENED_ON, "otvorené %s");
         setValue(NM_L.MSG_FROZEN_ON, "zmrazené %s");
         setValue(NM_L.MSG_STOCK_PACKAGES, "%s bal.");

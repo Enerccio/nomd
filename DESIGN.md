@@ -1614,6 +1614,17 @@ are long (years), so the trend view needs ranges from a month to all of it.
 - The language model is told in `{{budget}}` that the budget was raised (and by how much), and on the day that saved what was
   moved on; the lines of the days in a review say the same.
 
+### Holiday (decided, built)
+
+- A day can be marked as a **holiday** (`DiaryDay.holiday`, an extended attribute; `DiaryDayService.setHoliday`, `limitOn`;
+  `DayHoliday` in the API's day, `holiday` of `PUT /days/{day}`; **Holiday** on the web and in both apps): its limit is the
+  TDEE instead of the usual one, so the user maintains on it. Any day, one by one, a day to come too; a finished day refuses it.
+- It **never lowers** a budget: a limit above the TDEE stays. Without a limit or a TDEE it has no effect.
+- Exercise adds to it only when the activity level does not count it (sedentary or below) and the user eats it back.
+- A holiday has **no share of a cheat meal's debt**: the other days of the seven pay it (nobody, when all seven are holidays).
+- `DiaryDayService.budget` counts it, so everything that uses the budget does; `{{budget}}` and the lines of the days in a
+  review say that the day is a holiday, so that no deficit is asked for.
+
 ### Start of the tracking (decided, built)
 
 - One date in Settings → General, **Tracking starts on** (`UserSetting.trackingStart`), for starting over: nothing dated

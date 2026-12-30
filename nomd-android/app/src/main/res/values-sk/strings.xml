@@ -8,6 +8,8 @@
     <string name="a_day_on_average_the_minimum_is">%1$s %2$s denne v priemere, minimum je %3$s %4$s</string>
     <string name="a_finished_day_cant_be_changed_until_it_is">Dokončený deň sa nedá meniť, kým sa znova neotvorí.</string>
     <string name="a_group_needs_two_foods_of_the_meal">Skupina potrebuje dve potraviny jedla.</string>
+    <string name="a_holiday_needs_a_calorie_limit_below">Dovolenka potrebuje kalorický limit nižší, než koľko za deň spálite.</string>
+    <string name="a_holiday_the_budget_rises_to_what_you_burn">Dovolenka: rozpočet sa zvýši na to, čo za deň spálite, takže si váhu udržíte.</string>
     <string name="a_key_made_in_the_web_settings_api_keys">Kľúč vytvorený na webe: Nastavenia → Kľúče API.</string>
     <string name="a_newer_version_of_what_you_accepted">Novšia verzia toho, čo ste prijali</string>
     <string name="a_note_of_the_day">Poznámka k dňu</string>
@@ -262,6 +264,9 @@
     <string name="high">Horná</string>
     <string name="highest_first">Od najvyššej</string>
     <string name="hiking">Turistika</string>
+    <string name="holiday">Dovolenka</string>
+    <string name="holiday_added_to_the_budget">Dovolenka: k rozpočtu pridané %1$s, až do toho, čo spálite.</string>
+    <string name="holiday_the_budget_stays">Dovolenka: limit nie je nižší, než koľko spálite, rozpočet sa teda nemení.</string>
     <string name="how_it_was_cooked_and_kept">Ako sa varilo a skladovalo</string>
     <string name="how_long_does_it_keep">Ako dlho vydrží?</string>
     <string name="how_long_it_keeps_is_not_set">Ako dlho vydrží, nie je nastavené</string>
@@ -608,6 +613,7 @@
     <string name="sync_with_health_connect">Synchronizovať s Health Connect</string>
     <string name="take_a_photo">Odfotiť</string>
     <string name="take_back_the_cheat_meal">Zrušiť cheat meal</string>
+    <string name="take_back_the_holiday">Zrušiť dovolenku</string>
     <string name="take_from_the_inventory">Odpočítať zo zásob</string>
     <string name="take_off_a_glass">Odobrať pohár</string>
     <string name="take_some">Odobrať</string>

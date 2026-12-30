@@ -40,6 +40,15 @@ public interface EnergyProfileService {
             return !exerciseInDailyEnergy(setting) && !setting.isExerciseNotBudgeted();
         }
 
+        /**
+         * Whether logged exercise adds to the {@link #tdee} on a holiday: only when its activity level does not count it
+         * already (sedentary or below) and the user eats it back.
+         */
+        public boolean exerciseAddsToTdee() {
+            return setting.getActivityLevel().getFactor() <= ActivityLevel.SEDENTARY.getFactor()
+                    && !setting.isExerciseNotBudgeted();
+        }
+
         /** Whether the limit can be computed: the daily energy is known. */
         public boolean automaticPossible() {
             return dailyEnergy != null;

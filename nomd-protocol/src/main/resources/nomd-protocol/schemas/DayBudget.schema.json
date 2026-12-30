@@ -17,7 +17,8 @@
       "type": "number"
     },
     "limit": {
-      "type": "number"
+      "type": "number",
+      "description": "The daily limit; on a holiday (DiaryDay.holiday) what the user burns in a day."
     },
     "exerciseAdds": {
       "type": "boolean",

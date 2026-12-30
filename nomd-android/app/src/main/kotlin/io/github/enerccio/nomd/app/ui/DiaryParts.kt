@@ -17,6 +17,7 @@ import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.filled.Verified
 import androidx.compose.material.icons.filled.WaterDrop
+import androidx.compose.material.icons.outlined.BeachAccess
 import androidx.compose.material.icons.outlined.CardGiftcard
 import androidx.compose.material.icons.outlined.CloudOff
 import androidx.compose.material.icons.outlined.Edit
@@ -43,6 +44,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -115,7 +117,13 @@ fun BudgetView(day: DiaryDay) {
         val cheat = day.cheat
         val cheatDay = cheat?.day
         val until = cheat?.until
-        if (budget.limit != null && cheatDay != null && until != null) {
+        day.holiday?.takeIf { it.on }?.let { holiday ->
+            val raise = holiday.raise ?: 0.0
+            SavingNote(if (raise >= 0.5) stringResource(R.string.holiday_added_to_the_budget, Format.kcal(raise)) else stringResource(R.string.holiday_the_budget_stays), Icons.Outlined.BeachAccess)
+        }
+        // on a holiday nothing is paid of the debt that is left
+        val shown = cheatDay == day.day || (cheat?.deficit ?: 0.0) >= 0.5 || (cheat?.remaining ?: 0.0) < 0.5
+        if (budget.limit != null && cheatDay != null && until != null && shown) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 val color = LocalMeaning.current.warning
                 val style = MaterialTheme.typography.bodySmall
@@ -156,9 +164,9 @@ fun Bar(part: Double, color: Color, height: Dp = 5.dp) {
 
 /** Calories saved: those the day before moved here, or those this day moved on. */
 @Composable
-private fun SavingNote(text: String) = Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+private fun SavingNote(text: String, icon: ImageVector = Icons.Outlined.Savings) = Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
     val color = LocalMeaning.current.good
-    Icon(Icons.Outlined.Savings, null, Modifier.size(18.dp), tint = color)
+    Icon(icon, null, Modifier.size(18.dp), tint = color)
     Text(text, style = MaterialTheme.typography.bodySmall, color = color)
 }
 

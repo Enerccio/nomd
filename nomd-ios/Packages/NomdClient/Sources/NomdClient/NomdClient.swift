@@ -94,6 +94,7 @@ public actor NomdClient {
         empty.biometrics = []
         empty.stacks = []
         empty.totals = []
+        empty.mark(holiday: false)
         empty.budget.eaten = 0
         empty.budget.burned = 0
         empty.budget.left = empty.budget.limit

@@ -4,7 +4,7 @@
 
 import Foundation
 
-/// A day's cheat meal: what the day eats over its budget is its debt, taken off the budgets of the 7 days after it: each pays what is left shared among it and the days still to come, plus what the user repays early on it. Only one cheat meal at a time: a new one waits until the one before is paid off.
+/// A day's cheat meal: what the day eats over its budget is its debt, taken off the budgets of the 7 days after it: each pays what is left shared among it and the days still to come, plus what the user repays early on it; a holiday among them has no share. Only one cheat meal at a time: a new one waits until the one before is paid off.
 public struct DayCheat: Codable, Hashable, Sendable {
     /// Whether the day has a cheat meal.
     public var on: Bool
@@ -14,7 +14,7 @@ public struct DayCheat: Codable, Hashable, Sendable {
     public var day: String?
     /// What that cheat meal's day ate over its budget, kcal (0 when not over).
     public var over: Double?
-    /// What it takes off each of the 7 days after it when nothing is repaid early, kcal.
+    /// What it takes off each of the 7 days after it (but the holidays) when nothing is repaid early, kcal.
     public var perDay: Double?
     /// The last day whose budget it lowers: earlier than 7 days after it when repaid early.
     public var until: String?

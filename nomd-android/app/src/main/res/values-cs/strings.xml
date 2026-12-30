@@ -8,6 +8,8 @@
     <string name="a_day_on_average_the_minimum_is">%1$s %2$s denně v průměru, minimum je %3$s %4$s</string>
     <string name="a_finished_day_cant_be_changed_until_it_is">Dokončený den nelze měnit, dokud ho znovu neotevřete.</string>
     <string name="a_group_needs_two_foods_of_the_meal">Skupina potřebuje dvě potraviny jídla.</string>
+    <string name="a_holiday_needs_a_calorie_limit_below">Dovolená potřebuje kalorický limit nižší, než kolik za den spálíte.</string>
+    <string name="a_holiday_the_budget_rises_to_what_you_burn">Dovolená: rozpočet se zvýší na to, co za den spálíte, takže si váhu udržíte.</string>
     <string name="a_key_made_in_the_web_settings_api_keys">Klíč vytvořený na webu: Nastavení → Klíče API.</string>
     <string name="a_newer_version_of_what_you_accepted">Novější verze toho, co jste přijali</string>
     <string name="a_note_of_the_day">Poznámka k dni</string>
@@ -262,6 +264,9 @@
     <string name="high">Horní</string>
     <string name="highest_first">Od nejvyšší</string>
     <string name="hiking">Turistika</string>
+    <string name="holiday">Dovolená</string>
+    <string name="holiday_added_to_the_budget">Dovolená: k rozpočtu přidáno %1$s, až do toho, co spálíte.</string>
+    <string name="holiday_the_budget_stays">Dovolená: limit není nižší, než kolik spálíte, rozpočet se tedy nemění.</string>
     <string name="how_it_was_cooked_and_kept">Jak se vařilo a skladovalo</string>
     <string name="how_long_does_it_keep">Jak dlouho vydrží?</string>
     <string name="how_long_it_keeps_is_not_set">Jak dlouho vydrží, není nastaveno</string>
@@ -608,6 +613,7 @@
     <string name="sync_with_health_connect">Synchronizovat s Health Connect</string>
     <string name="take_a_photo">Pořídit fotku</string>
     <string name="take_back_the_cheat_meal">Zrušit cheat meal</string>
+    <string name="take_back_the_holiday">Zrušit dovolenou</string>
     <string name="take_from_the_inventory">Odečíst ze zásob</string>
     <string name="take_off_a_glass">Odebrat sklenici</string>
     <string name="take_some">Odebrat</string>

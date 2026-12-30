@@ -389,7 +389,7 @@ public class WebhookEvents implements WebhookEventSource {
         double eaten = diaryService.totals(day, day).getOrDefault(Nutrient.ENERGY, 0.0);
         double burned = exerciseService.findDays(day, day).stream().mapToDouble(Exercise::getEnergy).sum();
         EnergyProfileService.Profile profile = energyProfileService.profile();
-        return new Budget(eaten, burned, profile.limit(), dayService.budget(day, burned, profile));
+        return new Budget(eaten, burned, dayService.limitOn(day, burned, profile).limit(), dayService.budget(day, burned, profile));
     }
 
     /** Adds the cheat meal that concerns the day, when there is one. */

@@ -8,6 +8,8 @@
     <string name="a_day_on_average_the_minimum_is">%1$s %2$s al día de media, el mínimo es %3$s %4$s</string>
     <string name="a_finished_day_cant_be_changed_until_it_is">Un día terminado no se puede modificar hasta que se vuelva a abrir.</string>
     <string name="a_group_needs_two_foods_of_the_meal">Un grupo necesita dos alimentos de la comida.</string>
+    <string name="a_holiday_needs_a_calorie_limit_below">Las vacaciones necesitan un límite de calorías por debajo de lo que gastas al día.</string>
+    <string name="a_holiday_the_budget_rises_to_what_you_burn">Vacaciones: el presupuesto sube a lo que gastas al día, para mantener tu peso.</string>
     <string name="a_key_made_in_the_web_settings_api_keys">Una clave creada en la web: Ajustes → Claves de API.</string>
     <string name="a_newer_version_of_what_you_accepted">Una versión más nueva de lo que aceptaste</string>
     <string name="a_note_of_the_day">Una nota del día</string>
@@ -262,6 +264,9 @@
     <string name="high">Alto</string>
     <string name="highest_first">Mayor primero</string>
     <string name="hiking">Senderismo</string>
+    <string name="holiday">Vacaciones</string>
+    <string name="holiday_added_to_the_budget">Vacaciones: %1$s añadidas al presupuesto, hasta lo que gastas.</string>
+    <string name="holiday_the_budget_stays">Vacaciones: el límite no está por debajo de lo que gastas, así que el presupuesto no cambia.</string>
     <string name="how_it_was_cooked_and_kept">Cómo se cocinó y se guardó</string>
     <string name="how_long_does_it_keep">¿Cuánto tiempo se conserva?</string>
     <string name="how_long_it_keeps_is_not_set">No se ha fijado cuánto se conserva</string>
@@ -608,6 +613,7 @@
     <string name="sync_with_health_connect">Sincronizar con Health Connect</string>
     <string name="take_a_photo">Hacer una foto</string>
     <string name="take_back_the_cheat_meal">Quitar la comida libre</string>
+    <string name="take_back_the_holiday">Quitar las vacaciones</string>
     <string name="take_from_the_inventory">Descontar del inventario</string>
     <string name="take_off_a_glass">Quitar un vaso</string>
     <string name="take_some">Sacar algo</string>

@@ -457,6 +457,7 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_SAVE_AND_EVALUATE, "保存して評価");
         setValue(NM_L.LABEL_SAVE_CALORIES, "カロリーを貯める");
         setValue(NM_L.LABEL_SAVE_CALORIES_AMOUNT, "翌日に回す kcal");
+        setValue(NM_L.LABEL_HOLIDAY, "休暇");
         setValue(NM_L.LABEL_PANTRY, "食品庫");
         setValue(NM_L.LABEL_INVENTORY, "在庫");
         setValue(NM_L.LABEL_TO_PUT_AWAY, "片づけ待ち");
@@ -1366,6 +1367,10 @@ public class NomdLocalizationBundleJP extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_SAVE_CALORIES_DIALOG, "予算は %s kcal 残っています。回した分は %s の予算に加わり、その日はカロリーを貯められなくなります。0 で取り消します。");
         setValue(NM_L.MSG_CALORIES_SAVED, "%s kcal を %s のために貯めました。");
         setValue(NM_L.MSG_CALORIES_RECEIVED, "%s kcal（%s に貯めた分）がこの日の予算に加わっています。");
+        setValue(NM_L.MSG_HOLIDAY_HINT, "この日を休暇にします。カロリー上限が1日の消費量 (TDEE) まで上がり、体重を維持できます。");
+        setValue(NM_L.MSG_HOLIDAY_ON_HINT, "この日は休暇です。クリックすると取り消します。");
+        setValue(NM_L.MSG_HOLIDAY_NO_RAISE, "休暇はカロリー上限を1日の消費量まで上げます。上限が消費量を下回っていないか、消費量が不明です (設定のプロフィール)。");
+        setValue(NM_L.MSG_HOLIDAY, "休暇: 消費量まで予算を %s kcal 増やしました。");
         setValue(NM_L.MSG_OPENED_ON, "%s開封");
         setValue(NM_L.MSG_FROZEN_ON, "%s冷凍");
         setValue(NM_L.MSG_STOCK_PACKAGES, "%s袋");

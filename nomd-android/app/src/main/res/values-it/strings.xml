@@ -8,6 +8,8 @@
     <string name="a_day_on_average_the_minimum_is">%1$s %2$s al giorno in media, il minimo è %3$s %4$s</string>
     <string name="a_finished_day_cant_be_changed_until_it_is">Una giornata conclusa non può essere modificata finché non viene riaperta.</string>
     <string name="a_group_needs_two_foods_of_the_meal">Un gruppo ha bisogno di due alimenti del pasto.</string>
+    <string name="a_holiday_needs_a_calorie_limit_below">Una vacanza richiede un limite di calorie inferiore a quanto consumi in un giorno.</string>
+    <string name="a_holiday_the_budget_rises_to_what_you_burn">Vacanza: il budget sale a quanto consumi in un giorno, così mantieni il peso.</string>
     <string name="a_key_made_in_the_web_settings_api_keys">Una chiave creata sul web: Impostazioni → Chiavi API.</string>
     <string name="a_newer_version_of_what_you_accepted">Una versione più recente di ciò che hai accettato</string>
     <string name="a_note_of_the_day">Una nota della giornata</string>
@@ -262,6 +264,9 @@
     <string name="high">Alto</string>
     <string name="highest_first">Prima il più alto</string>
     <string name="hiking">Escursionismo</string>
+    <string name="holiday">Vacanza</string>
+    <string name="holiday_added_to_the_budget">Vacanza: %1$s aggiunte al budget, fino a quanto consumi.</string>
+    <string name="holiday_the_budget_stays">Vacanza: il limite non è inferiore a quanto consumi, quindi il budget non cambia.</string>
     <string name="how_it_was_cooked_and_kept">Come è stato cucinato e conservato</string>
     <string name="how_long_does_it_keep">Quanto si conserva?</string>
     <string name="how_long_it_keeps_is_not_set">La durata di conservazione non è impostata</string>
@@ -608,6 +613,7 @@
     <string name="sync_with_health_connect">Sincronizza con Health Connect</string>
     <string name="take_a_photo">Scatta una foto</string>
     <string name="take_back_the_cheat_meal">Annulla il pasto libero</string>
+    <string name="take_back_the_holiday">Annulla la vacanza</string>
     <string name="take_from_the_inventory">Togli dalla dispensa</string>
     <string name="take_off_a_glass">Togli un bicchiere</string>
     <string name="take_some">Prendine un po’</string>

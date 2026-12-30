@@ -48,6 +48,9 @@ public final class DiaryPrompts {
             - Saved calories: the user may move what a finished day left of its budget to the day after it (not two \
             days in a row). The budget below says when it was raised that way, and counts it already: judge the day by \
             the raised budget, eating up to it is meant and no lapse. A day that saved some ate less on purpose.
+            - Holiday: the user may mark a day as a holiday, which raises its limit to what they burn (their TDEE), to maintain \
+            their weight instead of losing. The budget below counts it already: judge the day by it, eating up to it is no \
+            lapse, and do not urge a deficit on it.
             - A meal marked [skipped] is one the user chose not to eat, and [plan to skip] one they mean not to eat: \
             neither is a meal they forgot to log. A meal with "nothing logged" and no such mark may be not eaten yet or \
             not logged. Do not suggest food for a skipped meal, or one planned to be, unless the user asks: put it \
@@ -266,6 +269,7 @@ public final class DiaryPrompts {
             next days. If a cheat meal before lowered this day's budget, say whether I kept to the lowered budget. \
             If my budget was raised by calories I saved the day before, say so and judge the day by the raised budget; \
             if I saved some of this day's for the next, take that into account. \
+            If the day is a holiday, I mean to maintain on it: judge it by the raised budget and do not ask for a deficit. \
             If I skipped a meal ([skipped]) or mean to ([plan to skip]), say what that does to the day: whether the \
             other meals give enough energy, protein and fiber without it. \
             Did I drink enough water? Which nutrients are low or over their targets, and which foods of the day gave the most of them (look \
@@ -305,6 +309,8 @@ public final class DiaryPrompts {
             the period's balance with that, and say whether the cheat meal was made up for.
             - "saved ... for the next day" is a day that ate under its budget and moved what was left to the day after \
             it, whose budget is that much higher: judge that day by the higher budget, and the two together.
+            - A day marked holiday had its budget raised to what the user burns, to maintain: judge it by that budget, not as a \
+            lapse, and count that it was not meant to lose weight.
             - You are not a doctor: for anything medical, say to ask one.
             - Recommendations per kilogram of body weight (protein, for example 0.8 g or 1.6 g per kg) apply to the \
             weight for per-kilogram recommendations below, not to the weight itself: with obesity it is the weight the \

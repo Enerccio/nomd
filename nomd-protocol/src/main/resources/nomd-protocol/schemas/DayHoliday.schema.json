@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enerccio.github.io/nomd/protocol/DayHoliday.schema.json",
+  "title": "DayHoliday",
+  "description": "Whether a day is a holiday: its limit is what the user burns in a day (their TDEE) instead of the usual one, so they maintain. It never lowers a limit.",
+  "type": "object",
+  "required": [
+    "on"
+  ],
+  "properties": {
+    "on": {
+      "type": "boolean",
+      "description": "Whether the day is a holiday."
+    },
+    "raise": {
+      "type": "number",
+      "description": "What a holiday adds to the day's budget, kcal, whether the day is one (the budget counts it already) or not; 0: the limit is not below what the user burns; none: the limit or what the user burns is not known."
+    }
+  }
+}

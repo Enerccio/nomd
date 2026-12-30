@@ -8,6 +8,8 @@
     <string name="a_day_on_average_the_minimum_is">%1$s %2$s pro Tag im Durchschnitt, das Minimum ist %3$s %4$s</string>
     <string name="a_finished_day_cant_be_changed_until_it_is">Ein abgeschlossener Tag kann erst nach dem Wiedereröffnen geändert werden.</string>
     <string name="a_group_needs_two_foods_of_the_meal">Eine Gruppe braucht zwei Lebensmittel der Mahlzeit.</string>
+    <string name="a_holiday_needs_a_calorie_limit_below">Urlaub braucht ein Kalorienlimit unter deinem Tagesverbrauch.</string>
+    <string name="a_holiday_the_budget_rises_to_what_you_burn">Urlaub: Das Budget steigt auf deinen Tagesverbrauch, sodass du dein Gewicht hältst.</string>
     <string name="a_key_made_in_the_web_settings_api_keys">Ein im Web erstellter Schlüssel: Einstellungen → API-Schlüssel.</string>
     <string name="a_newer_version_of_what_you_accepted">Eine neuere Fassung dessen, was du angenommen hast</string>
     <string name="a_note_of_the_day">Eine Notiz zum Tag</string>
@@ -262,6 +264,9 @@
     <string name="high">Hoch</string>
     <string name="highest_first">Höchste zuerst</string>
     <string name="hiking">Wandern</string>
+    <string name="holiday">Urlaub</string>
+    <string name="holiday_added_to_the_budget">Urlaub: %1$s mehr Budget, bis zu deinem Tagesverbrauch.</string>
+    <string name="holiday_the_budget_stays">Urlaub: Das Limit liegt nicht unter deinem Verbrauch, das Budget bleibt.</string>
     <string name="how_it_was_cooked_and_kept">Wie es gekocht und aufbewahrt wurde</string>
     <string name="how_long_does_it_keep">Wie lange hält es sich?</string>
     <string name="how_long_it_keeps_is_not_set">Haltbarkeit nicht festgelegt</string>
@@ -608,6 +613,7 @@
     <string name="sync_with_health_connect">Mit Health Connect synchronisieren</string>
     <string name="take_a_photo">Foto aufnehmen</string>
     <string name="take_back_the_cheat_meal">Cheat Meal zurücknehmen</string>
+    <string name="take_back_the_holiday">Urlaub zurücknehmen</string>
     <string name="take_from_the_inventory">Vom Vorrat abziehen</string>
     <string name="take_off_a_glass">Ein Glas abziehen</string>
     <string name="take_some">Etwas entnehmen</string>

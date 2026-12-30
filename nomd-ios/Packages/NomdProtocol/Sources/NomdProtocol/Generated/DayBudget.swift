@@ -8,6 +8,7 @@ import Foundation
 public struct DayBudget: Codable, Hashable, Sendable {
     public var eaten: Double
     public var burned: Double
+    /// The daily limit; on a holiday (DiaryDay.holiday) what the user burns in a day.
     public var limit: Double?
     /// Whether exercise adds to the budget.
     public var exerciseAdds: Bool

@@ -257,6 +257,22 @@ class DiaryAssistantTest extends NomdTestBase {
     }
 
     @Test
+    void theModelIsToldOfAHoliday() throws Exception {
+        login();
+        AI ai = createAI();
+        UserSetting setting = settingService.getOrCreate(UserSetting.class);
+        setting.setBmrFormula(com.github.enerccio.nomd.domain.collections.BmrFormula.CUSTOM);
+        setting.setCustomBmr(1500.0);
+        setting.setActivityLevel(com.github.enerccio.nomd.domain.collections.ActivityLevel.SEDENTARY);
+        energyProfileService.save(setting, 1300.0);
+        diaryDayService.setHoliday(DAY, true);
+        llm.reply("Fine.");
+        assistantService.evaluate(ai, DAY, List.of(), (n, a) -> { }, () -> false);
+        assertThat(llm.lastCompletionRequest().getMessages("system").getFirst())
+                .contains("of a budget of 1800 kcal (holiday: the user raised this day's limit by 500 kcal");
+    }
+
+    @Test
     void theModelIsToldHowTheDailyEnergyAndExerciseAreSetUp() throws Exception {
         login();
         UserSetting setting = settingService.getOrCreate(UserSetting.class);

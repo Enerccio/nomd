@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://enerccio.github.io/nomd/protocol/DayChange.schema.json",
   "title": "DayChange",
-  "description": "A change of a day: finishing or reopening it, its note, the message to the evaluator, its water, its cheat meal, the calories saved for the next day, a meal skipped.",
+  "description": "A change of a day: finishing or reopening it, its note, the message to the evaluator, its water, its cheat meal, whether it is a holiday, the calories saved for the next day, a meal skipped.",
   "type": "object",
   "properties": {
     "completed": {
@@ -28,6 +28,10 @@
     "cheat": {
       "type": "boolean",
       "description": "Marks the day as having a cheat meal, or not. Refused (409) while another cheat meal is in the way (one of the 7 days before not paid off, or one of the 7 days after), and on a finished day."
+    },
+    "holiday": {
+      "type": "boolean",
+      "description": "Marks the day as a holiday, or not: its limit rises to what the user burns in a day (their TDEE), so they maintain. A finished day refuses it (409)."
     },
     "cheatRepay": {
       "type": "number",

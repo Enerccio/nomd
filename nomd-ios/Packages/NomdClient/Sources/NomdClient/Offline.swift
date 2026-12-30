@@ -213,6 +213,7 @@ public enum OfflineOverlay {
                 if let country = edit.country { day.country = country.isEmpty ? nil : country }
                 if let water = edit.water { day.water.amount = max(0, water) }
                 if let kcal = edit.saveEnergy, let available = day.saving?.available { day.saving?.moved = min(max(0, kcal), available) }
+                if let holiday = edit.holiday { day.mark(holiday: holiday) }
                 if let skip = edit.skipMeal {
                     var meals = (day.skippedMeals ?? []).filter { $0.mealGroup != skip.mealGroup }
                     if skip.state != "none" { meals.append(skip) }
@@ -328,5 +329,17 @@ public enum OfflineOverlay {
 
     private static func decode<T: Decodable>(_ type: T.Type, _ data: Data?) -> T? {
         data.flatMap { try? decoder.decode(type, from: $0) }
+    }
+}
+
+extension DiaryDay {
+    /// Marks the day as a holiday or not, and raises or lowers its budget by what the holiday adds.
+    mutating func mark(holiday on: Bool) {
+        guard let holiday, holiday.on != on else { return }
+        let change = (on ? 1 : -1) * (holiday.raise ?? 0)
+        self.holiday?.on = on
+        budget.limit = budget.limit.map { $0 + change }
+        budget.budget = budget.budget.map { $0 + change }
+        budget.left = budget.left.map { $0 + change }
     }
 }

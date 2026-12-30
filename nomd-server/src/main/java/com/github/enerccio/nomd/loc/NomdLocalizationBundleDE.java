@@ -457,6 +457,7 @@ public class NomdLocalizationBundleDE extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_SAVE_AND_EVALUATE, "Speichern und bewerten");
         setValue(NM_L.LABEL_SAVE_CALORIES, "Kalorien aufsparen");
         setValue(NM_L.LABEL_SAVE_CALORIES_AMOUNT, "kcal verschieben");
+        setValue(NM_L.LABEL_HOLIDAY, "Urlaub");
         setValue(NM_L.LABEL_PANTRY, "Vorratsschrank");
         setValue(NM_L.LABEL_INVENTORY, "Vorrat");
         setValue(NM_L.LABEL_TO_PUT_AWAY, "Zum Einräumen");
@@ -1366,6 +1367,10 @@ public class NomdLocalizationBundleDE extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_SAVE_CALORIES_DIALOG, "%s kcal des Budgets sind übrig. Was Sie verschieben, kommt zum Budget vom %s hinzu, und dieser Tag kann dann selbst keine Kalorien aufsparen. 0 macht es rückgängig.");
         setValue(NM_L.MSG_CALORIES_SAVED, "%s kcal für den %s aufgespart.");
         setValue(NM_L.MSG_CALORIES_RECEIVED, "%s kcal, am %s aufgespart, kommen zum Budget dieses Tages hinzu.");
+        setValue(NM_L.MSG_HOLIDAY_HINT, "Den Tag als Urlaub markieren: Sein Kalorienlimit steigt auf Ihren Tagesverbrauch (TDEE), sodass Sie Ihr Gewicht halten.");
+        setValue(NM_L.MSG_HOLIDAY_ON_HINT, "Dieser Tag ist Urlaub. Klicken, um es zurückzunehmen.");
+        setValue(NM_L.MSG_HOLIDAY_NO_RAISE, "Urlaub hebt das Kalorienlimit auf Ihren Tagesverbrauch. Ihr Limit liegt nicht darunter, oder der Verbrauch ist nicht bekannt (Einstellungen, Profil).");
+        setValue(NM_L.MSG_HOLIDAY, "Urlaub: %s kcal mehr Budget, bis zu Ihrem Tagesverbrauch.");
         setValue(NM_L.MSG_OPENED_ON, "geöffnet %s");
         setValue(NM_L.MSG_FROZEN_ON, "eingefroren %s");
         setValue(NM_L.MSG_STOCK_PACKAGES, "%s Pkg.");

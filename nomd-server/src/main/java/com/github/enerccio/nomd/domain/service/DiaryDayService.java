@@ -113,12 +113,14 @@ public interface DiaryDayService extends ExtendableService<DiaryDay, DiaryDayRep
      * A cheat meal: the day that has it and the energy it ate over its budget (0 when it did not go over), its debt,
      * which is taken off the budgets of the {@link #DAYS} days after it. Each of them pays what is left of the debt
      * shared among it and the days still to come, plus what the user repays on it beyond that ({@code repays}), so
-     * the days pay equal parts until the user repays more and the debt is paid off sooner.
+     * the days pay equal parts until the user repays more and the debt is paid off sooner. A holiday has no share: the
+     * other days pay it.
      *
+     * @param paying   how many of the {@link #DAYS} days have a share (all but the holidays)
      * @param deficits what each of the {@link #DAYS} days after it pays, kcal, the first day first
      * @param repays   what of that the user repaid on top of the day's share, kcal
      */
-    record Cheat(LocalDate day, double over, List<Double> deficits, List<Double> repays) {
+    record Cheat(LocalDate day, double over, List<Double> deficits, List<Double> repays, int paying) {
 
         /** The days after a cheat meal that make up for it. */
         public static final int DAYS = 7;
@@ -128,23 +130,33 @@ public interface DiaryDayService extends ExtendableService<DiaryDay, DiaryDayRep
 
         /** The cheat meal of the day with what the user repays on the days after it (by day, kcal). */
         public static Cheat of(LocalDate day, double over, Map<LocalDate, Double> repay) {
+            return of(day, over, repay, java.util.Set.of());
+        }
+
+        /** The same, with the holidays among the days after it: they have no share of the debt. */
+        public static Cheat of(LocalDate day, double over, Map<LocalDate, Double> repay, java.util.Set<LocalDate> holidays) {
+            int paying = 0;
+            for (int i = 1; i <= DAYS; i++) {
+                paying += holidays.contains(day.plusDays(i)) ? 0 : 1;
+            }
+            int toCome = paying;
             List<Double> deficits = new java.util.ArrayList<>();
             List<Double> repays = new java.util.ArrayList<>();
             double paid = 0;
             for (int i = 1; i <= DAYS; i++) {
                 double left = Math.max(0, over - paid);
-                double share = left / (DAYS - i + 1);
+                double share = holidays.contains(day.plusDays(i)) ? 0 : left / toCome--;
                 double extra = Math.clamp(repay.getOrDefault(day.plusDays(i), 0.0), 0, left - share);
                 deficits.add(share + extra);
                 repays.add(extra);
                 paid += share + extra;
             }
-            return new Cheat(day, over, List.copyOf(deficits), List.copyOf(repays));
+            return new Cheat(day, over, List.copyOf(deficits), List.copyOf(repays), paying);
         }
 
-        /** What the cheat meal takes off each day after it when nothing is repaid early, kcal. */
+        /** What the cheat meal takes off each day after it that is no holiday when nothing is repaid early, kcal. */
         public double perDay() {
-            return over / DAYS;
+            return paying == 0 ? 0 : over / paying;
         }
 
         /** What it takes off the day's budget, kcal: 0 on its own day and outside its days. */
@@ -297,7 +309,43 @@ public interface DiaryDayService extends ExtendableService<DiaryDay, DiaryDayRep
     DiaryDay setSavedEnergy(LocalDate day, double kcal) throws Exception;
 
     /**
-     * The day's calorie budget: the daily limit, plus the exercise burned when it adds, less what a cheat meal before
+     * The daily limit of a day.
+     *
+     * @param limit        kcal, {@code null} without a limit; on a holiday what the user burns in a day (their TDEE)
+     *                     when that is more
+     * @param exerciseAdds whether logged exercise adds to it
+     * @param holiday      whether the day is a holiday
+     * @param raise        what a holiday adds to the day's budget, kcal (0: the limit is not below what the user burns),
+     *                     whether the day is one or not; {@code null} when the limit or the TDEE is not known
+     */
+    record DayLimit(Double limit, boolean exerciseAdds, boolean holiday, Double raise) {
+
+        /** Whether marking the day as a holiday raises its budget. */
+        public boolean holidayRaises() {
+            return raise != null && raise >= 0.5;
+        }
+
+        /** The limit, plus the exercise when it adds; {@code null} without a limit. */
+        public Double withExercise(double burned) {
+            return limit == null ? null : limit + (exerciseAdds ? burned : 0);
+        }
+    }
+
+    /**
+     * The day's limit with the exercise burned on it: the profile's, or on a holiday the TDEE, so the user maintains.
+     * A holiday never lowers a budget.
+     */
+    DayLimit limitOn(LocalDate day, double burned, EnergyProfileService.Profile profile) throws Exception;
+
+    /**
+     * Marks the day as a holiday, or not, creating its row when needed.
+     *
+     * @throws DiaryEntryService.DayCompletedException when the day is completed
+     */
+    DiaryDay setHoliday(LocalDate day, boolean holiday) throws Exception;
+
+    /**
+     * The day's calorie budget: the day's limit ({@link #limitOn}), plus the exercise burned when it adds, less what a cheat meal before
      * takes off, plus what the day before saved; {@code null} without a limit.
      */
     Double budget(LocalDate day, double burned, EnergyProfileService.Profile profile) throws Exception;

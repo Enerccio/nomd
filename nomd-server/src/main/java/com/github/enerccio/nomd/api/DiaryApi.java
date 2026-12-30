@@ -106,7 +106,7 @@ public class DiaryApi implements NomdApi.Area {
         return new Routes("Diary")
                 .get("/days/{day}", "A day of the diary: entries, exercise, measurements, supplements, totals, budget",
                         call -> ApiJson.ok(day(day(call))))
-                .put("/days/{day}", "Finishes or reopens a day, sets its note, its water, its cheat meal, the calories saved for the next day and the meals skipped", this::changeDay)
+                .put("/days/{day}", "Finishes or reopens a day, sets its note, its water, its cheat meal, whether it is a holiday, the calories saved for the next day and the meals skipped", this::changeDay)
                 .get("/calendar", "The days logged and finished between from and to", this::calendar)
                 .get("/diary/search", "Finds entries by words, days, meal and a nutrient's amount", this::search)
                 .post("/days/{day}/entries", "Logs a food on the day", this::addEntry)
@@ -203,8 +203,9 @@ public class DiaryApi implements NomdApi.Area {
         JsonObject budget = new JsonObject();
         budget.addProperty("eaten", ApiJson.round(eaten));
         budget.addProperty("burned", ApiJson.round(burned));
-        ApiJson.put(budget, "limit", profile.limit());
-        budget.addProperty("exerciseAdds", profile.exerciseAddsToBudget());
+        DiaryDayService.DayLimit limit = dayService.limitOn(day, burned, profile);
+        ApiJson.put(budget, "limit", limit.limit());
+        budget.addProperty("exerciseAdds", limit.exerciseAdds());
         Double total = dayService.budget(day, burned, profile);
         ApiJson.put(budget, "budget", total);
         ApiJson.put(budget, "left", total == null ? null : total - eaten);
@@ -225,6 +226,10 @@ public class DiaryApi implements NomdApi.Area {
         json.add("water", water(dayService.water(day), waterEstimateService.inFood(day)));
         json.add("cheat", cheat(day, row != null && row.isCheat()));
         json.add("saving", saving(dayService.savingFor(day)));
+        JsonObject holiday = new JsonObject();
+        holiday.addProperty("on", limit.holiday());
+        ApiJson.put(holiday, "raise", limit.raise() == null ? null : ApiJson.round(limit.raise()));
+        json.add("holiday", holiday);
         json.add("mealGroups", mealGroups(setting));
         json.add("skippedMeals", ApiJson.array(dayService.findSkippedMeals(day), DiaryApi::skippedMeal));
         return json;
@@ -329,6 +334,9 @@ public class DiaryApi implements NomdApi.Area {
         }
         if (ApiJson.bool(body, "cheat") != null) {
             dayService.setCheat(day, ApiJson.bool(body, "cheat"));
+        }
+        if (ApiJson.bool(body, "holiday") != null) {
+            dayService.setHoliday(day, ApiJson.bool(body, "holiday"));
         }
         if (body.has("cheatRepay")) {
             Double repay = ApiJson.number(body, "cheatRepay");

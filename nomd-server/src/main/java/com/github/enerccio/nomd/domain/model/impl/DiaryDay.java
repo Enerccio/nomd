@@ -78,6 +78,11 @@ public class DiaryDay extends ExtendableEntity {
     @Transient
     private Double savedEnergy;
 
+    /** Whether the day is a holiday: its limit is what the user burns in a day ({@code null}: not). */
+    @ExtendedAttribute
+    @Transient
+    private Boolean holiday;
+
     /** The water the user drank on the day, ml; {@code null}: none logged. */
     @ExtendedAttribute
     @Transient
@@ -139,6 +144,15 @@ public class DiaryDay extends ExtendableEntity {
 
     public void setCheat(boolean cheat) {
         this.cheat = cheat ? Boolean.TRUE : null;
+    }
+
+    /** Whether the day is a holiday: its limit is what the user burns in a day, so they maintain. */
+    public boolean isHoliday() {
+        return Boolean.TRUE.equals(holiday);
+    }
+
+    public void setHoliday(boolean holiday) {
+        this.holiday = holiday ? Boolean.TRUE : null;
     }
 
     /** What the user repays on the day of a cheat meal before it on top of the day's share, kcal (0: nothing more). */

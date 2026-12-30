@@ -553,6 +553,23 @@ class NomdApiTest extends NomdTestBase {
     }
 
     @Test
+    void aHolidayRaisesTheDaysLimit() {
+        ok("PUT", "/profile", "{\"manualLimit\": 1500}");
+        JsonObject day = ok("GET", "/days/" + DAY, null).object();
+        assertThat(day.getAsJsonObject("holiday").has("raise")).as("what they burn is not known").isFalse();
+        ok("PUT", "/profile", "{\"bmrFormula\": \"custom\", \"customBmr\": 1500, \"activityLevel\": \"sedentary\"}");
+        JsonObject holiday = ok("GET", "/days/" + DAY, null).object().getAsJsonObject("holiday");
+        assertThat(holiday.get("on").getAsBoolean()).isFalse();
+        assertThat(holiday.get("raise").getAsDouble()).isEqualTo(300);
+        day = ok("PUT", "/days/" + DAY, "{\"holiday\": true}").object();
+        assertThat(day.getAsJsonObject("holiday").get("on").getAsBoolean()).isTrue();
+        assertThat(day.getAsJsonObject("budget").get("limit").getAsDouble()).isEqualTo(1800);
+        assertThat(day.getAsJsonObject("budget").get("budget").getAsDouble()).isEqualTo(1800);
+        ok("PUT", "/days/" + DAY, "{\"completed\": true}");
+        assertThat(call("PUT", "/days/" + DAY, "{\"holiday\": false}").status()).isEqualTo(409);
+    }
+
+    @Test
     void waterIsLoggedOnTheDayAndTheGoalComesFromTheBody() {
         JsonObject water = ok("GET", "/days/" + DAY, null).object().getAsJsonObject("water");
         assertThat(water.get("amount").getAsDouble()).isZero();

@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="a_holiday_needs_a_calorie_limit_below">A holiday needs a calorie limit below what you burn in a day.</string>
+    <string name="a_holiday_the_budget_rises_to_what_you_burn">A holiday: the budget rises to what you burn in a day, so you keep your weight.</string>
     <string name="app_name" translatable="false">nomd</string>
     <string name="a_cheat_meal_what_the_day_eats_over_its">A cheat meal: what the day eats over its budget comes off the budgets of the next 7 days.</string>
     <string name="a_day_less">A day less</string>
@@ -263,6 +265,9 @@
     <string name="high">High</string>
     <string name="highest_first">Highest first</string>
     <string name="hiking">Hiking</string>
+    <string name="holiday">Holiday</string>
+    <string name="holiday_added_to_the_budget">Holiday: %1$s added to the budget, up to what you burn.</string>
+    <string name="holiday_the_budget_stays">Holiday: the limit is not below what you burn, so the budget stays.</string>
     <string name="how_it_was_cooked_and_kept">How it was cooked and kept</string>
     <string name="how_long_does_it_keep">How long does it keep?</string>
     <string name="how_long_it_keeps_is_not_set">How long it keeps is not set</string>
@@ -609,6 +614,7 @@
     <string name="sync_with_health_connect">Sync with Health Connect</string>
     <string name="take_a_photo">Take a photo</string>
     <string name="take_back_the_cheat_meal">Take back the cheat meal</string>
+    <string name="take_back_the_holiday">Take back the holiday</string>
     <string name="take_from_the_inventory">Take from the inventory</string>
     <string name="take_off_a_glass">Take off a glass</string>
     <string name="take_some">Take some</string>

@@ -8,6 +8,8 @@
     <string name="a_day_on_average_the_minimum_is">%1$s %2$s par jour en moyenne, le minimum est %3$s %4$s</string>
     <string name="a_finished_day_cant_be_changed_until_it_is">Une journée terminée ne peut pas être modifiée tant qu\'elle n\'est pas rouverte.</string>
     <string name="a_group_needs_two_foods_of_the_meal">Un groupe a besoin de deux aliments du repas.</string>
+    <string name="a_holiday_needs_a_calorie_limit_below">Les vacances demandent une limite de calories inférieure à ce que vous dépensez par jour.</string>
+    <string name="a_holiday_the_budget_rises_to_what_you_burn">Vacances : le budget monte à ce que vous dépensez par jour, pour garder votre poids.</string>
     <string name="a_key_made_in_the_web_settings_api_keys">Une clé créée sur le web : Paramètres → Clés API.</string>
     <string name="a_newer_version_of_what_you_accepted">Une version plus récente de ce que vous avez accepté</string>
     <string name="a_note_of_the_day">Une note du jour</string>
@@ -262,6 +264,9 @@
     <string name="high">Haut</string>
     <string name="highest_first">Le plus élevé d’abord</string>
     <string name="hiking">Randonnée</string>
+    <string name="holiday">Vacances</string>
+    <string name="holiday_added_to_the_budget">Vacances : %1$s ajoutées au budget, jusqu\'à ce que vous dépensez.</string>
+    <string name="holiday_the_budget_stays">Vacances : la limite n\'est pas inférieure à ce que vous dépensez, le budget ne change pas.</string>
     <string name="how_it_was_cooked_and_kept">Comment il a été cuisiné et conservé</string>
     <string name="how_long_does_it_keep">Combien de temps se conserve-t-il ?</string>
     <string name="how_long_it_keeps_is_not_set">La durée de conservation n\'est pas définie</string>
@@ -608,6 +613,7 @@
     <string name="sync_with_health_connect">Synchroniser avec Health Connect</string>
     <string name="take_a_photo">Prendre une photo</string>
     <string name="take_back_the_cheat_meal">Annuler le repas plaisir</string>
+    <string name="take_back_the_holiday">Annuler les vacances</string>
     <string name="take_from_the_inventory">Prendre dans l’inventaire</string>
     <string name="take_off_a_glass">Retirer un verre</string>
     <string name="take_some">En prendre</string>

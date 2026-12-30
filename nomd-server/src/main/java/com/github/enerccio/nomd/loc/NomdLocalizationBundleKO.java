@@ -457,6 +457,7 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_SAVE_AND_EVALUATE, "저장하고 평가");
         setValue(NM_L.LABEL_SAVE_CALORIES, "칼로리 아껴 두기");
         setValue(NM_L.LABEL_SAVE_CALORIES_AMOUNT, "다음 날로 옮길 kcal");
+        setValue(NM_L.LABEL_HOLIDAY, "휴가");
         setValue(NM_L.LABEL_PANTRY, "식료품 보관장");
         setValue(NM_L.LABEL_INVENTORY, "재고");
         setValue(NM_L.LABEL_TO_PUT_AWAY, "정리할 것");
@@ -1366,6 +1367,10 @@ public class NomdLocalizationBundleKO extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_SAVE_CALORIES_DIALOG, "예산이 %s kcal 남았습니다. 옮긴 만큼 %s 예산에 더해지고, 그날은 칼로리를 아껴 둘 수 없습니다. 0을 입력하면 취소됩니다.");
         setValue(NM_L.MSG_CALORIES_SAVED, "%s kcal를 %s 몫으로 아껴 두었습니다.");
         setValue(NM_L.MSG_CALORIES_RECEIVED, "%s kcal(%s에 아껴 둔 것)가 이날 예산에 더해졌습니다.");
+        setValue(NM_L.MSG_HOLIDAY_HINT, "이 날을 휴가로 표시합니다. 칼로리 한도가 하루 소모량(TDEE)까지 올라가 체중을 유지합니다.");
+        setValue(NM_L.MSG_HOLIDAY_ON_HINT, "이 날은 휴가입니다. 클릭하면 취소합니다.");
+        setValue(NM_L.MSG_HOLIDAY_NO_RAISE, "휴가는 칼로리 한도를 하루 소모량까지 올립니다. 한도가 소모량보다 낮지 않거나 소모량을 알 수 없습니다 (설정, 프로필).");
+        setValue(NM_L.MSG_HOLIDAY, "휴가: 소모량까지 예산에 %s kcal를 더했습니다.");
         setValue(NM_L.MSG_OPENED_ON, "%s 개봉");
         setValue(NM_L.MSG_FROZEN_ON, "%s 냉동");
         setValue(NM_L.MSG_STOCK_PACKAGES, "%s팩");

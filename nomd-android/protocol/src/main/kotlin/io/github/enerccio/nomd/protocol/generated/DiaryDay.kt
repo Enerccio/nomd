@@ -36,6 +36,7 @@ public data class DiaryDay(
     val water: DayWater,
     val cheat: DayCheat? = null,
     val saving: DaySaving? = null,
+    val holiday: DayHoliday? = null,
     val mealGroups: List<MealGroup>,
     val skippedMeals: List<MealSkip>? = null,
     val cooking: List<PlannedRecipe>? = null,

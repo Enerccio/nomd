@@ -456,6 +456,7 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.LABEL_SAVE_AND_EVALUATE, "Save and evaluate");
         setValue(NM_L.LABEL_SAVE_CALORIES, "Save calories");
         setValue(NM_L.LABEL_SAVE_CALORIES_AMOUNT, "kcal to move");
+        setValue(NM_L.LABEL_HOLIDAY, "Holiday");
         setValue(NM_L.LABEL_PANTRY, "Pantry");
         setValue(NM_L.LABEL_INVENTORY, "Inventory");
         setValue(NM_L.LABEL_TO_PUT_AWAY, "To put away");
@@ -1365,6 +1366,10 @@ public class NomdLocalizationBundleEN extends TextBundleBase<NM_L> {
         setValue(NM_L.MSG_SAVE_CALORIES_DIALOG, "%s kcal of the budget are left. What you move is added to the budget of %s, and that day cannot save calories itself. 0 takes it back.");
         setValue(NM_L.MSG_CALORIES_SAVED, "%s kcal saved for %s.");
         setValue(NM_L.MSG_CALORIES_RECEIVED, "%s kcal saved on %s are added to this day's budget.");
+        setValue(NM_L.MSG_HOLIDAY_HINT, "Mark the day as a holiday: its calorie limit rises to what you burn in a day (TDEE), so you maintain your weight.");
+        setValue(NM_L.MSG_HOLIDAY_ON_HINT, "This day is a holiday. Click to take it back.");
+        setValue(NM_L.MSG_HOLIDAY_NO_RAISE, "A holiday raises the calorie limit to what you burn in a day. Yours is not below it, or what you burn is not known (Settings, profile).");
+        setValue(NM_L.MSG_HOLIDAY, "Holiday: %s kcal added to the budget, up to what you burn.");
         setValue(NM_L.MSG_OPENED_ON, "opened %s");
         setValue(NM_L.MSG_FROZEN_ON, "frozen %s");
         setValue(NM_L.MSG_STOCK_PACKAGES, "%s pkg.");
