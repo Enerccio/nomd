@@ -7,6 +7,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {translateFile} from '../lib/tr.mjs';
 
 const DAYS = 60;
 
@@ -168,14 +169,16 @@ export function makeFile(today = new Date()) {
     }
   }
   biometrics.push({ metric: 'height', at: day(DAYS - 1), value: 178, origin: 'manual' });
+  const UNITS = { weight: 'kg', body_fat: '%', sleep: 'h', resting_hr: 'bpm', height: 'cm' };
+  for (const one of biometrics) one.unit = UNITS[one.metric];
 
   const targets = [
     { nutrient: 'protein', minimum: 110 }, { nutrient: 'fiber', minimum: 30 }, { nutrient: 'calcium', minimum: 1000 },
     { nutrient: 'iron', minimum: 8 }, { nutrient: 'magnesium', minimum: 400, upperLimit: 350 }, { nutrient: 'vitamin_d', upperLimit: 4000 },
     { nutrient: 'zinc', upperLimit: 40 },
   ];
-  return { format: 'nomd', version: 1, exportedAt: new Date().toISOString(), generator: 'nomd screenshots (made-up data)',
-    foods, diary, biometrics, exercise, targets };
+  return translateFile({ format: 'nomd', version: 1, exportedAt: new Date().toISOString(), generator: 'nomd screenshots (made-up data)',
+    foods, diary, biometrics, exercise, targets });
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

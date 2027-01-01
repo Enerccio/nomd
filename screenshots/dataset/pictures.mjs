@@ -2,6 +2,7 @@
 // label, and an empty pot on a kitchen scale, and the receipt of a shop that does not exist. Rendered by headless Chrome into assets/*.png (not in Git: made again by this script).
 //
 //   node dataset/pictures.mjs
+import {say} from '../lib/tr.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -27,10 +28,15 @@ const label = (title, brand, rows, color) => `
 
 // today as a receipt prints it (at night still the day before, as nomd counts): it is matched with what was scanned that day
 const today = new Date(Date.now() - 5 * 3600e3).toLocaleDateString('en-GB');
-const receipt = [['GREENFIELD MARKET', ''], ['1 Example Street', ''], ['', ''], ['WHOLE MILK 1L', '1.45'], ['GRK YOG 2% 500G', ''],
+const receiptEn = [['GREENFIELD MARKET', ''], ['1 Example Street', ''], ['', ''], ['WHOLE MILK 1L', '1.45'], ['GRK YOG 2% 500G', ''],
   ['  2 x 2.10', '4.20'], ['  MULTIBUY', '-0.60'], ['BANANAS LOOSE', ''], ['  0.812 kg x 1.10/kg', '0.89'], ['BSMTI RICE 1KG', '3.20'],
   ['CHKN BRST FLT 500G', '4.75'], ['TINNED TOMS 400G', ''], ['  3 x 0.65', '1.95'], ['BOTTLE DEPOSIT', '0.25'], ['DISH SOAP 500ML', '1.80'],
   ['', ''], ['TOTAL GBP', '17.89'], ['CARD', '17.89'], ['', ''], [today + ' 09:42', 'Till 3']];
+const receiptSk = [['POTRAVINY ZELENÉ POLE', ''], ['Vzorová ulica 1', ''], ['', ''], ['MLIEKO PLNOTUC. 1L', '1,45'], ['JOGURT GRECKY 2% 500G', ''],
+  ['  2 x 2,10', '4,20'], ['  ZĽAVA', '-0,60'], ['BANANY VOLNE', ''], ['  0,812 kg x 1,10/kg', '0,89'], ['RYZA BASMATI 1KG', '3,20'],
+  ['KURACIE PRSIA 500G', '4,75'], ['PARADAJKY KONZ. 400G', ''], ['  3 x 0,65', '1,95'], ['ZALOHA FLASA', '0,25'], ['SAPONAT RIAD 500ML', '1,80'],
+  ['', ''], ['SPOLU EUR', '17,89'], ['KARTA', '17,89'], ['', ''], [today + ' 09:42', 'Pokl. 3']];
+const receipt = say(receiptEn, receiptSk);
 
 const PICTURES = {
   receipt: `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="810">${table(1080, 810)}

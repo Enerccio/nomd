@@ -264,3 +264,4 @@ is unverified, whatever wrote it.
 | `f0a42b7` |  | `claude-opus-5-6` | yes (auto) |
 | `91646ab` |  | `claude-opus-5-6` | yes (auto) |
 | `d6f793b` |  | `claude-opus-5-6` | yes (auto) |
+| `b8ca962` |  | `claude-opus-5-6` | yes (auto) |

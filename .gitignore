@@ -32,8 +32,11 @@ retype.manifest
 
 # screenshot environment (screenshots/SCREENSHOTS.md): data, run state, tooling, step backups, work-in-progress images
 /screenshots/.data/
+/screenshots/.data-*/
 /screenshots/.run/
 /screenshots/node_modules/
 /screenshots/out/
 /screenshots/steps/*.tar.gz
+/screenshots/steps-*/
+/screenshots/ios/*.xcodeproj/
 /screenshots/assets/*.png

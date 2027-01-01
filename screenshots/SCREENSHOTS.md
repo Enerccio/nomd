@@ -125,6 +125,9 @@ built for the Simulator (CLAUDE.md), against the screenshot server on step `06-u
 Save each with `xcrun simctl io <udid> screenshot out/<name>.png`. The Simulator sometimes drops typed text when a tap and
 typing come together: type a field, look at a screenshot, then go on.
 
+The printed guide to the iPhone app (a PDF in English and Slovak) has its own data and a UI test that takes its pictures: see
+[guide/README.md](guide/README.md).
+
 ## The Android app
 
 The `android-*` pictures are taken by hand in the Android Emulator (a phone and a 10 to 11-inch tablet held sideways, light theme, English),

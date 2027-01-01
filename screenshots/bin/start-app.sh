@@ -5,7 +5,7 @@
 . "$(dirname "$0")/env.sh"
 mkdir -p "$SHOT_ROOT/.run" "$NOMD_DATA"
 cd "$REPO_ROOT/nomd-server"
-MAVEN_OPTS="-Dnomd.data=$NOMD_DATA $MAVEN_OPTS" nohup mvn -DskipTests jetty:run -Djetty.http.port=$SHOT_PORT $SHOT_MVN_ARGS > "$SHOT_ROOT/.run/app.log" 2>&1 &
+MAVEN_OPTS="-Dnomd.data=$NOMD_DATA ${TZ:+-Duser.timezone=$TZ} $MAVEN_OPTS" nohup mvn -DskipTests jetty:run -Djetty.http.port=$SHOT_PORT $SHOT_MVN_ARGS > "$SHOT_ROOT/.run/app.log" 2>&1 &
 echo $! > "$SHOT_ROOT/.run/app.pid"
 echo "started pid $(cat "$SHOT_ROOT/.run/app.pid"), waiting for $SHOT_URL"
 for i in $(seq 1 300); do
