@@ -62,7 +62,10 @@ struct ReviewsView: View {
                     Text("No reviews yet.").foregroundStyle(.secondary)
                 }
                 ForEach(reviews, id: \.id) { review in
-                    NavigationLink(value: review) {
+                    // not a value link: this screen is itself opened by a link without one, and the two kinds mixed close the review at once
+                    NavigationLink {
+                        detail(review)
+                    } label: {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(ReviewDays.title(review))
                             if let written = ReviewDays.written(review) {
@@ -77,18 +80,15 @@ struct ReviewsView: View {
             }
         }
         .navigationTitle("Reviews")
-        .navigationDestination(for: Review.self) { review in
-            ReviewDetailView(review: review) { removed in
-                reviews.removeAll { $0.id == removed.id }
-            }
-        }
-        .navigationDestination(item: $shown) { review in
-            ReviewDetailView(review: review) { removed in
-                reviews.removeAll { $0.id == removed.id }
-            }
-        }
+        .navigationDestination(item: $shown) { detail($0) }
         .refreshable { await load() }
         .task { await load() }
+    }
+
+    private func detail(_ review: Review) -> some View {
+        ReviewDetailView(review: review) { removed in
+            reviews.removeAll { $0.id == removed.id }
+        }
     }
 
     private var first: String {
