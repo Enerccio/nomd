@@ -55,7 +55,9 @@ The model looks at your photos and reads your description. Then, for each food:
    name, in other words and languages too, and by its **barcode** when one is readable in the photo.
 2. When the food is a packaged product that it cannot find but whose nutrition label a photo shows, it **creates it as your own
    food** from the label (see [below](#foods-made-from-labels)).
-3. It proposes the entries: a food with an amount in grams, or a number of one of the food's portions (`2 × slice`). Each proposal
+3. When it finds the product, it compares your photos with the food's (Open Food Facts' when the food has none of its own) and **keeps
+   yours when they show more** of the package, such as the list of ingredients. A database's food becomes your own version of it then.
+4. It proposes the entries: a food with an amount in grams, or a number of one of the food's portions (`2 × slice`). Each proposal
    replaces the one before and is checked against the foods: an unknown food or portion is refused, and the model corrects itself.
 
 **The numbers of an entry are the food's own for the amount: the model never gives nutrient values**, only the food and the

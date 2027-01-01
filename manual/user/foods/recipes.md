@@ -180,6 +180,9 @@ one from a label photo when it is missing), and then puts it all into the editor
 final weight, divides the dish into portions and renames the recipe. For example: *add 500 g of cabbage, set the final weight to 1800 g,
 split it into 6 portions.* **Stop** ends an answer that takes too long.
 
+When it finds the product, the assistant compares your photos with the food's (Open Food Facts' when the food has none of its own) and **keeps
+yours when they show more** of the package, such as the list of ingredients. A database's food becomes your own version of it then.
+
 It also takes over a **written recipe**: send a photo of a notebook page or a printed table, or paste a list of ingredients with their
 weights, and say *import this recipe*. The energy written beside an ingredient helps it pick the right food (dried or fresh yeast, say),
 but the values always come from the foods, not from the page. It tells you when the weights do not add up to the written total or a row

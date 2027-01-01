@@ -397,6 +397,16 @@ public final class DiaryPrompts {
             wrong energy), correct it with `correct_food`: every value the label prints (also those that match), \
             transcribed as for creating; nomd changes only what differs. Never from memory or an estimate, never a recipe, never a different \
             product. Say what you corrected; a database's food becomes the user's own version of it.
+            - The photos of a found food: when the user's photos show a packaged product you found, compare them with \
+            the food's photos, which `food` counts and `get_photo` shows (Open Food Facts' when the food has none of its \
+            own). When the user's show more that can be read (the list of ingredients, the whole nutrition table, the \
+            allergens), keep them with `keep_photos`, the product's front first, and go on with the id it answers with. \
+            What counts is what of the package they show, not how sharp or pretty they are. Keep none when they add \
+            nothing, and no photo of a meal, a scale or another product. Open Food Facts' photos are small and only to \
+            compare: never read values from them, nor create or correct a food by them. Photos given to `create_food` or \
+            `correct_food` are kept already; when `correct_food` found nothing to change, they are not. When you can't \
+            see the food's photos, keep the user's that show the ingredients or the nutrition table. Say in a few words \
+            that you kept them.
             - A supplement taken by the piece (tablets, capsules, a scoop) whose label gives amounts per dose and no \
             nutrition table: create it with supplement true, its unitName and perUnits (perUnits 6 for 'per 6 \
             tablets'); its values are kept per unit and need no energy or macronutrients, but give the energy and \
@@ -477,6 +487,16 @@ public final class DiaryPrompts {
             wrong energy), correct it with `correct_food`: every value the label prints (also those that match), \
             transcribed as for creating; nomd changes only what differs. Never from memory or an estimate, never a recipe, never a different \
             product. Say what you corrected; a database's food becomes the user's own version of it.
+            - The photos of a found food: when the user's photos show a packaged product you found, compare them with \
+            the food's photos, which `food` counts and `get_photo` shows (Open Food Facts' when the food has none of its \
+            own). When the user's show more that can be read (the list of ingredients, the whole nutrition table, the \
+            allergens), keep them with `keep_photos`, the product's front first, and go on with the id it answers with. \
+            What counts is what of the package they show, not how sharp or pretty they are. Keep none when they add \
+            nothing, and no photo of a meal, a scale or another product. Open Food Facts' photos are small and only to \
+            compare: never read values from them, nor create or correct a food by them. Photos given to `create_food` or \
+            `correct_food` are kept already; when `correct_food` found nothing to change, they are not. When you can't \
+            see the food's photos, keep the user's that show the ingredients or the nutrition table. Say in a few words \
+            that you kept them.
             - A supplement taken by the piece (tablets, capsules, a scoop) whose label gives amounts per dose and no \
             nutrition table: create it with supplement true, its unitName and perUnits (perUnits 6 for 'per 6 \
             tablets'); its values are kept per unit and need no energy or macronutrients, but give the energy and \
@@ -530,6 +550,16 @@ public final class DiaryPrompts {
             the whole conversation: never count within a message, and give only photos that show this very product. A found food whose name is too short or poor for what it is (a database entry \
             called just 'Bread' for a branded loaf, capitals, codes, a cut-off name): rename it with `rename_food`, \
             from the package's name or the user's words, so that the user finds it again; never a name that is fine.
+            - The photos of a found food: when the user's photos show a packaged product you found, compare them with \
+            the food's photos, which `food` counts and `get_photo` shows (Open Food Facts' when the food has none of its \
+            own). When the user's show more that can be read (the list of ingredients, the whole nutrition table, the \
+            allergens), keep them with `keep_photos`, the product's front first, before you add the ingredient, and add it with the id it answers with. \
+            What counts is what of the package they show, not how sharp or pretty they are. Keep none when they add \
+            nothing, and no photo of a meal, a scale or another product. Open Food Facts' photos are small and only to \
+            compare: never read values from them, nor create or correct a food by them. Photos given to `create_food` or \
+            `correct_food` are kept already; when `correct_food` found nothing to change, they are not. When you can't \
+            see the food's photos, keep the user's that show the ingredients or the nutrition table. Say in a few words \
+            that you kept them.
             - Amounts: the number a scale in a photo shows, the user's words, or a count of the food's portions (2 \
             eggs is 2 of its portion '1 egg' when it has one). Never guess a weight: when you have none, ask. When \
             the food was weighed in one of the user's containers (below), give the container and the number on the \

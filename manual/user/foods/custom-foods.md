@@ -191,6 +191,9 @@ restaurant lists in a PDF. Photos need a [language model](../language-models.md)
 
 ![The Foods from photos dialog](../../images/foods-from-photos.png)
 
+When it finds the product, it compares your photos with the food's (Open Food Facts' when the food has none of its own) and **keeps
+yours when they show more** of the package, such as the list of ingredients. A database's food becomes your own version of it then.
+
 The list **Foods created or corrected** shows what was made or changed: the food, its brand and its energy. Click one to open it. Write to the model
 in the field under the photos to have it fix something (*the second one is per 100 ml*), or **Start over**.
 

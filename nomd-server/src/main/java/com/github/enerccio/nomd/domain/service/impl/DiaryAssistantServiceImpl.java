@@ -1,5 +1,7 @@
 package com.github.enerccio.nomd.domain.service.impl;
 
+import com.github.enerccio.nomd.domain.reference.OffPhotoCache;
+import com.github.enerccio.nomd.domain.reference.ReferenceStore;
 import com.github.enerccio.nomd.domain.service.StatisticsService;
 import com.github.enerccio.nomd.domain.service.StockAdvisorService;
 import com.github.enerccio.nomd.domain.model.StockProposal;
@@ -9,6 +11,7 @@ import com.github.enerccio.nomd.domain.assistant.MealTools;
 import com.github.enerccio.nomd.domain.assistant.InventoryChangeTools;
 import com.github.enerccio.nomd.domain.assistant.InventoryTools;
 import java.util.Arrays;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
 import com.github.enerccio.nomd.domain.assistant.KeepTools;
@@ -193,6 +196,9 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
 
     @Autowired
     private com.github.enerccio.llm.commons.domain.service.ResourceService resourceService;
+
+    @Autowired
+    private com.github.enerccio.nomd.domain.service.OffPhotoService offPhotoService;
 
     @Autowired
     private com.github.enerccio.nomd.domain.service.OwnNutrientService ownNutrientService;
@@ -2967,6 +2973,11 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
         }
 
         @Override
+        public void keepPhotos(FunctionContinuation continuation, String id, List<Integer> numbers) {
+            photos.keepPhotos(continuation, id, numbers);
+        }
+
+        @Override
         public void nutrientCodes(FunctionContinuation continuation) {
             photos.nutrientCodes(continuation);
         }
@@ -3657,6 +3668,33 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
     }
 
     /**
+     * Keeps the user's photos of a found food that show more than its own: a shared food gets the user's own version,
+     * which has them; they are added to those of the user's own food.
+     */
+    private Correction keepPhotosOf(String id, List<Integer> numbers, List<LLMAttachment> images) throws Exception {
+        Food food = lookUp(id);
+        if (food == null) {
+            throw new IllegalArgumentException("no food " + id + ": give the id search_foods or find_barcode answered with");
+        }
+        if (food.isRecipe()) {
+            throw new IllegalArgumentException("a recipe's photos are not kept here");
+        }
+        // checked before a database's food gets a version of the user's
+        if (numbers == null || numbers.stream().noneMatch(number -> isPhoto(number, images))) {
+            throw new IllegalArgumentException("none of the numbers is a photo of this conversation");
+        }
+        boolean version = food.isShared();
+        Food target = version ? foodEditService.personalize(food) : food;
+        int before = target.getPhotos().size();
+        Food saved = withPhotos(target, null, numbers, images);
+        int added = saved.getPhotos().size() - before;
+        return new Correction(saved, (added == 0 ? "No photo was added (the food has them already): "
+                : "Kept " + added + (added == 1 ? " photo" : " photos") + " with ")
+                + (version ? "the user's own version of the database food (the database stays as it is; the user's "
+                + "diary and recipes use the version) " : "the user's food ") + describe(saved) + ".");
+    }
+
+    /**
      * A food that is the product of the label: one of the user's own named the same but for spaces, case and accents
      * ("kus kus" is "kuskus"), or one of the user's or the databases' (sharing a word of the name, or the brand) whose
      * energy, fat, carbs and protein are those of the label. The model searched, but a name read from a package is
@@ -3854,6 +3892,21 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
         }
 
         @Override
+        public void keepPhotos(FunctionContinuation continuation, String id, List<Integer> numbers) {
+            try {
+                Correction done = keepPhotosOf(id, numbers, images);
+                created.removeIf(food -> Objects.equals(food.getId(), done.food().getId()));
+                created.add(done.food());
+                continuation.complete(done.text() + missingPhotos(numbers, images));
+            } catch (IllegalArgumentException e) {
+                continuation.complete("Nothing was changed: " + e.getMessage());
+            } catch (Exception e) {
+                log.warn("keep_photos failed", e);
+                continuation.fail(e);
+            }
+        }
+
+        @Override
         public void proposeEntries(FunctionContinuation continuation, List<EntryRequest> entries) {
             try {
                 List<Proposed> made = new ArrayList<>();
@@ -3884,7 +3937,7 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
     /**
      * The food with the user's photos of the numbers given (1 the first) added to its photos: the main one first (it
      * becomes the food's main photo when the food has none), then the others (its label, the ingredients); a number
-     * that is no photo of the user's is passed over.
+     * that is no photo of the user's is passed over, and so is a photo the food has already (kept in an earlier turn).
      */
     private Food withPhotos(Food food, Integer main, List<Integer> more, List<LLMAttachment> images) {
         Set<Integer> numbers = new java.util.LinkedHashSet<>();
@@ -3895,18 +3948,41 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
             numbers.addAll(more);
         }
         for (Integer number : numbers) {
-            if (number == null || number < 1 || number > images.size()
-                    || images.get(number - 1).getKind() != LLMAttachment.Kind.IMAGE) {
+            if (!isPhoto(number, images)) {
                 continue;
             }
             LLMAttachment image = images.get(number - 1);
             try {
+                if (hasPhoto(food, image)) {
+                    continue;
+                }
                 food = foodService.addPhoto(food, image.getName(), image.getData());
             } catch (Exception e) {
                 log.warn("Keeping a photo of {} failed", food.getName(), e);
             }
         }
         return food;
+    }
+
+    private static boolean isPhoto(Integer number, List<LLMAttachment> images) {
+        return number != null && number >= 1 && number <= images.size()
+                && images.get(number - 1).getKind() == LLMAttachment.Kind.IMAGE;
+    }
+
+    /** Whether the food has this very photo: the same file by its name (but for the type) and its bytes. */
+    private boolean hasPhoto(Food food, LLMAttachment image) throws Exception {
+        for (Resource photo : foodService.photos(food)) {
+            if (Objects.equals(baseName(photo.getOriginalName()), baseName(image.getName()))
+                    && java.util.Arrays.equals(resourceService.getResourceData(photo), image.getData())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static String baseName(String name) {
+        int dot = name == null ? -1 : name.lastIndexOf('.');
+        return dot < 0 ? name : name.substring(0, dot);
     }
 
     /** What the model is told about the numbers it gave that are no photo of the conversation; empty when all are. */
@@ -3930,7 +4006,7 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
         }
         List<Resource> photos = foodService.photos(food);
         if (photos.isEmpty()) {
-            return describe(food) + " has no photo.";
+            return showOffPhoto(food, number, shown);
         }
         int which = number == null ? 1 : number;
         if (which < 1 || which > photos.size()) {
@@ -3947,6 +4023,44 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
                 "food-" + food.getId() + "-" + which + ".jpg", data));
         shown.shown++;
         return "Photo " + which + " of " + photos.size() + " of " + describe(food) + " follows in the next message.";
+    }
+
+    /** Where Open Food Facts' photos of the food are, with what each shows: the package first, then its nutrition table. */
+    private Map<String, String> offPhotos(Food food) {
+        ReferenceStore.Photos photos = offPhotoService.find(food);
+        Map<String, String> paths = new LinkedHashMap<>();
+        if (photos != null && photos.photo() != null) {
+            paths.put(photos.photo(), "the package");
+        }
+        if (photos != null && photos.labelPhoto() != null) {
+            paths.putIfAbsent(photos.labelPhoto(), "the nutrition table");
+        }
+        return paths;
+    }
+
+    /** As {@link #showPhoto}, of Open Food Facts' photos of a food that has none of its own. */
+    private String showOffPhoto(Food food, Integer number, ShownPhotos shown) throws Exception {
+        List<Map.Entry<String, String>> photos = List.copyOf(offPhotos(food).entrySet());
+        if (photos.isEmpty()) {
+            return describe(food) + " has no photo.";
+        }
+        int which = number == null ? 1 : number;
+        if (which < 1 || which > photos.size()) {
+            return "Open Food Facts has " + photos.size() + (photos.size() == 1 ? " photo of " : " photos of ")
+                    + describe(food) + ": ask for 1" + (photos.size() == 1 ? "" : " to " + photos.size()) + ".";
+        }
+        if (shown.shown >= MAX_SHOWN_PHOTOS) {
+            return "No more photos in this turn: " + MAX_SHOWN_PHOTOS + " were shown already.";
+        }
+        byte[] data = offPhotoService.load(photos.get(which - 1).getKey(), OffPhotoCache.Size.FULL);
+        if (data == null) {
+            return "Open Food Facts' photo of " + describe(food) + " can't be had now.";
+        }
+        shown.pending.add(LLMAttachment.of(LLMAttachment.Kind.IMAGE, "image/jpeg",
+                "openfoodfacts-" + which + ".jpg", data));
+        shown.shown++;
+        return "Photo " + which + " of " + photos.size() + " (" + photos.get(which - 1).getValue()
+                + ") Open Food Facts has of " + describe(food) + " follows in the next message, made small.";
     }
 
     /** Asks the model, runs the tools it calls and asks again, until it answers or the rounds run out. */
@@ -5085,6 +5199,12 @@ public class DiaryAssistantServiceImpl implements DiaryAssistantService {
         int photos = food.getPhotos().size();
         if (photos > 0) {
             text.append("Photos: ").append(photos).append(" (get_photo shows them)\n");
+        } else {
+            Collection<String> of = offPhotos(food).values();
+            if (!of.isEmpty()) {
+                text.append("Photos: none of its own; Open Food Facts has ").append(of.size()).append(" of it: ")
+                        .append(String.join(", ", of)).append(" (get_photo shows them)\n");
+            }
         }
         String basis = food.isPerUnit() ? unitOf(food) : "100 g";
         Map<Nutrient, Double> values = foodService.getNutrients(food);

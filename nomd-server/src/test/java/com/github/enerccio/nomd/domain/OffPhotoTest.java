@@ -1,5 +1,15 @@
 package com.github.enerccio.nomd.domain;
 
+import com.github.enerccio.llm.commons.domain.model.impl.AI;
+import com.github.enerccio.llm.commons.domain.service.AIService;
+import com.github.enerccio.llm.commons.domain.service.inference.LLMAttachment;
+import com.github.enerccio.llm.commons.domain.service.inference.LLMChatMessage;
+import com.github.enerccio.llm.commons.domain.service.inference.LLMRole;
+import com.github.enerccio.llm.commons.test.llm.MockLLMResponse;
+import com.github.enerccio.nomd.domain.service.DiaryAssistantService;
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayOutputStream;
 import com.github.enerccio.llm.commons.domain.security.service.ApiKeyService;
 import com.github.enerccio.llm.commons.domain.security.model.ApiScope;
 import com.github.enerccio.llm.commons.api.ApiResponse;
@@ -64,6 +74,11 @@ class OffPhotoTest extends NomdTestBase {
     @TempDir
     Path dir;
 
+    @Autowired
+    private DiaryAssistantService assistantService;
+    @Autowired
+    private AIService aiService;
+
     private String token;
 
     private HttpServer server;
@@ -104,6 +119,61 @@ class OffPhotoTest extends NomdTestBase {
         data[0] = (byte) 0xff;
         data[1] = (byte) 0xd8;
         return data;
+    }
+
+    private static byte[] png() throws Exception {
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        ImageIO.write(new BufferedImage(60, 40, BufferedImage.TYPE_INT_RGB), "png", out);
+        return out.toByteArray();
+    }
+
+    @Test
+    void theModelComparesThePhotosAndKeepsTheUsersWithTheirVersionOfTheProduct() throws Exception {
+        loginAdmin();
+        Path file = Files.writeString(dir.resolve("export.csv"), String.join("\n",
+                "code\tproduct_name\tenergy-kcal_100g\timage_url\timage_nutrition_url",
+                "0099000000109\tCompared muesli\t400\t" + URL + "front_en.12.400.jpg\t" + URL + "nutrition_en.14.400.jpg")
+                + "\n");
+        importService.importFile(FoodDatabase.OPEN_FOOD_FACTS, file, null);
+
+        login();
+        AI ai = createAI();
+        ai.setMultimodal(true);
+        aiService.save(ai);
+        String id = FoodSources.OPEN_FOOD_FACTS + ":0099000000109";
+        LLMChatMessage message = LLMChatMessage.of(LLMRole.USER, "");
+        for (String name : List.of("front.png", "ingredients.png")) {
+            message.addAttachment(LLMAttachment.of(LLMAttachment.Kind.IMAGE, "image/png", name, png()));
+        }
+        llm.enqueue(MockLLMResponse.toolCall("food", "{\"id\": \"" + id + "\"}"),
+                MockLLMResponse.toolCall("get_photo", "{\"food\": \"" + id + "\", \"number\": 2}"),
+                MockLLMResponse.toolCall("keep_photos", "{\"id\": \"" + id + "\", \"photos\": [8]}"),
+                MockLLMResponse.toolCall("keep_photos", "{\"id\": \"" + id + "\", \"photos\": [1, 2]}"),
+                MockLLMResponse.text("Kept."));
+
+        DiaryAssistantService.PhotoAnswer answer = assistantService.foodsFromPhotos(ai, List.of(message),
+                (n, a) -> { }, () -> false);
+
+        assertThat(llm.getCompletionRequests().get(1).getMessages("tool").getLast())
+                .contains("Open Food Facts has 2 of it: the package, the nutrition table");
+        assertThat(llm.getCompletionRequests().get(2).getMessages("tool").getLast())
+                .contains("Photo 2 of 2 (the nutrition table)");
+        assertThat(asked).containsExactly(FOLDER + "nutrition_en.14.400.jpg");
+        assertThat(llm.getCompletionRequests().get(3).getMessages("tool").getLast()).contains("Nothing was changed");
+        Food version = answer.created().getFirst();
+        assertThat(version.isShared()).isFalse();
+        assertThat(llm.getCompletionRequests().get(4).getMessages("tool").getLast())
+                .contains("Kept 2 photos").contains("own version").contains(String.valueOf(version.getId()));
+        assertThat(foodService.photos(version)).extracting(photo -> photo.getOriginalName())
+                .containsExactly("front.png", "ingredients.png");
+
+        // kept again in a later turn: the food has them already
+        llm.reset();
+        llm.enqueue(MockLLMResponse.toolCall("keep_photos", "{\"id\": \"" + version.getId() + "\", \"photos\": [2]}"),
+                MockLLMResponse.text("There."));
+        assistantService.foodsFromPhotos(ai, List.of(message), (n, a) -> { }, () -> false);
+        assertThat(llm.getCompletionRequests().get(1).getMessages("tool").getLast()).contains("has them already");
+        assertThat(foodService.find(version.getId()).getPhotos()).hasSize(2);
     }
 
     @Test

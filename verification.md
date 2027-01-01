@@ -265,3 +265,4 @@ is unverified, whatever wrote it.
 | `91646ab` |  | `claude-opus-5-6` | yes (auto) |
 | `d6f793b` |  | `claude-opus-5-6` | yes (auto) |
 | `b8ca962` |  | `claude-opus-5-6` | yes (auto) |
+| `ba2b2fd` |  | `claude-opus-5-6` | yes (auto) |

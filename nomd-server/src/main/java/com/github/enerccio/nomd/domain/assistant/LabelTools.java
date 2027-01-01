@@ -117,6 +117,20 @@ public interface LabelTools extends FoodLookupTools {
                     @LLMParam(description = "The brand or producer, when the package shows it and the food has "
                             + "none or a wrong one", required = false) String brand);
 
+    @LLMFunction(name = "keep_photos", description = "Keeps the user's photos of a product with a food that "
+            + "search_foods, find_barcode or food found, when they show more than the food's photos do (get_photo shows "
+            + "those): the list of ingredients, the whole nutrition table, the allergens, the storage advice. Only "
+            + "photos of this very product. A food's own photos are added to; Open Food Facts' photos are no longer shown "
+            + "once the food has its own, so give the product's front too when one of the user's photos shows it. A "
+            + "database's food is not changed: the user gets their own version of it (their diary and recipes use it from "
+            + "then on). Not for a food created or corrected with these photos (it has them), nor for a recipe. Answers "
+            + "with the food's id as it is now (or with what was wrong: then nothing changed).")
+    void keepPhotos(FunctionContinuation continuation,
+                    @LLMParam(description = "The food's id (from search_foods or find_barcode)") String id,
+                    @LLMParam(description = "The numbers of the photos to keep, which their messages tell (counted over "
+                            + "the whole conversation): the product's front first when there is one, then the others")
+                    List<Integer> photos);
+
     @LLMFunction(name = "create_food", description = "Creates a food of the user's from a nutrition label that a photo "
             + "or a document (a PDF's nutrition table) shows, when neither search_foods nor find_barcode found the product, "
             + "or one the user asks for. Transcribe the label exactly: never estimate or fill in a value the label does "
